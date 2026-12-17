@@ -1,29 +1,33 @@
 # Multi-Model Artifact and Strategy Configuration Contract
 
 - Date: 2026-12-17 (UTC)
-- Status: Current for the `trend`/`volatility` vertical slice
+- Status: Current for the 13 single-series domain model artifacts
 - Architecture: [`model-portfolio.md`](../../architecture/model-portfolio.md)
 - Model contract: [`multi-model-contracts.md`](../../model/2026-12-17/multi-model-contracts.md)
 - Claim type: configuration and artifact contract
 
 ## 1. Domain model identity
 
-A domain artifact's `model_id` is `model:<candidate-line>@<YYYY-MM-DD>`. Only
-candidate lines with an executable contract produce a domain artifact today:
-`trend` and `volatility`. A planned candidate line fails closed. Any other
-model identity (including `price-core`) keeps the legacy full bundle path.
+A domain artifact's `model_id` is `model:<candidate-line>@<YYYY-MM-DD>`.
+Executable lines today are `trend`, `momentum`, `volatility`, `risk`, `volume`,
+`participation`, `flow`, `price-action`, `structure`, `progression`, `path`,
+`session`, and `calendar`. `liquidity` and `cross-asset` remain planned and
+fail closed. Any other model identity (including `price-core`) keeps the legacy
+full bundle path.
 
 The artifact is a content-addressed `model/` directory with:
 
 | Artifact | Content |
 |---|---|
-| `readings.csv` | Base OHLCV identity columns plus only the model's bound reading/state columns |
+| `readings.csv` | Base OHLCV identity columns plus only the model's bound reading/state columns; domain-only `progress`, `leg_direction`, `progression_lifecycle_code`, and London session columns are available to the models that bind them |
 | `events.csv` | Header plus only rows whose `event_code` is owned by the model |
 | `provenance.json` | `quantrule.provenance/v2` with top-level `active_events` and `config.model_portfolio` metadata |
 
 `config.model_portfolio` carries schema `quantrule.model-portfolio/v1`, model
 line, area, `indicator_bindings`, `owned_events`, and
 `computation_dependencies`. It carries no evidence, grade, or acceptance field.
+The legacy `price-core` readings header does not include the domain-only
+progression/session columns.
 
 ## 2. Strategy configuration v12
 
@@ -53,8 +57,8 @@ Rules:
 - A violation reports `claim-model-not-selected` naming the claim, owner, and
   model identity.
 - `quantrule.strategy/v11` remains valid and rejects `models`; v12 does not
-  reinterpret v11. Strategy-pack v12 selection is deferred to the wider
-  multi-model orchestration gate.
+  reinterpret v11. Strategy-pack v12 selection and multi-model orchestration
+  remain deferred.
 
 ## 3. Compatibility
 

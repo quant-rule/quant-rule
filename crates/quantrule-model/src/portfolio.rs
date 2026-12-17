@@ -48,10 +48,31 @@ pub fn candidate_model(line: &str) -> Option<DomainModelManifest> {
         .map(|(line, area)| DomainModelManifest { line, area })
 }
 
-/// Whether the line has an executable vertical-slice artifact today.
+/// Candidate lines whose published outputs fit the single-series model run.
+///
+/// `liquidity` has no active registry indicator yet and `cross-asset` needs
+/// point-in-time panel inputs outside the single-series model run; both remain
+/// planned until their separate artifact contracts are implemented.
+const EXECUTABLE_MODELS: &[&str] = &[
+    "trend",
+    "momentum",
+    "volatility",
+    "risk",
+    "volume",
+    "participation",
+    "flow",
+    "price-action",
+    "structure",
+    "progression",
+    "path",
+    "session",
+    "calendar",
+];
+
+/// Whether the line has an executable domain artifact contract today.
 #[must_use]
 pub fn is_executable_model(line: &str) -> bool {
-    matches!(line, "trend" | "volatility")
+    EXECUTABLE_MODELS.contains(&line)
 }
 
 /// Returns the candidate model line that owns an active indicator definition.
@@ -156,7 +177,18 @@ pub fn affected_models_by_indicator_change(indicator: &str) -> Vec<&'static str>
 pub fn artifact_reading_columns(line: &str) -> Option<&'static [&'static str]> {
     match line {
         "trend" => Some(TREND_COLUMNS),
+        "momentum" => Some(MOMENTUM_COLUMNS),
         "volatility" => Some(VOLATILITY_COLUMNS),
+        "risk" => Some(RISK_COLUMNS),
+        "volume" => Some(VOLUME_COLUMNS),
+        "participation" => Some(PARTICIPATION_COLUMNS),
+        "flow" => Some(FLOW_COLUMNS),
+        "price-action" => Some(PRICE_ACTION_COLUMNS),
+        "structure" => Some(STRUCTURE_COLUMNS),
+        "progression" => Some(PROGRESSION_COLUMNS),
+        "path" => Some(PATH_COLUMNS),
+        "session" => Some(SESSION_COLUMNS),
+        "calendar" => Some(CALENDAR_COLUMNS),
         _ => None,
     }
 }
@@ -244,6 +276,229 @@ const VOLATILITY_COLUMNS: &[&str] = &[
     "volatility_asymmetry",
 ];
 
+const MOMENTUM_COLUMNS: &[&str] = &[
+    "timeframe_secs",
+    "bar",
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "rsi",
+    "rsi_zone",
+    "roc",
+    "momentum_atr",
+    "momentum_atr_slope",
+];
+
+const RISK_COLUMNS: &[&str] = &[
+    "timeframe_secs",
+    "bar",
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "downside_risk",
+    "risk_regime",
+    "drawdown_atr",
+];
+
+const VOLUME_COLUMNS: &[&str] = &[
+    "timeframe_secs",
+    "bar",
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "vwap",
+    "vwap_distance_atr",
+    "vwap_slope",
+    "vwap_band_upper",
+    "vwap_band_lower",
+    "poc",
+    "vah",
+    "val",
+    "poc_distance_atr",
+    "va_position",
+    "profile_skew",
+    "profile_concentration",
+    "poc_migration",
+];
+
+const PARTICIPATION_COLUMNS: &[&str] = &[
+    "timeframe_secs",
+    "bar",
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "rvol",
+    "rvol_fast",
+    "rvol_slow",
+    "extended_rvol_ratio",
+    "rvol_regime",
+    "volume_oscillator",
+    "climax_flag",
+    "climax_direction",
+    "climax_strength",
+    "absorption_flag",
+    "absorption_direction",
+    "absorption_strength",
+];
+
+const FLOW_COLUMNS: &[&str] = &[
+    "timeframe_secs",
+    "bar",
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "obv",
+    "obv_ma",
+    "obv_slope",
+    "cmf",
+    "cmf_slope",
+    "mfi",
+    "ad_line",
+    "ad_ma",
+];
+
+const PRICE_ACTION_COLUMNS: &[&str] = &[
+    "timeframe_secs",
+    "bar",
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "body_ratio",
+    "upper_wick_ratio",
+    "lower_wick_ratio",
+    "close_position",
+    "pattern_code",
+    "pattern_direction",
+    "gap_atr",
+    "gap_filled",
+];
+
+const STRUCTURE_COLUMNS: &[&str] = &[
+    "timeframe_secs",
+    "bar",
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "structure_state",
+    "lower_high_count",
+    "lower_low_count",
+    "higher_high_count",
+    "higher_low_count",
+    "fib_direction",
+    "fib_low",
+    "fib_high",
+    "fib_236",
+    "fib_382",
+    "fib_500",
+    "fib_618",
+    "fib_786",
+    "fib_position",
+    "fib_nearest_ratio",
+    "fib_nearest_atr",
+    "band_upper",
+    "band_lower",
+    "band_center",
+    "band_touches",
+    "band_age",
+    "band_width_atr",
+    "band_position",
+    "donchian_upper",
+    "donchian_lower",
+    "donchian_position",
+    "last_pivot_high",
+    "last_pivot_low",
+    "level_touches",
+    "level_age",
+    "aroon_up",
+    "aroon_down",
+    "aroon_osc",
+];
+
+const PROGRESSION_COLUMNS: &[&str] = &[
+    "timeframe_secs",
+    "bar",
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "progression_stage_code",
+    "progression_leg_direction",
+    "progress",
+    "leg_direction",
+    "progression_lifecycle_code",
+];
+
+const PATH_COLUMNS: &[&str] = &[
+    "timeframe_secs",
+    "bar",
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "path_efficiency",
+    "direction_changes",
+    "bars_since_high",
+    "bars_since_low",
+    "range_position",
+];
+
+const SESSION_COLUMNS: &[&str] = &[
+    "timeframe_secs",
+    "bar",
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "session_code",
+    "session_age",
+    "session_vwap",
+    "opening_range_high",
+    "opening_range_low",
+    "opening_range_atr",
+    "overnight_return",
+    "intraday_return",
+    "session_range_atr",
+];
+
+const CALENDAR_COLUMNS: &[&str] = &[
+    "timeframe_secs",
+    "bar",
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "calendar_bucket",
+];
+
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeSet;
@@ -267,7 +522,19 @@ mod tests {
             assert_eq!(candidate_model(model.line), Some(*model));
         }
         assert!(is_executable_model("trend"));
+        assert!(is_executable_model("momentum"));
         assert!(is_executable_model("volatility"));
+        assert!(is_executable_model("risk"));
+        assert!(is_executable_model("volume"));
+        assert!(is_executable_model("participation"));
+        assert!(is_executable_model("flow"));
+        assert!(is_executable_model("price-action"));
+        assert!(is_executable_model("structure"));
+        assert!(is_executable_model("progression"));
+        assert!(is_executable_model("path"));
+        assert!(is_executable_model("session"));
+        assert!(is_executable_model("calendar"));
+        assert!(!is_executable_model("cross-asset"));
         assert!(!is_executable_model("liquidity"));
     }
 
@@ -348,6 +615,83 @@ mod tests {
                 .len(),
             17
         );
+
+        for line in [
+            "trend",
+            "momentum",
+            "volatility",
+            "risk",
+            "volume",
+            "participation",
+            "flow",
+            "price-action",
+            "structure",
+            "progression",
+            "path",
+            "session",
+            "calendar",
+        ] {
+            let columns = artifact_reading_columns(line).unwrap_or_else(|| panic!("{line} slice"));
+            let unique: BTreeSet<&str> = columns.iter().copied().collect();
+            assert_eq!(unique.len(), columns.len(), "{line} has duplicate columns");
+            for column in BASE_ARTIFACT_COLUMNS {
+                assert!(
+                    columns.contains(column),
+                    "{line} lacks base column {column}"
+                );
+            }
+            assert!(
+                columns.len() > BASE_ARTIFACT_COLUMNS.len(),
+                "{line} publishes no measurement column"
+            );
+            assert!(artifact_event_codes(line).is_some(), "{line} events");
+        }
+
+        let momentum = artifact_reading_columns("momentum").expect("momentum slice");
+        assert!(momentum.contains(&"rsi"));
+        assert!(momentum.contains(&"momentum_atr"));
+        assert!(!momentum.contains(&"ema_fast"));
+        assert!(!momentum.contains(&"atr"));
+        let risk = artifact_reading_columns("risk").expect("risk slice");
+        assert!(risk.contains(&"downside_risk"));
+        assert!(risk.contains(&"drawdown_atr"));
+        assert!(!risk.contains(&"rsi"));
+        let volume = artifact_reading_columns("volume").expect("volume slice");
+        assert!(volume.contains(&"vwap"));
+        assert!(volume.contains(&"poc"));
+        assert!(!volume.contains(&"obv"));
+        let participation = artifact_reading_columns("participation").expect("participation");
+        assert!(participation.contains(&"rvol_fast"));
+        assert!(participation.contains(&"climax_strength"));
+        assert!(!participation.contains(&"atr"));
+        let flow = artifact_reading_columns("flow").expect("flow slice");
+        assert!(flow.contains(&"obv"));
+        assert!(flow.contains(&"mfi"));
+        assert!(!flow.contains(&"vwap"));
+        let price_action = artifact_reading_columns("price-action").expect("price-action");
+        assert!(price_action.contains(&"pattern_code"));
+        assert!(!price_action.contains(&"vwap"));
+        let structure = artifact_reading_columns("structure").expect("structure slice");
+        assert!(structure.contains(&"fib_618"));
+        assert!(structure.contains(&"donchian_position"));
+        assert!(!structure.contains(&"rsi"));
+        let progression = artifact_reading_columns("progression").expect("progression slice");
+        assert!(progression.contains(&"progress"));
+        assert!(progression.contains(&"leg_direction"));
+        assert!(!progression.contains(&"rsi"));
+        let path = artifact_reading_columns("path").expect("path slice");
+        assert!(path.contains(&"path_efficiency"));
+        assert!(!path.contains(&"ema_fast"));
+        let session = artifact_reading_columns("session").expect("session slice");
+        assert!(session.contains(&"opening_range_atr"));
+        assert!(session.contains(&"session_vwap"));
+        assert!(!session.contains(&"calendar_bucket"));
+        let calendar = artifact_reading_columns("calendar").expect("calendar slice");
+        assert!(calendar.contains(&"calendar_bucket"));
+        assert!(!calendar.contains(&"session_code"));
+
+        assert!(artifact_reading_columns("cross-asset").is_none());
+        assert!(artifact_event_codes("cross-asset").is_none());
         assert!(artifact_reading_columns("liquidity").is_none());
         assert!(artifact_event_codes("liquidity").is_none());
     }

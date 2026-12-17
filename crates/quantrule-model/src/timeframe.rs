@@ -284,6 +284,7 @@ pub struct TimeframeModel {
     events: EventBatch,
     extended_events: ExtendedEventSeries,
     session_events: Vec<EventRecord>,
+    session: SessionReadings,
     all_events: EventBatch,
     event_history: EventHistory,
     levels: Vec<ConfirmedLevel>,
@@ -513,6 +514,7 @@ impl TimeframeModel {
             events,
             extended_events,
             session_events,
+            session: session_readings,
             all_events,
             event_history,
             levels,
@@ -716,6 +718,16 @@ impl TimeframeModel {
     #[must_use]
     pub fn session_events(&self) -> &[EventRecord] {
         &self.session_events
+    }
+
+    /// The London session and calendar readings for this timeframe.
+    ///
+    /// These are the same readings the promoted session events consume. The
+    /// full-model CSV omits them to preserve the legacy artifact shape; a
+    /// domain artifact binds only the columns its model declares.
+    #[must_use]
+    pub const fn session_readings(&self) -> &SessionReadings {
+        &self.session
     }
 
     /// The core, extended, and promoted session batches as one view.

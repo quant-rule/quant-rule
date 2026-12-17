@@ -376,7 +376,7 @@ fn domain_model_bundle(
     render_report::ensure_available(&bundle).map_err(ModelBundleError::Bundle)?;
     std::fs::create_dir_all(&bundle).map_err(ModelBundleError::Output)?;
 
-    let full_readings = artifacts::readings_csv(model_run, ladder);
+    let full_readings = artifacts::domain_readings_csv(model_run, ladder);
     let readings = artifacts::filter_csv_columns(&full_readings, columns)
         .map_err(|message| ModelBundleError::Output(std::io::Error::other(message)))?;
     let full_events = artifacts::events_csv(model_run, ladder);

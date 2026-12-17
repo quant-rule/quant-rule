@@ -1,7 +1,7 @@
 # Multi-Model Domain Contracts
 
 - Date: 2026-12-17 (UTC)
-- Status: Current for Phase 0/1 contracts and the `trend`/`volatility` vertical slice
+- Status: Current for Phase 0/1 contracts and the 13 single-series domain model artifacts
 - Model portfolio contract: [`docs/architecture/model-portfolio.md`](../../architecture/model-portfolio.md)
 - Registry: [`docs/registry/indicators.json`](../../registry/indicators.json), version `2026-12-13.1`
 - Current legacy model: `model:price-core@2026-12-13` (frozen; accepted baseline `MODEL-2026-12-15-01` unchanged)
@@ -41,7 +41,7 @@ Cross-asset alignment requires a point-in-time policy for timestamp convention,
 availability, exchange calendars, missing observations, staleness, universe
 membership, and corporate-action/futures-roll treatment.
 
-The vertical slice reads existing canonical candle data and preserves its
+The executable path reads existing canonical candle data and preserves its
 timestamp/availability fields; it adds no data source and no ingestion change.
 
 ## 3. Causal availability and construct semantics
@@ -71,21 +71,37 @@ timestamp/availability fields; it adds no data source and no ingestion change.
 - Reconstructed VWAP/volume-profile claims name the reconstructed OHLCV measure
   and its allocation methodology, not trade-level volume distribution.
 
-## 4. Vertical slice model bindings
+## 4. Executable model bindings
 
 The build-generated catalog maps active registry entries to candidate lines by
-taxonomy. The executable `trend` and `volatility` models publish closed slices:
+taxonomy. Thirteen single-series models publish closed slices; `liquidity` has
+no active registry indicator yet and `cross-asset` requires point-in-time panel
+inputs outside the single-series run, so both remain planned.
 
-| Model | Bound indicator definitions | Reading columns | Owned events |
-|---|---|---|---|
-| `trend` | `ema`, `macd`, `adx`, `dmi` | base bar identity + `ema_fast`, `ema_mid`, `ema_slow`, `ema_stack`, `macd_line`, `macd_signal`, `macd_histogram`, `macd_state`, `macd_histogram_state`, `adx`, `adx_regime`, `adx_slope`, `di_plus`, `di_minus`, `di_state` | 7 active events owned by those indicators |
-| `volatility` | `atr`, `context`, `atr_term`, `range_expansion`, `mar`, `keltner`, `volatility_asymmetry` | base bar identity + `atr`, `atr_ratio`, `rvol_ratio`, `context_code`, `extended_atr_ratio`, `atr_slope`, `vol_regime`, `range_expansion`, `mar_fast`, `mar_slow`, `mar_ratio`, `keltner_upper`, `keltner_lower`, `keltner_position`, `upside_share`, `volatility_asymmetry` | 17 active events owned by those indicators |
+| Model | Bound indicator definitions | Reading columns (after base identity) |
+|---|---|---|
+| `trend` | `ema`, `macd`, `adx`, `dmi` | `ema_fast`, `ema_mid`, `ema_slow`, `ema_stack`, `macd_line`, `macd_signal`, `macd_histogram`, `macd_state`, `macd_histogram_state`, `adx`, `adx_regime`, `adx_slope`, `di_plus`, `di_minus`, `di_state` |
+| `momentum` | `rsi`, `momentum` | `rsi`, `rsi_zone`, `roc`, `momentum_atr`, `momentum_atr_slope` |
+| `volatility` | `atr`, `context`, `atr_term`, `range_expansion`, `mar`, `keltner`, `volatility_asymmetry` | `atr`, `atr_ratio`, `rvol_ratio`, `context_code`, `extended_atr_ratio`, `atr_slope`, `vol_regime`, `range_expansion`, `mar_fast`, `mar_slow`, `mar_ratio`, `keltner_upper`, `keltner_lower`, `keltner_position`, `upside_share`, `volatility_asymmetry` |
+| `risk` | `downside_risk`, `drawdown_atr` | `downside_risk`, `risk_regime`, `drawdown_atr` |
+| `volume` | `vwap`, `volume_profile` | `vwap`, `vwap_distance_atr`, `vwap_slope`, `vwap_band_upper`, `vwap_band_lower`, `poc`, `vah`, `val`, `poc_distance_atr`, `va_position`, `profile_skew`, `profile_concentration`, `poc_migration` |
+| `participation` | `rvol`, `volume_climax`, `absorption`, `volume_oscillator` | `rvol`, `rvol_fast`, `rvol_slow`, `extended_rvol_ratio`, `rvol_regime`, `volume_oscillator`, `climax_flag`, `climax_direction`, `climax_strength`, `absorption_flag`, `absorption_direction`, `absorption_strength` |
+| `flow` | `obv`, `cmf`, `mfi`, `ad_line` | `obv`, `obv_ma`, `obv_slope`, `cmf`, `cmf_slope`, `mfi`, `ad_line`, `ad_ma` |
+| `price-action` | `candle_anatomy`, `candle_pattern`, `gap` | `body_ratio`, `upper_wick_ratio`, `lower_wick_ratio`, `close_position`, `pattern_code`, `pattern_direction`, `gap_atr`, `gap_filled` |
+| `structure` | `pivots`, `donchian`, `swing_structure`, `level_strength`, `aroon`, `bos_choch`, `pivot_sequence`, `fibonacci`, `horizontal_band` | `structure_state`, `donchian_upper`, `donchian_lower`, `donchian_position`, `last_pivot_high`, `last_pivot_low`, `level_touches`, `level_age`, `aroon_up`, `aroon_down`, `aroon_osc`, `lower_high_count`, `lower_low_count`, `higher_high_count`, `higher_low_count`, `fib_direction`, `fib_low`, `fib_high`, `fib_236`, `fib_382`, `fib_500`, `fib_618`, `fib_786`, `fib_position`, `fib_nearest_ratio`, `fib_nearest_atr`, `band_upper`, `band_lower`, `band_center`, `band_touches`, `band_age`, `band_width_atr`, `band_position` |
+| `progression` | `progression` | `progression_stage_code`, `progression_leg_direction`, `progress`, `leg_direction`, `progression_lifecycle_code` |
+| `path` | `path_efficiency`, `direction_changes`, `bars_since_extreme`, `range_position` | `path_efficiency`, `direction_changes`, `bars_since_high`, `bars_since_low`, `range_position` |
+| `session` | `session`, `opening_range`, `overnight_intraday`, `session_range` | `session_code`, `session_age`, `session_vwap`, `opening_range_high`, `opening_range_low`, `opening_range_atr`, `overnight_return`, `intraday_return`, `session_range_atr` |
+| `calendar` | `calendar_bucket` | `calendar_bucket` |
 
 Base bar identity columns are `timeframe_secs`, `bar`, `timestamp`, `open`,
-`high`, `low`, `close`, `volume`. A domain artifact includes `active_events`
-for its owned events and provenance `model_portfolio` metadata (line, area,
-indicator bindings, owned event codes, computation dependencies). Prior
-`price-core` artifacts remain the full bundle.
+`high`, `low`, `close`, `volume`. Domain-only progression and London session
+columns are appended only to domain artifacts; `pivots` confirmed levels remain
+event/level records rather than a reading column. A domain artifact includes
+`active_events` for its owned events and provenance `model_portfolio` metadata
+(line, area, indicator bindings, owned event codes, computation dependencies).
+Prior `price-core` artifacts remain the full bundle with the unchanged legacy
+readings header.
 
 ## 5. Evidence grading and future research
 
@@ -96,9 +112,9 @@ replication/stability, reproducibility, validator record, and human acceptance.
 Numerical thresholds are metric- and construct-specific and frozen before
 outcomes. Grade A/B never implies statistical independence between models.
 
-Plan phases beyond this slice remain gated: no new indicator is added, no
-claim or baseline is accepted, no confirmation data is opened, and no production
-migration from `price-core` occurs.
+Plan phases beyond this implementation remain gated: no new indicator is
+added, no claim or baseline is accepted, no confirmation data is opened, and no
+production migration from `price-core` occurs.
 
 ## 6. Verification
 
@@ -107,8 +123,8 @@ migration from `price-core` occurs.
 - `crates/quantrule-model/src/portfolio.rs` tests 15 candidate lines, ownership
   completeness (52 indicators, 154 active events), dependency propagation, and
   closed artifact slices.
-- `crates/quantrule-app/src/artifact/model_bundle/domain_tests.rs` tests
-  trend/volatility isolation, provenance separation, determinism, and unchanged
-  `price-core` bundle shape.
+- `crates/quantrule-app/src/artifact/model_bundle/domain_tests.rs` tests every
+  executable domain slice's isolation, provenance separation, determinism, and
+  unchanged `price-core` bundle shape plus legacy/domain header boundaries.
 - `crates/quantrule-backtest/build.rs` emits `owner_model` with every compiled
   claim; `quantrule.strategy/v12` tests enforce selected owner/model identity.

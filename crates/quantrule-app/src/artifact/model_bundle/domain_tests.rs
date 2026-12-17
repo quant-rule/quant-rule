@@ -218,6 +218,60 @@ fn domain_artifact_bytes_are_deterministic() {
 }
 
 #[test]
+fn every_executable_domain_artifact_publishes_its_closed_slice() {
+    for line in [
+        "trend",
+        "momentum",
+        "volatility",
+        "risk",
+        "volume",
+        "participation",
+        "flow",
+        "price-action",
+        "structure",
+        "progression",
+        "path",
+        "session",
+        "calendar",
+    ] {
+        let fixture = Fixture::new(line, &format!("model:{line}@2026-12-17"));
+        let (loaded, files) = build(&fixture, "out-domain", line);
+        assert_eq!(
+            files.keys().cloned().collect::<Vec<_>>(),
+            vec!["events.csv", "provenance.json", "readings.csv"],
+            "{line}"
+        );
+        let readings = std::str::from_utf8(&files["readings.csv"]).expect("utf8");
+        let header = readings.lines().next().expect("header");
+        let columns: Vec<&str> = header.split(',').collect();
+        let expected = portfolio::artifact_reading_columns(line).expect("columns");
+        assert_eq!(columns.len(), expected.len(), "{line} column count");
+        for column in expected {
+            assert!(columns.contains(column), "{line} missing column {column}");
+        }
+        let events = std::str::from_utf8(&files["events.csv"]).expect("utf8");
+        let owned: Vec<u16> = portfolio::artifact_event_codes(line).expect("events");
+        for row in events.lines().skip(1) {
+            let fields: Vec<&str> = row.split(',').collect();
+            let code: u16 = fields[2].parse().expect("event code");
+            assert!(owned.contains(&code), "{line} leaked event {code}");
+        }
+        let provenance: Value =
+            serde_json::from_slice(&files["provenance.json"]).expect("provenance JSON");
+        assert_eq!(
+            provenance["model_version"],
+            format!("model:{line}@2026-12-17")
+        );
+        assert_eq!(provenance["config"]["model_portfolio"]["model_line"], line);
+        let active = provenance["active_events"]
+            .as_array()
+            .expect("active events");
+        assert_eq!(active.len(), owned.len(), "{line} active events");
+        assert!(loaded.contains_timeframe(60), "{line} readable");
+    }
+}
+
+#[test]
 fn price_core_bundle_remains_the_full_artifact_set() {
     let fixture = Fixture::new("price-core", "model:price-core@2026-12-13");
     let (_loaded, files) = build(&fixture, "out-price-core", "price-core");
