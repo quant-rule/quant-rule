@@ -82,10 +82,20 @@ A run's partition determines what it may read:
 | `PORTFOLIO` | `portfolio_holdout` | Final portfolio holdout |
 
 The partition names and windows are declared in `data/partitions.json`; the
-manifest may not cite an undeclared partition. A validation or holdout run is a
-separate improvement id from the development run it tests. The comparison run is
-named in `baseline` (the accepted baseline, or the frozen development candidate
-for a validation run).
+manifest may not cite an undeclared partition. Validation and holdout runs are
+separate improvement ids. Model confirmation and strategy confirmation are
+distinct levels with separate untouched partitions: a strategy confirmation
+partition must not have influenced model selection, strategy construction,
+parameter selection, or exploratory work. If no untouched strategy-confirmation
+data exists, the strategy remains a development candidate.
+
+A research-only probe is not a strategy run and is never selectable by a
+production strategy. Its frozen manifest (`quantrule.research-probe/v1`) fixes
+the candidate model, diagnostic claims, evaluation rules, control strategy,
+execution config, portfolio config, and manifest hash before execution. A
+changed probe is a new pre-registration; it never creates claim acceptance.
+The model-tier coupled run preserves the `run.json` strategy requirement; the
+probe is the fixed control evaluation inside that research context.
 
 ## Coupled run identity and model reuse
 

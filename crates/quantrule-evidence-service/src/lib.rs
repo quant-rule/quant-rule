@@ -23,10 +23,12 @@
 mod actions;
 pub mod annotations;
 pub mod evidence;
+pub mod governance;
 pub mod history_gate;
 pub mod leader;
 pub mod lineage;
 pub mod migrations;
+pub mod model_catalog;
 pub mod object_deletions;
 pub mod operations;
 pub mod outbox;

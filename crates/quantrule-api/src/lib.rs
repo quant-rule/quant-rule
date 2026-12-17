@@ -26,6 +26,8 @@ pub mod history;
 pub mod identity;
 pub mod improvement;
 pub mod model;
+pub mod model_contract;
+pub mod model_portfolio;
 pub mod operations;
 mod overview;
 pub mod pack;
@@ -81,6 +83,18 @@ pub use improvement::{
     ImprovementRunSummaryView, ImprovementTier, InvalidationRecord, date_to_epoch,
 };
 pub use model::{EventBatch, EventRecord, ModelComputeRequest, ModelObject};
+pub use model_contract::{
+    AcceptanceDecision, CLAIM_CONTRACT_SCHEMA, COMPUTATION_IDENTITY_SCHEMA, ClaimContract,
+    ComputationIdentity, DependencyRelations, EVENT_CONTRACT_SCHEMA, EVIDENCE_CONTRACT_SCHEMA,
+    EXPERIMENT_LEDGER_SCHEMA, EventContract, EvidenceContract, ExperimentLedgerEntry,
+    INDICATOR_CONTRACT_SCHEMA, IndicatorContract, PROVENANCE_ENVELOPE_SCHEMA, ProvenanceEnvelope,
+    RESEARCH_PROBE_SCHEMA, RESEARCH_PROGRAMME_SCHEMA, ResearchProbeManifest,
+    ResearchProgrammeVersion, ValidatorDecision,
+};
+pub use model_portfolio::{
+    MODEL_PORTFOLIO_VIEW_SCHEMA, MODEL_SELECTION_VIEW_SCHEMA, ModelClaimGrade, ModelPortfolioView,
+    ModelRosterEntry, ModelSelectionView, SelectedModel,
+};
 pub use operations::{CleanupReport, OperationsReport};
 pub use overview::{Overview, OverviewCounts, OverviewDataset, OverviewResearch, OverviewRun};
 pub use pack::{
@@ -119,9 +133,10 @@ pub use simulation::{
     SimulationSummaryView,
 };
 pub use stage::{
-    StageArtifact, StageArtifactError, StageInput, StageKind, StageProvenance, StageRunDetail,
-    StageRunDetailView, StageRunId, StageRunRequest, StageRunSummary, StageRunSummaryView,
-    StageState, StageSubmitResponse,
+    MODEL_SELECTION_MANIFEST_SCHEMA, ModelSelectionEntry, ModelSelectionManifest, StageArtifact,
+    StageArtifactError, StageInput, StageKind, StageProvenance, StageRunDetail, StageRunDetailView,
+    StageRunId, StageRunRequest, StageRunSummary, StageRunSummaryView, StageState,
+    StageSubmitResponse,
 };
 pub use version::{
     API_VERSION, BUNDLE_CONTRACT, DATASET_CONTRACT, DEPLOY_CONTRACT, LABELS_CONTRACT,

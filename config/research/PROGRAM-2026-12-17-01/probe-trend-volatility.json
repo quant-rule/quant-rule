@@ -1,0 +1,16 @@
+{
+  "schema": "quantrule.research-probe/v1",
+  "probe_id": "PROBE-2026-12-17-01",
+  "model_id": "model:trend@2026-12-17",
+  "diagnostic_claims": [
+    "CLM-0237",
+    "CLM-0238"
+  ],
+  "evaluation_rules": "fixed synthetic fixture evaluation; no outcomes; no claim acceptance",
+  "control_strategy": "fixture:control",
+  "execution_config": "fixture:execution",
+  "portfolio_config": "fixture:portfolio",
+  "manifest_hash": "fnv1a64:bef757b04e6a26d3",
+  "production_strategy_selectable": false,
+  "research_only": true
+}

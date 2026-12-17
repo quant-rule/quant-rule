@@ -35,6 +35,16 @@ pub struct SessionConfig {
     pub opening_range_bars: usize,
     /// Minimum sweep beyond the opening range, in ATR units.
     pub sweep_atr: f64,
+    /// Same-time-of-day baseline window.
+    pub time_of_day_window: usize,
+    /// Minimum same-slot observations.
+    pub time_of_day_min: usize,
+    /// Calendar-seasonality baseline window.
+    pub seasonality_window: usize,
+    /// Minimum same-bucket observations.
+    pub seasonality_min: usize,
+    /// Opening-range extension threshold in ATR.
+    pub opening_range_extension_atr: f64,
 }
 
 impl SessionConfig {
@@ -47,6 +57,11 @@ impl SessionConfig {
             end_hour: 16,
             opening_range_bars: 2,
             sweep_atr: 0.0,
+            time_of_day_window: 20,
+            time_of_day_min: 10,
+            seasonality_window: 20,
+            seasonality_min: 10,
+            opening_range_extension_atr: 1.0,
         }
     }
 
@@ -59,6 +74,11 @@ impl SessionConfig {
             end_hour: 16,
             opening_range_bars: 2,
             sweep_atr: 0.0,
+            time_of_day_window: 20,
+            time_of_day_min: 10,
+            seasonality_window: 20,
+            seasonality_min: 10,
+            opening_range_extension_atr: 1.0,
         }
     }
 
@@ -71,6 +91,11 @@ impl SessionConfig {
             end_hour: 24,
             opening_range_bars: 2,
             sweep_atr: 0.0,
+            time_of_day_window: 20,
+            time_of_day_min: 10,
+            seasonality_window: 20,
+            seasonality_min: 10,
+            opening_range_extension_atr: 1.0,
         }
     }
 }
@@ -98,6 +123,16 @@ pub struct SessionReadings {
     pub intraday_return: ReadingSeries,
     /// `day of week * 100 + month`.
     pub calendar_bucket: ReadingSeries,
+    /// Same-time-of-day rolling range baseline in ATR.
+    pub time_of_day_baseline: ReadingSeries,
+    /// Opening gap in ATR at the session open, carried for the session.
+    pub session_opening_gap: ReadingSeries,
+    /// Overlap of the current and previous session ranges.
+    pub session_overlap: ReadingSeries,
+    /// Signed excursion beyond the opening range in ATR.
+    pub opening_range_extension: ReadingSeries,
+    /// Same-calendar-bucket rolling range baseline in ATR.
+    pub calendar_seasonality_baseline: ReadingSeries,
 }
 
 impl SessionReadings {
@@ -115,8 +150,17 @@ impl SessionReadings {
         let mut overnight_return = vec![None; len];
         let mut intraday_return = vec![None; len];
         let mut calendar_bucket = vec![None; len];
+        let mut time_of_day_baseline = vec![None; len];
+        let mut session_opening_gap = vec![None; len];
+        let mut session_overlap = vec![None; len];
+        let mut opening_range_extension = vec![None; len];
+        let mut calendar_seasonality_baseline = vec![None; len];
         let mut days: BTreeMap<i64, DayState> = BTreeMap::new();
         let mut last_session_close: Option<f64> = None;
+        let mut previous_day_range: Option<(f64, f64)> = None;
+        let mut last_day: Option<i64> = None;
+        let mut slot_ranges: BTreeMap<i64, Vec<f64>> = BTreeMap::new();
+        let mut bucket_ranges: BTreeMap<i64, Vec<f64>> = BTreeMap::new();
         for bar in 0..len {
             let candle = candles[bar];
             let local = candle.timestamp() + offset_seconds(candle.timestamp(), config.zone);
@@ -124,11 +168,41 @@ impl SessionReadings {
             let hour = (local.rem_euclid(86_400) / 3_600) as u32;
             let (_, month, _) = civil_from_days(day);
             let weekday = (day + 4).rem_euclid(7) as f64;
+            let bucket = (weekday * 100.0 + month as f64) as i64;
             calendar_bucket[bar] = Some(weekday * 100.0 + month as f64);
+            let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
+            if let Some(atr) = atr {
+                let range_atr = (candle.high() - candle.low()) / atr;
+                let slot = local.rem_euclid(86_400);
+                let slot_history = slot_ranges.entry(slot).or_default();
+                if slot_history.len() >= config.time_of_day_min {
+                    let window = config.time_of_day_window.max(1);
+                    let start = slot_history.len().saturating_sub(window);
+                    let sum: f64 = slot_history[start..].iter().sum();
+                    time_of_day_baseline[bar] = Some(sum / (slot_history.len() - start) as f64);
+                }
+                slot_history.push(range_atr);
+                let bucket_history = bucket_ranges.entry(bucket).or_default();
+                if bucket_history.len() >= config.seasonality_min {
+                    let window = config.seasonality_window.max(1);
+                    let start = bucket_history.len().saturating_sub(window);
+                    let sum: f64 = bucket_history[start..].iter().sum();
+                    calendar_seasonality_baseline[bar] =
+                        Some(sum / (bucket_history.len() - start) as f64);
+                }
+                bucket_history.push(range_atr);
+            }
             if hour < config.start_hour || hour >= config.end_hour {
                 continue;
             }
-            let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
+            if last_day != Some(day) {
+                if let Some(prior_day) = last_day
+                    && let Some(prior) = days.get(&prior_day)
+                {
+                    previous_day_range = Some((prior.low, prior.high));
+                }
+                last_day = Some(day);
+            }
             let state = days.entry(day).or_insert_with(|| DayState {
                 open: candle.open(),
                 high: candle.high(),
@@ -137,6 +211,7 @@ impl SessionReadings {
                 opening_low: f64::INFINITY,
                 bars: 0,
                 overnight: None,
+                opening_gap: None,
                 vwap_weighted: 0.0,
                 vwap_volume: 0.0,
                 volume_complete: true,
@@ -147,6 +222,7 @@ impl SessionReadings {
                 state.low = candle.low();
                 if let (Some(previous), Some(atr)) = (last_session_close, atr) {
                     state.overnight = Some((candle.open() - previous) / atr);
+                    state.opening_gap = Some((candle.open() - previous) / atr);
                 }
             }
             if state.bars < config.opening_range_bars {
@@ -178,6 +254,26 @@ impl SessionReadings {
             }
             overnight_return[bar] = state.overnight;
             intraday_return[bar] = values.intraday;
+            session_opening_gap[bar] = state.opening_gap;
+            if let Some((prev_low, prev_high)) = previous_day_range {
+                let overlap = (state.high.min(prev_high) - state.low.max(prev_low)).max(0.0);
+                let smaller = (state.high - state.low).min(prev_high - prev_low);
+                if smaller > 0.0 {
+                    session_overlap[bar] = Some(overlap / smaller);
+                }
+            }
+            if let (Some(open_high), Some(open_low), Some(atr)) =
+                (values.opening_high, values.opening_low, atr)
+            {
+                let extension = if candle.close() > open_high {
+                    (candle.close() - open_high) / atr
+                } else if candle.close() < open_low {
+                    (candle.close() - open_low) / atr
+                } else {
+                    0.0
+                };
+                opening_range_extension[bar] = Some(extension);
+            }
             last_session_close = Some(candle.close());
         }
         Self {
@@ -191,6 +287,11 @@ impl SessionReadings {
             overnight_return: ReadingSeries::new(overnight_return),
             intraday_return: ReadingSeries::new(intraday_return),
             calendar_bucket: ReadingSeries::new(calendar_bucket),
+            time_of_day_baseline: ReadingSeries::new(time_of_day_baseline),
+            session_opening_gap: ReadingSeries::new(session_opening_gap),
+            session_overlap: ReadingSeries::new(session_overlap),
+            opening_range_extension: ReadingSeries::new(opening_range_extension),
+            calendar_seasonality_baseline: ReadingSeries::new(calendar_seasonality_baseline),
         }
     }
 }
@@ -203,6 +304,7 @@ struct DayState {
     opening_low: f64,
     bars: usize,
     overnight: Option<f64>,
+    opening_gap: Option<f64>,
     vwap_weighted: f64,
     vwap_volume: f64,
     volume_complete: bool,

@@ -299,6 +299,11 @@ fn signal_session_range_contraction_row_contract() {
         overnight_return: series(vec![None; 2]),
         intraday_return: series(vec![None; 2]),
         calendar_bucket: series(vec![None; 2]),
+        time_of_day_baseline: series(vec![None; 2]),
+        session_opening_gap: series(vec![None; 2]),
+        session_overlap: series(vec![None; 2]),
+        opening_range_extension: series(vec![None; 2]),
+        calendar_seasonality_baseline: series(vec![None; 2]),
     };
     let events =
         SessionEventSeries::compute(&candles, &readings, &sessions, &SessionConfig::utc(), 3_600);
@@ -345,6 +350,11 @@ fn a_new_session_does_not_compare_the_prior_range() {
         overnight_return: series(vec![None; 3]),
         intraday_return: series(vec![None; 3]),
         calendar_bucket: series(vec![None; 3]),
+        time_of_day_baseline: series(vec![None; 3]),
+        session_opening_gap: series(vec![None; 3]),
+        session_overlap: series(vec![None; 3]),
+        opening_range_extension: series(vec![None; 3]),
+        calendar_seasonality_baseline: series(vec![None; 3]),
     };
     let events =
         SessionEventSeries::compute(&candles, &readings, &sessions, &SessionConfig::utc(), 3_600);
@@ -388,6 +398,11 @@ fn a_contiguous_session_boundary_closes_and_opens_without_comparing_ranges() {
         overnight_return: series(vec![None; 3]),
         intraday_return: series(vec![None; 3]),
         calendar_bucket: series(vec![None; 3]),
+        time_of_day_baseline: series(vec![None; 3]),
+        session_opening_gap: series(vec![None; 3]),
+        session_overlap: series(vec![None; 3]),
+        opening_range_extension: series(vec![None; 3]),
+        calendar_seasonality_baseline: series(vec![None; 3]),
     };
     let events =
         SessionEventSeries::compute(&candles, &readings, &sessions, &SessionConfig::utc(), 3_600);
@@ -448,6 +463,11 @@ fn a_within_session_range_expansion_still_emits() {
         overnight_return: series(vec![None; 2]),
         intraday_return: series(vec![None; 2]),
         calendar_bucket: series(vec![None; 2]),
+        time_of_day_baseline: series(vec![None; 2]),
+        session_opening_gap: series(vec![None; 2]),
+        session_overlap: series(vec![None; 2]),
+        opening_range_extension: series(vec![None; 2]),
+        calendar_seasonality_baseline: series(vec![None; 2]),
     };
     let events =
         SessionEventSeries::compute(&candles, &readings, &sessions, &SessionConfig::utc(), 3_600);

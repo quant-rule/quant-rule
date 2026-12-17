@@ -9,6 +9,7 @@
 
 pub mod artifacts;
 mod bundle;
+mod bundle_merge;
 pub mod context;
 mod evidence;
 mod run;
@@ -20,6 +21,6 @@ pub(crate) use evidence::decision_evidence;
 pub use quantrule_backtest::intent::StrategyPosition;
 pub use quantrule_backtest::side::Side;
 pub use run::{
-    StrategyExplainRequest, StrategyOutcome, StrategyRunError, StrategyRunRequest, decision_record,
-    explain, run,
+    StrategyExplainRequest, StrategyModelsRequest, StrategyOutcome, StrategyRunError,
+    StrategyRunRequest, decision_record, explain, run, run_models,
 };

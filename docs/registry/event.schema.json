@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quant-rule.dev/registry/event-contract/v1.json",
+  "title": "QuantRule event contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record_id", "schema_version", "trigger", "event_time", "confirmation", "lifecycle", "available_at", "source_indicator_bindings", "precedence", "source_version"],
+  "properties": {
+    "record_id": { "type": "string", "minLength": 1 },
+    "schema_version": { "const": "quantrule.event-contract/v1" },
+    "code": { "type": "integer", "minimum": 1 },
+    "owner_model": { "type": "string", "minLength": 1 },
+    "trigger": { "type": "string", "minLength": 1 },
+    "event_time": { "type": "string", "minLength": 1 },
+    "confirmation": { "type": "string", "minLength": 1 },
+    "lifecycle": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "available_at": { "type": "string", "minLength": 1 },
+    "observation_resolution_split": { "type": "boolean" },
+    "source_indicator_bindings": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "precedence": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "source_version": { "type": "string", "minLength": 1 }
+  }
+}

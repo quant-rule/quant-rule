@@ -21,6 +21,7 @@ use super::auth_commands::{
 use super::completion::run_completion;
 use super::generated;
 use super::help::run_help;
+use super::model_commands::{model_selection, models};
 use super::overview_commands::overview;
 use super::programme_commands::programme;
 use super::research_commands::{
@@ -109,6 +110,10 @@ fn run(
     }
     let result = match command {
         Command::Programme => programme(&client, globals, stdout),
+        Command::Models => models(&client, globals, stdout),
+        Command::ModelSelection { config_id } => {
+            model_selection(&client, globals, stdout, &config_id)
+        }
         Command::Overview => overview(&client, globals, stdout),
         Command::Health => health(&client, globals, stdout),
         Command::Version => version(&client, globals, stdout),

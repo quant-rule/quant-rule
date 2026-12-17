@@ -54,6 +54,7 @@ impl SessionEventSeries {
     ) -> Self {
         let mut events = Vec::new();
         let mut last_inside_range: Option<f64> = None;
+        let mut previous_extension_sign = 0.0_f64;
         for bar in 0..candles.len() {
             let inside = in_session(sessions, bar);
             let previous_inside = bar > 0 && in_session(sessions, bar - 1);
@@ -63,6 +64,7 @@ impl SessionEventSeries {
                 // session's last in-session range. This includes a contiguous
                 // session whose first bar directly follows the prior close.
                 last_inside_range = None;
+                previous_extension_sign = 0.0;
             }
             let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
             if inside && new_session {
@@ -129,6 +131,28 @@ impl SessionEventSeries {
                     bar,
                     &mut events,
                 );
+                if let Some(extension) = sessions.opening_range_extension.get(bar) {
+                    let sign = if extension.abs() >= config.opening_range_extension_atr {
+                        if extension > 0.0 { 1.0 } else { -1.0 }
+                    } else {
+                        0.0
+                    };
+                    if sign != 0.0 && sign != previous_extension_sign {
+                        push(
+                            &mut events,
+                            codes::SIGNAL_OPENING_RANGE_EXTENSION,
+                            EventType::Signal,
+                            SESSION_SIGNAL_SUBTYPE,
+                            crate::events::source_codes::OPENING_RANGE_EXTENSION_SOURCE_CODE,
+                            timeframe_secs,
+                            bar,
+                            if sign > 0.0 { 1 } else { -1 },
+                            Some(extension),
+                            Some(candles[bar].close()),
+                        );
+                    }
+                    previous_extension_sign = sign;
+                }
             }
             if inside && sessions.session_age.get(bar) == Some(0.0) {
                 overnight_events(sessions, timeframe_secs, bar, &mut events);

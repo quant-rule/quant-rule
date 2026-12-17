@@ -87,8 +87,43 @@ pub struct ExtendedConfig {
     /// Whether the additive wave-one trend/volatility indicators are active.
     ///
     /// The legacy `price-core` bundle path disables this gate so its published
-    /// readings and events stay on the frozen 2026-12-13 surface.
+    /// readings and events stay on the frozen 2026-12-13 surface. The same
+    /// domain-only gate controls the later candidate-model additions.
     pub premise_wave1: bool,
+    /// Trailing window for the historical extreme range ratio.
+    pub extreme_range_window: usize,
+    /// Stochastic lookback window.
+    pub stochastic_window: usize,
+    /// Stochastic %D smoothing.
+    pub stochastic_smooth: usize,
+    /// CCI lookback window.
+    pub cci_window: usize,
+    /// TSI long EMA window.
+    pub tsi_long: usize,
+    /// TSI short EMA window.
+    pub tsi_short: usize,
+    /// Force-index EMA window.
+    pub force_window: usize,
+    /// Choppiness/index path window.
+    pub choppiness_window: usize,
+    /// Observation-to-resolution response window in bars.
+    pub high_activity_response_bars: usize,
+    /// Equal-high/low cluster tolerance in ATR.
+    pub equal_highs_tolerance_atr: f64,
+    /// Measured-move target test tolerance in ATR.
+    pub measured_move_test_atr: f64,
+    /// Opening-range extension threshold in ATR.
+    pub session_extension_atr: f64,
+    /// Same-time-of-day baseline window.
+    pub time_of_day_window: usize,
+    /// Minimum same-slot observations.
+    pub time_of_day_min: usize,
+    /// Calendar-seasonality baseline window.
+    pub seasonality_window: usize,
+    /// Minimum same-bucket observations.
+    pub seasonality_min: usize,
+    /// Panel relative-strength slope window.
+    pub panel_slope_window: usize,
 }
 
 impl ExtendedConfig {
@@ -130,6 +165,23 @@ impl ExtendedConfig {
         fib_test_atr: 0.2,
         band_atr: 0.25,
         premise_wave1: true,
+        extreme_range_window: 100,
+        stochastic_window: 14,
+        stochastic_smooth: 3,
+        cci_window: 20,
+        tsi_long: 25,
+        tsi_short: 13,
+        force_window: 13,
+        choppiness_window: 14,
+        high_activity_response_bars: 3,
+        equal_highs_tolerance_atr: 0.25,
+        measured_move_test_atr: 0.25,
+        session_extension_atr: 1.0,
+        time_of_day_window: 20,
+        time_of_day_min: 10,
+        seasonality_window: 20,
+        seasonality_min: 10,
+        panel_slope_window: 5,
     };
 }
 
@@ -348,6 +400,60 @@ pub struct ExtendedReadings {
     pub bollinger_bandwidth: ReadingSeries,
     /// Chaikin volatility: 10-bar ROC of the 10-bar high-low EMA.
     pub chaikin_volatility: ReadingSeries,
+    /// Stochastic %K.
+    pub stochastic_k: ReadingSeries,
+    /// Stochastic %D.
+    pub stochastic_d: ReadingSeries,
+    /// Commodity Channel Index.
+    pub cci: ReadingSeries,
+    /// True Strength Index.
+    pub tsi: ReadingSeries,
+    /// Force index EMA.
+    pub force_index: ReadingSeries,
+    /// Chaikin oscillator.
+    pub chaikin_oscillator: ReadingSeries,
+    /// Historical extreme range ratio.
+    pub historical_extreme_range_ratio: ReadingSeries,
+    /// Consecutive adverse close changes.
+    pub adverse_close_streak: ReadingSeries,
+    /// Anchored VWAP from the latest confirmed major pivot.
+    pub anchored_vwap: ReadingSeries,
+    /// Relative volume against the same-time-of-day causal baseline.
+    pub rvol_time_of_day: ReadingSeries,
+    /// Candle directional volume pressure.
+    pub close_location_volume_pressure: ReadingSeries,
+    /// Relative price displacement per unit of relative volume.
+    pub price_impact_proxy: ReadingSeries,
+    /// Volume divided by bar range.
+    pub volume_per_range: ReadingSeries,
+    /// Confirmed-pivot rejection direction (+1 low, -1 high).
+    pub confirmed_pivot_rejection: ReadingSeries,
+    /// Equal-highs/lows cluster flag.
+    pub equal_highs_lows_flag: ReadingSeries,
+    /// Equal-highs/lows cluster level.
+    pub equal_highs_lows_level: ReadingSeries,
+    /// Measured-move target price.
+    pub measured_move_target: ReadingSeries,
+    /// Measured-move state (1 hit, 0 pending, -1 invalidated).
+    pub measured_move_target_state: ReadingSeries,
+    /// Chart-pattern ordinal code.
+    pub chart_pattern_code: ReadingSeries,
+    /// Chart-pattern direction.
+    pub chart_pattern_direction: ReadingSeries,
+    /// High-activity/limited-progress observation flag.
+    pub high_activity_limited_progress_flag: ReadingSeries,
+    /// High-activity/limited-progress observation direction.
+    pub high_activity_limited_progress_direction: ReadingSeries,
+    /// Signed consecutive close-direction run length.
+    pub run_length: ReadingSeries,
+    /// Pullback depth from the path-window high.
+    pub pullback_depth: ReadingSeries,
+    /// Bar-overlap ratio over the path window.
+    pub bar_overlap_ratio: ReadingSeries,
+    /// Bar range divided by mean path-window range.
+    pub range_compression_ratio: ReadingSeries,
+    /// Choppiness index.
+    pub choppiness_index: ReadingSeries,
 }
 
 impl ExtendedReadings {
@@ -462,6 +568,33 @@ impl ExtendedReadings {
             bollinger_lower: null(),
             bollinger_bandwidth: null(),
             chaikin_volatility: null(),
+            stochastic_k: null(),
+            stochastic_d: null(),
+            cci: null(),
+            tsi: null(),
+            force_index: null(),
+            chaikin_oscillator: null(),
+            historical_extreme_range_ratio: null(),
+            adverse_close_streak: null(),
+            anchored_vwap: null(),
+            rvol_time_of_day: null(),
+            close_location_volume_pressure: null(),
+            price_impact_proxy: null(),
+            volume_per_range: null(),
+            confirmed_pivot_rejection: null(),
+            equal_highs_lows_flag: null(),
+            equal_highs_lows_level: null(),
+            measured_move_target: null(),
+            measured_move_target_state: null(),
+            chart_pattern_code: null(),
+            chart_pattern_direction: null(),
+            high_activity_limited_progress_flag: null(),
+            high_activity_limited_progress_direction: null(),
+            run_length: null(),
+            pullback_depth: null(),
+            bar_overlap_ratio: null(),
+            range_compression_ratio: null(),
+            choppiness_index: null(),
         }
     }
 
@@ -565,6 +698,11 @@ impl ExtendedReadings {
             chaikin_volatility::chaikin_volatility(candles)
         } else {
             vec![None; len]
+        };
+        let domain_extra = if config.premise_wave1 {
+            DomainExtraReadings::compute(candles, readings, config)
+        } else {
+            DomainExtraReadings::empty(len)
         };
         Self {
             vwap: ReadingSeries::new(vwap),
@@ -673,6 +811,41 @@ impl ExtendedReadings {
             bollinger_lower: ReadingSeries::new(bollinger.lower),
             bollinger_bandwidth: ReadingSeries::new(bollinger.bandwidth),
             chaikin_volatility: ReadingSeries::new(chaikin_volatility),
+            stochastic_k: ReadingSeries::new(domain_extra.stochastic_k),
+            stochastic_d: ReadingSeries::new(domain_extra.stochastic_d),
+            cci: ReadingSeries::new(domain_extra.cci),
+            tsi: ReadingSeries::new(domain_extra.tsi),
+            force_index: ReadingSeries::new(domain_extra.force_index),
+            chaikin_oscillator: ReadingSeries::new(domain_extra.chaikin_oscillator),
+            historical_extreme_range_ratio: ReadingSeries::new(
+                domain_extra.historical_extreme_range_ratio,
+            ),
+            adverse_close_streak: ReadingSeries::new(domain_extra.adverse_close_streak),
+            anchored_vwap: ReadingSeries::new(domain_extra.anchored_vwap),
+            rvol_time_of_day: ReadingSeries::new(domain_extra.rvol_time_of_day),
+            close_location_volume_pressure: ReadingSeries::new(
+                domain_extra.close_location_volume_pressure,
+            ),
+            price_impact_proxy: ReadingSeries::new(domain_extra.price_impact_proxy),
+            volume_per_range: ReadingSeries::new(domain_extra.volume_per_range),
+            confirmed_pivot_rejection: ReadingSeries::new(domain_extra.confirmed_pivot_rejection),
+            equal_highs_lows_flag: ReadingSeries::new(domain_extra.equal_highs_lows_flag),
+            equal_highs_lows_level: ReadingSeries::new(domain_extra.equal_highs_lows_level),
+            measured_move_target: ReadingSeries::new(domain_extra.measured_move_target),
+            measured_move_target_state: ReadingSeries::new(domain_extra.measured_move_target_state),
+            chart_pattern_code: ReadingSeries::new(domain_extra.chart_pattern_code),
+            chart_pattern_direction: ReadingSeries::new(domain_extra.chart_pattern_direction),
+            high_activity_limited_progress_flag: ReadingSeries::new(
+                domain_extra.high_activity_limited_progress_flag,
+            ),
+            high_activity_limited_progress_direction: ReadingSeries::new(
+                domain_extra.high_activity_limited_progress_direction,
+            ),
+            run_length: ReadingSeries::new(domain_extra.run_length),
+            pullback_depth: ReadingSeries::new(domain_extra.pullback_depth),
+            bar_overlap_ratio: ReadingSeries::new(domain_extra.bar_overlap_ratio),
+            range_compression_ratio: ReadingSeries::new(domain_extra.range_compression_ratio),
+            choppiness_index: ReadingSeries::new(domain_extra.choppiness_index),
         }
     }
 }
@@ -681,9 +854,11 @@ mod anatomy;
 mod band;
 mod bollinger;
 mod chaikin_volatility;
+mod domain_extra;
 mod fibonacci;
 mod flow;
 mod ichimoku;
+mod oscillators;
 mod participation;
 mod profile;
 mod shared;
@@ -696,6 +871,7 @@ mod tests;
 
 use self::anatomy::anatomy_series;
 use self::band::band_series;
+use self::domain_extra::DomainExtraReadings;
 use self::fibonacci::fibonacci_series;
 use self::flow::flow_series;
 use self::participation::participation_series;

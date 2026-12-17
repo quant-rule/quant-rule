@@ -81,7 +81,7 @@ const CODE_KEYS: [&str; 11] = [
 ];
 const ROLES: [&str; 3] = ["signal", "context", "diagnostic"];
 const STATUSES: [&str; 4] = ["active", "planned", "retired", "experimental"];
-const TAXONOMIES: [&str; 14] = [
+const TAXONOMIES: [&str; 15] = [
     "trend",
     "momentum",
     "structure",
@@ -96,6 +96,7 @@ const TAXONOMIES: [&str; 14] = [
     "session",
     "calendar",
     "risk",
+    "liquidity",
 ];
 const AFFECTS: [&str; 5] = ["model", "policy", "execution", "portfolio", "benchmark"];
 const PARAMETER_TYPES: [&str; 9] = [
@@ -281,7 +282,7 @@ fn validate(root: &Path, path: &Path, registry: &Value, diagnostics: &mut Vec<Di
         }
         for field in ["inputs", "parameters", "outputs", "events", "tests"] {
             let values = indicator.get(field).and_then(Value::as_array);
-            if values.is_none_or(Vec::is_empty) && field != "events" {
+            if values.is_none_or(Vec::is_empty) && !matches!(field, "events" | "parameters") {
                 diagnostics.push(finding(
                     path,
                     root,
@@ -525,7 +526,7 @@ fn validate(root: &Path, path: &Path, registry: &Value, diagnostics: &mut Vec<Di
         } else {
             let declared = codes.get("sources").and_then(Value::as_object);
             for source in &sources {
-                let numeric = source.as_i64().is_some_and(|code| (1..=64).contains(&code));
+                let numeric = source.as_i64().is_some_and(|code| (1..=94).contains(&code));
                 let registered = source
                     .as_i64()
                     .map(|code| code.to_string())

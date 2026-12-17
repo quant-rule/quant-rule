@@ -103,10 +103,10 @@ pub struct ModelBundle {
     pub period_from: Option<String>,
     /// The requested period end, as written.
     pub period_to: Option<String>,
-    bars: BTreeMap<u64, Vec<BarRow>>,
-    events: BTreeMap<u64, Vec<EventView>>,
-    active_event_codes: Option<BTreeSet<u16>>,
-    measurement_columns: Vec<&'static str>,
+    pub(super) bars: BTreeMap<u64, Vec<BarRow>>,
+    pub(super) events: BTreeMap<u64, Vec<EventView>>,
+    pub(super) active_event_codes: Option<BTreeSet<u16>>,
+    pub(super) measurement_columns: Vec<&'static str>,
 }
 
 impl ModelBundle {
@@ -202,6 +202,31 @@ impl ModelBundle {
             active_event_codes,
             measurement_columns,
         })
+    }
+
+    /// Loads and merges one or more model bundles into one strategy snapshot.
+    ///
+    /// A single path loads the unchanged bundle. Several domain artifacts must
+    /// share identical base bar identity; their measurement columns, states,
+    /// events, and active event sets are unioned with a fail-closed conflict
+    /// check on any value the artifacts both publish.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`StrategyBundleError`] when any artifact is invalid or two
+    /// artifacts disagree on a shared bar or value.
+    pub fn load_many(paths: &[&Path]) -> Result<Self, StrategyBundleError> {
+        super::bundle_merge::load_many(paths)
+    }
+
+    /// Merges several loaded model bundles with strict bar/value agreement.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`StrategyBundleError`] when bundles disagree on bar identity,
+    /// candle values, states, or a shared measurement column.
+    pub fn merge(bundles: Vec<Self>) -> Result<Self, StrategyBundleError> {
+        super::bundle_merge::merge(bundles)
     }
 
     /// Whether the bundle publishes one timeframe.

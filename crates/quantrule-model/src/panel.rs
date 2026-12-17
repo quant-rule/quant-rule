@@ -32,6 +32,8 @@ pub struct PanelConfig {
     pub co_movement_window: usize,
     /// ATR period for the return normalization.
     pub atr_period: usize,
+    /// Window for the relative-strength slope.
+    pub slope_window: usize,
 }
 
 impl PanelConfig {
@@ -41,6 +43,7 @@ impl PanelConfig {
         lead_lag: 2,
         co_movement_window: 20,
         atr_period: 14,
+        slope_window: 5,
     };
 }
 
@@ -59,6 +62,12 @@ pub struct PanelInstrumentReadings {
     pub co_movement: Vec<Option<f64>>,
     /// The cross-sectional return range.
     pub dispersion: Vec<Option<f64>>,
+    /// Relative-strength change over the slope window.
+    pub relative_strength_slope: Vec<Option<f64>>,
+    /// Leadership rotation sign (+1/-1/0).
+    pub leadership_rotation: Vec<Option<f64>>,
+    /// Cross-sectional relative-strength spread.
+    pub cross_asset_spread: Vec<Option<f64>>,
 }
 
 /// The aligned panel readings.
@@ -153,6 +162,9 @@ impl PanelReadings {
                 breadth: vec![None; timestamps.len()],
                 co_movement: vec![None; timestamps.len()],
                 dispersion: vec![None; timestamps.len()],
+                relative_strength_slope: vec![None; timestamps.len()],
+                leadership_rotation: vec![None; timestamps.len()],
+                cross_asset_spread: vec![None; timestamps.len()],
             };
             for position in 0..timestamps.len() {
                 let own = returns[instrument_index][position];
@@ -208,6 +220,22 @@ impl PanelReadings {
                     let low = values.iter().copied().fold(f64::INFINITY, f64::min);
                     readings.dispersion[position] = Some(high - low);
                 }
+                if position >= config.slope_window
+                    && let (Some(current), Some(prior)) = (
+                        readings.relative_strength[position],
+                        readings.relative_strength[position - config.slope_window],
+                    )
+                {
+                    let slope = current - prior;
+                    readings.relative_strength_slope[position] = Some(slope);
+                    readings.leadership_rotation[position] = Some(if slope > 0.0 {
+                        1.0
+                    } else if slope < 0.0 {
+                        -1.0
+                    } else {
+                        0.0
+                    });
+                }
                 if position >= config.lead_lag {
                     let leader = returns[0][position - config.lead_lag];
                     readings.leader_return[position] = leader;
@@ -217,6 +245,20 @@ impl PanelReadings {
                 }
             }
             instruments.insert(instrument.name.to_string(), readings);
+        }
+        for position in 0..timestamps.len() {
+            let spreads: Vec<f64> = instruments
+                .values()
+                .filter_map(|series| series.relative_strength[position])
+                .collect();
+            if spreads.len() >= 2 {
+                let high = spreads.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+                let low = spreads.iter().copied().fold(f64::INFINITY, f64::min);
+                let spread = high - low;
+                for readings in instruments.values_mut() {
+                    readings.cross_asset_spread[position] = Some(spread);
+                }
+            }
         }
         Self {
             timestamps,

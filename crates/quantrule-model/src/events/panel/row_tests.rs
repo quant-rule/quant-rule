@@ -89,6 +89,9 @@ fn panel_readings(
             breadth,
             co_movement: vec![None; len],
             dispersion: vec![None; len],
+            relative_strength_slope: vec![None; len],
+            leadership_rotation: vec![None; len],
+            cross_asset_spread: vec![None; len],
         },
     );
     PanelReadings {
@@ -325,6 +328,9 @@ fn cross_events(len: usize, metric: &str) -> Vec<EventRecord> {
         breadth: vec![None; len],
         co_movement: vec![None; len],
         dispersion: vec![None; len],
+        relative_strength_slope: vec![None; len],
+        leadership_rotation: vec![None; len],
+        cross_asset_spread: vec![None; len],
     };
     let series = match metric {
         "rs" => &mut readings.relative_strength,

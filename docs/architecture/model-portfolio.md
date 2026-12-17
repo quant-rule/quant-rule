@@ -1,7 +1,7 @@
 # Model Portfolio Contract
 
 - Date: 2026-12-17 (UTC)
-- Status: Current for Phase 0/1 contracts and the 13 single-series domain model artifacts
+- Status: Current for Phase 0/1 contracts and the 15 executable domain model artifacts (14 single-series plus the panel cross-asset line)
 - Approval: Human, 2026-12-17 (UTC), `APROVED PROCEED WITH THE FULL IMPLEMENTATION`
 - Scope: model portfolio governance, ownership, contract separation, dependency resolution
 - Claim type: ADR (Architecture Decision)
@@ -56,14 +56,24 @@ effect/evaluation population/hypothesis/composition), evidence (samples/results/
 uncertainty/correction/grade). A runtime model artifact carries computed values
 and provenance only; it carries no validation result, grade, or acceptance state.
 
+Approved model identities, computational dependencies, claim ownership,
+baselines, strategy eligibility, timeframes/availability, artifact resolution,
+and the portfolio manifest are defined by the generated catalog and
+`quantrule.model-portfolio/v1`. Claim relationship classification is in
+`docs/registry/claim-relationships.json` (`computation_dependencies`,
+`semantic_overlap`, `evidence_dependence`, `composition_policy`) and the frozen
+research probe is the only way diagnostic/unaccepted claims are evaluated. See
+[`claim-contract.md`](../model/2026-12-17/claim-contract.md) and
+[`model-research-governance.md`](../governance/2026-12-17/model-research-governance.md).
+
 ## 4. Candidate model inventory
 
 The 15 candidate lines are a design inventory, not a final claim that the areas
-are statistically independent or complete. Thirteen single-series lines have
-executable artifact contracts over existing registry readings/events; `liquidity`
-(no active registry indicator yet) and `cross-asset` (point-in-time panel inputs
-outside the single-series run) remain planned. The fixed list and ownership map
-are generated from `docs/registry/indicators.json` by
+are statistically independent or complete. Fourteen single-series lines have
+executable artifact contracts over existing registry readings/events, and
+`cross-asset` has an executable panel artifact contract over a point-in-time
+`quantrule.model-spec/v2` panel run. The fixed list and ownership map are
+generated from `docs/registry/indicators.json` by
 `crates/quantrule-model/build.rs`.
 
 | Line | Area | Slice status |
@@ -75,12 +85,12 @@ are generated from `docs/registry/indicators.json` by
 | `volume` | volume | Executable |
 | `participation` | participation | Executable |
 | `flow` | flow | Executable |
-| `liquidity` | liquidity | Planned; proxy claims only, not order-book liquidity |
+| `liquidity` | liquidity | Executable; OHLCV proxies only, not order-book liquidity |
 | `price-action` | price_action | Executable |
 | `structure` | structure | Executable |
 | `progression` | progression | Executable |
 | `path` | path | Executable |
-| `cross-asset` | cross_asset | Planned; panel inputs require a separate artifact path |
+| `cross-asset` | cross_asset | Executable over a point-in-time panel run; no forward fill |
 | `session` | session | Executable |
 | `calendar` | calendar | Executable |
 
@@ -107,16 +117,23 @@ declares `active_events` as the owned event identifiers.
 ## 6. Strategy selection
 
 `quantrule.strategy/v12` adds a non-empty `models` list of executable model
-identities. Each registered claim referenced by the strategy must have:
+identities and a `model_baselines` map giving the exact baseline reference for
+each selected model. Each registered claim referenced by the strategy must have:
 
 - an owning candidate model line equal to the selected identity line;
 - a `model_version` equal to one selected model identity;
-- accepted grade A/B, passing predictive status, and non-diagnostic role.
+- accepted grade A/B, passing predictive status, and non-diagnostic role;
+- a timeframe declared by the claim (`claim-timeframe-mismatch` otherwise);
+- a pre-registered `claim_compositions` pair when two claims are related or
+  overlapping under the claim relationship policy
+  (`claim-composition-policy` otherwise);
+- no production reference to a research probe (`research-probe-not-strategy`).
 
 `quantrule.strategy/v11` remains readable and unchanged; a `models` field is
-rejected there. A v12 strategy cannot select a planned model line or a claim
-owned by an unselected model. Model confirmation, strategy confirmation, the
-research probe, and full multi-model orchestration remain later phases.
+rejected there. A v12 strategy cannot select an unknown model line or a claim
+owned by an unselected model. Model confirmation, strategy confirmation, and the
+research probe remain later phases; the stage path consumes one or several
+frozen model artifacts through a model-selection manifest.
 
 ## 7. Evidence and runtime boundary
 

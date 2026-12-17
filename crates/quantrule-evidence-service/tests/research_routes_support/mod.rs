@@ -16,6 +16,7 @@ use quantrule_api::{
     PROFILE_HEADER,
 };
 use quantrule_evidence_service::annotations::{AnnotationStore, MemoryAnnotations};
+use quantrule_evidence_service::governance::MemoryGovernanceStore;
 use quantrule_evidence_service::leader::LeaderLease;
 use quantrule_evidence_service::research::{ImprovementStore, MemoryImprovementStore};
 use quantrule_evidence_service::runs::{MemoryRuns, NewRun, RunStore, derive};
@@ -61,6 +62,7 @@ impl MemoryQueue {
 pub struct Harness {
     pub state: Arc<EvidenceState>,
     pub improvements: Arc<MemoryImprovementStore>,
+    pub governance: Arc<MemoryGovernanceStore>,
     pub runs: Arc<MemoryRuns>,
     pub objects: MemoryObjects,
     pub queue: MemoryQueue,
@@ -141,6 +143,7 @@ pub fn harness() -> Harness {
         data.add_config(&owner, config("cfg_model_only", b"model only", false));
     }
     let improvements = Arc::new(MemoryImprovementStore::default());
+    let governance = Arc::new(MemoryGovernanceStore::default());
     let annotations = Arc::new(MemoryAnnotations::default());
     let runs = Arc::new(MemoryRuns::default());
     let objects = MemoryObjects::default();
@@ -155,6 +158,7 @@ pub fn harness() -> Harness {
         HealthRegistry::new(),
         EvidenceServices {
             improvements: Some(improvements.clone()),
+            governance: Some(governance.clone()),
             annotations: Some(annotations.clone() as Arc<dyn AnnotationStore>),
             runs: Some(runs.clone()),
             outbox: Some(runs.clone()),
@@ -168,6 +172,7 @@ pub fn harness() -> Harness {
     Harness {
         state,
         improvements,
+        governance,
         runs,
         objects,
         queue,

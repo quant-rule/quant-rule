@@ -64,6 +64,36 @@
 | 54 | `ichimoku` | 54 | Base | 0/0/1 | ✅ | per_row_extended_indicators::ichimoku_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 55 | `bollinger_bands` | 55 | 5 Volatility structure | 0/0/1 | ✅ | per_row_extended_indicators::bollinger_bands_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 56 | `chaikin_volatility` | 56 | 5 Volatility structure | 0/0/0 | ✅ | per_row_extended_indicators::chaikin_volatility_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 57 | `stochastic` | 57 | — | 0/0/1 | ✅ | per_row_extended_indicators::stochastic_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 58 | `cci` | 58 | — | 0/0/1 | ✅ | per_row_extended_indicators::cci_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 59 | `tsi` | 59 | — | 0/0/1 | ✅ | per_row_extended_indicators::tsi_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 60 | `historical_extreme_range_ratio` | 60 | — | 0/0/0 | ✅ | per_row_extended_indicators::historical_extreme_range_ratio_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 61 | `adverse_close_streak` | 61 | — | 0/0/0 | ✅ | per_row_extended_indicators::adverse_close_streak_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 62 | `anchored_vwap` | 62 | — | 0/0/1 | ✅ | per_row_extended_indicators::anchored_vwap_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 63 | `rvol_time_of_day` | 63 | — | 0/0/0 | ✅ | per_row_extended_indicators::rvol_time_of_day_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 64 | `high_activity_limited_progress` | 64 | — | 1/0/3 | ✅ | per_row_extended_indicators::high_activity_limited_progress_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 65 | `force_index` | 65 | — | 0/0/1 | ✅ | per_row_extended_indicators::force_index_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 66 | `chaikin_oscillator` | 66 | — | 0/0/0 | ✅ | per_row_extended_indicators::chaikin_oscillator_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 67 | `close_location_volume_pressure` | 67 | — | 0/0/0 | ✅ | per_row_extended_indicators::close_location_volume_pressure_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 68 | `price_impact_proxy` | 68 | — | 0/0/0 | ✅ | per_row_extended_indicators::price_impact_proxy_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 69 | `volume_per_range` | 69 | — | 0/0/0 | ✅ | per_row_extended_indicators::volume_per_range_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 70 | `confirmed_pivot_rejection` | 70 | — | 0/0/2 | ✅ | per_row_extended_indicators::confirmed_pivot_rejection_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 71 | `chart_pattern` | 71 | — | 0/0/1 | ✅ | per_row_extended_indicators::chart_pattern_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 72 | `equal_highs_lows` | 72 | — | 1/0/0 | ✅ | per_row_extended_indicators::equal_highs_lows_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 73 | `measured_move_targets` | 73 | — | 1/0/1 | ✅ | per_row_extended_indicators::measured_move_targets_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 74 | `run_length` | 74 | — | 0/0/0 | ✅ | per_row_extended_indicators::run_length_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 75 | `pullback_depth` | 75 | — | 0/0/0 | ✅ | per_row_extended_indicators::pullback_depth_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 76 | `bar_overlap_ratio` | 76 | — | 0/0/0 | ✅ | per_row_extended_indicators::bar_overlap_ratio_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 77 | `range_compression_ratio` | 77 | — | 0/0/0 | ✅ | per_row_extended_indicators::range_compression_ratio_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 78 | `choppiness_index` | 78 | — | 0/0/0 | ✅ | per_row_extended_indicators::choppiness_index_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 79 | `relative_strength_slope` | 79 | — | 0/0/0 | ✅ | per_row_panel_indicators::relative_strength_slope_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 80 | `leadership_rotation` | 80 | — | 0/0/1 | ✅ | per_row_panel_indicators::leadership_rotation_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 81 | `cross_asset_spread` | 81 | — | 0/0/0 | ✅ | per_row_panel_indicators::cross_asset_spread_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 82 | `time_of_day_baseline` | 82 | — | 0/0/0 | ✅ | per_row_extended_indicators::time_of_day_baseline_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 83 | `session_opening_gap` | 83 | — | 0/0/0 | ✅ | per_row_extended_indicators::session_opening_gap_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 84 | `session_overlap` | 84 | — | 0/0/0 | ✅ | per_row_extended_indicators::session_overlap_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
+| 85 | `opening_range_extension` | 85 | — | 0/0/1 | ✅ | per_row_extended_indicators::opening_range_extension_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 86 | `calendar_seasonality_baseline` | 86 | — | 0/0/0 | ✅ | per_row_extended_indicators::calendar_seasonality_baseline_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
 
 ## Area totals
 
@@ -80,4 +110,4 @@
 | 8 Path and duration | 5 | 0 | 0 | 7 | 7 |
 | 9 Cross-asset | 5 | 0 | 6 | 5 | 11 |
 | 10 Calendar and session | 5 | 2 | 0 | 10 | 12 |
-| **Total** | **56** | **24** | **36** | **97** | **157** |
+| **Total** | **86** | **27** | **36** | **111** | **174** |

@@ -9,7 +9,7 @@ use super::parity::parity_route;
 use super::research;
 use super::stage_fixture::stage_route;
 use super::{
-    FixtureState, Request, Response, canonical_digest, data_version, image_digest, run_id,
+    FixtureState, Request, Response, canonical_digest, data_version, digest, image_digest, run_id,
 };
 
 mod routes;
@@ -250,6 +250,87 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
                         }
                     ]
                 }
+            }),
+        );
+    }
+
+    if path == "/models" && request.method == "GET" {
+        return Response::json(
+            200,
+            &json!({
+                "schema": "quantrule.model-portfolio-view/v1",
+                "registry_version": "2026-12-17.2",
+                "models": [{
+                    "line": "trend",
+                    "area": "trend",
+                    "executable": true,
+                    "indicators": ["ema", "supertrend"],
+                    "owned_events": ["signal.ema_pair_cross", "signal.supertrend_flip"],
+                    "computation_inputs": ["close"],
+                    "claims": [{
+                        "claim_id": "CLM-0237",
+                        "subject": "signal.supertrend_flip",
+                        "kind": "event",
+                        "claim_type": "direction",
+                        "metric": "barrier_net",
+                        "trust_grade": null,
+                        "acceptance_status": "not_accepted",
+                        "predictive_status": "pending",
+                        "eligible": false,
+                        "model_version": "model:trend@2026-12-17",
+                        "owner_model": "trend",
+                        "timeframes": ["1h"]
+                    }],
+                    "eligible_claims": 0,
+                    "total_claims": 1
+                }],
+                "baselines": [{
+                    "baseline_id": "MODEL-2026-12-15-01",
+                    "tier": "model",
+                    "run_id": null,
+                    "improvement_id": "MODEL-2026-12-15-05",
+                    "accepted_by": "Human",
+                    "accepted_on": "2026-12-15",
+                    "scope": "magnitude claim set",
+                    "supersedes": null,
+                    "created_at": "2026-12-15T00:00:00Z"
+                }]
+            }),
+        );
+    }
+    if let Some(config_id) = path.strip_prefix("/models/selection/")
+        && request.method == "GET"
+    {
+        return Response::json(
+            200,
+            &json!({
+                "schema": "quantrule.model-selection-view/v1",
+                "config_id": config_id,
+                "strategy_id": "strategy:trend-test@2026-12-17",
+                "selection_digest": digest('f'),
+                "selected_models": [{
+                    "model_id": "model:trend@2026-12-17",
+                    "owner_model": "trend",
+                    "baseline_ref": "MODEL-TREND-TEST-01",
+                    "executable": true,
+                    "claim_ids": ["CLM-0237"],
+                    "claims": [{
+                        "claim_id": "CLM-0237",
+                        "subject": "signal.supertrend_flip",
+                        "kind": "event",
+                        "claim_type": "direction",
+                        "metric": "barrier_net",
+                        "trust_grade": null,
+                        "acceptance_status": "not_accepted",
+                        "predictive_status": "pending",
+                        "eligible": false,
+                        "model_version": "model:trend@2026-12-17",
+                        "owner_model": "trend",
+                        "timeframes": ["1h"]
+                    }],
+                    "eligible_claims": 0,
+                    "total_claims": 1
+                }]
             }),
         );
     }

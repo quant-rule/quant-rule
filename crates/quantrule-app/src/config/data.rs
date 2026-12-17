@@ -41,6 +41,17 @@ pub struct DataConfig {
     pub max_candles: usize,
     /// The declared trading calendar; defaults to 24×7.
     pub session: TradingCalendar,
+    /// Price quotation/denomination; legacy configs use the documented source
+    /// quote convention.
+    pub price_denomination: String,
+    /// Volume denomination; never inferred as interchangeable.
+    pub volume_denomination: String,
+    /// Documented timestamp convention (`open` or `close`).
+    pub timestamp_convention: String,
+    /// Adjustment policy (`raw`, `split`, `back`, or `continuous`).
+    pub adjustment_policy: String,
+    /// Frozen instrument-universe membership version.
+    pub universe_version: String,
 }
 
 /// The M1 source file.
@@ -68,6 +79,11 @@ pub fn parse(value: &Value, file: &str, base: &Path) -> Result<DataConfig, Confi
             "available_timeframes",
             "max_candles",
             "session",
+            "price_denomination",
+            "volume_denomination",
+            "timestamp_convention",
+            "adjustment_policy",
+            "universe_version",
         ],
     )?;
     read::schema(file, object, "quantrule.data/v3")?;
@@ -164,6 +180,61 @@ pub fn parse(value: &Value, file: &str, base: &Path) -> Result<DataConfig, Confi
         )
     })?;
 
+    let price_denomination = optional_metadata(
+        file,
+        "$.price_denomination",
+        object,
+        "price_denomination",
+        "quote_currency",
+    )?;
+    let volume_denomination = optional_metadata(
+        file,
+        "$.volume_denomination",
+        object,
+        "volume_denomination",
+        "source_volume_units",
+    )?;
+    let timestamp_convention = optional_metadata(
+        file,
+        "$.timestamp_convention",
+        object,
+        "timestamp_convention",
+        "open",
+    )?;
+    if !matches!(timestamp_convention.as_str(), "open" | "close") {
+        return Err(ConfigError::range(
+            file,
+            "$.timestamp_convention",
+            "open or close",
+            &timestamp_convention,
+        ));
+    }
+    let adjustment_policy = optional_metadata(
+        file,
+        "$.adjustment_policy",
+        object,
+        "adjustment_policy",
+        "raw",
+    )?;
+    if !matches!(
+        adjustment_policy.as_str(),
+        "raw" | "split" | "back" | "continuous"
+    ) {
+        return Err(ConfigError::range(
+            file,
+            "$.adjustment_policy",
+            "raw, split, back, or continuous",
+            &adjustment_policy,
+        ));
+    }
+    let universe_version = optional_metadata(
+        file,
+        "$.universe_version",
+        object,
+        "universe_version",
+        "single-series-v1",
+    )?;
+
     Ok(DataConfig {
         source: DataSource {
             path: base.join(source_path),
@@ -177,7 +248,25 @@ pub fn parse(value: &Value, file: &str, base: &Path) -> Result<DataConfig, Confi
         available_timeframes,
         max_candles,
         session,
+        price_denomination,
+        volume_denomination,
+        timestamp_convention,
+        adjustment_policy,
+        universe_version,
     })
+}
+
+fn optional_metadata(
+    file: &str,
+    path: &str,
+    object: &serde_json::Map<String, Value>,
+    key: &str,
+    default: &str,
+) -> Result<String, ConfigError> {
+    match object.get(key) {
+        None => Ok(default.to_owned()),
+        Some(value) => read::non_empty_string(file, path, value).map(str::to_owned),
+    }
 }
 
 /// Cross-check a v5 run's data and model files without resolving its packs.

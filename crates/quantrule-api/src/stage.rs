@@ -148,6 +148,13 @@ pub enum StageInput {
         /// The model bundle manifest digest.
         model_artifact_id: Digest,
     },
+    /// Two or more frozen model artifacts a strategy stage consumes together.
+    ModelArtifacts {
+        /// Canonical digest over the ordered model artifact identities.
+        selection_digest: Digest,
+        /// The required model artifact identities, sorted and unique.
+        model_artifact_ids: Vec<Digest>,
+    },
     /// The frozen decisions artifact the portfolio stage consumes.
     DecisionsArtifact {
         /// The decisions bundle digest.
@@ -155,13 +162,159 @@ pub enum StageInput {
     },
 }
 
+/// The schema token of a model-selection manifest.
+pub const MODEL_SELECTION_MANIFEST_SCHEMA: &str = "quantrule.model-selection/v1";
+
+/// One selected model in a model-selection manifest.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ModelSelectionEntry {
+    /// Exact selected model identity, such as `model:trend@2026-12-17`.
+    pub model_id: String,
+    /// Model identity recorded by the upstream model stage.
+    pub model_version: String,
+    /// Content-addressed upstream model artifact.
+    pub model_artifact_id: Digest,
+    /// Exact model baseline reference declared for the selection, when known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub baseline_ref: Option<String>,
+}
+
+/// A reference-only manifest of the models a strategy stage consumed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ModelSelectionManifest {
+    /// Schema token.
+    pub schema: String,
+    /// Dataset the selected artifacts consumed.
+    pub data_version: Digest,
+    /// Configuration that declared the selection.
+    pub config_id: String,
+    /// Canonical configuration hash.
+    pub config_hash: Digest,
+    /// Canonical digest over the selected model artifact identities.
+    pub selection_digest: Digest,
+    /// Selected models in deterministic order.
+    pub models: Vec<ModelSelectionEntry>,
+    /// Always false; a stage selection is diagnostic.
+    pub evidence: bool,
+}
+
+impl ModelSelectionManifest {
+    /// Build a manifest after validating the selected order and digest.
+    ///
+    /// # Errors
+    ///
+    /// Returns a message when the selection is empty, unsorted, duplicated, or
+    /// disagrees with its selection digest.
+    pub fn new(
+        data_version: Digest,
+        config_id: String,
+        config_hash: Digest,
+        selection_digest: Digest,
+        mut models: Vec<ModelSelectionEntry>,
+    ) -> Result<Self, String> {
+        if models.len() < 2 {
+            return Err("a model-selection manifest names at least two models".to_owned());
+        }
+        models.sort_by(|left, right| left.model_id.cmp(&right.model_id));
+        if models
+            .windows(2)
+            .any(|pair| pair[0].model_id == pair[1].model_id)
+        {
+            return Err("a model-selection manifest repeats a model identity".to_owned());
+        }
+        let ids: Vec<Digest> = models
+            .iter()
+            .map(|entry| entry.model_artifact_id.clone())
+            .collect();
+        let expected = StageInput::model_artifacts(ids).map_err(|error| error.to_string())?;
+        if expected.digest() != &selection_digest {
+            return Err("the selection digest does not match the model artifacts".to_owned());
+        }
+        Ok(Self {
+            schema: MODEL_SELECTION_MANIFEST_SCHEMA.to_owned(),
+            data_version,
+            config_id,
+            config_hash,
+            selection_digest,
+            models,
+            evidence: false,
+        })
+    }
+
+    /// Whether the manifest is internally consistent.
+    #[must_use]
+    pub fn is_valid(&self) -> bool {
+        if self.schema != MODEL_SELECTION_MANIFEST_SCHEMA
+            || self.evidence
+            || self.models.len() < 2
+            || self
+                .models
+                .windows(2)
+                .any(|pair| pair[0].model_id >= pair[1].model_id)
+        {
+            return false;
+        }
+        let ids: Vec<Digest> = self
+            .models
+            .iter()
+            .map(|entry| entry.model_artifact_id.clone())
+            .collect();
+        StageInput::model_artifacts(ids).is_ok_and(|input| input.digest() == &self.selection_digest)
+    }
+}
+
 impl StageInput {
+    /// Build a canonical multi-model input, sorting and deduplicating artifacts.
+    ///
+    /// # Errors
+    ///
+    /// Returns a message when no model artifact is named.
+    pub fn model_artifacts(mut model_artifact_ids: Vec<Digest>) -> Result<Self, String> {
+        if model_artifact_ids.is_empty() {
+            return Err("a model selection needs at least one model artifact".to_owned());
+        }
+        model_artifact_ids.sort();
+        model_artifact_ids.dedup();
+        let mut bytes = b"quantrule.stage-model-selection/v1\n".to_vec();
+        for digest in &model_artifact_ids {
+            bytes.extend_from_slice(digest.as_hex().as_bytes());
+            bytes.push(b'\n');
+        }
+        Ok(Self::ModelArtifacts {
+            selection_digest: Digest::sha256(&bytes),
+            model_artifact_ids,
+        })
+    }
+
+    /// Whether a multi-model input carries a canonical sorted unique list and
+    /// the digest derived from it.
+    #[must_use]
+    pub fn is_consistent(&self) -> bool {
+        match self {
+            Self::ModelArtifacts {
+                selection_digest,
+                model_artifact_ids,
+            } => {
+                !model_artifact_ids.is_empty()
+                    && model_artifact_ids.windows(2).all(|pair| pair[0] < pair[1])
+                    && Self::model_artifacts(model_artifact_ids.clone())
+                        .is_ok_and(|input| input.digest() == selection_digest)
+            }
+            Self::DataVersion { .. }
+            | Self::ModelArtifact { .. }
+            | Self::DecisionsArtifact { .. } => true,
+        }
+    }
+
     /// The wire and storage token of the input kind.
     #[must_use]
     pub fn label(&self) -> &'static str {
         match self {
             Self::DataVersion { .. } => "data_version",
             Self::ModelArtifact { .. } => "model_artifact",
+            Self::ModelArtifacts { .. } => "model_artifacts",
             Self::DecisionsArtifact { .. } => "decisions_artifact",
         }
     }
@@ -172,6 +325,9 @@ impl StageInput {
         match self {
             Self::DataVersion { data_version } => data_version,
             Self::ModelArtifact { model_artifact_id } => model_artifact_id,
+            Self::ModelArtifacts {
+                selection_digest, ..
+            } => selection_digest,
             Self::DecisionsArtifact {
                 decisions_artifact_id,
             } => decisions_artifact_id,
@@ -183,15 +339,32 @@ impl StageInput {
     pub fn data_version(&self) -> Option<&Digest> {
         match self {
             Self::DataVersion { data_version } => Some(data_version),
-            Self::ModelArtifact { .. } | Self::DecisionsArtifact { .. } => None,
+            Self::ModelArtifact { .. }
+            | Self::ModelArtifacts { .. }
+            | Self::DecisionsArtifact { .. } => None,
         }
     }
 
-    /// The model artifact identity, when this is a strategy-stage input.
+    /// The single model artifact identity, when this is a one-model strategy
+    /// stage input.
     #[must_use]
     pub fn model_artifact_id(&self) -> Option<&Digest> {
         match self {
             Self::ModelArtifact { model_artifact_id } => Some(model_artifact_id),
+            Self::DataVersion { .. }
+            | Self::ModelArtifacts { .. }
+            | Self::DecisionsArtifact { .. } => None,
+        }
+    }
+
+    /// The ordered model artifact identities a strategy stage consumes.
+    #[must_use]
+    pub fn model_artifact_ids(&self) -> Option<Vec<Digest>> {
+        match self {
+            Self::ModelArtifact { model_artifact_id } => Some(vec![model_artifact_id.clone()]),
+            Self::ModelArtifacts {
+                model_artifact_ids, ..
+            } => Some(model_artifact_ids.clone()),
             Self::DataVersion { .. } | Self::DecisionsArtifact { .. } => None,
         }
     }
@@ -203,7 +376,9 @@ impl StageInput {
             Self::DecisionsArtifact {
                 decisions_artifact_id,
             } => Some(decisions_artifact_id),
-            Self::DataVersion { .. } | Self::ModelArtifact { .. } => None,
+            Self::DataVersion { .. } | Self::ModelArtifact { .. } | Self::ModelArtifacts { .. } => {
+                None
+            }
         }
     }
 
@@ -214,6 +389,7 @@ impl StageInput {
             (kind, self),
             (StageKind::Model, Self::DataVersion { .. })
                 | (StageKind::Strategy, Self::ModelArtifact { .. })
+                | (StageKind::Strategy, Self::ModelArtifacts { .. })
                 | (StageKind::Portfolio, Self::DecisionsArtifact { .. })
         )
     }
@@ -235,7 +411,7 @@ impl StageRunRequest {
     /// Whether the input belongs to the requested stage kind.
     #[must_use]
     pub fn is_consistent(&self) -> bool {
-        self.input.matches(self.kind)
+        self.input.matches(self.kind) && self.input.is_consistent()
     }
 }
 
@@ -597,12 +773,51 @@ mod tests {
         assert_eq!(data.data_version(), Some(&digest(b"data")));
         assert_eq!(data.model_artifact_id(), None);
         assert_eq!(model.model_artifact_id(), Some(&digest(b"model")));
+        assert_eq!(model.model_artifact_ids(), Some(vec![digest(b"model")]));
         assert_eq!(model.decisions_artifact_id(), None);
         assert_eq!(
             decisions.decisions_artifact_id(),
             Some(&digest(b"decisions"))
         );
         assert_eq!(decisions.data_version(), None);
+    }
+
+    #[test]
+    fn a_multi_model_input_is_canonical_and_matches_only_strategy() {
+        let first = digest(b"model-a");
+        let second = digest(b"model-b");
+        let input = StageInput::model_artifacts(vec![second.clone(), first.clone(), first.clone()])
+            .expect("multi-model input");
+        assert!(input.is_consistent());
+        assert!(input.matches(StageKind::Strategy));
+        assert!(!input.matches(StageKind::Model));
+        assert_eq!(input.label(), "model_artifacts");
+        assert_eq!(
+            input.model_artifact_ids(),
+            Some(vec![
+                if first <= second {
+                    first.clone()
+                } else {
+                    second.clone()
+                },
+                if first <= second { second } else { first }
+            ])
+        );
+        assert!(StageInput::model_artifacts(Vec::new()).is_err());
+        let text = serde_json::to_string(&input).expect("encode");
+        assert_eq!(
+            serde_json::from_str::<StageInput>(&text).expect("decode"),
+            input
+        );
+        let mut forged = input.clone();
+        if let StageInput::ModelArtifacts {
+            selection_digest, ..
+        } = &mut forged
+        {
+            *selection_digest = digest(b"forged");
+        }
+        assert!(!forged.is_consistent());
+        assert!(!forged.matches(StageKind::Strategy) || !forged.is_consistent());
     }
 
     #[test]

@@ -312,6 +312,22 @@ fn parse_options<'a>(
     Ok(options)
 }
 
+fn parse_model(args: &[String]) -> Result<Command, ParseError> {
+    let (name, rest) = args
+        .split_first()
+        .ok_or_else(|| ParseError::Usage(usage("model selection")))?;
+    match name.as_str() {
+        "selection" => {
+            let line = usage("model selection");
+            single(rest, line.as_str()).map(|config_id| Command::ModelSelection { config_id })
+        }
+        _ => Err(ParseError::Usage(format!(
+            "model expects selection\n{}",
+            usage("model selection")
+        ))),
+    }
+}
+
 /// Parse an option value from the argv.
 fn parse_command(rest: &[String]) -> Result<Command, ParseError> {
     let (name, args) = rest
@@ -326,6 +342,11 @@ fn parse_command(rest: &[String]) -> Result<Command, ParseError> {
             let line = usage("programme");
             no_arguments(args, line.as_str()).map(|()| Command::Programme)
         }
+        "models" => {
+            let line = usage("models");
+            no_arguments(args, line.as_str()).map(|()| Command::Models)
+        }
+        "model" => parse_model(args),
         "overview" => {
             let line = usage("overview");
             no_arguments(args, line.as_str()).map(|()| Command::Overview)

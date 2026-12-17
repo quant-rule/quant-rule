@@ -141,6 +141,11 @@ async fn main() -> Result<(), RuntimeError> {
         Arc::new(quantrule_evidence_service::research::PgImprovementStore::new(pool.clone()))
             as Arc<dyn ImprovementStore>
     });
+    let governance: Option<Arc<dyn quantrule_evidence_service::governance::GovernanceStore>> =
+        pool.as_ref().map(|pool| {
+            Arc::new(quantrule_evidence_service::governance::PgGovernanceStore::new(pool.clone()))
+                as Arc<dyn quantrule_evidence_service::governance::GovernanceStore>
+        });
     let lineage: Option<LineageHandle> = pool
         .as_ref()
         .map(|pool| Arc::new(PgLineage::new(pool.clone())) as Arc<dyn RunLineageStore>);
@@ -183,6 +188,7 @@ async fn main() -> Result<(), RuntimeError> {
             stage_outbox,
             hypotheses,
             improvements,
+            governance,
             lineage,
             annotations: annotations.as_ref().map(Arc::clone),
             objects: Some(Arc::clone(&objects)),

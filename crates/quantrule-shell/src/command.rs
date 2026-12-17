@@ -14,6 +14,7 @@ mod dispatch;
 #[allow(dead_code)]
 pub(crate) mod generated;
 pub(crate) mod help;
+mod model_commands;
 mod overview_commands;
 mod parse;
 mod programme_commands;

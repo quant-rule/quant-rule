@@ -190,7 +190,29 @@ result. A failed cell is retired; it is not retried with a variant.
 - A cell agent may not add, remove, or retune an event after seeing a result.
 - A failed exploratory cell is retired; it is not retried with a variant.
 
-## 7. Model trust grades
+## 7. Model trust grades and evidence levels
+
+Grades A/B/C/D use the centralized rubric in
+[`claim-contract.md`](../model/2026-12-17/claim-contract.md); thresholds are
+metric- and construct-specific and frozen before outcomes. Grade A/B never
+implies statistical independence between models.
+
+Three stages are explicit: **model development** (`model_dev`, exploratory),
+**claim promotion** (frozen primary hypotheses, effect, horizon, thresholds),
+and **one-shot validation** on the untouched model-confirmation partition.
+Every explored indicator, parameter, threshold, model, horizon, variant,
+abandoned programme, and strategy combination is recorded in the append-only
+experiment ledger; the programme-wide multiplicity correction covers that
+search space. Model confirmation and strategy confirmation are separate
+untouched partitions; model-subset selection is a separate pre-registered
+strategy experiment.
+
+A candidate diagnosis is evaluated only through a frozen **research probe**:
+fixed evaluation rules, control strategy, execution config, portfolio config,
+and manifest hash frozen before the run. Probe output feeds model-tier
+evaluation and the Quant Validator; it never accepts a claim or enters
+production strategy selection. Production strategy parsing rejects pending,
+unaccepted, diagnostic, foreign, and probe references.
 
 | Grade | Meaning | Allowed use |
 |---|---|---|

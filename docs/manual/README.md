@@ -59,7 +59,7 @@ reference tables.
 
 A table carries the same information more clearly than prose, and
 `qr-governance check --checker manual` enforces the chapter table, the
-101 command rows, the screen and tab rows, and the six-section shape for chapters
+103 command rows, the screen and tab rows, and the six-section shape for chapters
 1–8.
 
 ## 4. Evidence labels
@@ -82,7 +82,7 @@ artifact and recomputes the rest.
 
 ## 5. Journey tutorials
 
-These tutorials show the same product from eight entry points:
+These tutorials show the same product from nine entry points:
 
 | Tutorial | Teaches |
 |---|---|
@@ -91,6 +91,7 @@ These tutorials show the same product from eight entry points:
 | [Run a backtest](../tutorials/2026-11-12/01-run-a-backtest.md) | The browser journey from upload to digest |
 | [End-to-end verification](../tutorials/2026-11-17/end-to-end-verification.md) | `make up`, `make verify`, and the two-run digest |
 | [Research artifacts from the client](../tutorials/2026-11-22/research-artifacts-client.md) | Pack lifecycle, signal compute/read, and run lineage |
+| [Model portfolio roster and selection](../tutorials/2026-12-17/model-portfolio.md) | Model roster, claim grades, baselines, and v12 model selection |
 | [Runtime observability](../tutorials/2026-11-22/runtime-observability.md) | Metrics, JSON logs, and request/trace ids |
 | [Simulation](18-simulation.md) | A recorded bundle → windows → marks/oracle → check → exit lab |
 | [Records and evidence](19-records.md) | Result vs evidence vs report, and where each one lives |

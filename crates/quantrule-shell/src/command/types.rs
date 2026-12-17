@@ -99,6 +99,13 @@ pub(crate) enum Command {
     },
     /// Read the research programme context.
     Programme,
+    /// Read the model portfolio roster, claim grades, and baselines.
+    Models,
+    /// Read one configuration's v12 model selection.
+    ModelSelection {
+        /// The configuration id.
+        config_id: String,
+    },
     /// Read the trader overview.
     Overview,
     /// Read the gateway's health report.

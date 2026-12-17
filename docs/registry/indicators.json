@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2026-12-17.1",
+  "version": "2026-12-17.2",
   "indicators": [
     {
       "id": "ema",
@@ -521,8 +521,8 @@
       "name": "Absorption",
       "taxonomy": "participation",
       "role": "signal",
-      "claim": "High volume with a small range at VWAP or POC marks absorption; the next bar's break or rejection is directional.",
-      "formula": "AB = RV5 >= 2 and range/ATR <= 0.6 and min(|C-VWAP|,|C-POC|) <= 0.25 ATR; AS=RV5/(range/ATR)",
+      "claim": "High volume with a small range at VWAP or POC is a high-activity limited-progress observation; absorption is a labelled market hypothesis only, not an observed order-book fact.",
+      "formula": "AB = RV5 >= 2 and range/ATR <= 0.6 and min(|C-VWAP|,|C-POC|) <= 0.25 ATR; AS=RV5/(range/ATR); legacy price-core alias of high_activity_limited_progress observation",
       "inputs": [
         "open",
         "high",
@@ -1994,6 +1994,906 @@
         "edge_cases"
       ],
       "status": "active"
+    },
+    {
+      "id": "stochastic",
+      "code": 57,
+      "name": "Stochastic oscillator",
+      "taxonomy": "momentum",
+      "role": "signal",
+      "claim": "A %K/%D cross is followed by directional continuation more often than the matched barrier base.",
+      "formula": "K=100*(close-lowest(low,n))/(highest(high,n)-lowest(low,n)); D=EMA(K,3); n=14",
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "parameters": [
+        "model.stochastic.window",
+        "model.stochastic.smooth"
+      ],
+      "outputs": [
+        "stochastic_k",
+        "stochastic_d"
+      ],
+      "availability": "bar 13 for K and 15 for D",
+      "events": [
+        "signal.stochastic_cross"
+      ],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "cci",
+      "code": 58,
+      "name": "Commodity Channel Index",
+      "taxonomy": "momentum",
+      "role": "signal",
+      "claim": "A crossing of the CCI threshold is followed by directional continuation more often than the matched barrier base.",
+      "formula": "TP=(H+L+C)/3; CCI=(TP-SMA(TP,20))/(0.015*mean(abs(TP-SMA),20))",
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "parameters": [
+        "model.cci.window",
+        "model.cci.scale"
+      ],
+      "outputs": [
+        "cci"
+      ],
+      "availability": "bar 19",
+      "events": [
+        "signal.cci_threshold"
+      ],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "tsi",
+      "code": 59,
+      "name": "True Strength Index",
+      "taxonomy": "momentum",
+      "role": "signal",
+      "claim": "A TSI zero cross is followed by directional continuation more often than the matched barrier base.",
+      "formula": "TSI=100*EMA(EMA(change,25),13)/EMA(EMA(abs(change),25),13)",
+      "inputs": [
+        "close"
+      ],
+      "parameters": [
+        "model.tsi.long",
+        "model.tsi.short"
+      ],
+      "outputs": [
+        "tsi"
+      ],
+      "availability": "bar 37",
+      "events": [
+        "signal.tsi_cross"
+      ],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "historical_extreme_range_ratio",
+      "code": 60,
+      "name": "Historical extreme range ratio",
+      "taxonomy": "risk",
+      "role": "context",
+      "claim": "The current range relative to its trailing historical extreme is a historical risk context, never a forward tail forecast.",
+      "formula": "range / max(range, trailing n); n=100",
+      "inputs": [
+        "high",
+        "low"
+      ],
+      "parameters": [
+        "model.extreme_range.window"
+      ],
+      "outputs": [
+        "historical_extreme_range_ratio"
+      ],
+      "availability": "bar 99",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "adverse_close_streak",
+      "code": 61,
+      "name": "Adverse close streak",
+      "taxonomy": "risk",
+      "role": "context",
+      "claim": "Consecutive adverse close changes describe price-path persistence and never losing trades.",
+      "formula": "count of consecutive close[t] < close[t-1] ending at bar t",
+      "inputs": [
+        "close"
+      ],
+      "parameters": [],
+      "outputs": [
+        "adverse_close_streak"
+      ],
+      "availability": "bar 0 onward",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "anchored_vwap",
+      "code": 62,
+      "name": "Anchored VWAP",
+      "taxonomy": "volume",
+      "role": "context",
+      "claim": "A reclaim of the reconstructed OHLCV anchored VWAP is followed by directional continuation more often than a matched non-event baseline.",
+      "formula": "sum(TP*V) / sum(V) from the latest confirmed major pivot occurrence through the current bar; TP=(H+L+C)/3",
+      "inputs": [
+        "high",
+        "low",
+        "close",
+        "volume",
+        "pivots"
+      ],
+      "parameters": [
+        "model.anchored_vwap.anchor_scale"
+      ],
+      "outputs": [
+        "anchored_vwap"
+      ],
+      "availability": "first confirmed major pivot with complete positive volume",
+      "events": [
+        "signal.anchored_vwap_reclaim"
+      ],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "rvol_time_of_day",
+      "code": 63,
+      "name": "Time-of-day relative volume",
+      "taxonomy": "participation",
+      "role": "context",
+      "claim": "Relative volume versus a causal same-time-of-day baseline describes abnormal activity; it is context, not a direction alone.",
+      "formula": "volume / mean(volume of prior same time-of-day bars, window 20, min 10 eligible)",
+      "inputs": [
+        "volume"
+      ],
+      "parameters": [
+        "model.rvol_tod.window",
+        "model.rvol_tod.min"
+      ],
+      "outputs": [
+        "rvol_time_of_day"
+      ],
+      "availability": "10 eligible prior same-slot bars with volume",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "high_activity_limited_progress",
+      "code": 64,
+      "name": "High activity limited progress",
+      "taxonomy": "participation",
+      "role": "signal",
+      "claim": "A high-activity limited-progress observation is followed by a classified resolution in the response window; absorption remains a labelled hypothesis.",
+      "formula": "RV5>=2 and range/ATR<=0.6; observation at t, resolution at t+3 classified by close vs observation high/low +/-0.2 ATR",
+      "inputs": [
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "atr",
+        "vwap",
+        "poc"
+      ],
+      "parameters": [
+        "model.absorption.volume",
+        "model.absorption.range_atr",
+        "model.absorption.level_atr",
+        "model.high_activity.response_bars"
+      ],
+      "outputs": [
+        "high_activity_limited_progress_flag",
+        "high_activity_limited_progress_direction"
+      ],
+      "availability": "observation at observation bar close; resolution at observation+3 close",
+      "events": [
+        "level.high_activity_limited_progress_test",
+        "signal.high_activity_limited_progress",
+        "signal.high_activity_resolution_break",
+        "signal.high_activity_resolution_rejection"
+      ],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "force_index",
+      "code": 65,
+      "name": "Force index",
+      "taxonomy": "flow",
+      "role": "context",
+      "claim": "A force-index zero cross is followed by directional continuation more often than a matched barrier base.",
+      "formula": "FI=EMA(13,(close[t]-close[t-1])*volume)",
+      "inputs": [
+        "close",
+        "volume"
+      ],
+      "parameters": [
+        "model.force_index.window"
+      ],
+      "outputs": [
+        "force_index"
+      ],
+      "availability": "bar 13 with volume",
+      "events": [
+        "signal.force_index_cross"
+      ],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "chaikin_oscillator",
+      "code": 66,
+      "name": "Chaikin oscillator",
+      "taxonomy": "flow",
+      "role": "context",
+      "claim": "The Chaikin oscillator sign describes accumulation/distribution context and conditions flow claims.",
+      "formula": "EMA(AD,3)-EMA(AD,10); AD uses close-location volume flow",
+      "inputs": [
+        "high",
+        "low",
+        "close",
+        "volume"
+      ],
+      "parameters": [
+        "model.chaikin_oscillator.fast",
+        "model.chaikin_oscillator.slow"
+      ],
+      "outputs": [
+        "chaikin_oscillator"
+      ],
+      "availability": "bar 9 with complete volume",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "close_location_volume_pressure",
+      "code": 67,
+      "name": "Close-location volume pressure",
+      "taxonomy": "liquidity",
+      "role": "context",
+      "claim": "Candle directional volume pressure measures close location and volume, not order-flow imbalance or order-book liquidity.",
+      "formula": "(2*(close-low)/(high-low)-1)*volume/mean(volume,5); null on zero range or missing volume",
+      "inputs": [
+        "high",
+        "low",
+        "close",
+        "volume"
+      ],
+      "parameters": [
+        "model.rvol.fast"
+      ],
+      "outputs": [
+        "close_location_volume_pressure"
+      ],
+      "availability": "per-bar with range and volume",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "price_impact_proxy",
+      "code": 68,
+      "name": "Price impact proxy",
+      "taxonomy": "liquidity",
+      "role": "context",
+      "claim": "Relative price displacement per unit of relative activity is an OHLCV liquidity proxy, not actual market impact.",
+      "formula": "(|close[t]-close[t-1]|/ATR[t])/RV5; null on missing/zero ATR, volume, or fast mean",
+      "inputs": [
+        "close",
+        "atr",
+        "volume"
+      ],
+      "parameters": [
+        "model.rvol.fast"
+      ],
+      "outputs": [
+        "price_impact_proxy"
+      ],
+      "availability": "bar 4 with ATR and volume",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "volume_per_range",
+      "code": 69,
+      "name": "Volume per range",
+      "taxonomy": "liquidity",
+      "role": "context",
+      "claim": "Volume per unit bar range is a thinness proxy, not order-book liquidity.",
+      "formula": "volume/(high-low); null on zero range or missing volume",
+      "inputs": [
+        "high",
+        "low",
+        "volume"
+      ],
+      "parameters": [],
+      "outputs": [
+        "volume_per_range"
+      ],
+      "availability": "per-bar with range and volume",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "confirmed_pivot_rejection",
+      "code": 70,
+      "name": "Confirmed pivot rejection",
+      "taxonomy": "liquidity",
+      "role": "signal",
+      "claim": "A wick beyond a confirmed major pivot extreme followed by a close back inside within ATR predicts reversal more often than a matched non-event baseline; liquidity sweep is a labelled hypothesis.",
+      "formula": "high > confirmed pivot high and close < pivot high and close >= pivot high-ATR -> bearish; symmetric low -> bullish",
+      "inputs": [
+        "high",
+        "low",
+        "close",
+        "atr",
+        "pivots"
+      ],
+      "parameters": [
+        "model.pivots.major"
+      ],
+      "outputs": [
+        "confirmed_pivot_rejection"
+      ],
+      "availability": "at or after pivot confirmation bar",
+      "events": [
+        "signal.confirmed_pivot_rejection_high",
+        "signal.confirmed_pivot_rejection_low"
+      ],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "chart_pattern",
+      "code": 71,
+      "name": "Chart pattern",
+      "taxonomy": "price_action",
+      "role": "signal",
+      "claim": "A confirmed double-top, inverse double-bottom, head-and-shoulders, or inverse neckline break predicts directional continuation more often than the matched barrier base.",
+      "formula": "confirmed major pivot cluster within band_atr*ATR; neckline break on close; double top/bottom and head-and-shoulders/inverse",
+      "inputs": [
+        "high",
+        "low",
+        "close",
+        "atr",
+        "pivots"
+      ],
+      "parameters": [
+        "model.band.atr"
+      ],
+      "outputs": [
+        "chart_pattern_code",
+        "chart_pattern_direction"
+      ],
+      "availability": "broken neckline bar after confirmed pivots",
+      "events": [
+        "signal.chart_pattern_breakout"
+      ],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "equal_highs_lows",
+      "code": 72,
+      "name": "Equal highs and lows",
+      "taxonomy": "structure",
+      "role": "context",
+      "claim": "A confirmed equal-highs/lows cluster test produces a stronger path reaction than a single-pivot test.",
+      "formula": ">=2 confirmed major pivot highs/lows within band_atr*ATR; first bar-range intersection with cluster level",
+      "inputs": [
+        "high",
+        "low",
+        "atr",
+        "pivots"
+      ],
+      "parameters": [
+        "model.band.atr"
+      ],
+      "outputs": [
+        "equal_highs_lows_flag",
+        "equal_highs_lows_level"
+      ],
+      "availability": "after two confirmed pivots",
+      "events": [
+        "level.equal_highs_lows_test"
+      ],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "measured_move_targets",
+      "code": 73,
+      "name": "Measured move targets",
+      "taxonomy": "progression",
+      "role": "context",
+      "claim": "Measured-move target state and tests describe progression from the latest confirmed pivot leg.",
+      "formula": "origin=prior confirmed pivot, extreme=latest confirmed pivot; target=extreme + direction*abs(extreme-origin); state 1 hit, 0 pending, -1 invalidated",
+      "inputs": [
+        "high",
+        "low",
+        "close",
+        "atr",
+        "pivots"
+      ],
+      "parameters": [
+        "model.measured_move.test_atr"
+      ],
+      "outputs": [
+        "measured_move_target",
+        "measured_move_target_state"
+      ],
+      "availability": "after two confirmed opposite pivots",
+      "events": [
+        "signal.measured_move_target_hit",
+        "level.measured_move_target_test"
+      ],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "run_length",
+      "code": 74,
+      "name": "Run length",
+      "taxonomy": "path",
+      "role": "context",
+      "claim": "Longer consecutive close-direction runs condition momentum and trend claims.",
+      "formula": "signed count of consecutive same-sign close changes; 0 on flat change",
+      "inputs": [
+        "close"
+      ],
+      "parameters": [],
+      "outputs": [
+        "run_length"
+      ],
+      "availability": "bar 1 onward",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "pullback_depth",
+      "code": 75,
+      "name": "Pullback depth",
+      "taxonomy": "path",
+      "role": "context",
+      "claim": "Shallow pullback depth conditions trend-continuation claims.",
+      "formula": "(highest(high,path_window)-close)/(highest(high)-lowest(low)); null on zero path range",
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "parameters": [
+        "model.path.window"
+      ],
+      "outputs": [
+        "pullback_depth"
+      ],
+      "availability": "path_window closed bars",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "bar_overlap_ratio",
+      "code": 76,
+      "name": "Bar overlap ratio",
+      "taxonomy": "path",
+      "role": "context",
+      "claim": "High bar overlap reduces trend-continuation lift relative to low overlap.",
+      "formula": "intersection(previous,current range)/union(previous,current range)",
+      "inputs": [
+        "high",
+        "low"
+      ],
+      "parameters": [],
+      "outputs": [
+        "bar_overlap_ratio"
+      ],
+      "availability": "bar 1 onward",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "range_compression_ratio",
+      "code": 77,
+      "name": "Range compression ratio",
+      "taxonomy": "path",
+      "role": "context",
+      "claim": "Low range compression ratio increases the range-expansion effect.",
+      "formula": "current range / mean(range, path_window)",
+      "inputs": [
+        "high",
+        "low"
+      ],
+      "parameters": [
+        "model.path.window"
+      ],
+      "outputs": [
+        "range_compression_ratio"
+      ],
+      "availability": "path_window closed bars",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "choppiness_index",
+      "code": 78,
+      "name": "Choppiness index",
+      "taxonomy": "path",
+      "role": "context",
+      "claim": "High choppiness reduces momentum continuation lift; the reading uses a narrow approved fixed log10 approximation.",
+      "formula": "100*log10(sum(TR,14)/(highest(high,14)-lowest(low,14)))/log10(14)",
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "parameters": [
+        "model.choppiness.window"
+      ],
+      "outputs": [
+        "choppiness_index"
+      ],
+      "availability": "bar 13",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "relative_strength_slope",
+      "code": 79,
+      "name": "Relative strength slope",
+      "taxonomy": "cross_asset",
+      "role": "context",
+      "claim": "Positive relative-strength slope predicts positive barrier_net more often than the matched barrier base.",
+      "formula": "relative_strength[t] - relative_strength[t-5] on the aligned panel",
+      "inputs": [
+        "relative_strength"
+      ],
+      "parameters": [
+        "model.panel.slope_window"
+      ],
+      "outputs": [
+        "relative_strength_slope"
+      ],
+      "availability": "common panel timestamps with slope window",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "leadership_rotation",
+      "code": 80,
+      "name": "Leadership rotation",
+      "taxonomy": "cross_asset",
+      "role": "signal",
+      "claim": "A leadership rotation event predicts reversal in the rotated instrument more often than the matched barrier base.",
+      "formula": "sign of relative_strength_slope changes to a non-zero sign on the aligned panel",
+      "inputs": [
+        "relative_strength_slope"
+      ],
+      "parameters": [
+        "model.panel.slope_window"
+      ],
+      "outputs": [
+        "leadership_rotation"
+      ],
+      "availability": "common panel timestamps with slope window",
+      "events": [
+        "signal.leadership_rotation"
+      ],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "cross_asset_spread",
+      "code": 81,
+      "name": "Cross-asset spread",
+      "taxonomy": "cross_asset",
+      "role": "context",
+      "claim": "Extreme cross-asset relative-strength spread conditions reversal lift relative to moderate spread.",
+      "formula": "max(relative_strength)-min(relative_strength) across the aligned panel",
+      "inputs": [
+        "relative_strength"
+      ],
+      "parameters": [
+        "model.panel.return_window"
+      ],
+      "outputs": [
+        "cross_asset_spread"
+      ],
+      "availability": "common panel timestamps with return window",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "time_of_day_baseline",
+      "code": 82,
+      "name": "Time-of-day baseline",
+      "taxonomy": "session",
+      "role": "context",
+      "claim": "High time-of-day baseline range conditions opening-range breakout outcomes.",
+      "formula": "mean range/ATR over up to 20 prior same-time-of-day slots; min 10 eligible; rolling; missing sessions skipped",
+      "inputs": [
+        "high",
+        "low",
+        "atr"
+      ],
+      "parameters": [
+        "model.tod_baseline.window",
+        "model.tod_baseline.min"
+      ],
+      "outputs": [
+        "time_of_day_baseline"
+      ],
+      "availability": "after 10 eligible prior same-slot bars",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "session_opening_gap",
+      "code": 83,
+      "name": "Session opening gap",
+      "taxonomy": "session",
+      "role": "context",
+      "claim": "An opening gap aligned with opening-range breakout direction predicts higher barrier_net than an opposed gap.",
+      "formula": "(session_open - prior_session_close)/ATR at the session open, carried for the session",
+      "inputs": [
+        "open",
+        "atr"
+      ],
+      "parameters": [],
+      "outputs": [
+        "session_opening_gap"
+      ],
+      "availability": "first bar of the session with prior close and ATR",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "session_overlap",
+      "code": 84,
+      "name": "Session overlap",
+      "taxonomy": "session",
+      "role": "context",
+      "claim": "Session overlap changes opening-range fade reversal lift relative to low overlap.",
+      "formula": "intersection(current session range, prior session range)/min(current range, prior range)",
+      "inputs": [
+        "high",
+        "low"
+      ],
+      "parameters": [],
+      "outputs": [
+        "session_overlap"
+      ],
+      "availability": "after prior completed session and current range",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "opening_range_extension",
+      "code": 85,
+      "name": "Opening range extension",
+      "taxonomy": "session",
+      "role": "signal",
+      "claim": "Opening-range extension beyond the range raises continuation barrier_net versus an unextended breakout.",
+      "formula": "signed excursion of close beyond opening-range high/low in ATR; event at first crossing of +/-1 ATR",
+      "inputs": [
+        "high",
+        "low",
+        "close",
+        "atr"
+      ],
+      "parameters": [
+        "model.session.opening_range_bars",
+        "model.session.extension_atr"
+      ],
+      "outputs": [
+        "opening_range_extension"
+      ],
+      "availability": "after opening range bars and ATR",
+      "events": [
+        "signal.opening_range_extension"
+      ],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "calendar_seasonality_baseline",
+      "code": 86,
+      "name": "Calendar seasonality baseline",
+      "taxonomy": "calendar",
+      "role": "context",
+      "claim": "Calendar seasonality baseline context conditions target claims; high evidence burden and context only.",
+      "formula": "mean range/ATR over up to 20 prior same calendar-bucket bars; min 10 eligible; rolling; missing sessions skipped",
+      "inputs": [
+        "high",
+        "low",
+        "atr"
+      ],
+      "parameters": [
+        "model.seasonality_baseline.window",
+        "model.seasonality_baseline.min"
+      ],
+      "outputs": [
+        "calendar_seasonality_baseline"
+      ],
+      "availability": "after 10 eligible prior same-bucket bars",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
     }
   ],
   "events": [
@@ -3000,8 +3900,8 @@
       "source": 22,
       "indicator": "absorption",
       "role": "context",
-      "claim": "A high-volume, narrow-range bar at the VWAP or POC marks absorption at that level.",
-      "formula": "AB at VWAP or POC within 0.25 ATR",
+      "claim": "A high-volume, narrow-range bar at the VWAP or POC records a high-activity limited-progress observation (absorption is a labelled hypothesis) at that level.",
+      "formula": "AB at VWAP or POC within 0.25 ATR (high-activity limited-progress observation semantics)",
       "parameters": [],
       "tests": [
         "event",
@@ -3018,8 +3918,8 @@
       "source": 22,
       "indicator": "absorption",
       "role": "signal",
-      "claim": "A break of the absorption bar's range continues.",
-      "formula": "C > H_abs + 0.2*ATR or C < L_abs - 0.2*ATR",
+      "claim": "A break of the high-activity observation bar's range continues.",
+      "formula": "C > H_abs + 0.2*ATR or C < L_abs - 0.2*ATR (high-activity limited-progress observation semantics)",
       "parameters": [],
       "tests": [
         "event",
@@ -3037,7 +3937,7 @@
       "indicator": "absorption",
       "role": "signal",
       "claim": "A rejection back inside the absorption range reverses.",
-      "formula": "C inside the absorption bar's range; direction -AS_side",
+      "formula": "C inside the absorption bar's range; direction -AS_side (high-activity limited-progress observation semantics)",
       "parameters": [],
       "tests": [
         "event",
@@ -5116,6 +6016,353 @@
         "determinism"
       ],
       "status": "active"
+    },
+    {
+      "id": "signal.stochastic_cross",
+      "code": 162,
+      "event_type": 3,
+      "subtype": 2,
+      "source": 65,
+      "indicator": "stochastic",
+      "role": "signal",
+      "claim": "A %K/%D cross is followed by directional continuation more often than the matched barrier base.",
+      "formula": "K crosses above D -> +1; K crosses below D -> -1",
+      "parameters": [
+        "model.stochastic.window",
+        "model.stochastic.smooth"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "signal.cci_threshold",
+      "code": 163,
+      "event_type": 3,
+      "subtype": 1,
+      "source": 66,
+      "indicator": "cci",
+      "role": "signal",
+      "claim": "A CCI threshold cross is followed by directional continuation more often than the matched barrier base.",
+      "formula": "CCI crosses above +100 -> +1; below -100 -> -1",
+      "parameters": [
+        "model.cci.window",
+        "model.cci.scale"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "signal.tsi_cross",
+      "code": 164,
+      "event_type": 3,
+      "subtype": 5,
+      "source": 67,
+      "indicator": "tsi",
+      "role": "signal",
+      "claim": "A TSI zero cross is followed by directional continuation more often than the matched barrier base.",
+      "formula": "TSI crosses zero -> sign of new TSI",
+      "parameters": [
+        "model.tsi.long",
+        "model.tsi.short"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "signal.anchored_vwap_reclaim",
+      "code": 165,
+      "event_type": 3,
+      "subtype": 14,
+      "source": 70,
+      "indicator": "anchored_vwap",
+      "role": "signal",
+      "claim": "A reclaim of the reconstructed anchored VWAP is followed by directional continuation more often than a matched non-event baseline.",
+      "formula": "close crosses anchored_vwap upward -> +1; downward -> -1",
+      "parameters": [
+        "model.anchored_vwap.anchor_scale"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "signal.high_activity_limited_progress",
+      "code": 166,
+      "event_type": 3,
+      "subtype": 11,
+      "source": 72,
+      "indicator": "high_activity_limited_progress",
+      "role": "signal",
+      "claim": "A high-activity limited-progress observation is associated with a subsequent classified resolution; absorption remains a labelled hypothesis.",
+      "formula": "RV5>=2 and range/ATR<=0.6 on the closed bar",
+      "parameters": [
+        "model.absorption.volume",
+        "model.absorption.range_atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "signal.high_activity_resolution_break",
+      "code": 167,
+      "event_type": 3,
+      "subtype": 12,
+      "source": 72,
+      "indicator": "high_activity_limited_progress",
+      "role": "signal",
+      "claim": "A high-activity resolution breaking the observation range continues in the break direction.",
+      "formula": "at observation+3 bars: close outside observation high/low +/-0.2 ATR; direction is the break side",
+      "parameters": [
+        "model.high_activity.response_bars",
+        "model.absorption.level_atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "signal.high_activity_resolution_rejection",
+      "code": 168,
+      "event_type": 3,
+      "subtype": 12,
+      "source": 72,
+      "indicator": "high_activity_limited_progress",
+      "role": "signal",
+      "claim": "A high-activity resolution closing back inside the observation range reverses.",
+      "formula": "at observation+3 bars: close inside observation high/low +/-0.2 ATR; direction is opposite observation direction",
+      "parameters": [
+        "model.high_activity.response_bars",
+        "model.absorption.level_atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "level.high_activity_limited_progress_test",
+      "code": 169,
+      "event_type": 1,
+      "subtype": 1,
+      "source": 72,
+      "indicator": "high_activity_limited_progress",
+      "role": "context",
+      "claim": "A high-activity observation near VWAP or POC tests that reconstructed level.",
+      "formula": "observation bar close within 0.25 ATR of VWAP or POC",
+      "parameters": [
+        "model.absorption.level_atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "signal.force_index_cross",
+      "code": 170,
+      "event_type": 3,
+      "subtype": 15,
+      "source": 73,
+      "indicator": "force_index",
+      "role": "context",
+      "claim": "A force index zero cross conditions flow outcomes.",
+      "formula": "force_index crosses zero -> sign of new value",
+      "parameters": [
+        "model.force_index.window"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "signal.confirmed_pivot_rejection_high",
+      "code": 171,
+      "event_type": 3,
+      "subtype": 19,
+      "source": 78,
+      "indicator": "confirmed_pivot_rejection",
+      "role": "signal",
+      "claim": "A high wick beyond a confirmed pivot high that closes back inside within ATR predicts bearish reversal more often than a matched non-event baseline.",
+      "formula": "high > confirmed major pivot high and close < pivot high and close >= pivot high-ATR",
+      "parameters": [
+        "model.pivots.major"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "signal.confirmed_pivot_rejection_low",
+      "code": 172,
+      "event_type": 3,
+      "subtype": 19,
+      "source": 78,
+      "indicator": "confirmed_pivot_rejection",
+      "role": "signal",
+      "claim": "A low wick below a confirmed pivot low that closes back inside within ATR predicts bullish reversal more often than a matched non-event baseline.",
+      "formula": "low < confirmed major pivot low and close > pivot low and close <= pivot low+ATR",
+      "parameters": [
+        "model.pivots.major"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "signal.chart_pattern_breakout",
+      "code": 173,
+      "event_type": 3,
+      "subtype": 10,
+      "source": 79,
+      "indicator": "chart_pattern",
+      "role": "signal",
+      "claim": "A confirmed chart-pattern neckline break predicts directional continuation more often than the matched barrier base.",
+      "formula": "confirmed double top/bottom or head-and-shoulders/inverse neckline break on close",
+      "parameters": [
+        "model.band.atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "level.equal_highs_lows_test",
+      "code": 174,
+      "event_type": 1,
+      "subtype": 1,
+      "source": 80,
+      "indicator": "equal_highs_lows",
+      "role": "context",
+      "claim": "A confirmed equal-highs/lows cluster test produces a stronger path reaction than a single-pivot test.",
+      "formula": "bar range intersects confirmed equal-highs/lows cluster level within band_atr*ATR",
+      "parameters": [
+        "model.band.atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "signal.measured_move_target_hit",
+      "code": 175,
+      "event_type": 3,
+      "subtype": 19,
+      "source": 81,
+      "indicator": "measured_move_targets",
+      "role": "context",
+      "claim": "A measured-move target hit lowers forward range relative to a pending target.",
+      "formula": "measured move state transitions to hit",
+      "parameters": [
+        "model.measured_move.test_atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "level.measured_move_target_test",
+      "code": 176,
+      "event_type": 1,
+      "subtype": 1,
+      "source": 81,
+      "indicator": "measured_move_targets",
+      "role": "context",
+      "claim": "A measured-move extension-level test produces a stronger path reaction than a non-extension level.",
+      "formula": "bar range intersects measured-move target within test_atr*ATR",
+      "parameters": [
+        "model.measured_move.test_atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "signal.leadership_rotation",
+      "code": 177,
+      "event_type": 3,
+      "subtype": 22,
+      "source": 88,
+      "indicator": "leadership_rotation",
+      "role": "signal",
+      "claim": "Active leadership rotation predicts reversal in the rotated instrument more often than the matched barrier base.",
+      "formula": "leadership_rotation flag changes to a non-zero sign",
+      "parameters": [
+        "model.panel.slope_window"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "signal.opening_range_extension",
+      "code": 178,
+      "event_type": 3,
+      "subtype": 23,
+      "source": 93,
+      "indicator": "opening_range_extension",
+      "role": "signal",
+      "claim": "Opening-range extension beyond the range raises continuation barrier_net versus an unextended breakout.",
+      "formula": "first closing excursion beyond opening-range high/low by >=1.0 ATR; direction is the extension side",
+      "parameters": [
+        "model.session.opening_range_bars",
+        "model.session.extension_atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
     }
   ],
   "parameters": [
@@ -5370,7 +6617,7 @@
       "id": "model.progression.target_atr",
       "path": "defaults.progression.target_atr",
       "type": "number",
-      "default": 2.0,
+      "default": 2,
       "unit": "atr",
       "configurable": true,
       "affects": [
@@ -5442,7 +6689,7 @@
       "id": "model.context.threshold",
       "path": "fixed",
       "type": "number",
-      "default": 1.0,
+      "default": 1,
       "unit": "none",
       "configurable": false,
       "affects": [
@@ -5478,27 +6725,27 @@
       "id": "portfolio.initial_cash",
       "path": "initial_cash",
       "type": "number",
-      "default": 10000.0,
+      "default": 10000,
       "unit": "currency",
       "configurable": true,
       "affects": [
         "portfolio"
       ],
       "status": "active",
-      "min": 1.0
+      "min": 1
     },
     {
       "id": "portfolio.sizing.notional",
       "path": "sizing.notional",
       "type": "number",
-      "default": 10000.0,
+      "default": 10000,
       "unit": "currency",
       "configurable": true,
       "affects": [
         "portfolio"
       ],
       "status": "active",
-      "min": 1.0
+      "min": 1
     },
     {
       "id": "portfolio.commission.rate",
@@ -5511,8 +6758,8 @@
         "portfolio"
       ],
       "status": "active",
-      "min": 0.0,
-      "max": 1.0
+      "min": 0,
+      "max": 1
     },
     {
       "id": "portfolio.funding.rate",
@@ -5525,8 +6772,8 @@
         "portfolio"
       ],
       "status": "active",
-      "min": 0.0,
-      "max": 1.0
+      "min": 0,
+      "max": 1
     },
     {
       "id": "portfolio.funding.interval_hours",
@@ -5553,35 +6800,35 @@
         "portfolio"
       ],
       "status": "active",
-      "min": 0.0,
-      "max": 1.0
+      "min": 0,
+      "max": 1
     },
     {
       "id": "execution.fee_rate",
       "path": "fee_rate",
       "type": "number",
-      "default": 0.0,
+      "default": 0,
       "unit": "fraction",
       "configurable": true,
       "affects": [
         "execution"
       ],
       "status": "active",
-      "min": 0.0,
-      "max": 1.0
+      "min": 0,
+      "max": 1
     },
     {
       "id": "execution.slippage_bps",
       "path": "slippage_bps",
       "type": "number",
-      "default": 2.0,
+      "default": 2,
       "unit": "bps",
       "configurable": true,
       "affects": [
         "execution"
       ],
       "status": "active",
-      "min": 0.0
+      "min": 0
     },
     {
       "id": "benchmark.seed",
@@ -5625,7 +6872,7 @@
       "id": "model.adx.threshold",
       "path": "defaults.adx.threshold",
       "type": "number",
-      "default": 25.0,
+      "default": 25,
       "min": 0.000001,
       "unit": "none",
       "configurable": true,
@@ -5727,7 +6974,7 @@
       "id": "model.signal.trend_adx_threshold",
       "path": "defaults.events.signal.trend_continuation.adx_threshold",
       "type": "number",
-      "default": 25.0,
+      "default": 25,
       "unit": "none",
       "configurable": true,
       "affects": [
@@ -5859,7 +7106,7 @@
       "id": "model.vwap.band_mad",
       "path": "fixed",
       "type": "number",
-      "default": 2.0,
+      "default": 2,
       "unit": "none",
       "configurable": false,
       "affects": [
@@ -5943,7 +7190,7 @@
       "id": "model.volume_climax.volume",
       "path": "fixed",
       "type": "number",
-      "default": 3.0,
+      "default": 3,
       "unit": "none",
       "configurable": false,
       "affects": [
@@ -5967,7 +7214,7 @@
       "id": "model.absorption.volume",
       "path": "fixed",
       "type": "number",
-      "default": 2.0,
+      "default": 2,
       "unit": "none",
       "configurable": false,
       "affects": [
@@ -6111,7 +7358,7 @@
       "id": "model.keltner.atr",
       "path": "fixed",
       "type": "number",
-      "default": 2.0,
+      "default": 2,
       "unit": "atr",
       "configurable": false,
       "affects": [
@@ -6291,14 +7538,14 @@
       "id": "model.session.sweep_atr",
       "path": "fixed",
       "type": "number",
-      "default": 0.0,
+      "default": 0,
       "unit": "atr",
       "configurable": false,
       "affects": [
         "model"
       ],
       "status": "active",
-      "min": 0.0
+      "min": 0
     },
     {
       "id": "model.session.london_start",
@@ -6426,7 +7673,7 @@
       "id": "model.momentum.threshold_atr",
       "path": "fixed",
       "type": "number",
-      "default": 1.0,
+      "default": 1,
       "min": 0,
       "max": 10,
       "unit": "atr",
@@ -6510,7 +7757,7 @@
       "id": "model.risk.expansion_atr",
       "path": "fixed",
       "type": "number",
-      "default": 1.0,
+      "default": 1,
       "min": 0,
       "max": 10,
       "unit": "atr",
@@ -6578,7 +7825,7 @@
       "path": "kernel.compact_state_threshold",
       "type": "number",
       "default": 0.1,
-      "min": 0.0,
+      "min": 0,
       "unit": "none",
       "configurable": false,
       "affects": [
@@ -6603,7 +7850,7 @@
       "id": "model.supertrend.multiplier",
       "path": "fixed",
       "type": "number",
-      "default": 3.0,
+      "default": 3,
       "unit": "none",
       "configurable": false,
       "affects": [
@@ -6675,7 +7922,7 @@
       "id": "model.bollinger.deviations",
       "path": "fixed",
       "type": "number",
-      "default": 2.0,
+      "default": 2,
       "unit": "none",
       "configurable": false,
       "affects": [
@@ -6701,6 +7948,270 @@
       "type": "integer",
       "default": 10,
       "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.stochastic.window",
+      "path": "fixed",
+      "type": "integer",
+      "default": 14,
+      "unit": "period",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.stochastic.smooth",
+      "path": "fixed",
+      "type": "integer",
+      "default": 3,
+      "unit": "period",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.cci.window",
+      "path": "fixed",
+      "type": "integer",
+      "default": 20,
+      "unit": "period",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.cci.scale",
+      "path": "fixed",
+      "type": "number",
+      "default": 0.015,
+      "unit": "fraction",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.tsi.long",
+      "path": "fixed",
+      "type": "integer",
+      "default": 25,
+      "unit": "period",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.tsi.short",
+      "path": "fixed",
+      "type": "integer",
+      "default": 13,
+      "unit": "period",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.extreme_range.window",
+      "path": "fixed",
+      "type": "integer",
+      "default": 100,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.anchored_vwap.anchor_scale",
+      "path": "fixed",
+      "type": "string",
+      "default": "major",
+      "unit": "none",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.rvol_tod.window",
+      "path": "fixed",
+      "type": "integer",
+      "default": 20,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.rvol_tod.min",
+      "path": "fixed",
+      "type": "integer",
+      "default": 10,
+      "unit": "records",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.high_activity.response_bars",
+      "path": "fixed",
+      "type": "integer",
+      "default": 3,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.force_index.window",
+      "path": "fixed",
+      "type": "integer",
+      "default": 13,
+      "unit": "period",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.chaikin_oscillator.fast",
+      "path": "fixed",
+      "type": "integer",
+      "default": 3,
+      "unit": "period",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.chaikin_oscillator.slow",
+      "path": "fixed",
+      "type": "integer",
+      "default": 10,
+      "unit": "period",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.measured_move.test_atr",
+      "path": "fixed",
+      "type": "number",
+      "default": 0.25,
+      "unit": "atr",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.choppiness.window",
+      "path": "fixed",
+      "type": "integer",
+      "default": 14,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.panel.slope_window",
+      "path": "fixed",
+      "type": "integer",
+      "default": 5,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.tod_baseline.window",
+      "path": "fixed",
+      "type": "integer",
+      "default": 20,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.tod_baseline.min",
+      "path": "fixed",
+      "type": "integer",
+      "default": 10,
+      "unit": "records",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.session.extension_atr",
+      "path": "fixed",
+      "type": "number",
+      "default": 1,
+      "unit": "atr",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.seasonality_baseline.window",
+      "path": "fixed",
+      "type": "integer",
+      "default": 20,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.seasonality_baseline.min",
+      "path": "fixed",
+      "type": "integer",
+      "default": 10,
+      "unit": "records",
       "configurable": false,
       "affects": [
         "model"
@@ -6815,7 +8326,37 @@
       "61": "Supertrend",
       "62": "Ichimoku cloud",
       "63": "Bollinger MAD bands",
-      "64": "Chaikin volatility"
+      "64": "Chaikin volatility",
+      "65": "Stochastic",
+      "66": "Commodity Channel Index",
+      "67": "True Strength Index",
+      "68": "Historical extreme range ratio",
+      "69": "Adverse close streak",
+      "70": "Anchored VWAP",
+      "71": "Time-of-day relative volume",
+      "72": "High activity limited progress",
+      "73": "Force index",
+      "74": "Chaikin oscillator",
+      "75": "Close-location volume pressure",
+      "76": "Price impact proxy",
+      "77": "Volume per range",
+      "78": "Confirmed pivot rejection",
+      "79": "Chart pattern",
+      "80": "Equal highs/lows",
+      "81": "Measured move targets",
+      "82": "Run length",
+      "83": "Pullback depth",
+      "84": "Bar overlap ratio",
+      "85": "Range compression ratio",
+      "86": "Choppiness index",
+      "87": "Relative strength slope",
+      "88": "Leadership rotation",
+      "89": "Cross-asset spread",
+      "90": "Time-of-day baseline",
+      "91": "Session opening gap",
+      "92": "Session overlap",
+      "93": "Opening range extension",
+      "94": "Calendar seasonality baseline"
     },
     "roles": {
       "1": "signal",

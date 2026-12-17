@@ -1,0 +1,92 @@
+# Multi-Model Research Governance Record (D1, D6, D9)
+
+- Date: 2026-12-17 (UTC)
+- Status: Current Phase 0/1 governance contract
+- Claim type: ADR (Architecture Decision)
+- Related: [`claim-contract.md`](../../model/2026-12-17/claim-contract.md), [`model-premise-campaign.md`](model-premise-campaign.md), [`model-research.md`](../../workflows/model-research.md)
+
+## 1. D1 — multiplicity, programme version, and error budget
+
+The error-control objective is hierarchical family-wise error control (FWER)
+implemented as equal two-level Bonferroni unless a wave charter records a
+different pre-registered method approved by the Quant Validator before any
+confirmatory outcome. For `PROGRAM-2026-12-17-01` the family is the 15 ten-cell
+model families (150 primary cells): per-model alpha is `0.05 / 15` and
+per-premise alpha is `0.05 / 150`; exploratory cells receive no confirmatory
+credit. Within each model, the ten-cell within-model correction is the second
+level; promotion requires the model primary family and the programme-wide
+correction to pass; one passing claim never overrides the family correction.
+
+A research programme version is immutable once a confirmatory result is
+accessed. It records the error-control objective, programme family definition,
+model-family acceptance rule, allocated alpha/error budget per wave, consumed
+budget, and a parent version. Adding a model or claim family creates a new
+programme version with its own explicitly allocated budget; it cannot inherit
+the original 15-model budget. Current programme: `PROGRAM-2026-12-17-01`
+version 1, budget 0.05, model families 15, primary cells 150, consumed 0.
+
+## 2. Three stages and append-only experiment ledger
+
+| Stage | Partition | Evidence status |
+|---|---|---|
+| Model development | `model_dev` only | Exploratory only; never confirmation |
+| Claim promotion | Frozen specification | Confirmatory preparation |
+| One-shot validation | Untouched model-confirmation / validation partition | Final model-level evidence |
+
+The experiment ledger is append-only and chronological. Each experiment has an
+immutable experiment ID, pre-registration timestamp, config/code hash, parent
+hypothesis, data partition, result reference, and optional auditable amendment
+chain. It records every indicator, parameter, threshold, horizon, timeframe,
+cohort, abandoned programme, rejected variant, and strategy combination tested;
+the programme multiplicity correction covers that recorded search space and
+never understates it.
+
+## 3. Two-level confirmation
+
+1. **Model confirmation** evaluates frozen model hypotheses and claim families
+   on the untouched model-confirmation partition.
+2. **Strategy selection** uses accepted model claims and development evidence;
+   the subset, combination rules, parameters, and complexity budget are frozen.
+3. **Strategy confirmation** evaluates the complete frozen strategy on a
+   separate untouched strategy-confirmation partition that never influenced
+   model selection, strategy construction, parameter selection, or exploratory
+   work.
+
+Accepting individual models does not establish that their combination works.
+If no suitable untouched strategy-confirmation partition exists, the strategy
+remains a development candidate and receives no independently confirmed
+baseline. A shared confirmation partition is valid only when the full family
+and multiplicity policy were frozen before access; repeated result-driven
+hypothesis changes destroy that status.
+
+## 4. Frozen model research probe
+
+Candidate domain models can produce diagnostic-only/unaccepted claims and
+evaluate them in a frozen research probe: fixed evaluation rules, fixed control
+strategy, fixed execution config, fixed portfolio config, and a probe
+identity/manifest hash frozen before the run. The probe is research-only, cannot
+be selected by a production strategy, cannot tune the model from strategy P&L,
+and a changed probe is a new pre-registration. Probe evaluation feeds model-tier
+claim evaluation and the Quant Validator; after human baseline acceptance only
+accepted A/B claims become eligible for production strategy selection. Production
+strategy parsing rejects pending/unaccepted/diagnostic/foreign claims.
+
+## 5. D6 / D9 and scope gates
+
+- **D6** (partition allocation, chronology, purge/embargo, panel alignment):
+  Data Steward + Quant Validator + human; required before any confirmation-data
+  allocation or access. The allocation contract is
+  [`partition-allocation.md`](../../config/2026-12-17/partition-allocation.md);
+  synthetic architecture fixtures may proceed without historical confirmation
+  evidence.
+- **D3** (`price_impact_proxy` formula/units/edge cases) and **D4** (VWAP and
+  volume-profile allocation bins/ties/conservation): recorded in
+  [model constructs](../../model/2026-12-17/model-constructs.md) and gate only the
+  relevant liquidity/volume constructs; they never block trend/volatility work.
+- **D9** (synthetic/designated fixtures for the trend/volatility probe and
+  generic dependency-graph scenarios): Test Engineer + Quant Validator; frozen
+  fixtures are `config/research/PROGRAM-2026-12-17-01/probe-trend-volatility.json`,
+  `crates/quantrule-model/tests/fixtures/extended_domain_readings_golden.csv`,
+  `crates/quantrule-model/tests/fixtures/panel_domain_readings_golden.csv`, and
+  `crates/quantrule-app/src/model_orchestration.rs` tests. Phase 2 uses only
+  synthetic fixtures and consumes no historical confirmation data.

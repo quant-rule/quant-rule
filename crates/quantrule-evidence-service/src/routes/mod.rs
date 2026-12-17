@@ -5,9 +5,11 @@
 //! profile store. The internal routes expose the worker lifecycle: claim, read,
 //! computed, and failed. No internal response carries an artifact payload.
 
+mod governance;
 pub mod hypotheses;
 pub mod internal;
 pub mod lineage;
+mod models;
 mod operations;
 mod overview;
 mod programme;
@@ -144,6 +146,8 @@ fn routes() -> Router<Arc<EvidenceState>> {
             post(stage_internal::release_stage_artifact_reference),
         )
         .merge(research::routes())
+        .merge(governance::routes())
+        .merge(models::routes())
 }
 
 /// Build the service router.
