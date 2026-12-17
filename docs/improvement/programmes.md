@@ -96,7 +96,9 @@ panel path), the wave-two indicators/events and evaluator support are
 implemented, and exact cell configs are frozen; no outcomes, claims,
 baselines, or confirmation-data access are claimed. Wave-one
 `trend`/`volatility` indicators (`supertrend`, `ichimoku`, `bollinger_bands`
-MAD, `chaikin_volatility`) are implemented with pending claims.
+MAD, `chaikin_volatility`) are implemented with pending claims. The trend wave
+adds pending claims `CLM-0289`..`CLM-0300` and `trend-protocol.json` under
+`config/research/PROGRAM-2026-12-17-01/`; no outcome has been read.
 
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.

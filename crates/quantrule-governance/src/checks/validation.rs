@@ -10,7 +10,7 @@ use super::validation_v3::flatten_v3_claims;
 use crate::checks::rust_tests;
 use crate::report::Diagnostic;
 
-const CLAIM_KEYS: [&str; 24] = [
+const CLAIM_KEYS: [&str; 26] = [
     "id",
     "kind",
     "construct_tests",
@@ -30,6 +30,8 @@ const CLAIM_KEYS: [&str; 24] = [
     "state_values",
     "state_min",
     "state_max",
+    "state_all",
+    "expected_direction",
     "min_effect",
     "notes",
     "claim_id",
@@ -340,13 +342,40 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         };
         match claim_type {
             "direction" => {
-                if kind != "event" || role != "signal" {
-                    diagnostics.push(Diagnostic::path(
-                        "validation",
-                        &validation_path,
-                        root,
-                        format!("{label} direction claim must be a signal event"),
-                    ));
+                if kind == "event" {
+                    if role != "signal" {
+                        diagnostics.push(Diagnostic::path(
+                            "validation",
+                            &validation_path,
+                            root,
+                            format!("{label} direction claim must be a signal event"),
+                        ));
+                    }
+                } else if kind == "indicator" {
+                    let has_column = claim
+                        .get("source_column")
+                        .and_then(Value::as_str)
+                        .is_some_and(|column| !column.trim().is_empty());
+                    if !has_column || notes.trim().is_empty() {
+                        diagnostics.push(Diagnostic::path(
+                            "validation",
+                            &validation_path,
+                            root,
+                            format!(
+                                "{label} indicator direction claim needs source_column and notes rationale"
+                            ),
+                        ));
+                    }
+                    if let Some(column) = claim.get("source_column").and_then(Value::as_str)
+                        && !reading_columns.contains(column)
+                    {
+                        diagnostics.push(Diagnostic::path(
+                            "validation",
+                            &validation_path,
+                            root,
+                            format!("{label}.source_column is not a registered reading: {column}"),
+                        ));
+                    }
                 }
                 if !DIRECTION_METRICS.contains(&metric) {
                     diagnostics.push(Diagnostic::path(
@@ -531,12 +560,12 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                 }
             }
             "context" => {
-                if role != "context" {
+                if role == "diagnostic" {
                     diagnostics.push(Diagnostic::path(
                         "validation",
                         &validation_path,
                         root,
-                        format!("{label} context claim must name a context indicator or event"),
+                        format!("{label} context claim must not name a diagnostic"),
                     ));
                 }
                 if !CONTEXT_METRICS.contains(&metric) {
@@ -563,14 +592,48 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                     &validation_path,
                     root,
                 );
-                require_non_empty(
-                    &mut diagnostics,
-                    claim,
-                    &label,
-                    "state_column",
-                    &validation_path,
-                    root,
-                );
+                let has_state_column = claim
+                    .get("state_column")
+                    .and_then(Value::as_str)
+                    .is_some_and(|column| !column.trim().is_empty());
+                let has_state_all = claim.get("state_all").is_some();
+                if !has_state_column && !has_state_all {
+                    diagnostics.push(Diagnostic::path(
+                        "validation",
+                        &validation_path,
+                        root,
+                        format!("{label} needs state_column or state_all"),
+                    ));
+                }
+                if has_state_column && has_state_all {
+                    diagnostics.push(Diagnostic::path(
+                        "validation",
+                        &validation_path,
+                        root,
+                        format!("{label} must not mix state_column with state_all"),
+                    ));
+                }
+                if has_state_all {
+                    if claim.get("state_values").is_some()
+                        || claim.get("state_min").is_some()
+                        || claim.get("state_max").is_some()
+                    {
+                        diagnostics.push(Diagnostic::path(
+                            "validation",
+                            &validation_path,
+                            root,
+                            format!("{label} must not mix state_all with state_values or bounds"),
+                        ));
+                    }
+                    check_state_all(
+                        claim,
+                        &label,
+                        &validation_path,
+                        root,
+                        &reading_columns,
+                        &mut diagnostics,
+                    );
+                }
                 require_positive(
                     &mut diagnostics,
                     claim,
@@ -610,7 +673,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                 let values = claim.get("state_values").and_then(Value::as_array);
                 let has_bound = claim.get("state_min").and_then(Value::as_f64).is_some()
                     || claim.get("state_max").and_then(Value::as_f64).is_some();
-                if values.is_some_and(Vec::is_empty) && !has_bound {
+                if values.is_some_and(Vec::is_empty) && !has_bound && !has_state_all {
                     diagnostics.push(Diagnostic::path(
                         "validation",
                         &validation_path,
@@ -823,6 +886,10 @@ fn entry_roles(registry: &Value, key: &str) -> BTreeMap<String, String> {
         })
         .collect()
 }
+
+mod state_all;
+
+use state_all::check_state_all;
 
 fn output_columns(registry: &Value) -> BTreeSet<String> {
     registry

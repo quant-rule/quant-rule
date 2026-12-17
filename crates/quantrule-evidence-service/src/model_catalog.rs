@@ -359,7 +359,7 @@ mod tests {
             ]
         );
         let total_claims: usize = catalog.models.iter().map(|model| model.claims.len()).sum();
-        assert_eq!(total_claims, 288);
+        assert_eq!(total_claims, 300);
         let trend = catalog.model("trend").expect("trend");
         assert!(
             trend

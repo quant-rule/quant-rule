@@ -19,11 +19,19 @@ pub(super) fn load_claim_value(document: &Value, claim_id: &str) -> Result<Value
         .and_then(Value::as_array)
         .ok_or_else(|| "claims must be an array".to_owned())?;
     if schema == CLAIM_SCHEMA_V2 {
-        return raw_claims
+        let mut found = raw_claims
             .iter()
             .find(|claim| claim.get("id").and_then(Value::as_str) == Some(claim_id))
             .cloned()
-            .ok_or_else(|| format!("claim {claim_id} is not registered"));
+            .ok_or_else(|| format!("claim {claim_id} is not registered"))?;
+        if let Some(object) = found.as_object_mut() {
+            let subject = object
+                .get("id")
+                .cloned()
+                .unwrap_or_else(|| Value::String(claim_id.to_owned()));
+            object.insert("subject".to_owned(), subject);
+        }
+        return Ok(found);
     }
     let selected = raw_claims
         .iter()
@@ -46,6 +54,9 @@ pub(super) fn load_claim_value(document: &Value, claim_id: &str) -> Result<Value
         .ok_or_else(|| format!("claim {claim_id} has no history"))?;
     let mut flat = definition.clone();
     flat.insert("id".to_owned(), Value::String(claim_id.to_owned()));
+    if let Some(subject) = selected.get("subject").cloned() {
+        flat.insert("subject".to_owned(), subject);
+    }
     flat.insert(
         "subject".to_owned(),
         selected

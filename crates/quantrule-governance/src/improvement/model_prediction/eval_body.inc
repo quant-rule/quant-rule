@@ -28,33 +28,102 @@ pub(super) fn load_state_gate(path: &str) -> Result<StateGate, String> {
         if !seen.insert(column.to_owned()) {
             return Err(format!("state gate column {column:?} is repeated"));
         }
-        if let Some(values) = raw.get("values") {
+        let match_prediction = match raw.get("match_prediction") {
+            None => false,
+            Some(Value::Bool(value)) => *value,
+            Some(_) => {
+                return Err(format!(
+                    "state gate all[{index}].match_prediction must be a boolean"
+                ));
+            }
+        };
+        if match_prediction {
+            if raw.get("values").is_some()
+                || raw.get("min").is_some()
+                || raw.get("max").is_some()
+                || raw.get("min_exclusive").is_some()
+                || raw.get("max_exclusive").is_some()
+            {
+                return Err(format!(
+                    "state gate all[{index}] must not mix match_prediction with values or bounds"
+                ));
+            }
+            clauses.push(StateClause {
+                column: column.to_owned(),
+                values: None,
+                min_value: None,
+                max_value: None,
+                min_exclusive: false,
+                max_exclusive: false,
+                match_prediction: true,
+            });
+        } else if let Some(values) = raw.get("values") {
             let values: Vec<i64> = values.as_array().into_iter().flatten().filter_map(Value::as_i64).collect();
             if values.is_empty() {
                 return Err(format!("state gate all[{index}].values must be a non-empty integer list"));
             }
-            clauses.push(StateClause { column: column.to_owned(), values: Some(values), min_value: None, max_value: None });
+            clauses.push(StateClause {
+                column: column.to_owned(),
+                values: Some(values),
+                min_value: None,
+                max_value: None,
+                min_exclusive: false,
+                max_exclusive: false,
+                match_prediction: false,
+            });
         } else {
             let minimum = raw.get("min").and_then(Value::as_f64);
             let maximum = raw.get("max").and_then(Value::as_f64);
             if minimum.is_none() && maximum.is_none() {
-                return Err(format!("state gate all[{index}] needs values, min, or max"));
+                return Err(format!("state gate all[{index}] needs match_prediction, values, min, or max"));
             }
-            clauses.push(StateClause { column: column.to_owned(), values: None, min_value: minimum, max_value: maximum });
+            let min_exclusive = raw
+                .get("min_exclusive")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            let max_exclusive = raw
+                .get("max_exclusive")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            clauses.push(StateClause {
+                column: column.to_owned(),
+                values: None,
+                min_value: minimum,
+                max_value: maximum,
+                min_exclusive,
+                max_exclusive,
+                match_prediction: false,
+            });
         }
     }
     Ok(StateGate { clauses, raw: document })
 }
 
-fn state_matches(row: &Row, gate: &StateGate) -> bool {
+fn state_matches_for(row: &Row, gate: &StateGate, direction: i64) -> bool {
     gate.clauses.iter().all(|clause| {
         let Some(value) = row.states.get(&clause.column).and_then(|value| optional_float(value)) else {
             return false;
         };
+        if clause.match_prediction {
+            return direction != 0
+                && value != 0.0
+                && value.signum() == direction as f64;
+        }
         clause.values.as_ref().is_none_or(|values| {
             values.iter().any(|candidate| (value - *candidate as f64).abs() < 1e-12)
-        }) && clause.min_value.is_none_or(|minimum| value >= minimum)
-            && clause.max_value.is_none_or(|maximum| value <= maximum)
+        }) && clause.min_value.is_none_or(|minimum| {
+            if clause.min_exclusive {
+                value > minimum
+            } else {
+                value >= minimum
+            }
+        }) && clause.max_value.is_none_or(|maximum| {
+            if clause.max_exclusive {
+                value < maximum
+            } else {
+                value <= maximum
+            }
+        })
     })
 }
 
@@ -209,7 +278,7 @@ fn base_statistics(rows: &[Row], direction: i64, args: &Args, split_start: Optio
     let mut valid_indices = Vec::new();
     let mut by_year: BTreeMap<i64, (usize, usize)> = BTreeMap::new();
     for (index, row) in rows.iter().enumerate() {
-        if gate.is_some_and(|gate| !state_matches(row, gate)) { continue; }
+        if gate.is_some_and(|gate| !state_matches_for(row, gate, direction)) { continue; }
         let Some(outcome) = outcome_for(rows, index, direction, args) else { continue; };
         if split_start.is_some() || split_end.is_some() {
             let Some(timestamp) = row.timestamp else { continue; };
@@ -258,7 +327,7 @@ fn evaluate_metrics(bundles: &[BundleData], entries: &[Entry], args: &Args, z: f
             && bundle
                 .state_gate
                 .as_ref()
-                .is_some_and(|gate| !state_matches(&bundle.rows[index], gate))
+                .is_some_and(|gate| !state_matches_for(&bundle.rows[index], gate, entry.direction))
         {
             continue;
         }
@@ -470,6 +539,99 @@ fn civil_from_days(days: i64) -> (i64, i64, i64) {
     (if month <= 2 { year + 1 } else { year }, month, day)
 }
 
+fn reading_predictions(rows: &[Row], column: &str) -> Result<Vec<Prediction>, String> {
+    let Some(first) = rows.first() else {
+        return Ok(Vec::new());
+    };
+    if !first.states.contains_key(column) {
+        return Err(format!(
+            "readings header is missing prediction column: {column}"
+        ));
+    }
+    let mut predictions = Vec::new();
+    for row in rows {
+        let Some(value) = row
+            .states
+            .get(column)
+            .and_then(|value| optional_float(value))
+        else {
+            continue;
+        };
+        let prediction = if value > 0.0 {
+            1
+        } else if value < 0.0 {
+            -1
+        } else {
+            0
+        };
+        predictions.push(Prediction {
+            timeframe: row.timeframe,
+            bar: row.bar,
+            timestamp: row.timestamp,
+            prediction,
+        });
+    }
+    Ok(predictions)
+}
+
+fn event_predictions(
+    root: &Path,
+    event_code: u64,
+    timeframe: i64,
+    rows: &[Row],
+) -> Result<Vec<Prediction>, String> {
+    let path = root.join("events.csv");
+    let (header, values) = read_csv(&path)?;
+    let index = |name: &str| header.iter().position(|field| field == name);
+    let (Some(code), Some(available), Some(direction), Some(tf)) = (
+        index("event_code"),
+        index("available_bar_index"),
+        index("direction_code"),
+        index("timeframe_secs"),
+    ) else {
+        return Err(format!(
+            "{}: events header is missing required columns",
+            path.display()
+        ));
+    };
+    let timestamps: BTreeMap<i64, Option<i64>> =
+        rows.iter().map(|row| (row.bar, row.timestamp)).collect();
+    let mut by_bar: BTreeMap<i64, i64> = BTreeMap::new();
+    for row in values {
+        let Ok(row_code) = row.get(code).map_or("", String::as_str).parse::<u64>() else {
+            continue;
+        };
+        if row_code != event_code {
+            continue;
+        }
+        let Ok(row_timeframe) = row.get(tf).map_or("", String::as_str).parse::<i64>() else {
+            continue;
+        };
+        if row_timeframe != timeframe {
+            continue;
+        }
+        let Ok(bar) = row.get(available).map_or("", String::as_str).parse::<i64>() else {
+            continue;
+        };
+        let direction = row
+            .get(direction)
+            .and_then(|value| value.parse::<i64>().ok())
+            .unwrap_or(0);
+        *by_bar.entry(bar).or_insert(0) += direction.signum();
+    }
+    let mut predictions = Vec::new();
+    for (bar, value) in by_bar {
+        let prediction = value.signum();
+        predictions.push(Prediction {
+            timeframe,
+            bar,
+            timestamp: timestamps.get(&bar).copied().flatten(),
+            prediction,
+        });
+    }
+    Ok(predictions)
+}
+
 fn read_csv(path: &Path) -> Result<(Vec<String>, Vec<Vec<String>>), String> {
     let text = fs::read_to_string(path).map_err(|error| format!("cannot read {}: {error}", path.display()))?;
     let mut lines = text.lines();
@@ -480,12 +642,26 @@ fn read_csv(path: &Path) -> Result<(Vec<String>, Vec<Vec<String>>), String> {
 /// Whether a CSV row matches every state clause.
 pub(super) fn state_matches_csv(fields: &BTreeMap<String, String>, gate: &StateGate) -> bool {
     gate.clauses.iter().all(|clause| {
+        if clause.match_prediction {
+            return false;
+        }
         let Some(value) = fields.get(&clause.column).and_then(|value| optional_float(value)) else {
             return false;
         };
         clause.values.as_ref().is_none_or(|values| {
             values.iter().any(|candidate| (value - *candidate as f64).abs() < 1e-12)
-        }) && clause.min_value.is_none_or(|minimum| value >= minimum)
-            && clause.max_value.is_none_or(|maximum| value <= maximum)
+        }) && clause.min_value.is_none_or(|minimum| {
+            if clause.min_exclusive {
+                value > minimum
+            } else {
+                value >= minimum
+            }
+        }) && clause.max_value.is_none_or(|maximum| {
+            if clause.max_exclusive {
+                value < maximum
+            } else {
+                value <= maximum
+            }
+        })
     })
 }

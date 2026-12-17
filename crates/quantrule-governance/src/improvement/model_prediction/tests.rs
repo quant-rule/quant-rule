@@ -47,6 +47,8 @@ fn args(outcome: &str) -> Args {
         min_instruments: 1,
         state_file: None,
         min_state_increment: 0.0,
+        prediction_column: None,
+        prediction_event_code: None,
     }
 }
 
@@ -91,14 +93,17 @@ fn a_state_clause_requires_a_published_value() {
             values: Some(vec![1]),
             min_value: None,
             max_value: None,
+            min_exclusive: false,
+            max_exclusive: false,
+            match_prediction: false,
         }],
         raw: serde_json::json!({}),
     };
     let mut value = row(100.0, 100.5, 99.5, 1.0);
     value.states.insert("adx_regime".to_owned(), "1".to_owned());
-    assert!(state_matches(&value, &gate));
+    assert!(state_matches_for(&value, &gate, 0));
     value.states.remove("adx_regime");
-    assert!(!state_matches(&value, &gate));
+    assert!(!state_matches_for(&value, &gate, 0));
 }
 
 #[test]
@@ -114,6 +119,9 @@ fn a_float_state_bound_matches_a_reading() {
             values: None,
             min_value: Some(1.0),
             max_value: None,
+            min_exclusive: false,
+            max_exclusive: false,
+            match_prediction: false,
         }],
         raw: serde_json::json!({}),
     };
@@ -121,11 +129,60 @@ fn a_float_state_bound_matches_a_reading() {
     value
         .states
         .insert("poc_distance_atr".to_owned(), "1.5".to_owned());
-    assert!(state_matches(&value, &gate));
+    assert!(state_matches_for(&value, &gate, 0));
     value
         .states
         .insert("poc_distance_atr".to_owned(), "0.5".to_owned());
-    assert!(!state_matches(&value, &gate));
+    assert!(!state_matches_for(&value, &gate, 0));
+}
+
+#[test]
+fn a_match_prediction_clause_requires_the_same_nonzero_sign() {
+    let gate = StateGate {
+        clauses: vec![StateClause {
+            column: "macd_state".to_owned(),
+            values: None,
+            min_value: None,
+            max_value: None,
+            min_exclusive: false,
+            max_exclusive: false,
+            match_prediction: true,
+        }],
+        raw: serde_json::json!({}),
+    };
+    let mut value = row(100.0, 100.5, 99.5, 1.0);
+    value.states.insert("macd_state".to_owned(), "1".to_owned());
+    assert!(state_matches_for(&value, &gate, 1));
+    assert!(!state_matches_for(&value, &gate, -1));
+    value.states.insert("macd_state".to_owned(), "0".to_owned());
+    assert!(!state_matches_for(&value, &gate, 1));
+    value
+        .states
+        .insert("macd_state".to_owned(), "-1".to_owned());
+    assert!(state_matches_for(&value, &gate, -1));
+}
+
+#[test]
+fn an_exclusive_state_bound_rejects_the_boundary() {
+    let gate = StateGate {
+        clauses: vec![StateClause {
+            column: "adx_slope".to_owned(),
+            values: None,
+            min_value: Some(0.0),
+            max_value: None,
+            min_exclusive: true,
+            max_exclusive: false,
+            match_prediction: false,
+        }],
+        raw: serde_json::json!({}),
+    };
+    let mut value = row(100.0, 100.5, 99.5, 1.0);
+    value.states.insert("adx_slope".to_owned(), "0".to_owned());
+    assert!(!state_matches_for(&value, &gate, 0));
+    value
+        .states
+        .insert("adx_slope".to_owned(), "0.5".to_owned());
+    assert!(state_matches_for(&value, &gate, 0));
 }
 
 #[test]
