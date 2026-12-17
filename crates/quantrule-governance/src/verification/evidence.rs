@@ -17,6 +17,8 @@ pub const AREAS: &[(&str, &[&str])] = &[
             "progression",
             "adx",
             "dmi",
+            "supertrend",
+            "ichimoku",
         ],
     ),
     ("1 Volume-weighted price", &["vwap"]),
@@ -28,7 +30,14 @@ pub const AREAS: &[(&str, &[&str])] = &[
     ("4 Volume-price flow", &["obv", "cmf", "mfi", "ad_line"]),
     (
         "5 Volatility structure",
-        &["atr_term", "range_expansion", "mar", "keltner"],
+        &[
+            "atr_term",
+            "range_expansion",
+            "mar",
+            "keltner",
+            "bollinger_bands",
+            "chaikin_volatility",
+        ],
     ),
     (
         "6 Structure",
@@ -85,6 +94,10 @@ pub const ROW_INDICATOR_CONTRACTS: &[&str] = &[
     "ad_line",
     "aroon",
     "atr_term",
+    "bollinger_bands",
+    "chaikin_volatility",
+    "ichimoku",
+    "supertrend",
     "bars_since_extreme",
     "bos_choch",
     "candle_anatomy",
@@ -389,6 +402,11 @@ pub fn row_event_tests(ident: &str) -> Option<&'static [&'static str]> {
         "signal.atr_regime" => {
             Some(&["events::extended::row_signal_tests::signal_atr_regime_row_contract"])
         }
+        "signal.bollinger_breakout" => Some(&[
+            "events::extended::trend_volatility::tests::bollinger_breakout_emits_both_directions",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical",
+        ]),
         "signal.breadth_cross" => {
             Some(&["events::panel::row_tests::signal_breadth_cross_row_contract"])
         }
@@ -434,6 +452,11 @@ pub fn row_event_tests(ident: &str) -> Option<&'static [&'static str]> {
         "signal.gap_fade" => {
             Some(&["events::extended::row_signal_tests::signal_gap_fade_row_contract"])
         }
+        "signal.ichimoku_cloud_break" => Some(&[
+            "events::extended::trend_volatility::tests::ichimoku_cloud_break_uses_prior_close_and_boundary",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical",
+        ]),
         "signal.lead_lag_cross" => {
             Some(&["events::panel::row_tests::signal_lead_lag_cross_row_contract"])
         }
@@ -488,6 +511,11 @@ pub fn row_event_tests(ident: &str) -> Option<&'static [&'static str]> {
         "signal.session_range_contraction" => {
             Some(&["events::session::row_tests::signal_session_range_contraction_row_contract"])
         }
+        "signal.supertrend_flip" => Some(&[
+            "events::extended::trend_volatility::tests::supertrend_flip_direction_reverses",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical",
+        ]),
         "signal.trend_continuation" => {
             Some(&["per_row_base_events::trend_continuation_row_contract"])
         }
@@ -527,6 +555,9 @@ pub fn row_event_golden(ident: &str) -> bool {
             | "level.wick_test"
             | "signal.absorption_break"
             | "signal.absorption_rejection"
+            | "signal.bollinger_breakout"
+            | "signal.ichimoku_cloud_break"
+            | "signal.supertrend_flip"
             | "signal.atr_compression"
             | "signal.atr_expansion"
             | "signal.atr_regime"

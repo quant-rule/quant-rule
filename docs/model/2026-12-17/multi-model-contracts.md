@@ -3,7 +3,7 @@
 - Date: 2026-12-17 (UTC)
 - Status: Current for Phase 0/1 contracts and the 13 single-series domain model artifacts
 - Model portfolio contract: [`docs/architecture/model-portfolio.md`](../../architecture/model-portfolio.md)
-- Registry: [`docs/registry/indicators.json`](../../registry/indicators.json), version `2026-12-13.1`
+- Registry: [`docs/registry/indicators.json`](../../registry/indicators.json), version `2026-12-17.1`
 - Current legacy model: `model:price-core@2026-12-13` (frozen; accepted baseline `MODEL-2026-12-15-01` unchanged)
 - Claim type: Behaviour Claim / architecture contract
 
@@ -76,13 +76,16 @@ timestamp/availability fields; it adds no data source and no ingestion change.
 The build-generated catalog maps active registry entries to candidate lines by
 taxonomy. Thirteen single-series models publish closed slices; `liquidity` has
 no active registry indicator yet and `cross-asset` requires point-in-time panel
-inputs outside the single-series run, so both remain planned.
+inputs outside the single-series run, so both remain planned. The wave-one
+`trend`/`volatility` additions are specified in
+[`trend-volatility-indicators.md`](trend-volatility-indicators.md); their
+formulas, fixed parameters, events, and verification evidence are registered.
 
 | Model | Bound indicator definitions | Reading columns (after base identity) |
 |---|---|---|
-| `trend` | `ema`, `macd`, `adx`, `dmi` | `ema_fast`, `ema_mid`, `ema_slow`, `ema_stack`, `macd_line`, `macd_signal`, `macd_histogram`, `macd_state`, `macd_histogram_state`, `adx`, `adx_regime`, `adx_slope`, `di_plus`, `di_minus`, `di_state` |
+| `trend` | `ema`, `macd`, `adx`, `dmi`, `supertrend`, `ichimoku` | `ema_fast`, `ema_mid`, `ema_slow`, `ema_stack`, `macd_line`, `macd_signal`, `macd_histogram`, `macd_state`, `macd_histogram_state`, `adx`, `adx_regime`, `adx_slope`, `di_plus`, `di_minus`, `di_state`, `supertrend`, `supertrend_direction`, `ichimoku_tenkan`, `ichimoku_kijun`, `ichimoku_cloud_upper`, `ichimoku_cloud_lower` |
 | `momentum` | `rsi`, `momentum` | `rsi`, `rsi_zone`, `roc`, `momentum_atr`, `momentum_atr_slope` |
-| `volatility` | `atr`, `context`, `atr_term`, `range_expansion`, `mar`, `keltner`, `volatility_asymmetry` | `atr`, `atr_ratio`, `rvol_ratio`, `context_code`, `extended_atr_ratio`, `atr_slope`, `vol_regime`, `range_expansion`, `mar_fast`, `mar_slow`, `mar_ratio`, `keltner_upper`, `keltner_lower`, `keltner_position`, `upside_share`, `volatility_asymmetry` |
+| `volatility` | `atr`, `context`, `atr_term`, `range_expansion`, `mar`, `keltner`, `volatility_asymmetry`, `bollinger_bands`, `chaikin_volatility` | `atr`, `atr_ratio`, `rvol_ratio`, `context_code`, `extended_atr_ratio`, `atr_slope`, `vol_regime`, `range_expansion`, `mar_fast`, `mar_slow`, `mar_ratio`, `keltner_upper`, `keltner_lower`, `keltner_position`, `upside_share`, `volatility_asymmetry`, `bollinger_middle`, `bollinger_upper`, `bollinger_lower`, `bollinger_bandwidth`, `chaikin_volatility` |
 | `risk` | `downside_risk`, `drawdown_atr` | `downside_risk`, `risk_regime`, `drawdown_atr` |
 | `volume` | `vwap`, `volume_profile` | `vwap`, `vwap_distance_atr`, `vwap_slope`, `vwap_band_upper`, `vwap_band_lower`, `poc`, `vah`, `val`, `poc_distance_atr`, `va_position`, `profile_skew`, `profile_concentration`, `poc_migration` |
 | `participation` | `rvol`, `volume_climax`, `absorption`, `volume_oscillator` | `rvol`, `rvol_fast`, `rvol_slow`, `extended_rvol_ratio`, `rvol_regime`, `volume_oscillator`, `climax_flag`, `climax_direction`, `climax_strength`, `absorption_flag`, `absorption_direction`, `absorption_strength` |
@@ -112,16 +115,16 @@ replication/stability, reproducibility, validator record, and human acceptance.
 Numerical thresholds are metric- and construct-specific and frozen before
 outcomes. Grade A/B never implies statistical independence between models.
 
-Plan phases beyond this implementation remain gated: no new indicator is
-added, no claim or baseline is accepted, no confirmation data is opened, and no
-production migration from `price-core` occurs.
+Wave-one indicators are implemented with pending validation claims; remaining
+plan phases stay gated: no claim or baseline is accepted, no confirmation data
+is opened, and no production migration from `price-core` occurs.
 
 ## 6. Verification
 
 - `crates/quantrule-model/build.rs` generates model ownership/dependency tables
   from `docs/registry/indicators.json`.
 - `crates/quantrule-model/src/portfolio.rs` tests 15 candidate lines, ownership
-  completeness (52 indicators, 154 active events), dependency propagation, and
+  completeness (56 indicators, 157 active events), dependency propagation, and
   closed artifact slices.
 - `crates/quantrule-app/src/artifact/model_bundle/domain_tests.rs` tests every
   executable domain slice's isolation, provenance separation, determinism, and

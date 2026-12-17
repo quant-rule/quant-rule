@@ -211,6 +211,9 @@ pub fn event_name(code: u16) -> &'static str {
         156 => "signal.risk_expansion",
         157 => "signal.risk_contraction",
         158 => "signal.risk_regime_change",
+        159 => "signal.bollinger_breakout",
+        160 => "signal.ichimoku_cloud_break",
+        161 => "signal.supertrend_flip",
         _ => "unknown",
     }
 }
@@ -316,6 +319,10 @@ pub fn source_label(code: u16) -> &'static str {
         58 => "momentum",
         59 => "volatility asymmetry",
         60 => "downside risk",
+        61 => "Supertrend",
+        62 => "Ichimoku cloud",
+        63 => "Bollinger MAD bands",
+        64 => "Chaikin volatility",
         _ => "unknown",
     }
 }

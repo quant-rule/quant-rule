@@ -359,7 +359,7 @@ fn the_repository_registry_preserves_accepted_and_superseded_claims() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let registry = ClaimRegistry::load(&root.join("docs/registry/validation.json"))
         .expect("repository registry");
-    assert_eq!(registry.claims.len(), 234);
+    assert_eq!(registry.claims.len(), 241);
     let accepted = registry
         .claims
         .iter()

@@ -38,4 +38,4 @@ pub mod timeframe;
 ///
 /// It must match `docs/registry/indicators.json`; a registry change updates
 /// both in the same pull request.
-pub const REGISTRY_VERSION: &str = "2026-12-13.1";
+pub const REGISTRY_VERSION: &str = "2026-12-17.1";

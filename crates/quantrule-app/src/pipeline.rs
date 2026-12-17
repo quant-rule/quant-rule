@@ -10,6 +10,7 @@
 
 use std::path::Path;
 
+use quantrule_api::{Identity, IdentityKind};
 use quantrule_data::{Candle, Timeframe, TimeframeSet};
 use quantrule_model::input::{MarketStateConfig, TimeframeInput};
 use quantrule_model::run::{Cancelled, ModelRun};
@@ -186,5 +187,15 @@ pub fn run_model_with_ladder(
     if set.series(Timeframe::M1).is_empty() {
         return Err(PipelineError::EmptyPeriod);
     }
-    Ok(model_run_from_set_with_ladder(&set, ladder, &config.model))
+    let mut model = config.model;
+    if let Some(model_id) = config.model_id.as_deref()
+        && let Ok(identity) = Identity::parse(model_id)
+        && identity.kind() == IdentityKind::Model
+        && identity.line() == "price-core"
+    {
+        let mut extended = model.extended();
+        extended.premise_wave1 = false;
+        model.set_extended(extended);
+    }
+    Ok(model_run_from_set_with_ladder(&set, ladder, &model))
 }

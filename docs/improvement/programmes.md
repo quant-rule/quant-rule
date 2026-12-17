@@ -91,10 +91,12 @@ multi-model campaign and future Expert Assessment evidence. The
 record completes the retired-evidence screen and replaces three exact overlaps
 (`TR-08`, `SE-02`, `ST-03`). It is not an active outcome-running programme:
 execution remains blocked until the remaining domain models (`liquidity`,
-`cross-asset`), `NEW` indicators/events, evaluator support, and frozen
-claims/configs are complete and approved; no outcomes, claims, baselines, or
-confirmation-data access are claimed. Thirteen single-series domain artifacts
-are executable over existing registry inputs.
+`cross-asset`), remaining `NEW` indicators/events, evaluator support, and
+frozen claims/configs are complete and approved; no outcomes, claims,
+baselines, or confirmation-data access are claimed. Thirteen single-series
+domain artifacts are executable, and wave-one `trend`/`volatility` indicators
+(`supertrend`, `ichimoku`, `bollinger_bands` MAD, `chaikin_volatility`) are
+implemented with pending claims.
 
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.

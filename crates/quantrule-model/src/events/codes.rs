@@ -322,12 +322,18 @@ pub const SIGNAL_RISK_EXPANSION: u16 = 156;
 pub const SIGNAL_RISK_CONTRACTION: u16 = 157;
 /// `signal.risk_regime_change`.
 pub const SIGNAL_RISK_REGIME_CHANGE: u16 = 158;
+/// `signal.bollinger_breakout`.
+pub const SIGNAL_BOLLINGER_BREAKOUT: u16 = 159;
+/// `signal.ichimoku_cloud_break`.
+pub const SIGNAL_ICHIMOKU_CLOUD_BREAK: u16 = 160;
+/// `signal.supertrend_flip`.
+pub const SIGNAL_SUPERTREND_FLIP: u16 = 161;
 
 /// The number of registered event codes.
-pub const COUNT: usize = 158;
+pub const COUNT: usize = 161;
 
 /// Every registered event code.
-pub const ALL: [u16; 158] = [
+pub const ALL: [u16; 161] = [
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
     27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
     51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74,
@@ -335,7 +341,7 @@ pub const ALL: [u16; 158] = [
     99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117,
     118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136,
     137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155,
-    156, 157, 158,
+    156, 157, 158, 159, 160, 161,
 ];
 
 /// The registered family for each event code: `(code, type, subtype, sources)`.
@@ -498,6 +504,9 @@ pub const FAMILIES: &[(u16, u8, u8, &[u16])] = &[
     (156, 3, 25, &[60]),
     (157, 3, 25, &[60]),
     (158, 3, 3, &[60]),
+    (159, 3, 18, &[63]),
+    (160, 3, 18, &[62]),
+    (161, 3, 3, &[61]),
 ];
 
 #[cfg(test)]

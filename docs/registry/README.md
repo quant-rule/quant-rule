@@ -1,7 +1,7 @@
 # Indicator and Parameter Registry
 
 - Date: 2026-11-03 (UTC)
-- Updated: 2026-12-16 for immutable validation-claim identities and history; 2026-12-13 for the opening-range promotion and the 114-parameter registry
+- Updated: 2026-12-17 for wave-one trend/volatility indicators and 123 fixed/configurable parameters; 2026-12-16 for immutable validation-claim identities and history
 - Status: Current; populated 2026-11-03; CI check: `qr-governance check --checker registry`
 - Contract: [`docs/model/2026-12-13/price-core.md`](../model/2026-12-13/price-core.md)
 - ADR: [`docs/adr/2026-11-03/flat-indicator-event-model.md`](../adr/2026-11-03/flat-indicator-event-model.md)
@@ -129,9 +129,11 @@ Every `signal` and `context` entry has a claim. A `diagnostic` entry has
 `validation.json` carries immutable claim records with append-only history.
 The current schema is `quantrule.validation/v3` (migrated from `v2` on
 2026-12-16; historical replaced claims remain as `superseded` records). The
-registry holds 208 migration records plus 26 pending RVOL characterization claims
-`CLM-0209`..`CLM-0234` registered on 2026-12-16 for
-`model:price-core@2026-12-16`; those 26 are `not_accepted` and ineligible until
+registry holds 241 records: 208 migration records, 26 pending RVOL
+characterization claims `CLM-0209`..`CLM-0234` registered on 2026-12-16 for
+`model:price-core@2026-12-16`, and 7 pending wave-one claims
+`CLM-0235`..`CLM-0241` registered on 2026-12-17 for the `trend`/`volatility`
+domain candidates; all pending claims are `not_accepted` and ineligible until
 evaluated and accepted by a human event. Each
 record has `claim_id` (`CLM-<digits>`), `subject`, `kind`, an immutable
 `definition` bound by `definition_sha256`, and `history` events

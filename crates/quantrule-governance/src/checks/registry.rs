@@ -525,7 +525,7 @@ fn validate(root: &Path, path: &Path, registry: &Value, diagnostics: &mut Vec<Di
         } else {
             let declared = codes.get("sources").and_then(Value::as_object);
             for source in &sources {
-                let numeric = source.as_i64().is_some_and(|code| (1..=60).contains(&code));
+                let numeric = source.as_i64().is_some_and(|code| (1..=64).contains(&code));
                 let registered = source
                     .as_i64()
                     .map(|code| code.to_string())

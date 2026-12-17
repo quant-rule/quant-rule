@@ -21,7 +21,7 @@ const READINGS_HEADER: &str = "timeframe_secs,bar,timestamp,open,high,low,close,
 /// The legacy `price-core` artifact keeps its exact bytes. A domain model
 /// artifact can bind these published progression and session values without
 /// changing the legacy bundle schema.
-const DOMAIN_EXTRA_HEADER: &str = "progress,leg_direction,progression_lifecycle_code,session_code,session_age,session_vwap,opening_range_high,opening_range_low,opening_range_atr,overnight_return,intraday_return,session_range_atr,calendar_bucket";
+const DOMAIN_EXTRA_HEADER: &str = "progress,leg_direction,progression_lifecycle_code,session_code,session_age,session_vwap,opening_range_high,opening_range_low,opening_range_atr,overnight_return,intraday_return,session_range_atr,calendar_bucket,supertrend,supertrend_direction,ichimoku_tenkan,ichimoku_kijun,ichimoku_cloud_upper,ichimoku_cloud_lower,bollinger_middle,bollinger_upper,bollinger_lower,bollinger_bandwidth,chaikin_volatility";
 
 /// The per-bar readings and states for every ladder timeframe.
 pub(super) fn readings_csv(run: &ModelRun, ladder: &[u64]) -> String {
@@ -222,6 +222,17 @@ fn readings_csv_inner(run: &ModelRun, ladder: &[u64], domain_columns: bool) -> S
                     optional(session.intraday_return.get(bar)),
                     optional(session.session_range_atr.get(bar)),
                     optional(session.calendar_bucket.get(bar)),
+                    optional(extended.supertrend.get(bar)),
+                    optional(extended.supertrend_direction.get(bar)),
+                    optional(extended.ichimoku_tenkan.get(bar)),
+                    optional(extended.ichimoku_kijun.get(bar)),
+                    optional(extended.ichimoku_cloud_upper.get(bar)),
+                    optional(extended.ichimoku_cloud_lower.get(bar)),
+                    optional(extended.bollinger_middle.get(bar)),
+                    optional(extended.bollinger_upper.get(bar)),
+                    optional(extended.bollinger_lower.get(bar)),
+                    optional(extended.bollinger_bandwidth.get(bar)),
+                    optional(extended.chaikin_volatility.get(bar)),
                 ];
                 csv.push(',');
                 csv.push_str(&extra.join(","));
@@ -792,6 +803,17 @@ mod tests {
                 "intraday_return",
                 "session_range_atr",
                 "calendar_bucket",
+                "supertrend",
+                "supertrend_direction",
+                "ichimoku_tenkan",
+                "ichimoku_kijun",
+                "ichimoku_cloud_upper",
+                "ichimoku_cloud_lower",
+                "bollinger_middle",
+                "bollinger_upper",
+                "bollinger_lower",
+                "bollinger_bandwidth",
+                "chaikin_volatility",
             ]
         );
         let unique: std::collections::BTreeSet<&str> = domain_header.iter().copied().collect();

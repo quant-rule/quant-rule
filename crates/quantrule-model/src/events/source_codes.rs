@@ -119,6 +119,14 @@ pub const MOMENTUM_SOURCE_CODE: u16 = 58;
 pub const VOLATILITY_ASYMMETRY_SOURCE_CODE: u16 = 59;
 /// Downside risk in ATR units.
 pub const DOWNSIDE_RISK_SOURCE_CODE: u16 = 60;
+/// ATR-banded Supertrend.
+pub const SUPERTREND_SOURCE_CODE: u16 = 61;
+/// Causal Ichimoku cloud.
+pub const ICHIMOKU_SOURCE_CODE: u16 = 62;
+/// Rule-pure Bollinger MAD bands.
+pub const BOLLINGER_SOURCE_CODE: u16 = 63;
+/// Chaikin volatility.
+pub const CHAIKIN_VOLATILITY_SOURCE_CODE: u16 = 64;
 
 /// Every source code the model currently emits.
 pub const ALL: &[u16] = &[
@@ -177,6 +185,10 @@ pub const ALL: &[u16] = &[
     MOMENTUM_SOURCE_CODE,
     VOLATILITY_ASYMMETRY_SOURCE_CODE,
     DOWNSIDE_RISK_SOURCE_CODE,
+    SUPERTREND_SOURCE_CODE,
+    ICHIMOKU_SOURCE_CODE,
+    BOLLINGER_SOURCE_CODE,
+    CHAIKIN_VOLATILITY_SOURCE_CODE,
 ];
 
 #[cfg(test)]
@@ -188,7 +200,7 @@ mod tests {
         let mut seen = std::collections::BTreeSet::new();
         for code in ALL.iter().copied() {
             assert!(
-                (1..=60).contains(&code),
+                (1..=64).contains(&code),
                 "source code {code} is out of range"
             );
             assert!(seen.insert(code), "source code {code} is duplicated");

@@ -569,3 +569,53 @@ fn downside_risk_row_contract() {
         ]
     });
 }
+
+#[test]
+fn supertrend_row_contract() {
+    assert_extended_indicator("supertrend", |readings| {
+        vec![
+            ("supertrend", readings.supertrend.clone()),
+            (
+                "supertrend_direction",
+                readings.supertrend_direction.clone(),
+            ),
+        ]
+    });
+}
+
+#[test]
+fn ichimoku_row_contract() {
+    assert_extended_indicator("ichimoku", |readings| {
+        vec![
+            ("ichimoku_tenkan", readings.ichimoku_tenkan.clone()),
+            ("ichimoku_kijun", readings.ichimoku_kijun.clone()),
+            (
+                "ichimoku_cloud_upper",
+                readings.ichimoku_cloud_upper.clone(),
+            ),
+            (
+                "ichimoku_cloud_lower",
+                readings.ichimoku_cloud_lower.clone(),
+            ),
+        ]
+    });
+}
+
+#[test]
+fn bollinger_bands_row_contract() {
+    assert_extended_indicator("bollinger_bands", |readings| {
+        vec![
+            ("bollinger_middle", readings.bollinger_middle.clone()),
+            ("bollinger_upper", readings.bollinger_upper.clone()),
+            ("bollinger_lower", readings.bollinger_lower.clone()),
+            ("bollinger_bandwidth", readings.bollinger_bandwidth.clone()),
+        ]
+    });
+}
+
+#[test]
+fn chaikin_volatility_row_contract() {
+    assert_extended_indicator("chaikin_volatility", |readings| {
+        vec![("chaikin_volatility", readings.chaikin_volatility.clone())]
+    });
+}

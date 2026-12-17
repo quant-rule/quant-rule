@@ -2,7 +2,7 @@
 
 - Status: Current
 - Model: `model:price-core@2026-12-13`
-- Registry: [`docs/registry/README.md`](../registry/README.md), version `2026-12-13.1`
+- Registry: [`docs/registry/README.md`](../registry/README.md), version `2026-12-17.1`
 - Identity contract: [`docs/architecture/identity-and-naming.md`](../architecture/identity-and-naming.md)
 
 This folder holds the analytical model contract and the evidence that the
@@ -12,11 +12,12 @@ event counts; the verification matrices are generated from it.
 | Contract | Status | Path |
 |---|---|---|
 | `price-core` model | Current; flat per-timeframe model with momentum, volatility, and risk families; accepted model baseline `MODEL-2026-12-15-01` is the validated magnitude claim set `CELL-15` (`rvol_fast`) and `CELL-57` (`signal.rvol_expansion`) | [`2026-12-13/price-core.md`](2026-12-13/price-core.md) |
-| Multi-model portfolio contracts | Current for Phase 0/1 and the `trend`/`volatility` vertical slice; four contract boundaries, candidate 15-line inventory, canonical OHLCV and causal availability requirements | [`2026-12-17/multi-model-contracts.md`](2026-12-17/multi-model-contracts.md) |
+| Multi-model portfolio contracts | Current for Phase 0/1 and the 13 single-series executable models; four contract boundaries, candidate 15-line inventory, canonical OHLCV and causal availability requirements | [`2026-12-17/multi-model-contracts.md`](2026-12-17/multi-model-contracts.md) |
+| Trend/volatility NEW indicator contracts | Current; `supertrend`, `ichimoku`, `bollinger_bands` MAD envelope, and `chaikin_volatility` formulas, availability, and events | [`2026-12-17/trend-volatility-indicators.md`](2026-12-17/trend-volatility-indicators.md) |
 | Typed model claims | Current; direction, magnitude, risk, context, structure, and diagnostic claims; direction is one claim type | [`2026-12-14/typed-claims.md`](2026-12-14/typed-claims.md) |
-| Indicator verification matrix | Current; 52 rows, generated from the evidence map | [`2026-11-06/indicator-verification.md`](2026-11-06/indicator-verification.md) |
-| Event verification matrix | Current; 154 rows, generated from the evidence map | [`2026-11-06/event-verification.md`](2026-11-06/event-verification.md) |
-| Indicator and parameter registry | Current; 52 indicators, 154 active events, 206 validation claims, 114 parameters | [`docs/registry/README.md`](../registry/README.md) |
+| Indicator verification matrix | Current; 56 rows, generated from the evidence map | [`2026-11-06/indicator-verification.md`](2026-11-06/indicator-verification.md) |
+| Event verification matrix | Current; 157 rows, generated from the evidence map | [`2026-11-06/event-verification.md`](2026-11-06/event-verification.md) |
+| Indicator and parameter registry | Current; 56 indicators, 157 active events, 241 validation claims, 123 parameters | [`docs/registry/README.md`](../registry/README.md) |
 | Model change workflow | Current; contract, registry, implementation, tests, validation, verification | [`docs/workflows/model-change.md`](../workflows/model-change.md) |
 | Model research workflow | Current; hypothesis, pre-registration, validation boundary | [`docs/workflows/model-research.md`](../workflows/model-research.md) |
 | Simulation research | Current; chart-first hindsight research consumes a recorded bundle | [`docs/workflows/simulation-research.md`](../workflows/simulation-research.md) |
