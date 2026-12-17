@@ -45,6 +45,16 @@ baseline acceptance, no confirmation-data access, no database migration, and no
 production `price-core` migration. Independent review and any PR/release gates
 remain open.
 
+## Merge and cleanup
+
+PR #1704 merged into `main` at `cb8b6f7d` after all required GitHub checks
+passed (`plan_and_check`, `sync`, `rust`, `web`, `web-cross-browser`, `web-e2e`,
+`Gate`). The task worktree `/home/zantgo/Proyectos/quant-rule--multi-model-architecture`
+passed `qr-governance worktree check` after generated ignored directories were
+removed; the worktree and local/remote `feat/multi-model-architecture` branches
+were removed. This is a sequential same-agent verifier pass, not independent
+review.
+
 ## Learning and rejected suggestions
 
 - The expert review's caution that deterministic modules are not statistically
