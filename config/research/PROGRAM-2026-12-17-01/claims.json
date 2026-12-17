@@ -1,0 +1,198 @@
+{
+  "schema": "quantrule.model-premise-claims/v1",
+  "program_id": "PROGRAM-2026-12-17-01",
+  "status": "frozen_pending_development",
+  "note": "Claims are registered pending in docs/registry/validation.json; the trend wave is frozen for development prerequisites and no outcome has been read, no claim accepted, and volatility remains gated on its evaluator prerequisites.",
+  "claims": [
+    {
+      "claim_id": "CLM-0235",
+      "premise_id": "TR-09",
+      "subject": "supertrend",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "model_version": "model:trend@2026-12-17",
+      "role": "construct"
+    },
+    {
+      "claim_id": "CLM-0236",
+      "premise_id": "TR-10",
+      "subject": "ichimoku",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "model_version": "model:trend@2026-12-17",
+      "role": "construct"
+    },
+    {
+      "claim_id": "CLM-0237",
+      "premise_id": "TR-09",
+      "subject": "signal.supertrend_flip",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "model_version": "model:trend@2026-12-17",
+      "role": "primary"
+    },
+    {
+      "claim_id": "CLM-0238",
+      "premise_id": "TR-10",
+      "subject": "signal.ichimoku_cloud_break",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "model_version": "model:trend@2026-12-17",
+      "role": "primary"
+    },
+    {
+      "claim_id": "CLM-0239",
+      "premise_id": "VO-09",
+      "subject": "bollinger_bands",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "model_version": "model:volatility@2026-12-17",
+      "role": "construct"
+    },
+    {
+      "claim_id": "CLM-0240",
+      "premise_id": "VO-09",
+      "subject": "signal.bollinger_breakout",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "model_version": "model:volatility@2026-12-17",
+      "role": "primary"
+    },
+    {
+      "claim_id": "CLM-0241",
+      "premise_id": "VO-10",
+      "subject": "chaikin_volatility",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "model_version": "model:volatility@2026-12-17",
+      "role": "primary"
+    },
+    {
+      "claim_id": "CLM-0242",
+      "premise_id": "TR-01",
+      "subject": "ema",
+      "kind": "indicator",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "model_version": "model:trend@2026-12-17",
+      "role": "primary"
+    },
+    {
+      "claim_id": "CLM-0243",
+      "premise_id": "TR-02",
+      "subject": "signal.ema_pair_cross",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "model_version": "model:trend@2026-12-17",
+      "role": "primary"
+    },
+    {
+      "claim_id": "CLM-0244",
+      "premise_id": "TR-03",
+      "subject": "signal.macd_line_signal_cross",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "model_version": "model:trend@2026-12-17",
+      "role": "primary"
+    },
+    {
+      "claim_id": "CLM-0245",
+      "premise_id": "TR-04",
+      "subject": "signal.macd_zero_cross",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "model_version": "model:trend@2026-12-17",
+      "role": "target"
+    },
+    {
+      "claim_id": "CLM-0246",
+      "premise_id": "TR-04",
+      "subject": "macd",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "model_version": "model:trend@2026-12-17",
+      "role": "primary"
+    },
+    {
+      "claim_id": "CLM-0247",
+      "premise_id": "TR-05",
+      "subject": "signal.di_cross",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "model_version": "model:trend@2026-12-17",
+      "role": "target"
+    },
+    {
+      "claim_id": "CLM-0248",
+      "premise_id": "TR-05",
+      "subject": "adx",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "model_version": "model:trend@2026-12-17",
+      "role": "primary"
+    },
+    {
+      "claim_id": "CLM-0249",
+      "premise_id": "TR-06",
+      "subject": "signal.trend_continuation",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "model_version": "model:trend@2026-12-17",
+      "role": "target"
+    },
+    {
+      "claim_id": "CLM-0250",
+      "premise_id": "TR-06",
+      "subject": "ema",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "model_version": "model:trend@2026-12-17",
+      "role": "primary"
+    },
+    {
+      "claim_id": "CLM-0251",
+      "premise_id": "TR-07",
+      "subject": "signal.di_cross",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "model_version": "model:trend@2026-12-17",
+      "role": "primary"
+    },
+    {
+      "claim_id": "CLM-0252",
+      "premise_id": "TR-08",
+      "subject": "signal.ema_stack_change",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "model_version": "model:trend@2026-12-17",
+      "role": "target"
+    },
+    {
+      "claim_id": "CLM-0253",
+      "premise_id": "TR-08",
+      "subject": "adx",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "model_version": "model:trend@2026-12-17",
+      "role": "primary"
+    }
+  ]
+}

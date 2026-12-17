@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 
 use super::{feasibility, model_eval, model_prediction, store};
 use outcomes::{READING_METRICS, outcome_for};
@@ -43,6 +43,7 @@ struct Args {
 #[derive(Clone)]
 struct Claim {
     id: String,
+    subject: String,
     kind: String,
     claim_type: String,
     metric: String,
@@ -53,11 +54,13 @@ struct Claim {
     source_column: Option<String>,
     target_claim: Option<String>,
     state_column: Option<String>,
+    state_all: Option<Value>,
     state_values: Option<Vec<i64>>,
     state_min: Option<f64>,
     state_max: Option<f64>,
     min_effect: Option<f64>,
     calibration: Option<Value>,
+    expected_direction: String,
 }
 
 #[derive(Clone)]
@@ -92,7 +95,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     fs::create_dir_all(&parsed.out)
         .map_err(|error| format!("cannot create {}: {error}", parsed.out.display()))?;
     let document = match claim.claim_type.as_str() {
-        "direction" | "context" => evaluate_direction(&claim, &parsed)?,
+        "direction" | "context" => direction::evaluate(&claim, &parsed)?,
         "magnitude" | "risk" => evaluate_reading_claim(&claim, &parsed)?,
         "structure" => {
             return Err("structure claims are not part of the pilot evaluator".to_owned());
@@ -252,6 +255,7 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
         .map(|values| values.iter().filter_map(Value::as_i64).collect::<Vec<_>>());
     Ok(Claim {
         id: args.claim_id.clone(),
+        subject: text("subject").unwrap_or_default(),
         kind: text("kind").unwrap_or_default(),
         claim_type,
         metric: text("metric").unwrap_or_default(),
@@ -262,134 +266,17 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
         source_column: text("source_column"),
         target_claim: text("target_claim"),
         state_column: text("state_column"),
+        state_all: claim
+            .get("state_all")
+            .cloned()
+            .filter(|value| !value.is_null()),
         state_values: values,
         state_min: number("state_min"),
         state_max: number("state_max"),
         min_effect: number("min_effect"),
         calibration: claim.get("calibration").cloned(),
+        expected_direction: text("expected_direction").unwrap_or_else(|| "increase".to_owned()),
     })
-}
-
-fn evaluate_direction(claim: &Claim, args: &Args) -> Result<Value, String> {
-    let direction_out = args.out.join("direction");
-    let mut prediction_args = Vec::new();
-    for (label, path) in &args.bundles {
-        prediction_args.push("--bundle".to_owned());
-        prediction_args.push(format!("{label}={}", path.display()));
-    }
-    prediction_args.extend([
-        "--spec-id".to_owned(),
-        claim.id.clone(),
-        "--family".to_owned(),
-        claim.claim_type.clone(),
-        "--partition".to_owned(),
-        args.partition.clone(),
-        "--horizon".to_owned(),
-        claim.horizon.to_string(),
-        "--outcome".to_owned(),
-        "barrier".to_owned(),
-        "--target-atr".to_owned(),
-        claim.target_atr.unwrap_or(1.0).to_string(),
-        "--stop-atr".to_owned(),
-        claim.stop_atr.unwrap_or(1.0).to_string(),
-        "--cost-bps".to_owned(),
-        args.cost_bps.to_string(),
-        "--primary-cells".to_owned(),
-        args.primary_cells.to_string(),
-        "--seed".to_owned(),
-        args.seed.to_string(),
-        "--random-draws".to_owned(),
-        args.random_draws.to_string(),
-        "--shuffle-draws".to_owned(),
-        args.shuffle_draws.to_string(),
-        "--min-instruments".to_owned(),
-        args.min_instruments.to_string(),
-        "--out".to_owned(),
-        direction_out.display().to_string(),
-    ]);
-    if let Some(start) = &args.split_start {
-        prediction_args.push("--split-start".to_owned());
-        prediction_args.push(start.clone());
-    }
-    if let Some(end) = &args.split_end {
-        prediction_args.push("--split-end".to_owned());
-        prediction_args.push(end.clone());
-    }
-    if let Some(timeframe) = args.timeframe {
-        prediction_args.push("--timeframe".to_owned());
-        prediction_args.push(timeframe.to_string());
-    }
-    if claim.claim_type == "context" {
-        let state = state_gate(claim)?;
-        let state_path = args.out.join("state.json");
-        store::write_json(&state_path, &state)?;
-        prediction_args.push("--state-file".to_owned());
-        prediction_args.push(state_path.display().to_string());
-    }
-    model_prediction::run(&prediction_args)?;
-    let result = store::read_json(&direction_out.join("model_prediction.json"))?;
-    let metrics = &result["metrics"];
-    let (effect, effect_lcb) = if claim.claim_type == "context" {
-        (result["state_increment"].clone(), Value::Null)
-    } else {
-        (metrics["lift"].clone(), metrics["lift_lcb"].clone())
-    };
-    Ok(json!({
-        "schema": SCHEMA,
-        "claim_id": claim.id,
-        "claim_type": claim.claim_type,
-        "metric": claim.metric,
-        "baseline": claim.baseline,
-        "target_claim": claim.target_claim,
-        "partition": args.partition,
-        "horizon_bars": claim.horizon,
-        "target_atr": claim.target_atr,
-        "stop_atr": claim.stop_atr,
-        "cost_bps": args.cost_bps,
-        "seed": args.seed,
-        "n": metrics["n"],
-        "clusters": metrics["clusters"],
-        "effect": effect,
-        "effect_lcb": effect_lcb,
-        "state_lift": metrics["lift"],
-        "state_lift_lcb": metrics["lift_lcb"],
-        "unconditional_lift": result["unconditional_metrics"]["lift"],
-        "state_increment": result["state_increment"],
-        "controls": {
-            "random_p": metrics["random_p"],
-            "shuffle_p": metrics["shuffle_p"],
-            "back_lag_lift": metrics["back_lag_lift"]
-        },
-        "instruments": metrics["instruments"],
-        "folds": metrics["folds"],
-        "verdict": result["verdict"],
-        "result": result,
-        "limitations": [
-            "Direction/context evaluation reuses the registered model-prediction barrier evaluator.",
-            "The bundle prediction must be the claim event or the context target event.",
-            "No execution, position sizing, or P&L is evaluated."
-        ]
-    }))
-}
-
-fn state_gate(claim: &Claim) -> Result<Value, String> {
-    let column = claim
-        .state_column
-        .clone()
-        .ok_or_else(|| format!("context claim {} has no state_column", claim.id))?;
-    let mut clause = Map::new();
-    clause.insert("column".to_owned(), json!(column));
-    if let Some(values) = &claim.state_values {
-        clause.insert("values".to_owned(), json!(values));
-    } else {
-        if let Some(minimum) = claim.state_min {
-            clause.insert("min".to_owned(), json!(minimum));
-        }
-        if let Some(maximum) = claim.state_max {
-            clause.insert("max".to_owned(), json!(maximum));
-        }
-    }
-    Ok(json!({"schema": "quantrule.model-state-gate/v1", "all": [clause]}))
 }
 
 fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
@@ -402,7 +289,7 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
         ));
     }
     let event_code = if claim.kind == "event" {
-        Some(event_code(&args.registry, &claim.id)?)
+        Some(event_code(&args.registry, &claim.subject)?)
     } else {
         None
     };
@@ -484,10 +371,12 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
         "clusters": cluster_count(&entries, claim.horizon),
         "effect": effect.value,
         "effect_lcb": effect.lcb,
+        "effect_ucb": effect.ucb,
         "effect_ratio": effect.ratio,
         "lcb_method": effect.lcb_method,
         "coverage": effect.coverage,
         "rank_ic": effect.rank_ic,
+        "expected_direction": claim.expected_direction,
         "rank_ic_lcb": effect.rank_ic_lcb,
         "top_bottom_ratio": effect.top_bottom_ratio,
         "top_bottom_ratio_lcb": effect.top_bottom_ratio_lcb,
@@ -777,17 +666,22 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
             non_event.push(entry);
         }
         let event_refs: Vec<&Entry> = entries.iter().collect();
-        let lcb = if all.is_empty() || non_event.is_empty() {
-            None
+        let (lcb, ucb) = if all.is_empty() || non_event.is_empty() {
+            (None, None)
         } else {
             let factor = non_event.len() as f64 / all.len() as f64;
             value
                 .zip(contrast_se(&event_refs, &non_event, claim.horizon))
-                .map(|(value, se)| value - 1.96 * se * factor)
+                .map(|(value, se)| {
+                    let margin = 1.96 * se * factor;
+                    (Some(value - margin), Some(value + margin))
+                })
+                .unwrap_or((None, None))
         };
         return Effect {
             value,
             lcb,
+            ucb,
             ratio,
             rank_ic: None,
             rank_ic_lcb: None,
@@ -809,6 +703,7 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
         return Effect {
             value: rank_ic,
             lcb: rank_ic_lcb,
+            ucb: None,
             ratio: None,
             rank_ic,
             rank_ic_lcb,
@@ -841,12 +736,14 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
     let ratio = high
         .zip(low)
         .and_then(|(high, low)| (low.abs() > f64::EPSILON).then_some(high / low));
-    let lcb = difference
+    let (lcb, ucb) = difference
         .zip(contrast_se(&high_refs, &low_refs, claim.horizon))
-        .map(|(value, se)| value - 1.96 * se);
+        .map(|(value, se)| (Some(value - 1.96 * se), Some(value + 1.96 * se)))
+        .unwrap_or((None, None));
     Effect {
         value: difference,
         lcb,
+        ucb,
         ratio,
         rank_ic,
         rank_ic_lcb: None,
@@ -917,6 +814,11 @@ fn verdict_for(claim: &Claim, entries: &[Entry], effect: &Effect) -> Value {
         });
     }
     let minimum = claim.min_effect.unwrap_or(0.0);
+    if claim.expected_direction == "decrease" {
+        let effect_ok = effect.value.is_some_and(|value| value <= -minimum);
+        let ucb_ok = effect.ucb.is_none_or(|value| value < 0.0);
+        return json!(if effect_ok && ucb_ok { "pass" } else { "fail" });
+    }
     let effect_ok = effect.value.is_some_and(|value| value >= minimum);
     let lcb_ok = effect.lcb.is_none_or(|value| value > 0.0);
     json!(if effect_ok && lcb_ok { "pass" } else { "fail" })
@@ -957,6 +859,7 @@ fn read_csv(path: &Path) -> Result<(Vec<String>, Vec<Vec<String>>), String> {
 }
 
 mod claim_loader;
+mod direction;
 mod outcomes;
 mod output;
 

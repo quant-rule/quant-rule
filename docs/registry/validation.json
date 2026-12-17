@@ -9290,6 +9290,565 @@
           "note": "Registered with the approved PROGRAM-2026-12-17-01 premise inventory; pending development evidence."
         }
       ]
+    },
+    {
+      "claim_id": "CLM-0242",
+      "subject": "ema",
+      "kind": "indicator",
+      "definition": {
+        "construct_status": "covered",
+        "primary_outcome": "path_directional",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "model_version": "model:trend@2026-12-17",
+        "units": null,
+        "timeframes": [
+          "1h"
+        ],
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "data_partitions": [
+          "model_dev"
+        ],
+        "validation_results": [],
+        "claim_type": "direction",
+        "metric": "barrier_net",
+        "horizon_bars": 20,
+        "target_atr": 1.0,
+        "stop_atr": 1.0,
+        "baseline": "matched_barrier",
+        "construct_tests": [
+          "per_row_base::ema_row_contract"
+        ],
+        "source_column": "ema_stack",
+        "notes": "PROGRAM-2026-12-17-01 TR-01: ema_stack sign predicts barrier_net in the same direction; indicator-state directional hypothesis with Quant Researcher rationale."
+      },
+      "definition_sha256": "72d668b7a64560c2db567764922aa47513963c9feed0ad8abc55dc6244de3993",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "72d668b7a64560c2db567764922aa47513963c9feed0ad8abc55dc6244de3993",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0243",
+      "subject": "signal.ema_pair_cross",
+      "kind": "event",
+      "definition": {
+        "construct_status": "covered",
+        "primary_outcome": "trend_strength",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "model_version": "model:trend@2026-12-17",
+        "units": "ATR",
+        "timeframes": [
+          "1h"
+        ],
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "data_partitions": [
+          "model_dev"
+        ],
+        "validation_results": [],
+        "claim_type": "magnitude",
+        "horizon_bars": 20,
+        "baseline": "matched_non_event",
+        "metric": "abs_return_atr",
+        "min_effect": 0.05,
+        "construct_tests": [
+          "per_row_base_events::ema_pair_cross_row_contract"
+        ],
+        "notes": "PROGRAM-2026-12-17-01 TR-02: signal.ema_pair_cross raises forward abs_return_atr versus matched non-event bars."
+      },
+      "definition_sha256": "d38ff619db51d77975fcf08ae18245bb19eff62e2c57e848103c8ba800727645",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "d38ff619db51d77975fcf08ae18245bb19eff62e2c57e848103c8ba800727645",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0244",
+      "subject": "signal.macd_line_signal_cross",
+      "kind": "event",
+      "definition": {
+        "construct_status": "covered",
+        "primary_outcome": "trend_strength",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "model_version": "model:trend@2026-12-17",
+        "units": "ATR",
+        "timeframes": [
+          "1h"
+        ],
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "data_partitions": [
+          "model_dev"
+        ],
+        "validation_results": [],
+        "claim_type": "magnitude",
+        "horizon_bars": 20,
+        "baseline": "matched_non_event",
+        "metric": "range_atr",
+        "min_effect": 0.1,
+        "construct_tests": [
+          "per_row_base_events::macd_line_signal_cross_row_contract"
+        ],
+        "notes": "PROGRAM-2026-12-17-01 TR-03: signal.macd_line_signal_cross raises forward range_atr versus non-event bars."
+      },
+      "definition_sha256": "5c2442d73b1ba2e1439bb1edd885a2aae5fa7d59d5bb144dd852d1bcf6a3c8ad",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "5c2442d73b1ba2e1439bb1edd885a2aae5fa7d59d5bb144dd852d1bcf6a3c8ad",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0245",
+      "subject": "signal.macd_zero_cross",
+      "kind": "event",
+      "definition": {
+        "construct_status": "covered",
+        "primary_outcome": "path_directional",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "model_version": "model:trend@2026-12-17",
+        "units": null,
+        "timeframes": [
+          "1h"
+        ],
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "data_partitions": [
+          "model_dev"
+        ],
+        "validation_results": [],
+        "claim_type": "direction",
+        "metric": "barrier_net",
+        "horizon_bars": 20,
+        "target_atr": 1.0,
+        "stop_atr": 1.0,
+        "baseline": "matched_barrier",
+        "construct_tests": [
+          "per_row_base_events::macd_zero_cross_row_contract"
+        ],
+        "notes": "PROGRAM-2026-12-17-01 TR-04 target direction claim for signal.macd_zero_cross; context prerequisite, not a separate primary cell."
+      },
+      "definition_sha256": "8ddfe01d5219c482833136901a44a0580276e23d03bc1b1b78130ef07da6505a",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "8ddfe01d5219c482833136901a44a0580276e23d03bc1b1b78130ef07da6505a",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0246",
+      "subject": "macd",
+      "kind": "indicator",
+      "definition": {
+        "construct_status": "covered",
+        "primary_outcome": "path_directional",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "model_version": "model:trend@2026-12-17",
+        "units": null,
+        "timeframes": [
+          "1h"
+        ],
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "data_partitions": [
+          "model_dev"
+        ],
+        "validation_results": [],
+        "claim_type": "context",
+        "metric": "lift_delta",
+        "horizon_bars": 20,
+        "baseline": "target_claim",
+        "min_effect": 0.01,
+        "target_claim": "CLM-0245",
+        "state_all": [
+          {
+            "column": "macd_state",
+            "match_prediction": true
+          }
+        ],
+        "construct_tests": [
+          "per_row_base_remaining_indicators::macd_row_contract"
+        ],
+        "notes": "PROGRAM-2026-12-17-01 TR-04: macd_state aligned with signal.macd_zero_cross improves continuation lift."
+      },
+      "definition_sha256": "5f0779b876f72b39400c2db284163370a965ed51bb78b2b2608ff437954fcef8",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "5f0779b876f72b39400c2db284163370a965ed51bb78b2b2608ff437954fcef8",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0247",
+      "subject": "signal.di_cross",
+      "kind": "event",
+      "definition": {
+        "construct_status": "covered",
+        "primary_outcome": "path_directional",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "model_version": "model:trend@2026-12-17",
+        "units": null,
+        "timeframes": [
+          "1h"
+        ],
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "data_partitions": [
+          "model_dev"
+        ],
+        "validation_results": [],
+        "claim_type": "direction",
+        "metric": "barrier_net",
+        "horizon_bars": 20,
+        "target_atr": 1.0,
+        "stop_atr": 1.0,
+        "baseline": "matched_barrier",
+        "construct_tests": [
+          "per_row_base_events::di_cross_row_contract"
+        ],
+        "notes": "PROGRAM-2026-12-17-01 TR-05 target direction claim for signal.di_cross; context prerequisite, not a separate primary cell."
+      },
+      "definition_sha256": "92b54b17ccc387449395d1c04a9d4e63b11abf23b952e4fdc5d1beacf3172e47",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "92b54b17ccc387449395d1c04a9d4e63b11abf23b952e4fdc5d1beacf3172e47",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0248",
+      "subject": "adx",
+      "kind": "indicator",
+      "definition": {
+        "construct_status": "covered",
+        "primary_outcome": "path_directional",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "model_version": "model:trend@2026-12-17",
+        "units": null,
+        "timeframes": [
+          "1h"
+        ],
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "data_partitions": [
+          "model_dev"
+        ],
+        "validation_results": [],
+        "claim_type": "context",
+        "metric": "lift_delta",
+        "horizon_bars": 20,
+        "baseline": "target_claim",
+        "min_effect": 0.01,
+        "target_claim": "CLM-0247",
+        "state_all": [
+          {
+            "column": "adx_regime",
+            "values": [
+              1
+            ]
+          },
+          {
+            "column": "adx_slope",
+            "min": 0.0,
+            "min_exclusive": true
+          }
+        ],
+        "construct_tests": [
+          "per_row_base_remaining_indicators::adx_row_contract"
+        ],
+        "notes": "PROGRAM-2026-12-17-01 TR-05: adx_regime=1 and adx_slope>0 increases signal.di_cross directional lift."
+      },
+      "definition_sha256": "22025dc51dd57faea690582ae29553a5204c18345cd2326f3121cafcc48fb113",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "22025dc51dd57faea690582ae29553a5204c18345cd2326f3121cafcc48fb113",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0249",
+      "subject": "signal.trend_continuation",
+      "kind": "event",
+      "definition": {
+        "construct_status": "covered",
+        "primary_outcome": "path_directional",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "model_version": "model:trend@2026-12-17",
+        "units": null,
+        "timeframes": [
+          "1h"
+        ],
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "data_partitions": [
+          "model_dev"
+        ],
+        "validation_results": [],
+        "claim_type": "direction",
+        "metric": "barrier_net",
+        "horizon_bars": 20,
+        "target_atr": 1.0,
+        "stop_atr": 1.0,
+        "baseline": "matched_barrier",
+        "construct_tests": [
+          "per_row_base_events::trend_continuation_row_contract"
+        ],
+        "notes": "PROGRAM-2026-12-17-01 TR-06 target direction claim for signal.trend_continuation; context prerequisite, not a separate primary cell."
+      },
+      "definition_sha256": "1c634874739d30c3e1cf923e0a2e638f2fae8c8f6254f74d275df1eb944afe02",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "1c634874739d30c3e1cf923e0a2e638f2fae8c8f6254f74d275df1eb944afe02",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0250",
+      "subject": "ema",
+      "kind": "indicator",
+      "definition": {
+        "construct_status": "covered",
+        "primary_outcome": "path_directional",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "model_version": "model:trend@2026-12-17",
+        "units": null,
+        "timeframes": [
+          "1h"
+        ],
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "data_partitions": [
+          "model_dev"
+        ],
+        "validation_results": [],
+        "claim_type": "context",
+        "metric": "lift_delta",
+        "horizon_bars": 20,
+        "baseline": "target_claim",
+        "min_effect": 0.01,
+        "target_claim": "CLM-0249",
+        "state_all": [
+          {
+            "column": "ema_stack",
+            "match_prediction": true
+          },
+          {
+            "column": "di_state",
+            "match_prediction": true
+          }
+        ],
+        "construct_tests": [
+          "per_row_base::ema_row_contract"
+        ],
+        "notes": "PROGRAM-2026-12-17-01 TR-06: agreement of ema_stack and di_state increases signal.trend_continuation directional lift over disagreement."
+      },
+      "definition_sha256": "36e52eb3dbc31dd84ee8c993abab4dbbe7fdc91f0d0c16686f0d336f92259ec7",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "36e52eb3dbc31dd84ee8c993abab4dbbe7fdc91f0d0c16686f0d336f92259ec7",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0251",
+      "subject": "signal.di_cross",
+      "kind": "event",
+      "definition": {
+        "construct_status": "covered",
+        "primary_outcome": "trend_strength",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "model_version": "model:trend@2026-12-17",
+        "units": "ATR",
+        "timeframes": [
+          "1h"
+        ],
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "data_partitions": [
+          "model_dev"
+        ],
+        "validation_results": [],
+        "claim_type": "magnitude",
+        "horizon_bars": 20,
+        "baseline": "matched_non_event",
+        "metric": "range_atr",
+        "min_effect": 0.1,
+        "construct_tests": [
+          "per_row_base_events::di_cross_row_contract"
+        ],
+        "notes": "PROGRAM-2026-12-17-01 TR-07: signal.di_cross raises forward range_atr versus non-event bars."
+      },
+      "definition_sha256": "bbdc875afcd7e02e52da41bcd0d9cc91e6e2019529919b94d5066452059b51f3",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "bbdc875afcd7e02e52da41bcd0d9cc91e6e2019529919b94d5066452059b51f3",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0252",
+      "subject": "signal.ema_stack_change",
+      "kind": "event",
+      "definition": {
+        "construct_status": "covered",
+        "primary_outcome": "path_directional",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "model_version": "model:trend@2026-12-17",
+        "units": null,
+        "timeframes": [
+          "1h"
+        ],
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "data_partitions": [
+          "model_dev"
+        ],
+        "validation_results": [],
+        "claim_type": "direction",
+        "metric": "barrier_net",
+        "horizon_bars": 20,
+        "target_atr": 1.0,
+        "stop_atr": 1.0,
+        "baseline": "matched_barrier",
+        "construct_tests": [
+          "per_row_base_events::ema_stack_change_row_contract"
+        ],
+        "notes": "PROGRAM-2026-12-17-01 TR-08 target direction claim for signal.ema_stack_change; context prerequisite, not a separate primary cell."
+      },
+      "definition_sha256": "2c625761fe6590342dde544669f9aec7e60dc5040f6ce738b074ee005a58a2cc",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "2c625761fe6590342dde544669f9aec7e60dc5040f6ce738b074ee005a58a2cc",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0253",
+      "subject": "adx",
+      "kind": "indicator",
+      "definition": {
+        "construct_status": "covered",
+        "primary_outcome": "path_directional",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "model_version": "model:trend@2026-12-17",
+        "units": null,
+        "timeframes": [
+          "1h"
+        ],
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "data_partitions": [
+          "model_dev"
+        ],
+        "validation_results": [],
+        "claim_type": "context",
+        "metric": "lift_delta",
+        "horizon_bars": 20,
+        "baseline": "target_claim",
+        "min_effect": 0.01,
+        "target_claim": "CLM-0252",
+        "state_column": "adx_regime",
+        "state_values": [
+          1
+        ],
+        "construct_tests": [
+          "per_row_base_remaining_indicators::adx_row_contract"
+        ],
+        "notes": "PROGRAM-2026-12-17-01 TR-08: adx_regime=1 increases signal.ema_stack_change directional continuation lift relative to adx_regime=0."
+      },
+      "definition_sha256": "431eaf9da5f132bc0c1fe7fafa2d87fbb41bf22deef5d2a7422ee673dc864c1e",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "431eaf9da5f132bc0c1fe7fafa2d87fbb41bf22deef5d2a7422ee673dc864c1e",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        }
+      ]
     }
   ]
 }

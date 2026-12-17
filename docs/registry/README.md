@@ -129,11 +129,13 @@ Every `signal` and `context` entry has a claim. A `diagnostic` entry has
 `validation.json` carries immutable claim records with append-only history.
 The current schema is `quantrule.validation/v3` (migrated from `v2` on
 2026-12-16; historical replaced claims remain as `superseded` records). The
-registry holds 241 records: 208 migration records, 26 pending RVOL
+registry holds 253 records: 208 migration records, 26 pending RVOL
 characterization claims `CLM-0209`..`CLM-0234` registered on 2026-12-16 for
-`model:price-core@2026-12-16`, and 7 pending wave-one claims
-`CLM-0235`..`CLM-0241` registered on 2026-12-17 for the `trend`/`volatility`
-domain candidates; all pending claims are `not_accepted` and ineligible until
+`model:price-core@2026-12-16`, 7 pending wave-one claims `CLM-0235`..`CLM-0241`
+registered on 2026-12-17 for the `trend`/`volatility` domain candidates, and 12
+pending trend-wave claims `CLM-0242`..`CLM-0253` (eight premises and four
+supporting target direction claims) registered for
+`PROGRAM-2026-12-17-01`; all pending claims are `not_accepted` and ineligible until
 evaluated and accepted by a human event. Each
 record has `claim_id` (`CLM-<digits>`), `subject`, `kind`, an immutable
 `definition` bound by `definition_sha256`, and `history` events
@@ -146,10 +148,10 @@ is **typed**: `direction`, `magnitude`, `risk`, `context`, `structure`,
 
 | Claim type | Required fields | Target |
 |---|---|---|
-| `direction` | `horizon_bars`, `target_atr`, `stop_atr`, `baseline` | Sign of the forward path or barrier outcome |
-| `magnitude` | `horizon_bars`, `metric`, `baseline`; `source_column` for an indicator | Absolute return, range, MFE/MAE, or continuation |
+| `direction` | `horizon_bars`, `target_atr`, `stop_atr`, `baseline`; `source_column` and `notes` for an indicator-state claim | Sign of the forward path or barrier outcome |
+| `magnitude` | `horizon_bars`, `metric`, `baseline`; `source_column` for an indicator; optional `expected_direction` | Absolute return, range, MFE/MAE, or continuation |
 | `risk` | `horizon_bars`, `metric`, `calibration`; `source_column` for an indicator | Realized range, downside, tail loss, or drawdown |
-| `context` | `horizon_bars`, `metric`, `target_claim`, `state_column` or values | Change in the target claim's effect |
+| `context` | `horizon_bars`, `metric`, `target_claim`, `state_column` or `state_all` | Change in the target claim's effect |
 | `structure` | `horizon_bars`, `metric`, `baseline` | Path reaction at a level or progression reference |
 | `diagnostic` | `primary_outcome: "none"`, `predictive_status: "not_applicable"` | No tradeable claim |
 
@@ -158,9 +160,11 @@ must exercise the condition and, for an event, name the event's registered code
 constant; a family test that cannot emit the event does not satisfy the claim.
 
 A `direction` claim is not inferred from the `signal` role. A `participation` or
-`volatility` event is not silently evaluated as a direction claim. An exception
-requires an explicit `claim_type: direction`, a written `notes` rationale, and
-Quant Researcher approval.
+`volatility` event is not silently evaluated as a direction claim. An indicator
+state direction claim requires a registered `source_column` and a written
+`notes` rationale. A context claim conditions on a signal or context subject
+(never a diagnostic), and `state_all` clauses are conjunctive value/bound or
+`match_prediction` sign conditions.
 
 A claim definition also binds `source_version`, `model_version`, optional
 `units`, `timeframes`, `preregistration`, `data_partitions`, and

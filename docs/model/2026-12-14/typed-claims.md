@@ -73,8 +73,10 @@ A typed claim definition carries:
 | `baseline` | `matched_barrier`, `unconditional`, `matched_non_event`, or `target_claim` |
 | `calibration` | For a risk claim: `target_coverage` (minimum fraction of outcome-valid bars with a defined reading), `min_rank_ic`, or `min_ratio` |
 | `target_claim` | For a context claim: the registered `claim_id` it conditions |
-| `source_column` | For a magnitude or risk indicator claim: the registered reading it evaluates |
-| `state_column`, `state_values` / `state_min` / `state_max` | For a context claim: the registered state gate |
+| `source_column` | For a magnitude or risk indicator claim, or an indicator-state direction claim: the registered reading it evaluates |
+| `state_column`, `state_values` / `state_min` / `state_max` | For a context claim: the single registered state gate |
+| `state_all` | For a context claim: conjunctive clauses with `column` plus `values`/`min`/`max` (`min_exclusive`/`max_exclusive` optional) or `match_prediction` comparing the reading sign with the prediction direction |
+| `expected_direction` | For a magnitude claim: `increase` (default) or `decrease`; a decrease requires the effect at or below `-min_effect` with an upper confidence bound below zero |
 | `min_effect` | The smallest effect the claim treats as meaningful |
 | `notes` | Why an exception or a special target applies |
 | `source_version`, `model_version` | Source/contract version and model identity the claim was registered against |
@@ -92,8 +94,8 @@ grade; it never automatically accepts a claim.
 
 | Type | Evaluation |
 |---|---|
-| `direction` | Target-before-stop or forward ATR return; direction-matched base; cluster-robust lower bound; random, shuffle, and back-lag controls |
-| `magnitude` | Realized absolute return, range, MFE/MAE, or continuation; conditional versus unconditional; cluster-robust difference and seeded controls |
+| `direction` | Target-before-stop or forward ATR return; event `direction_code` at `available_bar_index` or indicator-state reading sign; direction-matched base; cluster-robust lower bound; random, shuffle, and back-lag controls |
+| `magnitude` | Realized absolute return, range, MFE/MAE, or continuation; conditional versus unconditional; cluster-robust difference and seeded controls; `expected_direction` applies to the signed effect and its confidence bound |
 | `risk` | Realized range, downside, tail, or drawdown; rank IC across risk buckets; top/bottom ratio; coverage; no direction hit rate |
 | `context` | The target claim inside and outside the state; effect delta, coverage, and cluster-robust interval; no side selection |
 | `structure` | Path reaction at the named reference; target-before-stop or hold/break; no side inferred from a neutral event |

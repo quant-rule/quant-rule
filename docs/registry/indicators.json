@@ -23,7 +23,7 @@
         "ema_fast",
         "ema_mid",
         "ema_slow",
-        "ema_stack_state"
+        "ema_stack"
       ],
       "availability": "n closed bars",
       "events": [

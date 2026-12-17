@@ -13,7 +13,7 @@ fn fixture() -> PathBuf {
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).expect("fixture dir");
     let mut readings = String::from(
-        "timeframe_secs,bar,timestamp,open,high,low,close,volume,atr,momentum_atr,downside_risk,drawdown_atr,volatility_asymmetry,range_expansion,extended_atr_ratio,context_code,adx_regime,rvol_regime,poc_distance_atr\n",
+        "timeframe_secs,bar,timestamp,open,high,low,close,volume,atr,momentum_atr,downside_risk,drawdown_atr,volatility_asymmetry,range_expansion,extended_atr_ratio,context_code,adx_regime,rvol_regime,poc_distance_atr,macd_state,ema_stack,di_state,adx_slope\n",
     );
     for index in 0..320 {
         let close = 100.0 + index as f64 * 0.1;
@@ -24,29 +24,19 @@ fn fixture() -> PathBuf {
         let momentum = ((index % 40) as f64 - 20.0) / 10.0;
         let _ = writeln!(
             readings,
-            "3600,{index},{},{open:.4},{high:.4},{low:.4},{close:.4},10,{atr:.4},{momentum:.4},0.2,0.1,0.05,1.1,1.0,1,1,2,{:.4}",
+            "3600,{index},{},{open:.4},{high:.4},{low:.4},{close:.4},10,{atr:.4},{momentum:.4},0.2,0.1,0.05,1.1,1.0,1,1,2,{:.4},1,1,1,0.5",
             1_600_000_000 + index as i64 * 3_600,
             momentum / 5.0
         );
     }
     fs::write(root.join("readings.csv"), readings).expect("readings");
-    let mut predictions =
-        String::from("timeframe_secs,bar,timestamp,prediction,long_votes,short_votes\n");
-    for index in (20..300).step_by(10) {
-        let _ = writeln!(
-            predictions,
-            "3600,{index},{},1,1,0",
-            1_600_000_000 + index as i64 * 3_600
-        );
-    }
-    fs::write(root.join("prediction.csv"), predictions).expect("prediction");
     let mut events = String::from(
         "timeframe_secs,event_code,event_type_code,event_subtype_code,source_code,occurred_bar_index,available_bar_index,direction_code,reference_code,primary_value,reference_value,data_completeness\n",
     );
     for index in (30..300).step_by(10) {
         let _ = writeln!(
             events,
-            "3600,17,3,7,3,{index},{index},1,,{:.4},{:.4},1.0",
+            "3600,9,3,7,3,{index},{index},1,,{:.4},{:.4},1.0",
             100.0 + index as f64 * 0.1,
             100.0 + index as f64 * 0.1
         );
@@ -62,6 +52,16 @@ fn fixture() -> PathBuf {
 
 fn args(root: &Path, claim: &str, out: &Path) -> Vec<String> {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    args_with_claims(
+        root,
+        claim,
+        out,
+        &repo.join("docs/registry/validation.json"),
+    )
+}
+
+fn args_with_claims(root: &Path, claim: &str, out: &Path, claims: &Path) -> Vec<String> {
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     vec![
         "--bundle".to_owned(),
         format!("BTC={}", root.display()),
@@ -72,9 +72,7 @@ fn args(root: &Path, claim: &str, out: &Path) -> Vec<String> {
             .display()
             .to_string(),
         "--claims".to_owned(),
-        repo.join("docs/registry/validation.json")
-            .display()
-            .to_string(),
+        claims.display().to_string(),
         "--partition".to_owned(),
         "model_dev".to_owned(),
         "--out".to_owned(),
@@ -93,6 +91,118 @@ fn direction_dispatch_reuses_model_prediction() {
     assert_eq!(claim["effect"], prediction["metrics"]["lift"]);
     assert_eq!(claim["verdict"], prediction["verdict"]);
     assert_eq!(claim["claim_type"], "direction");
+    assert_eq!(claim["prediction_source"], "event:signal.ema_pair_cross");
+}
+
+#[test]
+fn an_indicator_state_direction_claim_uses_the_reading_sign() {
+    let root = fixture();
+    let claims = root.join("claims.json");
+    fs::write(
+        &claims,
+        r#"{"schema":"quantrule.validation/v2","version":"test","claims":[{"id":"state_direction","kind":"indicator","claim_type":"direction","metric":"barrier_net","horizon_bars":20,"baseline":"matched_barrier","target_atr":1.0,"stop_atr":1.0,"source_column":"context_code","notes":"reading sign predicts barrier direction"}]}"#,
+    )
+    .expect("claims");
+    let out = root.join("out");
+    run(&args_with_claims(&root, "state_direction", &out, &claims)).expect("direction claim");
+    let claim = store::read_json(&out.join("claim.json")).expect("claim");
+    assert_eq!(claim["claim_type"], "direction");
+    assert_eq!(claim["prediction_source"], "reading:context_code");
+    assert!(claim["n"].as_u64().is_some_and(|n| n > 0));
+}
+
+#[test]
+fn a_registered_trend_claim_resolves_its_subject_and_source() {
+    let root = fixture();
+    let out = root.join("out");
+    run(&args(&root, "CLM-0242", &out)).expect("registered trend claim");
+    let claim = store::read_json(&out.join("claim.json")).expect("claim");
+    assert_eq!(claim["prediction_source"], "reading:ema_stack");
+    assert_eq!(claim["claim_type"], "direction");
+    assert!(claim["n"].as_u64().is_some_and(|n| n > 0));
+}
+
+#[test]
+fn a_context_claim_uses_composite_alignment_state() {
+    let root = fixture();
+    let claims = root.join("claims.json");
+    fs::write(
+        &claims,
+        r#"{"schema":"quantrule.validation/v2","version":"test","claims":[{"id":"signal.ema_pair_cross","kind":"event","claim_type":"direction","metric":"barrier_net","horizon_bars":20,"baseline":"matched_barrier","target_atr":1.0,"stop_atr":1.0},{"id":"context_state_all","kind":"indicator","claim_type":"context","metric":"lift_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"signal.ema_pair_cross","min_effect":0.01,"state_all":[{"column":"macd_state","match_prediction":true},{"column":"adx_regime","values":[1]}]}]}"#,
+    )
+    .expect("claims");
+    let out = root.join("out");
+    run(&args_with_claims(&root, "context_state_all", &out, &claims)).expect("context claim");
+    let claim = store::read_json(&out.join("claim.json")).expect("claim");
+    assert_eq!(
+        claim["prediction_source"],
+        "target_claim:signal.ema_pair_cross:event:signal.ema_pair_cross"
+    );
+    assert!(claim["n"].as_u64().is_some_and(|n| n > 0));
+    assert!(claim["state_increment"].is_number());
+}
+
+#[test]
+fn expected_direction_decrease_requires_a_negative_upper_bound() {
+    let make = |direction: &str| Claim {
+        id: "magnitude".to_owned(),
+        subject: "range_expansion".to_owned(),
+        kind: "indicator".to_owned(),
+        claim_type: "magnitude".to_owned(),
+        metric: "range_atr".to_owned(),
+        horizon: 20,
+        target_atr: None,
+        stop_atr: None,
+        baseline: Some("unconditional".to_owned()),
+        source_column: Some("range_expansion".to_owned()),
+        target_claim: None,
+        state_column: None,
+        state_all: None,
+        state_values: None,
+        state_min: None,
+        state_max: None,
+        min_effect: Some(0.1),
+        calibration: None,
+        expected_direction: direction.to_owned(),
+    };
+    let effect = stats::Effect {
+        value: Some(-0.2),
+        lcb: Some(-0.3),
+        ucb: Some(-0.1),
+        ratio: None,
+        rank_ic: None,
+        rank_ic_lcb: None,
+        top_bottom_ratio: None,
+        top_bottom_ratio_lcb: None,
+        monotonicity: None,
+        coverage: Some(0.5),
+        random_p: None,
+        lcb_method: Some("cluster_contrast"),
+    };
+    let entries: Vec<Entry> = (0..200)
+        .map(|index| Entry {
+            bundle: 0,
+            bar: index,
+            value: 1.0,
+            outcome: 1.0,
+        })
+        .collect();
+    assert_eq!(
+        verdict_for(&make("decrease"), &entries, &effect),
+        json!("pass")
+    );
+    assert_eq!(
+        verdict_for(&make("increase"), &entries, &effect),
+        json!("fail")
+    );
+    let touching = stats::Effect {
+        ucb: Some(0.0),
+        ..effect
+    };
+    assert_eq!(
+        verdict_for(&make("decrease"), &entries, &touching),
+        json!("fail")
+    );
 }
 
 #[test]
@@ -361,6 +471,7 @@ fn risk_effect(coverage: f64, rank_ic_lcb: f64, ratio_lcb: f64) -> stats::Effect
     stats::Effect {
         value: Some(0.2),
         lcb: Some(rank_ic_lcb),
+        ucb: None,
         ratio: None,
         rank_ic: Some(0.2),
         rank_ic_lcb: Some(rank_ic_lcb),
@@ -377,6 +488,7 @@ fn risk_effect(coverage: f64, rank_ic_lcb: f64, ratio_lcb: f64) -> stats::Effect
 fn risk_verdict_enforces_coverage_and_cluster_lower_bounds() {
     let claim = Claim {
         id: "risk".to_owned(),
+        subject: "atr".to_owned(),
         kind: "indicator".to_owned(),
         claim_type: "risk".to_owned(),
         metric: "realized_range_atr".to_owned(),
@@ -387,10 +499,12 @@ fn risk_verdict_enforces_coverage_and_cluster_lower_bounds() {
         source_column: Some("atr".to_owned()),
         target_claim: None,
         state_column: None,
+        state_all: None,
         state_values: None,
         state_min: None,
         state_max: None,
         min_effect: None,
+        expected_direction: "increase".to_owned(),
         calibration: Some(serde_json::json!({
             "target_coverage": 0.9,
             "min_rank_ic": 0.05,

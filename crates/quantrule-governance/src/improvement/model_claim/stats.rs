@@ -8,6 +8,7 @@ use crate::research::random::Random;
 pub(super) struct Effect {
     pub(super) value: Option<f64>,
     pub(super) lcb: Option<f64>,
+    pub(super) ucb: Option<f64>,
     pub(super) ratio: Option<f64>,
     pub(super) rank_ic: Option<f64>,
     pub(super) rank_ic_lcb: Option<f64>,

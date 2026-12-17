@@ -47,7 +47,7 @@ const HISTORY_EVENTS: [&str; 7] = [
 ];
 const ACCEPTANCE_STATUSES: [&str; 4] = ["not_accepted", "accepted", "retired", "superseded"];
 const TRUST_GRADES: [&str; 4] = ["A", "B", "C", "D"];
-const DEFINITION_KEYS: [&str; 26] = [
+const DEFINITION_KEYS: [&str; 28] = [
     "construct_tests",
     "construct_status",
     "primary_outcome",
@@ -64,6 +64,8 @@ const DEFINITION_KEYS: [&str; 26] = [
     "state_values",
     "state_min",
     "state_max",
+    "state_all",
+    "expected_direction",
     "min_effect",
     "notes",
     "source_version",
@@ -366,6 +368,19 @@ fn validate_claim_metadata(
                 path,
                 root,
                 format!("{label}.definition.{key} must contain non-empty strings"),
+            ));
+        }
+    }
+    if let Some(direction) = definition.get("expected_direction") {
+        let valid = direction
+            .as_str()
+            .is_some_and(|value| matches!(value, "increase" | "decrease"));
+        if !valid {
+            diagnostics.push(Diagnostic::path(
+                "validation",
+                path,
+                root,
+                format!("{label}.definition.expected_direction must be increase or decrease"),
             ));
         }
     }

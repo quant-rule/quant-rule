@@ -216,14 +216,61 @@ mod typed_claim_tests {
     }
 
     #[test]
-    fn a_direction_claim_on_an_indicator_is_rejected() {
+    fn a_direction_claim_on_an_indicator_requires_source_and_rationale() {
         let claim = RISK.replace(r#""claim_type":"risk""#, r#""claim_type":"direction""#);
         let root = fixture(&claim);
         let diagnostics = check(&root);
         assert!(diagnostics.iter().any(|diagnostic| {
             diagnostic
                 .message
-                .contains("direction claim must be a signal event")
+                .contains("indicator direction claim needs source_column and notes rationale")
+        }));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_direction_claim_on_a_reading_with_rationale_passes() {
+        let claim = r#"{"id":"atr","kind":"indicator","claim_type":"direction","construct_tests":["claim_construct"],"construct_status":"covered","primary_outcome":"path_directional","predictive_status":"pending","metric":"barrier_net","horizon_bars":20,"baseline":"matched_barrier","target_atr":1.0,"stop_atr":1.0,"source_column":"atr","notes":"indicator state sign is a directional hypothesis"}"#;
+        let root = fixture(claim);
+        let diagnostics = check(&root);
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_context_claim_with_state_all_passes() {
+        let claim = r#"{"id":"atr","kind":"indicator","claim_type":"context","construct_tests":["claim_construct"],"construct_status":"covered","primary_outcome":"participation","predictive_status":"pending","metric":"lift_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"CLM-0001","state_all":[{"column":"atr","min":1.0},{"column":"atr","match_prediction":true}],"min_effect":0.01,"notes":"state condition"}"#;
+        let root = fixture(claim);
+        let diagnostics = check(&root);
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_state_all_clause_cannot_mix_match_prediction_and_values() {
+        let claim = r#"{"id":"atr","kind":"indicator","claim_type":"context","construct_tests":["claim_construct"],"construct_status":"covered","primary_outcome":"participation","predictive_status":"pending","metric":"lift_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"CLM-0001","state_all":[{"column":"atr","match_prediction":true,"values":[1]}],"min_effect":0.01}"#;
+        let root = fixture(claim);
+        let diagnostics = check(&root);
+        assert!(diagnostics.iter().any(|diagnostic| {
+            diagnostic
+                .message
+                .contains("must not mix match_prediction with values or bounds")
+        }));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn an_invalid_expected_direction_is_rejected() {
+        let claim = RISK.replace(
+            r#""baseline":"unconditional""#,
+            r#""baseline":"unconditional","expected_direction":"sideways""#,
+        );
+        let root = fixture(&claim);
+        let diagnostics = check(&root);
+        assert!(diagnostics.iter().any(|diagnostic| {
+            diagnostic
+                .message
+                .contains("expected_direction must be increase or decrease")
         }));
         fs::remove_dir_all(&root).expect("cleanup");
     }

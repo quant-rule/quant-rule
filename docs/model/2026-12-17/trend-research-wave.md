@@ -1,0 +1,51 @@
+# Trend Research Wave Contract
+
+- Date: 2026-12-17 (UTC)
+- Status: Current for `PROGRAM-2026-12-17-01` trend prerequisites; no outcome run
+- Model: `model:trend@2026-12-17`
+- Registry: `docs/registry/indicators.json` version `2026-12-17.1`
+- Claims: [`validation.json`](../../registry/validation.json) `CLM-0237`, `CLM-0238`, `CLM-0242`..`CLM-0253`
+- Preregistration: [`claims.json`](../../../config/research/PROGRAM-2026-12-17-01/claims.json), [`trend-protocol.json`](../../../config/research/PROGRAM-2026-12-17-01/trend-protocol.json)
+- Claim type: Behaviour Claim / model research contract
+
+## 1. Scope
+
+Ten primary trend cells (`TR-01`..`TR-10`) and four supporting target direction
+claims for context premises. Claims are registered `pending` and
+`not_accepted`; no development or validation outcome has been read and no
+strategy may select them.
+
+## 2. Evaluator semantics
+
+| Claim | Rule |
+|---|---|
+| Event direction/context | Predictions use `direction_code` aggregated at `available_bar_index` from the published `events.csv`; opposing rows on a bar cancel to `0`. |
+| Indicator-state direction | Predictions use the sign of the registered `source_column` at the prediction bar: positive `+1`, negative `-1`, zero/null `0`. |
+| Context target | `target_claim` must be a registered direction claim; the evaluator resolves its subject to the event or reading prediction source. |
+| Composite state | `state_all` is a conjunction of value/bound clauses and/or `match_prediction` clauses; `match_prediction` requires the reading sign to equal the prediction direction. |
+| Magnitude direction | `expected_direction` is `increase` (default) or `decrease`; a decrease needs the effect at or below `-min_effect` and an upper confidence bound below zero. |
+
+State clauses accept `min_exclusive`/`max_exclusive` with the matching bound.
+A missing reading or null fails the clause.
+
+## 3. Preregistered trend cells
+
+| Premise | Claim | Type | Target | Support target |
+|---|---|---|---|---|
+| TR-01 | `CLM-0242` | direction | `ema_stack` sign → `barrier_net` | — |
+| TR-02 | `CLM-0243` | magnitude | `signal.ema_pair_cross` → `abs_return_atr` | — |
+| TR-03 | `CLM-0244` | magnitude | `signal.macd_line_signal_cross` → `range_atr` | — |
+| TR-04 | `CLM-0246` | context | `macd_state` aligned with `signal.macd_zero_cross` | `CLM-0245` |
+| TR-05 | `CLM-0248` | context | `adx_regime=1`, `adx_slope>0` on `signal.di_cross` | `CLM-0247` |
+| TR-06 | `CLM-0250` | context | `ema_stack` and `di_state` aligned on `signal.trend_continuation` | `CLM-0249` |
+| TR-07 | `CLM-0251` | magnitude | `signal.di_cross` → `range_atr` | — |
+| TR-08 | `CLM-0253` | context | `adx_regime=1` on `signal.ema_stack_change` | `CLM-0252` |
+| TR-09 | `CLM-0237` | direction | `signal.supertrend_flip` → `barrier_net` | — |
+| TR-10 | `CLM-0238` | direction | `signal.ichimoku_cloud_break` → `barrier_net` | — |
+
+Horizon is 20 bars; direction barriers are 1 ATR target and 1 ATR stop; the
+campaign correction is two-level equal Bonferroni (`0.05/150` per premise).
+Minimum effects are inherited from the approved campaign: `abs_return_atr`
+0.05, `range_atr` 0.1, and context `lift_delta` 0.01. The volatility wave still
+requires evaluator support for `interaction_delta` and group contrasts and
+keeps its existing pending claims.

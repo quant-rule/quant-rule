@@ -1,0 +1,122 @@
+{
+  "schema": "quantrule.research-wave/v1",
+  "program_id": "PROGRAM-2026-12-17-01",
+  "wave": "trend",
+  "status": "frozen_pending_development",
+  "model_version": "model:trend@2026-12-17",
+  "registry": "docs/registry/indicators.json@2026-12-17.1",
+  "partition": "model_dev",
+  "partition_range": "2018-01-01..2020-12-31",
+  "timeframe_secs": 3600,
+  "horizon_bars": 20,
+  "cost_bps": 0,
+  "seed": 0,
+  "primary_cells": 10,
+  "alpha": 0.05,
+  "model_family_alpha": 0.0033333333333333335,
+  "corrected_alpha": 0.0003333333333333334,
+  "correction": {
+    "method": "two-level equal Bonferroni",
+    "model_families": 15,
+    "premises_per_family": 10,
+    "programme_premises": 150
+  },
+  "instruments": [
+    "BTCUSDT",
+    "EURUSD"
+  ],
+  "years": [
+    "2018",
+    "2019",
+    "2020"
+  ],
+  "claims_file": "config/research/PROGRAM-2026-12-17-01/claims.json",
+  "evaluator": "qr-governance improvement model-claim",
+  "stop_rule": "One evaluator pass per cell; no retune or variant after a result. Stop before outcomes if a required indicator, event, artifact, evaluator metric, or claim/config field is missing; record a blocker or underpowered stop, never a pass.",
+  "outcome_status": "not_run",
+  "cells": [
+    {
+      "premise_id": "TR-01",
+      "claim_id": "CLM-0242",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "hypothesis": "ema_stack sign predicts barrier_net in the same direction"
+    },
+    {
+      "premise_id": "TR-02",
+      "claim_id": "CLM-0243",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "min_effect": 0.05,
+      "hypothesis": "signal.ema_pair_cross raises forward abs_return_atr versus matched non-event bars"
+    },
+    {
+      "premise_id": "TR-03",
+      "claim_id": "CLM-0244",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "min_effect": 0.1,
+      "hypothesis": "signal.macd_line_signal_cross raises forward range_atr versus non-event bars"
+    },
+    {
+      "premise_id": "TR-04",
+      "claim_id": "CLM-0246",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "min_effect": 0.01,
+      "hypothesis": "macd_state aligned with signal.macd_zero_cross improves continuation lift"
+    },
+    {
+      "premise_id": "TR-05",
+      "claim_id": "CLM-0248",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "min_effect": 0.01,
+      "hypothesis": "adx_regime=1 and adx_slope>0 increases signal.di_cross directional lift"
+    },
+    {
+      "premise_id": "TR-06",
+      "claim_id": "CLM-0250",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "min_effect": 0.01,
+      "hypothesis": "ema_stack and di_state agreement increases signal.trend_continuation directional lift"
+    },
+    {
+      "premise_id": "TR-07",
+      "claim_id": "CLM-0251",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "min_effect": 0.1,
+      "hypothesis": "signal.di_cross raises forward range_atr versus non-event bars"
+    },
+    {
+      "premise_id": "TR-08",
+      "claim_id": "CLM-0253",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "min_effect": 0.01,
+      "hypothesis": "adx_regime=1 increases signal.ema_stack_change directional continuation lift relative to adx_regime=0"
+    },
+    {
+      "premise_id": "TR-09",
+      "claim_id": "CLM-0237",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "hypothesis": "supertrend flip predicts barrier_net in the flip direction"
+    },
+    {
+      "premise_id": "TR-10",
+      "claim_id": "CLM-0238",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "hypothesis": "ichimoku cloud break predicts barrier_net in the break direction"
+    }
+  ]
+}

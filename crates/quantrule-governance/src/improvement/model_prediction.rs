@@ -53,6 +53,8 @@ pub(super) struct Args {
     min_instruments: usize,
     state_file: Option<String>,
     min_state_increment: f64,
+    prediction_column: Option<String>,
+    prediction_event_code: Option<u64>,
 }
 
 #[derive(Clone)]
@@ -61,6 +63,9 @@ pub(super) struct StateClause {
     values: Option<Vec<i64>>,
     min_value: Option<f64>,
     max_value: Option<f64>,
+    min_exclusive: bool,
+    max_exclusive: bool,
+    match_prediction: bool,
 }
 
 #[derive(Clone)]
@@ -219,6 +224,8 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         min_instruments: 2,
         state_file: None,
         min_state_increment: 0.01,
+        prediction_column: None,
+        prediction_event_code: None,
     };
     let mut index = 0;
     while index < args.len() {
@@ -241,9 +248,6 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
                 let root = PathBuf::from(path.trim());
                 let prediction = root.join("prediction.csv");
                 let readings = root.join("readings.csv");
-                if !prediction.is_file() {
-                    return Err(format!("bundle file not found: {}", prediction.display()));
-                }
                 if !readings.is_file() {
                     return Err(format!("bundle file not found: {}", readings.display()));
                 }
@@ -281,6 +285,12 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--min-instruments" => parsed.min_instruments = parse(&mut index, &value)?,
             "--state-file" => parsed.state_file = Some(value(&mut index)?),
             "--min-state-increment" => parsed.min_state_increment = parse(&mut index, &value)?,
+            "--prediction-column" => parsed.prediction_column = Some(value(&mut index)?),
+            "--prediction-event-code" => {
+                parsed.prediction_event_code = Some(value(&mut index)?.parse().map_err(|_| {
+                    "--prediction-event-code must be a non-negative integer".to_owned()
+                })?);
+            }
             "--out" => {
                 let _ = value(&mut index)?;
             }
@@ -296,6 +306,11 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
     }
     if !(0.0 < parsed.alpha && parsed.alpha < 1.0) {
         return Err("--alpha must be in (0, 1)".to_owned());
+    }
+    if parsed.prediction_column.is_some() && parsed.prediction_event_code.is_some() {
+        return Err(
+            "provide only one of --prediction-column and --prediction-event-code".to_owned(),
+        );
     }
     Ok(parsed)
 }
@@ -428,22 +443,22 @@ fn evaluate_bundle(
     args: &Args,
     gate: Option<&StateGate>,
 ) -> Result<BundleData, String> {
-    let predictions = read_predictions(&bundle.1)?;
-    if predictions.is_empty() {
-        return Err(format!("{}: no prediction rows", bundle.1.display()));
+    let derived = args.prediction_column.is_some() || args.prediction_event_code.is_some();
+    if !derived && !bundle.1.is_file() {
+        return Err(format!("bundle file not found: {}", bundle.1.display()));
     }
+    let predictions_source = if derived {
+        Vec::new()
+    } else {
+        read_predictions(&bundle.1)?
+    };
+    let all_rows = read_readings(&bundle.2)?;
     let timeframe = args
         .timeframe
-        .or_else(|| predictions.first().map(|row| row.timeframe))
+        .or_else(|| predictions_source.first().map(|row| row.timeframe))
+        .or_else(|| all_rows.first().map(|row| row.timeframe))
         .unwrap_or(0);
-    let predictions: Vec<Prediction> = predictions
-        .into_iter()
-        .filter(|row| row.timeframe == timeframe)
-        .collect();
-    if predictions.is_empty() {
-        return Err(format!("{}: no rows for {timeframe}s", bundle.1.display()));
-    }
-    let rows: Vec<Row> = read_readings(&bundle.2)?
+    let rows: Vec<Row> = all_rows
         .into_iter()
         .filter(|row| row.timeframe == timeframe)
         .collect();
@@ -452,6 +467,20 @@ fn evaluate_bundle(
             "{}: no readings for {timeframe}s",
             bundle.2.display()
         ));
+    }
+    let predictions: Vec<Prediction> = if let Some(column) = &args.prediction_column {
+        reading_predictions(&rows, column)?
+    } else if let Some(code) = args.prediction_event_code {
+        let root = bundle.2.parent().unwrap_or_else(|| Path::new("."));
+        event_predictions(root, code, timeframe, &rows)?
+    } else {
+        predictions_source
+            .into_iter()
+            .filter(|row| row.timeframe == timeframe)
+            .collect()
+    };
+    if predictions.is_empty() {
+        return Err(format!("{}: no prediction rows", bundle.1.display()));
     }
     if let Some(gate) = gate {
         validate_state_columns(&rows, gate)?;
@@ -562,7 +591,7 @@ fn evaluate_bundle(
                     .map(|(hits, valid)| *hits as f64 / *valid as f64)
             })
         });
-        let state_ok = gate.is_none_or(|gate| state_matches(&rows[index], gate));
+        let state_ok = gate.is_none_or(|gate| state_matches_for(&rows[index], gate, direction));
         let state_fold_base = state_base.as_ref().and_then(|state_base| {
             year.and_then(|year| {
                 state_base.get(&direction).and_then(|base| {

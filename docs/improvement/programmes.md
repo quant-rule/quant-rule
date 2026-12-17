@@ -96,7 +96,10 @@ frozen claims/configs are complete and approved; no outcomes, claims,
 baselines, or confirmation-data access are claimed. Thirteen single-series
 domain artifacts are executable, and wave-one `trend`/`volatility` indicators
 (`supertrend`, `ichimoku`, `bollinger_bands` MAD, `chaikin_volatility`) are
-implemented with pending claims.
+implemented with pending claims. The trend wave prerequisites are frozen with
+12 new pending claims (`CLM-0242`..`CLM-0253`) and a protocol under
+`config/research/PROGRAM-2026-12-17-01/`; no trend outcome has been read and
+volatility remains gated on evaluator support.
 
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.

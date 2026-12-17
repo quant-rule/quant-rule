@@ -20,6 +20,7 @@ history is in Git and the pull requests.
 
 ### Added
 
+- `PROGRAM-2026-12-17-01` trend wave prerequisites: 12 pending trend claims (`CLM-0242`..`CLM-0253`, including four target direction claims), frozen `claims.json`/`trend-protocol.json`, event-derived and indicator-state direction predictions, composite/alignment `state_all` gates, and `expected_direction` magnitude verdicts; no outcome read or claim accepted.
 - The multi-model portfolio contract and `trend`/`volatility` vertical slice: a build-generated 15-line candidate model catalog with shared-registry indicator ownership, event/claim owner maps, dependency propagation, closed domain artifact projections and provenance.
 - Thirteen single-series candidate lines now produce closed domain artifacts over existing registry inputs (`trend`, `momentum`, `volatility`, `risk`, `volume`, `participation`, `flow`, `price-action`, `structure`, `progression`, `path`, `session`, `calendar`); domain-only progression and London session columns are isolated from the unchanged legacy `price-core` bundle, while `liquidity` and `cross-asset` remain planned.
 - Wave-one `trend`/`volatility` NEW indicators are implemented: ATR-banded `supertrend` with `signal.supertrend_flip`, causal `ichimoku` with `signal.ichimoku_cloud_break`, rule-pure `bollinger_bands` MAD envelope with `signal.bollinger_breakout` (ADR accepted), and `chaikin_volatility`; 7 pending validation claims and registry verification evidence are registered without accepting any claim or baseline.

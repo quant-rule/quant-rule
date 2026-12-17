@@ -320,15 +320,17 @@ needs context-role promotion.
 
 ## 5. Current execution status
 
-**Blocked from outcome execution.** Screening is complete with three
-replacements; single-series domain artifacts exist for 13 of 15 candidate
-lines (`liquidity` has no active registry indicator and `cross-asset` awaits a
-panel artifact path). Wave-one `trend`/`volatility` `NEW` indicators are
-implemented (`supertrend`, `ichimoku`, `bollinger_bands` MAD envelope,
-`chaikin_volatility`) with pending validation claims. Existing premises still
-require compiled claim/config files, and evaluator support is missing for
-`interaction_delta`, structure `path_reaction`, and an indicator-state
-directional predictor (`TR-01`); the remaining `NEW` indicators/events are not
-implemented. No outcomes have been read, no claim accepted, and no evidence
-report is claimed. This record and the screening report freeze the source for
-the next implementation and research waves.
+**Blocked from outcome execution; trend prerequisites frozen.** Screening is
+complete with three replacements. Wave-one `trend`/`volatility` `NEW`
+indicators (`supertrend`, `ichimoku`, `bollinger_bands` MAD envelope,
+`chaikin_volatility`) and single-series domain artifacts for 13 of 15 candidate
+lines exist. The `trend` wave now has `CLM-0242`..`CLM-0253` registered
+pending (eight premises plus four supporting target direction claims) and
+frozen claim/protocol files in `config/research/PROGRAM-2026-12-17-01/`; the
+event/indicator-state direction evaluator, composite state gates, and
+`expected_direction` contract are implemented. No trend outcome has been read;
+no claim accepted. Volatility, `liquidity` (no active registry indicator), and
+`cross-asset` (panel artifact path) remain blocked; the remaining `NEW`
+indicators/events and evaluator support (`interaction_delta`, structure
+`path_reaction`, group contrasts) are not implemented. This record freezes
+the source for the next implementation and research waves.
