@@ -172,10 +172,17 @@ auto-accepts a claim; acceptance and trust grade are recorded history events.
 
 `legacy` is a migration state, not a claim. It keeps
 `predictive_status: "pending"` and cannot be cited by a model baseline or a
-strategy. Every new or modified claim is typed and receives a new `claim_id`.
+strategy. Every new or modified claim is typed and receives a `claim_id`.
 `predictive_status: pending` is honest and allowed; it means the construct is
 covered but the forward claim has not been tested. It is never counted as a
 pass. The contract is [`typed-claims.md`](../model/2026-12-14/typed-claims.md).
+
+The compiled model registry maps each active indicator/event definition to one
+candidate domain-model line by taxonomy; indicator definitions are shared
+registry/library objects, while events and claims have one owning domain model.
+The contract is [`model-portfolio.md`](../architecture/model-portfolio.md); the
+generated catalog is in `crates/quantrule-model/src/portfolio.rs` and its build
+generator.
 
 ## 5. CI checks
 

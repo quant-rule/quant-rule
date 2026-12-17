@@ -310,7 +310,7 @@ fn a_compression_event_window_is_rejected() {
 }
 
 mod typed_v2 {
-    use super::super::{SCHEMA_TYPED, parse_with_lookup};
+    use super::super::{SCHEMA_TYPED, SCHEMA_TYPED_MODELS, parse_with_lookup};
     use super::*;
     use quantrule_backtest::strategy::ClaimMeta;
 
@@ -330,14 +330,64 @@ mod typed_v2 {
         model_version: "model:price-core@2026-12-13",
         source_version: "docs/registry/indicators.json@2026-12-13.1",
         definition_sha256: "test",
+        owner_model: "trend",
+    };
+
+    static TEST_TREND_DIRECTION: ClaimMeta = ClaimMeta {
+        claim_id: "CLM-9100",
+        subject: "signal.ema_pair_cross",
+        kind: "event",
+        claim_type: "direction",
+        eligible: true,
+        trust_grade: Some("B"),
+        acceptance_status: "accepted",
+        predictive_status: "pass",
+        source_column: None,
+        units: None,
+        timeframes: &[],
+        horizon_bars: Some(20),
+        model_version: "model:trend@2026-12-17",
+        source_version: "test",
+        definition_sha256: "test",
+        owner_model: "trend",
     };
 
     fn lookup(claim_id: &str) -> Option<&'static ClaimMeta> {
         if claim_id == "CLM-0132" {
             Some(&TEST_DIRECTION)
+        } else if claim_id == "CLM-9100" {
+            Some(&TEST_TREND_DIRECTION)
         } else {
             quantrule_backtest::strategy::registry::claim(claim_id)
         }
+    }
+
+    fn v12_valid() -> serde_json::Value {
+        json!({
+            "schema": SCHEMA_TYPED_MODELS,
+            "id": "strategy:trend-filter@2026-12-17",
+            "models": ["model:trend@2026-12-17"],
+            "engine": "event_composite",
+            "execution_timeframe": "1h",
+            "context_timeframes": [],
+            "event_window_bars": 1,
+            "time_stop_bars": 20,
+            "require_contiguous": true,
+            "risk": { "stop_atr_multiple": 2.0, "reward_to_risk": 1.5 },
+            "entry": [
+                {
+                    "kind": "event",
+                    "claim_id": "CLM-9100",
+                    "timeframe": "1h",
+                    "event_type": 3,
+                    "subtype": 2,
+                    "source": 1,
+                    "event_code": 9,
+                    "direction": 1
+                }
+            ],
+            "exit": []
+        })
     }
 
     fn typed_valid() -> serde_json::Value {
@@ -378,6 +428,49 @@ mod typed_v2 {
 
     fn parse_typed(value: &serde_json::Value) -> Result<super::super::StrategyConfig, String> {
         parse_with_lookup(value, "strategy.json", &lookup).map_err(|error| error.to_string())
+    }
+
+    #[test]
+    fn a_v12_strategy_selects_its_owned_model_identity() {
+        let config = parse_typed(&v12_valid()).expect("v12 strategy parses");
+        assert!(config.is_typed());
+        assert_eq!(config.model_selection(), ["model:trend@2026-12-17"]);
+    }
+
+    #[test]
+    fn a_v12_claim_outside_the_selected_model_is_rejected() {
+        let mut value = v12_valid();
+        value["models"] = json!(["model:volatility@2026-12-17"]);
+        let error = parse_typed(&value).expect_err("claim owner is not selected");
+        assert!(error.contains("claim-model-not-selected"), "{error}");
+    }
+
+    #[test]
+    fn a_v12_claim_identity_must_match_the_selected_edition() {
+        let mut value = v12_valid();
+        value["models"] = json!(["model:trend@2026-12-16"]);
+        let error = parse_typed(&value).expect_err("claim edition differs");
+        assert!(error.contains("claim-model-not-selected"), "{error}");
+    }
+
+    #[test]
+    fn a_v12_strategy_requires_a_non_empty_executable_model_selection() {
+        let mut value = v12_valid();
+        let _ = value.as_object_mut().expect("object").remove("models");
+        let error = parse_typed(&value).expect_err("models is required");
+        assert!(error.contains("models"), "{error}");
+        let mut value = v12_valid();
+        value["models"] = json!(["model:liquidity@2026-12-17"]);
+        let error = parse_typed(&value).expect_err("planned model is not executable");
+        assert!(error.contains("executable domain model"), "{error}");
+    }
+
+    #[test]
+    fn a_v11_strategy_rejects_the_v12_model_selection_field() {
+        let mut value = typed_valid();
+        value["models"] = json!(["model:trend@2026-12-17"]);
+        let error = parse_typed(&value).expect_err("v11 rejects models");
+        assert!(error.contains("models"), "{error}");
     }
 
     #[test]

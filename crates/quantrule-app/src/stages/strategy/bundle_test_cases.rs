@@ -82,6 +82,7 @@ static PROJECTION_CLAIM: quantrule_backtest::strategy::ClaimMeta =
         model_version: "model:price-core@2026-12-13",
         source_version: "test",
         definition_sha256: "test",
+        owner_model: "participation",
     };
 
 fn readings_with_rvol_fast(root: &std::path::Path, values: &[&str]) -> Vec<u8> {

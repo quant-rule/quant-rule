@@ -46,6 +46,27 @@ struct ClaimRow {
     model_version: String,
     source_version: String,
     definition_sha256: String,
+    owner_model: &'static str,
+}
+
+fn owner_model_for_taxonomy(taxonomy: &str) -> Option<&'static str> {
+    match taxonomy {
+        "trend" => Some("trend"),
+        "momentum" => Some("momentum"),
+        "volatility" => Some("volatility"),
+        "risk" => Some("risk"),
+        "volume" => Some("volume"),
+        "participation" => Some("participation"),
+        "flow" => Some("flow"),
+        "price_action" => Some("price-action"),
+        "structure" => Some("structure"),
+        "progression" => Some("progression"),
+        "path" => Some("path"),
+        "cross_asset" => Some("cross-asset"),
+        "session" => Some("session"),
+        "calendar" => Some("calendar"),
+        _ => None,
+    }
 }
 
 fn main() {
@@ -68,6 +89,41 @@ fn main() {
         .get("events")
         .and_then(serde_json::Value::as_array)
         .expect("the strategy registry has an events array");
+
+    let indicators = value
+        .get("indicators")
+        .and_then(serde_json::Value::as_array)
+        .expect("the strategy registry has an indicators array");
+    let mut indicator_owners: BTreeMap<String, &'static str> = BTreeMap::new();
+    for indicator in indicators {
+        let id = indicator
+            .get("id")
+            .and_then(serde_json::Value::as_str)
+            .expect("an indicator has an id")
+            .to_owned();
+        let taxonomy = indicator
+            .get("taxonomy")
+            .and_then(serde_json::Value::as_str)
+            .expect("an indicator has a taxonomy");
+        if let Some(owner) = owner_model_for_taxonomy(taxonomy) {
+            indicator_owners.insert(id, owner);
+        }
+    }
+    let mut event_owners: BTreeMap<String, &'static str> = BTreeMap::new();
+    for event in events {
+        let id = event
+            .get("id")
+            .and_then(serde_json::Value::as_str)
+            .expect("an event has an id")
+            .to_owned();
+        let indicator = event
+            .get("indicator")
+            .and_then(serde_json::Value::as_str)
+            .expect("an event has an indicator");
+        if let Some(owner) = indicator_owners.get(indicator) {
+            event_owners.insert(id, owner);
+        }
+    }
 
     // One row per stable code, sorted by code for the runtime lookup.
     let mut by_code: BTreeMap<u16, (u8, u8, u16, &'static str)> = BTreeMap::new();
@@ -275,6 +331,12 @@ fn main() {
             .and_then(serde_json::Value::as_str)
             .expect("a claim has a definition_sha256")
             .to_owned();
+        let owner_model = match kind.as_str() {
+            "indicator" => indicator_owners.get(&subject).copied(),
+            "event" => event_owners.get(&subject).copied(),
+            _ => None,
+        }
+        .unwrap_or("");
         claim_rows.push(ClaimRow {
             claim_id,
             subject,
@@ -291,6 +353,7 @@ fn main() {
             model_version,
             source_version,
             definition_sha256,
+            owner_model,
         });
     }
     claim_rows.sort_by(|left, right| left.claim_id.cmp(&right.claim_id));
@@ -362,7 +425,7 @@ fn main() {
             None => "None".to_owned(),
         };
         generated.push_str(&format!(
-            "    ClaimMeta {{ claim_id: {:?}, subject: {:?}, kind: {:?}, claim_type: {:?}, eligible: {}, trust_grade: {grade}, acceptance_status: {:?}, predictive_status: {:?}, source_column: {source_column}, units: {units}, timeframes: &[{timeframes}], horizon_bars: {horizon}, model_version: {:?}, source_version: {:?}, definition_sha256: {:?} }},\n",
+            "    ClaimMeta {{ claim_id: {:?}, subject: {:?}, kind: {:?}, claim_type: {:?}, eligible: {}, trust_grade: {grade}, acceptance_status: {:?}, predictive_status: {:?}, source_column: {source_column}, units: {units}, timeframes: &[{timeframes}], horizon_bars: {horizon}, model_version: {:?}, source_version: {:?}, definition_sha256: {:?}, owner_model: {:?} }},\n",
             row.claim_id,
             row.subject,
             row.kind,
@@ -372,7 +435,8 @@ fn main() {
             row.predictive_status,
             row.model_version,
             row.source_version,
-            row.definition_sha256
+            row.definition_sha256,
+            row.owner_model
         ));
     }
     generated.push_str("];\n");

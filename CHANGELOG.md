@@ -20,6 +20,9 @@ history is in Git and the pull requests.
 
 ### Added
 
+- The multi-model portfolio contract and `trend`/`volatility` vertical slice: a build-generated 15-line candidate model catalog with shared-registry indicator ownership, event/claim owner maps, dependency propagation, closed domain artifact projections and provenance.
+- `quantrule.strategy/v12` selects one or more executable model identities and rejects claims whose owner model or model version is not selected; `v11` remains readable.
+- Execution plan and Phase 0/1 requirements/design contracts for the multi-model architecture; `price-core` remains frozen and no new indicators, claims, baselines, or confirmation data are introduced.
 - Expert assessment dossier `ASSESS-2026-12-16-01` freezes the complete post-closeout model/strategy evidence at commit `247bb42c`, including registry v3, typed strategy, data admission, RVOL protocol/tooling, development no-edge result, and prior diagnoses.
 - The human-supplied expert diagnosis for `ASSESS-2026-12-16-01` is recorded in Markdown and PDF at `docs/assessments/2026-12-16/diagnosis/ASSESS-2026-12-16-01.*`; the manifest status is `answered` and the diagnosis is triaged for a separate read-only evaluator audit.
 - The read-only RVOL characterization evaluator audit `docs/audits/2026-12-16/rvol-evaluator-audit.md` confirms the diagnosis's six evaluator defects and records three additional findings: singleton-stratum variance omission, unenforced protocol admissible-year/exclusion rules, and double-counted matched non-overlap windows; status is `Published` with findings `Triaged`.

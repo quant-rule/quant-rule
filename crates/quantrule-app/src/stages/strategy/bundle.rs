@@ -492,19 +492,19 @@ fn parse_readings(bytes: &[u8], path: &Path) -> Result<ParsedReadings, StrategyB
     let low = table.column("low")?;
     let close = table.column("close")?;
     let volume = table.optional_column("volume");
-    let ema_stack = table.column("ema_stack")?;
-    let rsi_zone = table.column("rsi_zone")?;
-    let macd_state = table.column("macd_state")?;
-    let macd_histogram_state = table.column("macd_histogram_state")?;
-    let adx_regime = table.column("adx_regime")?;
-    let adx_slope = table.column("adx_slope")?;
-    let di_state = table.column("di_state")?;
+    let ema_stack = table.optional_column("ema_stack");
+    let rsi_zone = table.optional_column("rsi_zone");
+    let macd_state = table.optional_column("macd_state");
+    let macd_histogram_state = table.optional_column("macd_histogram_state");
+    let adx_regime = table.optional_column("adx_regime");
+    let adx_slope = table.optional_column("adx_slope");
+    let di_state = table.optional_column("di_state");
     let rvol_regime = table.optional_column("rvol_regime");
     let vol_regime = table.optional_column("vol_regime");
     let structure_state = table.optional_column("structure_state");
-    let progression_stage = table.column("progression_stage_code")?;
-    let progression_direction = table.column("progression_leg_direction")?;
-    let atr = table.column("atr")?;
+    let progression_stage = table.optional_column("progression_stage_code");
+    let progression_direction = table.optional_column("progression_leg_direction");
+    let atr = table.optional_column("atr");
     let projected_columns: Vec<(&'static str, usize)> =
         quantrule_backtest::strategy::registry::measurement_columns()
             .iter()
@@ -541,25 +541,16 @@ fn parse_readings(bytes: &[u8], path: &Path) -> Result<ParsedReadings, StrategyB
             message: format!("row {} is not a valid candle: {error}", index + 2),
         })?;
         let states = ModelStates {
-            ema_stack: table.optional_i8(row, ema_stack, index)?,
-            rsi_zone: table.optional_i8(row, rsi_zone, index)?,
-            macd_state: table.optional_i8(row, macd_state, index)?,
-            macd_histogram_state: table.optional_i8(row, macd_histogram_state, index)?,
-            adx_regime: table.optional_i8(row, adx_regime, index)?,
-            adx_slope: table.optional_i8(row, adx_slope, index)?,
-            di_state: table.optional_i8(row, di_state, index)?,
-            rvol_regime: match rvol_regime {
-                Some(column) => table.optional_i8(row, column, index)?,
-                None => None,
-            },
-            vol_regime: match vol_regime {
-                Some(column) => table.optional_i8(row, column, index)?,
-                None => None,
-            },
-            structure_state: match structure_state {
-                Some(column) => table.optional_i8(row, column, index)?,
-                None => None,
-            },
+            ema_stack: optional_state(&table, row, ema_stack, index)?,
+            rsi_zone: optional_state(&table, row, rsi_zone, index)?,
+            macd_state: optional_state(&table, row, macd_state, index)?,
+            macd_histogram_state: optional_state(&table, row, macd_histogram_state, index)?,
+            adx_regime: optional_state(&table, row, adx_regime, index)?,
+            adx_slope: optional_state(&table, row, adx_slope, index)?,
+            di_state: optional_state(&table, row, di_state, index)?,
+            rvol_regime: optional_state(&table, row, rvol_regime, index)?,
+            vol_regime: optional_state(&table, row, vol_regime, index)?,
+            structure_state: optional_state(&table, row, structure_state, index)?,
         };
         let mut projected = Vec::with_capacity(projected_columns.len());
         for (_, column) in &projected_columns {
@@ -571,9 +562,9 @@ fn parse_readings(bytes: &[u8], path: &Path) -> Result<ParsedReadings, StrategyB
             timestamp: open_time,
             candle,
             states,
-            progression_stage: table.optional_i8(row, progression_stage, index)?,
-            progression_leg_direction: table.optional_i8(row, progression_direction, index)?,
-            atr: table.optional_f64(row, atr, index)?,
+            progression_stage: optional_state(&table, row, progression_stage, index)?,
+            progression_leg_direction: optional_state(&table, row, progression_direction, index)?,
+            atr: optional_number(&table, row, atr, index)?,
             projected,
         });
     }
@@ -593,6 +584,30 @@ fn parse_readings(bytes: &[u8], path: &Path) -> Result<ParsedReadings, StrategyB
         }
     }
     Ok((bars, measurement_columns))
+}
+
+fn optional_state(
+    table: &Table,
+    row: &[String],
+    column: Option<usize>,
+    index: usize,
+) -> Result<Option<i8>, StrategyBundleError> {
+    match column {
+        Some(column) => table.optional_i8(row, column, index),
+        None => Ok(None),
+    }
+}
+
+fn optional_number(
+    table: &Table,
+    row: &[String],
+    column: Option<usize>,
+    index: usize,
+) -> Result<Option<f64>, StrategyBundleError> {
+    match column {
+        Some(column) => table.optional_f64(row, column, index),
+        None => Ok(None),
+    }
 }
 
 fn parse_events(

@@ -110,6 +110,7 @@ static TEST_DIRECTION: ClaimMeta = ClaimMeta {
     model_version: "model:price-core@2026-12-13",
     source_version: "docs/registry/indicators.json@2026-12-13.1",
     definition_sha256: "test",
+    owner_model: "trend",
 };
 
 fn test_lookup(claim_id: &str) -> Option<&'static ClaimMeta> {

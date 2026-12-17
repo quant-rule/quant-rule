@@ -7,6 +7,8 @@
 
 mod artifacts;
 mod bundle;
+#[cfg(test)]
+mod domain_tests;
 mod error;
 mod provenance;
 mod simulation;
