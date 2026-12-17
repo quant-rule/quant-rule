@@ -332,13 +332,19 @@ impl ResearchProbeManifest {
     #[must_use]
     pub fn is_valid(&self) -> bool {
         self.schema == RESEARCH_PROBE_SCHEMA
-            && !self.probe_id.is_empty()
-            && !self.model_id.is_empty()
-            && !self.evaluation_rules.is_empty()
-            && !self.control_strategy.is_empty()
-            && !self.execution_config.is_empty()
-            && !self.portfolio_config.is_empty()
-            && !self.manifest_hash.is_empty()
+            && !self.probe_id.trim().is_empty()
+            && !self.model_id.trim().is_empty()
+            && !self.diagnostic_claims.is_empty()
+            && self.diagnostic_claims.iter().all(|claim| {
+                claim.strip_prefix("CLM-").is_some_and(|digits| {
+                    !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())
+                })
+            })
+            && !self.evaluation_rules.trim().is_empty()
+            && !self.control_strategy.trim().is_empty()
+            && !self.execution_config.trim().is_empty()
+            && !self.portfolio_config.trim().is_empty()
+            && !self.manifest_hash.trim().is_empty()
             && !self.production_strategy_selectable
             && self.research_only
     }
@@ -382,7 +388,11 @@ impl ResearchProgrammeVersion {
     pub fn is_valid(&self) -> bool {
         self.schema == RESEARCH_PROGRAMME_SCHEMA
             && self.version > 0
-            && !self.programme_id.is_empty()
+            && !self.programme_id.trim().is_empty()
+            && !self.error_control.trim().is_empty()
+            && !self.family_definition.trim().is_empty()
+            && !self.acceptance_rule.trim().is_empty()
+            && !self.frozen_date.trim().is_empty()
             && self.error_budget > 0.0
             && self.error_budget <= 1.0
             && self.consumed_budget >= 0.0
@@ -584,11 +594,27 @@ mod tests {
         assert!(probe.is_valid());
         probe.production_strategy_selectable = true;
         assert!(!probe.is_valid());
+        let mut blank_claims = ResearchProbeManifest {
+            schema: RESEARCH_PROBE_SCHEMA.to_owned(),
+            probe_id: "PROBE-2026-12-17-01".to_owned(),
+            model_id: "model:trend@2026-12-17".to_owned(),
+            diagnostic_claims: vec![],
+            evaluation_rules: "fixed".to_owned(),
+            control_strategy: "cfg:control".to_owned(),
+            execution_config: "cfg:exec".to_owned(),
+            portfolio_config: "cfg:port".to_owned(),
+            manifest_hash: "sha256:00".to_owned(),
+            production_strategy_selectable: false,
+            research_only: true,
+        };
+        assert!(!blank_claims.is_valid());
+        blank_claims.diagnostic_claims = vec!["not-a-claim".to_owned()];
+        assert!(!blank_claims.is_valid());
     }
 
     #[test]
     fn a_programme_version_carries_its_own_error_budget() {
-        let version = ResearchProgrammeVersion {
+        let mut version = ResearchProgrammeVersion {
             schema: RESEARCH_PROGRAMME_SCHEMA.to_owned(),
             programme_id: "PROGRAM-2026-12-17-01".to_owned(),
             version: 1,
@@ -604,6 +630,8 @@ mod tests {
             confirmatory_access: false,
         };
         assert!(version.is_valid());
+        version.error_control = " ".to_owned();
+        assert!(!version.is_valid());
     }
 
     #[test]

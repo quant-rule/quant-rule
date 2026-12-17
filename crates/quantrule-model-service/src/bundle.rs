@@ -221,6 +221,89 @@ fn prefix(
     )
 }
 
+/// Sorted, deduplicated ladder codes for the bundle cache identity.
+#[must_use]
+pub(crate) fn ladder_codes(model_config: &ModelConfig) -> Vec<String> {
+    let mut ladder = model_config.ladder.clone();
+    ladder.sort_by_key(|frame| frame.seconds());
+    ladder.dedup();
+    ladder.iter().map(|frame| frame.code().to_owned()).collect()
+}
+
+/// The content-addressed manifest key for one request.
+#[must_use]
+pub(crate) fn manifest_key_for(
+    data_version: &Digest,
+    config_hash: &Digest,
+    image_digest: Option<&Digest>,
+    ladder: &[String],
+) -> String {
+    format!(
+        "{}/manifest.json",
+        prefix(data_version, config_hash, image_digest, ladder)
+    )
+}
+
+/// Returns a complete already-published bundle manifest when every referenced
+/// artifact is present, so a repeated model request reuses the stored bundle
+/// instead of recomputing it.
+///
+/// # Errors
+///
+/// Returns [`BundleError::Store`] when the object store read fails.
+pub(crate) async fn cached_manifest(
+    objects: &dyn ObjectStore,
+    manifest_key: &str,
+    data_version: &Digest,
+    config_id: &str,
+    config_hash: &Digest,
+    model_version: &str,
+    ladder: &[String],
+) -> Result<Option<ModelBundleManifest>, BundleError> {
+    let present = objects
+        .exists(manifest_key)
+        .await
+        .map_err(|error| BundleError::Store(error.to_string()))?;
+    if !present {
+        return Ok(None);
+    }
+    let stored = objects
+        .get(manifest_key)
+        .await
+        .map_err(|error| BundleError::Store(error.to_string()))?;
+    let Ok(manifest) = serde_json::from_slice::<ModelBundleManifest>(&stored) else {
+        return Ok(None);
+    };
+    if manifest.schema != MODEL_BUNDLE_SCHEMA
+        || manifest.data_version != *data_version
+        || manifest.config_id != config_id
+        || manifest.config_hash != *config_hash
+        || manifest.model_version != model_version
+        || manifest.ladder != ladder
+        || manifest.manifest_key != manifest_key
+    {
+        return Ok(None);
+    }
+    let prefix = manifest_key
+        .strip_suffix("/manifest.json")
+        .unwrap_or_default();
+    for artifact in &manifest.artifacts {
+        let key = if prefix.is_empty() {
+            artifact.name.clone()
+        } else {
+            format!("{prefix}/{}", artifact.name)
+        };
+        let exists = objects
+            .exists(&key)
+            .await
+            .map_err(|error| BundleError::Store(error.to_string()))?;
+        if !exists {
+            return Ok(None);
+        }
+    }
+    Ok(Some(manifest))
+}
+
 /// Store every artifact and publish the manifest, or return the equal manifest
 /// that is already present.
 ///
@@ -482,5 +565,66 @@ mod tests {
             assert_eq!(length, artifact.bytes);
             assert_eq!(digest, artifact.sha256);
         }
+    }
+
+    #[tokio::test]
+    async fn a_complete_published_bundle_is_reused_without_recomputation() {
+        let data = Digest::sha256(b"data");
+        let config = Digest::sha256(b"config");
+        let ladder = vec!["1m".to_owned()];
+        let key = manifest_key_for(&data, &config, None, &ladder);
+        let bytes = b"alpha";
+        let manifest = ModelBundleManifest {
+            schema: MODEL_BUNDLE_SCHEMA.to_owned(),
+            data_version: data.clone(),
+            config_id: "cfg_1".to_owned(),
+            config_hash: config.clone(),
+            model_version: "model:price-core@2026-12-12".to_owned(),
+            ladder: ladder.clone(),
+            manifest_key: key.clone(),
+            artifacts: vec![ArtifactRef {
+                name: "a.txt".to_owned(),
+                bytes: bytes.len() as u64,
+                sha256: Digest::sha256(bytes),
+            }],
+        };
+        let store = MemoryObjects::default();
+        let prefix = key.strip_suffix("/manifest.json").expect("prefix");
+        store
+            .put(&format!("{prefix}/a.txt"), bytes.to_vec())
+            .await
+            .expect("artifact");
+        store
+            .put(&key, serde_json::to_vec(&manifest).expect("manifest json"))
+            .await
+            .expect("manifest");
+        let cached = cached_manifest(
+            &store,
+            &key,
+            &data,
+            "cfg_1",
+            &config,
+            "model:price-core@2026-12-12",
+            &ladder,
+        )
+        .await
+        .expect("cache lookup")
+        .expect("cached manifest");
+        assert_eq!(cached, manifest);
+        let other_ladder = vec!["5m".to_owned()];
+        assert!(
+            cached_manifest(
+                &store,
+                &key,
+                &data,
+                "cfg_1",
+                &config,
+                "model:price-core@2026-12-12",
+                &other_ladder,
+            )
+            .await
+            .expect("cache lookup")
+            .is_none()
+        );
     }
 }

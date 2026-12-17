@@ -19,7 +19,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "preregistered_pending_development"
     },
     {
       "cell_id": "TR-02",
@@ -28,7 +28,7 @@
       "type": "M",
       "target": "abs_return",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "preregistered_pending_development"
     },
     {
       "cell_id": "TR-03",
@@ -37,7 +37,7 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "preregistered_pending_development"
     },
     {
       "cell_id": "TR-04",
@@ -46,7 +46,7 @@
       "type": "C",
       "target": "lift_delta on `macd_zero_cross`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "preregistered_pending_development"
     },
     {
       "cell_id": "TR-05",
@@ -55,7 +55,7 @@
       "type": "C",
       "target": "lift_delta on `di_cross`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "preregistered_pending_development"
     },
     {
       "cell_id": "TR-06",
@@ -64,7 +64,7 @@
       "type": "C",
       "target": "lift_delta on `trend_continuation`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "preregistered_pending_development"
     },
     {
       "cell_id": "TR-07",
@@ -73,7 +73,7 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "preregistered_pending_development"
     },
     {
       "cell_id": "TR-08",
@@ -82,7 +82,7 @@
       "type": "C",
       "target": "lift_delta on `ema_stack_change`",
       "source": "Existing (replacement for retired `CELL-02` overlap)",
-      "status": "pending_preregistration"
+      "status": "preregistered_pending_development"
     },
     {
       "cell_id": "TR-09",
@@ -91,7 +91,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `supertrend`",
-      "status": "pending_preregistration"
+      "status": "preregistered_pending_development"
     },
     {
       "cell_id": "TR-10",
@@ -100,7 +100,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `ichimoku`",
-      "status": "pending_preregistration"
+      "status": "preregistered_pending_development"
     },
     {
       "cell_id": "MO-01",

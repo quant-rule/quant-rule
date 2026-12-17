@@ -410,18 +410,29 @@ pub(super) fn prediction_csv(run: &quantrule_model::spec::v2::SpecRun) -> String
 }
 
 /// The panel readings, one row per common timestamp and instrument.
-pub(super) fn panel_csv(readings: &PanelReadings, leader: &str) -> String {
+pub(super) fn panel_csv(
+    readings: &PanelReadings,
+    leader: &str,
+    timeframe_secs: u64,
+    timestamp_convention: &str,
+) -> String {
     let mut csv = String::from(
-        "timestamp,instrument,is_leader,relative_strength,leader_return,lead_lag,breadth,co_movement,dispersion,relative_strength_slope,leadership_rotation,cross_asset_spread\n",
+        "timestamp,instrument,is_leader,available_at,staleness_secs,relative_strength,leader_return,lead_lag,breadth,co_movement,dispersion,relative_strength_slope,leadership_rotation,cross_asset_spread\n",
     );
     for (position, timestamp) in readings.timestamps.iter().enumerate() {
+        let available_at = if timestamp_convention == "close" {
+            *timestamp
+        } else {
+            timestamp.saturating_add(i64::try_from(timeframe_secs).unwrap_or(i64::MAX))
+        };
         for (instrument, series) in &readings.instruments {
             let _ = writeln!(
                 csv,
-                "{},{},{},{},{},{},{},{},{},{},{},{}",
+                "{},{},{},{},0,{},{},{},{},{},{},{},{},{}",
                 timestamp,
                 instrument,
                 u8::from(instrument == leader),
+                available_at,
                 optional(series.relative_strength.get(position).copied().flatten()),
                 optional(series.leader_return.get(position).copied().flatten()),
                 optional(series.lead_lag.get(position).copied().flatten()),
@@ -758,12 +769,12 @@ mod tests {
             timestamps: vec![100],
             instruments,
         };
-        let csv = panel_csv(&readings, "BTC");
+        let csv = panel_csv(&readings, "BTC", 300, "open");
         assert_eq!(
             csv,
-            "timestamp,instrument,is_leader,relative_strength,leader_return,lead_lag,breadth,co_movement,dispersion,relative_strength_slope,leadership_rotation,cross_asset_spread\n\
-             100,BTC,1,0.5,1,-1,0.6666666666666666,1,0,0,0,0\n\
-             100,ETH,0,-0.5,1,-1,0.6666666666666666,1,0,0,0,0\n"
+            "timestamp,instrument,is_leader,available_at,staleness_secs,relative_strength,leader_return,lead_lag,breadth,co_movement,dispersion,relative_strength_slope,leadership_rotation,cross_asset_spread\n\
+             100,BTC,1,400,0,0.5,1,-1,0.6666666666666666,1,0,0,0,0\n\
+             100,ETH,0,400,0,-0.5,1,-1,0.6666666666666666,1,0,0,0,0\n"
         );
     }
 

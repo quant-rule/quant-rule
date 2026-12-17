@@ -43,20 +43,30 @@ The panel contract pins observation timestamps, actual availability time,
 exchange-calendar differences, missing observations, maximum permissible
 staleness, universe membership changes, and corporate-action/futures-roll
 treatment. Identical timestamps do not prove simultaneous availability. No
-forward fill is permitted: a missing instrument observation remains missing;
-a stale observation past the declared maximum staleness is unavailable. Every
-panel row records the source identity, availability time, and staleness used.
+forward fill is permitted: a missing instrument observation remains missing.
+The admitted panel policy is exact common closed-timestamp alignment with
+`max_staleness_secs = 0`: a source observation is usable only on the declared
+common timestamp and must use the run's declared timestamp convention and
+session calendar; a source with a different calendar or missing observation is
+rejected at Data Lifecycle admission rather than aligned by forward fill.
+Every `panel.csv` row records its `available_at` and `staleness_secs` (zero for
+the exact common timestamp), and provenance records each source's content hash,
+data version, canonical metadata, and staleness/forward-fill policy.
 
 ## 4. Engine and artifact mapping
 
 The legacy CSV source (`Date,Open,High,Low,Close,Volume`) uses the documented
-open timestamp convention and closes at `timestamp + bar_interval`; the
-application service writes this convention and the metadata from `data.json`
-into run provenance. Domain model artifacts expose available-at metadata through
-their provenance and maintain the existing frozen `price-core` bytes. New data
-versions may supply explicit metadata fields; missing fields on legacy inputs
-are recorded as the documented legacy convention, never silently treated as
-known exchange metadata.
+open timestamp convention and closes at `timestamp + timeframe_secs` for each
+row's declared timeframe; the application service writes this convention and
+the metadata from `data.json` into run provenance. Domain model provenance
+records `bar_interval` as the per-row `timeframe_secs` column, with
+`bar_end = timestamp + timeframe_secs` and `available_at = timestamp` for a
+close convention or `timestamp + timeframe_secs` for an open convention. Domain
+model artifacts expose available-at metadata through their provenance and
+maintain the existing frozen `price-core` bytes. New data versions may supply
+explicit metadata fields; missing fields on legacy inputs are recorded as the
+documented legacy convention, never silently treated as known exchange
+metadata.
 
 ## 5. Data splitting and allocation policy (D6 preparation)
 

@@ -534,6 +534,36 @@ async fn compute_bundle(
         bytes,
     } = inputs;
 
+    let objects = state
+        .objects
+        .as_ref()
+        .ok_or_else(|| failure(ErrorCode::Internal, "no object store is configured"))?;
+    let ladder = bundle::ladder_codes(&model);
+    let model_version = config
+        .model_id
+        .clone()
+        .unwrap_or_else(|| "unknown".to_owned());
+    let manifest_key = bundle::manifest_key_for(
+        &data_version,
+        &config_hash,
+        state.version.image_digest.as_ref(),
+        &ladder,
+    );
+    if let Some(manifest) = bundle::cached_manifest(
+        objects.as_ref(),
+        &manifest_key,
+        &data_version,
+        &config_id,
+        &config_hash,
+        &model_version,
+        &ladder,
+    )
+    .await
+    .map_err(bundle_failure)?
+    {
+        return Ok(Json(manifest));
+    }
+
     let build_version = data_version.clone();
     let build_hash = config_hash.clone();
     let build_image = state.version.image_digest.clone();
@@ -558,10 +588,6 @@ async fn compute_bundle(
     .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
     .map_err(bundle_failure)?;
 
-    let objects = state
-        .objects
-        .as_ref()
-        .ok_or_else(|| failure(ErrorCode::Internal, "no object store is configured"))?;
     let manifest = bundle::publish(
         objects.as_ref(),
         &built,

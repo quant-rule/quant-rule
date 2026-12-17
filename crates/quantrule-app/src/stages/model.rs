@@ -168,7 +168,7 @@ fn run_spec_report(
                 .collect();
             let run = SpecRun::compute(&parsed.spec, model, &panel)
                 .map_err(|error| ModelReportError::Spec(error.to_string()))?;
-            let panel_sources = panel_provenance(spec_path, &parsed, &config.data.data_version);
+            let panel_sources = panel_provenance(spec_path, &parsed, config);
             model_bundle_with_spec(
                 config,
                 out,

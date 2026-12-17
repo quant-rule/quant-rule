@@ -63,7 +63,9 @@ Rules:
 
 - `models` is a non-empty unique list of executable model identities.
 - `model_baselines` names the exact baseline reference for every selected model;
-  missing or extra entries are rejected (`model-baseline-missing`).
+  missing or extra entries are rejected (`model-baseline-missing`), and the
+  evidence-service selection and strategy-stage paths reject a reference that is
+  not an accepted baseline in the profile ledger (`model-baseline-unknown`).
 - A production strategy rejects any research-probe reference
   (`research-probe-not-strategy`).
 - Every referenced claim must have an eligible accepted A/B state, passing
@@ -81,7 +83,8 @@ Rules:
   more frozen model artifacts (`model_artifact` or `model_artifacts` input), and
   the strategy stage emits a `selection.json` model-selection manifest with the
   exact upstream artifacts, identities, and baseline references. Strategy-pack
-  v12 selection and coupled-run multi-model portability remain later phases.
+  v12 selection is parsed by the shared strategy parser; the coupled-run
+  multi-model run configuration remains a separate Phase 6 portability gate.
 
 ## 3. Compatibility
 
@@ -89,5 +92,7 @@ The legacy `price-core` model path produces the previous full artifact set and
 remains unchanged. Domain artifacts remain readable by the strategy bundle
 reader even when unrelated state/context columns are absent; required base bar
 identity, event headers, and explicitly requested measurement columns still
-fail closed when missing. No database schema or migration changes are included
-in this slice.
+fail closed when missing. The evidence governance and model-selection schema
+changes are registered in migrations `0036_model_governance` and
+`0037_model_selection`; the legacy `price-core` model path and its artifact
+bytes are unchanged.

@@ -9,6 +9,7 @@ use crate::common::body_bytes;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use quantrule_api::{ArtifactRef, Digest, PROFILE_HEADER, StageArtifact, StageSubmitResponse};
+use quantrule_evidence_service::research::{ImprovementStore, MemoryImprovementStore};
 use quantrule_evidence_service::runs::MemoryRuns;
 use quantrule_evidence_service::stage::{MemoryStages, StageStore};
 use quantrule_evidence_service::{EvidenceServices, EvidenceState, router};
@@ -111,6 +112,7 @@ pub(crate) struct Harness {
     pub(crate) stages: MemoryStages,
     pub(crate) objects: MemoryObjects,
     pub(crate) data: MemoryDataClient,
+    pub(crate) improvements: Arc<MemoryImprovementStore>,
 }
 
 pub(crate) fn harness() -> Harness {
@@ -118,6 +120,7 @@ pub(crate) fn harness() -> Harness {
     let stages = MemoryStages::default();
     let objects = MemoryObjects::default();
     let data = MemoryDataClient::default();
+    let improvements = Arc::new(MemoryImprovementStore::default());
     let default = quantrule_api::ProfileId::parse("default").expect("default");
     let alpha = quantrule_api::ProfileId::parse("alpha").expect("alpha");
     for profile in [&default, &alpha] {
@@ -142,6 +145,7 @@ pub(crate) fn harness() -> Harness {
         HealthRegistry::new(),
         EvidenceServices {
             data: Some(Arc::new(data.clone())),
+            improvements: Some(improvements.clone() as Arc<dyn ImprovementStore>),
             runs: Some(Arc::new(runs.clone())),
             releases: Some(Arc::new(runs)),
             stages: Some(Arc::new(stages.clone())),
@@ -157,6 +161,7 @@ pub(crate) fn harness() -> Harness {
         stages,
         objects,
         data,
+        improvements,
     }
 }
 
