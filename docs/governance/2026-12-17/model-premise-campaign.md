@@ -321,10 +321,12 @@ needs context-role promotion.
 ## 5. Current execution status
 
 **Blocked from outcome execution.** Screening is complete with three
-replacements; only `trend` and `volatility` domain artifacts exist. Their
-existing premises still require compiled claim/config files, and evaluator
-support is missing for `interaction_delta`, structure `path_reaction`, and an
-indicator-state directional predictor (`TR-01`); 13 model lines plus all `NEW`
-indicators/events are not implemented. No outcomes have been read, no claim
-accepted, and no evidence report is claimed. This record and the screening
-report freeze the source for the next implementation and research waves.
+replacements; single-series domain artifacts now exist for 13 of 15 candidate
+lines (`liquidity` has no active registry indicator and `cross-asset` awaits a
+panel artifact path). Existing premises still require compiled claim/config
+files, and evaluator support is missing for `interaction_delta`, structure
+`path_reaction`, and an indicator-state directional predictor (`TR-01`); all
+`NEW` indicators/events remain unimplemented. No outcomes have been read, no
+claim accepted, and no evidence report is claimed. This record and the
+screening report freeze the source for the next implementation and research
+waves.

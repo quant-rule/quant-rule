@@ -14,11 +14,32 @@ use quantrule_model::readings::{PivotKind, PivotScale};
 use quantrule_model::run::ModelRun;
 use quantrule_model::sessions::SessionReadings;
 
+const READINGS_HEADER: &str = "timeframe_secs,bar,timestamp,open,high,low,close,volume,ema_fast,ema_mid,ema_slow,rsi,atr,rvol,macd_line,macd_signal,macd_histogram,adx,di_plus,di_minus,ema_stack,rsi_zone,macd_state,macd_histogram_state,adx_regime,adx_slope,di_state,rvol_regime,progression_stage_code,progression_leg_direction,atr_ratio,rvol_ratio,context_code,vwap,vwap_distance_atr,vwap_slope,vwap_band_upper,vwap_band_lower,poc,vah,val,poc_distance_atr,va_position,profile_skew,profile_concentration,poc_migration,rvol_fast,rvol_slow,extended_rvol_ratio,volume_oscillator,climax_flag,climax_direction,climax_strength,absorption_flag,absorption_direction,absorption_strength,obv,obv_ma,obv_slope,cmf,cmf_slope,mfi,ad_line,ad_ma,extended_atr_ratio,atr_slope,vol_regime,range_expansion,mar_fast,mar_slow,mar_ratio,keltner_upper,keltner_lower,keltner_position,donchian_upper,donchian_lower,donchian_position,structure_state,lower_high_count,lower_low_count,higher_high_count,higher_low_count,fib_direction,fib_low,fib_high,fib_236,fib_382,fib_500,fib_618,fib_786,fib_position,fib_nearest_ratio,fib_nearest_atr,band_upper,band_lower,band_center,band_touches,band_age,band_width_atr,band_position,last_pivot_high,last_pivot_low,level_touches,level_age,aroon_up,aroon_down,aroon_osc,body_ratio,upper_wick_ratio,lower_wick_ratio,close_position,pattern_code,pattern_direction,gap_atr,gap_filled,path_efficiency,direction_changes,bars_since_high,bars_since_low,drawdown_atr,range_position,roc,momentum_atr,momentum_atr_slope,upside_share,volatility_asymmetry,downside_risk,risk_regime";
+
+/// Domain-only columns appended after the legacy readings header.
+///
+/// The legacy `price-core` artifact keeps its exact bytes. A domain model
+/// artifact can bind these published progression and session values without
+/// changing the legacy bundle schema.
+const DOMAIN_EXTRA_HEADER: &str = "progress,leg_direction,progression_lifecycle_code,session_code,session_age,session_vwap,opening_range_high,opening_range_low,opening_range_atr,overnight_return,intraday_return,session_range_atr,calendar_bucket";
+
 /// The per-bar readings and states for every ladder timeframe.
 pub(super) fn readings_csv(run: &ModelRun, ladder: &[u64]) -> String {
-    let mut csv = String::from(
-        "timeframe_secs,bar,timestamp,open,high,low,close,volume,ema_fast,ema_mid,ema_slow,rsi,atr,rvol,macd_line,macd_signal,macd_histogram,adx,di_plus,di_minus,ema_stack,rsi_zone,macd_state,macd_histogram_state,adx_regime,adx_slope,di_state,rvol_regime,progression_stage_code,progression_leg_direction,atr_ratio,rvol_ratio,context_code,vwap,vwap_distance_atr,vwap_slope,vwap_band_upper,vwap_band_lower,poc,vah,val,poc_distance_atr,va_position,profile_skew,profile_concentration,poc_migration,rvol_fast,rvol_slow,extended_rvol_ratio,volume_oscillator,climax_flag,climax_direction,climax_strength,absorption_flag,absorption_direction,absorption_strength,obv,obv_ma,obv_slope,cmf,cmf_slope,mfi,ad_line,ad_ma,extended_atr_ratio,atr_slope,vol_regime,range_expansion,mar_fast,mar_slow,mar_ratio,keltner_upper,keltner_lower,keltner_position,donchian_upper,donchian_lower,donchian_position,structure_state,lower_high_count,lower_low_count,higher_high_count,higher_low_count,fib_direction,fib_low,fib_high,fib_236,fib_382,fib_500,fib_618,fib_786,fib_position,fib_nearest_ratio,fib_nearest_atr,band_upper,band_lower,band_center,band_touches,band_age,band_width_atr,band_position,last_pivot_high,last_pivot_low,level_touches,level_age,aroon_up,aroon_down,aroon_osc,body_ratio,upper_wick_ratio,lower_wick_ratio,close_position,pattern_code,pattern_direction,gap_atr,gap_filled,path_efficiency,direction_changes,bars_since_high,bars_since_low,drawdown_atr,range_position,roc,momentum_atr,momentum_atr_slope,upside_share,volatility_asymmetry,downside_risk,risk_regime\n",
-    );
+    readings_csv_inner(run, ladder, false)
+}
+
+/// The per-bar readings with the domain-only progression and session columns.
+pub(super) fn domain_readings_csv(run: &ModelRun, ladder: &[u64]) -> String {
+    readings_csv_inner(run, ladder, true)
+}
+
+fn readings_csv_inner(run: &ModelRun, ladder: &[u64], domain_columns: bool) -> String {
+    let mut csv = String::from(READINGS_HEADER);
+    if domain_columns {
+        csv.push(',');
+        csv.push_str(DOMAIN_EXTRA_HEADER);
+    }
+    csv.push('\n');
     for &timeframe_secs in ladder {
         let Some(timeframe) = run.timeframe(timeframe_secs) else {
             continue;
@@ -27,6 +48,7 @@ pub(super) fn readings_csv(run: &ModelRun, ladder: &[u64]) -> String {
         let extended = timeframe.extended();
         let macd = timeframe.macd();
         let adx = timeframe.adx();
+        let session = timeframe.session_readings();
         for bar in 0..timeframe.len() {
             let Some(candle) = timeframe.candle(bar) else {
                 continue;
@@ -180,6 +202,30 @@ pub(super) fn readings_csv(run: &ModelRun, ladder: &[u64]) -> String {
                 optional(extended.risk_regime.get(bar)),
             ];
             csv.push_str(&values.join(","));
+            if domain_columns {
+                let progress = progression;
+                let extra = [
+                    optional(progress.and_then(|bar| bar.progress)),
+                    optional(progress.and_then(|bar| bar.leg_direction.map(f64::from))),
+                    optional(
+                        progress
+                            .and_then(|bar| bar.published_leg)
+                            .map(|leg| f64::from(leg.lifecycle_code)),
+                    ),
+                    optional(session.session_code.get(bar)),
+                    optional(session.session_age.get(bar)),
+                    optional(session.session_vwap.get(bar)),
+                    optional(session.opening_range_high.get(bar)),
+                    optional(session.opening_range_low.get(bar)),
+                    optional(session.opening_range_atr.get(bar)),
+                    optional(session.overnight_return.get(bar)),
+                    optional(session.intraday_return.get(bar)),
+                    optional(session.session_range_atr.get(bar)),
+                    optional(session.calendar_bucket.get(bar)),
+                ];
+                csv.push(',');
+                csv.push_str(&extra.join(","));
+            }
             csv.push('\n');
         }
     }
@@ -558,8 +604,8 @@ mod tests {
     use quantrule_model::sessions::SessionReadings;
 
     use super::{
-        events_csv, filter_csv_columns, filter_events_csv, legs_csv, levels_csv, panel_csv,
-        readings_csv, session_csv,
+        domain_readings_csv, events_csv, filter_csv_columns, filter_events_csv, legs_csv,
+        levels_csv, panel_csv, readings_csv, session_csv,
     };
 
     #[test]
@@ -704,5 +750,57 @@ mod tests {
         assert!(unique.contains("rvol_ratio"));
         assert!(unique.contains("extended_rvol_ratio"));
         assert!(unique.contains("macd_histogram_state"));
+        for extra in [
+            "progress",
+            "leg_direction",
+            "session_code",
+            "calendar_bucket",
+        ] {
+            assert!(!unique.contains(extra), "legacy header gained {extra}");
+        }
+    }
+
+    #[test]
+    fn domain_readings_add_only_declared_progression_and_session_columns() {
+        let candles = candles();
+        let run = ModelRun::compute(
+            &[TimeframeInput::new(300, &candles)],
+            &MarketStateConfig::default(),
+        );
+        let legacy = readings_csv(&run, &[300]);
+        let domain = domain_readings_csv(&run, &[300]);
+        let legacy_header: Vec<&str> = legacy.lines().next().expect("header").split(',').collect();
+        let domain_header: Vec<&str> = domain.lines().next().expect("header").split(',').collect();
+        assert_eq!(
+            &domain_header[..legacy_header.len()],
+            legacy_header.as_slice()
+        );
+        let extras = &domain_header[legacy_header.len()..];
+        assert_eq!(
+            extras,
+            &[
+                "progress",
+                "leg_direction",
+                "progression_lifecycle_code",
+                "session_code",
+                "session_age",
+                "session_vwap",
+                "opening_range_high",
+                "opening_range_low",
+                "opening_range_atr",
+                "overnight_return",
+                "intraday_return",
+                "session_range_atr",
+                "calendar_bucket",
+            ]
+        );
+        let unique: std::collections::BTreeSet<&str> = domain_header.iter().copied().collect();
+        assert_eq!(domain_header.len(), unique.len());
+        for line in domain.lines().skip(1) {
+            assert_eq!(line.split(',').count(), domain_header.len());
+        }
+        for line in legacy.lines().skip(1) {
+            assert_eq!(line.split(',').count(), legacy_header.len());
+        }
     }
 }

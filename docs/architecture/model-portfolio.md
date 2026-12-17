@@ -1,7 +1,7 @@
 # Model Portfolio Contract
 
 - Date: 2026-12-17 (UTC)
-- Status: Current for Phase 0/1 contracts and the `trend`/`volatility` vertical slice
+- Status: Current for Phase 0/1 contracts and the 13 single-series domain model artifacts
 - Approval: Human, 2026-12-17 (UTC), `APROVED PROCEED WITH THE FULL IMPLEMENTATION`
 - Scope: model portfolio governance, ownership, contract separation, dependency resolution
 - Claim type: ADR (Architecture Decision)
@@ -16,9 +16,9 @@ model owns one trading-area question, its event and claim ownership, artifact
 manifest, tests, evidence, and baseline. A strategy selects one or more accepted
 domain-model identities and consumes only their accepted claims.
 
-`model:price-core@2026-12-13` and `MODEL-2026-12-15-01` remain frozen. The
-vertical slice adds a parallel domain-artifact path and does not migrate
-production or accept any new claim or baseline.
+`model:price-core@2026-12-13` and `MODEL-2026-12-15-01` remain frozen. Domain
+artifacts are a parallel path over the shared computation; no production
+migration, new claim, baseline, or acceptance is introduced.
 
 ## 2. Model Portfolio Contract
 
@@ -59,28 +59,30 @@ and provenance only; it carries no validation result, grade, or acceptance state
 ## 4. Candidate model inventory
 
 The 15 candidate lines are a design inventory, not a final claim that the areas
-are statistically independent or complete. Only `trend` and `volatility` have an
-executable artifact contract in this vertical slice; the others are planned.
-The fixed list and ownership map are generated from
-`docs/registry/indicators.json` by `crates/quantrule-model/build.rs`.
+are statistically independent or complete. Thirteen single-series lines have
+executable artifact contracts over existing registry readings/events; `liquidity`
+(no active registry indicator yet) and `cross-asset` (point-in-time panel inputs
+outside the single-series run) remain planned. The fixed list and ownership map
+are generated from `docs/registry/indicators.json` by
+`crates/quantrule-model/build.rs`.
 
 | Line | Area | Slice status |
 |---|---|---|
 | `trend` | trend | Executable |
-| `momentum` | momentum | Planned |
+| `momentum` | momentum | Executable |
 | `volatility` | volatility | Executable |
-| `risk` | risk | Planned |
-| `volume` | volume | Planned |
-| `participation` | participation | Planned |
-| `flow` | flow | Planned |
+| `risk` | risk | Executable |
+| `volume` | volume | Executable |
+| `participation` | participation | Executable |
+| `flow` | flow | Executable |
 | `liquidity` | liquidity | Planned; proxy claims only, not order-book liquidity |
-| `price-action` | price_action | Planned |
-| `structure` | structure | Planned |
-| `progression` | progression | Planned |
-| `path` | path | Planned |
-| `cross-asset` | cross_asset | Planned |
-| `session` | session | Planned |
-| `calendar` | calendar | Planned |
+| `price-action` | price_action | Executable |
+| `structure` | structure | Executable |
+| `progression` | progression | Executable |
+| `path` | path | Executable |
+| `cross-asset` | cross_asset | Planned; panel inputs require a separate artifact path |
+| `session` | session | Executable |
+| `calendar` | calendar | Executable |
 
 Boundary rules: trend (persistent structure/continuation) differs from momentum
 (rate/acceleration/exhaustion); price-action differs from structure; volume,
@@ -97,9 +99,10 @@ change propagates through `INDICATOR_INPUTS` to every dependent model line.
 `affected_models_by_indicator_change` returns all affected lines; an artifact
 cache must invalidate those lines while reusing unrelated artifacts.
 
-The `trend` and `volatility` artifact column sets are closed slices over shared
-bar identity. No reading or state owned by another model enters the artifact,
-and provenance declares `active_events` as the owned event identifiers.
+Each executable artifact column set is a closed slice over shared bar identity.
+No reading or state owned by another model enters the artifact, domain-only
+progression and London session columns are declared explicitly, and provenance
+declares `active_events` as the owned event identifiers.
 
 ## 6. Strategy selection
 
@@ -112,15 +115,14 @@ identities. Each registered claim referenced by the strategy must have:
 
 `quantrule.strategy/v11` remains readable and unchanged; a `models` field is
 rejected there. A v12 strategy cannot select a planned model line or a claim
-owned by an unselected model. Model confirmation and strategy confirmation, the
-research probe, and the full multi-model orchestration are later phases and are
-not authorized or implemented by this vertical slice.
+owned by an unselected model. Model confirmation, strategy confirmation, the
+research probe, and full multi-model orchestration remain later phases.
 
 ## 7. Evidence and runtime boundary
 
 A runtime artifact may exist before a model baseline is accepted. Computation
 identity (artifact hash and manifest/provenance) is separate from evidence
-acceptance (claim/baseline registry). The vertical slice adds no indicators,
+acceptance (claim/baseline registry). This extension adds no indicators,
 changes no formulas, consumes no confirmation data, and accepts no claims. The
 risk/claim contract remains deterministic; statistics belongs to evaluation
 and grading, not to runtime model output.

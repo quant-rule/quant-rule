@@ -90,10 +90,11 @@ multi-model campaign and future Expert Assessment evidence. The
 [`model-premise-screening.md`](../reports/2026-12-17/model-premise-screening.md)
 record completes the retired-evidence screen and replaces three exact overlaps
 (`TR-08`, `SE-02`, `ST-03`). It is not an active outcome-running programme:
-execution remains blocked until the required domain models, `NEW`
-indicators/events, evaluator support, and frozen claims/configs are complete
-and approved; no outcomes, claims, baselines, or confirmation-data access are
-claimed.
+execution remains blocked until the remaining domain models (`liquidity`,
+`cross-asset`), `NEW` indicators/events, evaluator support, and frozen
+claims/configs are complete and approved; no outcomes, claims, baselines, or
+confirmation-data access are claimed. Thirteen single-series domain artifacts
+are executable over existing registry inputs.
 
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.
