@@ -54,7 +54,7 @@ pub(crate) async fn selection(
         )
     })?;
     let config = data
-        .config_bundle(profile, config_id.clone())
+        .config_bundle(profile.clone(), config_id.clone())
         .await
         .map_err(data_failure)?
         .ok_or_else(|| {
@@ -128,6 +128,13 @@ pub(crate) async fn selection(
             )
         })?;
     let claim_ids: BTreeSet<String> = collect_claim_ids(&strategy).into_iter().collect();
+    let accepted_baselines: BTreeSet<String> = research_store(&state)?
+        .baselines(profile.clone())
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+        .into_iter()
+        .map(|record| record.baseline_id)
+        .collect();
     let mut selected_models = Vec::with_capacity(models.len());
     let mut pairs = Vec::with_capacity(models.len());
     for value in models {
@@ -150,6 +157,14 @@ pub(crate) async fn selection(
                     format!("model-baseline-missing: {model_id} has no baseline reference"),
                 )
             })?;
+        if !accepted_baselines.contains(baseline_ref) {
+            return Err(failure(
+                ErrorCode::ConfigInvalid,
+                format!(
+                    "model-baseline-unknown: {model_id} names baseline {baseline_ref}, which is not an accepted baseline"
+                ),
+            ));
+        }
         let line = model_line(model_id);
         let entry = line.and_then(|line| catalog.model(line));
         let claims = entry.map(|entry| entry.claims.clone()).unwrap_or_default();

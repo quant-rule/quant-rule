@@ -1,7 +1,7 @@
 # Indicator and Parameter Registry
 
 - Date: 2026-11-03 (UTC)
-- Updated: 2026-12-17 for wave-two candidate-model indicators and 145 fixed/configurable parameters (86 indicators, 174 active events, 288 validation claims); 2026-12-16 for immutable validation-claim identities and history
+- Updated: 2026-12-17 for wave-two candidate-model indicators and 145 fixed/configurable parameters (86 indicators, 174 active events, 300 validation records); 2026-12-16 for immutable validation-claim identities and history
 - Status: Current; populated 2026-11-03; CI check: `qr-governance check --checker registry`
 - Contract: [`docs/model/2026-12-13/price-core.md`](../model/2026-12-13/price-core.md)
 - ADR: [`docs/adr/2026-11-03/flat-indicator-event-model.md`](../adr/2026-11-03/flat-indicator-event-model.md)
@@ -209,7 +209,10 @@ generator.
    validation test kind; every `diagnostic` event has `claim: "none"`.
 8. `indicators.md` is a current generation of `indicators.json`.
 
-The check fails on drift; it is not a warning. `qr-governance check --checker validation`
+The `model-contracts` checker validates the four separate indicator, event,
+claim, and evidence schema files, derived claim ownership, and the complete
+four-dimensional claim relationship registry. The check fails on drift; it is
+not a warning. `qr-governance check --checker validation`
 additionally resolves every `construct_tests` entry to a Rust function name and,
 for an event, proves the cited test reaches the event code.
 

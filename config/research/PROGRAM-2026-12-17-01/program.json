@@ -2,7 +2,7 @@
   "schema": "quantrule.research-program/v1",
   "program_id": "PROGRAM-2026-12-17-01",
   "version": 1,
-  "status": "inventory_approved_execution_blocked",
+  "status": "preregistered_pending_development_no_outcome_access",
   "owner": "human",
   "approved_on": "2026-12-17",
   "partition": "model_dev",

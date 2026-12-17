@@ -1,0 +1,456 @@
+//! Validate the four model-contract schemas, ownership, and claim relationships.
+//!
+//! The live `validation.json` history is an immutable v3 registry, so this
+//! checker does not rewrite it. It verifies that every claim has exactly one
+//! relationship record, that the relationship ownership agrees with the active
+//! registry taxonomy, and that indicator, event, claim, and evidence contract
+//! schemas keep their distinct responsibilities.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::Path;
+
+use serde_json::Value;
+
+use crate::report::Diagnostic;
+
+const SCHEMAS: [(&str, &str); 4] = [
+    (
+        "docs/registry/indicator.schema.json",
+        "indicator-contract/v1",
+    ),
+    ("docs/registry/event.schema.json", "event-contract/v1"),
+    ("docs/registry/claim.schema.json", "claim-contract/v1"),
+    ("docs/registry/evidence.schema.json", "evidence-contract/v1"),
+];
+const TAXONOMY_TO_MODEL: [(&str, &str); 15] = [
+    ("trend", "trend"),
+    ("momentum", "momentum"),
+    ("volatility", "volatility"),
+    ("risk", "risk"),
+    ("volume", "volume"),
+    ("participation", "participation"),
+    ("flow", "flow"),
+    ("liquidity", "liquidity"),
+    ("price_action", "price-action"),
+    ("structure", "structure"),
+    ("progression", "progression"),
+    ("path", "path"),
+    ("cross_asset", "cross-asset"),
+    ("session", "session"),
+    ("calendar", "calendar"),
+];
+const RELATIONSHIP_KEYS: [&str; 10] = [
+    "claim_id",
+    "subject",
+    "model_owner",
+    "primitive_family",
+    "related_claims",
+    "dependency_classification",
+    "computation_dependencies",
+    "semantic_overlap",
+    "evidence_dependence",
+    "composition_policy",
+];
+const RELATIONSHIP_ALLOWED_EXTRA: [&str; 1] = ["source_indicators"];
+const DEPENDENCY_CLASSES: [&str; 4] = ["shared", "overlapping", "complementary", "distinct"];
+const COMPOSITION_POLICIES: [&str; 2] = ["allowed", "explicit_evidence_required"];
+const RUNTIME_ONLY_FORBIDDEN: [&str; 8] = [
+    "grade",
+    "trust_grade",
+    "acceptance_status",
+    "measured_results",
+    "predictive_status",
+    "validation_results",
+    "sample_count",
+    "confidence",
+];
+const FORMULA_KEYS: [&str; 6] = [
+    "formula",
+    "inputs",
+    "parameters",
+    "warmup",
+    "numerical_behavior",
+    "trigger",
+];
+
+/// Validate the contract schemas and the claim relationship registry.
+#[must_use]
+pub fn check(root: &Path) -> Vec<Diagnostic> {
+    let mut diagnostics = Vec::new();
+    check_schemas(root, &mut diagnostics);
+    let registry_path = root.join("docs/registry/indicators.json");
+    let validation_path = root.join("docs/registry/validation.json");
+    let relationships_path = root.join("docs/registry/claim-relationships.json");
+    let (Ok(registry), Ok(validation), Ok(relationships)) = (
+        load(&registry_path, root, "indicators.json"),
+        load(&validation_path, root, "validation.json"),
+        load(&relationships_path, root, "claim-relationships.json"),
+    ) else {
+        return diagnostics;
+    };
+    check_relationships(
+        root,
+        &relationships_path,
+        &registry,
+        &validation,
+        &relationships,
+        &mut diagnostics,
+    );
+    diagnostics
+}
+
+fn load(path: &Path, root: &Path, label: &str) -> Result<Value, Diagnostic> {
+    let text = fs::read_to_string(path).map_err(|_| {
+        Diagnostic::path(
+            "model-contracts",
+            path,
+            root,
+            format!("cannot read {label}"),
+        )
+    })?;
+    serde_json::from_str(&text).map_err(|_| {
+        Diagnostic::path(
+            "model-contracts",
+            path,
+            root,
+            format!("{label} is not valid JSON"),
+        )
+    })
+}
+
+fn check_schemas(root: &Path, diagnostics: &mut Vec<Diagnostic>) {
+    for (relative, expected_id) in SCHEMAS {
+        let path = root.join(relative);
+        let Ok(schema) = load(&path, root, relative) else {
+            diagnostics.push(Diagnostic::path(
+                "model-contracts",
+                &path,
+                root,
+                format!("cannot read schema {relative}"),
+            ));
+            continue;
+        };
+        let Some(object) = schema.as_object() else {
+            diagnostics.push(finding(&path, root, "schema must be an object"));
+            continue;
+        };
+        let actual_id = object.get("$id").and_then(Value::as_str).unwrap_or("");
+        if !actual_id.contains(expected_id) {
+            diagnostics.push(finding(
+                &path,
+                root,
+                format!("$id must contain {expected_id}"),
+            ));
+        }
+        if object.get("additionalProperties").and_then(Value::as_bool) != Some(false) {
+            diagnostics.push(finding(&path, root, "additionalProperties must be false"));
+        }
+        let Some(required) = object.get("required").and_then(Value::as_array) else {
+            diagnostics.push(finding(&path, root, "required must be an array"));
+            continue;
+        };
+        if required.is_empty() {
+            diagnostics.push(finding(&path, root, "required must not be empty"));
+        }
+        let Some(properties) = object.get("properties").and_then(Value::as_object) else {
+            diagnostics.push(finding(&path, root, "properties must be an object"));
+            continue;
+        };
+        if relative.contains("evidence") {
+            for key in FORMULA_KEYS {
+                if properties.contains_key(key) {
+                    diagnostics.push(finding(
+                        &path,
+                        root,
+                        format!("evidence contract must not carry formula key {key}"),
+                    ));
+                }
+            }
+        } else {
+            for key in RUNTIME_ONLY_FORBIDDEN {
+                if properties.contains_key(key) {
+                    diagnostics.push(finding(
+                        &path,
+                        root,
+                        format!("runtime contract must not carry evidence key {key}"),
+                    ));
+                }
+            }
+        }
+    }
+}
+
+fn check_relationships(
+    root: &Path,
+    path: &Path,
+    registry: &Value,
+    validation: &Value,
+    relationships: &Value,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    let mut indicator_owners: BTreeMap<String, String> = BTreeMap::new();
+    if let Some(indicators) = registry.get("indicators").and_then(Value::as_array) {
+        for indicator in indicators {
+            if indicator.get("status").and_then(Value::as_str) != Some("active") {
+                continue;
+            }
+            let id = indicator.get("id").and_then(Value::as_str).unwrap_or("");
+            let taxonomy = indicator
+                .get("taxonomy")
+                .and_then(Value::as_str)
+                .unwrap_or("");
+            let Some(owner) = TAXONOMY_TO_MODEL
+                .iter()
+                .find(|(name, _)| *name == taxonomy)
+                .map(|(_, owner)| *owner)
+            else {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("indicator {id} has unknown taxonomy {taxonomy}"),
+                ));
+                continue;
+            };
+            if indicator_owners
+                .insert(id.to_owned(), owner.to_owned())
+                .is_some()
+            {
+                diagnostics.push(finding(path, root, format!("duplicate indicator {id}")));
+            }
+        }
+    }
+    let mut event_owners: BTreeMap<String, String> = BTreeMap::new();
+    if let Some(events) = registry.get("events").and_then(Value::as_array) {
+        for event in events {
+            if event.get("status").and_then(Value::as_str) != Some("active") {
+                continue;
+            }
+            let id = event.get("id").and_then(Value::as_str).unwrap_or("");
+            let indicator = event.get("indicator").and_then(Value::as_str).unwrap_or("");
+            let Some(owner) = indicator_owners.get(indicator) else {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("event {id} names an indicator without an owner: {indicator}"),
+                ));
+                continue;
+            };
+            event_owners.insert(id.to_owned(), owner.clone());
+        }
+    }
+    let mut claim_subjects: BTreeMap<String, (String, String)> = BTreeMap::new();
+    if let Some(claims) = validation.get("claims").and_then(Value::as_array) {
+        for claim in claims {
+            let claim_id = claim.get("claim_id").and_then(Value::as_str).unwrap_or("");
+            let subject = claim.get("subject").and_then(Value::as_str).unwrap_or("");
+            let kind = claim.get("kind").and_then(Value::as_str).unwrap_or("");
+            let owner = match kind {
+                "indicator" => indicator_owners.get(subject),
+                "event" => event_owners.get(subject),
+                _ => None,
+            };
+            let Some(owner) = owner else {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("claim {claim_id} subject {subject} has no owning model"),
+                ));
+                continue;
+            };
+            if claim_subjects
+                .insert(claim_id.to_owned(), (subject.to_owned(), owner.clone()))
+                .is_some()
+            {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("duplicate validation claim {claim_id}"),
+                ));
+            }
+        }
+    }
+    if relationships.get("schema").and_then(Value::as_str)
+        != Some("quantrule.claim-relationships/v1")
+    {
+        diagnostics.push(finding(
+            path,
+            root,
+            "relationship schema must be quantrule.claim-relationships/v1",
+        ));
+    }
+    let Some(entries) = relationships.get("entries").and_then(Value::as_array) else {
+        diagnostics.push(finding(path, root, "entries must be an array"));
+        return;
+    };
+    let mut seen_claims = BTreeSet::new();
+    for (index, entry) in entries.iter().enumerate() {
+        let label = format!("entries[{index}]");
+        let Some(object) = entry.as_object() else {
+            diagnostics.push(finding(path, root, format!("{label} must be an object")));
+            continue;
+        };
+        for key in RELATIONSHIP_KEYS {
+            if !object.contains_key(key) {
+                diagnostics.push(finding(path, root, format!("{label} missing key {key}")));
+            }
+        }
+        for key in object.keys() {
+            if !RELATIONSHIP_KEYS.contains(&key.as_str())
+                && !RELATIONSHIP_ALLOWED_EXTRA.contains(&key.as_str())
+            {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("{label} has unknown key {key}"),
+                ));
+            }
+        }
+        let claim_id = object.get("claim_id").and_then(Value::as_str).unwrap_or("");
+        if !seen_claims.insert(claim_id.to_owned()) {
+            diagnostics.push(finding(
+                path,
+                root,
+                format!("{label} repeats claim {claim_id}"),
+            ));
+        }
+        let Some((subject, owner)) = claim_subjects.get(claim_id) else {
+            diagnostics.push(finding(
+                path,
+                root,
+                format!("{label} names an unknown claim {claim_id}"),
+            ));
+            continue;
+        };
+        if object.get("subject").and_then(Value::as_str) != Some(subject.as_str()) {
+            diagnostics.push(finding(
+                path,
+                root,
+                format!("{label} subject disagrees with claim {claim_id}"),
+            ));
+        }
+        if object.get("model_owner").and_then(Value::as_str) != Some(owner.as_str()) {
+            diagnostics.push(finding(
+                path,
+                root,
+                format!("{label} model_owner disagrees with claim {claim_id} owner {owner}"),
+            ));
+        }
+        for key in ["primitive_family", "composition_policy"] {
+            if object
+                .get(key)
+                .and_then(Value::as_str)
+                .is_none_or(|value| value.trim().is_empty())
+            {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("{label}.{key} must be a non-empty string"),
+                ));
+            }
+        }
+        if !DEPENDENCY_CLASSES.contains(
+            &object
+                .get("dependency_classification")
+                .and_then(Value::as_str)
+                .unwrap_or(""),
+        ) {
+            diagnostics.push(finding(
+                path,
+                root,
+                format!("{label}.dependency_classification is invalid"),
+            ));
+        }
+        if !COMPOSITION_POLICIES.contains(
+            &object
+                .get("composition_policy")
+                .and_then(Value::as_str)
+                .unwrap_or(""),
+        ) {
+            diagnostics.push(finding(
+                path,
+                root,
+                format!("{label}.composition_policy is invalid"),
+            ));
+        }
+        let sources = object.get("source_indicators").and_then(Value::as_array);
+        if sources.is_none_or(|values| values.is_empty()) {
+            diagnostics.push(finding(
+                path,
+                root,
+                format!("{label}.source_indicators must be non-empty"),
+            ));
+        }
+        for key in [
+            "related_claims",
+            "computation_dependencies",
+            "semantic_overlap",
+            "evidence_dependence",
+        ] {
+            let Some(values) = object.get(key).and_then(Value::as_array) else {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("{label}.{key} must be an array"),
+                ));
+                continue;
+            };
+            if values.iter().any(|value| !value.is_string()) {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("{label}.{key} elements must be strings"),
+                ));
+            }
+            if key == "related_claims" {
+                for related in values.iter().filter_map(Value::as_str) {
+                    if related == claim_id {
+                        diagnostics.push(finding(
+                            path,
+                            root,
+                            format!("{label}.related_claims includes itself"),
+                        ));
+                    } else if !claim_subjects.contains_key(related) {
+                        diagnostics.push(finding(
+                            path,
+                            root,
+                            format!("{label}.related_claims names unknown claim {related}"),
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    for claim_id in claim_subjects.keys() {
+        if !seen_claims.contains(claim_id) {
+            diagnostics.push(finding(
+                path,
+                root,
+                format!("claim {claim_id} has no relationship record"),
+            ));
+        }
+    }
+}
+
+fn finding(path: &Path, root: &Path, message: impl Into<String>) -> Diagnostic {
+    Diagnostic::path("model-contracts", path, root, message)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::check;
+    use std::path::PathBuf;
+
+    #[test]
+    fn the_repository_contracts_and_relationships_pass() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .expect("workspace root");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics.is_empty(),
+            "model contract diagnostics: {diagnostics:?}"
+        );
+    }
+}

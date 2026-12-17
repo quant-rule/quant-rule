@@ -25,11 +25,6 @@
     "BTCUSDT",
     "EURUSD"
   ],
-  "years": [
-    "2018",
-    "2019",
-    "2020"
-  ],
   "claims_inventory": "config/research/PROGRAM-2026-12-17-01/claims.json",
   "evaluator": "qr-governance improvement model-claim",
   "support_claim_ids": [
@@ -124,5 +119,17 @@
       "stop_atr": 1.0,
       "hypothesis": "ichimoku cloud break predicts barrier_net in the break direction"
     }
-  ]
+  ],
+  "instrument_years": {
+    "BTCUSDT": [
+      "2018",
+      "2019",
+      "2020"
+    ],
+    "EURUSD": [
+      "2018",
+      "2019"
+    ]
+  },
+  "cohort": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)"
 }

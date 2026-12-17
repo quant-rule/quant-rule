@@ -173,6 +173,14 @@ fn trend_artifact_contains_only_trend_outputs_and_owned_events() {
         provenance["config"]["model_portfolio"]["canonical_input"]["price_denomination"],
         "quote_currency"
     );
+    assert_eq!(
+        provenance["config"]["model_portfolio"]["canonical_input"]["bar_interval"],
+        "per-row timeframe_secs"
+    );
+    assert_eq!(
+        provenance["config"]["model_portfolio"]["canonical_input"]["bar_end"],
+        "timestamp + timeframe_secs"
+    );
     let active = provenance["active_events"]
         .as_array()
         .expect("active event list");

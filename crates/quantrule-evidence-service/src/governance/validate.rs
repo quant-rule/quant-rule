@@ -65,6 +65,13 @@ pub fn validate_evidence(record: &EvidenceContract) -> Result<(), GovernanceErro
             "the evidence grade must be A, B, C, or D".to_owned(),
         ));
     }
+    if !record.claim_id.strip_prefix("CLM-").is_some_and(|digits| {
+        !digits.is_empty() && digits.bytes().all(|byte| byte.is_ascii_digit())
+    }) {
+        return Err(GovernanceError(
+            "the evidence claim_id must match CLM-<digits>".to_owned(),
+        ));
+    }
     if record.partition_keys.is_empty() || record.data_keys.is_empty() {
         return Err(GovernanceError(
             "the evidence record needs partition and data keys".to_owned(),

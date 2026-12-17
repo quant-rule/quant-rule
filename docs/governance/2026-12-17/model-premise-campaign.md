@@ -2,7 +2,7 @@
 
 - Date: 2026-12-17 (UTC)
 - Program ID: `PROGRAM-2026-12-17-01`
-- Status: Approved research-specification inventory; amendment 2 aligns absorption premises with the canonical `high_activity_limited_progress` observation/resolution split and records wave-two implementation; **no execution authorized until evaluator support, wave protocol, and approval are complete**
+- Status: Approved research-specification inventory; amendment 2 aligns absorption premises with the canonical `high_activity_limited_progress` observation/resolution split and records wave-two implementation; the trend wave is preregistered pending development and the remaining 14 model waves remain pending protocol; **no outcome execution is authorized until human approval**
 - Owner: human
 - Approval: Human, 2026-12-17 (UTC), instruction `aproved proceed with everyhthing do not stop until no action remains`
 - Claim type: ADR (Architecture Decision) / research-specification inventory
@@ -336,16 +336,19 @@ needs context-role promotion.
 
 ## 5. Current execution status
 
-**Blocked from outcome execution on protocol approval.** Screening is complete
-with three replacements; amendment 2 aligns the participation naming and
-records implementation. All 15 domain artifacts are executable, including the
-`cross-asset` panel artifact path. Wave-two indicators/events and construct
-claims are registered with pending validation claims; exact cell configs are
-frozen in `config/research/PROGRAM-2026-12-17-01/` and the synthetic probe
-fixture is frozen. The evaluator supports structure `path_reaction`,
-indicator-state and direction-target `interaction_delta`, and indicator-state
-directional prediction; composite `state_all`/`match_prediction` conditions,
+**Preregistered pending development; outcome execution requires human
+protocol approval.** Screening is complete with three replacements; amendment
+2 aligns the participation naming and records implementation. All 15 domain
+artifacts are executable, including the `cross-asset` panel artifact path.
+Wave-two indicators/events and construct claims are registered with pending
+validation claims; exact cell configs are frozen in
+`config/research/PROGRAM-2026-12-17-01/` and the synthetic probe fixture is
+frozen. The evaluator supports structure `path_reaction`, indicator-state and
+direction-target `interaction_delta`, and indicator-state directional
+prediction; composite `state_all`/`match_prediction` conditions,
 `expected_direction`, event-derived direction predictions, and target-claim
 resolution are implemented. The trend wave has `CLM-0289`..`CLM-0300`
-registered pending with `trend-protocol.json`; no outcome, claim acceptance,
-baseline, or confirmation access is claimed.
+registered pending with `trend-protocol.json` and its per-instrument cohort
+frozen as BTCUSDT 2018–2020 and EURUSD 2018–2019; the remaining 14 model waves
+await their own protocols. No outcome, claim acceptance, baseline, or
+confirmation access is claimed.

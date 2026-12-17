@@ -203,6 +203,7 @@ async fn release_unowned_stage(
 /// The v12 strategy model selection parsed from a config bundle, when present.
 struct StrategySelection {
     models: Vec<String>,
+    baselines: Vec<(String, String)>,
 }
 
 fn parse_strategy_selection(
@@ -274,19 +275,46 @@ fn parse_strategy_selection(
                 "a v12 strategy needs a model_baselines map (model-baseline-missing)",
             )
         })?;
+    let mut baselines = Vec::with_capacity(models.len());
     for model in &models {
-        if baseline_map
+        let Some(baseline) = baseline_map
             .get(model)
             .and_then(serde_json::Value::as_str)
-            .is_none_or(|baseline| baseline.trim().is_empty())
-        {
+            .filter(|baseline| !baseline.trim().is_empty())
+        else {
             return Err(failure(
                 ErrorCode::StageInvalid,
                 format!("model-baseline-missing: {model} has no baseline reference"),
             ));
+        };
+        baselines.push((model.clone(), baseline.to_owned()));
+    }
+    Ok(Some(StrategySelection { models, baselines }))
+}
+
+async fn require_accepted_model_baselines(
+    state: &EvidenceState,
+    profile: &ProfileId,
+    baselines: &[(String, String)],
+) -> Result<(), ApiFailure> {
+    let accepted: std::collections::BTreeSet<String> = super::research::store(state)?
+        .baselines(profile.clone())
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+        .into_iter()
+        .map(|record| record.baseline_id)
+        .collect();
+    for (model, baseline) in baselines {
+        if !accepted.contains(baseline) {
+            return Err(failure(
+                ErrorCode::StageInvalid,
+                format!(
+                    "model-baseline-unknown: {model} names baseline {baseline}, which is not an accepted baseline"
+                ),
+            ));
         }
     }
-    Ok(Some(StrategySelection { models }))
+    Ok(())
 }
 
 pub(crate) async fn submit_stage(
@@ -474,6 +502,7 @@ pub(crate) async fn submit_stage(
                         "a multi-model strategy stage needs a quantrule.strategy/v12 selection",
                     )
                 })?;
+                require_accepted_model_baselines(&state, &profile, &selection.baselines).await?;
                 let upstream_versions: Vec<String> = upstreams
                     .iter()
                     .map(|upstream| upstream.provenance.model_version.clone())

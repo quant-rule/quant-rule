@@ -16,6 +16,10 @@ pub enum ProbeError {
     ProductionSelectable,
     /// The probe must be research-only.
     NotResearchOnly,
+    /// No diagnostic/unaccepted claim was named.
+    EmptyDiagnosticClaims,
+    /// A diagnostic claim identity is not a `CLM-<digits>` identity.
+    InvalidClaimId(String),
     /// No synthetic/designated fixture observations were supplied.
     EmptyFixture,
     /// A fixture observation was non-finite.
@@ -32,6 +36,12 @@ impl std::fmt::Display for ProbeError {
                 formatter.write_str("a research probe cannot be production-selectable")
             }
             Self::NotResearchOnly => formatter.write_str("a research probe must be research-only"),
+            Self::EmptyDiagnosticClaims => {
+                formatter.write_str("a probe needs at least one diagnostic claim")
+            }
+            Self::InvalidClaimId(id) => {
+                write!(formatter, "a probe claim identity is invalid: {id}")
+            }
             Self::EmptyFixture => {
                 formatter.write_str("a probe needs a non-empty synthetic fixture")
             }
@@ -99,6 +109,17 @@ impl ResearchProbe {
         ] {
             if value.trim().is_empty() {
                 return Err(ProbeError::EmptyField(field));
+            }
+        }
+        if diagnostic_claims.is_empty() {
+            return Err(ProbeError::EmptyDiagnosticClaims);
+        }
+        for claim in &diagnostic_claims {
+            let valid = claim.strip_prefix("CLM-").is_some_and(|digits| {
+                !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())
+            });
+            if !valid {
+                return Err(ProbeError::InvalidClaimId(claim.clone()));
             }
         }
         let mut probe = Self {
@@ -308,6 +329,14 @@ mod tests {
             probe.evaluate_fixture(&[1.0]),
             Err(ProbeError::NotResearchOnly)
         );
+        assert_eq!(
+            ResearchProbe::freeze("p", "m", vec![], "r", "c", "e", "p"),
+            Err(ProbeError::EmptyDiagnosticClaims)
+        );
+        assert!(matches!(
+            ResearchProbe::freeze("p", "m", vec!["not-a-claim".to_owned()], "r", "c", "e", "p"),
+            Err(ProbeError::InvalidClaimId(_))
+        ));
     }
 }
 

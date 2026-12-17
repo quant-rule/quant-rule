@@ -215,6 +215,8 @@ fn model_bundle_with(
             artifacts::panel_csv(
                 readings,
                 spec.panel_instruments.first().map_or("", String::as_str),
+                run.evaluation_timeframe_secs(),
+                &config.data.timestamp_convention,
             )
         }),
         _ => None,
@@ -441,14 +443,15 @@ fn domain_model_bundle(
         "data_version": config.data.data_version,
         "price_denomination": config.data.price_denomination,
         "volume_denomination": config.data.volume_denomination,
-        "bar_interval": "1m",
+        "bar_interval": "per-row timeframe_secs",
+        "row_timeframe_column": "timeframe_secs",
         "bar_start": "timestamp",
-        "bar_end": "timestamp + bar_interval",
+        "bar_end": "timestamp + timeframe_secs",
         "timestamp_convention": config.data.timestamp_convention,
         "available_at": if config.data.timestamp_convention == "close" {
             "timestamp"
         } else {
-            "timestamp + bar_interval"
+            "timestamp + timeframe_secs"
         },
         "adjustment_policy": config.data.adjustment_policy,
         "universe_version": config.data.universe_version,
@@ -554,7 +557,12 @@ fn cross_asset_model_bundle(
         .panel_instruments
         .first()
         .map_or(run.instrument(), String::as_str);
-    let panel_csv = artifacts::panel_csv(panel, leader);
+    let panel_csv = artifacts::panel_csv(
+        panel,
+        leader,
+        run.evaluation_timeframe_secs(),
+        &config.data.timestamp_convention,
+    );
     write_bundle_file(&bundle, "readings.csv", readings.as_bytes())?;
     write_bundle_file(&bundle, "events.csv", owned_events.as_bytes())?;
     write_bundle_file(&bundle, "panel.csv", panel_csv.as_bytes())?;
@@ -606,12 +614,21 @@ fn cross_asset_model_bundle(
         "data_version": config.data.data_version,
         "price_denomination": config.data.price_denomination,
         "volume_denomination": config.data.volume_denomination,
-        "bar_interval": "1m",
+        "bar_interval": "per-row timeframe_secs",
+        "row_timeframe_column": "timeframe_secs",
+        "bar_start": "timestamp",
+        "bar_end": "timestamp + timeframe_secs",
         "timestamp_convention": config.data.timestamp_convention,
-        "available_at": if config.data.timestamp_convention == "close" { "timestamp" } else { "timestamp + bar_interval" },
+        "available_at": if config.data.timestamp_convention == "close" { "timestamp" } else { "timestamp + timeframe_secs" },
         "adjustment_policy": config.data.adjustment_policy,
         "universe_version": config.data.universe_version,
         "panel_instruments": spec.panel_instruments,
+        "panel_alignment": {
+            "policy": "exact-common-closed-timestamp",
+            "max_staleness_secs": 0,
+            "forward_fill": false,
+            "source_identity": "panel_provenance"
+        },
         "session": format!("{:?}", config.data.session),
     });
     let portfolio_metadata = json!({

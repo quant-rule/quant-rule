@@ -5,9 +5,10 @@ use std::sync::Arc;
 
 use axum::http::StatusCode;
 use quantrule_api::{
-    Digest, ErrorCode, ErrorEnvelope, StageInput, StageProvenance, StageRunDetail,
-    StageSubmitResponse,
+    BaselineRecord, Digest, ErrorCode, ErrorEnvelope, ImprovementTier, ProfileId, StageInput,
+    StageProvenance, StageRunDetail, StageSubmitResponse,
 };
+use quantrule_evidence_service::research::ImprovementStore;
 use quantrule_evidence_service::router;
 use quantrule_service_api::ConfigBundle;
 use tower::ServiceExt;
@@ -69,9 +70,34 @@ async fn error_envelope(response: axum::response::Response) -> ErrorEnvelope {
     serde_json::from_slice(&body_bytes(response).await).expect("error envelope")
 }
 
+async fn seed_baselines(harness: &Harness, baselines: &[&str]) {
+    let profile = ProfileId::parse("default").expect("profile");
+    for baseline in baselines {
+        harness
+            .improvements
+            .add_baseline(
+                profile.clone(),
+                BaselineRecord {
+                    baseline_id: (*baseline).to_owned(),
+                    tier: ImprovementTier::Model,
+                    run_id: None,
+                    improvement_id: Some("MODEL-2026-12-17-01".to_owned()),
+                    accepted_by: "Human".to_owned(),
+                    accepted_on: "2026-12-17".to_owned(),
+                    scope: "stage selection test baseline".to_owned(),
+                    supersedes: None,
+                    created_at: "2026-12-17T00:00:00Z".to_owned(),
+                },
+            )
+            .await
+            .expect("baseline");
+    }
+}
+
 #[tokio::test]
 async fn a_strategy_stage_accepts_two_succeeded_model_artifacts() {
     let harness = harness();
+    seed_baselines(&harness, &["MODEL-TREND-TEST-01", "MODEL-VOL-TEST-01"]).await;
     add_config(
         &harness,
         "cfg_trend",
@@ -149,6 +175,7 @@ async fn a_strategy_stage_accepts_two_succeeded_model_artifacts() {
 #[tokio::test]
 async fn one_missing_required_model_artifact_blocks_the_strategy_stage() {
     let harness = harness();
+    seed_baselines(&harness, &["MODEL-TREND-TEST-01", "MODEL-VOL-TEST-01"]).await;
     add_config(
         &harness,
         "cfg_trend",
@@ -188,6 +215,7 @@ async fn one_missing_required_model_artifact_blocks_the_strategy_stage() {
 #[tokio::test]
 async fn selected_artifacts_must_match_the_strategy_models_list() {
     let harness = harness();
+    seed_baselines(&harness, &["MODEL-TREND-TEST-01"]).await;
     add_config(
         &harness,
         "cfg_trend",

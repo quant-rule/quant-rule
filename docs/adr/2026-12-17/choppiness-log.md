@@ -1,7 +1,8 @@
 # ADR — Narrow Numerical Exception for Choppiness Index
 
 - Date: 2026-12-17 (UTC)
-- Status: Proposed for human approval (recorded before implementation; no confirmation data read)
+- Status: Accepted
+- Approved: Human, 2026-12-17 (UTC), instruction `fix everything now close all gaps` (recorded before confirmation data read)
 - Claim type: ADR (Architecture Decision)
 - Related: [`model-constructs.md`](../../model/2026-12-17/model-constructs.md), [`choppiness_index` premise PT-10](../../governance/2026-12-17/model-premise-campaign.md)
 

@@ -36,10 +36,14 @@ inputs.
 
 A completed candle is not usable before its explicit `available_at`; that value
 is never inferred from an undocumented timestamp convention. Multi-timeframe
-and panel consumers use the same canonical bar identity and no forward fill.
-Cross-asset alignment requires a point-in-time policy for timestamp convention,
-availability, exchange calendars, missing observations, staleness, universe
-membership, and corporate-action/futures-roll treatment.
+consumers use the row's declared `timeframe_secs` for `bar_end` and
+`available_at`; provenance records the canonical convention rather than a
+single global bar interval. Panel consumers use the same canonical bar identity
+and no forward fill, with exact common closed-timestamp alignment and
+`max_staleness_secs = 0`; a differing source calendar is rejected at Data
+Lifecycle admission rather than silently aligned. Cross-asset alignment pins
+timestamp convention, availability, exchange calendars, missing observations,
+staleness, universe membership, and corporate-action/futures-roll treatment.
 
 The executable path reads existing canonical candle data and preserves its
 timestamp/availability fields; it adds no data source and no ingestion change.

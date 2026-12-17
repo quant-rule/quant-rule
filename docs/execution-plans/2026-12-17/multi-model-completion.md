@@ -1,7 +1,8 @@
 # Multi-Model Plan Completion — Execution Plan
 
 - Date: 2026-12-17 (UTC)
-- Status: In Review
+- Status: Verified
+- Merged: PR #1710 at `741948e9` (2026-12-17)
 - Approved: Human, 2026-12-17 (UTC), instruction `CORRECTLY COMPLETE THEM CONTINUE UNTIL NO GAPS REMAIN`
 - Claim type: ADR (Architecture Decision)
 - Plan and AI log: `docs/execution-plans/2026-12-17/multi-model-completion.md`, `docs/ai-transparency-log/2026-12-17/multi-model-completion.md`
@@ -118,7 +119,7 @@ or authorize production migration/release.
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | C-V01 | C0 | D1–D9, four schemas, canonical input, probe, dependency relations recorded | governance check and doc review | Contracts present and consistent | `governance check ok`; records and schema files present | Pass | Sequential same-agent verifier | 2026-12-17 | |
-| C-V02 | C1 | Remaining NEW indicators/events implemented and registered; premise names corrected | model tests, registry/validation/verification checks | All rows covered; tests pass | 86 indicators / 174 active events / 288 claims; governance and model tests pass | Pass | Sequential same-agent verifier | 2026-12-17 | |
+| C-V02 | C1 | Remaining NEW indicators/events implemented and registered; premise names corrected | model tests, registry/validation/verification checks | All rows covered; tests pass | 86 indicators / 174 active events / 300 claims; governance and model tests pass | Pass | Sequential same-agent verifier | 2026-12-17 | |
 | C-V03 | C1 | Liquidity and cross-asset domain slices executable | artifact tests, portfolio tests | Both slices executable | 15 executable domain lines; panel test `cross_asset_panel_artifact_is_executable_from_a_v2_spec` passes; cross-asset docs updated | Pass | Sequential same-agent verifier | 2026-12-17 | Panel path uses v2 panel run and never forward-fills |
 | C-V04 | C2 | Full computation identity/cache invalidation and v12 checks | dependency/cache/strategy tests | Shared dependency invalidates dependents; rules enforced | Cache identity, dependency invalidation, baseline/timeframe/composition/probe checks pass | Pass | Sequential same-agent verifier | 2026-12-17 | |
 | C-V05 | C3 | Probe, evidence acceptance separation, programme version, append-only ledger, routes/stores | evidence/schema/route tests | Probe isolated; acceptance separate; ledger append-only; routes store records | Migrations 0036 and 0037 registered; memory/Postgres governance stores and HTTP routes pass `governance` route tests; probe hash verifies | Pass | Sequential same-agent verifier | 2026-12-17 | Postgres-backed route tests remain composed-tier; in-memory route tests cover state machine |

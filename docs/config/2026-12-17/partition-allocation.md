@@ -1,7 +1,8 @@
 # Two-Level Confirmation Partition Allocation (D6)
 
 - Date: 2026-12-17 (UTC)
-- Status: Proposed allocation contract; no confirmation partition has been accessed
+- Status: Approved allocation contract; no confirmation partition has been accessed
+- Approval: Human, 2026-12-17 (UTC), instruction `fix everything now close all gaps` (allocation approval only; no data access)
 - Owner: Data Steward + Quant Validator + human
 - Claim type: ADR (Architecture Decision) / data contract
 - Related: [`canonical-ohlcv.md`](canonical-ohlcv.md), [`data-lifecycle.md`](../../workflows/data-lifecycle.md), [`model-research-governance.md`](../../governance/2026-12-17/model-research-governance.md)

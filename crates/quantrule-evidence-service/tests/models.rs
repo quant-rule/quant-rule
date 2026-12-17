@@ -87,6 +87,29 @@ async fn roster_joins_models_claims_and_baselines() {
 #[tokio::test]
 async fn selection_joins_the_strategy_models_baselines_and_claim_grades() {
     let harness = harness();
+    for (baseline_id, scope) in [
+        ("MODEL-TREND-TEST-01", "trend synthetic fixture baseline"),
+        ("MODEL-VOL-TEST-01", "volatility synthetic fixture baseline"),
+    ] {
+        harness
+            .improvements
+            .add_baseline(
+                profile("default"),
+                BaselineRecord {
+                    baseline_id: baseline_id.to_owned(),
+                    tier: ImprovementTier::Model,
+                    run_id: None,
+                    improvement_id: Some("MODEL-2026-12-17-01".to_owned()),
+                    accepted_by: "Human".to_owned(),
+                    accepted_on: "2026-12-17".to_owned(),
+                    scope: scope.to_owned(),
+                    supersedes: None,
+                    created_at: "2026-12-17T00:00:00Z".to_owned(),
+                },
+            )
+            .await
+            .expect("baseline");
+    }
     let strategy = serde_json::json!({
         "schema": "quantrule.strategy/v12",
         "id": "strategy:trend-test@2026-12-17",
@@ -149,6 +172,39 @@ async fn selection_joins_the_strategy_models_baselines_and_claim_grades() {
             .any(|claim| claim.claim_id == "CLM-0237")
     );
     assert!(!trend.claims.is_empty());
+
+    let mut unknown_baseline = strategy.clone();
+    unknown_baseline["model_baselines"]["model:volatility@2026-12-17"] =
+        serde_json::json!("MODEL-VOL-UNKNOWN-99");
+    let unknown_bundle = ConfigBundle {
+        config_id: "cfg_unknown_baseline".to_owned(),
+        references: Vec::new(),
+        files: BTreeMap::from([
+            ("run.json".to_owned(), run.to_string()),
+            ("strategy.json".to_owned(), unknown_baseline.to_string()),
+        ]),
+        valid: true,
+        message: None,
+        config_hash: Some(Digest::sha256(b"unknown baseline config")),
+    };
+    harness.data.add_config(&profile("default"), unknown_bundle);
+    let response = send(
+        harness.state.clone(),
+        "default",
+        Method::GET,
+        "/models/selection/cfg_unknown_baseline",
+        None,
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    let envelope: serde_json::Value =
+        serde_json::from_slice(&body_bytes(response).await).expect("error json");
+    assert!(
+        envelope["error"]["message"]
+            .as_str()
+            .is_some_and(|message| message.contains("model-baseline-unknown")),
+        "{envelope}"
+    );
 
     let mut invalid = serde_json::json!({
         "schema": "quantrule.strategy/v11",

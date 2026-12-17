@@ -178,13 +178,24 @@ fn session_zone_label(zone: quantrule_model::sessions::SessionZone) -> &'static 
 pub fn panel_provenance(
     spec_path: &Path,
     parsed: &crate::config::spec::v2::ParsedModelSpecV2,
-    data_version: &str,
+    config: &RunConfig,
 ) -> Vec<Value> {
+    let data_version = &config.data.data_version;
     parsed
         .spec
         .panel_instruments
         .iter()
         .map(|name| {
+            let canonical = json!({
+                "price_denomination": config.data.price_denomination,
+                "volume_denomination": config.data.volume_denomination,
+                "timestamp_convention": config.data.timestamp_convention,
+                "adjustment_policy": config.data.adjustment_policy,
+                "universe_version": config.data.universe_version,
+                "session_calendar": format!("{:?}", config.data.session),
+                "max_staleness_secs": 0,
+                "forward_fill": false,
+            });
             if name == &parsed.spec.instrument {
                 json!({
                     "instrument": name,
@@ -192,6 +203,7 @@ pub fn panel_provenance(
                     "source": "run-config",
                     "data_version": data_version,
                     "content_hash": null,
+                    "canonical": canonical,
                 })
             } else {
                 let source = parsed.panel_sources.get(name).map_or("", String::as_str);
@@ -205,6 +217,7 @@ pub fn panel_provenance(
                     "path": source,
                     "data_version": format!("content:{hash}"),
                     "content_hash": hash,
+                    "canonical": canonical,
                 })
             }
         })
