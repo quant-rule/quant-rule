@@ -60,20 +60,24 @@
 | 50 | `momentum` | 50 | — | 0/0/3 | ✅ | per_row_extended_indicators::momentum_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 51 | `volatility_asymmetry` | 51 | — | 0/0/2 | ✅ | per_row_extended_indicators::volatility_asymmetry_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
 | 52 | `downside_risk` | 52 | — | 0/0/3 | ✅ | per_row_extended_indicators::downside_risk_row_contract | not_applicable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 53 | `supertrend` | 53 | Base | 0/0/1 | ✅ | per_row_extended_indicators::supertrend_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 54 | `ichimoku` | 54 | Base | 0/0/1 | ✅ | per_row_extended_indicators::ichimoku_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 55 | `bollinger_bands` | 55 | 5 Volatility structure | 0/0/1 | ✅ | per_row_extended_indicators::bollinger_bands_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 56 | `chaikin_volatility` | 56 | 5 Volatility structure | 0/0/0 | ✅ | per_row_extended_indicators::chaikin_volatility_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
 
 ## Area totals
 
 | Area | Indicators | L | D | S | Total |
 |---|---:|---:|---:|---:|---:|
-| Base | 8 | 0 | 4 | 13 | 17 |
+| Base | 10 | 0 | 4 | 15 | 19 |
 | 1 Volume-weighted price | 1 | 3 | 4 | 3 | 10 |
 | 2 Volume by price | 1 | 5 | 2 | 4 | 11 |
 | 3 Participation | 4 | 1 | 4 | 8 | 13 |
 | 4 Volume-price flow | 4 | 0 | 14 | 7 | 21 |
-| 5 Volatility structure | 4 | 1 | 2 | 8 | 11 |
+| 5 Volatility structure | 6 | 1 | 2 | 9 | 12 |
 | 6 Structure | 9 | 9 | 0 | 8 | 17 |
 | 7 Candle anatomy and gaps | 3 | 3 | 0 | 13 | 16 |
 | 8 Path and duration | 5 | 0 | 0 | 7 | 7 |
 | 9 Cross-asset | 5 | 0 | 6 | 5 | 11 |
 | 10 Calendar and session | 5 | 2 | 0 | 10 | 12 |
-| **Total** | **52** | **24** | **36** | **94** | **154** |
+| **Total** | **56** | **24** | **36** | **97** | **157** |

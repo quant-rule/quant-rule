@@ -108,6 +108,10 @@ export const SOURCES: Readonly<Record<number, string>> = {
   58: "momentum",
   59: "volatility asymmetry",
   60: "downside risk",
+  61: "Supertrend",
+  62: "Ichimoku cloud",
+  63: "Bollinger MAD bands",
+  64: "Chaikin volatility",
 };
 
 export const ROLES: Readonly<Record<number, string>> = {
@@ -311,6 +315,9 @@ export const EVENTS: Readonly<Record<number, string>> = {
   156: "signal.risk_expansion",
   157: "signal.risk_contraction",
   158: "signal.risk_regime_change",
+  159: "signal.bollinger_breakout",
+  160: "signal.ichimoku_cloud_break",
+  161: "signal.supertrend_flip",
 };
 
 export const INDICATORS: Readonly<Record<number, string>> = {
@@ -366,4 +373,8 @@ export const INDICATORS: Readonly<Record<number, string>> = {
   50: "Momentum",
   51: "Volatility asymmetry",
   52: "Downside risk",
+  53: "Supertrend",
+  54: "Ichimoku Cloud",
+  55: "Bollinger MAD Bands",
+  56: "Chaikin Volatility",
 };

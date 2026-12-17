@@ -99,7 +99,7 @@ A run detail carries `run_id`, `status`, `owner`, `stages`, optional
 `model_artifact_id`, `provenance`, `artifacts`, `digest`, and `error`.
 `elapsed_ms` is control-plane metadata and never appears inside an artifact.
 
-`provenance.model_version` is the model identity from the run configuration (for example `model:price-core@2026-12-13`); `provenance.object_version` is the package version (`CARGO_PKG_VERSION`). The bundle manifest carries the identity; the registry version (`2026-12-13.1`) is in the report and object key. A legacy row omits `config_hash`/`image_digest` with a `*_unavailable` reason.
+`provenance.model_version` is the model identity from the run configuration (for example `model:price-core@2026-12-13`); `provenance.object_version` is the package version (`CARGO_PKG_VERSION`). The bundle manifest carries the identity; the registry version (`2026-12-17.1`) is in the report and object key. A legacy row omits `config_hash`/`image_digest` with a `*_unavailable` reason.
 
 ## 5. Error codes
 
@@ -164,7 +164,7 @@ evaluation is descriptive and never feeds the signal path. A run summary carries
 shared types live in `quantrule-api`; the service re-exports them.
 Rules:
 
-- Create refuses a bundle that is not `model:price-core@2026-12-13`/`2026-12-13.1` or leaves `strategy_dev` 2018–2022; the detail names data, model, registry, and partition.
+- Create refuses a bundle that is not `model:price-core@2026-12-13`/`2026-12-17.1` or leaves `strategy_dev` 2018–2022; the detail names data, model, registry, and partition.
 - `sim_id` is server-assigned; the client never supplies it.
 - `marked_time_utc` is assigned by the server; the client clock is untrusted.
 - `series` returns numbers and codes only. The client maps codes to words.

@@ -27,7 +27,8 @@ The artifact is a content-addressed `model/` directory with:
 line, area, `indicator_bindings`, `owned_events`, and
 `computation_dependencies`. It carries no evidence, grade, or acceptance field.
 The legacy `price-core` readings header does not include the domain-only
-progression/session columns.
+progression/session or wave-one indicator columns; those are published only in
+the bound domain slices.
 
 ## 2. Strategy configuration v12
 

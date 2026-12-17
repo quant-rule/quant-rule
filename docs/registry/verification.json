@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.verification/v1",
-  "version": "2026-12-13.1",
+  "version": "2026-12-17.1",
   "indicators": [
     {
       "id": "ema",
@@ -3568,6 +3568,284 @@
           "tests": [
             "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
           ]
+        },
+        "emitter": {
+          "scope": "n/a",
+          "tests": []
+        }
+      }
+    },
+    {
+      "id": "supertrend",
+      "kind": "indicator",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::supertrend_row_contract"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::supertrend_row_contract"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::supertrend_row_contract"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::supertrend_row_contract"
+          ]
+        },
+        "edge": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::supertrend_row_contract",
+            "edge_cases::a_flat_series_does_not_divide_by_zero",
+            "edge_cases::zero_volume_publishes_no_volume_weighted_readings",
+            "edge_cases::missing_volume_publishes_no_volume_weighted_readings",
+            "edge_cases::equal_highs_and_lows_are_handled"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::supertrend_row_contract"
+          ]
+        },
+        "no_double_count": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::supertrend_row_contract"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "n/a",
+          "tests": []
+        }
+      }
+    },
+    {
+      "id": "ichimoku",
+      "kind": "indicator",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::ichimoku_row_contract"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::ichimoku_row_contract"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::ichimoku_row_contract"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::ichimoku_row_contract"
+          ]
+        },
+        "edge": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::ichimoku_row_contract",
+            "edge_cases::a_flat_series_does_not_divide_by_zero",
+            "edge_cases::zero_volume_publishes_no_volume_weighted_readings",
+            "edge_cases::missing_volume_publishes_no_volume_weighted_readings",
+            "edge_cases::equal_highs_and_lows_are_handled"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::ichimoku_row_contract"
+          ]
+        },
+        "no_double_count": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::ichimoku_row_contract"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "n/a",
+          "tests": []
+        }
+      }
+    },
+    {
+      "id": "bollinger_bands",
+      "kind": "indicator",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::bollinger_bands_row_contract"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::bollinger_bands_row_contract"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::bollinger_bands_row_contract"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::bollinger_bands_row_contract"
+          ]
+        },
+        "edge": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::bollinger_bands_row_contract",
+            "edge_cases::a_flat_series_does_not_divide_by_zero",
+            "edge_cases::zero_volume_publishes_no_volume_weighted_readings",
+            "edge_cases::missing_volume_publishes_no_volume_weighted_readings",
+            "edge_cases::equal_highs_and_lows_are_handled"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::bollinger_bands_row_contract"
+          ]
+        },
+        "no_double_count": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::bollinger_bands_row_contract"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "n/a",
+          "tests": []
+        }
+      }
+    },
+    {
+      "id": "chaikin_volatility",
+      "kind": "indicator",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::chaikin_volatility_row_contract"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::chaikin_volatility_row_contract"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::chaikin_volatility_row_contract"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::chaikin_volatility_row_contract"
+          ]
+        },
+        "edge": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::chaikin_volatility_row_contract",
+            "edge_cases::a_flat_series_does_not_divide_by_zero",
+            "edge_cases::zero_volume_publishes_no_volume_weighted_readings",
+            "edge_cases::missing_volume_publishes_no_volume_weighted_readings",
+            "edge_cases::equal_highs_and_lows_are_handled"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::chaikin_volatility_row_contract"
+          ]
+        },
+        "no_double_count": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::chaikin_volatility_row_contract"
+          ]
+        },
+        "spec": {
+          "scope": "n/a",
+          "tests": []
         },
         "emitter": {
           "scope": "n/a",
@@ -14442,6 +14720,252 @@
             "events::extended::families::tests::risk_regime_change_row_contract",
             "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
             "events::extended::families::tests::price_core_events_publish_registered_records"
+          ]
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker registry"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker event-emitters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "signal.bollinger_breakout",
+      "kind": "event",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::bollinger_breakout_emits_both_directions",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::bollinger_breakout_emits_both_directions",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::bollinger_breakout_emits_both_directions",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::bollinger_breakout_emits_both_directions",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "edge": {
+          "scope": "family",
+          "tests": [
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::bollinger_breakout_emits_both_directions",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "no_double_count": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::bollinger_breakout_emits_both_directions",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker registry"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker event-emitters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "signal.ichimoku_cloud_break",
+      "kind": "event",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::ichimoku_cloud_break_uses_prior_close_and_boundary",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::ichimoku_cloud_break_uses_prior_close_and_boundary",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::ichimoku_cloud_break_uses_prior_close_and_boundary",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::ichimoku_cloud_break_uses_prior_close_and_boundary",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "edge": {
+          "scope": "family",
+          "tests": [
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::ichimoku_cloud_break_uses_prior_close_and_boundary",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "no_double_count": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::ichimoku_cloud_break_uses_prior_close_and_boundary",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker registry"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker event-emitters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "signal.supertrend_flip",
+      "kind": "event",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::supertrend_flip_direction_reverses",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::supertrend_flip_direction_reverses",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::supertrend_flip_direction_reverses",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::supertrend_flip_direction_reverses",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "edge": {
+          "scope": "family",
+          "tests": [
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::supertrend_flip_direction_reverses",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "no_double_count": {
+          "scope": "row",
+          "tests": [
+            "events::extended::trend_volatility::tests::supertrend_flip_direction_reverses",
+            "events::extended::tests::appending_future_bars_does_not_change_past_events",
+            "events::extended::tests::repeated_computation_is_identical"
           ]
         },
         "precedence": {

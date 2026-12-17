@@ -237,6 +237,7 @@ impl ExtendedEventSeries {
         flow_divergences(readings, extended, config, &mut events);
         atr_divergences(readings, extended, config, &mut events);
         signals::compute(candles, readings, extended, config, &mut events);
+        trend_volatility::compute(candles, extended, config, &mut events);
         deduplicate_occurrences(&mut events);
         Self { events }
     }
@@ -271,6 +272,7 @@ mod profile;
 mod shared;
 mod signals;
 mod structure;
+mod trend_volatility;
 mod vwap;
 
 #[cfg(test)]

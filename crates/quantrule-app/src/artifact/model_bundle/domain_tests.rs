@@ -272,6 +272,59 @@ fn every_executable_domain_artifact_publishes_its_closed_slice() {
 }
 
 #[test]
+fn legacy_price_core_disables_wave_one_indicators_while_domain_models_enable_them() {
+    let legacy_fixture = Fixture::new("gate-price-core", "model:price-core@2026-12-13");
+    let legacy_config = legacy_fixture.load();
+    let legacy_run = pipeline::run_model(&legacy_config).expect("legacy model run");
+    let legacy = legacy_run.timeframe(60).expect("legacy timeframe");
+    assert!(
+        legacy
+            .extended()
+            .supertrend
+            .values()
+            .iter()
+            .all(Option::is_none)
+    );
+    assert!(
+        legacy
+            .extended()
+            .ichimoku_tenkan
+            .values()
+            .iter()
+            .all(Option::is_none)
+    );
+    assert!(
+        legacy
+            .extended()
+            .bollinger_middle
+            .values()
+            .iter()
+            .all(Option::is_none)
+    );
+
+    let domain_fixture = Fixture::new("gate-trend", "model:trend@2026-12-17");
+    let domain_config = domain_fixture.load();
+    let domain_run = pipeline::run_model(&domain_config).expect("domain model run");
+    let domain = domain_run.timeframe(60).expect("domain timeframe");
+    assert!(
+        domain
+            .extended()
+            .supertrend
+            .values()
+            .iter()
+            .any(|v| v.is_some())
+    );
+    assert!(
+        domain
+            .extended()
+            .ichimoku_tenkan
+            .values()
+            .iter()
+            .any(|v| v.is_some())
+    );
+}
+
+#[test]
 fn price_core_bundle_remains_the_full_artifact_set() {
     let fixture = Fixture::new("price-core", "model:price-core@2026-12-13");
     let (_loaded, files) = build(&fixture, "out-price-core", "price-core");

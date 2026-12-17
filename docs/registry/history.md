@@ -7,9 +7,12 @@
 ## 1. Current surface
 
 The working product keeps one current model: `model:price-core@2026-12-13`. Its
-registry is version `2026-12-13.1` and the contract is
+registry is version `2026-12-17.1` and the contract is
 [`docs/model/2026-12-13/price-core.md`](../model/2026-12-13/price-core.md).
-Version `2026-12-13.1` promotes the London opening-range breakout and fade to
+Version `2026-12-17.1` adds the wave-one `trend`/`volatility` indicators and
+events (`supertrend`, `ichimoku`, `bollinger_bands` MAD, `chaikin_volatility`)
+with the additive gate disabled on the frozen `price-core` path; version
+`2026-12-13.1` promotes the London opening-range breakout and fade to
 coupled `signal` events and keeps the rest of the session family spec-only.
 Version `2026-12-12.2` retired four duplicate level-break events and marked the
 cross-asset and session families as spec-only diagnostics; `2026-12-12.1` is the

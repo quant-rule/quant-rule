@@ -8983,6 +8983,313 @@
           "note": "Human review 2026-12-16: development cell RVOL-CHAR-E-B-RANGE failed the frozen 26-cell gate; claim retired; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
+    },
+    {
+      "claim_id": "CLM-0235",
+      "subject": "supertrend",
+      "kind": "indicator",
+      "definition": {
+        "baseline": "unconditional",
+        "claim_type": "magnitude",
+        "construct_status": "covered",
+        "construct_tests": [
+          "per_row_extended_indicators::supertrend_row_contract"
+        ],
+        "data_partitions": [
+          "model_dev"
+        ],
+        "horizon_bars": 20,
+        "metric": "abs_return_atr",
+        "min_effect": 0.05,
+        "model_version": "model:trend@2026-12-17",
+        "notes": "Registry construct claim for the supertrend reading; the primary model premise is TR-09 event direction signal.supertrend_flip (CLM-0237).",
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "primary_outcome": "path_directional",
+        "source_column": "supertrend",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "timeframes": [
+          "1h"
+        ],
+        "units": "ATR",
+        "validation_results": []
+      },
+      "definition_sha256": "941296fd3e6a513b420ac65416c1beba8c9eca5392fc21ecb26b093c7c13db09",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "941296fd3e6a513b420ac65416c1beba8c9eca5392fc21ecb26b093c7c13db09",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 premise inventory; pending development evidence."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0236",
+      "subject": "ichimoku",
+      "kind": "indicator",
+      "definition": {
+        "baseline": "unconditional",
+        "claim_type": "magnitude",
+        "construct_status": "covered",
+        "construct_tests": [
+          "per_row_extended_indicators::ichimoku_row_contract"
+        ],
+        "data_partitions": [
+          "model_dev"
+        ],
+        "horizon_bars": 20,
+        "metric": "range_atr",
+        "min_effect": 0.1,
+        "model_version": "model:trend@2026-12-17",
+        "notes": "Registry construct claim for the ichimoku reading; the primary model premise is TR-10 event direction signal.ichimoku_cloud_break (CLM-0238).",
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "primary_outcome": "path_directional",
+        "source_column": "ichimoku_kijun",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "timeframes": [
+          "1h"
+        ],
+        "units": "ATR",
+        "validation_results": []
+      },
+      "definition_sha256": "483a7d9c01aa9f3213d8a606c0c9a06a9091fbb8b5abc240bc737ce93053c537",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "483a7d9c01aa9f3213d8a606c0c9a06a9091fbb8b5abc240bc737ce93053c537",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 premise inventory; pending development evidence."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0237",
+      "subject": "signal.supertrend_flip",
+      "kind": "event",
+      "definition": {
+        "baseline": "matched_barrier",
+        "claim_type": "direction",
+        "construct_status": "covered",
+        "construct_tests": [
+          "events::extended::trend_volatility::tests::supertrend_flip_direction_reverses"
+        ],
+        "data_partitions": [
+          "model_dev"
+        ],
+        "horizon_bars": 20,
+        "metric": "barrier_net",
+        "model_version": "model:trend@2026-12-17",
+        "notes": "PROGRAM-2026-12-17-01 TR-09: a supertrend flip predicts barrier_net in the flip direction.",
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "primary_outcome": "path_directional",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "stop_atr": 1.0,
+        "target_atr": 1.0,
+        "timeframes": [
+          "1h"
+        ],
+        "units": "ATR",
+        "validation_results": []
+      },
+      "definition_sha256": "7b3e716e0038685b597e86f811899015bd7e42a9ddd8ccff0ad3569909f3f8c7",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "7b3e716e0038685b597e86f811899015bd7e42a9ddd8ccff0ad3569909f3f8c7",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 premise inventory; pending development evidence."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0238",
+      "subject": "signal.ichimoku_cloud_break",
+      "kind": "event",
+      "definition": {
+        "baseline": "matched_barrier",
+        "claim_type": "direction",
+        "construct_status": "covered",
+        "construct_tests": [
+          "events::extended::trend_volatility::tests::ichimoku_cloud_break_uses_prior_close_and_boundary"
+        ],
+        "data_partitions": [
+          "model_dev"
+        ],
+        "horizon_bars": 20,
+        "metric": "barrier_net",
+        "model_version": "model:trend@2026-12-17",
+        "notes": "PROGRAM-2026-12-17-01 TR-10: an ichimoku cloud break predicts barrier_net in the break direction.",
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "primary_outcome": "path_directional",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "stop_atr": 1.0,
+        "target_atr": 1.0,
+        "timeframes": [
+          "1h"
+        ],
+        "units": "ATR",
+        "validation_results": []
+      },
+      "definition_sha256": "2a6f3ab73d3e309e0a43a76a9f9d5eb7d2b5d604b2f960fdeed201a32797f45c",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "2a6f3ab73d3e309e0a43a76a9f9d5eb7d2b5d604b2f960fdeed201a32797f45c",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 premise inventory; pending development evidence."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0239",
+      "subject": "bollinger_bands",
+      "kind": "indicator",
+      "definition": {
+        "baseline": "unconditional",
+        "claim_type": "magnitude",
+        "construct_status": "covered",
+        "construct_tests": [
+          "per_row_extended_indicators::bollinger_bands_row_contract"
+        ],
+        "data_partitions": [
+          "model_dev"
+        ],
+        "horizon_bars": 20,
+        "metric": "range_atr",
+        "min_effect": 0.1,
+        "model_version": "model:volatility@2026-12-17",
+        "notes": "Rule-pure MAD envelope registered per ADR 2026-12-17; PROGRAM-2026-12-17-01 VO-09 is tested through the breakout event CLM-0240.",
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "primary_outcome": "volatility",
+        "source_column": "bollinger_bandwidth",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "timeframes": [
+          "1h"
+        ],
+        "units": "ratio",
+        "validation_results": []
+      },
+      "definition_sha256": "99a15abda7097d2815a26f3735a9f747ff7638edc001a7e3f634f4532ce0828f",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "99a15abda7097d2815a26f3735a9f747ff7638edc001a7e3f634f4532ce0828f",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 premise inventory; pending development evidence."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0240",
+      "subject": "signal.bollinger_breakout",
+      "kind": "event",
+      "definition": {
+        "baseline": "matched_non_event",
+        "claim_type": "magnitude",
+        "construct_status": "covered",
+        "construct_tests": [
+          "events::extended::trend_volatility::tests::bollinger_breakout_emits_both_directions"
+        ],
+        "data_partitions": [
+          "model_dev"
+        ],
+        "horizon_bars": 20,
+        "metric": "range_atr",
+        "min_effect": 0.1,
+        "model_version": "model:volatility@2026-12-17",
+        "notes": "PROGRAM-2026-12-17-01 VO-09: a close outside the bollinger MAD envelope raises forward range_atr versus non-event bars.",
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "primary_outcome": "volatility",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "timeframes": [
+          "1h"
+        ],
+        "units": "ATR",
+        "validation_results": []
+      },
+      "definition_sha256": "1c574bae4fe901cfac63ac7bc77fe0f522b57d9608667f2fbfa922288dbf022b",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "1c574bae4fe901cfac63ac7bc77fe0f522b57d9608667f2fbfa922288dbf022b",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 premise inventory; pending development evidence."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0241",
+      "subject": "chaikin_volatility",
+      "kind": "indicator",
+      "definition": {
+        "baseline": "unconditional",
+        "claim_type": "magnitude",
+        "construct_status": "covered",
+        "construct_tests": [
+          "per_row_extended_indicators::chaikin_volatility_row_contract"
+        ],
+        "data_partitions": [
+          "model_dev"
+        ],
+        "horizon_bars": 20,
+        "metric": "abs_return_atr",
+        "min_effect": 0.05,
+        "model_version": "model:volatility@2026-12-17",
+        "notes": "PROGRAM-2026-12-17-01 VO-10: high chaikin_volatility half ranks higher forward abs_return_atr than low half.",
+        "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
+        "primary_outcome": "volatility",
+        "source_column": "chaikin_volatility",
+        "source_version": "docs/registry/indicators.json@2026-12-17.1",
+        "timeframes": [
+          "1h"
+        ],
+        "units": "ratio",
+        "validation_results": []
+      },
+      "definition_sha256": "5a9e7ac963121ae5f952cd9962db34de9222952aca96930337eaf7bda923fd2e",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-17",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "5a9e7ac963121ae5f952cd9962db34de9222952aca96930337eaf7bda923fd2e",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the approved PROGRAM-2026-12-17-01 premise inventory; pending development evidence."
+        }
+      ]
     }
   ]
 }

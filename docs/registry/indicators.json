@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2026-12-13.1",
+  "version": "2026-12-17.1",
   "indicators": [
     {
       "id": "ema",
@@ -1860,6 +1860,138 @@
         "determinism",
         "edge_cases",
         "property"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "supertrend",
+      "code": 53,
+      "name": "Supertrend",
+      "taxonomy": "trend",
+      "role": "signal",
+      "claim": "An ATR-banded Supertrend flip is followed by directional continuation more often than the base rate.",
+      "formula": "hl2=(high+low)/2; basic_upper=hl2+3*ATR14; basic_lower=hl2-3*ATR14; final bands ratchet while close stays inside; line=final_lower in direction +1 else final_upper",
+      "inputs": [
+        "high",
+        "low",
+        "close",
+        "atr"
+      ],
+      "parameters": [
+        "model.supertrend.multiplier"
+      ],
+      "outputs": [
+        "supertrend",
+        "supertrend_direction"
+      ],
+      "availability": "first published ATR (default bar 14)",
+      "events": [
+        "signal.supertrend_flip"
+      ],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ichimoku",
+      "code": 54,
+      "name": "Ichimoku Cloud",
+      "taxonomy": "trend",
+      "role": "signal",
+      "claim": "A close crossing the causal Ichimoku cloud boundary is followed by directional continuation more often than the base rate.",
+      "formula": "tenkan=(max(high,9)+min(low,9))/2; kijun=(max(high,26)+min(low,26))/2; span_a_raw=(tenkan+kijun)/2; span_b_raw=(max(high,52)+min(low,52))/2; cloud_t=max/min(span_a_raw[t-26],span_b_raw[t-26])",
+      "inputs": [
+        "high",
+        "low",
+        "close"
+      ],
+      "parameters": [
+        "model.ichimoku.conversion",
+        "model.ichimoku.base",
+        "model.ichimoku.span_b",
+        "model.ichimoku.displacement"
+      ],
+      "outputs": [
+        "ichimoku_tenkan",
+        "ichimoku_kijun",
+        "ichimoku_cloud_upper",
+        "ichimoku_cloud_lower"
+      ],
+      "availability": "tenkan bar 8; kijun bar 25; causal cloud bar 77 (52-bar span plus 26-bar displacement)",
+      "events": [
+        "signal.ichimoku_cloud_break"
+      ],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "bollinger_bands",
+      "code": 55,
+      "name": "Bollinger MAD Bands",
+      "taxonomy": "volatility",
+      "role": "signal",
+      "claim": "A close outside the mean-absolute-deviation Bollinger envelope is followed by wider forward range more often than a non-event baseline.",
+      "formula": "middle=SMA(close,20); mad=mean(abs(close-middle),20); upper=middle+2*mad; lower=middle-2*mad; bandwidth=(upper-lower)/middle",
+      "inputs": [
+        "close"
+      ],
+      "parameters": [
+        "model.bollinger.window",
+        "model.bollinger.deviations"
+      ],
+      "outputs": [
+        "bollinger_middle",
+        "bollinger_upper",
+        "bollinger_lower",
+        "bollinger_bandwidth"
+      ],
+      "availability": "bar 19; bandwidth also requires non-zero middle",
+      "events": [
+        "signal.bollinger_breakout"
+      ],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "chaikin_volatility",
+      "code": 56,
+      "name": "Chaikin Volatility",
+      "taxonomy": "volatility",
+      "role": "context",
+      "claim": "Chaikin volatility ranks forward absolute movement; it conditions momentum outcomes but does not predict direction alone.",
+      "formula": "range=high-low; ema_range=EMA(range,10); chaikin_volatility=100*(ema_range_t-ema_range_[t-10])/ema_range_[t-10]",
+      "inputs": [
+        "high",
+        "low"
+      ],
+      "parameters": [
+        "model.chaikin_volatility.ema_period",
+        "model.chaikin_volatility.roc_period"
+      ],
+      "outputs": [
+        "chaikin_volatility"
+      ],
+      "availability": "bar 19 (10-bar EMA seed plus 10-bar ROC)",
+      "events": [],
+      "tests": [
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases"
       ],
       "status": "active"
     }
@@ -4920,6 +5052,70 @@
         "edge_cases"
       ],
       "status": "active"
+    },
+    {
+      "id": "signal.bollinger_breakout",
+      "code": 159,
+      "event_type": 3,
+      "subtype": 18,
+      "source": 63,
+      "indicator": "bollinger_bands",
+      "role": "signal",
+      "claim": "A close outside the Bollinger MAD envelope is followed by wider forward range more often than a non-event baseline.",
+      "formula": "close_t > upper_t and close_(t-1) <= upper_(t-1) -> direction +1; close_t < lower_t and close_(t-1) >= lower_(t-1) -> direction -1",
+      "parameters": [
+        "model.bollinger.window",
+        "model.bollinger.deviations"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "signal.ichimoku_cloud_break",
+      "code": 160,
+      "event_type": 3,
+      "subtype": 18,
+      "source": 62,
+      "indicator": "ichimoku",
+      "role": "signal",
+      "claim": "A close crossing the causal Ichimoku cloud boundary is followed by directional continuation more often than the base rate.",
+      "formula": "close_t > cloud_upper_t and close_(t-1) <= cloud_upper_(t-1) -> direction +1; close_t < cloud_lower_t and close_(t-1) >= cloud_lower_(t-1) -> direction -1",
+      "parameters": [
+        "model.ichimoku.conversion",
+        "model.ichimoku.base",
+        "model.ichimoku.span_b",
+        "model.ichimoku.displacement"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "signal.supertrend_flip",
+      "code": 161,
+      "event_type": 3,
+      "subtype": 3,
+      "source": 61,
+      "indicator": "supertrend",
+      "role": "signal",
+      "claim": "An ATR-banded Supertrend flip is followed by directional continuation in the flip direction more often than the base rate.",
+      "formula": "supertrend_direction_t != supertrend_direction_(t-1), both available; direction is the new sign; primary value is the current supertrend line",
+      "parameters": [
+        "model.supertrend.multiplier"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism"
+      ],
+      "status": "active"
     }
   ],
   "parameters": [
@@ -6402,6 +6598,114 @@
         "model"
       ],
       "status": "active"
+    },
+    {
+      "id": "model.supertrend.multiplier",
+      "path": "fixed",
+      "type": "number",
+      "default": 3.0,
+      "unit": "none",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.ichimoku.conversion",
+      "path": "fixed",
+      "type": "integer",
+      "default": 9,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.ichimoku.base",
+      "path": "fixed",
+      "type": "integer",
+      "default": 26,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.ichimoku.span_b",
+      "path": "fixed",
+      "type": "integer",
+      "default": 52,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.ichimoku.displacement",
+      "path": "fixed",
+      "type": "integer",
+      "default": 26,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.bollinger.window",
+      "path": "fixed",
+      "type": "integer",
+      "default": 20,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.bollinger.deviations",
+      "path": "fixed",
+      "type": "number",
+      "default": 2.0,
+      "unit": "none",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.chaikin_volatility.ema_period",
+      "path": "fixed",
+      "type": "integer",
+      "default": 10,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.chaikin_volatility.roc_period",
+      "path": "fixed",
+      "type": "integer",
+      "default": 10,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
     }
   ],
   "codes": {
@@ -6507,7 +6811,11 @@
       "57": "horizontal band",
       "58": "momentum",
       "59": "volatility asymmetry",
-      "60": "downside risk"
+      "60": "downside risk",
+      "61": "Supertrend",
+      "62": "Ichimoku cloud",
+      "63": "Bollinger MAD bands",
+      "64": "Chaikin volatility"
     },
     "roles": {
       "1": "signal",

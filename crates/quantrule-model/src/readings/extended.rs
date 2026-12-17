@@ -84,6 +84,11 @@ pub struct ExtendedConfig {
     pub fib_test_atr: f64,
     /// Horizontal band cluster tolerance in ATR.
     pub band_atr: f64,
+    /// Whether the additive wave-one trend/volatility indicators are active.
+    ///
+    /// The legacy `price-core` bundle path disables this gate so its published
+    /// readings and events stay on the frozen 2026-12-13 surface.
+    pub premise_wave1: bool,
 }
 
 impl ExtendedConfig {
@@ -124,6 +129,7 @@ impl ExtendedConfig {
         gap_atr: 0.5,
         fib_test_atr: 0.2,
         band_atr: 0.25,
+        premise_wave1: true,
     };
 }
 
@@ -320,6 +326,28 @@ pub struct ExtendedReadings {
     pub downside_risk: ReadingSeries,
     /// 1 low, 2 normal, 3 high downside risk.
     pub risk_regime: ReadingSeries,
+    /// ATR-banded Supertrend line.
+    pub supertrend: ReadingSeries,
+    /// Supertrend direction: +1 up, -1 down.
+    pub supertrend_direction: ReadingSeries,
+    /// Ichimoku conversion line (9-bar midpoint).
+    pub ichimoku_tenkan: ReadingSeries,
+    /// Ichimoku base line (26-bar midpoint).
+    pub ichimoku_kijun: ReadingSeries,
+    /// Causal Ichimoku cloud upper boundary from displaced spans.
+    pub ichimoku_cloud_upper: ReadingSeries,
+    /// Causal Ichimoku cloud lower boundary from displaced spans.
+    pub ichimoku_cloud_lower: ReadingSeries,
+    /// Rule-pure Bollinger middle SMA line.
+    pub bollinger_middle: ReadingSeries,
+    /// Rule-pure Bollinger upper MAD band.
+    pub bollinger_upper: ReadingSeries,
+    /// Rule-pure Bollinger lower MAD band.
+    pub bollinger_lower: ReadingSeries,
+    /// `(upper - lower) / middle`, or null on a zero middle.
+    pub bollinger_bandwidth: ReadingSeries,
+    /// Chaikin volatility: 10-bar ROC of the 10-bar high-low EMA.
+    pub chaikin_volatility: ReadingSeries,
 }
 
 impl ExtendedReadings {
@@ -423,6 +451,17 @@ impl ExtendedReadings {
             volatility_asymmetry: null(),
             downside_risk: null(),
             risk_regime: null(),
+            supertrend: null(),
+            supertrend_direction: null(),
+            ichimoku_tenkan: null(),
+            ichimoku_kijun: null(),
+            ichimoku_cloud_upper: null(),
+            ichimoku_cloud_lower: null(),
+            bollinger_middle: null(),
+            bollinger_upper: null(),
+            bollinger_lower: null(),
+            bollinger_bandwidth: null(),
+            chaikin_volatility: null(),
         }
     }
 
@@ -494,6 +533,39 @@ impl ExtendedReadings {
         let momentum = momentum::momentum(candles, readings);
         let asymmetry = volatility::volatility_asymmetry(candles);
         let risk = risk::downside_risk(candles, readings);
+        let supertrend = if config.premise_wave1 {
+            supertrend::supertrend(candles, readings)
+        } else {
+            supertrend::SupertrendSeries {
+                line: vec![None; len],
+                direction: vec![None; len],
+            }
+        };
+        let ichimoku = if config.premise_wave1 {
+            ichimoku::ichimoku(candles)
+        } else {
+            ichimoku::IchimokuSeries {
+                tenkan: vec![None; len],
+                kijun: vec![None; len],
+                cloud_upper: vec![None; len],
+                cloud_lower: vec![None; len],
+            }
+        };
+        let bollinger = if config.premise_wave1 {
+            bollinger::bollinger(candles)
+        } else {
+            bollinger::BollingerSeries {
+                middle: vec![None; len],
+                upper: vec![None; len],
+                lower: vec![None; len],
+                bandwidth: vec![None; len],
+            }
+        };
+        let chaikin_volatility = if config.premise_wave1 {
+            chaikin_volatility::chaikin_volatility(candles)
+        } else {
+            vec![None; len]
+        };
         Self {
             vwap: ReadingSeries::new(vwap),
             vwap_distance_atr: ReadingSeries::new(distance),
@@ -590,18 +662,33 @@ impl ExtendedReadings {
             volatility_asymmetry: asymmetry.volatility_asymmetry,
             downside_risk: risk.downside_risk,
             risk_regime: risk.risk_regime,
+            supertrend: ReadingSeries::new(supertrend.line),
+            supertrend_direction: ReadingSeries::new(supertrend.direction),
+            ichimoku_tenkan: ReadingSeries::new(ichimoku.tenkan),
+            ichimoku_kijun: ReadingSeries::new(ichimoku.kijun),
+            ichimoku_cloud_upper: ReadingSeries::new(ichimoku.cloud_upper),
+            ichimoku_cloud_lower: ReadingSeries::new(ichimoku.cloud_lower),
+            bollinger_middle: ReadingSeries::new(bollinger.middle),
+            bollinger_upper: ReadingSeries::new(bollinger.upper),
+            bollinger_lower: ReadingSeries::new(bollinger.lower),
+            bollinger_bandwidth: ReadingSeries::new(bollinger.bandwidth),
+            chaikin_volatility: ReadingSeries::new(chaikin_volatility),
         }
     }
 }
 
 mod anatomy;
 mod band;
+mod bollinger;
+mod chaikin_volatility;
 mod fibonacci;
 mod flow;
+mod ichimoku;
 mod participation;
 mod profile;
 mod shared;
 mod structure;
+mod supertrend;
 mod vwap;
 
 #[cfg(test)]

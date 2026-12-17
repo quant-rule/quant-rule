@@ -247,6 +247,12 @@ const TREND_COLUMNS: &[&str] = &[
     "di_plus",
     "di_minus",
     "di_state",
+    "supertrend",
+    "supertrend_direction",
+    "ichimoku_tenkan",
+    "ichimoku_kijun",
+    "ichimoku_cloud_upper",
+    "ichimoku_cloud_lower",
 ];
 
 const VOLATILITY_COLUMNS: &[&str] = &[
@@ -274,6 +280,11 @@ const VOLATILITY_COLUMNS: &[&str] = &[
     "keltner_position",
     "upside_share",
     "volatility_asymmetry",
+    "bollinger_middle",
+    "bollinger_upper",
+    "bollinger_lower",
+    "bollinger_bandwidth",
+    "chaikin_volatility",
 ];
 
 const MOMENTUM_COLUMNS: &[&str] = &[
@@ -558,7 +569,7 @@ mod tests {
             }
             total_indicators += indicators.len();
         }
-        assert_eq!(total_indicators, 52);
+        assert_eq!(total_indicators, 56);
         let mut total_events = 0_usize;
         for model in candidate_models() {
             let events = artifact_event_codes(model.line);
@@ -568,9 +579,9 @@ mod tests {
                 total_events += 1;
             }
         }
-        assert_eq!(total_events, 154);
-        assert_eq!(super::events_for_model("trend").len(), 7);
-        assert_eq!(super::events_for_model("volatility").len(), 17);
+        assert_eq!(total_events, 157);
+        assert_eq!(super::events_for_model("trend").len(), 9);
+        assert_eq!(super::events_for_model("volatility").len(), 18);
     }
 
     #[test]
@@ -600,20 +611,24 @@ mod tests {
             );
         }
         assert!(trend.contains(&"ema_fast"));
+        assert!(trend.contains(&"supertrend"));
+        assert!(trend.contains(&"ichimoku_cloud_upper"));
         assert!(!trend.contains(&"atr"));
         assert!(!trend.contains(&"rsi"));
         assert!(volatility.contains(&"atr"));
         assert!(volatility.contains(&"volatility_asymmetry"));
+        assert!(volatility.contains(&"bollinger_bandwidth"));
+        assert!(volatility.contains(&"chaikin_volatility"));
         assert!(!volatility.contains(&"ema_fast"));
         assert_eq!(
             artifact_event_codes("trend").expect("trend events").len(),
-            7
+            9
         );
         assert_eq!(
             artifact_event_codes("volatility")
                 .expect("volatility events")
                 .len(),
-            17
+            18
         );
 
         for line in [
