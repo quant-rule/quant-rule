@@ -83,5 +83,14 @@ separate v2 evaluator does not retroactively validate the old results.
 The four implementation plans under `docs/execution-plans/2026-12-16/` remain
 the tooling/governance record; there is no active programme.
 
+The approved model-premise research-specification inventory
+[`PROGRAM-2026-12-17-01`](../governance/2026-12-17/model-premise-campaign.md)
+records 150 premises (10 per each of the 15 candidate domain models) for the
+multi-model campaign and future Expert Assessment evidence. It is not an active
+outcome-running programme: execution remains blocked until the required domain
+models, `NEW` indicators/events, frozen claims/configs, and deduplication
+against retired premises are complete and approved; no outcomes, claims,
+baselines, or confirmation-data access are claimed.
+
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.

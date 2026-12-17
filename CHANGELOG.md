@@ -21,6 +21,7 @@ history is in Git and the pull requests.
 ### Added
 
 - The multi-model portfolio contract and `trend`/`volatility` vertical slice: a build-generated 15-line candidate model catalog with shared-registry indicator ownership, event/claim owner maps, dependency propagation, closed domain artifact projections and provenance.
+- The approved multi-model premise inventory `PROGRAM-2026-12-17-01` records 150 premises (10 per candidate domain model) for the research campaign and Expert Assessment evidence; execution remains blocked on model/indicator implementation, claim/config freezing, and deduplication against retired premises.
 - `quantrule.strategy/v12` selects one or more executable model identities and rejects claims whose owner model or model version is not selected; `v11` remains readable.
 - Execution plan and Phase 0/1 requirements/design contracts for the multi-model architecture; `price-core` remains frozen and no new indicators, claims, baselines, or confirmation data are introduced.
 - Expert assessment dossier `ASSESS-2026-12-16-01` freezes the complete post-closeout model/strategy evidence at commit `247bb42c`, including registry v3, typed strategy, data admission, RVOL protocol/tooling, development no-edge result, and prior diagnoses.
