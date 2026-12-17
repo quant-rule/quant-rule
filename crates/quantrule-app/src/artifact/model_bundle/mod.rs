@@ -12,6 +12,7 @@ mod cross_asset;
 #[cfg(test)]
 mod domain_tests;
 mod error;
+mod event_csv;
 mod provenance;
 mod simulation;
 

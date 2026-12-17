@@ -7,13 +7,14 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use super::artifacts::optional;
+use super::artifacts::{available_at_timestamp, optional};
 
 /// The cross-asset readings for one evaluation bar from the aligned panel.
 ///
 /// A timestamp absent from the common panel is null, never forward-filled.
 pub(super) fn cross_asset_readings_csv(
     run: &quantrule_model::spec::v2::SpecRun,
+    timestamp_convention: &str,
 ) -> Result<String, String> {
     let panel = run
         .panel_readings()
@@ -35,7 +36,7 @@ pub(super) fn cross_asset_readings_csv(
         .map(|(position, timestamp)| (*timestamp, position))
         .collect();
     let mut csv = String::from(
-        "timeframe_secs,bar,timestamp,open,high,low,close,volume,relative_strength,leader_return,lead_lag,breadth,co_movement,dispersion,relative_strength_slope,leadership_rotation,cross_asset_spread\n",
+        "timeframe_secs,bar,timestamp,open,high,low,close,volume,relative_strength,leader_return,lead_lag,breadth,co_movement,dispersion,relative_strength_slope,leadership_rotation,cross_asset_spread,available_at\n",
     );
     for bar in 0..timeframe.len() {
         let Some(candle) = timeframe.candle(bar) else {
@@ -49,7 +50,7 @@ pub(super) fn cross_asset_readings_csv(
         };
         let _ = writeln!(
             csv,
-            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
             timeframe_secs,
             bar,
             candle.timestamp(),
@@ -67,6 +68,7 @@ pub(super) fn cross_asset_readings_csv(
             value(&series.relative_strength_slope),
             value(&series.leadership_rotation),
             value(&series.cross_asset_spread),
+            available_at_timestamp(candle.timestamp(), timeframe_secs, timestamp_convention),
         );
     }
     Ok(csv)

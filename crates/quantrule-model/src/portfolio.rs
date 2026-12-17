@@ -257,6 +257,7 @@ const TREND_COLUMNS: &[&str] = &[
     "ichimoku_kijun",
     "ichimoku_cloud_upper",
     "ichimoku_cloud_lower",
+    "available_at",
 ];
 
 const VOLATILITY_COLUMNS: &[&str] = &[
@@ -289,6 +290,7 @@ const VOLATILITY_COLUMNS: &[&str] = &[
     "bollinger_lower",
     "bollinger_bandwidth",
     "chaikin_volatility",
+    "available_at",
 ];
 
 const MOMENTUM_COLUMNS: &[&str] = &[
@@ -309,6 +311,7 @@ const MOMENTUM_COLUMNS: &[&str] = &[
     "stochastic_d",
     "cci",
     "tsi",
+    "available_at",
 ];
 
 const RISK_COLUMNS: &[&str] = &[
@@ -325,6 +328,7 @@ const RISK_COLUMNS: &[&str] = &[
     "drawdown_atr",
     "historical_extreme_range_ratio",
     "adverse_close_streak",
+    "available_at",
 ];
 
 const VOLUME_COLUMNS: &[&str] = &[
@@ -350,6 +354,7 @@ const VOLUME_COLUMNS: &[&str] = &[
     "profile_concentration",
     "poc_migration",
     "anchored_vwap",
+    "available_at",
 ];
 
 const PARTICIPATION_COLUMNS: &[&str] = &[
@@ -376,6 +381,7 @@ const PARTICIPATION_COLUMNS: &[&str] = &[
     "rvol_time_of_day",
     "high_activity_limited_progress_flag",
     "high_activity_limited_progress_direction",
+    "available_at",
 ];
 
 const FLOW_COLUMNS: &[&str] = &[
@@ -397,6 +403,7 @@ const FLOW_COLUMNS: &[&str] = &[
     "ad_ma",
     "force_index",
     "chaikin_oscillator",
+    "available_at",
 ];
 
 const LIQUIDITY_COLUMNS: &[&str] = &[
@@ -412,6 +419,7 @@ const LIQUIDITY_COLUMNS: &[&str] = &[
     "price_impact_proxy",
     "volume_per_range",
     "confirmed_pivot_rejection",
+    "available_at",
 ];
 
 const PRICE_ACTION_COLUMNS: &[&str] = &[
@@ -433,6 +441,7 @@ const PRICE_ACTION_COLUMNS: &[&str] = &[
     "gap_filled",
     "chart_pattern_code",
     "chart_pattern_direction",
+    "available_at",
 ];
 
 const STRUCTURE_COLUMNS: &[&str] = &[
@@ -479,6 +488,7 @@ const STRUCTURE_COLUMNS: &[&str] = &[
     "aroon_osc",
     "equal_highs_lows_flag",
     "equal_highs_lows_level",
+    "available_at",
 ];
 
 const PROGRESSION_COLUMNS: &[&str] = &[
@@ -497,6 +507,7 @@ const PROGRESSION_COLUMNS: &[&str] = &[
     "progression_lifecycle_code",
     "measured_move_target",
     "measured_move_target_state",
+    "available_at",
 ];
 
 const PATH_COLUMNS: &[&str] = &[
@@ -518,6 +529,7 @@ const PATH_COLUMNS: &[&str] = &[
     "bar_overlap_ratio",
     "range_compression_ratio",
     "choppiness_index",
+    "available_at",
 ];
 
 const CROSS_ASSET_COLUMNS: &[&str] = &[
@@ -538,6 +550,7 @@ const CROSS_ASSET_COLUMNS: &[&str] = &[
     "relative_strength_slope",
     "leadership_rotation",
     "cross_asset_spread",
+    "available_at",
 ];
 
 const SESSION_COLUMNS: &[&str] = &[
@@ -562,6 +575,7 @@ const SESSION_COLUMNS: &[&str] = &[
     "session_opening_gap",
     "session_overlap",
     "opening_range_extension",
+    "available_at",
 ];
 
 const CALENDAR_COLUMNS: &[&str] = &[
@@ -575,6 +589,7 @@ const CALENDAR_COLUMNS: &[&str] = &[
     "volume",
     "calendar_bucket",
     "calendar_seasonality_baseline",
+    "available_at",
 ];
 
 #[cfg(test)]

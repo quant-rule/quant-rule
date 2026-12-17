@@ -5,12 +5,14 @@
 //! retained progression legs. The module formats numbers; it computes no
 //! indicator and applies no rule.
 
-use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
 use quantrule_model::events::{EventRecord, EventType};
 
 pub(super) use super::cross_asset::cross_asset_readings_csv;
+pub(super) use super::event_csv::{
+    domain_events_csv, domain_spec_events_csv, events_csv, spec_events_csv,
+};
 use quantrule_model::panel::PanelReadings;
 use quantrule_model::readings::{PivotKind, PivotScale};
 use quantrule_model::run::ModelRun;
@@ -23,19 +25,41 @@ const READINGS_HEADER: &str = "timeframe_secs,bar,timestamp,open,high,low,close,
 /// The legacy `price-core` artifact keeps its exact bytes. A domain model
 /// artifact can bind these published progression and session values without
 /// changing the legacy bundle schema.
-const DOMAIN_EXTRA_HEADER: &str = "progress,leg_direction,progression_lifecycle_code,session_code,session_age,session_vwap,opening_range_high,opening_range_low,opening_range_atr,overnight_return,intraday_return,session_range_atr,calendar_bucket,supertrend,supertrend_direction,ichimoku_tenkan,ichimoku_kijun,ichimoku_cloud_upper,ichimoku_cloud_lower,bollinger_middle,bollinger_upper,bollinger_lower,bollinger_bandwidth,chaikin_volatility,stochastic_k,stochastic_d,cci,tsi,force_index,chaikin_oscillator,historical_extreme_range_ratio,adverse_close_streak,anchored_vwap,rvol_time_of_day,close_location_volume_pressure,price_impact_proxy,volume_per_range,confirmed_pivot_rejection,equal_highs_lows_flag,equal_highs_lows_level,measured_move_target,measured_move_target_state,chart_pattern_code,chart_pattern_direction,high_activity_limited_progress_flag,high_activity_limited_progress_direction,run_length,pullback_depth,bar_overlap_ratio,range_compression_ratio,choppiness_index,time_of_day_baseline,session_opening_gap,session_overlap,opening_range_extension,calendar_seasonality_baseline";
+const DOMAIN_EXTRA_HEADER: &str = "progress,leg_direction,progression_lifecycle_code,session_code,session_age,session_vwap,opening_range_high,opening_range_low,opening_range_atr,overnight_return,intraday_return,session_range_atr,calendar_bucket,supertrend,supertrend_direction,ichimoku_tenkan,ichimoku_kijun,ichimoku_cloud_upper,ichimoku_cloud_lower,bollinger_middle,bollinger_upper,bollinger_lower,bollinger_bandwidth,chaikin_volatility,stochastic_k,stochastic_d,cci,tsi,force_index,chaikin_oscillator,historical_extreme_range_ratio,adverse_close_streak,anchored_vwap,rvol_time_of_day,close_location_volume_pressure,price_impact_proxy,volume_per_range,confirmed_pivot_rejection,equal_highs_lows_flag,equal_highs_lows_level,measured_move_target,measured_move_target_state,chart_pattern_code,chart_pattern_direction,high_activity_limited_progress_flag,high_activity_limited_progress_direction,run_length,pullback_depth,bar_overlap_ratio,range_compression_ratio,choppiness_index,time_of_day_baseline,session_opening_gap,session_overlap,opening_range_extension,calendar_seasonality_baseline,available_at";
 
 /// The per-bar readings and states for every ladder timeframe.
 pub(super) fn readings_csv(run: &ModelRun, ladder: &[u64]) -> String {
-    readings_csv_inner(run, ladder, false)
+    readings_csv_inner(run, ladder, false, "open")
+}
+
+/// Adds a row's canonical availability timestamp from its open timestamp.
+pub(super) fn available_at_timestamp(
+    timestamp: i64,
+    timeframe_secs: u64,
+    timestamp_convention: &str,
+) -> i64 {
+    if timestamp_convention == "close" {
+        timestamp
+    } else {
+        timestamp.saturating_add(i64::try_from(timeframe_secs).unwrap_or(i64::MAX))
+    }
 }
 
 /// The per-bar readings with the domain-only progression and session columns.
-pub(super) fn domain_readings_csv(run: &ModelRun, ladder: &[u64]) -> String {
-    readings_csv_inner(run, ladder, true)
+pub(super) fn domain_readings_csv(
+    run: &ModelRun,
+    ladder: &[u64],
+    timestamp_convention: &str,
+) -> String {
+    readings_csv_inner(run, ladder, true, timestamp_convention)
 }
 
-fn readings_csv_inner(run: &ModelRun, ladder: &[u64], domain_columns: bool) -> String {
+fn readings_csv_inner(
+    run: &ModelRun,
+    ladder: &[u64],
+    domain_columns: bool,
+    timestamp_convention: &str,
+) -> String {
     let mut csv = String::from(READINGS_HEADER);
     if domain_columns {
         csv.push(',');
@@ -267,119 +291,18 @@ fn readings_csv_inner(run: &ModelRun, ladder: &[u64], domain_columns: bool) -> S
                     optional(session.session_overlap.get(bar)),
                     optional(session.opening_range_extension.get(bar)),
                     optional(session.calendar_seasonality_baseline.get(bar)),
+                    available_at_timestamp(
+                        candle.timestamp(),
+                        timeframe_secs,
+                        timestamp_convention,
+                    )
+                    .to_string(),
                 ];
                 csv.push(',');
                 csv.push_str(&extra.join(","));
             }
             csv.push('\n');
         }
-    }
-    csv
-}
-
-/// The full event batch for every ladder timeframe.
-pub(super) fn events_csv(run: &ModelRun, ladder: &[u64]) -> String {
-    let mut csv = String::from(
-        "timeframe_secs,event_index,event_code,event_type_code,event_subtype_code,source_code,occurred_bar_index,available_bar_index,direction_code,reference_code,primary_value,reference_value,data_completeness\n",
-    );
-    for &timeframe_secs in ladder {
-        let Some(timeframe) = run.timeframe(timeframe_secs) else {
-            continue;
-        };
-        for (event_index, event) in timeframe.all_events().iter().enumerate() {
-            let _ = writeln!(
-                csv,
-                "{},{},{},{},{},{},{},{},{},{},{},{},{}",
-                timeframe_secs,
-                event_index,
-                event.event_code,
-                event.event_type.code(),
-                event.event_subtype_code,
-                event.source_code,
-                event.occurred_bar_index,
-                event.available_bar_index,
-                event.direction_code,
-                optional(event.reference_code.map(f64::from)),
-                optional(event.primary_value),
-                optional(event.reference_value),
-                optional(event_completeness(event)),
-            );
-        }
-    }
-    csv
-}
-
-/// The v2 spec events: base, extended, session, and panel batches.
-///
-/// The active-event set filters the published rows. A row is one event record;
-/// the event index is assigned after filtering so the artifact is stable.
-pub(super) fn spec_events_csv(
-    run: &quantrule_model::spec::v2::SpecRun,
-    active: &[quantrule_model::spec::v2::SpecEventCode],
-) -> String {
-    let mut csv = String::from(
-        "timeframe_secs,event_index,event_code,event_type_code,event_subtype_code,source_code,occurred_bar_index,available_bar_index,direction_code,reference_code,primary_value,reference_value,data_completeness\n",
-    );
-    let active_codes: BTreeSet<u16> = active.iter().map(|event| event.code).collect();
-    let mut event_index = 0_usize;
-    for event in run.prediction_events() {
-        if !active_codes.is_empty() && !active_codes.contains(&event.event_code) {
-            continue;
-        }
-        let _ = writeln!(
-            csv,
-            "{},{},{},{},{},{},{},{},{},{},{},{},{}",
-            run.evaluation_timeframe_secs(),
-            event_index,
-            event.event_code,
-            event.event_type.code(),
-            event.event_subtype_code,
-            event.source_code,
-            event.occurred_bar_index,
-            event.available_bar_index,
-            event.direction_code,
-            optional(event.reference_code.map(f64::from)),
-            optional(event.primary_value),
-            optional(event.reference_value),
-            optional(event_completeness(&event)),
-        );
-        event_index += 1;
-    }
-    csv
-}
-
-/// The spec events for a domain model whose owned event codes filter the rows.
-pub(super) fn domain_spec_events_csv(
-    run: &quantrule_model::spec::v2::SpecRun,
-    owned_codes: &[u16],
-) -> String {
-    let mut csv = String::from(
-        "timeframe_secs,event_index,event_code,event_type_code,event_subtype_code,source_code,occurred_bar_index,available_bar_index,direction_code,reference_code,primary_value,reference_value,data_completeness\n",
-    );
-    let active_codes: BTreeSet<u16> = owned_codes.iter().copied().collect();
-    let mut event_index = 0_usize;
-    for event in run.prediction_events() {
-        if !active_codes.contains(&event.event_code) {
-            continue;
-        }
-        let _ = writeln!(
-            csv,
-            "{},{},{},{},{},{},{},{},{},{},{},{},{}",
-            run.evaluation_timeframe_secs(),
-            event_index,
-            event.event_code,
-            event.event_type.code(),
-            event.event_subtype_code,
-            event.source_code,
-            event.occurred_bar_index,
-            event.available_bar_index,
-            event.direction_code,
-            optional(event.reference_code.map(f64::from)),
-            optional(event.primary_value),
-            optional(event.reference_value),
-            optional(event_completeness(&event)),
-        );
-        event_index += 1;
     }
     csv
 }
@@ -877,7 +800,7 @@ mod tests {
             &MarketStateConfig::default(),
         );
         let legacy = readings_csv(&run, &[300]);
-        let domain = domain_readings_csv(&run, &[300]);
+        let domain = domain_readings_csv(&run, &[300], "open");
         let legacy_header: Vec<&str> = legacy.lines().next().expect("header").split(',').collect();
         let domain_header: Vec<&str> = domain.lines().next().expect("header").split(',').collect();
         assert_eq!(
@@ -944,7 +867,14 @@ mod tests {
                 "session_overlap",
                 "opening_range_extension",
                 "calendar_seasonality_baseline",
+                "available_at",
             ]
+        );
+        let first_domain_row: Vec<&str> = domain.lines().nth(1).expect("row").split(',').collect();
+        let expected_available_at = (candles[0].timestamp() + 300).to_string();
+        assert_eq!(
+            first_domain_row.last().copied(),
+            Some(expected_available_at.as_str())
         );
         let unique: std::collections::BTreeSet<&str> = domain_header.iter().copied().collect();
         assert_eq!(domain_header.len(), unique.len());

@@ -384,10 +384,12 @@ fn domain_model_bundle(
     render_report::ensure_available(&bundle).map_err(ModelBundleError::Bundle)?;
     std::fs::create_dir_all(&bundle).map_err(ModelBundleError::Output)?;
 
-    let full_readings = artifacts::domain_readings_csv(model_run, ladder);
+    let full_readings =
+        artifacts::domain_readings_csv(model_run, ladder, &config.data.timestamp_convention);
     let readings = artifacts::filter_csv_columns(&full_readings, columns)
         .map_err(|message| ModelBundleError::Output(std::io::Error::other(message)))?;
-    let full_events = artifacts::events_csv(model_run, ladder);
+    let full_events =
+        artifacts::domain_events_csv(model_run, ladder, &config.data.timestamp_convention);
     let owned_events = artifacts::filter_events_csv(&full_events, &codes)
         .map_err(|message| ModelBundleError::Output(std::io::Error::other(message)))?;
     write_bundle_file(&bundle, "readings.csv", readings.as_bytes())?;
@@ -545,11 +547,12 @@ fn cross_asset_model_bundle(
     let bundle = out.join("model");
     render_report::ensure_available(&bundle).map_err(ModelBundleError::Bundle)?;
     std::fs::create_dir_all(&bundle).map_err(ModelBundleError::Output)?;
-    let full_readings = artifacts::cross_asset_readings_csv(run)
+    let full_readings = artifacts::cross_asset_readings_csv(run, &config.data.timestamp_convention)
         .map_err(|message| ModelBundleError::Output(std::io::Error::other(message)))?;
     let readings = artifacts::filter_csv_columns(&full_readings, columns)
         .map_err(|message| ModelBundleError::Output(std::io::Error::other(message)))?;
-    let owned_events = artifacts::domain_spec_events_csv(run, &codes);
+    let owned_events =
+        artifacts::domain_spec_events_csv(run, &codes, &config.data.timestamp_convention);
     let panel = run
         .panel_readings()
         .ok_or_else(|| ModelBundleError::Output(std::io::Error::other("no panel readings")))?;

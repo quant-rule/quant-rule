@@ -4,7 +4,7 @@
 - Status: Current Phase 0/1 contract (D2, D7, D8)
 - Claim type: ADR (Architecture Decision) / contract
 - Related: [`model-portfolio.md`](../../architecture/model-portfolio.md), [`multi-model-contracts.md`](multi-model-contracts.md), [`model-research-governance.md`](../../governance/2026-12-17/model-research-governance.md)
-- Schemas: `docs/registry/{indicator,event,claim,evidence}.schema.json`
+- Schemas: `docs/registry/{indicator,event,claim,evidence}.schema.json`; active contract records: `docs/registry/contracts.json`
 
 ## 1. Four distinct contracts
 
