@@ -40,7 +40,8 @@
         "cross_asset",
         "session",
         "calendar",
-        "risk"
+        "risk",
+        "liquidity"
       ]
     },
     "indicator": {

@@ -159,12 +159,32 @@ fn trend_artifact_contains_only_trend_outputs_and_owned_events() {
         provenance["config"]["model_portfolio"]["indicator_bindings"],
         serde_json::json!(portfolio::indicators_for_model("trend"))
     );
+    assert_eq!(
+        provenance["config"]["model_portfolio"]["computation_identity"]["schema"],
+        "quantrule.computation-identity/v1"
+    );
+    assert!(
+        provenance["config"]["model_portfolio"]["cache_key"]
+            .as_str()
+            .is_some_and(|value| value.starts_with("sha256:"))
+    );
+    assert!(provenance["config"]["model_portfolio"]["manifest_hash"].is_string());
+    assert_eq!(
+        provenance["config"]["model_portfolio"]["canonical_input"]["price_denomination"],
+        "quote_currency"
+    );
     let active = provenance["active_events"]
         .as_array()
         .expect("active event list");
     assert_eq!(active.len(), owned.len());
     let text = String::from_utf8_lossy(&files["provenance.json"]);
-    for forbidden in ["trust_grade", "acceptance_status", "predictive_status"] {
+    for forbidden in [
+        "trust_grade",
+        "acceptance_status",
+        "predictive_status",
+        "probability",
+        "confidence",
+    ] {
         assert!(
             !text.contains(forbidden),
             "runtime artifact contains {forbidden}"
@@ -227,6 +247,7 @@ fn every_executable_domain_artifact_publishes_its_closed_slice() {
         "volume",
         "participation",
         "flow",
+        "liquidity",
         "price-action",
         "structure",
         "progression",
@@ -321,6 +342,123 @@ fn legacy_price_core_disables_wave_one_indicators_while_domain_models_enable_the
             .values()
             .iter()
             .any(|v| v.is_some())
+    );
+}
+
+#[test]
+fn cross_asset_panel_artifact_is_executable_from_a_v2_spec() {
+    use crate::artifact::model_bundle::{SpecRunArtifacts, model_bundle_with_spec};
+    use quantrule_model::panel::PanelInstrument;
+    use quantrule_model::spec::v2::SPEC_V2_SCHEMA;
+    use quantrule_model::spec::v2::{
+        ModelSpecV2, PredictionKind, SpecEventCode, SpecEventRole, SpecPrediction, SpecRun,
+    };
+
+    let fixture = Fixture::new("cross-asset", "model:cross-asset@2026-12-17");
+    let config = fixture.load();
+    let model_run = pipeline::run_model(&config).expect("the model runs");
+    let btc = model_run
+        .timeframe(300)
+        .expect("5m timeframe")
+        .candles()
+        .to_vec();
+    let eth: Vec<_> = btc
+        .iter()
+        .enumerate()
+        .map(|(index, candle)| {
+            let close = candle.close() * (1.0 + (index as f64 * 0.1).sin() * 0.01);
+            quantrule_data::Candle::new(
+                index as u64,
+                candle.timestamp(),
+                close,
+                close + 0.5,
+                close - 0.5,
+                close,
+                Some(10.0),
+            )
+            .expect("panel candle")
+        })
+        .collect();
+    let event = SpecEventCode {
+        id: "signal.leadership_rotation".to_owned(),
+        code: 177,
+        role: SpecEventRole::Signal,
+        event_type: quantrule_model::events::EventType::Signal,
+        subtype: 22,
+        source: 88,
+    };
+    let spec = ModelSpecV2 {
+        schema: SPEC_V2_SCHEMA.to_owned(),
+        id: "model:cross-asset@2026-12-17".to_owned(),
+        family: "cross-asset".to_owned(),
+        instrument: "EURUSD".to_owned(),
+        timeframes: vec![300],
+        evaluation_timeframe_secs: 300,
+        readings: config.model,
+        active_events: vec![event.clone()],
+        prediction: SpecPrediction {
+            kind: PredictionKind::Direction,
+            long: Vec::new(),
+            short: Vec::new(),
+            events: vec![event],
+            min_votes: 1,
+        },
+        conditions: Vec::new(),
+        session: None,
+        panel_instruments: vec!["EURUSD".to_owned(), "ETHUSD".to_owned()],
+    };
+    let panel = [
+        PanelInstrument {
+            name: "EURUSD",
+            candles: &btc,
+        },
+        PanelInstrument {
+            name: "ETHUSD",
+            candles: &eth,
+        },
+    ];
+    let spec_run = SpecRun::compute(&spec, model_run, &panel).expect("panel spec run");
+    let output = model_bundle_with_spec(
+        &config,
+        &fixture.root.join("out-cross-asset"),
+        spec_run.base(),
+        &[300],
+        &config.model,
+        &SpecRunArtifacts::V2 {
+            spec: &spec,
+            run: &spec_run,
+            file: "spec.json".to_owned(),
+            hash: "test".to_owned(),
+            panel_sources: Vec::new(),
+        },
+    )
+    .expect("cross-asset artifact");
+    let files = bundle_files(&output.path);
+    assert!(files.contains_key("readings.csv"));
+    assert!(files.contains_key("events.csv"));
+    assert!(files.contains_key("panel.csv"));
+    assert!(files.contains_key("provenance.json"));
+    let readings = std::str::from_utf8(&files["readings.csv"]).expect("utf8");
+    let header = readings.lines().next().expect("header");
+    let columns: Vec<&str> = header.split(',').collect();
+    assert_eq!(
+        columns,
+        portfolio::artifact_reading_columns("cross-asset").expect("cross-asset columns")
+    );
+    let provenance: Value =
+        serde_json::from_slice(&files["provenance.json"]).expect("provenance JSON");
+    assert_eq!(
+        provenance["config"]["model_portfolio"]["model_line"],
+        "cross-asset"
+    );
+    assert_eq!(
+        provenance["config"]["model_portfolio"]["computation_identity"]["alignment_policy"],
+        "point-in-time-common-timestamp/no-forward-fill"
+    );
+    assert!(
+        provenance["active_events"]
+            .as_array()
+            .is_some_and(|active| active.iter().any(|id| id == "signal.leadership_rotation"))
     );
 }
 

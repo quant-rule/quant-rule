@@ -3,5 +3,6 @@
 mod artifacts;
 mod derivation;
 mod lifecycle;
+mod selection;
 mod submission;
 mod support;

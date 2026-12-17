@@ -48,6 +48,22 @@ model runs every available timeframe, subject to the model ceiling.
 | `to` | Inclusive UTC date or `null` |
 | `max_candles` | `1..=600000` |
 | `session` | Optional; `"24x7"` or a weekly object. Absent means 24×7. |
+| `price_denomination` | Optional canonical metadata; default legacy `quote_currency` |
+| `volume_denomination` | Optional canonical metadata; default legacy `source_volume_units`, never interchangeable |
+| `timestamp_convention` | Optional `open` (legacy default) or `close` |
+| `adjustment_policy` | Optional `raw` (legacy default), `split`, `back`, or `continuous` |
+| `universe_version` | Optional frozen instrument-universe membership version; default single-series-v1 |
+
+## 3.1 Canonical OHLCV metadata
+
+The canonical contract is
+[`canonical-ohlcv.md`](../2026-12-17/canonical-ohlcv.md). Legacy configs without
+the optional fields use the documented open-timestamp convention: bar start is
+the row timestamp, bar end/`available_at` is timestamp + bar interval, and the
+run provenance records these defaults explicitly. New datasets should declare
+price/volume denominations, adjustment policy, and universe version; the data
+engine never infers availability from an undocumented convention and never
+forward-fills a panel gap.
 
 ## 4. Validation
 

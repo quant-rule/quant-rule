@@ -90,13 +90,13 @@ multi-model campaign and future Expert Assessment evidence. The
 [`model-premise-screening.md`](../reports/2026-12-17/model-premise-screening.md)
 record completes the retired-evidence screen and replaces three exact overlaps
 (`TR-08`, `SE-02`, `ST-03`). It is not an active outcome-running programme:
-execution remains blocked until the remaining domain models (`liquidity`,
-`cross-asset`), remaining `NEW` indicators/events, evaluator support, and
-frozen claims/configs are complete and approved; no outcomes, claims,
-baselines, or confirmation-data access are claimed. Thirteen single-series
-domain artifacts are executable, and wave-one `trend`/`volatility` indicators
-(`supertrend`, `ichimoku`, `bollinger_bands` MAD, `chaikin_volatility`) are
-implemented with pending claims.
+execution remains blocked on charter and confirmation-allocation approval; the
+15 domain artifacts are executable (14 single-series plus the `cross-asset`
+panel path), the wave-two indicators/events and evaluator support are
+implemented, and exact cell configs are frozen; no outcomes, claims,
+baselines, or confirmation-data access are claimed. Wave-one
+`trend`/`volatility` indicators (`supertrend`, `ichimoku`, `bollinger_bands`
+MAD, `chaikin_volatility`) are implemented with pending claims.
 
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.

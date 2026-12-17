@@ -706,3 +706,52 @@ fn level_fib_test_row_contract() {
 fn level_band_test_row_contract() {
     assert_row(Family::Extended, codes::LEVEL_BAND_TEST);
 }
+
+#[test]
+fn level_equal_highs_lows_test_row_contract() {
+    assert_row(Family::Extended, 174);
+}
+#[test]
+fn level_measured_move_target_test_row_contract() {
+    assert_row(Family::Extended, 176);
+}
+#[test]
+fn signal_anchored_vwap_reclaim_row_contract() {
+    assert_row(Family::Extended, 165);
+}
+#[test]
+fn signal_cci_threshold_row_contract() {
+    assert_row(Family::Extended, 163);
+}
+#[test]
+fn signal_chart_pattern_breakout_row_contract() {
+    assert_row(Family::Extended, 173);
+}
+#[test]
+fn signal_confirmed_pivot_rejection_high_row_contract() {
+    assert_row(Family::Extended, 171);
+}
+#[test]
+fn signal_confirmed_pivot_rejection_low_row_contract() {
+    assert_row(Family::Extended, 172);
+}
+#[test]
+fn signal_high_activity_limited_progress_row_contract() {
+    assert_row(Family::Extended, 166);
+}
+#[test]
+fn signal_high_activity_resolution_break_row_contract() {
+    assert_row(Family::Extended, 167);
+}
+#[test]
+fn signal_high_activity_resolution_rejection_row_contract() {
+    assert_row(Family::Extended, 168);
+}
+#[test]
+fn signal_measured_move_target_hit_row_contract() {
+    assert_row(Family::Extended, 175);
+}
+#[test]
+fn signal_opening_range_extension_row_contract() {
+    assert_row(Family::Session, 178);
+}

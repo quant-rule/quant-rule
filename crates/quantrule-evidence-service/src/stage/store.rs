@@ -282,6 +282,11 @@ pub(crate) fn validate_new_stage(run: &NewStageRun) -> Result<(), StageStoreErro
             run.input.label()
         )));
     }
+    if !run.input.is_consistent() {
+        return Err(StageStoreError(
+            "the stage input is not canonical".to_owned(),
+        ));
+    }
     if !run.has_derived_id() {
         return Err(StageStoreError(
             "the stage run id is not the one its identity derives".to_owned(),

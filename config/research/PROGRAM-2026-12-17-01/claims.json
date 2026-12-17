@@ -1,0 +1,1366 @@
+{
+  "schema": "quantrule.model-premise-claims/v1",
+  "status": "inventory_only_no_outcome_access",
+  "program_id": "PROGRAM-2026-12-17-01",
+  "model_dev_partition": "2018-01-01..2020-12-31",
+  "timeframe": "1h",
+  "horizon_bars": 20,
+  "correction": {
+    "method": "two-level equal Bonferroni",
+    "per_model_alpha": 0.0033333333333333335,
+    "per_premise_alpha": 0.0003333333333333334
+  },
+  "cell_count": 150,
+  "claims": [
+    {
+      "cell_id": "TR-01",
+      "model": "trend",
+      "premise": "`ema_stack` sign predicts `barrier_net` in the same direction.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "TR-02",
+      "model": "trend",
+      "premise": "`signal.ema_pair_cross` raises forward `abs_return_atr` versus matched non-event bars.",
+      "type": "M",
+      "target": "abs_return",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "TR-03",
+      "model": "trend",
+      "premise": "`signal.macd_line_signal_cross` raises forward `range_atr` versus non-event bars.",
+      "type": "M",
+      "target": "range",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "TR-04",
+      "model": "trend",
+      "premise": "`signal.macd_zero_cross` with `macd_state` aligned improves continuation lift.",
+      "type": "C",
+      "target": "lift_delta on `macd_zero_cross`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "TR-05",
+      "model": "trend",
+      "premise": "`adx_regime=1` and `adx_slope>0` increases `signal.di_cross` directional lift.",
+      "type": "C",
+      "target": "lift_delta on `di_cross`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "TR-06",
+      "model": "trend",
+      "premise": "Agreement of `ema_stack` and `di_state` increases `signal.trend_continuation` directional lift over disagreement.",
+      "type": "C",
+      "target": "lift_delta on `trend_continuation`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "TR-07",
+      "model": "trend",
+      "premise": "`signal.di_cross` raises forward `range_atr` versus non-event bars.",
+      "type": "M",
+      "target": "range",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "TR-08",
+      "model": "trend",
+      "premise": "`adx_regime=1` increases `signal.ema_stack_change` directional continuation lift relative to `adx_regime=0`.",
+      "type": "C",
+      "target": "lift_delta on `ema_stack_change`",
+      "source": "Existing (replacement for retired `CELL-02` overlap)",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "TR-09",
+      "model": "trend",
+      "premise": "A `supertrend` flip predicts `barrier_net` in the flip direction.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Implemented `supertrend`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "TR-10",
+      "model": "trend",
+      "premise": "An `ichimoku` cloud break predicts `barrier_net` in the break direction.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Implemented `ichimoku`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "MO-01",
+      "model": "momentum",
+      "premise": "`divergence.rsi_regular_bullish` predicts positive `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "MO-02",
+      "model": "momentum",
+      "premise": "`divergence.rsi_hidden_bullish` predicts positive continuation `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "MO-03",
+      "model": "momentum",
+      "premise": "`divergence.rsi_regular_bearish` predicts negative `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "MO-04",
+      "model": "momentum",
+      "premise": "`divergence.rsi_hidden_bearish` predicts negative continuation `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "MO-05",
+      "model": "momentum",
+      "premise": "`signal.rsi_zone_change` into an extreme zone raises forward `range_atr` versus non-event bars.",
+      "type": "M",
+      "target": "range",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "MO-06",
+      "model": "momentum",
+      "premise": "`signal.momentum_zero_cross` raises forward `abs_return_atr` versus non-event bars.",
+      "type": "M",
+      "target": "abs_return",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "MO-07",
+      "model": "momentum",
+      "premise": "`momentum_atr` sign agreement with `momentum_atr_slope` increases the `signal.momentum_threshold` effect.",
+      "type": "C",
+      "target": "interaction_delta on `momentum_threshold`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "MO-08",
+      "model": "momentum",
+      "premise": "Extreme `rsi_zone` reverses `signal.momentum_zero_cross` continuation lift relative to neutral.",
+      "type": "C",
+      "target": "lift_delta on `momentum_zero_cross`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "MO-09",
+      "model": "momentum",
+      "premise": "A `stochastic` %K/%D cross predicts `barrier_net` in the cross direction.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Implemented `stochastic`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "MO-10",
+      "model": "momentum",
+      "premise": "A `tsi` cross confirming a `cci` threshold cross raises forward `range_atr` versus unconfirmed `cci`.",
+      "type": "C",
+      "target": "interaction_delta on `cci` event",
+      "source": "Implemented `tsi`, `cci`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VO-01",
+      "model": "volatility",
+      "premise": "`signal.atr_compression` lowers forward `range_atr` versus matched non-event bars.",
+      "type": "M",
+      "target": "range",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VO-02",
+      "model": "volatility",
+      "premise": "`signal.atr_expansion` raises forward `range_atr` versus matched non-event bars.",
+      "type": "M",
+      "target": "range",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VO-03",
+      "model": "volatility",
+      "premise": "`signal.atr_regime` transitions raise forward `abs_return_atr` versus non-event bars.",
+      "type": "M",
+      "target": "abs_return",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VO-04",
+      "model": "volatility",
+      "premise": "`signal.range_expansion` raises forward `range_atr` versus non-event bars.",
+      "type": "M",
+      "target": "range",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VO-05",
+      "model": "volatility",
+      "premise": "`signal.range_contraction` lowers forward `range_atr` versus non-event bars.",
+      "type": "M",
+      "target": "range",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VO-06",
+      "model": "volatility",
+      "premise": "`signal.compression_breakout` raises forward `range_atr` versus matched coiling non-breakout baseline.",
+      "type": "M",
+      "target": "range",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VO-07",
+      "model": "volatility",
+      "premise": "`vol_regime` expansion increases the forward `range_atr` effect of `signal.momentum_threshold`.",
+      "type": "C",
+      "target": "interaction_delta on `momentum_threshold`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VO-08",
+      "model": "volatility",
+      "premise": "`context_code=1` expanding ranks higher forward `abs_return_atr` than coiling context codes.",
+      "type": "M",
+      "target": "abs_return",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VO-09",
+      "model": "volatility",
+      "premise": "Low `bollinger_bands` bandwidth followed by a close outside the band raises forward `range_atr` versus inside close.",
+      "type": "M",
+      "target": "range",
+      "source": "Implemented `bollinger_bands` (MAD ADR 2026-12-17)",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VO-10",
+      "model": "volatility",
+      "premise": "High `chaikin_volatility` half ranks higher forward `abs_return_atr` than low half.",
+      "type": "M",
+      "target": "abs_return",
+      "source": "Implemented `chaikin_volatility`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "RI-01",
+      "model": "risk",
+      "premise": "High `downside_risk` half predicts higher forward `downside_atr`.",
+      "type": "R",
+      "target": "downside_atr",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "RI-02",
+      "model": "risk",
+      "premise": "High `downside_risk` half predicts higher forward `drawdown_atr`.",
+      "type": "R",
+      "target": "drawdown_atr",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "RI-03",
+      "model": "risk",
+      "premise": "`risk_regime=3` predicts higher forward `tail_loss_atr` than lower regimes.",
+      "type": "R",
+      "target": "tail_loss_atr",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "RI-04",
+      "model": "risk",
+      "premise": "`risk_regime=1` predicts lower forward `tail_loss_atr` than higher regimes.",
+      "type": "R",
+      "target": "tail_loss_atr",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "RI-05",
+      "model": "risk",
+      "premise": "`signal.risk_expansion` predicts higher forward `downside_atr` than non-event bars.",
+      "type": "R",
+      "target": "downside_atr",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "RI-06",
+      "model": "risk",
+      "premise": "`signal.risk_contraction` predicts lower forward `drawdown_atr` than non-event bars.",
+      "type": "R",
+      "target": "drawdown_atr",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "RI-07",
+      "model": "risk",
+      "premise": "`signal.drawdown_threshold` predicts higher forward `drawdown_atr` than non-event bars.",
+      "type": "R",
+      "target": "drawdown_atr",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "RI-08",
+      "model": "risk",
+      "premise": "`signal.drawdown_recovery` predicts lower forward `tail_loss_atr` than non-event bars.",
+      "type": "R",
+      "target": "tail_loss_atr",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "RI-09",
+      "model": "risk",
+      "premise": "High `atr` half predicts higher forward `downside_atr` than low half.",
+      "type": "R",
+      "target": "downside_atr",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "RI-10",
+      "model": "risk",
+      "premise": "High `historical_extreme_range_ratio` predicts higher forward `tail_loss_atr` than low half.",
+      "type": "R",
+      "target": "tail_loss_atr",
+      "source": "Implemented `historical_extreme_range_ratio`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VL-01",
+      "model": "volume",
+      "premise": "`signal.vwap_reclaim` predicts positive `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VL-02",
+      "model": "volume",
+      "premise": "`signal.vwap_rejection` predicts negative `barrier_net` in the rejection direction.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VL-03",
+      "model": "volume",
+      "premise": "`signal.profile_va_breakout` predicts continuation `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VL-04",
+      "model": "volume",
+      "premise": "`signal.profile_poc_cross` predicts continuation `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VL-05",
+      "model": "volume",
+      "premise": "`level.vwap_test` is followed by stronger path reaction than a matched non-test baseline.",
+      "type": "S",
+      "target": "path_reaction",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VL-06",
+      "model": "volume",
+      "premise": "`level.profile_poc_test` is followed by stronger path reaction than a matched non-test baseline.",
+      "type": "S",
+      "target": "path_reaction",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VL-07",
+      "model": "volume",
+      "premise": "`divergence.vwap_regular_bullish` predicts positive reversal `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VL-08",
+      "model": "volume",
+      "premise": "`divergence.profile_poc_bullish` predicts positive reversal `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VL-09",
+      "model": "volume",
+      "premise": "`signal.profile_poc_cross` outside the value area has higher continuation lift than inside.",
+      "type": "C",
+      "target": "lift_delta on `profile_poc_cross`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "VL-10",
+      "model": "volume",
+      "premise": "An `anchored_vwap` reclaim at a confirmed swing anchor produces larger positive `barrier_net` than a session-VWAP reclaim alone.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Implemented `anchored_vwap`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PA-01",
+      "model": "participation",
+      "premise": "`signal.high_activity_resolution_break` predicts directional continuation `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Implemented `high_activity_limited_progress` (canonical observation/resolution; absorption is a labelled hypothesis)",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PA-02",
+      "model": "participation",
+      "premise": "`signal.high_activity_resolution_rejection` predicts reversal `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Implemented `high_activity_limited_progress`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PA-03",
+      "model": "participation",
+      "premise": "`level.high_activity_limited_progress_test` produces stronger path reaction than a matched non-event baseline.",
+      "type": "S",
+      "target": "path_reaction",
+      "source": "Implemented `high_activity_limited_progress`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PA-04",
+      "model": "participation",
+      "premise": "`signal.climax_reversal` predicts directional reversal `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PA-05",
+      "model": "participation",
+      "premise": "`signal.climax_continuation` predicts directional continuation `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PA-06",
+      "model": "participation",
+      "premise": "`signal.volume_oscillator_cross` raises forward `range_atr` versus non-event bars.",
+      "type": "M",
+      "target": "range",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PA-07",
+      "model": "participation",
+      "premise": "`rvol_regime=1` increases `signal.climax_continuation` directional lift.",
+      "type": "C",
+      "target": "lift_delta on `climax_continuation`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PA-08",
+      "model": "participation",
+      "premise": "`signal.high_activity_limited_progress` has a larger forward `range_atr` effect under high `rvol_regime` than low regime.",
+      "type": "C",
+      "target": "interaction_delta on high_activity_limited_progress",
+      "source": "Implemented `high_activity_limited_progress`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PA-09",
+      "model": "participation",
+      "premise": "`divergence.climax_bullish` predicts positive reversal `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PA-10",
+      "model": "participation",
+      "premise": "High `rvol_time_of_day` ranks higher forward `range_atr` than low half.",
+      "type": "M",
+      "target": "range",
+      "source": "Implemented `rvol_time_of_day`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "FL-01",
+      "model": "flow",
+      "premise": "`signal.obv_cross` predicts `barrier_net` in the cross direction.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "FL-02",
+      "model": "flow",
+      "premise": "`signal.cmf_cross` predicts `barrier_net` in the cross direction.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "FL-03",
+      "model": "flow",
+      "premise": "`signal.ad_cross` predicts `barrier_net` in the cross direction.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "FL-04",
+      "model": "flow",
+      "premise": "`signal.mfi_threshold` predicts `barrier_net` in the threshold-cross direction.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "FL-05",
+      "model": "flow",
+      "premise": "`divergence.obv_regular_bullish` predicts positive reversal `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "FL-06",
+      "model": "flow",
+      "premise": "`divergence.obv_hidden_bullish` predicts positive continuation `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "FL-07",
+      "model": "flow",
+      "premise": "`divergence.cmf_regular_bearish` predicts negative reversal `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "FL-08",
+      "model": "flow",
+      "premise": "`divergence.mfi_regular_bullish` predicts positive reversal `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "FL-09",
+      "model": "flow",
+      "premise": "Same-sign `cmf_slope` increases `signal.obv_cross` directional lift relative to disagreement.",
+      "type": "C",
+      "target": "lift_delta on `obv_cross`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "FL-10",
+      "model": "flow",
+      "premise": "Agreement of `force_index` cross and `chaikin_oscillator` sign raises forward `abs_return_atr` versus disagreement.",
+      "type": "C",
+      "target": "interaction_delta on `force_index`",
+      "source": "Implemented `force_index`, `chaikin_oscillator`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "LQ-01",
+      "model": "liquidity",
+      "premise": "High `close_location_volume_pressure` half predicts positive `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Implemented `close_location_volume_pressure`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "LQ-02",
+      "model": "liquidity",
+      "premise": "High `close_location_volume_pressure` half ranks higher forward `range_atr` than low half.",
+      "type": "M",
+      "target": "range",
+      "source": "Implemented `close_location_volume_pressure`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "LQ-03",
+      "model": "liquidity",
+      "premise": "High `price_impact_proxy` half ranks higher forward `range_atr` than low half.",
+      "type": "M",
+      "target": "range",
+      "source": "Implemented `price_impact_proxy` (formula contract pending)",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "LQ-04",
+      "model": "liquidity",
+      "premise": "High `price_impact_proxy` increases the `signal.momentum_threshold` forward `range_atr` effect.",
+      "type": "C",
+      "target": "interaction_delta on `momentum_threshold`",
+      "source": "Implemented `price_impact_proxy`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "LQ-05",
+      "model": "liquidity",
+      "premise": "Low `volume_per_range` half ranks higher forward `abs_return_atr` than high half.",
+      "type": "M",
+      "target": "abs_return",
+      "source": "Implemented `volume_per_range`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "LQ-06",
+      "model": "liquidity",
+      "premise": "`confirmed_pivot_rejection_high` predicts bearish reversal `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Implemented `confirmed_pivot_rejection`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "LQ-07",
+      "model": "liquidity",
+      "premise": "`confirmed_pivot_rejection_low` predicts bullish reversal `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Implemented `confirmed_pivot_rejection`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "LQ-08",
+      "model": "liquidity",
+      "premise": "A rejection event aligned against `close_location_volume_pressure` has higher reversal lift than an aligned event.",
+      "type": "C",
+      "target": "lift_delta on rejection event",
+      "source": "Implemented `confirmed_pivot_rejection`, `close_location_volume_pressure`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "LQ-09",
+      "model": "liquidity",
+      "premise": "High `volume_per_range` raises the forward `range_atr` of a confirmed-pivot rejection relative to low.",
+      "type": "C",
+      "target": "interaction_delta on rejection event",
+      "source": "Implemented `volume_per_range`, `confirmed_pivot_rejection`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "LQ-10",
+      "model": "liquidity",
+      "premise": "High `price_impact_proxy` with low `volume_per_range` increases directional continuation after a confirmed-pivot rejection.",
+      "type": "C",
+      "target": "interaction_delta on rejection event",
+      "source": "Implemented `price_impact_proxy`, `volume_per_range`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PR-01",
+      "model": "price-action",
+      "premise": "`signal.candle_momentum` predicts continuation `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PR-02",
+      "model": "price-action",
+      "premise": "`signal.candle_rejection` predicts reversal `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PR-03",
+      "model": "price-action",
+      "premise": "`signal.candle_marubozu` predicts continuation `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PR-04",
+      "model": "price-action",
+      "premise": "`signal.candle_doji` raises forward `range_atr` versus non-event bars.",
+      "type": "M",
+      "target": "range",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PR-05",
+      "model": "price-action",
+      "premise": "`signal.pattern_engulfing` predicts continuation `barrier_net` in its event direction.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PR-06",
+      "model": "price-action",
+      "premise": "`signal.pattern_hammer` predicts bullish reversal `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PR-07",
+      "model": "price-action",
+      "premise": "`signal.pattern_star` predicts bearish reversal `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PR-08",
+      "model": "price-action",
+      "premise": "`signal.pattern_three_soldiers` predicts bullish continuation `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PR-09",
+      "model": "price-action",
+      "premise": "`signal.pattern_three_crows` predicts bearish continuation `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PR-10",
+      "model": "price-action",
+      "premise": "A confirmed double-top or head-and-shoulders neckline break predicts bearish `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Implemented `chart_pattern`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "ST-01",
+      "model": "structure",
+      "premise": "`level.test` produces stronger path reaction than a matched non-test baseline.",
+      "type": "S",
+      "target": "path_reaction",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "ST-02",
+      "model": "structure",
+      "premise": "`level.cross` produces continuation path reaction in the cross direction.",
+      "type": "S",
+      "target": "path_reaction",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "ST-03",
+      "model": "structure",
+      "premise": "`level.donchian_test` is followed by stronger path reaction than a matched non-test baseline.",
+      "type": "S",
+      "target": "path_reaction",
+      "source": "Existing (replacement for retired legacy `level.break` overlap)",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "ST-04",
+      "model": "structure",
+      "premise": "`level.strength_test` produces stronger path reaction than a single-touch level.",
+      "type": "S",
+      "target": "path_reaction",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "ST-05",
+      "model": "structure",
+      "premise": "`level.bos` produces continuation path reaction in the structure direction.",
+      "type": "S",
+      "target": "path_reaction",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "ST-06",
+      "model": "structure",
+      "premise": "`level.choch` produces reversal path reaction against the prior structure.",
+      "type": "S",
+      "target": "path_reaction",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "ST-07",
+      "model": "structure",
+      "premise": "`signal.donchian_breakout` raises forward `range_atr` versus non-event bars.",
+      "type": "M",
+      "target": "range",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "ST-08",
+      "model": "structure",
+      "premise": "`signal.donchian_position` agreement with `signal.donchian_breakout` improves its forward `range_atr` effect.",
+      "type": "C",
+      "target": "interaction_delta on `donchian_breakout`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "ST-09",
+      "model": "structure",
+      "premise": "Agreement of `swing_structure` state with `aroon_osc` sign increases `signal.trend_continuation` directional lift.",
+      "type": "C",
+      "target": "lift_delta on `trend_continuation`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "ST-10",
+      "model": "structure",
+      "premise": "A confirmed `equal_highs_lows` cluster test produces a stronger path reaction than a single-pivot test.",
+      "type": "S",
+      "target": "path_reaction",
+      "source": "Implemented `equal_highs_lows`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PG-01",
+      "model": "progression",
+      "premise": "High `progress` half ranks higher forward `range_atr` than low half.",
+      "type": "M",
+      "target": "range",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PG-02",
+      "model": "progression",
+      "premise": "Later `progression_stage_code` stages have lower forward `abs_return_atr` than earlier stages.",
+      "type": "M",
+      "target": "abs_return",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PG-03",
+      "model": "progression",
+      "premise": "`leg_direction` aligned with `ema_stack` increases `signal.trend_continuation` directional lift.",
+      "type": "C",
+      "target": "lift_delta on `trend_continuation`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PG-04",
+      "model": "progression",
+      "premise": "`progress > 1.0` reverses the `signal.momentum_threshold` continuation lift relative to `progress <= 1.0`.",
+      "type": "C",
+      "target": "interaction_delta on `momentum_threshold`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PG-05",
+      "model": "progression",
+      "premise": "Active progression lifecycle raises the `signal.range_expansion` forward `range_atr` effect relative to invalidated leg.",
+      "type": "C",
+      "target": "interaction_delta on `range_expansion`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PG-06",
+      "model": "progression",
+      "premise": "`measured_move_targets` target-hit state lowers forward `range_atr` relative to pending target.",
+      "type": "M",
+      "target": "range",
+      "source": "Implemented `measured_move_targets`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PG-07",
+      "model": "progression",
+      "premise": "`measured_move_targets` hit before invalidation increases `signal.ema_pair_cross` direction lift.",
+      "type": "C",
+      "target": "lift_delta on `ema_pair_cross`",
+      "source": "Implemented `measured_move_targets`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PG-08",
+      "model": "progression",
+      "premise": "Positive one-bar `progress` change ranks higher forward `abs_return_atr` than negative change.",
+      "type": "M",
+      "target": "abs_return",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PG-09",
+      "model": "progression",
+      "premise": "`leg_direction` agreement with `macd_state` increases `signal.macd_zero_cross` continuation lift.",
+      "type": "C",
+      "target": "lift_delta on `macd_zero_cross`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PG-10",
+      "model": "progression",
+      "premise": "`measured_move_targets` extension-level test produces stronger path reaction than a non-extension level.",
+      "type": "S",
+      "target": "path_reaction",
+      "source": "Implemented `measured_move_targets`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PT-01",
+      "model": "path",
+      "premise": "Fresh `bars_since_high` increases bearish `signal.momentum_zero_cross` continuation lift.",
+      "type": "C",
+      "target": "lift_delta on `momentum_zero_cross`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PT-02",
+      "model": "path",
+      "premise": "Fresh `bars_since_low` increases bullish `signal.momentum_zero_cross` continuation lift.",
+      "type": "C",
+      "target": "lift_delta on `momentum_zero_cross`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PT-03",
+      "model": "path",
+      "premise": "A stale high extreme with `range_position` near high increases bearish reversal lift relative to fresh extremes.",
+      "type": "C",
+      "target": "interaction_delta on `momentum_zero_cross`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PT-04",
+      "model": "path",
+      "premise": "A stale low extreme with `range_position` near low increases bullish reversal lift relative to fresh extremes.",
+      "type": "C",
+      "target": "interaction_delta on `momentum_zero_cross`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PT-05",
+      "model": "path",
+      "premise": "Long `run_length` increases `signal.momentum_threshold` directional continuation lift.",
+      "type": "C",
+      "target": "lift_delta on `momentum_threshold`",
+      "source": "Implemented `run_length`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PT-06",
+      "model": "path",
+      "premise": "Shallow `pullback_depth` increases `signal.trend_continuation` directional lift relative to deep pullbacks.",
+      "type": "C",
+      "target": "lift_delta on `trend_continuation`",
+      "source": "Implemented `pullback_depth`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PT-07",
+      "model": "path",
+      "premise": "High `bar_overlap_ratio` reduces `signal.trend_continuation` directional lift relative to low overlap.",
+      "type": "C",
+      "target": "lift_delta on `trend_continuation`",
+      "source": "Implemented `bar_overlap_ratio`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PT-08",
+      "model": "path",
+      "premise": "Low `range_compression_ratio` increases the `signal.range_expansion` forward `range_atr` effect.",
+      "type": "C",
+      "target": "interaction_delta on `range_expansion`",
+      "source": "Implemented `range_compression_ratio`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PT-09",
+      "model": "path",
+      "premise": "Low `bar_overlap_ratio` combined with long `run_length` increases `signal.ema_pair_cross` directional lift.",
+      "type": "C",
+      "target": "lift_delta on `ema_pair_cross`",
+      "source": "Implemented `bar_overlap_ratio`, `run_length`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "PT-10",
+      "model": "path",
+      "premise": "High `choppiness_index` reduces `signal.momentum_zero_cross` continuation lift.",
+      "type": "C",
+      "target": "lift_delta on `momentum_zero_cross`",
+      "source": "Implemented `choppiness_index` (ADR required for log)",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CA-01",
+      "model": "cross-asset",
+      "premise": "Positive `signal.relative_strength_cross` predicts positive `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing panel; promotion required",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CA-02",
+      "model": "cross-asset",
+      "premise": "Positive `signal.lead_lag_cross` predicts positive `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing panel; promotion required",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CA-03",
+      "model": "cross-asset",
+      "premise": "High `breadth` half ranks higher forward `range_atr` than low half.",
+      "type": "M",
+      "target": "range",
+      "source": "Existing panel; promotion required",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CA-04",
+      "model": "cross-asset",
+      "premise": "High `co_movement` reduces `signal.trend_continuation` directional lift relative to low.",
+      "type": "C",
+      "target": "lift_delta on `trend_continuation`",
+      "source": "Existing panel; promotion required",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CA-05",
+      "model": "cross-asset",
+      "premise": "High `dispersion` ranks higher forward `range_atr` than low dispersion.",
+      "type": "M",
+      "target": "range",
+      "source": "Existing panel; promotion required",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CA-06",
+      "model": "cross-asset",
+      "premise": "Positive `relative_strength_slope` predicts positive `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Implemented `relative_strength_slope`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CA-07",
+      "model": "cross-asset",
+      "premise": "Active `leadership_rotation` predicts reversal `barrier_net` in the rotated instrument.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Implemented `leadership_rotation`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CA-08",
+      "model": "cross-asset",
+      "premise": "Extreme `cross_asset_spread` increases reversal lift of `signal.ema_pair_cross` relative to moderate spread.",
+      "type": "C",
+      "target": "interaction_delta on `ema_pair_cross`",
+      "source": "Implemented `cross_asset_spread`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CA-09",
+      "model": "cross-asset",
+      "premise": "`signal.relative_strength_cross` aligned with `signal.breadth_cross` has higher directional lift than disagreement.",
+      "type": "C",
+      "target": "lift_delta on `relative_strength_cross`",
+      "source": "Existing panel; promotion required",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CA-10",
+      "model": "cross-asset",
+      "premise": "Positive `lead_lag` increases the `signal.momentum_threshold` forward `range_atr` effect.",
+      "type": "C",
+      "target": "interaction_delta on `momentum_threshold`",
+      "source": "Existing panel; promotion required",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "SE-01",
+      "model": "session",
+      "premise": "`signal.opening_range_breakout` predicts continuation `barrier_net`.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "SE-02",
+      "model": "session",
+      "premise": "`signal.opening_range_breakout` raises forward `range_atr` versus matched non-event bars.",
+      "type": "M",
+      "target": "range",
+      "source": "Existing (replacement for retired `CELL-09` overlap)",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "SE-03",
+      "model": "session",
+      "premise": "High `opening_range_atr` increases `signal.opening_range_breakout` directional lift.",
+      "type": "C",
+      "target": "lift_delta on `opening_range_breakout`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "SE-04",
+      "model": "session",
+      "premise": "High `session_range_atr` increases the `signal.opening_range_breakout` forward `range_atr` effect.",
+      "type": "C",
+      "target": "interaction_delta on `opening_range_breakout`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "SE-05",
+      "model": "session",
+      "premise": "Overnight return aligned with opening-range breakout direction increases continuation lift.",
+      "type": "C",
+      "target": "lift_delta on `opening_range_breakout`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "SE-06",
+      "model": "session",
+      "premise": "Overnight/intraday return disagreement increases `signal.opening_range_fade` reversal lift.",
+      "type": "C",
+      "target": "lift_delta on `opening_range_fade`",
+      "source": "Existing",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "SE-07",
+      "model": "session",
+      "premise": "High `time_of_day_baseline` range increases `signal.opening_range_breakout` forward `range_atr`.",
+      "type": "C",
+      "target": "interaction_delta on `opening_range_breakout`",
+      "source": "Implemented `time_of_day_baseline`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "SE-08",
+      "model": "session",
+      "premise": "`session_opening_gap` aligned with opening-range breakout direction predicts higher `barrier_net` than opposed gap.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Implemented `session_opening_gap`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "SE-09",
+      "model": "session",
+      "premise": "High `session_overlap` changes `signal.opening_range_fade` reversal lift relative to low overlap.",
+      "type": "C",
+      "target": "lift_delta on `opening_range_fade`",
+      "source": "Implemented `session_overlap`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "SE-10",
+      "model": "session",
+      "premise": "`opening_range_extension` beyond the range raises continuation `barrier_net` versus unextended breakout.",
+      "type": "D",
+      "target": "barrier_net",
+      "source": "Implemented `opening_range_extension`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CL-01",
+      "model": "calendar",
+      "premise": "`calendar_bucket` Monday differs from other weekdays in `signal.ema_pair_cross` directional lift.",
+      "type": "C",
+      "target": "lift_delta on `ema_pair_cross`",
+      "source": "Existing `calendar_bucket`; promotion needed",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CL-02",
+      "model": "calendar",
+      "premise": "`calendar_bucket` January differs from other months in `signal.momentum_zero_cross` directional lift.",
+      "type": "C",
+      "target": "lift_delta on `momentum_zero_cross`",
+      "source": "Existing `calendar_bucket`; promotion needed",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CL-03",
+      "model": "calendar",
+      "premise": "High `calendar_seasonality_baseline` weekday range increases the `signal.range_expansion` forward `range_atr` effect.",
+      "type": "C",
+      "target": "interaction_delta on `range_expansion`",
+      "source": "Implemented `calendar_seasonality_baseline`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CL-04",
+      "model": "calendar",
+      "premise": "Low `calendar_seasonality_baseline` weekday range changes the `signal.atr_compression` forward `range_atr` effect.",
+      "type": "C",
+      "target": "interaction_delta on `atr_compression`",
+      "source": "Implemented `calendar_seasonality_baseline`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CL-05",
+      "model": "calendar",
+      "premise": "High `calendar_seasonality_baseline` month range increases `signal.opening_range_breakout` directional lift.",
+      "type": "C",
+      "target": "lift_delta on `opening_range_breakout`",
+      "source": "Implemented `calendar_seasonality_baseline`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CL-06",
+      "model": "calendar",
+      "premise": "Month-turn `calendar_seasonality_baseline` changes the `signal.rvol_expansion` forward `range_atr` effect.",
+      "type": "C",
+      "target": "interaction_delta on `rvol_expansion`",
+      "source": "Implemented `calendar_seasonality_baseline`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CL-07",
+      "model": "calendar",
+      "premise": "Quarter-end versus mid-quarter changes `signal.absorption_break` continuation lift.",
+      "type": "C",
+      "target": "lift_delta on `absorption_break`",
+      "source": "Implemented `calendar_seasonality_baseline`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CL-08",
+      "model": "calendar",
+      "premise": "Weekday `calendar_bucket` changes `signal.climax_reversal` reversal lift.",
+      "type": "C",
+      "target": "lift_delta on `climax_reversal`",
+      "source": "Existing `calendar_bucket`; promotion needed",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CL-09",
+      "model": "calendar",
+      "premise": "High-volatility month `calendar_seasonality_baseline` changes `signal.rsi_threshold` directional lift.",
+      "type": "C",
+      "target": "lift_delta on `rsi_threshold`",
+      "source": "Implemented `calendar_seasonality_baseline`",
+      "status": "pending_preregistration"
+    },
+    {
+      "cell_id": "CL-10",
+      "model": "calendar",
+      "premise": "Weekday `calendar_seasonality_baseline` changes `signal.vwap_reclaim` continuation lift.",
+      "type": "C",
+      "target": "lift_delta on `vwap_reclaim`",
+      "source": "Implemented `calendar_seasonality_baseline`",
+      "status": "pending_preregistration"
+    }
+  ]
+}

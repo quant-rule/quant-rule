@@ -155,6 +155,16 @@ pub fn available() -> Vec<Migration> {
             name: "reset-baseline-tombstone",
             sql: include_str!("../migrations/0035_reset_baseline_tombstone.sql"),
         },
+        Migration {
+            version: 36,
+            name: "model-governance",
+            sql: include_str!("../migrations/0036_model_governance.sql"),
+        },
+        Migration {
+            version: 37,
+            name: "model-selection-stage",
+            sql: include_str!("../migrations/0037_model_selection.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -199,7 +209,7 @@ mod tests {
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
             vec![
                 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-                31, 32, 33, 34, 35
+                31, 32, 33, 34, 35, 36, 37
             ]
         );
     }
@@ -225,9 +235,47 @@ mod tests {
             versions,
             vec![
                 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-                30, 31, 32, 33, 34, 35
+                30, 31, 32, 33, 34, 35, 36, 37
             ]
         );
+    }
+
+    #[test]
+
+    fn the_model_governance_migration_is_registered() {
+        let available = available();
+        let migration = available
+            .iter()
+            .find(|migration| migration.version == 36)
+            .expect("migration 36");
+        assert_eq!(migration.name, "model-governance");
+        for table in [
+            "research.programme_versions",
+            "research.experiment_ledger",
+            "research.evidence_records",
+            "research.validator_decisions",
+            "research.acceptance_decisions",
+            "research.research_probes",
+        ] {
+            assert!(
+                migration.sql.contains(table),
+                "migration 36 must create {table}"
+            );
+        }
+        assert!(migration.sql.contains("append-only"));
+        assert!(migration.sql.contains("PROGRAM-2026-12-17-01"));
+    }
+
+    #[test]
+    fn the_model_selection_stage_migration_is_registered() {
+        let available = available();
+        let migration = available
+            .iter()
+            .find(|migration| migration.version == 37)
+            .expect("migration 37");
+        assert_eq!(migration.name, "model-selection-stage");
+        assert!(migration.sql.contains("stage.selection_artifacts"));
+        assert!(migration.sql.contains("model_artifacts"));
     }
 
     #[test]

@@ -127,6 +127,66 @@ pub const ICHIMOKU_SOURCE_CODE: u16 = 62;
 pub const BOLLINGER_SOURCE_CODE: u16 = 63;
 /// Chaikin volatility.
 pub const CHAIKIN_VOLATILITY_SOURCE_CODE: u16 = 64;
+/// Stochastic oscillator.
+pub const STOCHASTIC_SOURCE_CODE: u16 = 65;
+/// Commodity Channel Index.
+pub const CCI_SOURCE_CODE: u16 = 66;
+/// True Strength Index.
+pub const TSI_SOURCE_CODE: u16 = 67;
+/// Historical extreme range ratio.
+pub const HISTORICAL_EXTREME_RANGE_RATIO_SOURCE_CODE: u16 = 68;
+/// Adverse close streak.
+pub const ADVERSE_CLOSE_STREAK_SOURCE_CODE: u16 = 69;
+/// Anchored VWAP.
+pub const ANCHORED_VWAP_SOURCE_CODE: u16 = 70;
+/// Time-of-day relative volume.
+pub const RVOL_TIME_OF_DAY_SOURCE_CODE: u16 = 71;
+/// High activity with limited progress.
+pub const HIGH_ACTIVITY_LIMITED_PROGRESS_SOURCE_CODE: u16 = 72;
+/// Force index.
+pub const FORCE_INDEX_SOURCE_CODE: u16 = 73;
+/// Chaikin oscillator.
+pub const CHAIKIN_OSCILLATOR_SOURCE_CODE: u16 = 74;
+/// Close-location volume pressure.
+pub const CLOSE_LOCATION_VOLUME_PRESSURE_SOURCE_CODE: u16 = 75;
+/// Price impact proxy.
+pub const PRICE_IMPACT_PROXY_SOURCE_CODE: u16 = 76;
+/// Volume per range.
+pub const VOLUME_PER_RANGE_SOURCE_CODE: u16 = 77;
+/// Confirmed pivot rejection.
+pub const CONFIRMED_PIVOT_REJECTION_SOURCE_CODE: u16 = 78;
+/// Chart pattern.
+pub const CHART_PATTERN_SOURCE_CODE: u16 = 79;
+/// Equal highs/lows cluster.
+pub const EQUAL_HIGHS_LOWS_SOURCE_CODE: u16 = 80;
+/// Measured move targets.
+pub const MEASURED_MOVE_TARGETS_SOURCE_CODE: u16 = 81;
+/// Run length.
+pub const RUN_LENGTH_SOURCE_CODE: u16 = 82;
+/// Pullback depth.
+pub const PULLBACK_DEPTH_SOURCE_CODE: u16 = 83;
+/// Bar overlap ratio.
+pub const BAR_OVERLAP_RATIO_SOURCE_CODE: u16 = 84;
+/// Range compression ratio.
+pub const RANGE_COMPRESSION_RATIO_SOURCE_CODE: u16 = 85;
+/// Choppiness index.
+pub const CHOPPINESS_INDEX_SOURCE_CODE: u16 = 86;
+/// Relative-strength slope.
+pub const RELATIVE_STRENGTH_SLOPE_SOURCE_CODE: u16 = 87;
+/// Leadership rotation.
+pub const LEADERSHIP_ROTATION_SOURCE_CODE: u16 = 88;
+/// Cross-asset spread.
+pub const CROSS_ASSET_SPREAD_SOURCE_CODE: u16 = 89;
+/// Time-of-day baseline.
+pub const TIME_OF_DAY_BASELINE_SOURCE_CODE: u16 = 90;
+/// Session opening gap.
+pub const SESSION_OPENING_GAP_SOURCE_CODE: u16 = 91;
+/// Session overlap.
+pub const SESSION_OVERLAP_SOURCE_CODE: u16 = 92;
+/// Opening range extension.
+pub const OPENING_RANGE_EXTENSION_SOURCE_CODE: u16 = 93;
+/// Calendar seasonality baseline.
+pub const CALENDAR_SEASONALITY_BASELINE_SOURCE_CODE: u16 = 94;
 
 /// Every source code the model currently emits.
 pub const ALL: &[u16] = &[
@@ -189,6 +249,36 @@ pub const ALL: &[u16] = &[
     ICHIMOKU_SOURCE_CODE,
     BOLLINGER_SOURCE_CODE,
     CHAIKIN_VOLATILITY_SOURCE_CODE,
+    STOCHASTIC_SOURCE_CODE,
+    CCI_SOURCE_CODE,
+    TSI_SOURCE_CODE,
+    HISTORICAL_EXTREME_RANGE_RATIO_SOURCE_CODE,
+    ADVERSE_CLOSE_STREAK_SOURCE_CODE,
+    ANCHORED_VWAP_SOURCE_CODE,
+    RVOL_TIME_OF_DAY_SOURCE_CODE,
+    HIGH_ACTIVITY_LIMITED_PROGRESS_SOURCE_CODE,
+    FORCE_INDEX_SOURCE_CODE,
+    CHAIKIN_OSCILLATOR_SOURCE_CODE,
+    CLOSE_LOCATION_VOLUME_PRESSURE_SOURCE_CODE,
+    PRICE_IMPACT_PROXY_SOURCE_CODE,
+    VOLUME_PER_RANGE_SOURCE_CODE,
+    CONFIRMED_PIVOT_REJECTION_SOURCE_CODE,
+    CHART_PATTERN_SOURCE_CODE,
+    EQUAL_HIGHS_LOWS_SOURCE_CODE,
+    MEASURED_MOVE_TARGETS_SOURCE_CODE,
+    RUN_LENGTH_SOURCE_CODE,
+    PULLBACK_DEPTH_SOURCE_CODE,
+    BAR_OVERLAP_RATIO_SOURCE_CODE,
+    RANGE_COMPRESSION_RATIO_SOURCE_CODE,
+    CHOPPINESS_INDEX_SOURCE_CODE,
+    RELATIVE_STRENGTH_SLOPE_SOURCE_CODE,
+    LEADERSHIP_ROTATION_SOURCE_CODE,
+    CROSS_ASSET_SPREAD_SOURCE_CODE,
+    TIME_OF_DAY_BASELINE_SOURCE_CODE,
+    SESSION_OPENING_GAP_SOURCE_CODE,
+    SESSION_OVERLAP_SOURCE_CODE,
+    OPENING_RANGE_EXTENSION_SOURCE_CODE,
+    CALENDAR_SEASONALITY_BASELINE_SOURCE_CODE,
 ];
 
 #[cfg(test)]
@@ -200,7 +290,7 @@ mod tests {
         let mut seen = std::collections::BTreeSet::new();
         for code in ALL.iter().copied() {
             assert!(
-                (1..=64).contains(&code),
+                (1..=94).contains(&code),
                 "source code {code} is out of range"
             );
             assert!(seen.insert(code), "source code {code} is duplicated");

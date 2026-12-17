@@ -47,6 +47,18 @@ pub struct StrategyRunRequest<'a> {
     pub data_version_digest: Option<&'a str>,
 }
 
+/// One multi-model `strategy run` request.
+pub struct StrategyModelsRequest<'a> {
+    /// The model bundle directories; their outputs are merged fail-closed.
+    pub models: &'a [PathBuf],
+    /// The strategy configuration path.
+    pub strategy: &'a Path,
+    /// The output root; the first model bundle's parent when `None`.
+    pub out: Option<&'a Path>,
+    /// The content identity of the input candles, when the caller knows it.
+    pub data_version_digest: Option<&'a str>,
+}
+
 /// The written decisions bundle.
 pub struct StrategyOutcome {
     /// The bundle root.
@@ -204,8 +216,55 @@ pub fn explain(request: &StrategyExplainRequest<'_>) -> Result<Value, StrategyRu
 /// the engine needs execution feedback, the output target is unavailable, or
 /// the writer fails.
 pub fn run(request: &StrategyRunRequest<'_>) -> Result<StrategyOutcome, StrategyRunError> {
+    let (config, config_id) = load_run_strategy(request.strategy)?;
+    let bundle = ModelBundle::load(request.model).map_err(StrategyRunError::Model)?;
+    let default_root = request
+        .model
+        .parent()
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| PathBuf::from("."));
+    run_bundle(
+        &bundle,
+        config,
+        &config_id,
+        request.out,
+        request.data_version_digest,
+        default_root,
+    )
+}
+
+/// Writes the decisions bundle for one or more model bundles.
+///
+/// # Errors
+///
+/// Returns [`StrategyRunError`] when the strategy or model bundles are invalid,
+/// the engine needs execution feedback, the output target is unavailable, or
+/// the writer fails.
+pub fn run_models(
+    request: &StrategyModelsRequest<'_>,
+) -> Result<StrategyOutcome, StrategyRunError> {
+    let (config, config_id) = load_run_strategy(request.strategy)?;
+    let paths: Vec<&Path> = request.models.iter().map(PathBuf::as_path).collect();
+    let bundle = ModelBundle::load_many(&paths).map_err(StrategyRunError::Model)?;
+    let default_root = request
+        .models
+        .first()
+        .and_then(|model| model.parent())
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| PathBuf::from("."));
+    run_bundle(
+        &bundle,
+        config,
+        &config_id,
+        request.out,
+        request.data_version_digest,
+        default_root,
+    )
+}
+
+fn load_run_strategy(strategy: &Path) -> Result<(StrategyConfig, String), StrategyRunError> {
     let (config, config_id) =
-        crate::config::load_strategy(request.strategy).map_err(StrategyRunError::Config)?;
+        crate::config::load_strategy(strategy).map_err(StrategyRunError::Config)?;
     if config.engine_name() == "compression_bracket" {
         return Err(StrategyRunError::UnsupportedEngine {
             engine: "compression_bracket",
@@ -218,7 +277,17 @@ pub fn run(request: &StrategyRunRequest<'_>) -> Result<StrategyOutcome, Strategy
             reason: "the giveback exit needs entry and excursion data; use the coupled run",
         });
     }
-    let bundle = ModelBundle::load(request.model).map_err(StrategyRunError::Model)?;
+    Ok((config, config_id))
+}
+
+fn run_bundle(
+    bundle: &ModelBundle,
+    config: StrategyConfig,
+    config_id: &str,
+    out: Option<&Path>,
+    data_version_digest: Option<&str>,
+    default_root: PathBuf,
+) -> Result<StrategyOutcome, StrategyRunError> {
     super::context::validate_context(&config, None, |timeframe| {
         bundle.contains_timeframe(timeframe)
     })?;
@@ -238,19 +307,7 @@ pub fn run(request: &StrategyRunRequest<'_>) -> Result<StrategyOutcome, Strategy
         .iter()
         .map(|timeframe| u64::from(timeframe.seconds()))
         .collect();
-    let root = request
-        .out
-        .map_or_else(
-            || {
-                request
-                    .model
-                    .parent()
-                    .map(Path::to_path_buf)
-                    .unwrap_or_else(|| PathBuf::from("."))
-            },
-            Path::to_path_buf,
-        )
-        .join("strategy");
+    let root = out.map_or(default_root, Path::to_path_buf).join("strategy");
     render_report::ensure_available(&root).map_err(StrategyRunError::Bundle)?;
 
     let mut position = StrategyPosition::flat();
@@ -298,9 +355,9 @@ pub fn run(request: &StrategyRunRequest<'_>) -> Result<StrategyOutcome, Strategy
 
     let meta = StrategyArtifactMeta {
         data_version: &bundle.data_version,
-        data_version_digest: request.data_version_digest,
+        data_version_digest,
         model_config_id: &bundle.config_id,
-        strategy_config_id: &config_id,
+        strategy_config_id: config_id,
         period_from: bundle.period_from.as_deref(),
         period_to: bundle.period_to.as_deref(),
         strategy_id: config.id.as_deref(),

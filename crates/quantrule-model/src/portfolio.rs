@@ -50,9 +50,9 @@ pub fn candidate_model(line: &str) -> Option<DomainModelManifest> {
 
 /// Candidate lines whose published outputs fit the single-series model run.
 ///
-/// `liquidity` has no active registry indicator yet and `cross-asset` needs
-/// point-in-time panel inputs outside the single-series model run; both remain
-/// planned until their separate artifact contracts are implemented.
+/// Every candidate line is executable: fourteen over the single-series model
+/// run and `cross-asset` over a point-in-time `quantrule.model-spec/v2` panel
+/// run.
 const EXECUTABLE_MODELS: &[&str] = &[
     "trend",
     "momentum",
@@ -61,10 +61,12 @@ const EXECUTABLE_MODELS: &[&str] = &[
     "volume",
     "participation",
     "flow",
+    "liquidity",
     "price-action",
     "structure",
     "progression",
     "path",
+    "cross-asset",
     "session",
     "calendar",
 ];
@@ -183,10 +185,12 @@ pub fn artifact_reading_columns(line: &str) -> Option<&'static [&'static str]> {
         "volume" => Some(VOLUME_COLUMNS),
         "participation" => Some(PARTICIPATION_COLUMNS),
         "flow" => Some(FLOW_COLUMNS),
+        "liquidity" => Some(LIQUIDITY_COLUMNS),
         "price-action" => Some(PRICE_ACTION_COLUMNS),
         "structure" => Some(STRUCTURE_COLUMNS),
         "progression" => Some(PROGRESSION_COLUMNS),
         "path" => Some(PATH_COLUMNS),
+        "cross-asset" => Some(CROSS_ASSET_COLUMNS),
         "session" => Some(SESSION_COLUMNS),
         "calendar" => Some(CALENDAR_COLUMNS),
         _ => None,
@@ -301,6 +305,10 @@ const MOMENTUM_COLUMNS: &[&str] = &[
     "roc",
     "momentum_atr",
     "momentum_atr_slope",
+    "stochastic_k",
+    "stochastic_d",
+    "cci",
+    "tsi",
 ];
 
 const RISK_COLUMNS: &[&str] = &[
@@ -315,6 +323,8 @@ const RISK_COLUMNS: &[&str] = &[
     "downside_risk",
     "risk_regime",
     "drawdown_atr",
+    "historical_extreme_range_ratio",
+    "adverse_close_streak",
 ];
 
 const VOLUME_COLUMNS: &[&str] = &[
@@ -339,6 +349,7 @@ const VOLUME_COLUMNS: &[&str] = &[
     "profile_skew",
     "profile_concentration",
     "poc_migration",
+    "anchored_vwap",
 ];
 
 const PARTICIPATION_COLUMNS: &[&str] = &[
@@ -362,6 +373,9 @@ const PARTICIPATION_COLUMNS: &[&str] = &[
     "absorption_flag",
     "absorption_direction",
     "absorption_strength",
+    "rvol_time_of_day",
+    "high_activity_limited_progress_flag",
+    "high_activity_limited_progress_direction",
 ];
 
 const FLOW_COLUMNS: &[&str] = &[
@@ -381,6 +395,23 @@ const FLOW_COLUMNS: &[&str] = &[
     "mfi",
     "ad_line",
     "ad_ma",
+    "force_index",
+    "chaikin_oscillator",
+];
+
+const LIQUIDITY_COLUMNS: &[&str] = &[
+    "timeframe_secs",
+    "bar",
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "close_location_volume_pressure",
+    "price_impact_proxy",
+    "volume_per_range",
+    "confirmed_pivot_rejection",
 ];
 
 const PRICE_ACTION_COLUMNS: &[&str] = &[
@@ -400,6 +431,8 @@ const PRICE_ACTION_COLUMNS: &[&str] = &[
     "pattern_direction",
     "gap_atr",
     "gap_filled",
+    "chart_pattern_code",
+    "chart_pattern_direction",
 ];
 
 const STRUCTURE_COLUMNS: &[&str] = &[
@@ -444,6 +477,8 @@ const STRUCTURE_COLUMNS: &[&str] = &[
     "aroon_up",
     "aroon_down",
     "aroon_osc",
+    "equal_highs_lows_flag",
+    "equal_highs_lows_level",
 ];
 
 const PROGRESSION_COLUMNS: &[&str] = &[
@@ -460,6 +495,8 @@ const PROGRESSION_COLUMNS: &[&str] = &[
     "progress",
     "leg_direction",
     "progression_lifecycle_code",
+    "measured_move_target",
+    "measured_move_target_state",
 ];
 
 const PATH_COLUMNS: &[&str] = &[
@@ -476,6 +513,31 @@ const PATH_COLUMNS: &[&str] = &[
     "bars_since_high",
     "bars_since_low",
     "range_position",
+    "run_length",
+    "pullback_depth",
+    "bar_overlap_ratio",
+    "range_compression_ratio",
+    "choppiness_index",
+];
+
+const CROSS_ASSET_COLUMNS: &[&str] = &[
+    "timeframe_secs",
+    "bar",
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "relative_strength",
+    "leader_return",
+    "lead_lag",
+    "breadth",
+    "co_movement",
+    "dispersion",
+    "relative_strength_slope",
+    "leadership_rotation",
+    "cross_asset_spread",
 ];
 
 const SESSION_COLUMNS: &[&str] = &[
@@ -496,6 +558,10 @@ const SESSION_COLUMNS: &[&str] = &[
     "overnight_return",
     "intraday_return",
     "session_range_atr",
+    "time_of_day_baseline",
+    "session_opening_gap",
+    "session_overlap",
+    "opening_range_extension",
 ];
 
 const CALENDAR_COLUMNS: &[&str] = &[
@@ -508,6 +574,7 @@ const CALENDAR_COLUMNS: &[&str] = &[
     "close",
     "volume",
     "calendar_bucket",
+    "calendar_seasonality_baseline",
 ];
 
 #[cfg(test)]
@@ -545,8 +612,8 @@ mod tests {
         assert!(is_executable_model("path"));
         assert!(is_executable_model("session"));
         assert!(is_executable_model("calendar"));
-        assert!(!is_executable_model("cross-asset"));
-        assert!(!is_executable_model("liquidity"));
+        assert!(is_executable_model("cross-asset"));
+        assert!(is_executable_model("liquidity"));
     }
 
     #[test]
@@ -569,7 +636,7 @@ mod tests {
             }
             total_indicators += indicators.len();
         }
-        assert_eq!(total_indicators, 56);
+        assert_eq!(total_indicators, 86);
         let mut total_events = 0_usize;
         for model in candidate_models() {
             let events = artifact_event_codes(model.line);
@@ -579,7 +646,7 @@ mod tests {
                 total_events += 1;
             }
         }
-        assert_eq!(total_events, 157);
+        assert_eq!(total_events, 174);
         assert_eq!(super::events_for_model("trend").len(), 9);
         assert_eq!(super::events_for_model("volatility").len(), 18);
     }
@@ -639,10 +706,12 @@ mod tests {
             "volume",
             "participation",
             "flow",
+            "liquidity",
             "price-action",
             "structure",
             "progression",
             "path",
+            "cross-asset",
             "session",
             "calendar",
         ] {
@@ -705,9 +774,17 @@ mod tests {
         assert!(calendar.contains(&"calendar_bucket"));
         assert!(!calendar.contains(&"session_code"));
 
-        assert!(artifact_reading_columns("cross-asset").is_none());
-        assert!(artifact_event_codes("cross-asset").is_none());
-        assert!(artifact_reading_columns("liquidity").is_none());
-        assert!(artifact_event_codes("liquidity").is_none());
+        let cross_asset = artifact_reading_columns("cross-asset").expect("cross-asset slice");
+        assert!(cross_asset.contains(&"relative_strength"));
+        assert!(cross_asset.contains(&"relative_strength_slope"));
+        assert!(cross_asset.contains(&"leadership_rotation"));
+        assert!(cross_asset.contains(&"cross_asset_spread"));
+        assert!(artifact_event_codes("cross-asset").is_some());
+        let liquidity = artifact_reading_columns("liquidity").expect("liquidity slice");
+        assert!(liquidity.contains(&"close_location_volume_pressure"));
+        assert!(liquidity.contains(&"price_impact_proxy"));
+        assert!(liquidity.contains(&"volume_per_range"));
+        assert!(liquidity.contains(&"confirmed_pivot_rejection"));
+        assert!(artifact_event_codes("liquidity").is_some());
     }
 }

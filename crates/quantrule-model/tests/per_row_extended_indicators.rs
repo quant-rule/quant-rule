@@ -619,3 +619,256 @@ fn chaikin_volatility_row_contract() {
         vec![("chaikin_volatility", readings.chaikin_volatility.clone())]
     });
 }
+
+fn compute_domain(
+    candles: &[Candle],
+) -> (ExtendedReadings, quantrule_model::sessions::SessionReadings) {
+    let readings = Readings::compute_with_config(candles, &ReadingsConfig::DEFAULT);
+    let extended = ExtendedReadings::compute(candles, &readings, &ExtendedConfig::DEFAULT);
+    let sessions = quantrule_model::sessions::SessionReadings::compute(
+        candles,
+        &readings,
+        &quantrule_model::sessions::SessionConfig::utc(),
+    );
+    (extended, sessions)
+}
+
+fn assert_domain_indicator(
+    id: &str,
+    columns: impl Fn(&ExtendedReadings, &quantrule_model::sessions::SessionReadings) -> Columns,
+) {
+    let candles = load_candles();
+    let fixture = load_fixture(include_str!("fixtures/extended_domain_readings_golden.csv"));
+    assert_eq!(fixture.rows.len(), candles.len(), "{id} fixture length");
+    let (extended, sessions) = compute_domain(&candles);
+    let full = columns(&extended, &sessions);
+    for (name, series) in &full {
+        let column = fixture.column(name);
+        assert_column(series, &fixture, column, &format!("{id}.{name}"));
+    }
+    let (again_extended, again_sessions) = compute_domain(&candles);
+    let again = columns(&again_extended, &again_sessions);
+    for ((name, series), (_, again_series)) in full.iter().zip(&again) {
+        for bar in 0..series.len() {
+            assert_series_bits(again_series, series, &format!("{id}.{name}"), bar);
+        }
+    }
+    let (prefix_extended, prefix_sessions) = compute_domain(&candles[..CUTOFF]);
+    let prefix = columns(&prefix_extended, &prefix_sessions);
+    for ((name, series), (_, prefix_series)) in full.iter().zip(&prefix) {
+        for bar in 0..CUTOFF {
+            assert_series_bits(prefix_series, series, &format!("{id}.{name} prefix"), bar);
+        }
+    }
+    let (empty_extended, empty_sessions) = compute_domain(&[]);
+    let single = compute_domain(&candles[..1]);
+    let short = compute_domain(&candles[..10]);
+    let empty = columns(&empty_extended, &empty_sessions);
+    let single_cols = columns(&single.0, &single.1);
+    let short_cols = columns(&short.0, &short.1);
+    for (((name, series), (_, empty_series)), ((_, single_series), (_, short_series))) in full
+        .iter()
+        .zip(&empty)
+        .zip(single_cols.iter().zip(&short_cols))
+    {
+        assert_eq!(empty_series.len(), 0, "{id}.{name} empty");
+        assert_eq!(single_series.len(), 1, "{id}.{name} single");
+        assert_eq!(short_series.len(), 10, "{id}.{name} short");
+        assert_eq!(series.len(), candles.len(), "{id}.{name} full");
+    }
+}
+
+#[test]
+fn stochastic_row_contract() {
+    assert_domain_indicator("stochastic", |e, _| {
+        vec![
+            ("stochastic_k", e.stochastic_k.clone()),
+            ("stochastic_d", e.stochastic_d.clone()),
+        ]
+    });
+}
+#[test]
+fn cci_row_contract() {
+    assert_domain_indicator("cci", |e, _| vec![("cci", e.cci.clone())]);
+}
+#[test]
+fn tsi_row_contract() {
+    assert_domain_indicator("tsi", |e, _| vec![("tsi", e.tsi.clone())]);
+}
+#[test]
+fn historical_extreme_range_ratio_row_contract() {
+    assert_domain_indicator("historical_extreme_range_ratio", |e, _| {
+        vec![(
+            "historical_extreme_range_ratio",
+            e.historical_extreme_range_ratio.clone(),
+        )]
+    });
+}
+#[test]
+fn adverse_close_streak_row_contract() {
+    assert_domain_indicator("adverse_close_streak", |e, _| {
+        vec![("adverse_close_streak", e.adverse_close_streak.clone())]
+    });
+}
+#[test]
+fn anchored_vwap_row_contract() {
+    assert_domain_indicator("anchored_vwap", |e, _| {
+        vec![("anchored_vwap", e.anchored_vwap.clone())]
+    });
+}
+#[test]
+fn rvol_time_of_day_row_contract() {
+    assert_domain_indicator("rvol_time_of_day", |e, _| {
+        vec![("rvol_time_of_day", e.rvol_time_of_day.clone())]
+    });
+}
+#[test]
+fn high_activity_limited_progress_row_contract() {
+    assert_domain_indicator("high_activity_limited_progress", |e, _| {
+        vec![
+            (
+                "high_activity_limited_progress_flag",
+                e.high_activity_limited_progress_flag.clone(),
+            ),
+            (
+                "high_activity_limited_progress_direction",
+                e.high_activity_limited_progress_direction.clone(),
+            ),
+        ]
+    });
+}
+#[test]
+fn force_index_row_contract() {
+    assert_domain_indicator("force_index", |e, _| {
+        vec![("force_index", e.force_index.clone())]
+    });
+}
+#[test]
+fn chaikin_oscillator_row_contract() {
+    assert_domain_indicator("chaikin_oscillator", |e, _| {
+        vec![("chaikin_oscillator", e.chaikin_oscillator.clone())]
+    });
+}
+#[test]
+fn close_location_volume_pressure_row_contract() {
+    assert_domain_indicator("close_location_volume_pressure", |e, _| {
+        vec![(
+            "close_location_volume_pressure",
+            e.close_location_volume_pressure.clone(),
+        )]
+    });
+}
+#[test]
+fn price_impact_proxy_row_contract() {
+    assert_domain_indicator("price_impact_proxy", |e, _| {
+        vec![("price_impact_proxy", e.price_impact_proxy.clone())]
+    });
+}
+#[test]
+fn volume_per_range_row_contract() {
+    assert_domain_indicator("volume_per_range", |e, _| {
+        vec![("volume_per_range", e.volume_per_range.clone())]
+    });
+}
+#[test]
+fn confirmed_pivot_rejection_row_contract() {
+    assert_domain_indicator("confirmed_pivot_rejection", |e, _| {
+        vec![(
+            "confirmed_pivot_rejection",
+            e.confirmed_pivot_rejection.clone(),
+        )]
+    });
+}
+#[test]
+fn chart_pattern_row_contract() {
+    assert_domain_indicator("chart_pattern", |e, _| {
+        vec![
+            ("chart_pattern_code", e.chart_pattern_code.clone()),
+            ("chart_pattern_direction", e.chart_pattern_direction.clone()),
+        ]
+    });
+}
+#[test]
+fn equal_highs_lows_row_contract() {
+    assert_domain_indicator("equal_highs_lows", |e, _| {
+        vec![
+            ("equal_highs_lows_flag", e.equal_highs_lows_flag.clone()),
+            ("equal_highs_lows_level", e.equal_highs_lows_level.clone()),
+        ]
+    });
+}
+#[test]
+fn measured_move_targets_row_contract() {
+    assert_domain_indicator("measured_move_targets", |e, _| {
+        vec![
+            ("measured_move_target", e.measured_move_target.clone()),
+            (
+                "measured_move_target_state",
+                e.measured_move_target_state.clone(),
+            ),
+        ]
+    });
+}
+#[test]
+fn run_length_row_contract() {
+    assert_domain_indicator("run_length", |e, _| {
+        vec![("run_length", e.run_length.clone())]
+    });
+}
+#[test]
+fn pullback_depth_row_contract() {
+    assert_domain_indicator("pullback_depth", |e, _| {
+        vec![("pullback_depth", e.pullback_depth.clone())]
+    });
+}
+#[test]
+fn bar_overlap_ratio_row_contract() {
+    assert_domain_indicator("bar_overlap_ratio", |e, _| {
+        vec![("bar_overlap_ratio", e.bar_overlap_ratio.clone())]
+    });
+}
+#[test]
+fn range_compression_ratio_row_contract() {
+    assert_domain_indicator("range_compression_ratio", |e, _| {
+        vec![("range_compression_ratio", e.range_compression_ratio.clone())]
+    });
+}
+#[test]
+fn choppiness_index_row_contract() {
+    assert_domain_indicator("choppiness_index", |e, _| {
+        vec![("choppiness_index", e.choppiness_index.clone())]
+    });
+}
+#[test]
+fn time_of_day_baseline_row_contract() {
+    assert_domain_indicator("time_of_day_baseline", |_, s| {
+        vec![("time_of_day_baseline", s.time_of_day_baseline.clone())]
+    });
+}
+#[test]
+fn session_opening_gap_row_contract() {
+    assert_domain_indicator("session_opening_gap", |_, s| {
+        vec![("session_opening_gap", s.session_opening_gap.clone())]
+    });
+}
+#[test]
+fn session_overlap_row_contract() {
+    assert_domain_indicator("session_overlap", |_, s| {
+        vec![("session_overlap", s.session_overlap.clone())]
+    });
+}
+#[test]
+fn opening_range_extension_row_contract() {
+    assert_domain_indicator("opening_range_extension", |_, s| {
+        vec![("opening_range_extension", s.opening_range_extension.clone())]
+    });
+}
+#[test]
+fn calendar_seasonality_baseline_row_contract() {
+    assert_domain_indicator("calendar_seasonality_baseline", |_, s| {
+        vec![(
+            "calendar_seasonality_baseline",
+            s.calendar_seasonality_baseline.clone(),
+        )]
+    });
+}

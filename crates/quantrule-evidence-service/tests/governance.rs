@@ -1,0 +1,553 @@
+//! Multi-model research governance HTTP routes and immutability rules.
+
+mod common;
+mod research_routes_support;
+
+use axum::http::{Method, StatusCode};
+use common::body_bytes;
+use quantrule_api::{
+    AcceptanceDecision, EVIDENCE_CONTRACT_SCHEMA, EXPERIMENT_LEDGER_SCHEMA, EvidenceContract,
+    ExperimentLedgerEntry, RESEARCH_PROBE_SCHEMA, RESEARCH_PROGRAMME_SCHEMA, ResearchProbeManifest,
+    ResearchProgrammeVersion, ValidatorDecision,
+};
+use quantrule_research::ResearchProbe;
+use research_routes_support::harness;
+use serde_json::json;
+
+fn programme_version(version: u32, parent: Option<u32>) -> serde_json::Value {
+    serde_json::to_value(ResearchProgrammeVersion {
+        schema: RESEARCH_PROGRAMME_SCHEMA.to_owned(),
+        programme_id: "PROGRAM-2026-12-17-01".to_owned(),
+        version,
+        parent_version: parent,
+        error_control: "hierarchical FWER Bonferroni".to_owned(),
+        family_definition: "15 model families x 10 cells".to_owned(),
+        acceptance_rule: "model primary family plus programme correction".to_owned(),
+        error_budget: 0.05,
+        consumed_budget: 0.0,
+        model_families: 15,
+        primary_cells: 150,
+        frozen_date: "2026-12-17".to_owned(),
+        confirmatory_access: false,
+    })
+    .expect("programme version")
+}
+
+fn experiment() -> serde_json::Value {
+    serde_json::to_value(ExperimentLedgerEntry {
+        schema: EXPERIMENT_LEDGER_SCHEMA.to_owned(),
+        experiment_id: "EXP-0001".to_owned(),
+        preregistered_at: "2026-12-17T01:00:00Z".to_owned(),
+        config_hash: "sha256:aa".to_owned(),
+        code_hash: "sha256:bb".to_owned(),
+        parent_hypothesis: Some("TR-01".to_owned()),
+        partition: "model_dev".to_owned(),
+        result_ref: None,
+        amendment_of: None,
+        payload: json!({"indicator": "supertrend", "threshold": 0.0}),
+    })
+    .expect("experiment")
+}
+
+fn evidence(grade: &str, id: &str) -> serde_json::Value {
+    serde_json::to_value(EvidenceContract {
+        envelope: quantrule_api::ProvenanceEnvelope {
+            record_id: id.to_owned(),
+            schema_version: EVIDENCE_CONTRACT_SCHEMA.to_owned(),
+            owner: "trend".to_owned(),
+            source_version: "docs/registry/indicators.json@2026-12-17.2".to_owned(),
+            created_date: "2026-12-17".to_owned(),
+        },
+        evidence_id: id.to_owned(),
+        claim_id: "CLM-0237".to_owned(),
+        partition_keys: vec!["model_dev".to_owned()],
+        data_keys: vec!["sha256:data".to_owned()],
+        sample_count: 300,
+        cohort: "BTCUSDT".to_owned(),
+        measured_results: json!({"lift": 0.1}),
+        uncertainty: json!({"lower": 0.02}),
+        controls: json!({"shuffle_p": 0.001}),
+        correction_family: "PROGRAM-2026-12-17-01".to_owned(),
+        correction_method: "bonferroni".to_owned(),
+        corrected_thresholds: json!({"alpha": 0.000333}),
+        grade: grade.to_owned(),
+        validator_record: "VAL-1".to_owned(),
+        immutable_history: vec![json!({"seq": 1, "event": "recorded"})],
+    })
+    .expect("evidence")
+}
+
+fn validator(verdict: &str) -> serde_json::Value {
+    serde_json::to_value(ValidatorDecision {
+        decision_id: "VAL-1".to_owned(),
+        evidence_id: "E-1".to_owned(),
+        validator: "Quant Validator".to_owned(),
+        verdict: verdict.to_owned(),
+        date: "2026-12-17".to_owned(),
+    })
+    .expect("validator")
+}
+
+fn acceptance() -> serde_json::Value {
+    serde_json::to_value(AcceptanceDecision {
+        acceptance_id: "ACC-1".to_owned(),
+        evidence_id: "E-1".to_owned(),
+        decision_id: "VAL-1".to_owned(),
+        baseline_id: "MODEL-TREND-TEST-01".to_owned(),
+        accepted_by: "Human".to_owned(),
+        accepted_on: "2026-12-17".to_owned(),
+        scope: "trend supertrend flip claim".to_owned(),
+    })
+    .expect("acceptance")
+}
+
+fn probe_manifest() -> ResearchProbeManifest {
+    let probe = ResearchProbe::freeze(
+        "PROBE-2026-12-17-01",
+        "model:trend@2026-12-17",
+        vec!["CLM-0237".to_owned()],
+        "fixed fixture rules",
+        "fixture:control",
+        "fixture:execution",
+        "fixture:portfolio",
+    )
+    .expect("probe freezes");
+    let value = serde_json::to_value(probe).expect("probe json");
+    serde_json::from_value(value).expect("probe manifest")
+}
+
+#[tokio::test]
+async fn programme_versions_are_sequenced_immutable_and_idempotent() {
+    let harness = harness();
+    let path = "/research/governance/programmes/PROGRAM-2026-12-17-01/versions";
+
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        path,
+        Some(programme_version(1, None)),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let repeated = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        path,
+        Some(programme_version(1, None)),
+    )
+    .await;
+    assert_eq!(repeated.status(), StatusCode::OK);
+
+    let mut conflicting = programme_version(1, None);
+    conflicting["error_budget"] = json!(0.01);
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        path,
+        Some(conflicting),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CONFLICT);
+
+    let mut skipped = programme_version(3, Some(1));
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        path,
+        Some(skipped.clone()),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CONFLICT);
+
+    let second = programme_version(2, Some(1));
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        path,
+        Some(second),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    skipped = programme_version(2, Some(1));
+    skipped["programme_id"] = json!("PROGRAM-OTHER");
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        path,
+        Some(skipped),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+
+    let response =
+        research_routes_support::send(harness.state.clone(), "default", Method::GET, path, None)
+            .await;
+    let versions: Vec<ResearchProgrammeVersion> =
+        serde_json::from_slice(&body_bytes(response).await).expect("versions");
+    assert_eq!(
+        versions.iter().map(|row| row.version).collect::<Vec<_>>(),
+        vec![1, 2]
+    );
+
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::GET,
+        &format!("{path}/2"),
+        None,
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::GET,
+        &format!("{path}/9"),
+        None,
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn experiment_ledger_is_chronological_append_only_and_amendable() {
+    let harness = harness();
+    let path = "/research/governance/experiments";
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        path,
+        Some(experiment()),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let repeated = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        path,
+        Some(experiment()),
+    )
+    .await;
+    assert_eq!(repeated.status(), StatusCode::OK);
+
+    let mut changed = experiment();
+    changed["config_hash"] = json!("sha256:cc");
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        path,
+        Some(changed),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CONFLICT);
+
+    let mut earlier = experiment();
+    earlier["experiment_id"] = json!("EXP-0002");
+    earlier["preregistered_at"] = json!("2026-12-17T00:30:00Z");
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        path,
+        Some(earlier),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CONFLICT);
+
+    let mut amendment = experiment();
+    amendment["experiment_id"] = json!("EXP-0002");
+    amendment["preregistered_at"] = json!("2026-12-17T02:00:00Z");
+    amendment["amendment_of"] = json!("EXP-0001");
+    amendment["payload"] = json!({"indicator": "supertrend", "threshold": 0.5, "reason": "fix"});
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        path,
+        Some(amendment),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+
+    let mut orphan = experiment();
+    orphan["experiment_id"] = json!("EXP-0003");
+    orphan["preregistered_at"] = json!("2026-12-17T03:00:00Z");
+    orphan["amendment_of"] = json!("EXP-9999");
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        path,
+        Some(orphan),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CONFLICT);
+
+    let response =
+        research_routes_support::send(harness.state.clone(), "default", Method::GET, path, None)
+            .await;
+    let rows: Vec<ExperimentLedgerEntry> =
+        serde_json::from_slice(&body_bytes(response).await).expect("experiments");
+    assert_eq!(
+        rows.iter()
+            .map(|row| row.experiment_id.as_str())
+            .collect::<Vec<_>>(),
+        vec!["EXP-0001", "EXP-0002"]
+    );
+}
+
+#[tokio::test]
+async fn evidence_validator_and_acceptance_are_separate_immutable_records() {
+    let harness = harness();
+    let evidence_path = "/research/governance/evidence";
+    let validator_path = "/research/governance/validator-decisions";
+    let acceptance_path = "/research/governance/acceptances";
+
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        evidence_path,
+        Some(evidence("B", "E-1")),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let repeated = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        evidence_path,
+        Some(evidence("B", "E-1")),
+    )
+    .await;
+    assert_eq!(repeated.status(), StatusCode::OK);
+
+    // No acceptance before a passing validator decision exists.
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        acceptance_path,
+        Some(acceptance()),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CONFLICT);
+
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        validator_path,
+        Some(validator("fail")),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        acceptance_path,
+        Some(acceptance()),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CONFLICT);
+
+    // A second evidence record with a passing validator is stable across acceptance.
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        evidence_path,
+        Some(evidence("C", "E-C")),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let mut validator_c = validator("pass");
+    validator_c["decision_id"] = json!("VAL-C");
+    validator_c["evidence_id"] = json!("E-C");
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        validator_path,
+        Some(validator_c),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let mut acceptance_c = acceptance();
+    acceptance_c["acceptance_id"] = json!("ACC-C");
+    acceptance_c["evidence_id"] = json!("E-C");
+    acceptance_c["decision_id"] = json!("VAL-C");
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        acceptance_path,
+        Some(acceptance_c),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CONFLICT);
+
+    // E-1 needs a passing decision; add one and accept it.
+    let mut validator_pass = validator("pass");
+    validator_pass["decision_id"] = json!("VAL-2");
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        validator_path,
+        Some(validator_pass),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let mut acceptance_2 = acceptance();
+    acceptance_2["decision_id"] = json!("VAL-2");
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        acceptance_path,
+        Some(acceptance_2),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::GET,
+        &format!("{evidence_path}/E-1"),
+        None,
+    )
+    .await;
+    let stored: EvidenceContract =
+        serde_json::from_slice(&body_bytes(response).await).expect("evidence");
+    assert_eq!(stored.evidence_id, "E-1");
+    assert_eq!(stored.immutable_history.len(), 1);
+
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::GET,
+        &format!("{evidence_path}?claim_id=CLM-0237"),
+        None,
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let rows: Vec<EvidenceContract> =
+        serde_json::from_slice(&body_bytes(response).await).expect("evidence list");
+    assert_eq!(rows.len(), 2);
+
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::GET,
+        acceptance_path,
+        None,
+    )
+    .await;
+    let acceptances: Vec<AcceptanceDecision> =
+        serde_json::from_slice(&body_bytes(response).await).expect("acceptances");
+    assert_eq!(acceptances.len(), 1);
+    assert_eq!(acceptances[0].baseline_id, "MODEL-TREND-TEST-01");
+
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::GET,
+        validator_path,
+        None,
+    )
+    .await;
+    let decisions: Vec<ValidatorDecision> =
+        serde_json::from_slice(&body_bytes(response).await).expect("validator decisions");
+    assert_eq!(decisions.len(), 3);
+}
+
+#[tokio::test]
+async fn frozen_probes_verify_their_hash_and_cannot_be_overwritten() {
+    let harness = harness();
+    let path = "/research/governance/probes";
+    let probe = probe_manifest();
+    let body = serde_json::to_value(&probe).expect("probe body");
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        path,
+        Some(body.clone()),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let repeated = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        path,
+        Some(body),
+    )
+    .await;
+    assert_eq!(repeated.status(), StatusCode::OK);
+
+    let mut tampered = serde_json::to_value(&probe).expect("probe body");
+    tampered["manifest_hash"] = json!("fnv1a64:0000000000000000");
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        path,
+        Some(tampered),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+
+    let mut changed = serde_json::to_value(&probe).expect("probe body");
+    changed["evaluation_rules"] = json!("different rules with a stale hash");
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        path,
+        Some(changed),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+
+    let response =
+        research_routes_support::send(harness.state.clone(), "default", Method::GET, path, None)
+            .await;
+    let rows: Vec<ResearchProbeManifest> =
+        serde_json::from_slice(&body_bytes(response).await).expect("probes");
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].probe_id, "PROBE-2026-12-17-01");
+    assert!(!rows[0].production_strategy_selectable);
+    assert_eq!(rows[0].schema, RESEARCH_PROBE_SCHEMA);
+
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::GET,
+        &format!("{path}/PROBE-2026-12-17-01"),
+        None,
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::GET,
+        &format!("{path}/PROBE-MISSING"),
+        None,
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+}

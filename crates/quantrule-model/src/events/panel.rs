@@ -8,7 +8,7 @@
 
 pub use crate::events::source_codes::{
     BREADTH_SOURCE_CODE, CO_MOVEMENT_SOURCE_CODE, DISPERSION_SOURCE_CODE, LEAD_LAG_SOURCE_CODE,
-    RELATIVE_STRENGTH_SOURCE_CODE,
+    LEADERSHIP_ROTATION_SOURCE_CODE, RELATIVE_STRENGTH_SOURCE_CODE,
 };
 use std::collections::BTreeMap;
 
@@ -295,6 +295,25 @@ fn panel_signal_events(
                 DISPERSION_THRESHOLD,
             );
         }
+        if position > 0
+            && let (Some(now), Some(previous)) = (
+                series.leadership_rotation[position],
+                series.leadership_rotation[position - 1],
+            )
+            && now != 0.0
+            && now != previous
+        {
+            push_signal(
+                events,
+                codes::SIGNAL_LEADERSHIP_ROTATION,
+                LEADERSHIP_ROTATION_SOURCE_CODE,
+                timeframe_secs,
+                bar,
+                if now > 0.0 { 1 } else { -1 },
+                series.leadership_rotation[position],
+                0.0,
+            );
+        }
     }
 }
 
@@ -562,6 +581,9 @@ mod tests {
                     breadth,
                     co_movement,
                     dispersion,
+                    relative_strength_slope: vec![None; btc.len()],
+                    leadership_rotation: vec![None; btc.len()],
+                    cross_asset_spread: vec![None; btc.len()],
                 },
             );
             crate::panel::PanelReadings {
@@ -744,6 +766,9 @@ mod tests {
                 breadth: vec![None; btc.len()],
                 co_movement: vec![None; btc.len()],
                 dispersion: vec![None; btc.len()],
+                relative_strength_slope: vec![None; btc.len()],
+                leadership_rotation: vec![None; btc.len()],
+                cross_asset_spread: vec![None; btc.len()],
             },
         );
         let readings = crate::panel::PanelReadings {
@@ -815,6 +840,9 @@ mod tests {
                 breadth: vec![None; btc.len()],
                 co_movement: vec![None; btc.len()],
                 dispersion: vec![None; btc.len()],
+                relative_strength_slope: vec![None; btc.len()],
+                leadership_rotation: vec![None; btc.len()],
+                cross_asset_spread: vec![None; btc.len()],
             },
         );
         let readings = crate::panel::PanelReadings {

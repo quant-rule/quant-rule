@@ -81,9 +81,10 @@ async fn forward_evidence(
 /// a `.` or `..` segment, a backslash, or an encoded separator or parent path
 /// is refused before it reaches evidence.
 fn evidence_path_allowed(path: &str) -> bool {
-    const PREFIXES: [&str; 7] = [
+    const PREFIXES: [&str; 8] = [
         "/overview",
         "/programme",
+        "/models",
         "/runs",
         "/stages",
         "/hypotheses",

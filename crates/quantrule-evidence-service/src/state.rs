@@ -14,6 +14,7 @@ use quantrule_runtime::client::DataClient;
 use quantrule_runtime::health::HealthRegistry;
 
 use crate::annotations::AnnotationStore;
+use crate::governance::GovernanceStore;
 use crate::lineage::RunLineageStore;
 use crate::operations::OperationsStatus;
 use crate::outbox::RunOutbox;
@@ -39,6 +40,8 @@ pub struct EvidenceServices {
     pub hypotheses: Option<Arc<dyn HypothesisStore>>,
     /// Where improvement runs, baselines, and invalidations live.
     pub improvements: Option<Arc<dyn ImprovementStore>>,
+    /// Where multi-model governance records live.
+    pub governance: Option<Arc<dyn GovernanceStore>>,
     /// Where a run's research artifact lineage lives.
     pub lineage: Option<Arc<dyn RunLineageStore>>,
     /// Where run notes and tags live.
@@ -80,6 +83,9 @@ pub struct EvidenceState {
     /// Where improvement runs, baselines, and invalidations live; absent when
     /// no database is configured.
     pub improvements: Option<Arc<dyn ImprovementStore>>,
+    /// Where multi-model governance records live; absent when no database is
+    /// configured.
+    pub governance: Option<Arc<dyn GovernanceStore>>,
     /// Where a run's research artifact lineage lives; absent when no database
     /// is configured.
     pub lineage: Option<Arc<dyn RunLineageStore>>,
@@ -123,6 +129,7 @@ impl std::fmt::Debug for EvidenceState {
             .field("stage_outbox", &self.stage_outbox.is_some())
             .field("hypotheses", &self.hypotheses.is_some())
             .field("improvements", &self.improvements.is_some())
+            .field("governance", &self.governance.is_some())
             .field("lineage", &self.lineage.is_some())
             .field("annotations", &self.annotations.is_some())
             .field("objects", &self.objects.is_some())
@@ -151,6 +158,7 @@ impl EvidenceState {
             stage_outbox: services.stage_outbox,
             hypotheses: services.hypotheses,
             improvements: services.improvements,
+            governance: services.governance,
             lineage: services.lineage,
             annotations: services.annotations,
             objects: services.objects,

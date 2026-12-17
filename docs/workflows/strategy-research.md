@@ -144,6 +144,18 @@ post-hoc waiver.
 - The validation run records the access in the run manifest and decision.
 - A failed validation is `no edge`; it is not tuned into a pass.
 
+- Model subset and combination selection is a separate pre-registered
+  experiment from model claim acceptance: record every tested subset,
+  combination, and rule variation, select on development evidence, and validate
+  the final strategy once on the untouched strategy-confirmation partition.
+- Strategy confirmation uses a separate untouched partition that no model or
+  strategy selection decision influenced; model confirmation and strategy
+  confirmation are distinct evidence levels. If no suitable untouched partition
+  exists, the strategy remains a development candidate.
+- Strategy v12 names selected model identities, exact model baselines, and
+  any pre-registered related-claim composition pairs; production parsing
+  rejects pending/unaccepted/diagnostic/foreign claims and research probes.
+
 ## 7. Commands and artifacts
 
 ```bash

@@ -9,6 +9,8 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
 use quantrule_model::events::{EventRecord, EventType};
+
+pub(super) use super::cross_asset::cross_asset_readings_csv;
 use quantrule_model::panel::PanelReadings;
 use quantrule_model::readings::{PivotKind, PivotScale};
 use quantrule_model::run::ModelRun;
@@ -21,7 +23,7 @@ const READINGS_HEADER: &str = "timeframe_secs,bar,timestamp,open,high,low,close,
 /// The legacy `price-core` artifact keeps its exact bytes. A domain model
 /// artifact can bind these published progression and session values without
 /// changing the legacy bundle schema.
-const DOMAIN_EXTRA_HEADER: &str = "progress,leg_direction,progression_lifecycle_code,session_code,session_age,session_vwap,opening_range_high,opening_range_low,opening_range_atr,overnight_return,intraday_return,session_range_atr,calendar_bucket,supertrend,supertrend_direction,ichimoku_tenkan,ichimoku_kijun,ichimoku_cloud_upper,ichimoku_cloud_lower,bollinger_middle,bollinger_upper,bollinger_lower,bollinger_bandwidth,chaikin_volatility";
+const DOMAIN_EXTRA_HEADER: &str = "progress,leg_direction,progression_lifecycle_code,session_code,session_age,session_vwap,opening_range_high,opening_range_low,opening_range_atr,overnight_return,intraday_return,session_range_atr,calendar_bucket,supertrend,supertrend_direction,ichimoku_tenkan,ichimoku_kijun,ichimoku_cloud_upper,ichimoku_cloud_lower,bollinger_middle,bollinger_upper,bollinger_lower,bollinger_bandwidth,chaikin_volatility,stochastic_k,stochastic_d,cci,tsi,force_index,chaikin_oscillator,historical_extreme_range_ratio,adverse_close_streak,anchored_vwap,rvol_time_of_day,close_location_volume_pressure,price_impact_proxy,volume_per_range,confirmed_pivot_rejection,equal_highs_lows_flag,equal_highs_lows_level,measured_move_target,measured_move_target_state,chart_pattern_code,chart_pattern_direction,high_activity_limited_progress_flag,high_activity_limited_progress_direction,run_length,pullback_depth,bar_overlap_ratio,range_compression_ratio,choppiness_index,time_of_day_baseline,session_opening_gap,session_overlap,opening_range_extension,calendar_seasonality_baseline";
 
 /// The per-bar readings and states for every ladder timeframe.
 pub(super) fn readings_csv(run: &ModelRun, ladder: &[u64]) -> String {
@@ -233,6 +235,38 @@ fn readings_csv_inner(run: &ModelRun, ladder: &[u64], domain_columns: bool) -> S
                     optional(extended.bollinger_lower.get(bar)),
                     optional(extended.bollinger_bandwidth.get(bar)),
                     optional(extended.chaikin_volatility.get(bar)),
+                    optional(extended.stochastic_k.get(bar)),
+                    optional(extended.stochastic_d.get(bar)),
+                    optional(extended.cci.get(bar)),
+                    optional(extended.tsi.get(bar)),
+                    optional(extended.force_index.get(bar)),
+                    optional(extended.chaikin_oscillator.get(bar)),
+                    optional(extended.historical_extreme_range_ratio.get(bar)),
+                    optional(extended.adverse_close_streak.get(bar)),
+                    optional(extended.anchored_vwap.get(bar)),
+                    optional(extended.rvol_time_of_day.get(bar)),
+                    optional(extended.close_location_volume_pressure.get(bar)),
+                    optional(extended.price_impact_proxy.get(bar)),
+                    optional(extended.volume_per_range.get(bar)),
+                    optional(extended.confirmed_pivot_rejection.get(bar)),
+                    optional(extended.equal_highs_lows_flag.get(bar)),
+                    optional(extended.equal_highs_lows_level.get(bar)),
+                    optional(extended.measured_move_target.get(bar)),
+                    optional(extended.measured_move_target_state.get(bar)),
+                    optional(extended.chart_pattern_code.get(bar)),
+                    optional(extended.chart_pattern_direction.get(bar)),
+                    optional(extended.high_activity_limited_progress_flag.get(bar)),
+                    optional(extended.high_activity_limited_progress_direction.get(bar)),
+                    optional(extended.run_length.get(bar)),
+                    optional(extended.pullback_depth.get(bar)),
+                    optional(extended.bar_overlap_ratio.get(bar)),
+                    optional(extended.range_compression_ratio.get(bar)),
+                    optional(extended.choppiness_index.get(bar)),
+                    optional(session.time_of_day_baseline.get(bar)),
+                    optional(session.session_opening_gap.get(bar)),
+                    optional(session.session_overlap.get(bar)),
+                    optional(session.opening_range_extension.get(bar)),
+                    optional(session.calendar_seasonality_baseline.get(bar)),
                 ];
                 csv.push(',');
                 csv.push_str(&extra.join(","));
@@ -314,6 +348,42 @@ pub(super) fn spec_events_csv(
     csv
 }
 
+/// The spec events for a domain model whose owned event codes filter the rows.
+pub(super) fn domain_spec_events_csv(
+    run: &quantrule_model::spec::v2::SpecRun,
+    owned_codes: &[u16],
+) -> String {
+    let mut csv = String::from(
+        "timeframe_secs,event_index,event_code,event_type_code,event_subtype_code,source_code,occurred_bar_index,available_bar_index,direction_code,reference_code,primary_value,reference_value,data_completeness\n",
+    );
+    let active_codes: BTreeSet<u16> = owned_codes.iter().copied().collect();
+    let mut event_index = 0_usize;
+    for event in run.prediction_events() {
+        if !active_codes.contains(&event.event_code) {
+            continue;
+        }
+        let _ = writeln!(
+            csv,
+            "{},{},{},{},{},{},{},{},{},{},{},{},{}",
+            run.evaluation_timeframe_secs(),
+            event_index,
+            event.event_code,
+            event.event_type.code(),
+            event.event_subtype_code,
+            event.source_code,
+            event.occurred_bar_index,
+            event.available_bar_index,
+            event.direction_code,
+            optional(event.reference_code.map(f64::from)),
+            optional(event.primary_value),
+            optional(event.reference_value),
+            optional(event_completeness(&event)),
+        );
+        event_index += 1;
+    }
+    csv
+}
+
 /// The causal v2 prediction for the evaluation timeframe.
 pub(super) fn prediction_csv(run: &quantrule_model::spec::v2::SpecRun) -> String {
     let mut csv = String::from("timeframe_secs,bar,timestamp,prediction,long_votes,short_votes\n");
@@ -342,13 +412,13 @@ pub(super) fn prediction_csv(run: &quantrule_model::spec::v2::SpecRun) -> String
 /// The panel readings, one row per common timestamp and instrument.
 pub(super) fn panel_csv(readings: &PanelReadings, leader: &str) -> String {
     let mut csv = String::from(
-        "timestamp,instrument,is_leader,relative_strength,leader_return,lead_lag,breadth,co_movement,dispersion\n",
+        "timestamp,instrument,is_leader,relative_strength,leader_return,lead_lag,breadth,co_movement,dispersion,relative_strength_slope,leadership_rotation,cross_asset_spread\n",
     );
     for (position, timestamp) in readings.timestamps.iter().enumerate() {
         for (instrument, series) in &readings.instruments {
             let _ = writeln!(
                 csv,
-                "{},{},{},{},{},{},{},{},{}",
+                "{},{},{},{},{},{},{},{},{},{},{},{}",
                 timestamp,
                 instrument,
                 u8::from(instrument == leader),
@@ -358,6 +428,15 @@ pub(super) fn panel_csv(readings: &PanelReadings, leader: &str) -> String {
                 optional(series.breadth.get(position).copied().flatten()),
                 optional(series.co_movement.get(position).copied().flatten()),
                 optional(series.dispersion.get(position).copied().flatten()),
+                optional(
+                    series
+                        .relative_strength_slope
+                        .get(position)
+                        .copied()
+                        .flatten()
+                ),
+                optional(series.leadership_rotation.get(position).copied().flatten()),
+                optional(series.cross_asset_spread.get(position).copied().flatten()),
             );
         }
     }
@@ -472,7 +551,7 @@ pub(super) fn legs_csv(run: &ModelRun, ladder: &[u64]) -> String {
     csv
 }
 
-fn optional(value: Option<f64>) -> String {
+pub(super) fn optional(value: Option<f64>) -> String {
     value.map_or_else(String::new, |value| value.to_string())
 }
 
@@ -668,6 +747,9 @@ mod tests {
             breadth: vec![Some(2.0 / 3.0)],
             co_movement: vec![Some(1.0)],
             dispersion: vec![Some(0.0)],
+            relative_strength_slope: vec![Some(0.0)],
+            leadership_rotation: vec![Some(0.0)],
+            cross_asset_spread: vec![Some(0.0)],
         };
         let mut instruments = BTreeMap::new();
         instruments.insert(String::from("ETH"), series(Some(-0.5), Some(1.0)));
@@ -679,9 +761,9 @@ mod tests {
         let csv = panel_csv(&readings, "BTC");
         assert_eq!(
             csv,
-            "timestamp,instrument,is_leader,relative_strength,leader_return,lead_lag,breadth,co_movement,dispersion\n\
-             100,BTC,1,0.5,1,-1,0.6666666666666666,1,0\n\
-             100,ETH,0,-0.5,1,-1,0.6666666666666666,1,0\n"
+            "timestamp,instrument,is_leader,relative_strength,leader_return,lead_lag,breadth,co_movement,dispersion,relative_strength_slope,leadership_rotation,cross_asset_spread\n\
+             100,BTC,1,0.5,1,-1,0.6666666666666666,1,0,0,0,0\n\
+             100,ETH,0,-0.5,1,-1,0.6666666666666666,1,0,0,0,0\n"
         );
     }
 
@@ -700,6 +782,11 @@ mod tests {
             overnight_return: series([None, None, None]),
             intraday_return: series([Some(0.0), Some(0.5), None]),
             calendar_bucket: series([Some(301.0), Some(301.0), Some(301.0)]),
+            time_of_day_baseline: series([None, None, None]),
+            session_opening_gap: series([None, None, None]),
+            session_overlap: series([None, None, None]),
+            opening_range_extension: series([None, None, None]),
+            calendar_seasonality_baseline: series([None, None, None]),
         };
         let csv = session_csv(&candles, &sessions);
         assert_eq!(csv.lines().count(), 4);
@@ -814,6 +901,38 @@ mod tests {
                 "bollinger_lower",
                 "bollinger_bandwidth",
                 "chaikin_volatility",
+                "stochastic_k",
+                "stochastic_d",
+                "cci",
+                "tsi",
+                "force_index",
+                "chaikin_oscillator",
+                "historical_extreme_range_ratio",
+                "adverse_close_streak",
+                "anchored_vwap",
+                "rvol_time_of_day",
+                "close_location_volume_pressure",
+                "price_impact_proxy",
+                "volume_per_range",
+                "confirmed_pivot_rejection",
+                "equal_highs_lows_flag",
+                "equal_highs_lows_level",
+                "measured_move_target",
+                "measured_move_target_state",
+                "chart_pattern_code",
+                "chart_pattern_direction",
+                "high_activity_limited_progress_flag",
+                "high_activity_limited_progress_direction",
+                "run_length",
+                "pullback_depth",
+                "bar_overlap_ratio",
+                "range_compression_ratio",
+                "choppiness_index",
+                "time_of_day_baseline",
+                "session_opening_gap",
+                "session_overlap",
+                "opening_range_extension",
+                "calendar_seasonality_baseline",
             ]
         );
         let unique: std::collections::BTreeSet<&str> = domain_header.iter().copied().collect();

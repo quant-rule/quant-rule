@@ -64,6 +64,24 @@ Onboard -> Validate -> Version -> Partition -> Admit -> Consume -> Refresh/Retir
 - A data version is never reused for a different series.
 - The data version is recorded in every run manifest and stage provenance.
 
+## 5.1 Canonical OHLCV metadata and alignment
+
+Every admitted dataset records instrument identity, price and volume
+denomination (never interchangeable), exact bar interval with `bar_start` and
+`bar_end`, timestamp convention, explicit `available_at`, adjustment policy,
+source version, and session calendar/timezone. A completed candle is never
+usable before `available_at`; multi-timeframe construction and panel alignment
+use the same fields and never forward-fill. Cross-asset panels pin observation
+timestamps, availability, exchange calendars, missing observations, maximum
+staleness, universe membership version, and roll/action treatment; identical
+timestamps do not prove simultaneous availability.
+
+Chronological splits use common boundaries across the entire panel, purge every
+forward outcome interval crossing a validation boundary, and apply embargo from
+the declared split/dependence design. Model-confirmation and strategy-
+confirmation partitions are separate untouched partitions. The full canonical
+contract is [`canonical-ohlcv.md`](../config/2026-12-17/canonical-ohlcv.md).
+
 ## 5. Quality gates
 
 A series is valid when:

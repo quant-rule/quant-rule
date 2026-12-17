@@ -90,6 +90,33 @@ pub const AREAS: &[(&str, &[&str])] = &[
 ];
 
 pub const ROW_INDICATOR_CONTRACTS: &[&str] = &[
+    "calendar_seasonality_baseline",
+    "opening_range_extension",
+    "session_overlap",
+    "session_opening_gap",
+    "time_of_day_baseline",
+    "choppiness_index",
+    "range_compression_ratio",
+    "bar_overlap_ratio",
+    "pullback_depth",
+    "run_length",
+    "measured_move_targets",
+    "equal_highs_lows",
+    "chart_pattern",
+    "confirmed_pivot_rejection",
+    "volume_per_range",
+    "price_impact_proxy",
+    "close_location_volume_pressure",
+    "chaikin_oscillator",
+    "force_index",
+    "high_activity_limited_progress",
+    "rvol_time_of_day",
+    "anchored_vwap",
+    "adverse_close_streak",
+    "historical_extreme_range_ratio",
+    "tsi",
+    "cci",
+    "stochastic",
     "absorption",
     "ad_line",
     "aroon",
@@ -130,6 +157,9 @@ pub const ROW_INDICATOR_CONTRACTS: &[&str] = &[
 ];
 
 pub const ROW_PANEL_CONTRACTS: &[&str] = &[
+    "cross_asset_spread",
+    "leadership_rotation",
+    "relative_strength_slope",
     "breadth",
     "co_movement",
     "dispersion",

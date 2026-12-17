@@ -4,6 +4,7 @@
   import { formatTimestamp } from "./format";
   import ProgrammeBudget from "./ProgrammeBudget.svelte";
   import ProgrammeCells from "./ProgrammeCells.svelte";
+  import ModelPortfolioPanel from "./ModelPortfolioPanel.svelte";
   import ProgrammeMethod from "./ProgrammeMethod.svelte";
   import ProgrammePartitions from "./ProgrammePartitions.svelte";
   import {
@@ -239,6 +240,7 @@
       />
     </div>
   {/if}
+  <ModelPortfolioPanel />
 </section>
 
 <style>

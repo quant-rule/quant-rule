@@ -3,6 +3,8 @@
   "commands": [
     "overview",
     "programme",
+    "models",
+    "model selection",
     "health",
     "dataset list",
     "dataset show",

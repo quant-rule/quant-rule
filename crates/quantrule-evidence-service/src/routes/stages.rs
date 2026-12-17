@@ -200,6 +200,95 @@ async fn release_unowned_stage(
     }
 }
 
+/// The v12 strategy model selection parsed from a config bundle, when present.
+struct StrategySelection {
+    models: Vec<String>,
+}
+
+fn parse_strategy_selection(
+    files: &std::collections::BTreeMap<String, String>,
+) -> Result<Option<StrategySelection>, ApiFailure> {
+    let Some(run_text) = files.get("run.json") else {
+        return Ok(None);
+    };
+    let Ok(run) = serde_json::from_str::<serde_json::Value>(run_text) else {
+        return Ok(None);
+    };
+    let Some(strategy_name) = run.get("strategy").and_then(serde_json::Value::as_str) else {
+        return Ok(None);
+    };
+    let strategy_text = files.get(strategy_name).ok_or_else(|| {
+        failure(
+            ErrorCode::StageInvalid,
+            format!("the config bundle has no strategy file {strategy_name}"),
+        )
+    })?;
+    let Ok(strategy) = serde_json::from_str::<serde_json::Value>(strategy_text) else {
+        return Ok(None);
+    };
+    if strategy.get("schema").and_then(serde_json::Value::as_str) != Some("quantrule.strategy/v12")
+    {
+        return Ok(None);
+    }
+    let models = strategy
+        .get("models")
+        .and_then(serde_json::Value::as_array)
+        .filter(|values| !values.is_empty())
+        .ok_or_else(|| {
+            failure(
+                ErrorCode::StageInvalid,
+                "a v12 strategy needs a non-empty models selection",
+            )
+        })?
+        .iter()
+        .map(|value| {
+            value
+                .as_str()
+                .filter(|model| !model.trim().is_empty())
+                .map(str::to_owned)
+                .ok_or_else(|| {
+                    failure(
+                        ErrorCode::StageInvalid,
+                        "a selected model identity is not a non-empty string",
+                    )
+                })
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    if models
+        .iter()
+        .collect::<std::collections::BTreeSet<_>>()
+        .len()
+        != models.len()
+    {
+        return Err(failure(
+            ErrorCode::StageInvalid,
+            "the strategy repeats a selected model identity",
+        ));
+    }
+    let baseline_map = strategy
+        .get("model_baselines")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(|| {
+            failure(
+                ErrorCode::StageInvalid,
+                "a v12 strategy needs a model_baselines map (model-baseline-missing)",
+            )
+        })?;
+    for model in &models {
+        if baseline_map
+            .get(model)
+            .and_then(serde_json::Value::as_str)
+            .is_none_or(|baseline| baseline.trim().is_empty())
+        {
+            return Err(failure(
+                ErrorCode::StageInvalid,
+                format!("model-baseline-missing: {model} has no baseline reference"),
+            ));
+        }
+    }
+    Ok(Some(StrategySelection { models }))
+}
+
 pub(crate) async fn submit_stage(
     State(state): State<Arc<EvidenceState>>,
     headers: HeaderMap,
@@ -230,6 +319,13 @@ pub(crate) async fn submit_stage(
             ),
         ));
     }
+    if !body.input.is_consistent() {
+        return Err(failure(
+            ErrorCode::StageInvalid,
+            "the stage input is not canonical",
+        ));
+    }
+    let multi_model_strategy = matches!(body.input, StageInput::ModelArtifacts { .. });
 
     let data = state.data.as_ref().ok_or_else(|| {
         failure(
@@ -279,7 +375,8 @@ pub(crate) async fn submit_stage(
             ));
         }
     }
-    let model_version = model_version(config.files.get("run.json").map_or("", String::as_str));
+    let config_model_version =
+        model_version(config.files.get("run.json").map_or("", String::as_str));
     // A stage identity names the build that executed it. If the server has no
     // image digest, refuse the submission instead of recording a synthetic
     // identity that two different builds would share.
@@ -291,7 +388,13 @@ pub(crate) async fn submit_stage(
     };
 
     supplied(body.config_hash.clone(), &config_hash, "config_hash")?;
-    supplied(body.model_version.clone(), &model_version, "model_version")?;
+    if !multi_model_strategy {
+        supplied(
+            body.model_version.clone(),
+            &config_model_version,
+            "model_version",
+        )?;
+    }
     supplied(body.image_digest.clone(), &image_digest, "image_digest")?;
     if let Some(provenance) = &body.provenance {
         supplied(
@@ -299,11 +402,13 @@ pub(crate) async fn submit_stage(
             &config_hash,
             "config_hash",
         )?;
-        supplied(
-            Some(provenance.model_version.clone()),
-            &model_version,
-            "model_version",
-        )?;
+        if !multi_model_strategy {
+            supplied(
+                Some(provenance.model_version.clone()),
+                &config_model_version,
+                "model_version",
+            )?;
+        }
         supplied(
             Some(provenance.image_digest.clone()),
             &image_digest,
@@ -316,42 +421,117 @@ pub(crate) async fn submit_stage(
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no stage store is configured"))?;
     let supplied_data_version = resolve_data_version(&body, kind, body.provenance.as_ref());
+    let mut multi_model_version = None;
     let data_version = match kind {
         StageKind::Model => body.input.digest().clone(),
         StageKind::Strategy => {
-            let artifact_id = body.input.model_artifact_id().cloned().ok_or_else(|| {
+            let artifact_ids = body.input.model_artifact_ids().ok_or_else(|| {
                 failure(
                     ErrorCode::StageInvalid,
                     "a strategy stage needs a model artifact input",
                 )
             })?;
-            let upstream = stages
-                .find_by_artifact(profile.clone(), StageKind::Model, artifact_id.clone())
-                .await
-                .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+            let mut upstreams = Vec::with_capacity(artifact_ids.len());
+            for artifact_id in &artifact_ids {
+                let upstream = stages
+                    .find_by_artifact(profile.clone(), StageKind::Model, artifact_id.clone())
+                    .await
+                    .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+                    .ok_or_else(|| {
+                        failure(
+                            ErrorCode::StageNotFound,
+                            format!(
+                                "no succeeded model stage publishes artifact {artifact_id} in this profile"
+                            ),
+                        )
+                    })?;
+                upstreams.push(upstream);
+            }
+            let first = upstreams
+                .first()
                 .ok_or_else(|| {
                     failure(
-                        ErrorCode::StageNotFound,
-                        format!(
-                            "no succeeded model stage publishes artifact {artifact_id} in this profile"
-                        ),
+                        ErrorCode::StageInvalid,
+                        "a strategy stage needs at least one model artifact",
                     )
-                })?;
-            if model_version != upstream.provenance.model_version {
+                })?
+                .provenance
+                .data_version
+                .clone();
+            if upstreams
+                .iter()
+                .any(|upstream| upstream.provenance.data_version != first)
+            {
                 return Err(failure(
                     ErrorCode::StageInvalid,
-                    "the strategy config model_version disagrees with the upstream model stage",
+                    "the selected model artifacts belong to different datasets",
                 ));
             }
+            if multi_model_strategy {
+                let selection = parse_strategy_selection(&config.files)?.ok_or_else(|| {
+                    failure(
+                        ErrorCode::StageInvalid,
+                        "a multi-model strategy stage needs a quantrule.strategy/v12 selection",
+                    )
+                })?;
+                let upstream_versions: Vec<String> = upstreams
+                    .iter()
+                    .map(|upstream| upstream.provenance.model_version.clone())
+                    .collect();
+                let unique: std::collections::BTreeSet<&String> =
+                    upstream_versions.iter().collect();
+                if unique.len() != upstream_versions.len() {
+                    return Err(failure(
+                        ErrorCode::StageInvalid,
+                        "the selected model artifacts repeat a model version",
+                    ));
+                }
+                let selected: std::collections::BTreeSet<&String> =
+                    selection.models.iter().collect();
+                if unique != selected {
+                    return Err(failure(
+                        ErrorCode::StageInvalid,
+                        "the selected model artifacts do not match the strategy models list",
+                    ));
+                }
+                let mut versions = upstream_versions;
+                versions.sort();
+                let joined = versions.join(",");
+                supplied(body.model_version.clone(), &joined, "model_version")?;
+                if let Some(provenance) = &body.provenance {
+                    supplied(
+                        Some(provenance.model_version.clone()),
+                        &joined,
+                        "model_version",
+                    )?;
+                }
+                multi_model_version = Some(joined);
+            } else {
+                let upstream = &upstreams[0];
+                if config_model_version != upstream.provenance.model_version {
+                    return Err(failure(
+                        ErrorCode::StageInvalid,
+                        "the strategy config model_version disagrees with the upstream model stage",
+                    ));
+                }
+                if let Some(selection) = parse_strategy_selection(&config.files)?
+                    && !selection.models.contains(&config_model_version)
+                {
+                    return Err(failure(
+                        ErrorCode::StageInvalid,
+                        "the strategy models list does not contain the upstream model stage",
+                    ));
+                }
+            }
             if let Some(supplied) = &supplied_data_version
-                && supplied != &upstream.provenance.data_version
+                && supplied != &first
             {
                 return Err(failure(
                     ErrorCode::StageInvalid,
                     "the supplied data_version disagrees with the upstream model stage",
                 ));
             }
-            upstream.provenance.data_version
+            first
         }
         StageKind::Portfolio => {
             let artifact_id = body.input.decisions_artifact_id().cloned().ok_or_else(|| {
@@ -372,7 +552,7 @@ pub(crate) async fn submit_stage(
                         ),
                     )
                 })?;
-            if model_version != upstream.provenance.model_version {
+            if config_model_version != upstream.provenance.model_version {
                 return Err(failure(
                     ErrorCode::StageInvalid,
                     "the portfolio config model_version disagrees with the upstream strategy stage",
@@ -389,6 +569,7 @@ pub(crate) async fn submit_stage(
             upstream.provenance.data_version
         }
     };
+    let model_version = multi_model_version.unwrap_or(config_model_version);
     if kind == StageKind::Model {
         supplied(body.data_version.clone(), &data_version, "data_version")?;
         supplied(

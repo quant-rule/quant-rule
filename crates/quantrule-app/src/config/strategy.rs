@@ -34,8 +34,10 @@ pub const SCHEMA_TYPED: &str = "quantrule.strategy/v11";
 /// The multi-model claim-consumption strategy schema.
 pub const SCHEMA_TYPED_MODELS: &str = "quantrule.strategy/v12";
 
+mod selection;
 mod typed;
 
+use self::selection::{parse_claim_compositions, parse_model_baselines, parse_model_selection};
 use self::typed::parse_v2;
 
 /// One validated strategy configuration.
@@ -55,6 +57,10 @@ pub struct StrategyConfig {
     pub require_contiguous: bool,
     /// Selected domain-model identities for `quantrule.strategy/v12`.
     model_selection: Vec<String>,
+    /// Exact model baseline reference per selected model identity.
+    model_baselines: Vec<(String, String)>,
+    /// Pre-registered claim composition pairs for related/overlapping claims.
+    claim_compositions: Vec<(String, String)>,
 }
 
 /// The generic strategy engine selected by the configuration.
@@ -238,6 +244,8 @@ impl StrategyConfig {
             risk,
             require_contiguous,
             model_selection: Vec::new(),
+            model_baselines: Vec::new(),
+            claim_compositions: Vec::new(),
         }
     }
 
@@ -247,10 +255,33 @@ impl StrategyConfig {
         self
     }
 
+    /// Records the v12 baseline and composition declarations.
+    pub(crate) fn with_model_governance(
+        mut self,
+        baselines: Vec<(String, String)>,
+        compositions: Vec<(String, String)>,
+    ) -> Self {
+        self.model_baselines = baselines;
+        self.claim_compositions = compositions;
+        self
+    }
+
     /// Selected domain-model identities for a v12 strategy.
     #[must_use]
     pub fn model_selection(&self) -> &[String] {
         &self.model_selection
+    }
+
+    /// Model identity to exact accepted baseline reference.
+    #[must_use]
+    pub fn model_baselines(&self) -> &[(String, String)] {
+        &self.model_baselines
+    }
+
+    /// Pre-registered composition pairs.
+    #[must_use]
+    pub fn claim_compositions(&self) -> &[(String, String)] {
+        &self.claim_compositions
     }
 
     /// The engine name recorded in the summary and provenance.
@@ -546,68 +577,6 @@ pub fn parse(value: &Value, file: &str) -> Result<StrategyConfig, ConfigError> {
     })
 }
 
-fn parse_model_selection(
-    file: &str,
-    object: &Map<String, Value>,
-) -> Result<Vec<String>, ConfigError> {
-    let values = read::array(file, "$.models", read::field(file, ROOT, object, "models")?)?;
-    if values.is_empty() {
-        return Err(ConfigError::range(
-            file,
-            "$.models",
-            "a non-empty selection of executable domain models",
-            "[]",
-        ));
-    }
-    let mut selected = Vec::with_capacity(values.len());
-    for (index, value) in values.iter().enumerate() {
-        let path = read::index("$.models", index);
-        let text = read::non_empty_string(file, &path, value)?;
-        let identity = Identity::parse(text).map_err(|error| {
-            ConfigError::range(
-                file,
-                &path,
-                &format!("model:<line>@<YYYY-MM-DD> ({})", error.reason()),
-                text,
-            )
-        })?;
-        if identity.kind() != IdentityKind::Model {
-            return Err(ConfigError::range(
-                file,
-                &path,
-                "model:<line>@<YYYY-MM-DD>",
-                text,
-            ));
-        }
-        if quantrule_model::portfolio::candidate_model(identity.line()).is_none() {
-            return Err(ConfigError::range(
-                file,
-                &path,
-                "a candidate domain-model line",
-                identity.line(),
-            ));
-        }
-        if !quantrule_model::portfolio::is_executable_model(identity.line()) {
-            return Err(ConfigError::range(
-                file,
-                &path,
-                "an executable domain model",
-                identity.line(),
-            ));
-        }
-        if selected.iter().any(|existing| existing == text) {
-            return Err(ConfigError::range(
-                file,
-                &path,
-                "a unique selected model identity",
-                text,
-            ));
-        }
-        selected.push(text.to_owned());
-    }
-    Ok(selected)
-}
-
 fn parse_with_lookup(
     value: &Value,
     file: &str,
@@ -621,7 +590,24 @@ fn parse_with_lookup(
         } else {
             None
         };
-        return parse_v2(file, object, lookup, selection.as_deref());
+        let baselines = if schema == SCHEMA_TYPED_MODELS {
+            parse_model_baselines(file, object, selection.as_deref().unwrap_or(&[]))?
+        } else {
+            Vec::new()
+        };
+        let compositions = if schema == SCHEMA_TYPED_MODELS {
+            parse_claim_compositions(file, object)?
+        } else {
+            Vec::new()
+        };
+        return parse_v2(
+            file,
+            object,
+            lookup,
+            selection.as_deref(),
+            baselines,
+            compositions,
+        );
     }
     read::schema(file, object, SCHEMA)?;
     let engine = read::string(file, "$.engine", read::field(file, ROOT, object, "engine")?)?;

@@ -100,6 +100,115 @@
       "docs": "docs/manual/09-command-reference.md"
     },
     {
+      "id": "models",
+      "effect": "read",
+      "preview": "none",
+      "name": "models",
+      "usage": "models",
+      "summary": "Read the model portfolio roster, claim grades, and accepted baselines.",
+      "output": "registry version, models with indicators, owned events, computation inputs, claim grades, eligible claims, and accepted baselines",
+      "notes": [
+        "The roster is a read model over the registry and evidence ledger; it computes no indicator or claim acceptance.",
+        "Grades are not evidence of statistical independence between models."
+      ],
+      "family": "Research",
+      "options": [],
+      "positionals": [],
+      "ops": [
+        {
+          "id": "models",
+          "method": "GET",
+          "path": "/models",
+          "query": [],
+          "body": [],
+          "local": [],
+          "path_bindings": [],
+          "when": [],
+          "select": null
+        }
+      ],
+      "response_kind": "object",
+      "response": "ModelPortfolioView",
+      "view": "ModelPortfolioView",
+      "actions": [],
+      "errors": [
+        "profile.not_found",
+        "service.unavailable"
+      ],
+      "browser": {
+        "section": "programme",
+        "control": "Model roster and claim grades",
+        "component": "ModelPortfolioPanel.svelte",
+        "test_id": "model-roster"
+      },
+      "related": [
+        "programme",
+        "baseline list",
+        "model selection"
+      ],
+      "example": "quantrule models",
+      "docs": "docs/manual/09-command-reference.md"
+    },
+    {
+      "id": "model.selection",
+      "effect": "read",
+      "preview": "none",
+      "name": "model selection",
+      "usage": "model selection <config_id>",
+      "summary": "Read one v12 strategy configuration’s model selection and baseline references.",
+      "output": "strategy id, selection digest, selected model identities, baseline references, referenced claims, and claim grades",
+      "notes": [
+        "Only quantrule.strategy/v12 configurations declare a model selection and per-model baselines.",
+        "The selection digest is deterministic over the declared model identities and baseline references."
+      ],
+      "family": "Research",
+      "options": [],
+      "positionals": [
+        {
+          "name": "config_id",
+          "type": "text",
+          "required": true,
+          "values": [],
+          "lookup": "config"
+        }
+      ],
+      "ops": [
+        {
+          "id": "selection",
+          "method": "GET",
+          "path": "/models/selection/{config_id}",
+          "query": [],
+          "body": [],
+          "local": [],
+          "path_bindings": [],
+          "when": [],
+          "select": null
+        }
+      ],
+      "response_kind": "object",
+      "response": "ModelSelectionView",
+      "view": "ModelSelectionView",
+      "actions": [],
+      "errors": [
+        "config.invalid",
+        "profile.not_found",
+        "service.unavailable"
+      ],
+      "browser": {
+        "section": "programme",
+        "control": "Selected models and baselines",
+        "component": "ModelPortfolioPanel.svelte",
+        "test_id": "model-selection"
+      },
+      "related": [
+        "models",
+        "config show",
+        "baseline list"
+      ],
+      "example": "quantrule model selection <config_id>",
+      "docs": "docs/manual/09-command-reference.md"
+    },
+    {
       "id": "health",
       "effect": "read",
       "preview": "none",
@@ -17429,6 +17538,411 @@
           "format": null,
           "direction": null,
           "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "ModelClaimGrade": {
+      "name": "ModelClaimGrade",
+      "fields": [
+        {
+          "name": "claim_id",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "subject",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "claim_type",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "metric",
+          "type": "string",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "trust_grade",
+          "type": "string",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "acceptance_status",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "predictive_status",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "eligible",
+          "type": "boolean",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "model_version",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "owner_model",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "timeframes",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "ModelRoster": {
+      "name": "ModelRoster",
+      "fields": [
+        {
+          "name": "line",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "area",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "executable",
+          "type": "boolean",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "indicators",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "owned_events",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "computation_inputs",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "claims",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": "ModelClaimGrade",
+          "view": null
+        },
+        {
+          "name": "eligible_claims",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "total_claims",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "ModelPortfolioView": {
+      "name": "ModelPortfolioView",
+      "fields": [
+        {
+          "name": "schema",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "registry_version",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "models",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": "ModelRoster",
+          "view": null
+        },
+        {
+          "name": "baselines",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": "BaselineRecord",
+          "view": null
+        }
+      ]
+    },
+    "SelectedModel": {
+      "name": "SelectedModel",
+      "fields": [
+        {
+          "name": "model_id",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "owner_model",
+          "type": "string",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "baseline_ref",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "executable",
+          "type": "boolean",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "claim_ids",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "claims",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": "ModelClaimGrade",
+          "view": null
+        },
+        {
+          "name": "eligible_claims",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "total_claims",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "ModelSelectionView": {
+      "name": "ModelSelectionView",
+      "fields": [
+        {
+          "name": "schema",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "config_id",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "strategy_id",
+          "type": "string",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "selection_digest",
+          "type": "digest",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "selected_models",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": "SelectedModel",
           "view": null
         }
       ]

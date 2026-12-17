@@ -58,6 +58,7 @@ fn owner_model_for_taxonomy(taxonomy: &str) -> Option<&'static str> {
         "volume" => Some("volume"),
         "participation" => Some("participation"),
         "flow" => Some("flow"),
+        "liquidity" => Some("liquidity"),
         "price_action" => Some("price-action"),
         "structure" => Some("structure"),
         "progression" => Some("progression"),
@@ -73,8 +74,10 @@ fn main() {
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
     let registry = manifest.join("../../docs/registry/indicators.json");
     let validation = manifest.join("../../docs/registry/validation.json");
+    let relationships = manifest.join("../../docs/registry/claim-relationships.json");
     println!("cargo:rerun-if-changed={}", registry.display());
     println!("cargo:rerun-if-changed={}", validation.display());
+    println!("cargo:rerun-if-changed={}", relationships.display());
     println!("cargo:rerun-if-changed=build.rs");
 
     let text = fs::read_to_string(&registry).unwrap_or_else(|error| {
@@ -85,6 +88,18 @@ fn main() {
     });
     let value: serde_json::Value =
         serde_json::from_str(&text).expect("the strategy registry is valid JSON");
+    let relationship_text = fs::read_to_string(&relationships).unwrap_or_else(|error| {
+        panic!(
+            "cannot read the claim relationships {}: {error}",
+            relationships.display()
+        )
+    });
+    let relationship_value: serde_json::Value =
+        serde_json::from_str(&relationship_text).expect("the claim relationships are valid JSON");
+    let relationship_entries = relationship_value
+        .get("entries")
+        .and_then(serde_json::Value::as_array)
+        .expect("the claim relationships have entries");
     let events = value
         .get("events")
         .and_then(serde_json::Value::as_array)
@@ -437,6 +452,53 @@ fn main() {
             row.source_version,
             row.definition_sha256,
             row.owner_model
+        ));
+    }
+    generated.push_str("];\n");
+    generated.push_str("pub(crate) const RELATIONSHIPS: &[ClaimRelationship] = &[\n");
+    let mut sorted_relationships: Vec<&serde_json::Value> = relationship_entries.iter().collect();
+    sorted_relationships.sort_by_key(|entry| {
+        entry
+            .get("claim_id")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or("")
+            .to_owned()
+    });
+    for entry in sorted_relationships {
+        let string = |key: &str| {
+            entry
+                .get(key)
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("")
+                .to_owned()
+        };
+        let list = |key: &str| {
+            entry
+                .get(key)
+                .and_then(serde_json::Value::as_array)
+                .map(|values| {
+                    values
+                        .iter()
+                        .filter_map(serde_json::Value::as_str)
+                        .map(|value| format!("{value:?}"))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                })
+                .unwrap_or_default()
+        };
+        generated.push_str(&format!(
+            "    ClaimRelationship {{ claim_id: {:?}, subject: {:?}, model_owner: {:?}, primitive_family: {:?}, dependency_classification: {:?}, composition_policy: {:?}, related_claims: &[{}], computation_dependencies: &[{}], semantic_overlap: &[{}], evidence_dependence: &[{}], source_indicators: &[{}] }},\n",
+            string("claim_id"),
+            string("subject"),
+            string("model_owner"),
+            string("primitive_family"),
+            string("dependency_classification"),
+            string("composition_policy"),
+            list("related_claims"),
+            list("computation_dependencies"),
+            list("semantic_overlap"),
+            list("evidence_dependence"),
+            list("source_indicators"),
         ));
     }
     generated.push_str("];\n");

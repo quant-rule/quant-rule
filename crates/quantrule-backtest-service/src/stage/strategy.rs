@@ -10,11 +10,17 @@
 //! standalone strategy simulates its own position in the application use case.
 //! That is why a strategy stage is diagnostic and never evidence.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use quantrule_api::{Digest, ProfileId, StageKind, StageState};
-use quantrule_app::stages::strategy::{StrategyRunError, StrategyRunRequest, run};
+use quantrule_api::{
+    Digest, ModelSelectionEntry, ModelSelectionManifest, ProfileId, StageInput, StageKind,
+    StageState,
+};
+use quantrule_app::stages::strategy::{
+    StrategyModelsRequest, StrategyRunError, StrategyRunRequest, run, run_models,
+};
 use quantrule_runtime::adapters::BoxFuture;
 use quantrule_runtime::adapters::ObjectStore;
 use quantrule_runtime::client::{ClientError, DataClient, StageClient};
@@ -77,23 +83,44 @@ async fn execute(
             record.kind.as_str()
         )));
     }
-    let artifact_id =
-        record.input.model_artifact_id().cloned().ok_or_else(|| {
-            StageExecutorError("a strategy stage needs a model artifact".to_owned())
-        })?;
+    let artifact_ids = record.input.model_artifact_ids().ok_or_else(|| {
+        StageExecutorError("a strategy stage needs a model artifact input".to_owned())
+    })?;
+    let multi = matches!(record.input, StageInput::ModelArtifacts { .. });
     let profile = ProfileId::parse(&record.owner).map_err(|error| {
         StageExecutorError(format!("the stage owner is not a profile: {error}"))
     })?;
-    let upstream = evidence
-        .get_stage_by_artifact(profile.clone(), StageKind::Model, artifact_id.clone())
-        .await
-        .map_err(client_error)?
-        .ok_or_else(|| {
-            StageExecutorError(format!(
-                "no succeeded model stage publishes artifact {artifact_id} in this profile"
-            ))
-        })?;
-    verify_upstream(record, &upstream, &artifact_id)?;
+    let mut upstreams = Vec::with_capacity(artifact_ids.len());
+    for artifact_id in &artifact_ids {
+        let upstream = evidence
+            .get_stage_by_artifact(profile.clone(), StageKind::Model, artifact_id.clone())
+            .await
+            .map_err(client_error)?
+            .ok_or_else(|| {
+                StageExecutorError(format!(
+                    "no succeeded model stage publishes artifact {artifact_id} in this profile"
+                ))
+            })?;
+        verify_upstream(record, &upstream, artifact_id, multi)?;
+        upstreams.push(upstream);
+    }
+    if multi {
+        let selected: BTreeSet<&str> = record
+            .provenance
+            .model_version
+            .split(',')
+            .filter(|version| !version.is_empty())
+            .collect();
+        let found: BTreeSet<&str> = upstreams
+            .iter()
+            .map(|upstream| upstream.provenance.model_version.as_str())
+            .collect();
+        if selected != found || upstreams.len() != found.len() {
+            return Err(StageExecutorError(
+                "the upstream model stages do not match the strategy selection".to_owned(),
+            ));
+        }
+    }
 
     let config = data
         .config_bundle(profile, record.config_id.clone())
@@ -112,6 +139,16 @@ async fn execute(
             "the strategy config hash changed after submission".to_owned(),
         ));
     }
+    let selection_manifest = if multi {
+        Some(build_selection_manifest(
+            record,
+            &config.files,
+            &upstreams,
+            &artifact_ids,
+        )?)
+    } else {
+        None
+    };
     let config_files: Vec<(String, Vec<u8>)> = config
         .files
         .iter()
@@ -120,7 +157,27 @@ async fn execute(
     let strategy_relative = strategy_path(&config_files)?;
 
     let staging = Staging::new()?;
-    stage_upstream_artifacts(objects, &upstream, &staging.path().join("model")).await?;
+    let model_dirs = if multi {
+        let root = staging.path().join("models");
+        let mut dirs = Vec::with_capacity(upstreams.len());
+        for (index, upstream) in upstreams.iter().enumerate() {
+            let target = root.join(format!("{index:02}"));
+            stage_upstream_artifacts(objects, upstream, &target).await?;
+            dirs.push(target);
+        }
+        dirs
+    } else {
+        let target = staging.path().join("model");
+        stage_upstream_artifacts(
+            objects,
+            upstreams
+                .first()
+                .ok_or_else(|| StageExecutorError("no model artifact was supplied".to_owned()))?,
+            &target,
+        )
+        .await?;
+        vec![target]
+    };
     let out = staging.path().join("out");
     let data_version = record.provenance.data_version.to_string();
     let result = tokio::task::spawn_blocking(move || {
@@ -133,14 +190,24 @@ async fn execute(
             )));
         }
         let data_version_digest = data_version.to_string();
-        let outcome = run(&StrategyRunRequest {
-            model: &staging.path().join("model"),
-            strategy: &strategy,
-            out: Some(&out),
-            data_version_digest: Some(&data_version_digest),
-        })
-        .map_err(strategy_error)?;
-        let mut files = Vec::with_capacity(3);
+        let outcome = if multi {
+            run_models(&StrategyModelsRequest {
+                models: &model_dirs,
+                strategy: &strategy,
+                out: Some(&out),
+                data_version_digest: Some(&data_version_digest),
+            })
+            .map_err(strategy_error)?
+        } else {
+            run(&StrategyRunRequest {
+                model: &model_dirs[0],
+                strategy: &strategy,
+                out: Some(&out),
+                data_version_digest: Some(&data_version_digest),
+            })
+            .map_err(strategy_error)?
+        };
+        let mut files = Vec::with_capacity(4);
         for name in ["decisions.ndjson", "summary.txt", "provenance.json"] {
             let path = outcome.root.join(name);
             let bytes = std::fs::read(&path).map_err(|error| {
@@ -152,7 +219,15 @@ async fn execute(
     })
     .await;
     match result {
-        Ok(Ok(output)) => Ok(output),
+        Ok(Ok(mut output)) => {
+            if let Some(manifest) = selection_manifest {
+                let bytes = serde_json::to_vec(&manifest).map_err(|error| {
+                    StageExecutorError(format!("cannot encode the model selection: {error}"))
+                })?;
+                output.files.push(StageFile::bytes("selection.json", bytes));
+            }
+            Ok(output)
+        }
         Ok(Err(error)) => Err(error),
         Err(error) => Err(StageExecutorError(format!(
             "the strategy task failed: {error}"
@@ -160,11 +235,75 @@ async fn execute(
     }
 }
 
+fn build_selection_manifest(
+    record: &StageRecord,
+    config_files: &BTreeMap<String, String>,
+    upstreams: &[StageRecord],
+    artifact_ids: &[Digest],
+) -> Result<ModelSelectionManifest, StageExecutorError> {
+    let run_text = config_files
+        .get("run.json")
+        .ok_or_else(|| StageExecutorError("the config bundle has no run.json".to_owned()))?;
+    let run: serde_json::Value = serde_json::from_str(run_text)
+        .map_err(|error| StageExecutorError(format!("run.json is not valid JSON: {error}")))?;
+    let strategy_name = run
+        .get("strategy")
+        .and_then(serde_json::Value::as_str)
+        .ok_or_else(|| {
+            StageExecutorError("the run config does not name a strategy file".to_owned())
+        })?;
+    let strategy_text = config_files.get(strategy_name).ok_or_else(|| {
+        StageExecutorError(format!(
+            "the config bundle has no strategy file {strategy_name}"
+        ))
+    })?;
+    let strategy: serde_json::Value = serde_json::from_str(strategy_text).map_err(|error| {
+        StageExecutorError(format!("{strategy_name} is not valid JSON: {error}"))
+    })?;
+    let baselines = strategy
+        .get("model_baselines")
+        .and_then(serde_json::Value::as_object);
+    let mut entries = Vec::with_capacity(upstreams.len());
+    for upstream in upstreams {
+        let artifact = upstream.artifact.as_ref().ok_or_else(|| {
+            StageExecutorError("the upstream model stage has no artifact".to_owned())
+        })?;
+        let model_id = upstream.provenance.model_version.clone();
+        let baseline_ref = baselines
+            .and_then(|map| map.get(&model_id))
+            .and_then(serde_json::Value::as_str)
+            .filter(|baseline| !baseline.trim().is_empty())
+            .map(str::to_owned);
+        entries.push(ModelSelectionEntry {
+            model_id: model_id.clone(),
+            model_version: upstream.provenance.model_version.clone(),
+            model_artifact_id: artifact.artifact_id.clone(),
+            baseline_ref,
+        });
+    }
+    if let Some(missing) = entries.iter().find(|entry| entry.baseline_ref.is_none()) {
+        return Err(StageExecutorError(format!(
+            "model-baseline-missing: {} has no baseline reference",
+            missing.model_id
+        )));
+    }
+    let _ = artifact_ids;
+    ModelSelectionManifest::new(
+        record.provenance.data_version.clone(),
+        record.config_id.clone(),
+        record.provenance.config_hash.clone(),
+        record.input.digest().clone(),
+        entries,
+    )
+    .map_err(StageExecutorError)
+}
+
 /// Verify the upstream record is the succeeded model artifact the record names.
 fn verify_upstream(
     record: &StageRecord,
     upstream: &StageRecord,
     artifact_id: &Digest,
+    multi: bool,
 ) -> Result<(), StageExecutorError> {
     if upstream.kind != StageKind::Model {
         return Err(StageExecutorError(
@@ -190,7 +329,16 @@ fn verify_upstream(
             "the upstream model stage belongs to another dataset".to_owned(),
         ));
     }
-    if upstream.provenance.model_version != record.provenance.model_version {
+    let model_matches = if multi {
+        record
+            .provenance
+            .model_version
+            .split(',')
+            .any(|version| version == upstream.provenance.model_version)
+    } else {
+        upstream.provenance.model_version == record.provenance.model_version
+    };
+    if !model_matches {
         return Err(StageExecutorError(
             "the upstream model stage uses another model version".to_owned(),
         ));

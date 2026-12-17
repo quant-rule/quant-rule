@@ -95,7 +95,7 @@ their wave charter can be approved.
 | `structure` | ST-01, ST-02, ST-04..ST-06 `new` structure claims; ST-07, ST-08 `new`; ST-09 `new-typed` context on `trend_continuation`; ST-10 `NEW`; ST-03 `replaced` | 10/10 clear after replacement; NEW `equal_highs_lows` |
 | `progression` | PG-01..PG-04, PG-08 `new`; PG-03, PG-04 `new-typed` context on prior direction targets; PG-05 `new`; PG-06, PG-07, PG-09, PG-10 include NEW `measured_move_targets`; PG-08 is new row-change magnitude | 10/10 clear pending implementation; NEW `measured_move_targets` |
 | `path` | PT-01..PT-04, PT-10 `new-typed` context conditions on `momentum_zero_cross`; PT-05..PT-09 `NEW` `run_length`, `pullback_depth`, `bar_overlap_ratio`, `range_compression_ratio`; PT-10 `NEW` `choppiness_index` (ADR required for log) | 10/10 clear pending implementation |
-| `cross-asset` | CA-01..CA-10 `new`; panel/claim promotion required; CA-06..CA-08 `NEW`; no prior panel claim matches | 10/10 clear pending panel promotion and implementation; NEW `relative_strength_slope`, `leadership_rotation`, `cross_asset_spread` |
+| `cross-asset` | CA-01..CA-10 `new`; panel/claim promotion required before outcome claims; CA-06..CA-08 `NEW`; no prior panel claim matches | 10/10 clear pending panel/claim promotion; the panel artifact path and NEW `relative_strength_slope`, `leadership_rotation`, `cross_asset_spread` are implemented |
 | `session` | SE-01, SE-03..SE-06 `new`; SE-02 `replaced`; SE-07..SE-10 `NEW` | 10/10 clear after replacement; NEW `time_of_day_baseline`, `session_opening_gap`, `session_overlap`, `opening_range_extension` |
 | `calendar` | CL-01..CL-10 all `new`; calendar-bucket role promotion required; CL-03..CL-07, CL-09, CL-10 `NEW` | 10/10 clear pending context-role promotion and implementation; NEW `calendar_seasonality_baseline` |
 
@@ -115,20 +115,23 @@ their wave charter can be approved.
   result. Stop before outcomes if a required indicator, event, domain artifact,
   evaluator metric, or claim/config field is missing; a stopped cell is
   recorded as a blocker or underpowered/pending, not as a pass.
-- **Evaluator prerequisites exposed by the inventory.** Current evaluator
-  support covers reading/event magnitude, risk reading claims, and
-  direction/context target prediction. It does not yet implement
-  `interaction_delta` effect-modification tests, `structure` `path_reaction`
-  tests, or an indicator-state directional predictor (`ema_stack` for `TR-01`),
-  and the 13 planned domain artifact contracts plus all `NEW` indicators/events
-  remain unimplemented. Those are implementation gates before wave execution;
-  this screen does not claim outcomes from unsupported cells.
+- **Evaluator prerequisites exposed by the inventory.** The typed claim evaluator now
+  supports reading/event magnitude, risk reading claims, direction/context target
+  prediction, indicator-state directional prediction, structure `path_reaction`
+  (forward range outcome comparison), and `interaction_delta` over reading/event
+  targets and direction/barrier targets with same-bar ambiguity excluded. All
+  named NEW indicator/event constructs are registered and implemented (wave
+  two, 15 executable domain artifacts including the `cross-asset` panel path).
+  Those are implementation prerequisites before wave execution; this screen
+  does not claim outcomes.
 
 ## 6. Decision and handoff
 
 The 150-premise inventory is retained with the three replacements recorded in
-`docs/governance/2026-12-17/model-premise-campaign.md`. No qualifying prior
-claim is re-registered. The next work item is a wave-scoped Model Change /
-charter implementation that adds the required domain artifacts, `NEW`
-indicators/events, claim/config pre-registration, and evaluator support, and
-keeps `model:price-core@2026-12-13` and `MODEL-2026-12-15-01` frozen.
+`docs/governance/2026-12-17/model-premise-campaign.md` and the canonical
+observation/resolution naming in
+`config/research/PROGRAM-2026-12-17-01/claims.json`. No qualifying prior claim
+is re-registered. The remaining work item is a wave-scoped execution protocol
+and approval (confirmation allocation D6, frozen protocol, and human gate),
+while keeping `model:price-core@2026-12-13` and `MODEL-2026-12-15-01` frozen.
+No confirmation data has been opened.

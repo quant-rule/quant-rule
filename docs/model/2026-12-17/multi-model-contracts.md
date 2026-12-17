@@ -1,9 +1,9 @@
 # Multi-Model Domain Contracts
 
 - Date: 2026-12-17 (UTC)
-- Status: Current for Phase 0/1 contracts and the 13 single-series domain model artifacts
+- Status: Current for Phase 0/1 contracts and the 15 executable domain model artifacts (14 single-series plus the panel cross-asset line)
 - Model portfolio contract: [`docs/architecture/model-portfolio.md`](../../architecture/model-portfolio.md)
-- Registry: [`docs/registry/indicators.json`](../../registry/indicators.json), version `2026-12-17.1`
+- Registry: [`docs/registry/indicators.json`](../../registry/indicators.json), version `2026-12-17.2`
 - Current legacy model: `model:price-core@2026-12-13` (frozen; accepted baseline `MODEL-2026-12-15-01` unchanged)
 - Claim type: Behaviour Claim / architecture contract
 
@@ -74,9 +74,10 @@ timestamp/availability fields; it adds no data source and no ingestion change.
 ## 4. Executable model bindings
 
 The build-generated catalog maps active registry entries to candidate lines by
-taxonomy. Thirteen single-series models publish closed slices; `liquidity` has
-no active registry indicator yet and `cross-asset` requires point-in-time panel
-inputs outside the single-series run, so both remain planned. The wave-one
+taxonomy. Fourteen single-series models publish closed slices; `liquidity` owns
+OHLCV proxy readings and events, and `cross-asset` publishes its closed slice
+from a point-in-time `quantrule.model-spec/v2` panel run with no forward fill.
+The wave-one
 `trend`/`volatility` additions are specified in
 [`trend-volatility-indicators.md`](trend-volatility-indicators.md); their
 formulas, fixed parameters, events, and verification evidence are registered.
@@ -84,18 +85,20 @@ formulas, fixed parameters, events, and verification evidence are registered.
 | Model | Bound indicator definitions | Reading columns (after base identity) |
 |---|---|---|
 | `trend` | `ema`, `macd`, `adx`, `dmi`, `supertrend`, `ichimoku` | `ema_fast`, `ema_mid`, `ema_slow`, `ema_stack`, `macd_line`, `macd_signal`, `macd_histogram`, `macd_state`, `macd_histogram_state`, `adx`, `adx_regime`, `adx_slope`, `di_plus`, `di_minus`, `di_state`, `supertrend`, `supertrend_direction`, `ichimoku_tenkan`, `ichimoku_kijun`, `ichimoku_cloud_upper`, `ichimoku_cloud_lower` |
-| `momentum` | `rsi`, `momentum` | `rsi`, `rsi_zone`, `roc`, `momentum_atr`, `momentum_atr_slope` |
+| `momentum` | `rsi`, `momentum`, `stochastic`, `cci`, `tsi` | `rsi`, `rsi_zone`, `roc`, `momentum_atr`, `momentum_atr_slope`, `stochastic_k`, `stochastic_d`, `cci`, `tsi` |
 | `volatility` | `atr`, `context`, `atr_term`, `range_expansion`, `mar`, `keltner`, `volatility_asymmetry`, `bollinger_bands`, `chaikin_volatility` | `atr`, `atr_ratio`, `rvol_ratio`, `context_code`, `extended_atr_ratio`, `atr_slope`, `vol_regime`, `range_expansion`, `mar_fast`, `mar_slow`, `mar_ratio`, `keltner_upper`, `keltner_lower`, `keltner_position`, `upside_share`, `volatility_asymmetry`, `bollinger_middle`, `bollinger_upper`, `bollinger_lower`, `bollinger_bandwidth`, `chaikin_volatility` |
-| `risk` | `downside_risk`, `drawdown_atr` | `downside_risk`, `risk_regime`, `drawdown_atr` |
-| `volume` | `vwap`, `volume_profile` | `vwap`, `vwap_distance_atr`, `vwap_slope`, `vwap_band_upper`, `vwap_band_lower`, `poc`, `vah`, `val`, `poc_distance_atr`, `va_position`, `profile_skew`, `profile_concentration`, `poc_migration` |
-| `participation` | `rvol`, `volume_climax`, `absorption`, `volume_oscillator` | `rvol`, `rvol_fast`, `rvol_slow`, `extended_rvol_ratio`, `rvol_regime`, `volume_oscillator`, `climax_flag`, `climax_direction`, `climax_strength`, `absorption_flag`, `absorption_direction`, `absorption_strength` |
-| `flow` | `obv`, `cmf`, `mfi`, `ad_line` | `obv`, `obv_ma`, `obv_slope`, `cmf`, `cmf_slope`, `mfi`, `ad_line`, `ad_ma` |
-| `price-action` | `candle_anatomy`, `candle_pattern`, `gap` | `body_ratio`, `upper_wick_ratio`, `lower_wick_ratio`, `close_position`, `pattern_code`, `pattern_direction`, `gap_atr`, `gap_filled` |
-| `structure` | `pivots`, `donchian`, `swing_structure`, `level_strength`, `aroon`, `bos_choch`, `pivot_sequence`, `fibonacci`, `horizontal_band` | `structure_state`, `donchian_upper`, `donchian_lower`, `donchian_position`, `last_pivot_high`, `last_pivot_low`, `level_touches`, `level_age`, `aroon_up`, `aroon_down`, `aroon_osc`, `lower_high_count`, `lower_low_count`, `higher_high_count`, `higher_low_count`, `fib_direction`, `fib_low`, `fib_high`, `fib_236`, `fib_382`, `fib_500`, `fib_618`, `fib_786`, `fib_position`, `fib_nearest_ratio`, `fib_nearest_atr`, `band_upper`, `band_lower`, `band_center`, `band_touches`, `band_age`, `band_width_atr`, `band_position` |
-| `progression` | `progression` | `progression_stage_code`, `progression_leg_direction`, `progress`, `leg_direction`, `progression_lifecycle_code` |
-| `path` | `path_efficiency`, `direction_changes`, `bars_since_extreme`, `range_position` | `path_efficiency`, `direction_changes`, `bars_since_high`, `bars_since_low`, `range_position` |
-| `session` | `session`, `opening_range`, `overnight_intraday`, `session_range` | `session_code`, `session_age`, `session_vwap`, `opening_range_high`, `opening_range_low`, `opening_range_atr`, `overnight_return`, `intraday_return`, `session_range_atr` |
-| `calendar` | `calendar_bucket` | `calendar_bucket` |
+| `risk` | `downside_risk`, `drawdown_atr`, `historical_extreme_range_ratio`, `adverse_close_streak` | `downside_risk`, `risk_regime`, `drawdown_atr`, `historical_extreme_range_ratio`, `adverse_close_streak` |
+| `volume` | `vwap`, `volume_profile`, `anchored_vwap` | `vwap`, `vwap_distance_atr`, `vwap_slope`, `vwap_band_upper`, `vwap_band_lower`, `poc`, `vah`, `val`, `poc_distance_atr`, `va_position`, `profile_skew`, `profile_concentration`, `poc_migration`, `anchored_vwap` |
+| `participation` | `rvol`, `volume_climax`, `absorption`, `volume_oscillator`, `rvol_time_of_day`, `high_activity_limited_progress` | `rvol`, `rvol_fast`, `rvol_slow`, `extended_rvol_ratio`, `rvol_regime`, `volume_oscillator`, `climax_flag`, `climax_direction`, `climax_strength`, `absorption_flag`, `absorption_direction`, `absorption_strength`, `rvol_time_of_day`, `high_activity_limited_progress_flag`, `high_activity_limited_progress_direction` |
+| `flow` | `obv`, `cmf`, `mfi`, `ad_line`, `force_index`, `chaikin_oscillator` | `obv`, `obv_ma`, `obv_slope`, `cmf`, `cmf_slope`, `mfi`, `ad_line`, `ad_ma`, `force_index`, `chaikin_oscillator` |
+| `liquidity` | `close_location_volume_pressure`, `price_impact_proxy`, `volume_per_range`, `confirmed_pivot_rejection` | `close_location_volume_pressure`, `price_impact_proxy`, `volume_per_range`, `confirmed_pivot_rejection` |
+| `price-action` | `candle_anatomy`, `candle_pattern`, `gap`, `chart_pattern` | `body_ratio`, `upper_wick_ratio`, `lower_wick_ratio`, `close_position`, `pattern_code`, `pattern_direction`, `gap_atr`, `gap_filled`, `chart_pattern_code`, `chart_pattern_direction` |
+| `structure` | `pivots`, `donchian`, `swing_structure`, `level_strength`, `aroon`, `bos_choch`, `pivot_sequence`, `fibonacci`, `horizontal_band`, `equal_highs_lows` | `structure_state`, `donchian_upper`, `donchian_lower`, `donchian_position`, `last_pivot_high`, `last_pivot_low`, `level_touches`, `level_age`, `aroon_up`, `aroon_down`, `aroon_osc`, `lower_high_count`, `lower_low_count`, `higher_high_count`, `higher_low_count`, `fib_direction`, `fib_low`, `fib_high`, `fib_236`, `fib_382`, `fib_500`, `fib_618`, `fib_786`, `fib_position`, `fib_nearest_ratio`, `fib_nearest_atr`, `band_upper`, `band_lower`, `band_center`, `band_touches`, `band_age`, `band_width_atr`, `band_position`, `equal_highs_lows_flag`, `equal_highs_lows_level` |
+| `progression` | `progression`, `measured_move_targets` | `progression_stage_code`, `progression_leg_direction`, `progress`, `leg_direction`, `progression_lifecycle_code`, `measured_move_target`, `measured_move_target_state` |
+| `path` | `path_efficiency`, `direction_changes`, `bars_since_extreme`, `range_position`, `run_length`, `pullback_depth`, `bar_overlap_ratio`, `range_compression_ratio`, `choppiness_index` | `path_efficiency`, `direction_changes`, `bars_since_high`, `bars_since_low`, `range_position`, `run_length`, `pullback_depth`, `bar_overlap_ratio`, `range_compression_ratio`, `choppiness_index` |
+| `session` | `session`, `opening_range`, `overnight_intraday`, `session_range`, `time_of_day_baseline`, `session_opening_gap`, `session_overlap`, `opening_range_extension` | `session_code`, `session_age`, `session_vwap`, `opening_range_high`, `opening_range_low`, `opening_range_atr`, `overnight_return`, `intraday_return`, `session_range_atr`, `time_of_day_baseline`, `session_opening_gap`, `session_overlap`, `opening_range_extension` |
+| `cross-asset` | `relative_strength`, `lead_lag`, `breadth`, `co_movement`, `dispersion`, `relative_strength_slope`, `leadership_rotation`, `cross_asset_spread` | `relative_strength`, `leader_return`, `lead_lag`, `breadth`, `co_movement`, `dispersion`, `relative_strength_slope`, `leadership_rotation`, `cross_asset_spread` |
+| `calendar` | `calendar_bucket`, `calendar_seasonality_baseline` | `calendar_bucket`, `calendar_seasonality_baseline` |
 
 Base bar identity columns are `timeframe_secs`, `bar`, `timestamp`, `open`,
 `high`, `low`, `close`, `volume`. Domain-only progression and London session
@@ -115,16 +118,16 @@ replication/stability, reproducibility, validator record, and human acceptance.
 Numerical thresholds are metric- and construct-specific and frozen before
 outcomes. Grade A/B never implies statistical independence between models.
 
-Wave-one indicators are implemented with pending validation claims; remaining
-plan phases stay gated: no claim or baseline is accepted, no confirmation data
-is opened, and no production migration from `price-core` occurs.
+Wave-one and wave-two indicators are implemented with pending validation claims;
+no claim or baseline is accepted, no confirmation data is opened, and no
+production migration from `price-core` occurs.
 
 ## 6. Verification
 
 - `crates/quantrule-model/build.rs` generates model ownership/dependency tables
   from `docs/registry/indicators.json`.
 - `crates/quantrule-model/src/portfolio.rs` tests 15 candidate lines, ownership
-  completeness (56 indicators, 157 active events), dependency propagation, and
+  completeness (86 indicators, 174 active events), dependency propagation, and
   closed artifact slices.
 - `crates/quantrule-app/src/artifact/model_bundle/domain_tests.rs` tests every
   executable domain slice's isolation, provenance separation, determinism, and

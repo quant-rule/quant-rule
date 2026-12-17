@@ -99,6 +99,20 @@ Model evidence records one grade per published event/state family:
 A model run with any D family stops the sequence. The next action is a model
 hypothesis, not a strategy run.
 
+The central rubric is in [`claim-contract.md`](../model/2026-12-17/claim-contract.md);
+thresholds are metric-specific and frozen before outcomes. The programme error
+budget is hierarchical FWER two-level Bonferroni for `PROGRAM-2026-12-17-01`;
+each future wave creates a new immutable programme version with its own budget.
+Model development, claim promotion, and one-shot validation are distinct
+stages; the append-only experiment ledger records every alternative tested.
+Model confirmation and strategy confirmation use separate untouched partitions.
+
+A frozen research probe (`quantrule.research-probe/v1`) is the only place
+diagnostic/unaccepted candidate claims are evaluated: evaluation rules, control
+strategy, execution, portfolio, and manifest hash are frozen before the run;
+the probe never accepts a claim and is never selectable by a production
+strategy.
+
 ## Changed and frozen components
 
 One tier changes; everything else is frozen by run identity and configuration

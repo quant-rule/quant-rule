@@ -73,7 +73,7 @@ async fn the_full_ladder_is_stored_and_reused() {
         format!(
             "model/c39ffbe3a18015ef81c33173615167b1ca7d8aeddf31df589f670868ac496d71/\
              ec654fac9599f62e79e2706abef23dfb7c07c08185aa86db4d8695f0b718d1b3/\
-             2026-12-17.1/{}/no-image/1m-5m-15m-1h.json",
+             2026-12-17.2/{}/no-image/1m-5m-15m-1h.json",
             env!("CARGO_PKG_VERSION")
         )
     );

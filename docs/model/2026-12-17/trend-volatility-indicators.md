@@ -2,7 +2,7 @@
 
 - Date: 2026-12-17 (UTC)
 - Status: Current
-- Registry: `2026-12-17.1` (new active entries)
+- Registry: `2026-12-17.2` (new active entries)
 - Claim type: Behaviour Claim / model contract
 - Portfolio contracts: [`multi-model-contracts.md`](multi-model-contracts.md), [`model-portfolio.md`](../../architecture/model-portfolio.md)
 - ADR: [`bollinger-mad.md`](../../adr/2026-12-17/bollinger-mad.md)

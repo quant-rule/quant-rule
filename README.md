@@ -264,6 +264,8 @@ browser control for every command; the table below is the command index.
 |---|---|---|
 | `overview` | Overview | Read the trader overview: active runs, recent results, pending decisions, baselines, and data freshness. |
 | `programme` | Programme | Read the current research programme and charter context. |
+| `models` | Research | Read the model portfolio roster, claim grades, and accepted baselines. |
+| `model selection` | Research | Read one v12 strategy configuration’s model selection and baseline references. |
 | `health` | Gateway | Read the gateway's health report. |
 | `dataset list` | Catalog | List the datasets in the active profile. |
 | `dataset show` | Catalog | Read one dataset record, including its stored object identity. |

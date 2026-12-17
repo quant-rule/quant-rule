@@ -4,6 +4,8 @@
 export type CommandId =
   "overview"
   | "programme"
+  | "models"
+  | "model.selection"
   | "health"
   | "dataset.list"
   | "dataset.show"
@@ -356,6 +358,78 @@ export const COMMANDS: readonly CommandSpec[] = [
     actions: [],
     errors: ["profile.not_found", "service.unavailable"],
     browser: { section: "programme", component: "ProgrammePanel.svelte", control: "Programme and charter context", test_id: "programme" },
+  },
+  {
+    id: "models",
+    name: "models",
+    effect: "read",
+    preview: "none",
+    usage: "models",
+    summary: "Read the model portfolio roster, claim grades, and accepted baselines.",
+    output: "registry version, models with indicators, owned events, computation inputs, claim grades, eligible claims, and accepted baselines",
+    notes: ["The roster is a read model over the registry and evidence ledger; it computes no indicator or claim acceptance.", "Grades are not evidence of statistical independence between models."],
+    family: "Research",
+    related: ["programme", "baseline list", "model selection"],
+    example: "quantrule models",
+    docs: "docs/manual/09-command-reference.md",
+    options: [],
+    positionals: [],
+    ops: [
+            {
+        id: "models",
+        method: "GET",
+        path: "/models",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "ModelPortfolioView",
+    view: "ModelPortfolioView",
+    actions: [],
+    errors: ["profile.not_found", "service.unavailable"],
+    browser: { section: "programme", component: "ModelPortfolioPanel.svelte", control: "Model roster and claim grades", test_id: "model-roster" },
+  },
+  {
+    id: "model.selection",
+    name: "model selection",
+    effect: "read",
+    preview: "none",
+    usage: "model selection <config_id>",
+    summary: "Read one v12 strategy configuration’s model selection and baseline references.",
+    output: "strategy id, selection digest, selected model identities, baseline references, referenced claims, and claim grades",
+    notes: ["Only quantrule.strategy/v12 configurations declare a model selection and per-model baselines.", "The selection digest is deterministic over the declared model identities and baseline references."],
+    family: "Research",
+    related: ["models", "config show", "baseline list"],
+    example: "quantrule model selection <config_id>",
+    docs: "docs/manual/09-command-reference.md",
+    options: [],
+    positionals: [
+            { name: "config_id", type: "text", required: true, values: [], lookup: "config" },
+    ],
+    ops: [
+            {
+        id: "selection",
+        method: "GET",
+        path: "/models/selection/{config_id}",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "ModelSelectionView",
+    view: "ModelSelectionView",
+    actions: [],
+    errors: ["config.invalid", "profile.not_found", "service.unavailable"],
+    browser: { section: "programme", component: "ModelPortfolioPanel.svelte", control: "Selected models and baselines", test_id: "model-selection" },
   },
   {
     id: "health",
@@ -5121,6 +5195,56 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "mark_id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
+  "ModelClaimGrade": {
+    name: "ModelClaimGrade",
+    fields: [
+      { name: "claim_id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "subject", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "kind", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "claim_type", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "metric", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "trust_grade", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "acceptance_status", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "predictive_status", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "eligible", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "model_version", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "owner_model", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "timeframes", type: "array", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "ModelPortfolioView": {
+    name: "ModelPortfolioView",
+    fields: [
+      { name: "schema", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "registry_version", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "models", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ModelRoster", view: null },
+      { name: "baselines", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "BaselineRecord", view: null },
+    ],
+  },
+  "ModelRoster": {
+    name: "ModelRoster",
+    fields: [
+      { name: "line", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "area", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "executable", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "indicators", type: "array", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "owned_events", type: "array", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "computation_inputs", type: "array", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "claims", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ModelClaimGrade", view: null },
+      { name: "eligible_claims", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "total_claims", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "ModelSelectionView": {
+    name: "ModelSelectionView",
+    fields: [
+      { name: "schema", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "config_id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "strategy_id", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "selection_digest", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "selected_models", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "SelectedModel", view: null },
+    ],
+  },
   "MonthlyReturn": {
     name: "MonthlyReturn",
     fields: [
@@ -5653,6 +5777,19 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "total", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "limit", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "trades", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "RunTrade", view: null },
+    ],
+  },
+  "SelectedModel": {
+    name: "SelectedModel",
+    fields: [
+      { name: "model_id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "owner_model", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "baseline_ref", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "executable", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "claim_ids", type: "array", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "claims", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ModelClaimGrade", view: null },
+      { name: "eligible_claims", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "total_claims", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
   "ServiceHealth": {
@@ -6545,7 +6682,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:32783ad504e54e574af85f6da523ebe594ff42a0fc98a923614d7d9967bf45eb";
+export const CONTRACT_HASH = "sha256:32c3a540f4c89d20a3bd50d8350e397ad943520ab636500ed9d0cf88962b9d3f";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

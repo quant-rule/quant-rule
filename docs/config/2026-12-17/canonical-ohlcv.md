@@ -1,0 +1,76 @@
+# Canonical OHLCV Input Contract (D5)
+
+- Date: 2026-12-17 (UTC)
+- Status: Current Phase 0/1 contract
+- Claim type: ADR (Architecture Decision) / input contract
+- Related: [`multi-model-contracts.md`](../../model/2026-12-17/multi-model-contracts.md), [`data-lifecycle.md`](../../workflows/data-lifecycle.md)
+
+## 1. Permitted inputs
+
+- Permitted numerical market inputs: OHLCV observations only.
+- Permitted deterministic metadata: stable instrument identity, price
+  denomination, volume denomination, bar interval, `bar_start`, `bar_end`,
+  timestamp convention, explicit `available_at`, adjustment policy, source
+  version, frozen instrument-universe membership and version, exchange/session
+  calendar, and timezone definition.
+- Forbidden predictive inputs: news, fundamentals, order books, individual
+  trades, macro releases, sentiment, and other unregistered external market
+  information.
+
+## 2. Required candle metadata
+
+| Field | Rule |
+|---|---|
+| `instrument_id` | Stable identity and instrument specification; never an alias |
+| `price_denomination` | Currency or quotation convention |
+| `volume_denomination` | Base units, quote units, contracts, shares, or venue measure; never interchangeable |
+| `bar_interval` | Exact seconds; every bar has explicit `bar_start` and `bar_end` |
+| `timestamp_convention` | Opening timestamp, closing timestamp, or explicit documented convention |
+| `available_at` | Earliest timestamp at which the completed candle is usable; never inferred from an undocumented convention |
+| `adjustment_policy` | `raw`, `split`, `back`, or continuous-contract treatment |
+| `source_version` | Immutable snapshot and revision provenance (catalog digest when available) |
+| `session_calendar` | Applicable trading calendar and timezone |
+
+A completed candle is never readable before `available_at`. If the source
+timestamp is an opening time, high/low/close/final volume are not available at
+that timestamp; `available_at = bar_end` under the documented close convention.
+Multi-timeframe aggregation and panel alignment use the same canonical fields
+and never infer availability from a display coordinate.
+
+## 3. Cross-asset point-in-time alignment
+
+The panel contract pins observation timestamps, actual availability time,
+exchange-calendar differences, missing observations, maximum permissible
+staleness, universe membership changes, and corporate-action/futures-roll
+treatment. Identical timestamps do not prove simultaneous availability. No
+forward fill is permitted: a missing instrument observation remains missing;
+a stale observation past the declared maximum staleness is unavailable. Every
+panel row records the source identity, availability time, and staleness used.
+
+## 4. Engine and artifact mapping
+
+The legacy CSV source (`Date,Open,High,Low,Close,Volume`) uses the documented
+open timestamp convention and closes at `timestamp + bar_interval`; the
+application service writes this convention and the metadata from `data.json`
+into run provenance. Domain model artifacts expose available-at metadata through
+their provenance and maintain the existing frozen `price-core` bytes. New data
+versions may supply explicit metadata fields; missing fields on legacy inputs
+are recorded as the documented legacy convention, never silently treated as
+known exchange metadata.
+
+## 5. Data splitting and allocation policy (D6 preparation)
+
+- Chronological splits use common boundaries across the entire panel, never
+  separate per-instrument boundaries.
+- Every forward outcome interval crossing a validation boundary is purged;
+  embargo follows the declared split design and dependence risk, not an
+  arbitrary fixed percentage.
+- Model-confirmation and strategy-confirmation are separate untouched
+  partitions. A strategy-confirmation partition has not influenced model
+  selection, strategy construction, parameter selection, or exploratory work.
+- A shared model-confirmation partition may evaluate multiple pre-registered
+  model hypotheses only when the frozen family and multiplicity policy were
+  declared before access.
+- `docs/workflows/data-lifecycle.md` and the Data Steward record the final
+  allocation before any confirmation evidence is consumed; no existing 2023
+  partition is assumed sufficient for cross-asset or all 15 programmes.
