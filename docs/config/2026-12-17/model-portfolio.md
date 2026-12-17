@@ -21,7 +21,7 @@ The artifact is a content-addressed `model/` directory with:
 
 | Artifact | Content |
 |---|---|
-| `readings.csv` | Base OHLCV identity columns plus only the model's bound reading/state columns; domain-only `progress`, `leg_direction`, `progression_lifecycle_code`, and London session columns are available to the models that bind them |
+| `readings.csv` | Base OHLCV identity columns plus only the model's bound reading/state columns and the row's canonical `available_at`; domain-only `progress`, `leg_direction`, `progression_lifecycle_code`, and London session columns are available to the models that bind them |
 | `events.csv` | Header plus only rows whose `event_code` is owned by the model |
 | `provenance.json` | `quantrule.provenance/v2` with top-level `active_events` and `config.model_portfolio` metadata |
 
@@ -84,7 +84,8 @@ Rules:
   the strategy stage emits a `selection.json` model-selection manifest with the
   exact upstream artifacts, identities, and baseline references. Strategy-pack
   v12 selection is parsed by the shared strategy parser; the coupled-run
-  multi-model run configuration remains a separate Phase 6 portability gate.
+  multi-model run configuration and worker fan-out remain open orchestration
+  work.
 
 ## 3. Compatibility
 

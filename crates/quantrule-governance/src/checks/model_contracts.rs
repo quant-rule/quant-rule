@@ -97,7 +97,205 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         &relationships,
         &mut diagnostics,
     );
+    let contracts_path = root.join("docs/registry/contracts.json");
+    if let Ok(contracts) = load(&contracts_path, root, "contracts.json") {
+        check_contracts(
+            root,
+            &contracts_path,
+            &contracts,
+            &registry,
+            &validation,
+            &mut diagnostics,
+        );
+    } else {
+        diagnostics.push(finding(
+            &contracts_path,
+            root,
+            "cannot read docs/registry/contracts.json",
+        ));
+    }
     diagnostics
+}
+
+fn schema_requirements(
+    root: &Path,
+    relative: &str,
+) -> Option<(BTreeSet<String>, BTreeSet<String>)> {
+    let schema = load(&root.join(relative), root, relative).ok()?;
+    let object = schema.as_object()?;
+    let required = object
+        .get("required")?
+        .as_array()?
+        .iter()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect();
+    let properties = object
+        .get("properties")?
+        .as_object()?
+        .keys()
+        .cloned()
+        .collect();
+    Some((required, properties))
+}
+
+fn check_contracts(
+    root: &Path,
+    path: &Path,
+    contracts: &Value,
+    registry: &Value,
+    validation: &Value,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    if contracts.get("schema").and_then(Value::as_str) != Some("quantrule.contract-records/v1") {
+        diagnostics.push(finding(
+            path,
+            root,
+            "contracts schema must be quantrule.contract-records/v1",
+        ));
+    }
+    let Some(indicator_schema) = schema_requirements(root, "docs/registry/indicator.schema.json")
+    else {
+        diagnostics.push(finding(path, root, "missing indicator schema requirements"));
+        return;
+    };
+    let Some(event_schema) = schema_requirements(root, "docs/registry/event.schema.json") else {
+        diagnostics.push(finding(path, root, "missing event schema requirements"));
+        return;
+    };
+    let Some(claim_schema) = schema_requirements(root, "docs/registry/claim.schema.json") else {
+        diagnostics.push(finding(path, root, "missing claim schema requirements"));
+        return;
+    };
+    let active_indicators: BTreeSet<String> = registry
+        .get("indicators")
+        .and_then(Value::as_array)
+        .map(|rows| {
+            rows.iter()
+                .filter(|row| row.get("status").and_then(Value::as_str) == Some("active"))
+                .filter_map(|row| row.get("id").and_then(Value::as_str).map(str::to_owned))
+                .collect()
+        })
+        .unwrap_or_default();
+    let active_events: BTreeSet<String> = registry
+        .get("events")
+        .and_then(Value::as_array)
+        .map(|rows| {
+            rows.iter()
+                .filter(|row| row.get("status").and_then(Value::as_str) == Some("active"))
+                .filter_map(|row| row.get("id").and_then(Value::as_str).map(str::to_owned))
+                .collect()
+        })
+        .unwrap_or_default();
+    let non_legacy_claims: BTreeSet<String> = validation
+        .get("claims")
+        .and_then(Value::as_array)
+        .map(|rows| {
+            rows.iter()
+                .filter(|row| {
+                    row.get("definition")
+                        .and_then(Value::as_object)
+                        .and_then(|definition| definition.get("claim_type"))
+                        .and_then(Value::as_str)
+                        != Some("legacy")
+                })
+                .filter_map(|row| {
+                    row.get("claim_id")
+                        .and_then(Value::as_str)
+                        .map(str::to_owned)
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let mut covered_indicators = BTreeSet::new();
+    let mut covered_events = BTreeSet::new();
+    let mut covered_claims = BTreeSet::new();
+    let mut check_records = |key: &str,
+                             id_field: &str,
+                             required: &BTreeSet<String>,
+                             properties: &BTreeSet<String>,
+                             expected: &BTreeSet<String>,
+                             covered: &mut BTreeSet<String>| {
+        let Some(rows) = contracts.get(key).and_then(Value::as_array) else {
+            diagnostics.push(finding(
+                path,
+                root,
+                format!("contracts.{key} must be an array"),
+            ));
+            return;
+        };
+        for (index, row) in rows.iter().enumerate() {
+            let label = format!("contracts.{key}[{index}]");
+            let Some(object) = row.as_object() else {
+                diagnostics.push(finding(path, root, format!("{label} must be an object")));
+                continue;
+            };
+            for field in required {
+                if !object.contains_key(field) {
+                    diagnostics.push(finding(
+                        path,
+                        root,
+                        format!("{label} missing required contract field {field}"),
+                    ));
+                }
+            }
+            for field in object.keys() {
+                if !properties.contains(field) {
+                    diagnostics.push(finding(
+                        path,
+                        root,
+                        format!("{label} has field {field} forbidden by its contract schema"),
+                    ));
+                }
+            }
+            let id = object
+                .get(id_field)
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned();
+            if !covered.insert(id.clone()) {
+                diagnostics.push(finding(path, root, format!("{label} repeats {id}")));
+            }
+            if !expected.contains(&id) {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("{label} names an unknown or excluded record {id}"),
+                ));
+            }
+        }
+        for missing in expected.difference(covered) {
+            diagnostics.push(finding(
+                path,
+                root,
+                format!("{key} contract record missing for {missing}"),
+            ));
+        }
+    };
+    check_records(
+        "indicators",
+        "record_id",
+        &indicator_schema.0,
+        &indicator_schema.1,
+        &active_indicators,
+        &mut covered_indicators,
+    );
+    check_records(
+        "events",
+        "record_id",
+        &event_schema.0,
+        &event_schema.1,
+        &active_events,
+        &mut covered_events,
+    );
+    check_records(
+        "claims",
+        "claim_id",
+        &claim_schema.0,
+        &claim_schema.1,
+        &non_legacy_claims,
+        &mut covered_claims,
+    );
 }
 
 fn load(path: &Path, root: &Path, label: &str) -> Result<Value, Diagnostic> {

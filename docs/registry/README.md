@@ -210,9 +210,11 @@ generator.
 8. `indicators.md` is a current generation of `indicators.json`.
 
 The `model-contracts` checker validates the four separate indicator, event,
-claim, and evidence schema files, derived claim ownership, and the complete
-four-dimensional claim relationship registry. The check fails on drift; it is
-not a warning. `qr-governance check --checker validation`
+claim, and evidence schema files, the complete bounded contract records in
+`docs/registry/contracts.json` (every active indicator/event and every
+non-legacy claim, with no foreign schema fields), derived claim ownership, and
+the complete four-dimensional claim relationship registry. The check fails on
+drift; it is not a warning. `qr-governance check --checker validation`
 additionally resolves every `construct_tests` entry to a Rust function name and,
 for an event, proves the cited test reaches the event code.
 

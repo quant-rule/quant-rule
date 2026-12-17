@@ -62,8 +62,8 @@ the metadata from `data.json` into run provenance. Domain model provenance
 records `bar_interval` as the per-row `timeframe_secs` column, with
 `bar_end = timestamp + timeframe_secs` and `available_at = timestamp` for a
 close convention or `timestamp + timeframe_secs` for an open convention. Domain
-model artifacts expose available-at metadata through their provenance and
-maintain the existing frozen `price-core` bytes. New data versions may supply
+domain model artifacts publish the row `available_at` column and provenance
+metadata while maintaining the existing frozen `price-core` bytes. New data versions may supply
 explicit metadata fields; missing fields on legacy inputs are recorded as the
 documented legacy convention, never silently treated as known exchange
 metadata.
