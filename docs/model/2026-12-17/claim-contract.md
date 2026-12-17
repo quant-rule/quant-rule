@@ -32,6 +32,12 @@ A later decision appends a governance record; it never edits the evidence
 record. Acceptance status is not a field of the model artifact or the claim
 definition.
 
+`qr-governance improvement claim-decision` is the deterministic bridge from a
+governance decision record to the append-only claim history consumed by strategy
+compilation. It appends `validation_recorded`, `decision_recorded`, `accepted`,
+or `retired` with the immutable definition hash, validates the resulting history
+with the same fail-closed parser, and never edits the claim definition.
+
 ## 2. Claim dependency and relationship registry
 
 The single mixed classification is replaced by four distinct fields:
