@@ -1,7 +1,7 @@
 # Trend Research Wave Contract
 
 - Date: 2026-12-17 (UTC)
-- Status: Current for `PROGRAM-2026-12-17-01` trend prerequisites; no outcome run
+- Status: Closed for `PROGRAM-2026-12-17-01` trend wave; evaluated once on `model_dev` 2026-12-18, all primary cells retired
 - Model: `model:trend@2026-12-17`
 - Registry: `docs/registry/indicators.json` version `2026-12-17.2`
 - Claims: [`validation.json`](../../registry/validation.json) `CLM-0237`, `CLM-0238`, `CLM-0289`..`CLM-0300`
@@ -11,9 +11,12 @@
 ## 1. Scope
 
 Ten primary trend cells (`TR-01`..`TR-10`) and four supporting target direction
-claims for context premises. Claims are registered `pending` and
-`not_accepted`; no development or validation outcome has been read and no
-strategy may select them.
+claims for context premises. The frozen wave was evaluated once on `model_dev`
+with closed `trend` and `volatility` artifacts composed into evaluation bundles;
+all ten primary cells and the four support claims failed the screen and are
+retired. Evidence is in `docs/reports/2026-12-18/model-premise-trend-wave.md`.
+No claim is accepted, no strategy may select them, and no validation outcome
+has been read.
 
 ## 2. Evaluator semantics
 

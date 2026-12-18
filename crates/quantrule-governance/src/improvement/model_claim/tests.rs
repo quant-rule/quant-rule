@@ -113,8 +113,13 @@ fn an_indicator_state_direction_claim_uses_the_reading_sign() {
     run(&args_with_claims(&root, "state_direction", &out, &claims)).expect("direction claim");
     let claim = store::read_json(&out.join("claim.json")).expect("claim");
     assert_eq!(claim["claim_type"], "direction");
+    assert_eq!(claim["prediction_source"], "reading:context_code");
+    let prediction =
+        store::read_json(&out.join("direction/model_prediction.json")).expect("prediction");
+    assert_eq!(claim["effect"], prediction["metrics"]["lift"]);
+    assert_eq!(claim["effect_lcb"], prediction["metrics"]["lift_lcb"]);
+    assert_eq!(claim["verdict"], prediction["verdict"]);
     assert!(claim["n"].as_u64().is_some_and(|n| n > 0));
-    assert!(claim["effect"].is_number() || claim["effect"].is_null());
 }
 
 #[test]
@@ -124,8 +129,13 @@ fn a_registered_trend_claim_resolves_its_subject_and_source() {
     run(&args(&root, "CLM-0289", &out)).expect("registered trend claim");
     let claim = store::read_json(&out.join("claim.json")).expect("claim");
     assert_eq!(claim["claim_type"], "direction");
+    assert_eq!(claim["prediction_source"], "reading:ema_stack");
+    let prediction =
+        store::read_json(&out.join("direction/model_prediction.json")).expect("prediction");
+    assert_eq!(claim["effect"], prediction["metrics"]["lift"]);
+    assert_eq!(claim["effect_lcb"], prediction["metrics"]["lift_lcb"]);
+    assert_eq!(claim["verdict"], prediction["verdict"]);
     assert!(claim["n"].as_u64().is_some_and(|n| n > 0));
-    assert!(claim["effect"].is_number() || claim["effect"].is_null());
 }
 
 #[test]
@@ -681,4 +691,120 @@ fn temp_root_for(name: &str) -> PathBuf {
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).expect("root");
     root
+}
+
+#[test]
+fn campaign_verdict_uses_the_corrected_lower_bound_and_event_control() {
+    let claim = Claim {
+        id: "magnitude".to_owned(),
+        subject: "ema".to_owned(),
+        kind: "indicator".to_owned(),
+        claim_type: "magnitude".to_owned(),
+        metric: "range_atr".to_owned(),
+        horizon: 20,
+        target_atr: None,
+        stop_atr: None,
+        baseline: Some("unconditional".to_owned()),
+        source_column: Some("range_expansion".to_owned()),
+        target_claim: None,
+        state_column: None,
+        state_all: None,
+        state_values: None,
+        state_min: None,
+        state_max: None,
+        min_effect: Some(0.1),
+        calibration: None,
+        expected_direction: "increase".to_owned(),
+    };
+    let entries: Vec<Entry> = (0..200)
+        .map(|index| Entry {
+            bundle: 0,
+            bar: index,
+            value: 1.0,
+            outcome: 1.0,
+        })
+        .collect();
+    let effect = stats::Effect {
+        value: Some(0.15),
+        lcb: Some(0.02),
+        ucb: Some(0.28),
+        ratio: None,
+        rank_ic: None,
+        rank_ic_lcb: None,
+        top_bottom_ratio: None,
+        top_bottom_ratio_lcb: None,
+        monotonicity: None,
+        coverage: Some(0.5),
+        random_p: None,
+        lcb_method: Some("cluster_contrast"),
+    };
+    let (lcb, ucb) = corrected_contrast_bounds(&effect, 3.587_914_672_287_961_3);
+    assert!(
+        lcb.is_some_and(|value| value < 0.0),
+        "corrected LCB {lcb:?}"
+    );
+    assert!(
+        ucb.is_some_and(|value| value > 0.28),
+        "corrected UCB {ucb:?}"
+    );
+    assert_eq!(verdict_for(&claim, &entries, &effect), json!("pass"));
+    assert_eq!(
+        verdict_for_campaign(&claim, &entries, &effect, lcb, ucb, None, None, 0.000_333),
+        json!("fail")
+    );
+    let event_claim = Claim {
+        kind: "event".to_owned(),
+        ..claim.clone()
+    };
+    let event_effect = stats::Effect {
+        value: effect.value,
+        lcb: effect.lcb,
+        ucb: effect.ucb,
+        ratio: None,
+        rank_ic: None,
+        rank_ic_lcb: None,
+        top_bottom_ratio: None,
+        top_bottom_ratio_lcb: None,
+        monotonicity: None,
+        coverage: effect.coverage,
+        random_p: Some(0.005),
+        lcb_method: effect.lcb_method,
+    };
+    let (event_lcb, event_ucb) = corrected_contrast_bounds(&event_effect, 3.587_914_672_287_961_3);
+    assert_eq!(
+        verdict_for_campaign(
+            &event_claim,
+            &entries,
+            &event_effect,
+            event_lcb,
+            event_ucb,
+            None,
+            None,
+            0.003_333
+        ),
+        json!("fail")
+    );
+}
+
+#[test]
+fn random_control_uses_the_expected_direction_tail() {
+    let entries: Vec<Entry> = (0..40)
+        .map(|index| Entry {
+            bundle: 0,
+            bar: index,
+            value: 1.0,
+            outcome: -2.0,
+        })
+        .collect();
+    let all: Vec<Entry> = (0..200)
+        .map(|index| Entry {
+            bundle: 0,
+            bar: index,
+            value: 1.0,
+            outcome: if index < 40 { -2.0 } else { 0.0 },
+        })
+        .collect();
+    let lower = stats::random_p(&entries, &all, 0, 200, true).expect("lower tail p");
+    let upper = stats::random_p(&entries, &all, 0, 200, false).expect("upper tail p");
+    assert!(lower < upper, "lower={lower} upper={upper}");
 }

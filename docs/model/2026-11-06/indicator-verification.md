@@ -8,15 +8,15 @@
 
 | # | Indicator | Code | Area | L/D/S | Registry | Construct test | Predictive | F | C | D | G | E | A | N | P | M | Status |
 |---:|---|---:|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `ema` | 1 | Base | 0/0/2 | ✅ | per_row_base::ema_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 1 | `ema` | 1 | Base | 0/0/2 | ✅ | per_row_base::ema_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
 | 2 | `rsi` | 2 | Base | 0/4/2 | ✅ | per_row_base::rsi_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
 | 3 | `atr` | 3 | Base | 0/0/0 | ✅ | per_row_base::atr_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | covered |
 | 4 | `rvol` | 4 | 3 Participation | 0/2/3 | ✅ | per_row_extended_indicators::rvol_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
-| 5 | `macd` | 5 | Base | 0/0/3 | ✅ | per_row_base_remaining_indicators::macd_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 5 | `macd` | 5 | Base | 0/0/3 | ✅ | per_row_base_remaining_indicators::macd_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
 | 6 | `pivots` | 6 | 6 Structure | 3/0/0 | ✅ | per_row_base::pivots_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 7 | `context` | 7 | Base | 0/0/4 | ✅ | context_golden::the_context_matches_the_golden_fixture | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 8 | `progression` | 8 | Base | 0/0/0 | ✅ | progression::tests::the_series_length_matches_the_readings_length | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | covered |
-| 9 | `adx` | 9 | Base | 0/0/1 | ✅ | per_row_base_remaining_indicators::adx_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 9 | `adx` | 9 | Base | 0/0/1 | ✅ | per_row_base_remaining_indicators::adx_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
 | 10 | `dmi` | 10 | Base | 0/0/1 | ✅ | per_row_base_remaining_indicators::dmi_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
 | 11 | `vwap` | 11 | 1 Volume-weighted price | 3/4/3 | ✅ | per_row_extended_indicators::vwap_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 12 | `volume_profile` | 12 | 2 Volume by price | 5/2/4 | ✅ | per_row_extended_indicators::volume_profile_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |

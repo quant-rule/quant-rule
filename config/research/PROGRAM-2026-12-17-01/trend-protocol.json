@@ -34,7 +34,7 @@
     "CLM-0299"
   ],
   "stop_rule": "One evaluator pass per cell; no retune or variant after a result. Stop before outcomes if a required indicator, event, artifact, evaluator metric, or claim/config field is missing; record a blocker or underpowered stop, never a pass.",
-  "outcome_status": "not_run",
+  "outcome_status": "evaluated_failed_no_edge",
   "cells": [
     {
       "premise_id": "TR-01",
@@ -131,5 +131,6 @@
       "2019"
     ]
   },
-  "cohort": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)"
+  "cohort": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
+  "outcome_evidence": "docs/reports/2026-12-18/model-premise-trend-wave.md"
 }

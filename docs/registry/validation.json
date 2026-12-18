@@ -9113,6 +9113,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered with the approved PROGRAM-2026-12-17-01 premise inventory; pending development evidence."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-18",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "7b3e716e0038685b597e86f811899015bd7e42a9ddd8ccff0ad3569909f3f8c7",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human instruction 2026-12-18 (foix everything): frozen trend wave TR-09 failed development screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md."
         }
       ]
     },
@@ -9157,6 +9168,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered with the approved PROGRAM-2026-12-17-01 premise inventory; pending development evidence."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-18",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "2a6f3ab73d3e309e0a43a76a9f9d5eb7d2b5d604b2f960fdeed201a32797f45c",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human instruction 2026-12-18 (foix everything): frozen trend wave TR-10 failed development screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md."
         }
       ]
     },
@@ -11463,6 +11485,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-18",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "3413897a754be53c7920cd7f03e225f28684cccf7df06a39af8915666e64d879",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human instruction 2026-12-18 (foix everything): frozen trend wave TR-01 failed development screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md."
         }
       ]
     },
@@ -11506,6 +11539,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-18",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "bdb1881bd28ccb92afc420f7b2bdebb6c23d55185e3864e921974d750615cbfe",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human instruction 2026-12-18 (foix everything): frozen trend wave TR-02 failed development screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md."
         }
       ]
     },
@@ -11549,6 +11593,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-18",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "788f8a79e877535e78c5ee19ac2075f1d47b1c52019b5c758112650bc885f80e",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human instruction 2026-12-18 (foix everything): frozen trend wave TR-03 failed development screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md."
         }
       ]
     },
@@ -11593,6 +11648,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-18",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "18d616f2bdc1c13c8cb4e078d05bc196cfa0e2eed909cdeec511a1801b6ec8a1",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human instruction 2026-12-18 (foix everything): frozen trend wave TR-04 support failed development screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md."
         }
       ]
     },
@@ -11643,6 +11709,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-18",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "6348db2761fce728a617a2891bf0488c26b4bd487a73050ef8d46083a0cf6a88",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human instruction 2026-12-18 (foix everything): frozen trend wave TR-04 failed development screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md."
         }
       ]
     },
@@ -11687,6 +11764,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-18",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "91736f1b923dabf943d03facc8be973457df8999e758a6e71307607b1536c69e",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human instruction 2026-12-18 (foix everything): frozen trend wave TR-05 support failed development screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md."
         }
       ]
     },
@@ -11744,6 +11832,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-18",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "afcbec843b9ad5b5a8ea7c30ee5187ca364247de7c0e096175f44547630b9c9d",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human instruction 2026-12-18 (foix everything): frozen trend wave TR-05 failed development screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md."
         }
       ]
     },
@@ -11788,6 +11887,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-18",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "4bdfde5431870887c97522cb59e5b574806f58fd051b6269fd7a1b6bd03d1e67",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human instruction 2026-12-18 (foix everything): frozen trend wave TR-06 support failed development screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md."
         }
       ]
     },
@@ -11842,6 +11952,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-18",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "8f40d8ae856cfefb89790d914fdbfaa76c1a62dda4d87d3448cbb7921bfdd74a",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human instruction 2026-12-18 (foix everything): frozen trend wave TR-06 failed development screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md."
         }
       ]
     },
@@ -11885,6 +12006,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-18",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "9f498a6fafc6dfb8a0a520d38f74493379e70d69739ebc667247eb17faf9cab2",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human instruction 2026-12-18 (foix everything): frozen trend wave TR-07 failed development screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md."
         }
       ]
     },
@@ -11929,6 +12061,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-18",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "4f2ca6c646c4741b8cf1e8e261f71ae107777e433a0a30500081f387d5b771a8",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human instruction 2026-12-18 (foix everything): frozen trend wave TR-08 support failed development screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md."
         }
       ]
     },
@@ -11977,6 +12120,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered with the approved PROGRAM-2026-12-17-01 trend wave; pending development evidence; no outcome read or claim accepted."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-18",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "dd18b20053c15eb460ffdecc679b9cdb81cf5b9a3ce1ae0af6fb029084a32326",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human instruction 2026-12-18 (foix everything): frozen trend wave TR-08 failed development screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md."
         }
       ]
     }

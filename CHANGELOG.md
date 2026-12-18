@@ -20,6 +20,8 @@ history is in Git and the pull requests.
 
 ### Added
 
+- `qr-governance improvement evaluation-bundle` composes closed domain-model artifacts into one deterministic research evaluation bundle (joined readings columns and owned events with source/output SHA-256 manifest), and `cargo run -q -p quantrule-app --example model_report` runs the model-report use case locally for reproducible research artifacts.
+- `model-claim` reports `alpha`, `primary_cells`, `corrected_alpha`, campaign-corrected lower/upper bounds, and `campaign_verdict`; indicator-state direction claims now use the registered `model-prediction` barrier evaluator, and event magnitude randomization follows `expected_direction`.
 - Coupled frozen-probe execution: `POST /research/governance/probes/{probe_id}/execute` runs the frozen probe through the coupled model-tier pipeline path restricted to `model_dev`, appends diagnostic-only experiment-ledger evidence, and returns `quantrule.probe-execution/v1` with no claim acceptance or production selectability.
 - Coupled multi-model orchestration: `quantrule.run/v4` `models` selection, concurrent reference-only worker fan-out to model bundles, sorted deterministic fan-in, `model/selection.json` + run-row `model_selection`, migration `0039_run_model_selection`, and shell/browser run-detail display.
 - Domain model artifacts compute only their bound dependency closure through `ComputeScope` in both the application pipeline and model-service bundle/object computation; legacy `price-core` and non-candidate lines keep the full computation.
@@ -77,6 +79,7 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- `PROGRAM-2026-12-17-01` trend wave executed once on `model_dev` using closed `trend` + `volatility` evaluation bundles; all ten primary cells and four support target claims failed the frozen screen and are retired (`docs/reports/2026-12-18/model-premise-trend-wave.md`); no claim accepted, no baseline changed, no confirmation access.
 - The RVOL characterization evaluator remediation is merged in PR #1702 (`9492e944`); `AUD-2026-12-16-01..09` are `Verified`, the v2 evaluator is separate, and the v1 evaluator remains historical for reproduction. The historical 26-cell evidence and accepted baseline are unchanged; no claim or protocol run was added.
 - Assessment records now live under a UTC date folder matching the assessment ID: `docs/assessments/<YYYY-MM-DD>/dossier/` and `docs/assessments/<YYYY-MM-DD>/diagnosis/`. The checker and renderer enforce the dated layout, and the first assessment moved to `docs/assessments/2026-12-14/`.
 

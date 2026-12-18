@@ -16,7 +16,7 @@ event counts; the verification matrices are generated from it.
 | Claim, evidence, and four-schema contract | Current; indicator/event/claim/evidence separation, dependency-relationship registry, grading rubric, strategy v12 validation | [`2026-12-17/claim-contract.md`](2026-12-17/claim-contract.md) |
 | New OHLCV construct contracts | Current; D3/D4 decisions, canonical renamed constructs, reconstructed VWAP/profile allocation, availability/ambiguity rules | [`2026-12-17/model-constructs.md`](2026-12-17/model-constructs.md) |
 | Trend/volatility NEW indicator contracts | Current; `supertrend`, `ichimoku`, `bollinger_bands` MAD envelope, and `chaikin_volatility` formulas, availability, and events | [`2026-12-17/trend-volatility-indicators.md`](2026-12-17/trend-volatility-indicators.md) |
-| Trend research wave contract | Current for `PROGRAM-2026-12-17-01` trend prerequisites; claims pending, no outcome run | [`2026-12-17/trend-research-wave.md`](2026-12-17/trend-research-wave.md) |
+| Trend research wave contract | Closed on `model_dev` 2026-12-18; all primary cells retired after the frozen screen | [`2026-12-17/trend-research-wave.md`](2026-12-17/trend-research-wave.md) |
 | Typed model claims | Current; direction, magnitude, risk, context, structure, and diagnostic claims; direction is one claim type | [`2026-12-14/typed-claims.md`](2026-12-14/typed-claims.md) |
 | Indicator verification matrix | Current; 86 rows, generated from the evidence map | [`2026-11-06/indicator-verification.md`](2026-11-06/indicator-verification.md) |
 | Event verification matrix | Current; 174 rows, generated from the evidence map | [`2026-11-06/event-verification.md`](2026-11-06/event-verification.md) |
