@@ -58,6 +58,10 @@ records whether each source's metadata came from `panel.metadata` or the
 
 ## 4. Engine and artifact mapping
 
+A loaded `TimeframeSet` carries the validated `CanonicalMetadata` attached at
+the data boundary; `run_model_with_ladder` refuses invalid metadata before a
+model run begins.
+
 `quantrule_data::CanonicalMetadata` is the typed canonical metadata record
 (instrument, price/volume denomination, bar interval, timestamp convention,
 adjustment policy, source version, session calendar, universe version) with

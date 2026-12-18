@@ -20,6 +20,7 @@ history is in Git and the pull requests.
 
 ### Added
 
+- `TimeframeSet` carries validated canonical metadata attached at the pipeline boundary; invalid metadata blocks model loading (`PipelineError::Metadata`).
 - Typed `quantrule_data::CanonicalMetadata` with explicit bar bounds/availability arithmetic; `DataConfig::canonical_metadata` validation at the model bundle boundary; incompatible panel metadata (timestamp convention/adjustment/calendar) is rejected before alignment.
 - Model-service model artifacts now record the exact catalog data digest and execution image identity in computation provenance; `canonical_input.data_identity` records the catalog digest beside the config label.
 - Model artifact cache identity now includes a generated per-model dependency-definition fingerprint; unrelated model artifacts stay reusable while shared dependency changes invalidate dependents, and the model-service bundle prefix uses the dependency token for domain lines.
