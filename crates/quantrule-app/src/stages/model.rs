@@ -200,6 +200,32 @@ fn load_panel_series(
 ) -> Result<Vec<(String, Vec<Candle>)>, ModelReportError> {
     let mut series = Vec::with_capacity(parsed.spec.panel_instruments.len());
     for name in &parsed.spec.panel_instruments {
+        if let Some(metadata) = parsed.panel_metadata.get(name) {
+            if let Some(convention) = &metadata.timestamp_convention
+                && convention != &config.data.timestamp_convention
+            {
+                return Err(spec_error(format!(
+                    "panel source {name} declares timestamp convention {convention}, but the run uses {}",
+                    config.data.timestamp_convention
+                )));
+            }
+            if let Some(policy) = &metadata.adjustment_policy
+                && policy != &config.data.adjustment_policy
+            {
+                return Err(spec_error(format!(
+                    "panel source {name} declares adjustment policy {policy}, but the run uses {}",
+                    config.data.adjustment_policy
+                )));
+            }
+            if let Some(calendar) = &metadata.session_calendar
+                && calendar != &format!("{:?}", config.data.session)
+            {
+                return Err(spec_error(format!(
+                    "panel source {name} declares session calendar {calendar}, but the run uses {:?}",
+                    config.data.session
+                )));
+            }
+        }
         let candles = if name == &parsed.spec.instrument {
             model
                 .timeframe(parsed.spec.evaluation_timeframe_secs)
