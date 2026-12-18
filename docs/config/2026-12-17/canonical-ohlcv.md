@@ -44,8 +44,10 @@ exchange-calendar differences, missing observations, maximum permissible
 staleness, universe membership changes, and corporate-action/futures-roll
 treatment. Identical timestamps do not prove simultaneous availability. No
 forward fill is permitted: a missing instrument observation remains missing.
-The admitted panel policy is exact common closed-timestamp alignment with
-`max_staleness_secs = 0`: a source observation is usable only on the declared
+The admitted default panel policy is exact common closed-timestamp alignment with
+`max_staleness_secs = 0`; the model `PanelConfig` now supports a non-zero
+as-of staleness bound (observations older than the bound are unavailable, and
+no observation is forward-filled beyond the bound): a source observation is usable only on the declared
 common timestamp and must use the run's declared timestamp convention and
 session calendar; a source with a different calendar or missing observation is
 rejected at Data Lifecycle admission rather than aligned by forward fill.
