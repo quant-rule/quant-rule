@@ -1,9 +1,10 @@
 //! Composite state-condition validation for typed context claims.
 //!
 //! Context claims may declare one conjunctive `state_all` list instead of the
-//! legacy single `state_column` fields. Each clause is either a value/bound
-//! condition or a `match_prediction` sign comparison; the evaluator applies
-//! the same clauses to the prediction direction.
+//! legacy single `state_column` fields. Each clause is one of: a value/bound
+//! condition, `match_prediction`, `oppose_prediction`, `match_column`, or
+//! `oppose_column`. The evaluator applies the same clauses to the prediction
+//! direction or the referenced reading.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -61,6 +62,9 @@ pub(super) fn check_state_all(
                     "min_exclusive",
                     "max_exclusive",
                     "match_prediction",
+                    "oppose_prediction",
+                    "match_column",
+                    "oppose_column",
                 ]
                 .contains(key)
             })
@@ -94,19 +98,52 @@ pub(super) fn check_state_all(
                 format!("{prefix}.column is not a registered reading: {column}"),
             ));
         }
-        let match_prediction = match clause.get("match_prediction") {
-            None => false,
-            Some(Value::Bool(value)) => *value,
-            Some(_) => {
-                diagnostics.push(Diagnostic::path(
-                    "validation",
-                    path,
-                    root,
-                    format!("{prefix}.match_prediction must be a boolean"),
-                ));
-                false
+        let bool_field = |key: &str, diagnostics: &mut Vec<Diagnostic>| -> bool {
+            match clause.get(key) {
+                None => false,
+                Some(Value::Bool(value)) => *value,
+                Some(_) => {
+                    diagnostics.push(Diagnostic::path(
+                        "validation",
+                        path,
+                        root,
+                        format!("{prefix}.{key} must be a boolean"),
+                    ));
+                    false
+                }
             }
         };
+        let match_prediction = bool_field("match_prediction", diagnostics);
+        let oppose_prediction = bool_field("oppose_prediction", diagnostics);
+        let string_column = |key: &str, diagnostics: &mut Vec<Diagnostic>| -> Option<String> {
+            match clause.get(key) {
+                None => None,
+                Some(value) => match value.as_str().filter(|text| !text.trim().is_empty()) {
+                    Some(text) => {
+                        if !reading_columns.contains(text) {
+                            diagnostics.push(Diagnostic::path(
+                                "validation",
+                                path,
+                                root,
+                                format!("{prefix}.{key} is not a registered reading: {text}"),
+                            ));
+                        }
+                        Some(text.to_owned())
+                    }
+                    None => {
+                        diagnostics.push(Diagnostic::path(
+                            "validation",
+                            path,
+                            root,
+                            format!("{prefix}.{key} must be a non-empty reading name"),
+                        ));
+                        None
+                    }
+                },
+            }
+        };
+        let match_column = string_column("match_column", diagnostics);
+        let oppose_column = string_column("oppose_column", diagnostics);
         let values = clause.get("values").and_then(Value::as_array);
         let has_min = clause.get("min").and_then(Value::as_f64).is_some();
         let has_max = clause.get("max").and_then(Value::as_f64).is_some();
@@ -130,6 +167,11 @@ pub(super) fn check_state_all(
             }
         }
         let has_value_condition = values.is_some() || has_bound;
+        let modes = usize::from(match_prediction)
+            + usize::from(oppose_prediction)
+            + usize::from(match_column.is_some())
+            + usize::from(oppose_column.is_some())
+            + usize::from(has_value_condition);
         if match_prediction && has_value_condition {
             diagnostics.push(Diagnostic::path(
                 "validation",
@@ -137,13 +179,14 @@ pub(super) fn check_state_all(
                 root,
                 format!("{prefix} must not mix match_prediction with values or bounds"),
             ));
-        }
-        if !match_prediction && !has_value_condition {
+        } else if modes != 1 {
             diagnostics.push(Diagnostic::path(
                 "validation",
                 path,
                 root,
-                format!("{prefix} needs match_prediction, values, or bounds"),
+                format!(
+                    "{prefix} must choose exactly one of match_prediction, oppose_prediction, match_column, oppose_column, values, or bounds"
+                ),
             ));
         }
         if let Some(values) = values {

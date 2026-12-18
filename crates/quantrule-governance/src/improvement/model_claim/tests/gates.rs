@@ -1,0 +1,232 @@
+use super::*;
+
+#[test]
+fn a_context_claim_evaluates_cross_column_and_opposed_state_clauses() {
+    let root = fixture();
+    let claims = root.join("claims.json");
+    fs::write(
+        &claims,
+        r#"{"schema":"quantrule.validation/v2","version":"test","claims":[
+            {"id":"signal.ema_pair_cross","kind":"event","claim_type":"direction","metric":"barrier_net","horizon_bars":20,"baseline":"matched_barrier","target_atr":1.0,"stop_atr":1.0},
+            {"id":"cross_match","kind":"indicator","claim_type":"context","metric":"lift_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"signal.ema_pair_cross","min_effect":0.01,"state_all":[{"column":"poc_distance_atr","match_column":"adx_regime"}]},
+            {"id":"opposed_prediction","kind":"indicator","claim_type":"context","metric":"lift_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"signal.ema_pair_cross","min_effect":0.01,"state_all":[{"column":"poc_distance_atr","oppose_prediction":true}]},
+            {"id":"opposed_column","kind":"indicator","claim_type":"context","metric":"lift_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"signal.ema_pair_cross","min_effect":0.01,"state_all":[{"column":"poc_distance_atr","oppose_column":"adx_regime"}]}
+        ]}"#,
+    )
+    .expect("claims");
+    for id in ["cross_match", "opposed_prediction", "opposed_column"] {
+        let out = root.join(id);
+        run(&args_with_claims(&root, id, &out, &claims)).expect("context claim");
+        let claim = store::read_json(&out.join("claim.json")).expect("claim");
+        assert_eq!(
+            claim["prediction_source"],
+            "target_claim:signal.ema_pair_cross:event:signal.ema_pair_cross"
+        );
+        assert!(claim["n"].as_u64().is_some_and(|n| n > 0), "{id}: {claim}");
+        assert!(claim["state_increment"].is_number() || claim["state_increment"].is_null());
+    }
+}
+
+#[test]
+fn interaction_delta_honors_state_all_decrease_and_campaign_bounds() {
+    let root = fixture();
+    let claims = root.join("claims.json");
+    fs::write(
+        &claims,
+        r#"{"schema":"quantrule.validation/v2","version":"test","claims":[
+            {"id":"signal.compression_breakout","kind":"event","claim_type":"direction","metric":"barrier_net","horizon_bars":20,"baseline":"matched_barrier","target_atr":1.0,"stop_atr":1.0},
+            {"id":"interaction_state_all","kind":"indicator","claim_type":"context","metric":"interaction_delta","horizon_bars":20,"min_effect":0.0,"baseline":"target_claim","target_claim":"signal.compression_breakout","expected_direction":"decrease","state_all":[{"column":"poc_distance_atr","match_column":"adx_regime"}]}
+        ]}"#,
+    )
+    .expect("claims");
+    let out = root.join("out");
+    let mut run_args = args_with_claims(&root, "interaction_state_all", &out, &claims);
+    run_args.push("--primary-cells".to_owned());
+    run_args.push("150".to_owned());
+    run(&run_args).expect("interaction claim");
+    let claim = store::read_json(&out.join("claim.json")).expect("claim");
+    assert_eq!(claim["claim_type"], "context");
+    assert_eq!(claim["metric"], "interaction_delta");
+    assert_eq!(claim["expected_direction"], "decrease");
+    assert_eq!(claim["primary_cells"], 150);
+    assert!(claim["n"].as_u64().is_some_and(|n| n > 0));
+    assert!(claim["effect_lcb_corrected"].is_number() || claim["effect_lcb_corrected"].is_null());
+    assert!(claim["effect_ucb_corrected"].is_number() || claim["effect_ucb_corrected"].is_null());
+    assert!(claim["campaign_verdict"].is_string());
+    assert!(claim["verdict"].is_string());
+    assert!(
+        claim["corrected_alpha"]
+            .as_f64()
+            .is_some_and(|alpha| (alpha - 0.05 / 150.0).abs() < 1e-12)
+    );
+}
+
+#[test]
+fn event_magnitude_claim_filters_entries_by_reading_state() {
+    let root = fixture();
+    let claims = root.join("claims.json");
+    fs::write(
+        &claims,
+        r#"{"schema":"quantrule.validation/v2","version":"test","claims":[{"id":"signal.ema_pair_cross","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1}]}"#,
+    )
+    .expect("claims");
+    let all_out = root.join("all");
+    run(&args_with_claims(
+        &root,
+        "signal.ema_pair_cross",
+        &all_out,
+        &claims,
+    ))
+    .expect("unfiltered");
+    let all = store::read_json(&all_out.join("claim.json")).expect("claim");
+    fs::write(
+        &claims,
+        r#"{"schema":"quantrule.validation/v2","version":"test","claims":[{"id":"signal.ema_pair_cross","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"state_column":"poc_distance_atr","state_min":0.1}]}"#,
+    )
+    .expect("filtered claims");
+    let filtered_out = root.join("filtered");
+    run(&args_with_claims(
+        &root,
+        "signal.ema_pair_cross",
+        &filtered_out,
+        &claims,
+    ))
+    .expect("filtered");
+    let filtered = store::read_json(&filtered_out.join("claim.json")).expect("claim");
+    assert_eq!(all["n"], 27);
+    assert_eq!(filtered["n"], 7);
+    assert!(filtered["effect"].is_number() || filtered["effect"].is_null());
+}
+
+#[test]
+fn event_risk_verdict_uses_coverage_bound_and_random_control() {
+    let root = fixture();
+    let claims = root.join("claims.json");
+    fs::write(
+        &claims,
+        r#"{"schema":"quantrule.validation/v2","version":"test","claims":[{"id":"signal.ema_pair_cross","kind":"event","claim_type":"risk","metric":"downside_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.01,"expected_direction":"increase","calibration":{"target_coverage":0.05}}]}"#,
+    )
+    .expect("claims");
+    let out = root.join("out");
+    run(&args_with_claims(
+        &root,
+        "signal.ema_pair_cross",
+        &out,
+        &claims,
+    ))
+    .expect("risk event");
+    let claim = store::read_json(&out.join("claim.json")).expect("claim");
+    assert_eq!(claim["claim_type"], "risk");
+    assert!(claim["coverage"].as_f64().is_some_and(|value| value > 0.05));
+    assert!(claim["random_p"].is_number());
+    assert!(claim["effect_lcb_corrected"].is_number() || claim["effect_lcb_corrected"].is_null());
+    assert_eq!(claim["verdict"], json!("insufficient"));
+    assert_eq!(claim["campaign_verdict"], json!("insufficient"));
+}
+
+#[test]
+fn risk_event_verdict_enforces_coverage_bound_and_control() {
+    let base = Claim {
+        id: "risk_event".to_owned(),
+        subject: "signal.ema_pair_cross".to_owned(),
+        kind: "event".to_owned(),
+        claim_type: "risk".to_owned(),
+        metric: "downside_atr".to_owned(),
+        horizon: 20,
+        target_atr: None,
+        stop_atr: None,
+        baseline: Some("matched_non_event".to_owned()),
+        source_column: None,
+        target_claim: None,
+        state_column: None,
+        state_all: None,
+        state_values: None,
+        state_min: None,
+        state_max: None,
+        min_effect: Some(0.1),
+        calibration: Some(json!({"target_coverage": 0.5})),
+        expected_direction: "increase".to_owned(),
+    };
+    let entries: Vec<Entry> = (0..200)
+        .map(|index| Entry {
+            bundle: 0,
+            bar: index,
+            value: 1.0,
+            outcome: 1.0,
+        })
+        .collect();
+    let effect = stats::Effect {
+        value: Some(0.2),
+        lcb: Some(0.05),
+        ucb: Some(0.35),
+        ratio: None,
+        rank_ic: None,
+        rank_ic_lcb: None,
+        top_bottom_ratio: None,
+        top_bottom_ratio_lcb: None,
+        monotonicity: None,
+        coverage: Some(0.6),
+        random_p: Some(0.0005),
+        lcb_method: Some("cluster_contrast"),
+    };
+    assert_eq!(verdict_for(&base, &entries, &effect), json!("pass"));
+    assert_eq!(
+        verdict_for_campaign(
+            &base,
+            &entries,
+            &effect,
+            Some(0.02),
+            Some(0.4),
+            None,
+            None,
+            0.001
+        ),
+        json!("pass")
+    );
+    let low_coverage = stats::Effect {
+        coverage: Some(0.4),
+        ..effect.clone()
+    };
+    assert_eq!(verdict_for(&base, &entries, &low_coverage), json!("fail"));
+    let bad_control = stats::Effect {
+        random_p: Some(0.2),
+        ..effect.clone()
+    };
+    assert_eq!(verdict_for(&base, &entries, &bad_control), json!("fail"));
+    let weak_bound = stats::Effect {
+        lcb: Some(-0.01),
+        ucb: Some(0.35),
+        ..effect.clone()
+    };
+    assert_eq!(verdict_for(&base, &entries, &weak_bound), json!("fail"));
+    assert_eq!(
+        verdict_for_campaign(
+            &base,
+            &entries,
+            &effect,
+            Some(-0.01),
+            Some(0.4),
+            None,
+            None,
+            0.001
+        ),
+        json!("fail")
+    );
+    let decrease = Claim {
+        expected_direction: "decrease".to_owned(),
+        ..base.clone()
+    };
+    let negative = stats::Effect {
+        value: Some(-0.2),
+        lcb: Some(-0.35),
+        ucb: Some(-0.05),
+        ..effect.clone()
+    };
+    assert_eq!(verdict_for(&decrease, &entries, &negative), json!("pass"));
+    assert_eq!(verdict_for(&base, &entries, &negative), json!("fail"));
+    let touching = stats::Effect {
+        ucb: Some(0.0),
+        ..negative
+    };
+    assert_eq!(verdict_for(&decrease, &entries, &touching), json!("fail"));
+}

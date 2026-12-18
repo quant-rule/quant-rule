@@ -306,6 +306,101 @@ mod typed_claim_tests {
     }
 
     #[test]
+    fn a_context_claim_with_cross_column_state_clauses_passes() {
+        let claim = r#"{"id":"atr","kind":"indicator","claim_type":"context","construct_tests":["claim_construct"],"construct_status":"covered","primary_outcome":"participation","predictive_status":"pending","metric":"lift_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"CLM-0001","state_all":[{"column":"atr","oppose_prediction":true},{"column":"atr","match_column":"atr"},{"column":"atr","oppose_column":"atr"}],"min_effect":0.01}"#;
+        let root = fixture(claim);
+        let diagnostics = check(&root);
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_state_all_clause_accepts_exactly_one_mode() {
+        let claim = r#"{"id":"atr","kind":"indicator","claim_type":"context","construct_tests":["claim_construct"],"construct_status":"covered","primary_outcome":"participation","predictive_status":"pending","metric":"lift_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"CLM-0001","state_all":[{"column":"atr","oppose_prediction":true,"match_column":"atr"}],"min_effect":0.01}"#;
+        let root = fixture(claim);
+        let diagnostics = check(&root);
+        assert!(diagnostics.iter().any(|diagnostic| {
+            diagnostic
+                .message
+                .contains("must choose exactly one of match_prediction")
+        }));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn an_event_state_filter_requires_a_registered_reading_condition() {
+        let reading_columns: std::collections::BTreeSet<String> =
+            ["atr".to_owned()].into_iter().collect();
+        let path = Path::new("validation.json");
+        let root = Path::new(".");
+        let valid: serde_json::Map<String, Value> = json!({
+            "state_column": "atr",
+            "state_min": 1.0
+        })
+        .as_object()
+        .expect("object")
+        .clone();
+        let mut diagnostics = Vec::new();
+        crate::checks::validation::check_event_state_filter(
+            &valid,
+            "claim",
+            path,
+            root,
+            &reading_columns,
+            &mut diagnostics,
+        );
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+
+        let invalid: serde_json::Map<String, Value> = json!({
+            "state_column": "missing",
+            "state_values": [1],
+            "state_max": 2.0
+        })
+        .as_object()
+        .expect("object")
+        .clone();
+        let mut diagnostics = Vec::new();
+        crate::checks::validation::check_event_state_filter(
+            &invalid,
+            "claim",
+            path,
+            root,
+            &reading_columns,
+            &mut diagnostics,
+        );
+        let messages: Vec<String> = diagnostics.iter().map(|d| d.message.clone()).collect();
+        assert!(
+            messages
+                .iter()
+                .any(|m| m.contains("not a registered reading"))
+        );
+        assert!(
+            messages
+                .iter()
+                .any(|m| m.contains("must not mix state_values"))
+        );
+
+        let missing: serde_json::Map<String, Value> = json!({"state_values": [1]})
+            .as_object()
+            .expect("object")
+            .clone();
+        let mut diagnostics = Vec::new();
+        crate::checks::validation::check_event_state_filter(
+            &missing,
+            "claim",
+            path,
+            root,
+            &reading_columns,
+            &mut diagnostics,
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("require state_column"))
+        );
+    }
+
+    #[test]
     fn an_accepted_c_grade_is_rejected() {
         let root = fixture(RISK);
         let path = root.join("docs/registry/validation.json");

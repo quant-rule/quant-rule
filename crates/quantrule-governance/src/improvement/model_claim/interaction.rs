@@ -6,6 +6,8 @@ use std::collections::BTreeMap;
 
 use serde_json::{Value, json};
 
+use crate::research::stats::inverse_normal_cdf;
+
 use super::{
     Args, Claim, Entry, EventQuery, Row, SCHEMA, contrast_se, event_code, event_entries,
     indicator_entries, load_claim, mean, outcomes::READING_METRICS, parse_split, read_csv,
@@ -40,10 +42,7 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
     };
     let split_start = parse_split(args.split_start.as_deref(), false);
     let split_end = parse_split(args.split_end.as_deref(), true);
-    let state_column = claim
-        .state_column
-        .clone()
-        .ok_or_else(|| format!("context claim {} has no state_column", claim.id))?;
+    let clauses = claim_state_clauses(claim)?;
     let mut in_state = Vec::new();
     let mut out_state = Vec::new();
     for (bundle_index, (_, path)) in args.bundles.iter().enumerate() {
@@ -78,6 +77,7 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
                     metric: &target.metric,
                     split_start,
                     split_end,
+                    state: None,
                 },
             )?
         } else {
@@ -95,14 +95,12 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
             let Some(index) = index_by_bar.get(&entry.bar).copied() else {
                 continue;
             };
-            let state_value = rows[index]
-                .values
-                .get(&state_column)
-                .and_then(|value| value.parse::<f64>().ok());
-            let Some(state_value) = state_value else {
-                continue;
+            let direction = if direction_target {
+                entry.value.signum() as i64
+            } else {
+                0
             };
-            if in_state_gate(claim, state_value) {
+            if state_matches(&clauses, &rows[index].values, direction) {
                 in_state.push(entry);
             } else {
                 out_state.push(entry);
@@ -131,17 +129,59 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
     let effect = inside
         .zip(outside)
         .map(|(inside, outside)| inside - outside);
+    let standard_error = contrast_se(
+        &in_state.iter().collect::<Vec<_>>(),
+        &out_state.iter().collect::<Vec<_>>(),
+        target.horizon,
+    );
     let lcb = effect
-        .zip(contrast_se(
-            &in_state.iter().collect::<Vec<_>>(),
-            &out_state.iter().collect::<Vec<_>>(),
-            target.horizon,
-        ))
+        .zip(standard_error)
         .map(|(effect, se)| effect - 1.96 * se);
+    let ucb = effect
+        .zip(standard_error)
+        .map(|(effect, se)| effect + 1.96 * se);
+    let primary_cells = args.primary_cells;
+    let corrected_alpha = 0.05 / primary_cells as f64;
+    let z_corrected = inverse_normal_cdf(1.0 - corrected_alpha / 2.0);
+    let lcb_corrected = effect
+        .zip(standard_error)
+        .map(|(effect, se)| effect - z_corrected * se);
+    let ucb_corrected = effect
+        .zip(standard_error)
+        .map(|(effect, se)| effect + z_corrected * se);
     let verdict = if in_state.len() + out_state.len() < 200 {
         json!("insufficient")
+    } else if claim.expected_direction == "decrease" {
+        json!(
+            if effect.is_some_and(|value| value <= -claim.min_effect.unwrap_or(0.0))
+                && ucb.is_none_or(|value| value < 0.0)
+            {
+                "pass"
+            } else {
+                "fail"
+            }
+        )
     } else if effect.is_some_and(|value| value >= claim.min_effect.unwrap_or(0.0))
         && lcb.is_none_or(|value| value > 0.0)
+    {
+        json!("pass")
+    } else {
+        json!("fail")
+    };
+    let campaign_verdict = if in_state.len() + out_state.len() < 200 {
+        json!("insufficient")
+    } else if claim.expected_direction == "decrease" {
+        json!(
+            if effect.is_some_and(|value| value <= -claim.min_effect.unwrap_or(0.0))
+                && ucb_corrected.is_none_or(|value| value < 0.0)
+            {
+                "pass"
+            } else {
+                "fail"
+            }
+        )
+    } else if effect.is_some_and(|value| value >= claim.min_effect.unwrap_or(0.0))
+        && lcb_corrected.is_none_or(|value| value > 0.0)
     {
         json!("pass")
     } else {
@@ -171,23 +211,171 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
         "horizon_bars": claim.horizon,
         "cost_bps": args.cost_bps,
         "seed": args.seed,
+        "alpha": 0.05,
+        "primary_cells": primary_cells,
+        "corrected_alpha": corrected_alpha,
+        "expected_direction": claim.expected_direction,
         "n": in_state.len() + out_state.len(),
         "effect": effect,
         "effect_lcb": lcb,
+        "effect_ucb": ucb,
+        "effect_lcb_corrected": lcb_corrected,
+        "effect_ucb_corrected": ucb_corrected,
         "effect_ratio": null,
         "verdict": verdict,
+        "campaign_verdict": campaign_verdict,
         "limitations": limitations
     }))
 }
 
-fn in_state_gate(claim: &Claim, state_value: f64) -> bool {
-    match &claim.state_values {
-        Some(values) => values.iter().any(|value| (*value as f64) == state_value),
-        None => {
-            claim.state_min.is_none_or(|minimum| state_value >= minimum)
-                && claim.state_max.is_none_or(|maximum| state_value <= maximum)
+#[derive(Clone)]
+struct GateClause {
+    column: String,
+    values: Option<Vec<f64>>,
+    min_value: Option<f64>,
+    max_value: Option<f64>,
+    min_exclusive: bool,
+    max_exclusive: bool,
+    match_prediction: bool,
+    oppose_prediction: bool,
+    match_column: Option<String>,
+    oppose_column: Option<String>,
+}
+
+fn claim_state_clauses(claim: &Claim) -> Result<Vec<GateClause>, String> {
+    if let Some(state_all) = &claim.state_all {
+        let clauses = state_all
+            .as_array()
+            .filter(|clauses| !clauses.is_empty())
+            .ok_or_else(|| format!("context claim {} has invalid state_all", claim.id))?;
+        let mut parsed = Vec::with_capacity(clauses.len());
+        for raw in clauses {
+            let object = raw.as_object().ok_or_else(|| {
+                format!(
+                    "context claim {} state_all clause is not an object",
+                    claim.id
+                )
+            })?;
+            let column = object
+                .get("column")
+                .and_then(Value::as_str)
+                .filter(|column| !column.trim().is_empty())
+                .ok_or_else(|| {
+                    format!("context claim {} state_all clause has no column", claim.id)
+                })?
+                .to_owned();
+            let bool_value = |key: &str| object.get(key).and_then(Value::as_bool).unwrap_or(false);
+            let column_value = |key: &str| {
+                object
+                    .get(key)
+                    .and_then(Value::as_str)
+                    .filter(|value| !value.trim().is_empty())
+                    .map(str::to_owned)
+            };
+            let values = object.get("values").map(|values| {
+                values
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_f64)
+                    .collect::<Vec<_>>()
+            });
+            parsed.push(GateClause {
+                column,
+                values,
+                min_value: object.get("min").and_then(Value::as_f64),
+                max_value: object.get("max").and_then(Value::as_f64),
+                min_exclusive: bool_value("min_exclusive"),
+                max_exclusive: bool_value("max_exclusive"),
+                match_prediction: bool_value("match_prediction"),
+                oppose_prediction: bool_value("oppose_prediction"),
+                match_column: column_value("match_column"),
+                oppose_column: column_value("oppose_column"),
+            });
         }
+        return Ok(parsed);
     }
+    let column = claim.state_column.clone().ok_or_else(|| {
+        format!(
+            "context claim {} has no state_column or state_all",
+            claim.id
+        )
+    })?;
+    Ok(vec![GateClause {
+        column,
+        values: claim
+            .state_values
+            .as_ref()
+            .map(|values| values.iter().map(|value| *value as f64).collect()),
+        min_value: claim.state_min,
+        max_value: claim.state_max,
+        min_exclusive: false,
+        max_exclusive: false,
+        match_prediction: false,
+        oppose_prediction: false,
+        match_column: None,
+        oppose_column: None,
+    }])
+}
+
+fn state_matches(
+    clauses: &[GateClause],
+    fields: &BTreeMap<String, String>,
+    direction: i64,
+) -> bool {
+    clauses.iter().all(|clause| {
+        let Some(value) = fields
+            .get(&clause.column)
+            .and_then(|value| value.parse::<f64>().ok())
+            .filter(|value| value.is_finite())
+        else {
+            return false;
+        };
+        if clause.match_prediction {
+            return direction != 0 && value != 0.0 && value.signum() == direction as f64;
+        }
+        if clause.oppose_prediction {
+            return direction != 0 && value != 0.0 && value.signum() == -(direction as f64);
+        }
+        if let Some(other) = clause
+            .match_column
+            .as_deref()
+            .or(clause.oppose_column.as_deref())
+        {
+            let Some(other) = fields
+                .get(other)
+                .and_then(|value| value.parse::<f64>().ok())
+                .filter(|value| value.is_finite())
+            else {
+                return false;
+            };
+            let opposed = clause.oppose_column.is_some();
+            return value != 0.0
+                && other != 0.0
+                && if opposed {
+                    value.signum() == -other.signum()
+                } else {
+                    value.signum() == other.signum()
+                };
+        }
+        clause.values.as_ref().is_none_or(|values| {
+            values
+                .iter()
+                .any(|candidate| (value - candidate).abs() < 1e-12)
+        }) && clause.min_value.is_none_or(|minimum| {
+            if clause.min_exclusive {
+                value > minimum
+            } else {
+                value >= minimum
+            }
+        }) && clause.max_value.is_none_or(|maximum| {
+            if clause.max_exclusive {
+                value < maximum
+            } else {
+                value <= maximum
+            }
+        })
+    })
 }
 
 struct DirectionContext<'a> {

@@ -220,6 +220,9 @@ fn state_gate(claim: &Claim) -> Result<Value, String> {
                 "min_exclusive",
                 "max_exclusive",
                 "match_prediction",
+                "oppose_prediction",
+                "match_column",
+                "oppose_column",
             ] {
                 if let Some(value) = object.get(key) {
                     out.insert(key.to_owned(), value.clone());

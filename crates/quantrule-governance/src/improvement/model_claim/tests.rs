@@ -328,6 +328,7 @@ fn event_entries_use_the_availability_bar() {
             metric: "range_atr",
             split_start: None,
             split_end: None,
+            state: None,
         },
     )
     .expect("entries");
@@ -808,3 +809,5 @@ fn random_control_uses_the_expected_direction_tail() {
     let upper = stats::random_p(&entries, &all, 0, 200, false).expect("upper tail p");
     assert!(lower < upper, "lower={lower} upper={upper}");
 }
+
+mod gates;
