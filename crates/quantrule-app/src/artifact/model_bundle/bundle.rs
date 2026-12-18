@@ -46,6 +46,31 @@ pub fn model_bundle_from(
     out: &Path,
     model_run: &ModelRun,
 ) -> Result<BundleOutput, ModelBundleError> {
+    model_bundle_from_with_identity(
+        config,
+        out,
+        model_run,
+        &config.data.data_version,
+        concat!("quantrule-app@", env!("CARGO_PKG_VERSION")),
+        concat!("quantrule-runtime@", env!("CARGO_PKG_VERSION")),
+    )
+}
+
+/// Writes a model bundle with explicit catalog data identity and build/runtime
+/// identities, used when the caller (for example the model service) knows the
+/// immutable catalog digest and image digest.
+///
+/// # Errors
+///
+/// Returns [`ModelBundleError`] when the report or an artifact fails.
+pub fn model_bundle_from_with_identity(
+    config: &RunConfig,
+    out: &Path,
+    model_run: &ModelRun,
+    data_identity: &str,
+    code_identity: &str,
+    runtime_version: &str,
+) -> Result<BundleOutput, ModelBundleError> {
     // A run may narrow the model to `model_timeframes`; the bundle then describes
     // exactly the frames the model computed. Using the data ladder here would
     // publish absent `bars: 0` frames and contradict the model run and manifest.
@@ -53,7 +78,17 @@ pub fn model_bundle_from(
         Some(ladder) => pipeline::ladder_secs_for(ladder),
         None => pipeline::ladder_secs_for(&config.data.available_timeframes),
     };
-    model_bundle_with(config, out, model_run, &ladder, &config.model, None)
+    model_bundle_with(
+        config,
+        out,
+        model_run,
+        &ladder,
+        &config.model,
+        None,
+        data_identity,
+        code_identity,
+        runtime_version,
+    )
 }
 
 /// The spec artifacts a model bundle publishes.
@@ -97,9 +132,20 @@ pub fn model_bundle_with_spec(
     effective_model: &MarketStateConfig,
     spec: &SpecRunArtifacts<'_>,
 ) -> Result<BundleOutput, ModelBundleError> {
-    model_bundle_with(config, out, model_run, ladder, effective_model, Some(spec))
+    model_bundle_with(
+        config,
+        out,
+        model_run,
+        ladder,
+        effective_model,
+        Some(spec),
+        &config.data.data_version,
+        concat!("quantrule-app@", env!("CARGO_PKG_VERSION")),
+        concat!("quantrule-runtime@", env!("CARGO_PKG_VERSION")),
+    )
 }
 
+#[allow(clippy::too_many_arguments)]
 fn model_bundle_with(
     config: &RunConfig,
     out: &Path,
@@ -107,6 +153,9 @@ fn model_bundle_with(
     ladder: &[u64],
     effective_model: &MarketStateConfig,
     spec: Option<&SpecRunArtifacts<'_>>,
+    data_identity: &str,
+    code_identity: &str,
+    runtime_version: &str,
 ) -> Result<BundleOutput, ModelBundleError> {
     if let Some(line) = candidate_model_line(config) {
         if !portfolio::is_executable_model(line) {
@@ -115,9 +164,28 @@ fn model_bundle_with(
             ))));
         }
         if line == "cross-asset" {
-            return cross_asset_model_bundle(config, out, ladder, effective_model, spec);
+            return cross_asset_model_bundle(
+                config,
+                out,
+                ladder,
+                effective_model,
+                spec,
+                data_identity,
+                code_identity,
+                runtime_version,
+            );
         }
-        return domain_model_bundle(config, out, model_run, ladder, effective_model, line);
+        return domain_model_bundle(
+            config,
+            out,
+            model_run,
+            ladder,
+            effective_model,
+            line,
+            data_identity,
+            code_identity,
+            runtime_version,
+        );
     }
     let bundle = out.join("model");
     render_report::ensure_available(&bundle).map_err(ModelBundleError::Bundle)?;
@@ -350,6 +418,7 @@ fn candidate_model_line(config: &RunConfig) -> Option<&'static str> {
 /// Write a domain-model artifact containing only its bound outputs and owned
 /// events. Runtime provenance records ownership and dependencies, never
 /// validation grades or acceptance state.
+#[allow(clippy::too_many_arguments)]
 fn domain_model_bundle(
     config: &RunConfig,
     out: &Path,
@@ -357,6 +426,9 @@ fn domain_model_bundle(
     ladder: &[u64],
     effective_model: &MarketStateConfig,
     line: &'static str,
+    data_identity: &str,
+    code_identity: &str,
+    runtime_version: &str,
 ) -> Result<BundleOutput, ModelBundleError> {
     let manifest = portfolio::candidate_model(line).ok_or_else(|| {
         ModelBundleError::Output(std::io::Error::other(format!(
@@ -427,7 +499,7 @@ fn domain_model_bundle(
     let dependencies = portfolio::model_computation_dependencies(line);
     let dependency_fingerprint = portfolio::model_dependency_fingerprint(line).unwrap_or("missing");
     let computation = computation_identity(&ComputationIdentityInputs {
-        data_version: &config.data.data_version,
+        data_version: data_identity,
         universe_version: &config.data.universe_version,
         model_id,
         manifest_hash: &manifest_hash.to_string(),
@@ -435,8 +507,8 @@ fn domain_model_bundle(
         indicator_dependencies: &dependencies,
         dependency_fingerprint,
         parameters_hash: &config.model_input_hash,
-        code_identity: concat!("quantrule-app@", env!("CARGO_PKG_VERSION")),
-        runtime_version: concat!("quantrule-runtime@", env!("CARGO_PKG_VERSION")),
+        code_identity,
+        runtime_version,
         timeframes: timeframe_labels,
         alignment_policy: "bar-start-open/bar-end-close/available-at-bar-end",
         output_schema: "quantrule.model-domain-artifact/v1",
@@ -445,6 +517,7 @@ fn domain_model_bundle(
     let canonical_input = json!({
         "instrument": config.data.instrument,
         "data_version": config.data.data_version,
+        "data_identity": data_identity,
         "price_denomination": config.data.price_denomination,
         "volume_denomination": config.data.volume_denomination,
         "bar_interval": "per-row timeframe_secs",
@@ -512,12 +585,16 @@ fn domain_model_bundle(
     })
 }
 
+#[allow(clippy::too_many_arguments)]
 fn cross_asset_model_bundle(
     config: &RunConfig,
     out: &Path,
     ladder: &[u64],
     effective_model: &MarketStateConfig,
     spec: Option<&SpecRunArtifacts<'_>>,
+    data_identity: &str,
+    code_identity: &str,
+    runtime_version: &str,
 ) -> Result<BundleOutput, ModelBundleError> {
     let Some(SpecRunArtifacts::V2 { spec, run, .. }) = spec else {
         return Err(ModelBundleError::Output(std::io::Error::other(
@@ -601,7 +678,7 @@ fn cross_asset_model_bundle(
     let dependencies = portfolio::model_computation_dependencies(line);
     let dependency_fingerprint = portfolio::model_dependency_fingerprint(line).unwrap_or("missing");
     let computation = computation_identity(&ComputationIdentityInputs {
-        data_version: &config.data.data_version,
+        data_version: data_identity,
         universe_version: &config.data.universe_version,
         model_id,
         manifest_hash: &manifest_hash.to_string(),
@@ -609,8 +686,8 @@ fn cross_asset_model_bundle(
         indicator_dependencies: &dependencies,
         dependency_fingerprint,
         parameters_hash: &config.model_input_hash,
-        code_identity: concat!("quantrule-app@", env!("CARGO_PKG_VERSION")),
-        runtime_version: concat!("quantrule-runtime@", env!("CARGO_PKG_VERSION")),
+        code_identity,
+        runtime_version,
         timeframes: timeframe_labels,
         alignment_policy: "point-in-time-common-timestamp/no-forward-fill",
         output_schema: "quantrule.model-cross-asset-artifact/v1",
@@ -619,6 +696,7 @@ fn cross_asset_model_bundle(
     let canonical_input = json!({
         "instrument": config.data.instrument,
         "data_version": config.data.data_version,
+        "data_identity": data_identity,
         "price_denomination": config.data.price_denomination,
         "volume_denomination": config.data.volume_denomination,
         "bar_interval": "per-row timeframe_secs",
