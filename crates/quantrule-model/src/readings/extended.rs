@@ -10,6 +10,8 @@
 
 use quantrule_data::Candle;
 
+use crate::scope::ComputeScope;
+
 use super::{PivotKind, PivotScale, ReadingSeries, Readings, atr, ema, momentum, risk, volatility};
 use crate::levels::ConfirmedLevelRegistry;
 
@@ -620,32 +622,64 @@ impl ExtendedReadings {
         config: &ExtendedConfig,
         structure_scale: PivotScale,
     ) -> Self {
+        Self::compute_with_scope(
+            candles,
+            readings,
+            config,
+            structure_scale,
+            &ComputeScope::all(),
+        )
+    }
+
+    pub(crate) fn compute_with_scope(
+        candles: &[Candle],
+        readings: &Readings,
+        config: &ExtendedConfig,
+        structure_scale: PivotScale,
+        scope: &ComputeScope,
+    ) -> Self {
         let len = candles.len();
-        let (vwap, mad) = vwap_series(candles, config.vwap_window);
+        let need_vwap =
+            scope.needs_any_indicator(&["vwap", "absorption", "high_activity_limited_progress"]);
+        let (vwap, mad) = if need_vwap {
+            vwap_series(candles, config.vwap_window)
+        } else {
+            (vec![None; len], vec![None; len])
+        };
         let mut distance = vec![None; len];
         let mut slope = vec![None; len];
         let mut upper = vec![None; len];
         let mut lower = vec![None; len];
-        for (bar, value) in vwap.iter().enumerate() {
-            let Some(center) = value else { continue };
-            // Only the ATR distance needs ATR. The bands and the slope are
-            // VWAP/MAD only and must publish when ATR is disabled.
-            if let Some(atr) = readings.atr14.get(bar).filter(|atr| *atr > 0.0) {
-                distance[bar] = Some((candles[bar].close() - center) / atr);
-            }
-            if let Some(deviation) = mad[bar] {
-                upper[bar] = Some(center + config.vwap_band_mad * deviation);
-                lower[bar] = Some(center - config.vwap_band_mad * deviation);
-            }
-            if bar >= config.vwap_window {
-                let prior = bar - config.vwap_window;
-                if let Some(previous) = vwap[prior] {
-                    slope[bar] = Some(center - previous);
+        if need_vwap {
+            for (bar, value) in vwap.iter().enumerate() {
+                let Some(center) = value else { continue };
+                // Only the ATR distance needs ATR. The bands and the slope are
+                // VWAP/MAD only and must publish when ATR is disabled.
+                if let Some(atr) = readings.atr14.get(bar).filter(|atr| *atr > 0.0) {
+                    distance[bar] = Some((candles[bar].close() - center) / atr);
+                }
+                if let Some(deviation) = mad[bar] {
+                    upper[bar] = Some(center + config.vwap_band_mad * deviation);
+                    lower[bar] = Some(center - config.vwap_band_mad * deviation);
+                }
+                if bar >= config.vwap_window {
+                    let prior = bar - config.vwap_window;
+                    if let Some(previous) = vwap[prior] {
+                        slope[bar] = Some(center - previous);
+                    }
                 }
             }
         }
 
-        let profile = ProfileSeries::compute(candles, readings, config);
+        let profile = if scope.needs_any_indicator(&[
+            "volume_profile",
+            "absorption",
+            "high_activity_limited_progress",
+        ]) {
+            ProfileSeries::compute(candles, readings, config)
+        } else {
+            ProfileSeries::empty(len)
+        };
         let (
             rvol_fast,
             rvol_slow,
@@ -657,50 +691,133 @@ impl ExtendedReadings {
             absorption_flag,
             absorption_direction,
             absorption_strength,
-        ) = participation_series(candles, readings, config, &vwap, &profile.poc);
-        let flow = flow_series(candles, config);
-        let structure = structure_series(candles, readings, config, structure_scale);
-        let fibonacci = fibonacci_series(candles, readings);
-        let band = band_series(candles, readings, config);
-        let anatomy = anatomy_series(candles, readings, config);
-        let momentum = momentum::momentum(candles, readings);
-        let asymmetry = volatility::volatility_asymmetry(candles);
-        let risk = risk::downside_risk(candles, readings);
-        let supertrend = if config.premise_wave1 {
+        ) = if scope.needs_any_indicator(&[
+            "rvol",
+            "volume_climax",
+            "absorption",
+            "volume_oscillator",
+        ]) {
+            participation_series(candles, readings, config, &vwap, &profile.poc, scope)
+        } else {
+            (
+                vec![None; len],
+                vec![None; len],
+                vec![None; len],
+                vec![None; len],
+                vec![None; len],
+                vec![None; len],
+                vec![None; len],
+                vec![None; len],
+                vec![None; len],
+                vec![None; len],
+            )
+        };
+        let flow = if scope.needs_any_indicator(&["obv", "cmf", "mfi", "ad_line"]) {
+            flow_series(candles, config)
+        } else {
+            FlowSeries::empty(len)
+        };
+        let structure = if scope.needs_any_indicator(&[
+            "atr_term",
+            "range_expansion",
+            "mar",
+            "keltner",
+            "donchian",
+            "swing_structure",
+            "bos_choch",
+            "level_strength",
+            "aroon",
+        ]) {
+            structure_series(candles, readings, config, structure_scale, scope)
+        } else {
+            StructureReadings::empty(len)
+        };
+        let fibonacci = if scope.needs_indicator("fibonacci") {
+            fibonacci_series(candles, readings)
+        } else {
+            FibonacciReadings::empty(len)
+        };
+        let band = if scope.needs_indicator("horizontal_band") {
+            band_series(candles, readings, config)
+        } else {
+            BandReadings::empty(len)
+        };
+        let anatomy = if scope.needs_any_indicator(&[
+            "candle_anatomy",
+            "candle_pattern",
+            "gap",
+            "path_efficiency",
+            "direction_changes",
+            "bars_since_extreme",
+            "drawdown_atr",
+            "range_position",
+        ]) {
+            anatomy_series(candles, readings, config, scope)
+        } else {
+            AnatomyReadings::empty(len)
+        };
+        let momentum = if scope.needs_indicator("momentum") {
+            momentum::momentum(candles, readings)
+        } else {
+            momentum::MomentumSeries::empty(len)
+        };
+        let asymmetry = if scope.needs_indicator("volatility_asymmetry") {
+            volatility::volatility_asymmetry(candles)
+        } else {
+            volatility::VolatilityAsymmetrySeries::empty(len)
+        };
+        let risk = if scope.needs_indicator("downside_risk") {
+            risk::downside_risk(candles, readings)
+        } else {
+            risk::RiskSeries::empty(len)
+        };
+        let supertrend = if config.premise_wave1 && scope.needs_indicator("supertrend") {
             supertrend::supertrend(candles, readings)
         } else {
-            supertrend::SupertrendSeries {
-                line: vec![None; len],
-                direction: vec![None; len],
-            }
+            supertrend::SupertrendSeries::empty(len)
         };
-        let ichimoku = if config.premise_wave1 {
+        let ichimoku = if config.premise_wave1 && scope.needs_indicator("ichimoku") {
             ichimoku::ichimoku(candles)
         } else {
-            ichimoku::IchimokuSeries {
-                tenkan: vec![None; len],
-                kijun: vec![None; len],
-                cloud_upper: vec![None; len],
-                cloud_lower: vec![None; len],
-            }
+            ichimoku::IchimokuSeries::empty(len)
         };
-        let bollinger = if config.premise_wave1 {
+        let bollinger = if config.premise_wave1 && scope.needs_indicator("bollinger_bands") {
             bollinger::bollinger(candles)
         } else {
-            bollinger::BollingerSeries {
-                middle: vec![None; len],
-                upper: vec![None; len],
-                lower: vec![None; len],
-                bandwidth: vec![None; len],
-            }
+            bollinger::BollingerSeries::empty(len)
         };
-        let chaikin_volatility = if config.premise_wave1 {
-            chaikin_volatility::chaikin_volatility(candles)
-        } else {
-            vec![None; len]
-        };
-        let domain_extra = if config.premise_wave1 {
-            DomainExtraReadings::compute(candles, readings, config)
+        let chaikin_volatility =
+            if config.premise_wave1 && scope.needs_indicator("chaikin_volatility") {
+                chaikin_volatility::chaikin_volatility(candles)
+            } else {
+                vec![None; len]
+            };
+        let domain_extra = if config.premise_wave1
+            && scope.needs_any_indicator(&[
+                "stochastic",
+                "cci",
+                "tsi",
+                "force_index",
+                "chaikin_oscillator",
+                "historical_extreme_range_ratio",
+                "adverse_close_streak",
+                "anchored_vwap",
+                "rvol_time_of_day",
+                "close_location_volume_pressure",
+                "price_impact_proxy",
+                "volume_per_range",
+                "confirmed_pivot_rejection",
+                "equal_highs_lows",
+                "measured_move_targets",
+                "chart_pattern",
+                "high_activity_limited_progress",
+                "run_length",
+                "pullback_depth",
+                "bar_overlap_ratio",
+                "range_compression_ratio",
+                "choppiness_index",
+            ]) {
+            DomainExtraReadings::compute(candles, readings, config, scope)
         } else {
             DomainExtraReadings::empty(len)
         };
@@ -869,12 +986,12 @@ mod vwap;
 #[cfg(test)]
 mod tests;
 
-use self::anatomy::anatomy_series;
-use self::band::band_series;
+use self::anatomy::{AnatomyReadings, anatomy_series};
+use self::band::{BandReadings, band_series};
 use self::domain_extra::DomainExtraReadings;
-use self::fibonacci::fibonacci_series;
-use self::flow::flow_series;
+use self::fibonacci::{FibonacciReadings, fibonacci_series};
+use self::flow::{FlowSeries, flow_series};
 use self::participation::participation_series;
 use self::profile::ProfileSeries;
-use self::structure::structure_series;
+use self::structure::{StructureReadings, structure_series};
 use self::vwap::vwap_series;

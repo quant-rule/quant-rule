@@ -28,6 +28,18 @@ pub struct VolatilityAsymmetrySeries {
     pub volatility_asymmetry: ReadingSeries,
 }
 
+impl VolatilityAsymmetrySeries {
+    /// An all-null asymmetry batch of the given length.
+    #[must_use]
+    pub fn empty(len: usize) -> Self {
+        let series = || ReadingSeries::new(vec![None; len]);
+        Self {
+            upside_share: series(),
+            volatility_asymmetry: series(),
+        }
+    }
+}
+
 /// Computes the asymmetry readings over the candles.
 ///
 /// The output length always equals the candle count. The reading is available

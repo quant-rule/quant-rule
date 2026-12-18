@@ -155,6 +155,12 @@ pub struct LevelEventSeries {
 }
 
 impl LevelEventSeries {
+    /// An empty event batch.
+    #[must_use]
+    pub const fn empty() -> Self {
+        Self { events: Vec::new() }
+    }
+
     /// Computes every Level event over the closed candles.
     ///
     /// The input is not modified. The series covers the shorter of the candle

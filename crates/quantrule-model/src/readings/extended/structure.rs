@@ -3,6 +3,7 @@
 use super::{
     Candle, ConfirmedLevelRegistry, ExtendedConfig, PivotKind, PivotScale, Readings, atr, ema,
 };
+use crate::scope::ComputeScope;
 pub(super) struct StructureReadings {
     pub(super) atr_ratio: Vec<Option<f64>>,
     pub(super) atr_slope: Vec<Option<f64>>,
@@ -29,6 +30,39 @@ pub(super) struct StructureReadings {
     pub(super) aroon_up: Vec<Option<f64>>,
     pub(super) aroon_down: Vec<Option<f64>>,
     pub(super) aroon_osc: Vec<Option<f64>>,
+}
+
+impl StructureReadings {
+    pub(super) fn empty(len: usize) -> Self {
+        let null = || vec![None; len];
+        Self {
+            atr_ratio: null(),
+            atr_slope: null(),
+            vol_regime: null(),
+            range_expansion: null(),
+            mar_fast: null(),
+            mar_slow: null(),
+            mar_ratio: null(),
+            keltner_upper: null(),
+            keltner_lower: null(),
+            keltner_position: null(),
+            donchian_upper: null(),
+            donchian_lower: null(),
+            donchian_position: null(),
+            structure_state: null(),
+            lower_high_count: null(),
+            lower_low_count: null(),
+            higher_high_count: null(),
+            higher_low_count: null(),
+            last_pivot_high: null(),
+            last_pivot_low: null(),
+            level_touches: null(),
+            level_age: null(),
+            aroon_up: null(),
+            aroon_down: null(),
+            aroon_osc: null(),
+        }
+    }
 }
 
 fn mean_range(candles: &[Candle], bar: usize, window: usize) -> Option<f64> {
@@ -64,42 +98,37 @@ pub(super) fn structure_series(
     readings: &Readings,
     config: &ExtendedConfig,
     structure_scale: PivotScale,
+    scope: &ComputeScope,
 ) -> StructureReadings {
     let len = candles.len();
-    let null = || vec![None; len];
-    let mut result = StructureReadings {
-        atr_ratio: null(),
-        atr_slope: null(),
-        vol_regime: null(),
-        range_expansion: null(),
-        mar_fast: null(),
-        mar_slow: null(),
-        mar_ratio: null(),
-        keltner_upper: null(),
-        keltner_lower: null(),
-        keltner_position: null(),
-        donchian_upper: null(),
-        donchian_lower: null(),
-        donchian_position: null(),
-        structure_state: null(),
-        lower_high_count: null(),
-        lower_low_count: null(),
-        higher_high_count: null(),
-        higher_low_count: null(),
-        last_pivot_high: null(),
-        last_pivot_low: null(),
-        level_touches: null(),
-        level_age: null(),
-        aroon_up: null(),
-        aroon_down: null(),
-        aroon_osc: null(),
-    };
+    let mut result = StructureReadings::empty(len);
     if len == 0 {
         return result;
     }
-    let atr_slow = atr(candles, config.atr_slow_window);
-    let ema_close = ema(candles, config.keltner_window);
-    let levels = ConfirmedLevelRegistry::from_pivots(&readings.pivots);
+    let need_atr_term = scope.needs_indicator("atr_term");
+    let need_range = scope.needs_indicator("range_expansion");
+    let need_mar = scope.needs_indicator("mar");
+    let need_keltner = scope.needs_indicator("keltner");
+    let need_donchian = scope.needs_indicator("donchian");
+    let need_structure = scope.needs_any_indicator(&["swing_structure", "bos_choch"]);
+    let need_pivot_sequence = scope.needs_indicator("pivot_sequence");
+    let need_level_strength = scope.needs_indicator("level_strength");
+    let need_aroon = scope.needs_indicator("aroon");
+    let atr_slow = if need_atr_term {
+        atr(candles, config.atr_slow_window)
+    } else {
+        crate::readings::ReadingSeries::new(vec![None; len])
+    };
+    let ema_close = if need_keltner {
+        ema(candles, config.keltner_window)
+    } else {
+        crate::readings::ReadingSeries::new(vec![None; len])
+    };
+    let levels = if need_level_strength {
+        ConfirmedLevelRegistry::from_pivots(&readings.pivots)
+    } else {
+        ConfirmedLevelRegistry::from_pivots(&crate::readings::PivotSeries::empty(len))
+    };
     let mut last_high: Option<f64> = None;
     let mut last_low: Option<f64> = None;
     let mut previous_high: Option<f64> = None;
@@ -109,7 +138,8 @@ pub(super) fn structure_series(
 
     for bar in 0..len {
         let atr_fast = readings.atr14.get(bar);
-        if let (Some(fast), Some(slow)) = (atr_fast, atr_slow.get(bar))
+        if need_atr_term
+            && let (Some(fast), Some(slow)) = (atr_fast, atr_slow.get(bar))
             && slow > 0.0
         {
             let ratio = fast / slow;
@@ -129,21 +159,24 @@ pub(super) fn structure_series(
         }
         // Range expansion is (high - low) / mean range; it does not use ATR and
         // must not be gated by an inactive ATR family.
-        if let Some(mean) = mean_range(candles, bar, config.range_window)
+        if need_range
+            && let Some(mean) = mean_range(candles, bar, config.range_window)
             && mean > 0.0
         {
             result.range_expansion[bar] = Some((candles[bar].high() - candles[bar].low()) / mean);
         }
-        let fast_mar = mean_absolute_return(candles, bar, config.mar_fast);
-        let slow_mar = mean_absolute_return(candles, bar, config.mar_slow);
-        result.mar_fast[bar] = fast_mar;
-        result.mar_slow[bar] = slow_mar;
-        if let (Some(fast), Some(slow)) = (fast_mar, slow_mar)
-            && slow > 0.0
-        {
-            result.mar_ratio[bar] = Some(fast / slow);
+        if need_mar {
+            let fast_mar = mean_absolute_return(candles, bar, config.mar_fast);
+            let slow_mar = mean_absolute_return(candles, bar, config.mar_slow);
+            result.mar_fast[bar] = fast_mar;
+            result.mar_slow[bar] = slow_mar;
+            if let (Some(fast), Some(slow)) = (fast_mar, slow_mar)
+                && slow > 0.0
+            {
+                result.mar_ratio[bar] = Some(fast / slow);
+            }
         }
-        if let (Some(center), Some(atr)) = (ema_close.get(bar), atr_fast) {
+        if need_keltner && let (Some(center), Some(atr)) = (ema_close.get(bar), atr_fast) {
             let upper = center + config.keltner_atr * atr;
             let lower = center - config.keltner_atr * atr;
             result.keltner_upper[bar] = Some(upper);
@@ -153,7 +186,7 @@ pub(super) fn structure_series(
                     Some((candles[bar].close() - lower) / (upper - lower));
             }
         }
-        if bar + 1 >= config.donchian_window && config.donchian_window > 0 {
+        if need_donchian && bar + 1 >= config.donchian_window && config.donchian_window > 0 {
             let start = bar + 1 - config.donchian_window;
             let mut upper = f64::NEG_INFINITY;
             let mut lower = f64::INFINITY;
@@ -168,32 +201,39 @@ pub(super) fn structure_series(
                     Some((candles[bar].close() - lower) / (upper - lower));
             }
         }
-        if let Some(pivot) = readings.pivots.confirmed_at(structure_scale, bar) {
-            match pivot.kind {
-                PivotKind::High => {
-                    previous_high = last_high;
-                    last_high = Some(pivot.price);
-                    confirmed_highs.push(pivot.price);
-                }
-                PivotKind::Low => {
-                    previous_low = last_low;
-                    last_low = Some(pivot.price);
-                    confirmed_lows.push(pivot.price);
+        if need_structure || need_pivot_sequence {
+            if let Some(pivot) = readings.pivots.confirmed_at(structure_scale, bar) {
+                match pivot.kind {
+                    PivotKind::High => {
+                        previous_high = last_high;
+                        last_high = Some(pivot.price);
+                        confirmed_highs.push(pivot.price);
+                    }
+                    PivotKind::Low => {
+                        previous_low = last_low;
+                        last_low = Some(pivot.price);
+                        confirmed_lows.push(pivot.price);
+                    }
                 }
             }
+            if need_structure {
+                result.last_pivot_high[bar] = last_high;
+                result.last_pivot_low[bar] = last_low;
+                if let (Some(high), Some(prior_high), Some(low), Some(prior_low)) =
+                    (last_high, previous_high, last_low, previous_low)
+                {
+                    result.structure_state[bar] =
+                        Some(structure_code(high, prior_high, low, prior_low));
+                }
+            }
+            if need_pivot_sequence {
+                result.lower_high_count[bar] = sequence_count(&confirmed_highs, true);
+                result.higher_high_count[bar] = sequence_count(&confirmed_highs, false);
+                result.lower_low_count[bar] = sequence_count(&confirmed_lows, true);
+                result.higher_low_count[bar] = sequence_count(&confirmed_lows, false);
+            }
         }
-        result.last_pivot_high[bar] = last_high;
-        result.last_pivot_low[bar] = last_low;
-        result.lower_high_count[bar] = sequence_count(&confirmed_highs, true);
-        result.higher_high_count[bar] = sequence_count(&confirmed_highs, false);
-        result.lower_low_count[bar] = sequence_count(&confirmed_lows, true);
-        result.higher_low_count[bar] = sequence_count(&confirmed_lows, false);
-        if let (Some(high), Some(prior_high), Some(low), Some(prior_low)) =
-            (last_high, previous_high, last_low, previous_low)
-        {
-            result.structure_state[bar] = Some(structure_code(high, prior_high, low, prior_low));
-        }
-        if let Some(atr) = atr_fast {
+        if need_level_strength && let Some(atr) = atr_fast {
             let tolerance = config.level_atr * atr;
             let mut touches = 0_u32;
             let mut youngest: Option<usize> = None;
@@ -215,7 +255,7 @@ pub(super) fn structure_series(
             result.level_touches[bar] = Some(f64::from(touches));
             result.level_age[bar] = youngest.map(|age| age as f64);
         }
-        if bar + 1 >= config.aroon_window && config.aroon_window > 0 {
+        if need_aroon && bar + 1 >= config.aroon_window && config.aroon_window > 0 {
             let start = bar + 1 - config.aroon_window;
             let mut high_index = start;
             let mut low_index = start;

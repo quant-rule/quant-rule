@@ -30,6 +30,7 @@ pub mod readings;
 pub mod report;
 pub mod retention;
 pub mod run;
+pub mod scope;
 pub mod sessions;
 pub mod spec;
 pub mod timeframe;

@@ -30,6 +30,19 @@ pub struct MomentumSeries {
     pub momentum_atr_slope: ReadingSeries,
 }
 
+impl MomentumSeries {
+    /// An all-null momentum batch of the given length.
+    #[must_use]
+    pub fn empty(len: usize) -> Self {
+        let series = || ReadingSeries::new(vec![None; len]);
+        Self {
+            roc: series(),
+            momentum_atr: series(),
+            momentum_atr_slope: series(),
+        }
+    }
+}
+
 /// Computes the momentum readings over the candles.
 ///
 /// The output length always equals the candle count. `roc` is available after

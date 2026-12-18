@@ -98,6 +98,7 @@ fn main() {
     }
 
     let mut event_owners: BTreeMap<u16, &'static str> = BTreeMap::new();
+    let mut event_types: BTreeMap<u16, u8> = BTreeMap::new();
     let mut owned_event_definitions: BTreeMap<&'static str, Vec<(u16, String)>> = BTreeMap::new();
     for event in events {
         if event.get("status").and_then(Value::as_str) != Some("active") {
@@ -115,10 +116,16 @@ fn main() {
         let owner = *indicator_owners
             .get(indicator)
             .unwrap_or_else(|| panic!("active event {code} names unowned indicator {indicator}"));
+        let event_type = event
+            .get("event_type")
+            .and_then(Value::as_u64)
+            .and_then(|value| u8::try_from(value).ok())
+            .expect("an active event has a u8 event_type");
         assert!(
             event_owners.insert(code, owner).is_none(),
             "the registry reuses active event code {code}"
         );
+        event_types.insert(code, event_type);
         owned_event_definitions.entry(owner).or_default().push((
             code,
             serde_json::to_string(event).expect("event serializes"),
@@ -150,6 +157,11 @@ fn main() {
     generated.push_str("pub(super) const EVENT_OWNERS: &[(u16, &str)] = &[\n");
     for (code, owner) in &event_owners {
         generated.push_str(&format!("    ({code}, {owner:?}),\n"));
+    }
+    generated.push_str("];\n");
+    generated.push_str("pub(super) const EVENT_TYPES: &[(u16, u8)] = &[\n");
+    for (code, event_type) in &event_types {
+        generated.push_str(&format!("    ({code}, {event_type}),\n"));
     }
     generated.push_str("];\n");
     generated.push_str("pub(super) const INDICATOR_INPUTS: &[(&str, &str)] = &[\n");

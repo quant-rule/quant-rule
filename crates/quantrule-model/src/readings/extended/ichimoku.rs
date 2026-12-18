@@ -32,6 +32,17 @@ fn midpoint(candles: &[Candle], bar: usize, window: usize) -> Option<f64> {
     (high.is_finite() && low.is_finite()).then_some((high + low) / 2.0)
 }
 
+impl IchimokuSeries {
+    pub(super) fn empty(len: usize) -> Self {
+        Self {
+            tenkan: vec![None; len],
+            kijun: vec![None; len],
+            cloud_upper: vec![None; len],
+            cloud_lower: vec![None; len],
+        }
+    }
+}
+
 pub(super) fn ichimoku(candles: &[Candle]) -> IchimokuSeries {
     let len = candles.len();
     let mut tenkan = vec![None; len];

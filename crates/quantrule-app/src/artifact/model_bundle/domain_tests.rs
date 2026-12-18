@@ -7,8 +7,13 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use quantrule_api::Digest;
 use quantrule_model::portfolio;
+use quantrule_model::run::ModelRun;
+use quantrule_model::scope::ComputeScope;
 use serde_json::Value;
 
+use crate::artifact::model_bundle::artifacts::{
+    domain_events_csv, domain_readings_csv, filter_csv_columns, filter_events_csv,
+};
 use crate::artifact::model_bundle::model_bundle_from;
 use crate::config::RunConfig;
 use crate::pipeline;
@@ -305,6 +310,22 @@ fn legacy_price_core_disables_wave_one_indicators_while_domain_models_enable_the
     let legacy_fixture = Fixture::new("gate-price-core", "model:price-core@2026-12-13");
     let legacy_config = legacy_fixture.load();
     let legacy_run = pipeline::run_model(&legacy_config).expect("legacy model run");
+    let set = pipeline::load_set(
+        &legacy_fixture.root.join("candles.csv"),
+        pipeline::WindowMode::Full,
+    )
+    .expect("the fixture set loads");
+    let ladder = legacy_config.data.available_timeframes.clone();
+    let inputs = pipeline::ModelInputs::from_set_with_ladder(&set, &ladder);
+    let mut full_model = legacy_config.model;
+    let mut extended = full_model.extended();
+    extended.premise_wave1 = false;
+    full_model.set_extended(extended);
+    let unfiltered = ModelRun::compute(&inputs.as_inputs(), &full_model);
+    assert_eq!(
+        legacy_run, unfiltered,
+        "price-core must remain the full model computation"
+    );
     let legacy = legacy_run.timeframe(60).expect("legacy timeframe");
     assert!(
         legacy
@@ -365,6 +386,17 @@ fn cross_asset_panel_artifact_is_executable_from_a_v2_spec() {
     let fixture = Fixture::new("cross-asset", "model:cross-asset@2026-12-17");
     let config = fixture.load();
     let model_run = pipeline::run_model(&config).expect("the model runs");
+    let base = model_run.timeframe(300).expect("base timeframe");
+    assert!(base.all_events().is_empty());
+    assert!(base.readings().ema20.values().iter().all(Option::is_none));
+    assert!(base.readings().atr14.values().iter().all(Option::is_none));
+    assert!(base.extended().obv.values().iter().all(Option::is_none));
+    assert!(
+        base.progression()
+            .bars()
+            .iter()
+            .all(|bar| bar.progress.is_none())
+    );
     let btc = model_run
         .timeframe(300)
         .expect("5m timeframe")
@@ -517,4 +549,353 @@ fn supplied_data_and_build_identity_reach_artifact_provenance() {
         provenance["config"]["model_portfolio"]["canonical_input"]["data_identity"],
         "sha256:catalog-digest"
     );
+}
+
+#[test]
+fn every_single_series_domain_model_scoped_run_matches_the_filtered_full_run() {
+    for line in [
+        "trend",
+        "momentum",
+        "volatility",
+        "risk",
+        "volume",
+        "participation",
+        "flow",
+        "liquidity",
+        "price-action",
+        "structure",
+        "progression",
+        "path",
+        "session",
+        "calendar",
+    ] {
+        let fixture = Fixture::new(line, &format!("model:{line}@2026-12-17"));
+        let config = fixture.load();
+        let set = pipeline::load_set(
+            &fixture.root.join("candles.csv"),
+            pipeline::WindowMode::Full,
+        )
+        .expect("the fixture set loads");
+        let ladder = config.data.available_timeframes.clone();
+        let inputs = pipeline::ModelInputs::from_set_with_ladder(&set, &ladder);
+        let full = ModelRun::compute(&inputs.as_inputs(), &config.model);
+        let scope = ComputeScope::for_model(line).expect("domain model scope");
+        let scoped = ModelRun::compute_scoped(&inputs.as_inputs(), &config.model, &scope);
+        let columns = portfolio::artifact_reading_columns(line).expect("columns");
+        let codes = portfolio::artifact_event_codes(line).expect("codes");
+        let full_readings = domain_readings_csv(
+            &full,
+            &config_ladder_secs(&config),
+            &config.data.timestamp_convention,
+        );
+        let scoped_readings = domain_readings_csv(
+            &scoped,
+            &config_ladder_secs(&config),
+            &config.data.timestamp_convention,
+        );
+        assert_eq!(
+            filter_csv_columns(&scoped_readings, columns).expect("scoped columns"),
+            filter_csv_columns(&full_readings, columns).expect("full columns"),
+            "{line} readings differ"
+        );
+        let full_events = domain_events_csv(
+            &full,
+            &config_ladder_secs(&config),
+            &config.data.timestamp_convention,
+        );
+        let scoped_events = domain_events_csv(
+            &scoped,
+            &config_ladder_secs(&config),
+            &config.data.timestamp_convention,
+        );
+        assert_eq!(
+            strip_event_index(&filter_events_csv(&scoped_events, &codes).expect("scoped events")),
+            strip_event_index(&filter_events_csv(&full_events, &codes).expect("full events")),
+            "{line} events differ"
+        );
+        for timeframe in scoped.timeframes() {
+            for event in timeframe.all_events() {
+                assert!(
+                    codes.contains(&event.event_code),
+                    "{line} computed unowned event {}",
+                    event.event_code
+                );
+            }
+        }
+        let timeframe = scoped.timeframe(60).expect("M1 timeframe");
+        match line {
+            "trend" => {
+                assert!(
+                    timeframe
+                        .readings()
+                        .rsi14
+                        .values()
+                        .iter()
+                        .all(Option::is_none)
+                );
+                assert!(
+                    timeframe
+                        .extended()
+                        .obv
+                        .values()
+                        .iter()
+                        .all(Option::is_none)
+                );
+                assert!(
+                    timeframe
+                        .extended()
+                        .stochastic_k
+                        .values()
+                        .iter()
+                        .all(Option::is_none)
+                );
+                assert!(
+                    timeframe
+                        .progression()
+                        .bars()
+                        .iter()
+                        .all(|bar| bar.progress.is_none())
+                );
+                assert!(
+                    timeframe
+                        .context()
+                        .bars()
+                        .iter()
+                        .all(|bar| bar.context_code.is_none())
+                );
+                assert!(
+                    timeframe
+                        .session_readings()
+                        .session_age
+                        .values()
+                        .iter()
+                        .all(Option::is_none)
+                );
+            }
+            "flow" => {
+                assert!(
+                    timeframe
+                        .readings()
+                        .ema20
+                        .values()
+                        .iter()
+                        .all(Option::is_none)
+                );
+                assert!(
+                    timeframe
+                        .extended()
+                        .keltner_upper
+                        .values()
+                        .iter()
+                        .all(Option::is_none)
+                );
+                assert!(
+                    timeframe
+                        .progression()
+                        .bars()
+                        .iter()
+                        .all(|bar| bar.progress.is_none())
+                );
+            }
+            "calendar" => {
+                assert!(
+                    timeframe
+                        .readings()
+                        .ema20
+                        .values()
+                        .iter()
+                        .all(Option::is_none)
+                );
+                assert!(
+                    timeframe
+                        .extended()
+                        .obv
+                        .values()
+                        .iter()
+                        .all(Option::is_none)
+                );
+                assert!(timeframe.all_events().is_empty());
+            }
+            _ => {}
+        }
+    }
+}
+
+fn strip_event_index(csv: &str) -> String {
+    let mut lines = csv.lines();
+    let Some(header) = lines.next() else {
+        return String::new();
+    };
+    let names: Vec<&str> = header.split(',').collect();
+    let index = names
+        .iter()
+        .position(|name| *name == "event_index")
+        .expect("event_index column");
+    let mut out = String::from(header);
+    out.push('\n');
+    for line in lines {
+        let fields: Vec<&str> = line.split(',').collect();
+        let kept: Vec<&str> = fields
+            .into_iter()
+            .enumerate()
+            .filter_map(|(position, field)| (position != index).then_some(field))
+            .collect();
+        out.push_str(&kept.join(","));
+        out.push('\n');
+    }
+    out
+}
+
+fn config_ladder_secs(config: &RunConfig) -> Vec<u64> {
+    pipeline::ladder_secs_for(&config.data.available_timeframes)
+}
+
+#[test]
+fn scoped_domain_computation_is_deterministic_and_causal() {
+    use quantrule_model::input::TimeframeInput;
+
+    for line in [
+        "trend",
+        "momentum",
+        "volatility",
+        "risk",
+        "volume",
+        "participation",
+        "flow",
+        "liquidity",
+        "price-action",
+        "structure",
+        "progression",
+        "path",
+        "session",
+        "calendar",
+    ] {
+        let fixture = Fixture::new(line, &format!("model:{line}@2026-12-17"));
+        let config = fixture.load();
+        let set = pipeline::load_set(
+            &fixture.root.join("candles.csv"),
+            pipeline::WindowMode::Full,
+        )
+        .expect("the fixture set loads");
+        let ladder = config.data.available_timeframes.clone();
+        let ladder_secs = pipeline::ladder_secs_for(&ladder);
+        let inputs = pipeline::ModelInputs::from_set_with_ladder(&set, &ladder);
+        let scope = ComputeScope::for_model(line).expect("domain model scope");
+        let scoped = ModelRun::compute_scoped(&inputs.as_inputs(), &config.model, &scope);
+        let repeated = ModelRun::compute_scoped(&inputs.as_inputs(), &config.model, &scope);
+        assert_eq!(scoped, repeated, "{line} is not deterministic");
+        let mut reversed = inputs.as_inputs();
+        reversed.reverse();
+        let reordered = ModelRun::compute_scoped(&reversed, &config.model, &scope);
+        assert_eq!(scoped, reordered, "{line} depends on input order");
+
+        let owned_series: Vec<(u64, Vec<quantrule_data::Candle>)> = ladder
+            .iter()
+            .map(|timeframe| {
+                let candles: Vec<quantrule_data::Candle> = set
+                    .series(*timeframe)
+                    .iter()
+                    .take((set.series(*timeframe).len() / 2).max(1))
+                    .copied()
+                    .collect();
+                (u64::from(timeframe.seconds()), candles)
+            })
+            .collect();
+        let prefix_inputs: Vec<TimeframeInput<'_>> = owned_series
+            .iter()
+            .map(|(timeframe_secs, candles)| TimeframeInput {
+                timeframe_secs: *timeframe_secs,
+                candles,
+            })
+            .collect();
+        let prefix = ModelRun::compute_scoped(&prefix_inputs, &config.model, &scope);
+        let prefix_bars: BTreeMap<u64, usize> = owned_series
+            .iter()
+            .map(|(timeframe_secs, candles)| (*timeframe_secs, candles.len()))
+            .collect();
+        let columns = portfolio::artifact_reading_columns(line).expect("columns");
+        let codes = portfolio::artifact_event_codes(line).expect("codes");
+        let full_readings = filter_csv_columns(
+            &domain_readings_csv(&scoped, &ladder_secs, &config.data.timestamp_convention),
+            columns,
+        )
+        .expect("full readings");
+        let prefix_readings = filter_csv_columns(
+            &domain_readings_csv(&prefix, &ladder_secs, &config.data.timestamp_convention),
+            columns,
+        )
+        .expect("prefix readings");
+        assert_eq!(
+            take_reading_rows(&full_readings, &prefix_bars),
+            prefix_readings,
+            "{line} readings are not causal"
+        );
+        let full_events = filter_events_csv(
+            &domain_events_csv(&scoped, &ladder_secs, &config.data.timestamp_convention),
+            &codes,
+        )
+        .expect("full events");
+        let prefix_events = filter_events_csv(
+            &domain_events_csv(&prefix, &ladder_secs, &config.data.timestamp_convention),
+            &codes,
+        )
+        .expect("prefix events");
+        assert_eq!(
+            take_event_rows(&full_events, &prefix_bars),
+            prefix_events,
+            "{line} events are not causal"
+        );
+    }
+}
+
+fn take_reading_rows(csv: &str, prefix_bars: &BTreeMap<u64, usize>) -> String {
+    let mut lines = csv.lines();
+    let header = lines.next().expect("header");
+    let names: Vec<&str> = header.split(',').collect();
+    let tf_index = names
+        .iter()
+        .position(|name| *name == "timeframe_secs")
+        .expect("timeframe_secs column");
+    let bar_index = names
+        .iter()
+        .position(|name| *name == "bar")
+        .expect("bar column");
+    let mut out = String::from(header);
+    out.push('\n');
+    for line in lines {
+        let fields: Vec<&str> = line.split(',').collect();
+        let timeframe: u64 = fields[tf_index].parse().expect("timeframe");
+        let bar: usize = fields[bar_index].parse().expect("bar");
+        if bar < *prefix_bars.get(&timeframe).unwrap_or(&0) {
+            out.push_str(line);
+            out.push('\n');
+        }
+    }
+    out
+}
+
+fn take_event_rows(csv: &str, prefix_bars: &BTreeMap<u64, usize>) -> String {
+    let mut lines = csv.lines();
+    let header = lines.next().expect("header");
+    let names: Vec<&str> = header.split(',').collect();
+    let tf_index = names
+        .iter()
+        .position(|name| *name == "timeframe_secs")
+        .expect("timeframe_secs column");
+    let available_index = names
+        .iter()
+        .position(|name| *name == "available_bar_index")
+        .expect("available_bar_index column");
+    let mut out = String::from(header);
+    out.push('\n');
+    for line in lines {
+        let fields: Vec<&str> = line.split(',').collect();
+        let timeframe: u64 = fields[tf_index].parse().expect("timeframe");
+        let available: usize = fields[available_index].parse().expect("available");
+        if available < *prefix_bars.get(&timeframe).unwrap_or(&0) {
+            out.push_str(line);
+            out.push('\n');
+        }
+    }
+    out
 }

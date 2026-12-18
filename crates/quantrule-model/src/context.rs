@@ -58,6 +58,19 @@ pub struct ContextSeries {
 }
 
 impl ContextSeries {
+    /// An all-null context series of the given length.
+    #[must_use]
+    pub fn empty(len: usize) -> Self {
+        let bar = ContextBar {
+            atr_ratio: None,
+            rvol_ratio: None,
+            context_code: None,
+        };
+        Self {
+            bars: vec![bar; len],
+        }
+    }
+
     /// Computes the context for every bar of the readings.
     #[must_use]
     pub fn compute(readings: &Readings) -> Self {

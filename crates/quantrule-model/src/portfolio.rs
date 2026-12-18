@@ -127,6 +127,29 @@ pub fn model_dependency_fingerprint(line: &str) -> Option<&'static str> {
         .find_map(|(model, fingerprint)| (*model == line).then_some(*fingerprint))
 }
 
+/// Returns the full active-indicator closure of one model line: its owned
+/// indicators and every transitive active-indicator input, sorted.
+#[must_use]
+pub fn model_indicator_closure(line: &str) -> Vec<&'static str> {
+    let mut closure = BTreeSet::new();
+    for indicator in indicators_for_model(line) {
+        closure.insert(indicator);
+        for input in indicator_dependency_closure(indicator) {
+            closure.insert(input);
+        }
+    }
+    closure.into_iter().collect()
+}
+
+/// Returns the registry event type code for one active event code.
+#[must_use]
+pub fn event_type_for_code(code: u16) -> Option<u8> {
+    EVENT_TYPES
+        .binary_search_by_key(&code, |(event_code, _)| *event_code)
+        .ok()
+        .map(|index| EVENT_TYPES[index].1)
+}
+
 /// Returns direct active-indicator inputs of one indicator, sorted.
 #[must_use]
 pub fn indicator_inputs(indicator: &str) -> Vec<&'static str> {

@@ -4,35 +4,21 @@
 //! progression. It reads only the candles and configuration it is given; it
 //! performs no I/O, reads no clock, and uses no randomness.
 
-use std::num::NonZeroU64;
-
 use quantrule_data::Candle;
 
-use crate::context::ContextBar;
-use crate::context::ContextSeries;
+use crate::context::{ContextBar, ContextSeries};
 use crate::events::EventRecord;
-use crate::events::codes;
-use crate::events::compression::{
-    CompressionBreakoutConfig, CompressionBreakoutSeries, CompressionRangeConfig,
-    CompressionRangeOnsetSeries, CompressionRangeSeries,
-};
-use crate::events::divergence::{DivergenceConfig, DivergenceEventSeries};
-use crate::events::dmi::{DmiConfig, DmiEventSeries};
-use crate::events::extended::{ExtendedEventConfig, ExtendedEventSeries};
-use crate::events::level::{LevelEventConfig, LevelEventSeries};
-use crate::events::retest::BreakoutRetestHoldSeries;
-use crate::events::session::SessionEventSeries;
-use crate::events::signal::{SignalConfig, SignalEventSeries};
-use crate::events::trend::{TrendContinuationConfig, TrendContinuationSeries};
+use crate::events::extended::ExtendedEventSeries;
 use crate::input::{MarketStateConfig, TimeframeInput};
 use crate::kernel::UnavailableReason;
-use crate::levels::{ConfirmedLevel, ConfirmedLevelRegistry};
-use crate::progression::{ProgressionBar, ProgressionConfig, ProgressionLeg, ProgressionSeries};
+use crate::levels::ConfirmedLevel;
+use crate::progression::{ProgressionBar, ProgressionLeg, ProgressionSeries};
 use crate::readings::{
     AdxSeries, ExtendedReadings, MacdSeries, PivotSeries, Readings, ReadingsConfig,
 };
 use crate::retention::{EventBatch, EventHistory};
-use crate::sessions::{SessionConfig, SessionReadings};
+use crate::scope::ComputeScope;
+use crate::sessions::SessionReadings;
 
 /// The scalar readings for one closed bar.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -296,229 +282,22 @@ impl TimeframeModel {
     /// Returns `None` when the timeframe is zero or the candle series is empty.
     #[must_use]
     pub fn compute(input: &TimeframeInput<'_>, config: &MarketStateConfig) -> Option<Self> {
-        let timeframe_secs = NonZeroU64::new(input.timeframe_secs)?;
-        if input.candles.is_empty() {
-            return None;
-        }
+        Self::compute_scoped(input, config, &ComputeScope::all())
+    }
 
-        let readings_config = config.readings_for(input.timeframe_secs);
-        let readings = Readings::compute_with_config(input.candles, &readings_config);
-        let extended = ExtendedReadings::compute_with_scale(
-            input.candles,
-            &readings,
-            &config.extended(),
-            config.structure_scale,
-        );
-        let event_settings = config.events_for(input.timeframe_secs);
-        let progression_settings = config.progression_for(input.timeframe_secs);
-        let macd = if config.macd_enabled_for(input.timeframe_secs) {
-            MacdSeries::compute(
-                input.candles,
-                readings_config.macd_fast,
-                readings_config.macd_slow,
-                readings_config.macd_signal,
-            )
-        } else {
-            MacdSeries::empty(input.candles.len())
-        };
-        let adx = if readings_config.adx_active {
-            AdxSeries::compute(input.candles, readings_config.adx)
-        } else {
-            AdxSeries::empty(input.candles.len())
-        };
-        let progression = ProgressionSeries::compute_with_config(
-            input.candles,
-            &readings,
-            ProgressionConfig::with_settings(
-                input.timeframe_secs,
-                progression_settings.target_atr,
-                progression_settings.stability_bars,
-                progression_settings.invalidation_atr,
-                progression_settings.min_target_atr,
-            ),
-        );
-        let context = ContextSeries::compute(&readings);
-
-        // The coupled model promotes only the opening-range events. The rest of
-        // the session family remains spec-only so a strategy cannot read a
-        // diagnostic session event through the coupled bundle.
-        let session_config = SessionConfig::london();
-        let session_readings = SessionReadings::compute(input.candles, &readings, &session_config);
-        let session_events: Vec<EventRecord> = SessionEventSeries::compute(
-            input.candles,
-            &readings,
-            &session_readings,
-            &session_config,
-            input.timeframe_secs,
-        )
-        .events()
-        .iter()
-        .filter(|event| {
-            matches!(
-                event.event_code,
-                codes::SIGNAL_OPENING_RANGE_BREAKOUT | codes::SIGNAL_OPENING_RANGE_FADE
-            )
-        })
-        .copied()
-        .collect();
-
-        let level_events = LevelEventSeries::compute(
-            input.candles,
-            &readings,
-            &LevelEventConfig::with_settings(timeframe_secs, event_settings.level),
-        );
-        let divergence_events = DivergenceEventSeries::compute(
-            &readings,
-            &DivergenceConfig::with_window(
-                timeframe_secs,
-                event_settings.divergence.scale,
-                event_settings.divergence.window,
-            ),
-        );
-        let signal_events = SignalEventSeries::compute(
-            &readings,
-            &macd,
-            &SignalConfig::with_settings(timeframe_secs, event_settings.signal).with_ema_periods([
-                readings_config.ema_fast,
-                readings_config.ema_mid,
-                readings_config.ema_slow,
-            ]),
-        );
-        let dmi_events = if event_settings.signal.di_cross {
-            DmiEventSeries::compute(&adx, &DmiConfig::new(timeframe_secs))
-        } else {
-            DmiEventSeries::empty()
-        };
-        let trend_events = if event_settings.signal.trend_continuation {
-            TrendContinuationSeries::compute(
-                &readings,
-                &macd,
-                &adx,
-                &TrendContinuationConfig::new(
-                    timeframe_secs,
-                    event_settings.signal.trend_adx_threshold,
-                    event_settings.signal.trend_adx_slope_bars,
-                ),
-            )
-        } else {
-            TrendContinuationSeries::empty()
-        };
-        let compression_events = if event_settings.signal.compression_breakout {
-            CompressionBreakoutSeries::compute(
-                input.candles,
-                &readings,
-                &context,
-                &CompressionBreakoutConfig::with_settings(
-                    timeframe_secs,
-                    event_settings.signal.compression_coiling_bars,
-                    event_settings.signal.compression_break_atr,
-                    event_settings.signal.compression_rvol_min,
-                ),
-            )
-        } else {
-            CompressionBreakoutSeries::empty()
-        };
-        let retest_events = if event_settings.signal.compression_breakout {
-            BreakoutRetestHoldSeries::compute(input.candles, &readings, &compression_events)
-        } else {
-            BreakoutRetestHoldSeries::empty()
-        };
-
-        let range_events = if event_settings.signal.compression_range {
-            CompressionRangeSeries::compute(
-                input.candles,
-                &context,
-                &CompressionRangeConfig::with_coiling_bars(
-                    timeframe_secs,
-                    event_settings.signal.compression_range_coiling_bars,
-                ),
-            )
-        } else {
-            CompressionRangeSeries::empty()
-        };
-
-        let onset_events = if event_settings.signal.compression_range_onset {
-            CompressionRangeOnsetSeries::compute(
-                input.candles,
-                &context,
-                &CompressionRangeConfig::with_coiling_bars(
-                    timeframe_secs,
-                    event_settings.signal.compression_range_onset_coiling_bars,
-                ),
-            )
-        } else {
-            CompressionRangeOnsetSeries::empty()
-        };
-        let extended_events = ExtendedEventSeries::compute(
-            input.candles,
-            &readings,
-            &extended,
-            &ExtendedEventConfig::new(timeframe_secs)
-                .with_path_window(config.extended().path_window)
-                .with_fib_test_atr(config.extended().fib_test_atr)
-                .with_band_atr(config.extended().band_atr)
-                .with_candle_body(config.extended().candle_body)
-                .with_candle_wick(config.extended().candle_wick)
-                .with_candle_close(config.extended().candle_close)
-                .with_cmf_threshold(config.extended().cmf_threshold)
-                .with_gap_atr(config.extended().gap_atr)
-                .with_structure_scale(config.structure_scale),
-        );
-
-        let mut events: Vec<EventRecord> = level_events
-            .events()
-            .iter()
-            .chain(divergence_events.events())
-            .chain(signal_events.events())
-            .chain(dmi_events.events())
-            .chain(trend_events.events())
-            .chain(compression_events.events())
-            .chain(retest_events.events())
-            .chain(range_events.events())
-            .chain(onset_events.events())
-            .copied()
-            .collect();
-        // Keep the detector append order within one availability/occurrence
-        // bar; the contract fixes the level reference order and the signal
-        // detector order.
-        events.sort_by_key(|event| (event.available_bar_index, event.occurred_bar_index));
-
-        let mut merged_events =
-            Vec::with_capacity(events.len() + extended_events.len() + session_events.len());
-        merged_events.extend_from_slice(&events);
-        merged_events.extend_from_slice(extended_events.events());
-        merged_events.extend_from_slice(&session_events);
-        merged_events.sort_by_key(|event| (event.available_bar_index, event.occurred_bar_index));
-
-        let all_events = EventBatch::new(merged_events);
-        let event_history = EventHistory::from_batch(&all_events);
-        let events = EventBatch::new(events);
-        let registry = ConfirmedLevelRegistry::from_pivots(&readings.pivots);
-        let levels: Vec<ConfirmedLevel> = registry.levels().to_vec();
-
-        let open_times = input.candles.iter().map(Candle::timestamp).collect();
-
-        Some(Self {
-            timeframe_secs: input.timeframe_secs,
-            candles: input.candles.to_vec(),
-            open_times,
-            readings,
-            readings_config,
-            extended,
-            macd,
-            adx,
-            adx_threshold: readings_config.adx_threshold,
-            adx_slope_bars: readings_config.adx_slope_bars,
-            progression,
-            context,
-            events,
-            extended_events,
-            session_events,
-            session: session_readings,
-            all_events,
-            event_history,
-            levels,
-        })
+    /// Computes the model for one non-empty timeframe restricted to a bound
+    /// computation closure.
+    ///
+    /// A full scope reproduces [`Self::compute`] exactly. A domain-model scope
+    /// computes only the bound readings, states, and event detectors; omitted
+    /// components are all-null/empty and never reach a published artifact.
+    #[must_use]
+    pub fn compute_scoped(
+        input: &TimeframeInput<'_>,
+        config: &MarketStateConfig,
+        scope: &ComputeScope,
+    ) -> Option<Self> {
+        scoped::compute(input, config, scope)
     }
 
     /// The source timeframe in seconds.
@@ -887,6 +666,8 @@ fn sign_state(value: f64) -> i8 {
         0
     }
 }
+
+mod scoped;
 
 #[cfg(test)]
 mod tests {

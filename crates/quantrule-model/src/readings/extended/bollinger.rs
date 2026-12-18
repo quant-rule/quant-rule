@@ -16,6 +16,17 @@ pub(super) struct BollingerSeries {
     pub(super) bandwidth: Vec<Option<f64>>,
 }
 
+impl BollingerSeries {
+    pub(super) fn empty(len: usize) -> Self {
+        Self {
+            middle: vec![None; len],
+            upper: vec![None; len],
+            lower: vec![None; len],
+            bandwidth: vec![None; len],
+        }
+    }
+}
+
 pub(super) fn bollinger(candles: &[Candle]) -> BollingerSeries {
     let len = candles.len();
     let mut middle = vec![None; len];

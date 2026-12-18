@@ -197,6 +197,12 @@ pub struct SignalEventSeries {
 }
 
 impl SignalEventSeries {
+    /// An empty event batch.
+    #[must_use]
+    pub const fn empty() -> Self {
+        Self { events: Vec::new() }
+    }
+
     /// Computes every Signal event over the readings and MACD series.
     ///
     /// The input is not modified. The series covers the shorter of the input

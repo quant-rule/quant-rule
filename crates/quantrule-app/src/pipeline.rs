@@ -14,6 +14,7 @@ use quantrule_api::{Identity, IdentityKind};
 use quantrule_data::{Candle, Timeframe, TimeframeSet};
 use quantrule_model::input::{MarketStateConfig, TimeframeInput};
 use quantrule_model::run::{Cancelled, ModelRun};
+use quantrule_model::scope::ComputeScope;
 
 use crate::config::RunConfig;
 use crate::csv::{self, SourceError};
@@ -146,6 +147,30 @@ pub fn model_run_from_set_with_ladder(
     ModelRun::compute(&inputs.as_inputs(), config)
 }
 
+/// Builds a model run over an explicit ladder restricted to a bound closure.
+#[must_use]
+pub fn model_run_from_set_with_ladder_scoped(
+    set: &TimeframeSet,
+    ladder: &[Timeframe],
+    config: &MarketStateConfig,
+    scope: &ComputeScope,
+) -> ModelRun {
+    let inputs = ModelInputs::from_set_with_ladder(set, ladder);
+    ModelRun::compute_scoped(&inputs.as_inputs(), config, scope)
+}
+
+/// The bound computation scope for a configured model line, when one of the
+/// fifteen domain models owns the run. Legacy lines keep the full computation.
+#[must_use]
+pub fn model_scope(config: &RunConfig) -> Option<ComputeScope> {
+    let model_id = config.model_id.as_deref()?;
+    let identity = Identity::parse(model_id).ok()?;
+    if identity.kind() != IdentityKind::Model {
+        return None;
+    }
+    ComputeScope::for_model(identity.line())
+}
+
 /// Build a model run over an explicit ladder, stopping between timeframes when
 /// the caller asks to cancel.
 ///
@@ -205,5 +230,10 @@ pub fn run_model_with_ladder(
         extended.premise_wave1 = false;
         model.set_extended(extended);
     }
-    Ok(model_run_from_set_with_ladder(&set, ladder, &model))
+    match model_scope(config) {
+        Some(scope) => Ok(model_run_from_set_with_ladder_scoped(
+            &set, ladder, &model, &scope,
+        )),
+        None => Ok(model_run_from_set_with_ladder(&set, ladder, &model)),
+    }
 }
