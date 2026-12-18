@@ -13,7 +13,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0000"
+      ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "absorption"
@@ -28,7 +30,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0001"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "ad_line"
@@ -43,7 +47,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0002"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "adx"
@@ -58,7 +64,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0003"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "aroon"
@@ -73,7 +81,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0004"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "atr"
@@ -88,7 +98,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0005"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "atr_term"
@@ -103,7 +115,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0006"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "bars_since_extreme"
@@ -118,7 +132,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0007"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "bos_choch"
@@ -133,7 +149,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0008"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "breadth"
@@ -148,7 +166,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0009"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "calendar_bucket"
@@ -163,7 +183,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0010"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "candle_anatomy"
@@ -178,7 +200,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0011"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "candle_pattern"
@@ -193,7 +217,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0012"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "cmf"
@@ -208,7 +234,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0013"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "co_movement"
@@ -226,7 +254,9 @@
         "rvol"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0014"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "context"
@@ -241,7 +271,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0015"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "direction_changes"
@@ -256,7 +288,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0016"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "dispersion"
@@ -271,7 +305,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0017"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "dmi"
@@ -286,7 +322,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0018"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "donchian"
@@ -303,7 +341,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0019"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "drawdown_atr"
@@ -318,7 +358,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0020"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "ema"
@@ -335,7 +377,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0021"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "gap"
@@ -350,7 +394,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0022"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "keltner"
@@ -365,7 +411,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0023"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "lead_lag"
@@ -382,7 +430,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0024"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "level_strength"
@@ -397,7 +447,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0025"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "macd"
@@ -412,7 +464,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0026"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "mar"
@@ -427,7 +481,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0027"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "mfi"
@@ -442,7 +498,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0028"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "obv"
@@ -459,7 +517,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0029"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "opening_range"
@@ -476,7 +536,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0030"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "overnight_intraday"
@@ -491,7 +553,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0031"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "path_efficiency"
@@ -506,7 +570,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0032"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "pivots"
@@ -524,7 +590,9 @@
         "pivots"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0033"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "progression"
@@ -539,7 +607,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0034"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "range_expansion"
@@ -554,7 +624,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0035"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "range_position"
@@ -569,7 +641,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0036"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "relative_strength"
@@ -584,7 +658,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0037"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rsi"
@@ -599,7 +675,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0038"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -614,7 +692,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0039"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "session"
@@ -631,7 +711,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0040"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "session_range"
@@ -646,7 +728,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0041"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "swing_structure"
@@ -663,7 +747,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0042"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_climax"
@@ -678,7 +764,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0043"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_oscillator"
@@ -695,7 +783,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0044"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_profile"
@@ -712,7 +802,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0045"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "vwap"
@@ -727,7 +819,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0046"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "ad_line"
@@ -742,7 +836,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0047"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "ad_line"
@@ -757,7 +853,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0048"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "atr_term"
@@ -772,7 +870,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0049"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "atr_term"
@@ -787,7 +887,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0050"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "breadth"
@@ -802,7 +904,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0051"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "breadth"
@@ -819,7 +923,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0052"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_climax"
@@ -836,7 +942,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0053"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_climax"
@@ -851,7 +959,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0054"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "cmf"
@@ -866,7 +976,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0055"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "cmf"
@@ -881,7 +993,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0056"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "cmf"
@@ -896,7 +1010,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0057"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "cmf"
@@ -911,7 +1027,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0058"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "lead_lag"
@@ -926,7 +1044,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0059"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "lead_lag"
@@ -941,7 +1061,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0060"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "mfi"
@@ -956,7 +1078,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0061"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "mfi"
@@ -971,7 +1095,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0062"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "mfi"
@@ -986,7 +1112,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0063"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "mfi"
@@ -1001,7 +1129,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0064"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "obv"
@@ -1016,7 +1146,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0065"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "obv"
@@ -1031,7 +1163,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0066"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "obv"
@@ -1046,7 +1180,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0067"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "obv"
@@ -1063,7 +1199,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0068"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_profile"
@@ -1080,7 +1218,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0069"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_profile"
@@ -1095,7 +1235,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0070"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "relative_strength"
@@ -1110,7 +1252,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0071"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "relative_strength"
@@ -1125,7 +1269,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0072"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rsi"
@@ -1140,7 +1286,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0073"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rsi"
@@ -1155,7 +1303,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0074"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rsi"
@@ -1170,7 +1320,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0075"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rsi"
@@ -1185,7 +1337,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0076"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -1200,7 +1354,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0077"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -1217,7 +1373,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0078"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "vwap"
@@ -1234,7 +1392,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0079"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "vwap"
@@ -1251,7 +1411,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0080"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "vwap"
@@ -1268,7 +1430,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0081"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "vwap"
@@ -1285,7 +1449,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0082"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "absorption"
@@ -1300,7 +1466,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0083"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "bos_choch"
@@ -1315,7 +1483,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0084"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "pivots"
@@ -1330,7 +1500,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0085"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "bos_choch"
@@ -1345,7 +1517,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0086"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "pivots"
@@ -1360,7 +1534,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0087"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "donchian"
@@ -1377,7 +1553,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0088"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "gap"
@@ -1394,7 +1572,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0089"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "gap"
@@ -1409,7 +1589,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0090"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "keltner"
@@ -1426,7 +1608,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0091"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "opening_range"
@@ -1443,7 +1627,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0092"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_profile"
@@ -1460,7 +1646,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0093"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_profile"
@@ -1477,7 +1665,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0094"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_profile"
@@ -1494,7 +1684,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0095"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_profile"
@@ -1511,7 +1703,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0096"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_profile"
@@ -1526,7 +1720,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0097"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "session"
@@ -1543,7 +1739,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0098"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "level_strength"
@@ -1558,7 +1756,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0099"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "pivots"
@@ -1575,7 +1775,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0100"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "vwap"
@@ -1592,7 +1794,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0101"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "vwap"
@@ -1609,7 +1813,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0102"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "vwap"
@@ -1624,7 +1830,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0103"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "candle_anatomy"
@@ -1641,7 +1849,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0104"
+      ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "absorption"
@@ -1658,7 +1868,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0105"
+      ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "absorption"
@@ -1673,7 +1885,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0106"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "ad_line"
@@ -1688,7 +1902,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0107"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "aroon"
@@ -1703,7 +1919,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0108"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "aroon"
@@ -1718,7 +1936,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0109"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "atr_term"
@@ -1733,7 +1953,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0110"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "atr_term"
@@ -1748,7 +1970,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0111"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "atr_term"
@@ -1763,7 +1987,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0112"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "breadth"
@@ -1778,7 +2004,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0113"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "candle_anatomy"
@@ -1793,7 +2021,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0114"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "candle_anatomy"
@@ -1808,7 +2038,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0115"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "candle_anatomy"
@@ -1823,7 +2055,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0116"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "candle_anatomy"
@@ -1840,7 +2074,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0117"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_climax"
@@ -1857,7 +2093,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0118"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_climax"
@@ -1872,7 +2110,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0119"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "cmf"
@@ -1887,7 +2127,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0120"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "cmf"
@@ -1902,7 +2144,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0121"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "co_movement"
@@ -1920,7 +2164,9 @@
         "rvol"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0122"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "context"
@@ -1938,7 +2184,9 @@
         "rvol"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0123"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "context"
@@ -1956,7 +2204,9 @@
         "rvol"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0124"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "context"
@@ -1971,7 +2221,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0125"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "dmi"
@@ -1986,7 +2238,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0126"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "direction_changes"
@@ -2001,7 +2255,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0127"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "dispersion"
@@ -2016,7 +2272,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0128"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "donchian"
@@ -2031,7 +2289,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0129"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "donchian"
@@ -2048,7 +2308,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0130"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "drawdown_atr"
@@ -2065,7 +2327,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0131"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "drawdown_atr"
@@ -2080,7 +2344,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0132"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "ema"
@@ -2095,7 +2361,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0133"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "ema"
@@ -2110,7 +2378,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0134"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rsi"
@@ -2125,7 +2395,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0135"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "bars_since_extreme"
@@ -2140,7 +2412,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0136"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "bars_since_extreme"
@@ -2157,7 +2431,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0137"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "gap"
@@ -2174,7 +2450,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0138"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "gap"
@@ -2189,7 +2467,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0139"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "keltner"
@@ -2204,7 +2484,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0140"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "keltner"
@@ -2219,7 +2501,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0141"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "lead_lag"
@@ -2234,7 +2518,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0142"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "macd"
@@ -2249,7 +2535,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0143"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "macd"
@@ -2264,7 +2552,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0144"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "macd"
@@ -2279,7 +2569,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0145"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "mar"
@@ -2294,7 +2586,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0146"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "mfi"
@@ -2309,7 +2603,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0147"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "mfi"
@@ -2324,7 +2620,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0148"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "obv"
@@ -2339,7 +2637,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0149"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "obv"
@@ -2356,7 +2656,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0150"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "opening_range"
@@ -2373,7 +2675,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0151"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "opening_range"
@@ -2390,7 +2694,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0152"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "overnight_intraday"
@@ -2407,7 +2713,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0153"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "overnight_intraday"
@@ -2422,7 +2730,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0154"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "path_efficiency"
@@ -2437,7 +2747,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0155"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "candle_pattern"
@@ -2452,7 +2764,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0156"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "candle_pattern"
@@ -2467,7 +2781,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0157"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "candle_pattern"
@@ -2482,7 +2798,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0158"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "candle_pattern"
@@ -2497,7 +2815,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0159"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "candle_pattern"
@@ -2512,7 +2832,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0160"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "candle_pattern"
@@ -2527,7 +2849,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0161"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "candle_pattern"
@@ -2544,7 +2868,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0162"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_profile"
@@ -2561,7 +2887,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0163"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_profile"
@@ -2578,7 +2906,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0164"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_profile"
@@ -2595,7 +2925,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0165"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_profile"
@@ -2610,7 +2942,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0166"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "range_expansion"
@@ -2625,7 +2959,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0167"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "range_expansion"
@@ -2640,7 +2976,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0168"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "range_position"
@@ -2655,7 +2993,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0169"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "relative_strength"
@@ -2670,7 +3010,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0170"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rsi"
@@ -2685,7 +3027,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0171"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -2700,7 +3044,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0172"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -2715,7 +3061,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0173"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -2730,7 +3078,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0174"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "session"
@@ -2745,7 +3095,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0175"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "session"
@@ -2762,7 +3114,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0176"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "session_range"
@@ -2779,7 +3133,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0177"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "session_range"
@@ -2796,7 +3152,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0178"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "level_strength"
@@ -2811,7 +3169,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0179"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "swing_structure"
@@ -2826,7 +3186,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0180"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "adx"
@@ -2841,7 +3203,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0181"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volume_oscillator"
@@ -2858,7 +3222,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0182"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "vwap"
@@ -2875,7 +3241,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0183"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "vwap"
@@ -2892,7 +3260,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0184"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "vwap"
@@ -2909,7 +3279,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0185"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "opening_range"
@@ -2926,7 +3298,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0186"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "opening_range"
@@ -2944,7 +3318,9 @@
         "rvol"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0187"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "context"
@@ -2959,7 +3335,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0188"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "pivot_sequence"
@@ -2976,7 +3354,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0189"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "fibonacci"
@@ -2993,7 +3373,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0190"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "horizontal_band"
@@ -3008,7 +3390,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0191"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "pivot_sequence"
@@ -3023,7 +3407,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0192"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "pivot_sequence"
@@ -3040,7 +3426,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0193"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "fibonacci"
@@ -3057,7 +3445,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0194"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "horizontal_band"
@@ -3074,7 +3464,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0195"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "momentum"
@@ -3089,7 +3481,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0196"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volatility_asymmetry"
@@ -3106,7 +3500,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0197"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "downside_risk"
@@ -3123,7 +3519,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0198"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "momentum"
@@ -3140,7 +3538,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0199"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "momentum"
@@ -3157,7 +3557,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0200"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "momentum"
@@ -3172,7 +3574,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0201"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volatility_asymmetry"
@@ -3187,7 +3591,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0202"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "volatility_asymmetry"
@@ -3204,7 +3610,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0203"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "downside_risk"
@@ -3221,7 +3629,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0204"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "downside_risk"
@@ -3238,7 +3648,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0205"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "downside_risk"
@@ -3253,7 +3665,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0207"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3268,7 +3682,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0208"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3283,7 +3699,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0209"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3298,7 +3716,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0210"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3313,7 +3733,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0211"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3328,7 +3750,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0212"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3343,7 +3767,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0213"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3358,7 +3784,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0214"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3373,7 +3801,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0215"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3388,7 +3818,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0216"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3403,7 +3835,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0217"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3418,7 +3852,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0218"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3433,7 +3869,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0219"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3448,7 +3886,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0220"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3463,7 +3903,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0221"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3478,7 +3920,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0222"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3493,7 +3937,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0223"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3508,7 +3954,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0224"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3523,7 +3971,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0225"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3538,7 +3988,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0226"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3553,7 +4005,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0227"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3568,7 +4022,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0228"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3583,7 +4039,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0229"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3598,7 +4056,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0230"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3613,7 +4073,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0231"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3628,7 +4090,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0232"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3643,7 +4107,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0233"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3658,7 +4124,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0234"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol"
@@ -3675,7 +4143,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0235"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "supertrend"
@@ -3690,7 +4160,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0236"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "ichimoku"
@@ -3707,7 +4179,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0237"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "supertrend"
@@ -3722,7 +4196,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0238"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "ichimoku"
@@ -3737,7 +4213,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0239"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "bollinger_bands"
@@ -3752,7 +4230,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0240"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "bollinger_bands"
@@ -3767,7 +4247,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0241"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "chaikin_volatility"
@@ -3782,7 +4264,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0242"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "stochastic"
@@ -3797,7 +4281,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0243"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "cci"
@@ -3812,7 +4298,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0244"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "tsi"
@@ -3827,7 +4315,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0245"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "historical_extreme_range_ratio"
@@ -3842,7 +4332,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0246"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "adverse_close_streak"
@@ -3863,7 +4355,9 @@
       "semantic_overlap": [
         "vwap"
       ],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0247"
+      ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "anchored_vwap"
@@ -3878,7 +4372,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0248"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "rvol_time_of_day"
@@ -3902,7 +4398,9 @@
         "signal.high_activity_resolution_break",
         "signal.high_activity_resolution_rejection"
       ],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0249"
+      ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "high_activity_limited_progress"
@@ -3917,7 +4415,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0250"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "force_index"
@@ -3932,7 +4432,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0251"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "chaikin_oscillator"
@@ -3955,7 +4457,9 @@
         "volume_per_range",
         "confirmed_pivot_rejection"
       ],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0252"
+      ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "close_location_volume_pressure"
@@ -3978,7 +4482,9 @@
         "close_location_volume_pressure",
         "volume_per_range"
       ],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0253"
+      ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "price_impact_proxy"
@@ -3999,7 +4505,9 @@
         "close_location_volume_pressure",
         "price_impact_proxy"
       ],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0254"
+      ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "volume_per_range"
@@ -4021,7 +4529,9 @@
       "semantic_overlap": [
         "equal_highs_lows"
       ],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0255"
+      ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "confirmed_pivot_rejection"
@@ -4039,7 +4549,9 @@
         "pivots"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0256"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "chart_pattern"
@@ -4061,7 +4573,9 @@
       "semantic_overlap": [
         "confirmed_pivot_rejection"
       ],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0257"
+      ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "equal_highs_lows"
@@ -4079,7 +4593,9 @@
         "pivots"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0258"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "measured_move_targets"
@@ -4094,7 +4610,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0259"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "run_length"
@@ -4109,7 +4627,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0260"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "pullback_depth"
@@ -4124,7 +4644,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0261"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "bar_overlap_ratio"
@@ -4139,7 +4661,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0262"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "range_compression_ratio"
@@ -4154,7 +4678,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0263"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "choppiness_index"
@@ -4177,7 +4703,9 @@
         "relative_strength",
         "leadership_rotation"
       ],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0264"
+      ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "relative_strength_slope"
@@ -4198,7 +4726,9 @@
       "semantic_overlap": [
         "relative_strength_slope"
       ],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0265"
+      ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "leadership_rotation"
@@ -4215,7 +4745,9 @@
         "relative_strength"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0266"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "cross_asset_spread"
@@ -4238,7 +4770,9 @@
         "rvol_time_of_day",
         "calendar_seasonality_baseline"
       ],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0267"
+      ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "time_of_day_baseline"
@@ -4255,7 +4789,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0268"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "session_opening_gap"
@@ -4270,7 +4806,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0269"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "session_overlap"
@@ -4287,7 +4825,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0270"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "opening_range_extension"
@@ -4308,7 +4848,9 @@
       "semantic_overlap": [
         "time_of_day_baseline"
       ],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0271"
+      ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "calendar_seasonality_baseline"
@@ -4323,7 +4865,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0272"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "stochastic"
@@ -4338,7 +4882,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0273"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "cci"
@@ -4353,7 +4899,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0274"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "tsi"
@@ -4370,7 +4918,9 @@
         "pivots"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0275"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "anchored_vwap"
@@ -4394,7 +4944,9 @@
         "signal.high_activity_resolution_break",
         "signal.high_activity_resolution_rejection"
       ],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0276"
+      ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "high_activity_limited_progress"
@@ -4412,7 +4964,9 @@
         "vwap"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0277"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "high_activity_limited_progress"
@@ -4430,7 +4984,9 @@
         "vwap"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0278"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "high_activity_limited_progress"
@@ -4448,7 +5004,9 @@
         "vwap"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0279"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "high_activity_limited_progress"
@@ -4463,7 +5021,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0280"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "force_index"
@@ -4481,7 +5041,9 @@
         "pivots"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0281"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "confirmed_pivot_rejection"
@@ -4499,7 +5061,9 @@
         "pivots"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0282"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "confirmed_pivot_rejection"
@@ -4517,7 +5081,9 @@
         "pivots"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0283"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "chart_pattern"
@@ -4535,7 +5101,9 @@
         "pivots"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0284"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "equal_highs_lows"
@@ -4553,7 +5121,9 @@
         "pivots"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0285"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "measured_move_targets"
@@ -4571,7 +5141,9 @@
         "pivots"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0286"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "measured_move_targets"
@@ -4592,7 +5164,9 @@
       "semantic_overlap": [
         "relative_strength_slope"
       ],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0287"
+      ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "leadership_rotation"
@@ -4609,7 +5183,9 @@
         "atr"
       ],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0288"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "opening_range_extension"
@@ -4624,7 +5200,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0289"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "ema"
@@ -4639,7 +5217,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0290"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "ema"
@@ -4654,7 +5234,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0291"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "macd"
@@ -4669,7 +5251,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0292"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "macd"
@@ -4684,7 +5268,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0293"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "macd"
@@ -4699,7 +5285,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0294"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "dmi"
@@ -4714,7 +5302,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0295"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "adx"
@@ -4729,7 +5319,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0296"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "adx"
@@ -4744,7 +5336,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0297"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "ema"
@@ -4759,7 +5353,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0298"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "dmi"
@@ -4774,7 +5370,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0299"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "ema"
@@ -4789,7 +5387,9 @@
       "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
-      "evidence_dependence": [],
+      "evidence_dependence": [
+        "pending:no-accepted-evidence-recorded:CLM-0300"
+      ],
       "composition_policy": "allowed",
       "source_indicators": [
         "adx"

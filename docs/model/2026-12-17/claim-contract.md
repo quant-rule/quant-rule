@@ -50,6 +50,11 @@ The single mixed classification is replaced by four distinct fields:
 | `composition_policy` | Conditions under which a strategy may use the claims together |
 
 `distinct` means distinct construct definition, not statistical independence.
+
+Every relationship record carries an explicit `evidence_dependence` scope.
+Until accepted research evidence is linked, it records a structured
+`pending:no-accepted-evidence-recorded:<claim_id>` scope; research closure
+replaces it with the evidence reference, scope, and evaluation conditions.
 Empirically correlated claims remain correlated despite separate IDs and
 owners. Claim ownership stays exclusive; an indicator formula is implemented
 once in the shared registry/library.

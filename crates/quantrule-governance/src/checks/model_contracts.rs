@@ -600,6 +600,24 @@ fn check_relationships(
                     format!("{label}.{key} elements must be strings"),
                 ));
             }
+            if key == "evidence_dependence" {
+                if values.is_empty() {
+                    diagnostics.push(finding(
+                        path,
+                        root,
+                        format!("{label}.evidence_dependence must record an evidence scope"),
+                    ));
+                }
+                for value in values.iter().filter_map(Value::as_str) {
+                    if !value.contains(':') {
+                        diagnostics.push(finding(
+                            path,
+                            root,
+                            format!("{label}.evidence_dependence entry is not scoped: {value}"),
+                        ));
+                    }
+                }
+            }
             if key == "related_claims" {
                 for related in values.iter().filter_map(Value::as_str) {
                     if related == claim_id {
