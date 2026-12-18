@@ -54,6 +54,37 @@ pub struct DataConfig {
     pub universe_version: String,
 }
 
+impl DataConfig {
+    /// Builds the validated canonical metadata record for this dataset.
+    ///
+    /// # Errors
+    ///
+    /// Returns a config error when the data declaration cannot form valid
+    /// canonical metadata.
+    pub fn canonical_metadata(&self) -> Result<quantrule_data::CanonicalMetadata, ConfigError> {
+        let session_calendar = format!("{:?}", self.session);
+        quantrule_data::CanonicalMetadata::new(
+            &self.instrument,
+            &self.price_denomination,
+            &self.volume_denomination,
+            self.source_timeframe.seconds(),
+            &self.timestamp_convention,
+            &self.adjustment_policy,
+            &self.data_version,
+            &session_calendar,
+            &self.universe_version,
+        )
+        .map_err(|error| {
+            ConfigError::range(
+                "data.json",
+                "$",
+                "valid canonical OHLCV metadata",
+                &error.to_string(),
+            )
+        })
+    }
+}
+
 /// The M1 source file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DataSource {

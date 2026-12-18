@@ -157,6 +157,10 @@ fn model_bundle_with(
     code_identity: &str,
     runtime_version: &str,
 ) -> Result<BundleOutput, ModelBundleError> {
+    config
+        .data
+        .canonical_metadata()
+        .map_err(|error| ModelBundleError::Output(std::io::Error::other(error.to_string())))?;
     if let Some(line) = candidate_model_line(config) {
         if !portfolio::is_executable_model(line) {
             return Err(ModelBundleError::Output(std::io::Error::other(format!(

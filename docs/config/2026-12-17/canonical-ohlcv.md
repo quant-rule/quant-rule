@@ -58,6 +58,14 @@ records whether each source's metadata came from `panel.metadata` or the
 
 ## 4. Engine and artifact mapping
 
+`quantrule_data::CanonicalMetadata` is the typed canonical metadata record
+(instrument, price/volume denomination, bar interval, timestamp convention,
+adjustment policy, source version, session calendar, universe version) with
+explicit `bar_bounds`, `available_at`, and `is_available` arithmetic. Data
+configuration constructs and validates it before model artifacts are built; panel
+sources declaring timestamp convention, adjustment policy, or session calendar
+incompatible with the evaluated run are rejected before alignment.
+
 The legacy CSV source (`Date,Open,High,Low,Close,Volume`) uses the documented
 open timestamp convention and closes at `timestamp + timeframe_secs` for each
 row's declared timeframe; the application service writes this convention and

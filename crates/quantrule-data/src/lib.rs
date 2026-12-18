@@ -12,6 +12,7 @@
 mod bucket;
 mod candle;
 mod ladder;
+mod metadata;
 mod source_cadence;
 mod time;
 mod timeframe;
@@ -20,6 +21,7 @@ mod window;
 
 pub use candle::{Candle, CandleError, RawCandle};
 pub use ladder::{LadderEmission, LadderSummary, LadderWriter, TimeframeCoverage};
+pub use metadata::{AdjustmentPolicy, CanonicalMetadata, MetadataError, TimestampConvention};
 pub use source_cadence::SourceCadence;
 pub use time::{
     MAX_TIMESTAMP_MILLISECONDS, MAX_TIMESTAMP_SECONDS, MIN_TIMESTAMP_SECONDS, TimestampError,
