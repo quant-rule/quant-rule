@@ -99,6 +99,21 @@ Rules:
   count; migration `0039_run_model_selection` adds the nullable
   `runs.runs.model_selection` jsonb column and is compatible with the previous
   image during rollback (leave the schema expanded).
+- A frozen `quantrule.research-probe/v1` manifest may be executed through
+  `POST /research/governance/probes/{probe_id}/execute` with
+  `{data_version, config_id}`. The config must be coupled, its `model_id` must
+  equal the probe's candidate model, and its data window must lie inside
+  `model_dev` (2018-01-01..2020-12-31); validation and confirmation windows are
+  refused, so a probe cannot access confirmation data. Execution submits the
+  normal coupled pipeline run (model-tier worker path with the frozen probe's
+  control config) and appends one diagnostic `coupled_probe_execution`
+  experiment-ledger entry (`parent_hypothesis = probe_id`, `partition =
+  model_dev`, `result_ref = run:<run_id>`). The returned
+  `quantrule.probe-execution/v1` result and ledger payload keep
+  `diagnostic_only = true`, `claim_acceptance_created = false`, and
+  `production_strategy_selectable = false`; no evidence record, validator
+  decision, acceptance, or baseline is written. Repeat execution of the same
+  run is idempotent for the ledger entry and republishes the recovery intent.
 
 ## 3. Compatibility
 

@@ -576,3 +576,249 @@ async fn frozen_probes_verify_their_hash_and_cannot_be_overwritten() {
     .await;
     assert_eq!(response.status(), StatusCode::BAD_REQUEST);
 }
+
+fn probe_config(
+    config_id: &str,
+    model_id: &str,
+    from: &str,
+    to: &str,
+) -> quantrule_service_api::ConfigBundle {
+    use std::collections::BTreeMap;
+    let run = serde_json::json!({
+        "model_id": model_id,
+        "strategy": "strategy.json",
+    })
+    .to_string();
+    let data = serde_json::json!({"from": from, "to": to}).to_string();
+    quantrule_service_api::ConfigBundle {
+        config_id: config_id.to_owned(),
+        references: Vec::new(),
+        files: BTreeMap::from([("run.json".to_owned(), run), ("data.json".to_owned(), data)]),
+        valid: true,
+        message: None,
+        config_hash: Some(quantrule_api::Digest::sha256(config_id.as_bytes())),
+    }
+}
+
+fn frozen_trend_probe(probe_id: &str) -> ResearchProbeManifest {
+    let probe = ResearchProbe::freeze(
+        probe_id,
+        "model:trend@2026-12-17",
+        vec!["CLM-0237".to_owned()],
+        "fixed fixture rules",
+        "fixture:control",
+        "fixture:execution",
+        "fixture:portfolio",
+    )
+    .expect("probe freezes");
+    serde_json::from_value(serde_json::to_value(probe).expect("probe json"))
+        .expect("probe manifest")
+}
+
+#[tokio::test]
+async fn a_frozen_probe_executes_through_the_coupled_model_tier_path_diagnostically() {
+    let harness = harness();
+    let probe = frozen_trend_probe("PROBE-2026-12-17-02");
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        "/research/governance/probes",
+        Some(serde_json::to_value(&probe).expect("probe body")),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    harness.data.add_config(
+        &research_routes_support::profile("default"),
+        probe_config(
+            "cfg_probe",
+            "model:trend@2026-12-17",
+            "2018-01-01",
+            "2020-12-31",
+        ),
+    );
+
+    let body = json!({
+        "data_version": harness.data_version.to_string(),
+        "config_id": "cfg_probe",
+    });
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        "/research/governance/probes/PROBE-2026-12-17-02/execute",
+        Some(body.clone()),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::ACCEPTED);
+    let result: quantrule_api::ProbeExecutionResult =
+        serde_json::from_slice(&body_bytes(response).await).expect("probe execution");
+    assert!(result.is_diagnostic_only());
+    assert_eq!(result.model_id, "model:trend@2026-12-17");
+    assert_eq!(result.partition, "model_dev");
+    assert_eq!(result.run_status, quantrule_api::RunState::Queued);
+    assert!(result.created);
+    assert!(!result.claim_acceptance_created);
+    assert!(!result.production_strategy_selectable);
+    assert!(result.experiment_id.starts_with("EXP-PROBE-2026-12-17-02-"));
+    assert_eq!(harness.queue.messages().len(), 1);
+    assert_eq!(harness.queue.messages()[0].0, "run.requested");
+
+    let repeated = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        "/research/governance/probes/PROBE-2026-12-17-02/execute",
+        Some(body),
+    )
+    .await;
+    assert_eq!(repeated.status(), StatusCode::OK);
+    let repeated: quantrule_api::ProbeExecutionResult =
+        serde_json::from_slice(&body_bytes(repeated).await).expect("probe execution replay");
+    assert!(!repeated.created);
+    assert_eq!(repeated.run_id, result.run_id);
+    assert_eq!(repeated.experiment_id, result.experiment_id);
+    // A repeated queued submission republishes its recovery intent, not a
+    // second run or ledger row.
+    assert_eq!(harness.queue.messages().len(), 2);
+    assert!(
+        harness
+            .queue
+            .messages()
+            .iter()
+            .all(|(key, _)| key == "run.requested")
+    );
+
+    let detail = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::GET,
+        &format!("/runs/{}", result.run_id),
+        None,
+    )
+    .await;
+    assert_eq!(detail.status(), StatusCode::OK);
+    let detail: quantrule_api::RunDetail =
+        serde_json::from_slice(&body_bytes(detail).await).expect("run detail");
+    assert_eq!(detail.provenance.model_version, "model:trend@2026-12-17");
+    assert_eq!(detail.status, quantrule_api::RunState::Queued);
+
+    let experiments = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::GET,
+        "/research/governance/experiments",
+        None,
+    )
+    .await;
+    assert_eq!(experiments.status(), StatusCode::OK);
+    let rows: Vec<ExperimentLedgerEntry> =
+        serde_json::from_slice(&body_bytes(experiments).await).expect("experiments");
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].experiment_id, result.experiment_id);
+    assert_eq!(rows[0].partition, "model_dev");
+    assert_eq!(
+        rows[0].parent_hypothesis.as_deref(),
+        Some("PROBE-2026-12-17-02")
+    );
+    assert_eq!(
+        rows[0].result_ref.as_deref(),
+        Some(format!("run:{}", result.run_id).as_str())
+    );
+    assert_eq!(rows[0].payload["diagnostic_only"], true);
+    assert_eq!(rows[0].payload["claim_acceptance_created"], false);
+    assert_eq!(rows[0].payload["production_strategy_selectable"], false);
+
+    for path in [
+        "/research/governance/evidence",
+        "/research/governance/validator-decisions",
+        "/research/governance/acceptances",
+    ] {
+        let response = research_routes_support::send(
+            harness.state.clone(),
+            "default",
+            Method::GET,
+            path,
+            None,
+        )
+        .await;
+        assert_eq!(response.status(), StatusCode::OK, "{path}");
+        let rows: Vec<serde_json::Value> =
+            serde_json::from_slice(&body_bytes(response).await).expect("rows");
+        assert!(rows.is_empty(), "{path} must stay empty");
+    }
+}
+
+#[tokio::test]
+async fn probe_execution_rejects_mismatched_models_and_confirmation_partitions() {
+    let harness = harness();
+    let probe = frozen_trend_probe("PROBE-2026-12-17-03");
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        "/research/governance/probes",
+        Some(serde_json::to_value(&probe).expect("probe body")),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    harness.data.add_config(
+        &research_routes_support::profile("default"),
+        probe_config(
+            "cfg_probe_mismatch",
+            "model:price-core@2026-12-13",
+            "2018-01-01",
+            "2020-12-31",
+        ),
+    );
+    harness.data.add_config(
+        &research_routes_support::profile("default"),
+        probe_config(
+            "cfg_probe_validation",
+            "model:trend@2026-12-17",
+            "2021-01-01",
+            "2022-12-31",
+        ),
+    );
+    let mismatch = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        "/research/governance/probes/PROBE-2026-12-17-03/execute",
+        Some(json!({
+            "data_version": harness.data_version.to_string(),
+            "config_id": "cfg_probe_mismatch",
+        })),
+    )
+    .await;
+    assert_eq!(mismatch.status(), StatusCode::BAD_REQUEST);
+    let text = String::from_utf8(body_bytes(mismatch).await).expect("utf8");
+    assert!(text.contains("does not match the config model"), "{text}");
+
+    let validation = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        "/research/governance/probes/PROBE-2026-12-17-03/execute",
+        Some(json!({
+            "data_version": harness.data_version.to_string(),
+            "config_id": "cfg_probe_validation",
+        })),
+    )
+    .await;
+    assert_eq!(validation.status(), StatusCode::BAD_REQUEST);
+    let text = String::from_utf8(body_bytes(validation).await).expect("utf8");
+    assert!(text.contains("outside the model_dev partition"), "{text}");
+    assert!(harness.queue.messages().is_empty());
+    let experiments = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::GET,
+        "/research/governance/experiments",
+        None,
+    )
+    .await;
+    let rows: Vec<ExperimentLedgerEntry> =
+        serde_json::from_slice(&body_bytes(experiments).await).expect("experiments");
+    assert!(rows.is_empty());
+}

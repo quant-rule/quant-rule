@@ -12,13 +12,16 @@ use axum::extract::rejection::{JsonRejection, QueryRejection};
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use quantrule_api::{
-    AcceptanceDecision, ErrorCode, EvidenceContract, ExperimentLedgerEntry, ProfileId,
-    ResearchProbeManifest, ResearchProgrammeVersion, ValidatorDecision,
+    AcceptanceDecision, Digest, EXPERIMENT_LEDGER_SCHEMA, ErrorCode, EvidenceContract,
+    ExperimentLedgerEntry, ImprovementPartition, PROBE_EXECUTION_SCHEMA, ProbeExecutionResult,
+    ProfileId, ResearchProbeManifest, ResearchProgrammeVersion, SubmitRunRequest,
+    ValidatorDecision,
 };
 use quantrule_research::{ProbeResult, ResearchProbe};
 use serde::Deserialize;
 
-use super::research::now;
+use super::research::{ensure_partition_window, now, require_coupled};
+use super::runs::{submit_validated_pipeline, validated_config};
 use super::{ApiFailure, failure, request_profile};
 use crate::governance::{
     GovernanceError, GovernanceStore, WriteOutcome, validate_acceptance, validate_evidence,
@@ -347,6 +350,148 @@ pub(crate) async fn evaluate_probe(
     Ok(Json(result))
 }
 
+/// One coupled model-tier probe execution request.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ProbeExecuteBody {
+    data_version: Digest,
+    config_id: String,
+}
+
+/// Execute one frozen research probe through the coupled model-tier pipeline
+/// path and append its diagnostic experiment-ledger entry.
+///
+/// Only the `model_dev` partition window is accepted, so confirmation/validation
+/// data cannot be read through a probe. The result is diagnostic-only: no claim
+/// acceptance, evidence record, validator decision, or baseline is created.
+pub(crate) async fn execute_probe(
+    State(state): State<Arc<EvidenceState>>,
+    headers: HeaderMap,
+    Path(probe_id): Path<String>,
+    payload: Result<Json<ProbeExecuteBody>, JsonRejection>,
+) -> Result<(StatusCode, Json<ProbeExecutionResult>), ApiFailure> {
+    let profile = request_profile(&headers)?;
+    let Json(body) = payload.map_err(|_| invalid("the body is not a probe execution request"))?;
+    let manifest = store(&state)?
+        .probe(profile.clone(), probe_id.clone())
+        .await
+        .map_err(governance_failure)?
+        .ok_or_else(|| {
+            failure(
+                ErrorCode::ResearchNotFound,
+                format!("research probe {probe_id} is unknown"),
+            )
+        })?;
+    let probe: ResearchProbe = serde_json::from_value(
+        serde_json::to_value(&manifest)
+            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?,
+    )
+    .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    if !probe
+        .verify_hash()
+        .map_err(|error| invalid(&error.to_string()))?
+    {
+        return Err(invalid("the frozen probe hash does not match its content"));
+    }
+    if probe.production_strategy_can_select()
+        || probe.production_strategy_selectable
+        || !probe.research_only
+    {
+        return Err(invalid(
+            "a production-selectable or non-research-only probe cannot execute",
+        ));
+    }
+    let submit = SubmitRunRequest {
+        data_version: body.data_version.clone(),
+        config_id: body.config_id.clone(),
+        model_artifact_id: None,
+    };
+    let config = validated_config(&state, &profile, &submit).await?;
+    require_coupled(&config).map_err(|message| failure(ErrorCode::ResearchInvalid, message))?;
+    let run_json = config.files.get("run.json").ok_or_else(|| {
+        failure(
+            ErrorCode::ResearchInvalid,
+            "the config bundle has no run.json",
+        )
+    })?;
+    let run: serde_json::Value = serde_json::from_str(run_json)
+        .map_err(|error| failure(ErrorCode::ResearchInvalid, format!("run.json: {error}")))?;
+    let config_model = run
+        .get("model_id")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default();
+    if config_model != probe.model_id {
+        return Err(failure(
+            ErrorCode::ResearchInvalid,
+            format!(
+                "the probe candidate model {} does not match the config model {config_model}",
+                probe.model_id
+            ),
+        ));
+    }
+    ensure_partition_window(
+        &state,
+        &profile,
+        &config,
+        ImprovementPartition::ModelDev,
+        &body.data_version,
+    )
+    .await?;
+    let (response, record) = submit_validated_pipeline(&state, &profile, submit, config).await?;
+    let experiment_id = format!("EXP-{probe_id}-{}", response.run_id);
+    let entry = ExperimentLedgerEntry {
+        schema: EXPERIMENT_LEDGER_SCHEMA.to_owned(),
+        experiment_id: experiment_id.clone(),
+        preregistered_at: record.submitted_at.clone(),
+        config_hash: record.config_hash.to_string(),
+        code_hash: probe.manifest_hash.clone(),
+        parent_hypothesis: Some(probe_id.clone()),
+        partition: "model_dev".to_owned(),
+        result_ref: Some(format!("run:{}", response.run_id)),
+        amendment_of: None,
+        payload: serde_json::json!({
+            "kind": "coupled_probe_execution",
+            "probe_id": probe_id,
+            "model_id": probe.model_id,
+            "manifest_hash": probe.manifest_hash,
+            "diagnostic_claims": probe.diagnostic_claims,
+            "evaluation_rules": probe.evaluation_rules,
+            "control_strategy": probe.control_strategy,
+            "execution_config": probe.execution_config,
+            "portfolio_config": probe.portfolio_config,
+            "run_id": response.run_id.to_string(),
+            "diagnostic_only": true,
+            "claim_acceptance_created": false,
+            "production_strategy_selectable": false,
+        }),
+    };
+    validate_experiment(&entry).map_err(validation_failure)?;
+    store(&state)?
+        .append_experiment(profile, entry)
+        .await
+        .map_err(governance_failure)?;
+    let status = if response.created {
+        StatusCode::ACCEPTED
+    } else {
+        StatusCode::OK
+    };
+    let result = ProbeExecutionResult {
+        schema: PROBE_EXECUTION_SCHEMA.to_owned(),
+        probe_id,
+        model_id: probe.model_id,
+        manifest_hash: probe.manifest_hash,
+        run_id: response.run_id,
+        run_status: response.status,
+        created: response.created,
+        experiment_id,
+        partition: "model_dev".to_owned(),
+        diagnostic_only: true,
+        claim_acceptance_created: false,
+        production_strategy_selectable: false,
+    };
+    Ok((status, Json(result)))
+}
+
 /// Read one frozen research probe.
 pub(crate) async fn get_probe(
     State(state): State<Arc<EvidenceState>>,
@@ -407,5 +552,9 @@ pub(super) fn routes() -> axum::Router<Arc<EvidenceState>> {
         .route(
             "/research/governance/probes/{probe_id}/evaluate",
             post(evaluate_probe),
+        )
+        .route(
+            "/research/governance/probes/{probe_id}/execute",
+            post(execute_probe),
         )
 }

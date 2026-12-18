@@ -209,10 +209,12 @@ strategy experiment.
 
 A candidate diagnosis is evaluated only through a frozen **research probe**:
 fixed evaluation rules, control strategy, execution config, portfolio config,
-and manifest hash frozen before the run. Probe output feeds model-tier
-evaluation and the Quant Validator; it never accepts a claim or enters
-production strategy selection. Production strategy parsing rejects pending,
-unaccepted, diagnostic, foreign, and probe references.
+and manifest hash frozen before the run. Coupled probe execution submits the
+fixed config through the model-tier pipeline path, accepts only the `model_dev`
+partition, and appends a diagnostic experiment-ledger entry. Probe output feeds
+model-tier evaluation and the Quant Validator; it never accepts a claim or
+enters production strategy selection. Production strategy parsing rejects
+pending, unaccepted, diagnostic, foreign, and probe references.
 
 | Grade | Meaning | Allowed use |
 |---|---|---|

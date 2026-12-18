@@ -87,9 +87,9 @@ pub use model_contract::{
     AcceptanceDecision, CLAIM_CONTRACT_SCHEMA, COMPUTATION_IDENTITY_SCHEMA, ClaimContract,
     ComputationIdentity, DependencyRelations, EVENT_CONTRACT_SCHEMA, EVIDENCE_CONTRACT_SCHEMA,
     EXPERIMENT_LEDGER_SCHEMA, EventContract, EvidenceContract, ExperimentLedgerEntry,
-    INDICATOR_CONTRACT_SCHEMA, IndicatorContract, PROVENANCE_ENVELOPE_SCHEMA, ProvenanceEnvelope,
-    RESEARCH_PROBE_SCHEMA, RESEARCH_PROGRAMME_SCHEMA, ResearchProbeManifest,
-    ResearchProgrammeVersion, ValidatorDecision,
+    INDICATOR_CONTRACT_SCHEMA, IndicatorContract, PROBE_EXECUTION_SCHEMA,
+    PROVENANCE_ENVELOPE_SCHEMA, ProbeExecutionResult, ProvenanceEnvelope, RESEARCH_PROBE_SCHEMA,
+    RESEARCH_PROGRAMME_SCHEMA, ResearchProbeManifest, ResearchProgrammeVersion, ValidatorDecision,
 };
 pub use model_portfolio::{
     MODEL_PORTFOLIO_VIEW_SCHEMA, MODEL_SELECTION_VIEW_SCHEMA, ModelClaimGrade, ModelPortfolioView,

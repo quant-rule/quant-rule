@@ -20,6 +20,7 @@ history is in Git and the pull requests.
 
 ### Added
 
+- Coupled frozen-probe execution: `POST /research/governance/probes/{probe_id}/execute` runs the frozen probe through the coupled model-tier pipeline path restricted to `model_dev`, appends diagnostic-only experiment-ledger evidence, and returns `quantrule.probe-execution/v1` with no claim acceptance or production selectability.
 - Coupled multi-model orchestration: `quantrule.run/v4` `models` selection, concurrent reference-only worker fan-out to model bundles, sorted deterministic fan-in, `model/selection.json` + run-row `model_selection`, migration `0039_run_model_selection`, and shell/browser run-detail display.
 - Domain model artifacts compute only their bound dependency closure through `ComputeScope` in both the application pipeline and model-service bundle/object computation; legacy `price-core` and non-candidate lines keep the full computation.
 - `quantrule.model-spec/v2` supports `panel.max_staleness_secs`; panel readings and `panel.csv` publish resolved observation staleness and provenance records the bounded as-of policy.
