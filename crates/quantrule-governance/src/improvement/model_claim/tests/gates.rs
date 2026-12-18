@@ -230,3 +230,28 @@ fn risk_event_verdict_enforces_coverage_bound_and_control() {
     };
     assert_eq!(verdict_for(&decrease, &entries, &touching), json!("fail"));
 }
+
+#[test]
+fn interaction_magnitude_event_target_matches_event_direction() {
+    let root = fixture();
+    let claims = root.join("claims.json");
+    fs::write(
+        &claims,
+        r#"{"schema":"quantrule.validation/v2","version":"test","claims":[
+            {"id":"signal.compression_breakout","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1},
+            {"id":"interaction_event_direction","kind":"indicator","claim_type":"context","metric":"interaction_delta","horizon_bars":20,"min_effect":0.0,"baseline":"target_claim","target_claim":"signal.compression_breakout","expected_direction":"increase","state_all":[{"column":"poc_distance_atr","match_prediction":true}]}
+        ]}"#,
+    )
+    .expect("claims");
+    let out = root.join("out");
+    run(&args_with_claims(
+        &root,
+        "interaction_event_direction",
+        &out,
+        &claims,
+    ))
+    .expect("interaction event direction");
+    let claim = store::read_json(&out.join("claim.json")).expect("claim");
+    assert!(claim["n"].as_u64().is_some_and(|n| n > 0), "{claim}");
+    assert!(claim["effect_lcb_corrected"].is_number() || claim["effect_lcb_corrected"].is_null());
+}

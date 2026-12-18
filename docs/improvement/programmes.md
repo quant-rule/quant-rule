@@ -93,9 +93,12 @@ record completes the retired-evidence screen and replaces three exact overlaps
 evaluated once on `model_dev` on 2026-12-18 under `trend-protocol.json`; all
 ten primary cells and four support claims failed the frozen screen and are
 retired (`docs/reports/2026-12-18/model-premise-trend-wave.md`). The remaining
-14 model waves remain preregistered inventory pending their protocols; no
-claim is accepted, no model baseline changed, and no confirmation or validation
-partition was accessed. The 15 domain artifacts are executable (14
+14 model waves were frozen and evaluated once on `model_dev` under their
+protocols on 2026-12-18 (147 registerable primary/support claims:
+0 development pass, 138 fail, 5 insufficient, 4
+evaluator stop; 21 premises blocked pre-outcome;
+`docs/reports/2026-12-18/model-premise-remaining-waves.md`). No claim is accepted, no model baseline changed, and no
+confirmation or validation partition was accessed. The 15 domain artifacts are executable (14
 single-series plus the `cross-asset` panel path), the wave-two
 indicators/events and evaluator support are implemented, and exact cell
 configs are frozen under `config/research/PROGRAM-2026-12-17-01/`. Wave-one

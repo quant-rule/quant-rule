@@ -1,0 +1,184 @@
+{
+  "schema": "quantrule.research-wave/v1",
+  "program_id": "PROGRAM-2026-12-17-01",
+  "wave": "calendar",
+  "status": "closed_for_development",
+  "model_version": "model:calendar@2026-12-17",
+  "registry": "docs/registry/indicators.json@2026-12-17.2",
+  "partition": "model_dev",
+  "partition_range": "2018-01-01..2020-12-31",
+  "timeframe_secs": 3600,
+  "horizon_bars": 20,
+  "cost_bps": 0,
+  "seed": 0,
+  "primary_cells": 10,
+  "alpha": 0.05,
+  "model_family_alpha": 0.0033333333333333335,
+  "corrected_alpha": 0.0003333333333333334,
+  "correction": {
+    "method": "two-level equal Bonferroni",
+    "model_families": 15,
+    "premises_per_family": 10,
+    "programme_premises": 150
+  },
+  "instruments": [
+    "BTCUSDT",
+    "EURUSD"
+  ],
+  "claims_inventory": "config/research/PROGRAM-2026-12-17-01/claims.json",
+  "evaluator": "qr-governance improvement model-claim",
+  "support_claim_ids": [
+    "CLM-0436",
+    "CLM-0438",
+    "CLM-0440",
+    "CLM-0442",
+    "CLM-0444",
+    "CLM-0446"
+  ],
+  "stop_rule": "One evaluator pass per cell; no retune or variant after a result. Stop before outcomes if a required indicator, event, artifact, evaluator metric, or claim/config field is missing; record a blocker or underpowered stop, never a pass.",
+  "outcome_status": "evaluated_no_development_pass",
+  "cells": [
+    {
+      "premise_id": "CL-01",
+      "claim_id": null,
+      "claim_type": "C",
+      "status": "blocked_pre_outcome",
+      "blocker": "context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized",
+      "hypothesis": "`calendar_bucket` Monday differs from other weekdays in `signal.ema_pair_cross` directional lift."
+    },
+    {
+      "premise_id": "CL-02",
+      "claim_id": null,
+      "claim_type": "C",
+      "status": "blocked_pre_outcome",
+      "blocker": "context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized",
+      "hypothesis": "`calendar_bucket` January differs from other months in `signal.momentum_zero_cross` directional lift."
+    },
+    {
+      "premise_id": "CL-03",
+      "claim_id": "CLM-0437",
+      "claim_type": "context",
+      "metric": "interaction_delta",
+      "baseline": "target_claim",
+      "min_effect": 0.1,
+      "expected_direction": "increase",
+      "target_claim": "CLM-0436",
+      "support_claim_id": "CLM-0436",
+      "hypothesis": "High `calendar_seasonality_baseline` weekday range increases the `signal.range_expansion` forward `range_atr` effect.",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail"
+    },
+    {
+      "premise_id": "CL-04",
+      "claim_id": "CLM-0439",
+      "claim_type": "context",
+      "metric": "interaction_delta",
+      "baseline": "target_claim",
+      "min_effect": 0.1,
+      "expected_direction": "increase",
+      "target_claim": "CLM-0438",
+      "support_claim_id": "CLM-0438",
+      "hypothesis": "Low `calendar_seasonality_baseline` weekday range changes the `signal.atr_compression` forward `range_atr` effect.",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail"
+    },
+    {
+      "premise_id": "CL-05",
+      "claim_id": "CLM-0441",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "baseline": "target_claim",
+      "min_effect": 0.01,
+      "expected_direction": null,
+      "target_claim": "CLM-0440",
+      "support_claim_id": "CLM-0440",
+      "hypothesis": "High `calendar_seasonality_baseline` month range increases `signal.opening_range_breakout` directional lift.",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail"
+    },
+    {
+      "premise_id": "CL-06",
+      "claim_id": "CLM-0443",
+      "claim_type": "context",
+      "metric": "interaction_delta",
+      "baseline": "target_claim",
+      "min_effect": 0.1,
+      "expected_direction": "increase",
+      "target_claim": "CLM-0442",
+      "support_claim_id": "CLM-0442",
+      "hypothesis": "Month-turn `calendar_seasonality_baseline` changes the `signal.rvol_expansion` forward `range_atr` effect.",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail"
+    },
+    {
+      "premise_id": "CL-07",
+      "claim_id": null,
+      "claim_type": "C",
+      "status": "blocked_pre_outcome",
+      "blocker": "signal.absorption_break has zero events in the frozen model_dev cohort; no evaluable context target lift",
+      "hypothesis": "Quarter-end versus mid-quarter changes `signal.absorption_break` continuation lift."
+    },
+    {
+      "premise_id": "CL-08",
+      "claim_id": null,
+      "claim_type": "C",
+      "status": "blocked_pre_outcome",
+      "blocker": "context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized",
+      "hypothesis": "Weekday `calendar_bucket` changes `signal.climax_reversal` reversal lift."
+    },
+    {
+      "premise_id": "CL-09",
+      "claim_id": "CLM-0445",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "baseline": "target_claim",
+      "min_effect": 0.01,
+      "expected_direction": null,
+      "target_claim": "CLM-0444",
+      "support_claim_id": "CLM-0444",
+      "hypothesis": "High-volatility month `calendar_seasonality_baseline` changes `signal.rsi_threshold` directional lift.",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail"
+    },
+    {
+      "premise_id": "CL-10",
+      "claim_id": "CLM-0447",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "baseline": "target_claim",
+      "min_effect": 0.01,
+      "expected_direction": null,
+      "target_claim": "CLM-0446",
+      "support_claim_id": "CLM-0446",
+      "hypothesis": "Weekday `calendar_seasonality_baseline` changes `signal.vwap_reclaim` continuation lift.",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail"
+    }
+  ],
+  "cohort": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
+  "instrument_years": {
+    "BTCUSDT": [
+      "2018",
+      "2019",
+      "2020"
+    ],
+    "EURUSD": [
+      "2018",
+      "2019"
+    ]
+  },
+  "outcome_evidence": "docs/reports/2026-12-18/model-premise-remaining-waves.md",
+  "outcome_summary": {
+    "pass": 0,
+    "fail": 6,
+    "inconclusive": 0,
+    "error": 0,
+    "blocked_pre_outcome": 4
+  }
+}

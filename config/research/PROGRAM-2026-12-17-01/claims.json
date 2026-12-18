@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.model-premise-claims/v1",
-  "status": "inventory_only_no_outcome_access",
+  "status": "development_evaluated_pending_validation",
   "program_id": "PROGRAM-2026-12-17-01",
   "model_dev_partition": "2018-01-01..2020-12-31",
   "timeframe": "1h",
@@ -109,7 +109,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "MO-02",
@@ -118,7 +118,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "MO-03",
@@ -127,7 +127,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "MO-04",
@@ -136,7 +136,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "MO-05",
@@ -145,7 +145,7 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "MO-06",
@@ -154,7 +154,7 @@
       "type": "M",
       "target": "abs_return",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "MO-07",
@@ -163,7 +163,7 @@
       "type": "C",
       "target": "interaction_delta on `momentum_threshold`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "MO-08",
@@ -172,7 +172,7 @@
       "type": "C",
       "target": "lift_delta on `momentum_zero_cross`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "MO-09",
@@ -181,7 +181,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `stochastic`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "MO-10",
@@ -190,7 +190,7 @@
       "type": "C",
       "target": "interaction_delta on `cci` event",
       "source": "Implemented `tsi`, `cci`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "VO-01",
@@ -199,7 +199,7 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "VO-02",
@@ -208,7 +208,7 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "VO-03",
@@ -217,7 +217,7 @@
       "type": "M",
       "target": "abs_return",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "VO-04",
@@ -226,7 +226,7 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "VO-05",
@@ -235,7 +235,7 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "VO-06",
@@ -244,7 +244,8 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "signal.compression_breakout is disabled in the frozen model config and has zero cohort events; matched coiling non-breakout baseline is not implemented"
     },
     {
       "cell_id": "VO-07",
@@ -253,7 +254,7 @@
       "type": "C",
       "target": "interaction_delta on `momentum_threshold`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "VO-08",
@@ -262,7 +263,7 @@
       "type": "M",
       "target": "abs_return",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "VO-09",
@@ -271,7 +272,7 @@
       "type": "M",
       "target": "range",
       "source": "Implemented `bollinger_bands` (MAD ADR 2026-12-17)",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "VO-10",
@@ -280,7 +281,7 @@
       "type": "M",
       "target": "abs_return",
       "source": "Implemented `chaikin_volatility`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "RI-01",
@@ -289,7 +290,7 @@
       "type": "R",
       "target": "downside_atr",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "RI-02",
@@ -298,7 +299,7 @@
       "type": "R",
       "target": "drawdown_atr",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "RI-03",
@@ -307,7 +308,7 @@
       "type": "R",
       "target": "tail_loss_atr",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "RI-04",
@@ -316,7 +317,7 @@
       "type": "R",
       "target": "tail_loss_atr",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "RI-05",
@@ -325,7 +326,8 @@
       "type": "R",
       "target": "downside_atr",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "signal.risk_expansion has zero events in the frozen model_dev cohort; no evaluable risk-event entries"
     },
     {
       "cell_id": "RI-06",
@@ -334,7 +336,7 @@
       "type": "R",
       "target": "drawdown_atr",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_inconclusive"
     },
     {
       "cell_id": "RI-07",
@@ -343,7 +345,7 @@
       "type": "R",
       "target": "drawdown_atr",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "RI-08",
@@ -352,7 +354,7 @@
       "type": "R",
       "target": "tail_loss_atr",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "RI-09",
@@ -361,7 +363,7 @@
       "type": "R",
       "target": "downside_atr",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "RI-10",
@@ -370,7 +372,7 @@
       "type": "R",
       "target": "tail_loss_atr",
       "source": "Implemented `historical_extreme_range_ratio`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "VL-01",
@@ -379,7 +381,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "VL-02",
@@ -388,7 +390,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "VL-03",
@@ -397,7 +399,8 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "signal.profile_va_breakout has zero events in the frozen model_dev cohort; no evaluable direction entries"
     },
     {
       "cell_id": "VL-04",
@@ -406,7 +409,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "VL-05",
@@ -415,7 +418,7 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "VL-06",
@@ -424,7 +427,7 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "VL-07",
@@ -433,7 +436,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "VL-08",
@@ -442,7 +445,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "VL-09",
@@ -451,7 +454,8 @@
       "type": "C",
       "target": "lift_delta on `profile_poc_cross`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "signal.profile_poc_cross outside value area requires a union (va_position < 0 or > 1); state_all supports conjunctive clauses only"
     },
     {
       "cell_id": "VL-10",
@@ -460,7 +464,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `anchored_vwap`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PA-01",
@@ -469,7 +473,8 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `high_activity_limited_progress` (canonical observation/resolution; absorption is a labelled hypothesis)",
-      "status": "pending_preregistration"
+      "status": "retired_inconclusive",
+      "blocker": "evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2018/prediction.csv: no prediction rows"
     },
     {
       "cell_id": "PA-02",
@@ -478,7 +483,8 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `high_activity_limited_progress`",
-      "status": "pending_preregistration"
+      "status": "retired_inconclusive",
+      "blocker": "evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2020/prediction.csv: no prediction rows"
     },
     {
       "cell_id": "PA-03",
@@ -487,7 +493,7 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Implemented `high_activity_limited_progress`",
-      "status": "pending_preregistration"
+      "status": "retired_inconclusive"
     },
     {
       "cell_id": "PA-04",
@@ -496,7 +502,8 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_inconclusive",
+      "blocker": "evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2018/prediction.csv: no prediction rows"
     },
     {
       "cell_id": "PA-05",
@@ -505,7 +512,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PA-06",
@@ -514,7 +521,7 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PA-07",
@@ -523,7 +530,7 @@
       "type": "C",
       "target": "lift_delta on `climax_continuation`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PA-08",
@@ -532,7 +539,7 @@
       "type": "C",
       "target": "interaction_delta on high_activity_limited_progress",
       "source": "Implemented `high_activity_limited_progress`",
-      "status": "pending_preregistration"
+      "status": "retired_inconclusive"
     },
     {
       "cell_id": "PA-09",
@@ -541,7 +548,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PA-10",
@@ -550,7 +557,7 @@
       "type": "M",
       "target": "range",
       "source": "Implemented `rvol_time_of_day`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "FL-01",
@@ -559,7 +566,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "FL-02",
@@ -568,7 +575,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "FL-03",
@@ -577,7 +584,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "FL-04",
@@ -586,7 +593,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "FL-05",
@@ -595,7 +602,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "FL-06",
@@ -604,7 +611,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "FL-07",
@@ -613,7 +620,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "FL-08",
@@ -622,7 +629,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "FL-09",
@@ -631,7 +638,7 @@
       "type": "C",
       "target": "lift_delta on `obv_cross`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "FL-10",
@@ -640,7 +647,7 @@
       "type": "C",
       "target": "interaction_delta on `force_index`",
       "source": "Implemented `force_index`, `chaikin_oscillator`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "LQ-01",
@@ -649,7 +656,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `close_location_volume_pressure`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "LQ-02",
@@ -658,7 +665,7 @@
       "type": "M",
       "target": "range",
       "source": "Implemented `close_location_volume_pressure`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "LQ-03",
@@ -667,7 +674,7 @@
       "type": "M",
       "target": "range",
       "source": "Implemented `price_impact_proxy` (formula contract pending)",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "LQ-04",
@@ -676,7 +683,7 @@
       "type": "C",
       "target": "interaction_delta on `momentum_threshold`",
       "source": "Implemented `price_impact_proxy`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "LQ-05",
@@ -685,7 +692,7 @@
       "type": "M",
       "target": "abs_return",
       "source": "Implemented `volume_per_range`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "LQ-06",
@@ -694,7 +701,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `confirmed_pivot_rejection`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "LQ-07",
@@ -703,7 +710,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `confirmed_pivot_rejection`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "LQ-08",
@@ -712,7 +719,7 @@
       "type": "C",
       "target": "lift_delta on rejection event",
       "source": "Implemented `confirmed_pivot_rejection`, `close_location_volume_pressure`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "LQ-09",
@@ -721,7 +728,7 @@
       "type": "C",
       "target": "interaction_delta on rejection event",
       "source": "Implemented `volume_per_range`, `confirmed_pivot_rejection`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "LQ-10",
@@ -730,7 +737,7 @@
       "type": "C",
       "target": "interaction_delta on rejection event",
       "source": "Implemented `price_impact_proxy`, `volume_per_range`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PR-01",
@@ -739,7 +746,8 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.candle_momentum is context role and role promotion is not authorized"
     },
     {
       "cell_id": "PR-02",
@@ -748,7 +756,8 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.candle_rejection is context role and role promotion is not authorized"
     },
     {
       "cell_id": "PR-03",
@@ -757,7 +766,8 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.candle_marubozu is context role and role promotion is not authorized"
     },
     {
       "cell_id": "PR-04",
@@ -766,7 +776,7 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PR-05",
@@ -775,7 +785,8 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.pattern_engulfing is context role and role promotion is not authorized"
     },
     {
       "cell_id": "PR-06",
@@ -784,7 +795,8 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.pattern_hammer is context role and role promotion is not authorized"
     },
     {
       "cell_id": "PR-07",
@@ -793,7 +805,8 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.pattern_star is context role and role promotion is not authorized"
     },
     {
       "cell_id": "PR-08",
@@ -802,7 +815,8 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.pattern_three_soldiers is context role and role promotion is not authorized"
     },
     {
       "cell_id": "PR-09",
@@ -811,7 +825,8 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.pattern_three_crows is context role and role promotion is not authorized"
     },
     {
       "cell_id": "PR-10",
@@ -820,7 +835,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `chart_pattern`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "ST-01",
@@ -829,7 +844,7 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "ST-02",
@@ -838,7 +853,7 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "ST-03",
@@ -847,7 +862,7 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Existing (replacement for retired legacy `level.break` overlap)",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "ST-04",
@@ -856,7 +871,7 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "ST-05",
@@ -865,7 +880,7 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "ST-06",
@@ -874,7 +889,7 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "ST-07",
@@ -883,7 +898,7 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "ST-08",
@@ -892,7 +907,7 @@
       "type": "C",
       "target": "interaction_delta on `donchian_breakout`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "ST-09",
@@ -901,7 +916,7 @@
       "type": "C",
       "target": "lift_delta on `trend_continuation`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "ST-10",
@@ -910,7 +925,7 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Implemented `equal_highs_lows`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PG-01",
@@ -919,7 +934,7 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PG-02",
@@ -928,7 +943,7 @@
       "type": "M",
       "target": "abs_return",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PG-03",
@@ -937,7 +952,7 @@
       "type": "C",
       "target": "lift_delta on `trend_continuation`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PG-04",
@@ -946,7 +961,7 @@
       "type": "C",
       "target": "interaction_delta on `momentum_threshold`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PG-05",
@@ -955,7 +970,7 @@
       "type": "C",
       "target": "interaction_delta on `range_expansion`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PG-06",
@@ -964,7 +979,7 @@
       "type": "M",
       "target": "range",
       "source": "Implemented `measured_move_targets`",
-      "status": "pending_preregistration"
+      "status": "retired_inconclusive"
     },
     {
       "cell_id": "PG-07",
@@ -973,7 +988,7 @@
       "type": "C",
       "target": "lift_delta on `ema_pair_cross`",
       "source": "Implemented `measured_move_targets`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PG-08",
@@ -982,7 +997,8 @@
       "type": "M",
       "target": "abs_return",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "one-bar progress change is not a published reading; magnitude contrast cannot be computed from the progress level alone"
     },
     {
       "cell_id": "PG-09",
@@ -991,7 +1007,7 @@
       "type": "C",
       "target": "lift_delta on `macd_zero_cross`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PG-10",
@@ -1000,7 +1016,7 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Implemented `measured_move_targets`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PT-01",
@@ -1009,7 +1025,7 @@
       "type": "C",
       "target": "lift_delta on `momentum_zero_cross`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PT-02",
@@ -1018,7 +1034,7 @@
       "type": "C",
       "target": "lift_delta on `momentum_zero_cross`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PT-03",
@@ -1027,7 +1043,7 @@
       "type": "C",
       "target": "interaction_delta on `momentum_zero_cross`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PT-04",
@@ -1036,7 +1052,7 @@
       "type": "C",
       "target": "interaction_delta on `momentum_zero_cross`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PT-05",
@@ -1045,7 +1061,7 @@
       "type": "C",
       "target": "lift_delta on `momentum_threshold`",
       "source": "Implemented `run_length`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PT-06",
@@ -1054,7 +1070,7 @@
       "type": "C",
       "target": "lift_delta on `trend_continuation`",
       "source": "Implemented `pullback_depth`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PT-07",
@@ -1063,7 +1079,7 @@
       "type": "C",
       "target": "lift_delta on `trend_continuation`",
       "source": "Implemented `bar_overlap_ratio`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PT-08",
@@ -1072,7 +1088,8 @@
       "type": "C",
       "target": "interaction_delta on `range_expansion`",
       "source": "Implemented `range_compression_ratio`",
-      "status": "pending_preregistration"
+      "status": "retired_inconclusive",
+      "blocker": "evaluator stop: error: the interaction claim has no evaluable in/out state entries (in=0, out=3200)"
     },
     {
       "cell_id": "PT-09",
@@ -1081,7 +1098,7 @@
       "type": "C",
       "target": "lift_delta on `ema_pair_cross`",
       "source": "Implemented `bar_overlap_ratio`, `run_length`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "PT-10",
@@ -1090,7 +1107,7 @@
       "type": "C",
       "target": "lift_delta on `momentum_zero_cross`",
       "source": "Implemented `choppiness_index` (ADR required for log)",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "CA-01",
@@ -1099,7 +1116,8 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing panel; promotion required",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.relative_strength_cross is diagnostic role and promotion is not authorized"
     },
     {
       "cell_id": "CA-02",
@@ -1108,7 +1126,8 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing panel; promotion required",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.lead_lag_cross is diagnostic role and promotion is not authorized"
     },
     {
       "cell_id": "CA-03",
@@ -1117,7 +1136,7 @@
       "type": "M",
       "target": "range",
       "source": "Existing panel; promotion required",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "CA-04",
@@ -1126,7 +1145,8 @@
       "type": "C",
       "target": "lift_delta on `trend_continuation`",
       "source": "Existing panel; promotion required",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "context claim subject co_movement is diagnostic role; promotion is not authorized"
     },
     {
       "cell_id": "CA-05",
@@ -1135,7 +1155,7 @@
       "type": "M",
       "target": "range",
       "source": "Existing panel; promotion required",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "CA-06",
@@ -1144,7 +1164,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `relative_strength_slope`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "CA-07",
@@ -1153,7 +1173,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `leadership_rotation`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "CA-08",
@@ -1162,7 +1182,7 @@
       "type": "C",
       "target": "interaction_delta on `ema_pair_cross`",
       "source": "Implemented `cross_asset_spread`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "CA-09",
@@ -1171,7 +1191,8 @@
       "type": "C",
       "target": "lift_delta on `relative_strength_cross`",
       "source": "Existing panel; promotion required",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "subject/events relative_strength_cross and breadth_cross are diagnostic role; direction target and context claim require role promotion"
     },
     {
       "cell_id": "CA-10",
@@ -1180,7 +1201,7 @@
       "type": "C",
       "target": "interaction_delta on `momentum_threshold`",
       "source": "Existing panel; promotion required",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "SE-01",
@@ -1189,7 +1210,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "SE-02",
@@ -1198,7 +1219,7 @@
       "type": "M",
       "target": "range",
       "source": "Existing (replacement for retired `CELL-09` overlap)",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "SE-03",
@@ -1207,7 +1228,7 @@
       "type": "C",
       "target": "lift_delta on `opening_range_breakout`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "SE-04",
@@ -1216,7 +1237,7 @@
       "type": "C",
       "target": "interaction_delta on `opening_range_breakout`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "SE-05",
@@ -1225,7 +1246,7 @@
       "type": "C",
       "target": "lift_delta on `opening_range_breakout`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "SE-06",
@@ -1234,7 +1255,7 @@
       "type": "C",
       "target": "lift_delta on `opening_range_fade`",
       "source": "Existing",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "SE-07",
@@ -1243,7 +1264,7 @@
       "type": "C",
       "target": "interaction_delta on `opening_range_breakout`",
       "source": "Implemented `time_of_day_baseline`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "SE-08",
@@ -1252,7 +1273,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `session_opening_gap`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "SE-09",
@@ -1261,7 +1282,7 @@
       "type": "C",
       "target": "lift_delta on `opening_range_fade`",
       "source": "Implemented `session_overlap`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "SE-10",
@@ -1270,7 +1291,7 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `opening_range_extension`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "CL-01",
@@ -1279,7 +1300,8 @@
       "type": "C",
       "target": "lift_delta on `ema_pair_cross`",
       "source": "Existing `calendar_bucket`; promotion needed",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized"
     },
     {
       "cell_id": "CL-02",
@@ -1288,7 +1310,8 @@
       "type": "C",
       "target": "lift_delta on `momentum_zero_cross`",
       "source": "Existing `calendar_bucket`; promotion needed",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized"
     },
     {
       "cell_id": "CL-03",
@@ -1297,7 +1320,7 @@
       "type": "C",
       "target": "interaction_delta on `range_expansion`",
       "source": "Implemented `calendar_seasonality_baseline`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "CL-04",
@@ -1306,7 +1329,7 @@
       "type": "C",
       "target": "interaction_delta on `atr_compression`",
       "source": "Implemented `calendar_seasonality_baseline`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "CL-05",
@@ -1315,7 +1338,7 @@
       "type": "C",
       "target": "lift_delta on `opening_range_breakout`",
       "source": "Implemented `calendar_seasonality_baseline`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "CL-06",
@@ -1324,7 +1347,7 @@
       "type": "C",
       "target": "interaction_delta on `rvol_expansion`",
       "source": "Implemented `calendar_seasonality_baseline`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "CL-07",
@@ -1333,7 +1356,8 @@
       "type": "C",
       "target": "lift_delta on `absorption_break`",
       "source": "Implemented `calendar_seasonality_baseline`",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "signal.absorption_break has zero events in the frozen model_dev cohort; no evaluable context target lift"
     },
     {
       "cell_id": "CL-08",
@@ -1342,7 +1366,8 @@
       "type": "C",
       "target": "lift_delta on `climax_reversal`",
       "source": "Existing `calendar_bucket`; promotion needed",
-      "status": "pending_preregistration"
+      "status": "blocked_pre_outcome",
+      "blocker": "context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized"
     },
     {
       "cell_id": "CL-09",
@@ -1351,7 +1376,7 @@
       "type": "C",
       "target": "lift_delta on `rsi_threshold`",
       "source": "Implemented `calendar_seasonality_baseline`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     },
     {
       "cell_id": "CL-10",
@@ -1360,8 +1385,9 @@
       "type": "C",
       "target": "lift_delta on `vwap_reclaim`",
       "source": "Implemented `calendar_seasonality_baseline`",
-      "status": "pending_preregistration"
+      "status": "retired_no_edge"
     }
   ],
-  "trend_closeout": "2026-12-18: all 10 primary trend cells and 4 support target claims failed the frozen model_dev screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md"
+  "trend_closeout": "2026-12-18: all 10 primary trend cells and 4 support target claims failed the frozen model_dev screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md",
+  "remaining_waves": "2026-12-18: fourteen remaining waves frozen and evaluated once on model_dev; all executable claims recorded with observed outcomes; failed/underpowered claims retired; role/reading/baseline/empty-cohort premises blocked pre-outcome; no claim accepted, no baseline changed, no confirmation access"
 }

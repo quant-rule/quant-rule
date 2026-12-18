@@ -2,7 +2,7 @@
 
 - Date: 2026-12-17 (UTC)
 - Program ID: `PROGRAM-2026-12-17-01`
-- Status: Approved research-specification inventory; amendment 2 aligns absorption premises with the canonical `high_activity_limited_progress` observation/resolution split and records wave-two implementation; the trend wave was evaluated and retired on `model_dev` on 2026-12-18 (all 10 primary cells failed the frozen screen); the remaining 14 model waves remain pending protocol; **no confirmation or validation partition is authorized**
+- Status: Approved research-specification inventory; amendment 2 aligns absorption premises with the canonical `high_activity_limited_progress` observation/resolution split and records wave-two implementation; the trend wave and the remaining 14 model waves were evaluated once on `model_dev` on 2026-12-18 under their frozen protocols (147 registered claims: 0 development pass, 138 fail, 5 insufficient, 4 evaluator stop; 21 premises blocked pre-outcome); no claim accepted, no baseline changed; **no confirmation or validation partition is authorized**
 - Owner: human
 - Approval: Human, 2026-12-17 (UTC), instruction `aproved proceed with everyhthing do not stop until no action remains`
 - Claim type: ADR (Architecture Decision) / research-specification inventory
@@ -336,21 +336,16 @@ needs context-role promotion.
 
 ## 5. Current execution status
 
-**Trend wave closed on `model_dev`; remaining 14 waves await protocols;
-confirmation stays closed.** Screening is complete with three replacements;
-amendment 2 aligns the participation naming and records implementation. All 15
-domain artifacts are executable, including the `cross-asset` panel artifact
-path. Wave-two indicators/events and construct claims are registered with
-pending validation claims; exact cell configs are frozen in
-`config/research/PROGRAM-2026-12-17-01/` and the synthetic probe fixture is
-frozen. The evaluator supports structure `path_reaction`, indicator-state and
-direction-target `interaction_delta`, and indicator-state directional
-prediction; composite `state_all`/`match_prediction` conditions,
-`expected_direction`, event-derived direction predictions, and target-claim
-resolution are implemented. The trend wave (`CLM-0289`..`CLM-0300`,
-`CLM-0237`, `CLM-0238`) was evaluated exactly once under
-`trend-protocol.json` on BTCUSDT 2018–2020 and EURUSD 2018–2019; all ten
-primary cells and the four support target claims failed the frozen screen and
-are retired (`docs/reports/2026-12-18/model-premise-trend-wave.md`). No claim
-was accepted, no model baseline changed, and no confirmation access occurred;
-the remaining 14 model waves await their own protocols.
+**All 15 model waves closed for development on `model_dev`; confirmation stays closed.**
+Trend (`CLM-0289`..`CLM-0300`, `CLM-0237`, `CLM-0238`) and the remaining 14
+waves were frozen and evaluated once on `model_dev` under their protocols in
+`config/research/PROGRAM-2026-12-17-01/`. Across the remaining waves 147
+primary/support claims were evaluated: 0 development pass, 138 fail,
+5 insufficient/inconclusive, 4 evaluator stop; 21
+premises were blocked pre-outcome under the stop rule. All failed or
+underpowered claims are retired without variants; no claim was accepted, no
+model baseline changed, and no confirmation or validation partition was opened.
+Every premise is resolved for development (evaluated or pre-outcome blocked)
+with evidence in `docs/reports/2026-12-18/model-premise-remaining-waves.md` and the wave protocols. Independent Quant Validator
+reproduction, human acceptance, and confirmation remain open; the strategy
+tier stays gated.

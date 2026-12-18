@@ -288,7 +288,10 @@
         "minor_leg",
         "major_leg",
         "progression_stage_code",
-        "progress"
+        "progress",
+        "leg_direction",
+        "progression_leg_direction",
+        "progression_lifecycle_code"
       ],
       "availability": "origin confirmation and target stability",
       "events": [],

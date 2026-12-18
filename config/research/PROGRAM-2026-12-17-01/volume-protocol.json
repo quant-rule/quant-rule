@@ -1,0 +1,191 @@
+{
+  "schema": "quantrule.research-wave/v1",
+  "program_id": "PROGRAM-2026-12-17-01",
+  "wave": "volume",
+  "status": "closed_for_development",
+  "model_version": "model:volume@2026-12-17",
+  "registry": "docs/registry/indicators.json@2026-12-17.2",
+  "partition": "model_dev",
+  "partition_range": "2018-01-01..2020-12-31",
+  "timeframe_secs": 3600,
+  "horizon_bars": 20,
+  "cost_bps": 0,
+  "seed": 0,
+  "primary_cells": 10,
+  "alpha": 0.05,
+  "model_family_alpha": 0.0033333333333333335,
+  "corrected_alpha": 0.0003333333333333334,
+  "correction": {
+    "method": "two-level equal Bonferroni",
+    "model_families": 15,
+    "premises_per_family": 10,
+    "programme_premises": 150
+  },
+  "instruments": [
+    "BTCUSDT",
+    "EURUSD"
+  ],
+  "claims_inventory": "config/research/PROGRAM-2026-12-17-01/claims.json",
+  "evaluator": "qr-governance improvement model-claim",
+  "support_claim_ids": [],
+  "stop_rule": "One evaluator pass per cell; no retune or variant after a result. Stop before outcomes if a required indicator, event, artifact, evaluator metric, or claim/config field is missing; record a blocker or underpowered stop, never a pass.",
+  "outcome_status": "evaluated_no_development_pass",
+  "cells": [
+    {
+      "premise_id": "VL-01",
+      "claim_id": "CLM-0333",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "baseline": "matched_barrier",
+      "min_effect": null,
+      "expected_direction": null,
+      "target_claim": null,
+      "support_claim_id": null,
+      "hypothesis": "`signal.vwap_reclaim` predicts positive `barrier_net`.",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail"
+    },
+    {
+      "premise_id": "VL-02",
+      "claim_id": "CLM-0334",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "baseline": "matched_barrier",
+      "min_effect": null,
+      "expected_direction": null,
+      "target_claim": null,
+      "support_claim_id": null,
+      "hypothesis": "`signal.vwap_rejection` predicts negative `barrier_net` in the rejection direction.",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail"
+    },
+    {
+      "premise_id": "VL-03",
+      "claim_id": null,
+      "claim_type": "D",
+      "status": "blocked_pre_outcome",
+      "blocker": "signal.profile_va_breakout has zero events in the frozen model_dev cohort; no evaluable direction entries",
+      "hypothesis": "`signal.profile_va_breakout` predicts continuation `barrier_net`."
+    },
+    {
+      "premise_id": "VL-04",
+      "claim_id": "CLM-0335",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "baseline": "matched_barrier",
+      "min_effect": null,
+      "expected_direction": null,
+      "target_claim": null,
+      "support_claim_id": null,
+      "hypothesis": "`signal.profile_poc_cross` predicts continuation `barrier_net`.",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail"
+    },
+    {
+      "premise_id": "VL-05",
+      "claim_id": "CLM-0336",
+      "claim_type": "structure",
+      "metric": "path_reaction",
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "expected_direction": "increase",
+      "target_claim": null,
+      "support_claim_id": null,
+      "hypothesis": "`level.vwap_test` is followed by stronger path reaction than a matched non-test baseline.",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail"
+    },
+    {
+      "premise_id": "VL-06",
+      "claim_id": "CLM-0337",
+      "claim_type": "structure",
+      "metric": "path_reaction",
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "expected_direction": "increase",
+      "target_claim": null,
+      "support_claim_id": null,
+      "hypothesis": "`level.profile_poc_test` is followed by stronger path reaction than a matched non-test baseline.",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail"
+    },
+    {
+      "premise_id": "VL-07",
+      "claim_id": "CLM-0338",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "baseline": "matched_barrier",
+      "min_effect": null,
+      "expected_direction": null,
+      "target_claim": null,
+      "support_claim_id": null,
+      "hypothesis": "`divergence.vwap_regular_bullish` predicts positive reversal `barrier_net`.",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail"
+    },
+    {
+      "premise_id": "VL-08",
+      "claim_id": "CLM-0339",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "baseline": "matched_barrier",
+      "min_effect": null,
+      "expected_direction": null,
+      "target_claim": null,
+      "support_claim_id": null,
+      "hypothesis": "`divergence.profile_poc_bullish` predicts positive reversal `barrier_net`.",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail"
+    },
+    {
+      "premise_id": "VL-09",
+      "claim_id": null,
+      "claim_type": "C",
+      "status": "blocked_pre_outcome",
+      "blocker": "signal.profile_poc_cross outside value area requires a union (va_position < 0 or > 1); state_all supports conjunctive clauses only",
+      "hypothesis": "`signal.profile_poc_cross` outside the value area has higher continuation lift than inside."
+    },
+    {
+      "premise_id": "VL-10",
+      "claim_id": "CLM-0340",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "baseline": "matched_barrier",
+      "min_effect": null,
+      "expected_direction": null,
+      "target_claim": null,
+      "support_claim_id": null,
+      "hypothesis": "An `anchored_vwap` reclaim at a confirmed swing anchor produces larger positive `barrier_net` than a session-VWAP reclaim alone.",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail"
+    }
+  ],
+  "cohort": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
+  "instrument_years": {
+    "BTCUSDT": [
+      "2018",
+      "2019",
+      "2020"
+    ],
+    "EURUSD": [
+      "2018",
+      "2019"
+    ]
+  },
+  "outcome_evidence": "docs/reports/2026-12-18/model-premise-remaining-waves.md",
+  "outcome_summary": {
+    "pass": 0,
+    "fail": 8,
+    "inconclusive": 0,
+    "error": 0,
+    "blocked_pre_outcome": 2
+  }
+}

@@ -20,7 +20,7 @@ event counts; the verification matrices are generated from it.
 | Typed model claims | Current; direction, magnitude, risk, context, structure, and diagnostic claims; direction is one claim type | [`2026-12-14/typed-claims.md`](2026-12-14/typed-claims.md) |
 | Indicator verification matrix | Current; 86 rows, generated from the evidence map | [`2026-11-06/indicator-verification.md`](2026-11-06/indicator-verification.md) |
 | Event verification matrix | Current; 174 rows, generated from the evidence map | [`2026-11-06/event-verification.md`](2026-11-06/event-verification.md) |
-| Indicator and parameter registry | Current; 86 indicators, 174 active events, 300 validation claims, 145 parameters | [`docs/registry/README.md`](../registry/README.md) |
+| Indicator and parameter registry | Current; 86 indicators, 174 active events, 447 validation claims, 145 parameters | [`docs/registry/README.md`](../registry/README.md) |
 | Model change workflow | Current; contract, registry, implementation, tests, validation, verification | [`docs/workflows/model-change.md`](../workflows/model-change.md) |
 | Model research workflow | Current; hypothesis, pre-registration, validation boundary | [`docs/workflows/model-research.md`](../workflows/model-research.md) |
 | Simulation research | Current; chart-first hindsight research consumes a recorded bundle | [`docs/workflows/simulation-research.md`](../workflows/simulation-research.md) |

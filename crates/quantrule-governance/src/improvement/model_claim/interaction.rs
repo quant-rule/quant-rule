@@ -95,11 +95,12 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
             let Some(index) = index_by_bar.get(&entry.bar).copied() else {
                 continue;
             };
-            let direction = if direction_target {
-                entry.value.signum() as i64
-            } else {
-                0
-            };
+            let direction =
+                if direction_target || (target_event_code.is_some() && target.kind == "event") {
+                    entry.value.signum() as i64
+                } else {
+                    0
+                };
             if state_matches(&clauses, &rows[index].values, direction) {
                 in_state.push(entry);
             } else {
