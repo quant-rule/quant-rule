@@ -755,3 +755,18 @@ fn signal_measured_move_target_hit_row_contract() {
 fn signal_opening_range_extension_row_contract() {
     assert_row(Family::Session, 178);
 }
+
+#[test]
+fn signal_stochastic_cross_row_contract() {
+    assert_row(Family::Extended, codes::SIGNAL_STOCHASTIC_CROSS);
+}
+
+#[test]
+fn signal_tsi_cross_row_contract() {
+    assert_row(Family::Extended, codes::SIGNAL_TSI_CROSS);
+}
+
+#[test]
+fn signal_force_index_cross_row_contract() {
+    assert_row(Family::Extended, codes::SIGNAL_FORCE_INDEX_CROSS);
+}

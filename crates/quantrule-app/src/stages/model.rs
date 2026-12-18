@@ -157,7 +157,9 @@ fn run_spec_report(
                 .map_err(|error| ModelReportError::Spec(error.to_string()))?;
             let timeframes = spec_timeframes(config, &parsed.spec.timeframes)?;
             let mut spec_config = config.clone();
-            spec_config.model = parsed.spec.readings;
+            let mut spec_model = parsed.spec.readings;
+            pipeline::apply_model_config_gates(config, &mut spec_model);
+            spec_config.model = spec_model;
             let model = pipeline::run_model_with_ladder(&spec_config, &timeframes)
                 .map_err(|error| pipeline_error(config, error))?;
             let panel_series =

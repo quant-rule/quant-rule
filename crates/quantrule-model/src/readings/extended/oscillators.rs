@@ -6,6 +6,11 @@ use super::Candle;
 use super::shared::volume;
 
 /// Recursive EMA with an SMA seed, matching the model's EMA convention.
+///
+/// Leading nulls are warm-up, not missing data: the seed is the mean of the
+/// first `period` consecutive available values. A null after the seed still
+/// ends the series for that call, so no value is invented across a missing
+/// region.
 fn ema_series(values: &[Option<f64>], period: usize) -> Vec<Option<f64>> {
     let len = values.len();
     let mut out = vec![None; len];
@@ -13,21 +18,34 @@ fn ema_series(values: &[Option<f64>], period: usize) -> Vec<Option<f64>> {
         return out;
     }
     let alpha = 2.0 / (period as f64 + 1.0);
-    let mut seed = 0.0;
-    for value in &values[..period] {
-        let Some(value) = value else {
-            return out;
-        };
-        seed += value;
-    }
-    let mut previous = seed / period as f64;
-    out[period - 1] = Some(previous);
-    for bar in period..len {
-        let Some(value) = values[bar] else {
-            return out;
-        };
-        previous += alpha * (value - previous);
-        out[bar] = Some(previous);
+    let mut previous: Option<f64> = None;
+    let mut seed_sum = 0.0;
+    let mut seed_count = 0_usize;
+    for (index, value) in values.iter().enumerate() {
+        match previous {
+            None => {
+                if let Some(value) = value {
+                    seed_sum += value;
+                    seed_count += 1;
+                    if seed_count == period {
+                        let seed = seed_sum / period as f64;
+                        out[index] = Some(seed);
+                        previous = Some(seed);
+                    }
+                } else {
+                    seed_sum = 0.0;
+                    seed_count = 0;
+                }
+            }
+            Some(previous_value) => {
+                let Some(value) = value else {
+                    return out;
+                };
+                let next = previous_value + alpha * (value - previous_value);
+                out[index] = Some(next);
+                previous = Some(next);
+            }
+        }
     }
     out
 }
@@ -192,5 +210,79 @@ pub(super) fn log10_fixed(value: f64) -> Option<f64> {
         Some((ln / std::f64::consts::LN_10) + exponent as f64)
     } else {
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ema_series, force_index, stochastic, tsi};
+    use quantrule_data::Candle;
+
+    fn wave(count: usize) -> Vec<Candle> {
+        (0..count)
+            .map(|index| {
+                let base = 100.0 + (index as f64 * 0.4).sin() * 3.0 + index as f64 * 0.05;
+                Candle::new(
+                    index as u64,
+                    index as i64 * 3_600,
+                    base,
+                    base + 1.0,
+                    base - 1.0,
+                    base + (index as f64 * 0.7).sin() * 0.3,
+                    Some(10.0 + (index % 7) as f64),
+                )
+                .expect("wave candle")
+            })
+            .collect()
+    }
+
+    #[test]
+    fn ema_series_skips_leading_warmup_nulls_and_stops_at_a_later_gap() {
+        let values = [None, None, Some(1.0), Some(3.0), Some(5.0), None, Some(9.0)];
+        let ema = ema_series(&values, 2);
+        assert_eq!(ema[0], None);
+        assert_eq!(ema[1], None);
+        assert_eq!(ema[2], None);
+        let seeded = ema[3].expect("seeded EMA");
+        assert!((seeded - 2.0).abs() < 1e-12);
+        let next = ema[4].expect("propagated EMA");
+        assert!((next - (2.0 + (2.0 / 3.0) * (5.0 - 2.0))).abs() < 1e-12);
+        assert_eq!(ema[5], None);
+        assert_eq!(ema[6], None);
+        assert!(ema_series(&[None, None], 2).iter().all(Option::is_none));
+    }
+
+    #[test]
+    fn stochastic_d_tsi_and_force_index_seed_after_warmup() {
+        let candles = wave(160);
+        let (_, d) = stochastic(&candles, 14, 3);
+        let tsi = tsi(&candles, 25, 13);
+        let force = force_index(&candles, 13);
+        assert!(
+            d[15..].iter().all(Option::is_some),
+            "stochastic %D has a gap"
+        );
+        assert_eq!(d[14], None);
+        assert!(tsi[50..].iter().all(Option::is_some), "TSI stayed null");
+        assert!(
+            force[14..].iter().all(Option::is_some),
+            "force index stayed null"
+        );
+    }
+
+    #[test]
+    fn warmup_seeded_series_is_causal_and_deterministic() {
+        let full = wave(160);
+        let prefix = &full[..120];
+        let (_, full_d) = stochastic(&full, 14, 3);
+        let (_, prefix_d) = stochastic(prefix, 14, 3);
+        assert_eq!(&full_d[..prefix.len()], &prefix_d[..]);
+        let full_tsi = tsi(&full, 25, 13);
+        let prefix_tsi = tsi(prefix, 25, 13);
+        assert_eq!(&full_tsi[..prefix.len()], &prefix_tsi[..]);
+        let full_force = force_index(&full, 13);
+        let prefix_force = force_index(prefix, 13);
+        assert_eq!(&full_force[..prefix.len()], &prefix_force[..]);
+        assert_eq!(tsi(&full, 25, 13), full_tsi);
     }
 }

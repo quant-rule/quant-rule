@@ -17049,9 +17049,9 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "family",
+          "scope": "regression",
           "tests": [
-            "events::extended::domain_events::tests::domain_events_emit_new_events"
+            "per_row_extended_session_events::signal_stochastic_cross_row_contract"
           ]
         },
         "causality": {
@@ -17067,9 +17067,9 @@
           ]
         },
         "golden": {
-          "scope": "family",
+          "scope": "regression",
           "tests": [
-            "event_validation::extended_and_session_events_match_their_fixtures"
+            "per_row_extended_session_events::signal_stochastic_cross_row_contract"
           ]
         },
         "edge": {
@@ -17189,9 +17189,9 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "family",
+          "scope": "regression",
           "tests": [
-            "events::extended::domain_events::tests::domain_events_emit_new_events"
+            "per_row_extended_session_events::signal_tsi_cross_row_contract"
           ]
         },
         "causality": {
@@ -17207,9 +17207,9 @@
           ]
         },
         "golden": {
-          "scope": "family",
+          "scope": "regression",
           "tests": [
-            "event_validation::extended_and_session_events_match_their_fixtures"
+            "per_row_extended_session_events::signal_tsi_cross_row_contract"
           ]
         },
         "edge": {
@@ -17609,9 +17609,9 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "family",
+          "scope": "regression",
           "tests": [
-            "events::extended::domain_events::tests::domain_events_emit_new_events"
+            "per_row_extended_session_events::signal_force_index_cross_row_contract"
           ]
         },
         "causality": {
@@ -17627,9 +17627,9 @@
           ]
         },
         "golden": {
-          "scope": "family",
+          "scope": "regression",
           "tests": [
-            "event_validation::extended_and_session_events_match_their_fixtures"
+            "per_row_extended_session_events::signal_force_index_cross_row_contract"
           ]
         },
         "edge": {
