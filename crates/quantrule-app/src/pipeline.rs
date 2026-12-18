@@ -89,6 +89,8 @@ pub enum PipelineError {
     Source(SourceError),
     /// The requested period selected no M1 candle.
     EmptyPeriod,
+    /// The configured canonical metadata is invalid.
+    Metadata(String),
 }
 
 impl std::fmt::Display for PipelineError {
@@ -96,6 +98,7 @@ impl std::fmt::Display for PipelineError {
         match self {
             Self::Source(error) => write!(formatter, "{error}"),
             Self::EmptyPeriod => write!(formatter, "the selected period contains no M1 candle"),
+            Self::Metadata(message) => write!(formatter, "invalid canonical metadata: {message}"),
         }
     }
 }
@@ -104,7 +107,7 @@ impl std::error::Error for PipelineError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Source(error) => Some(error),
-            Self::EmptyPeriod => None,
+            Self::EmptyPeriod | Self::Metadata(_) => None,
         }
     }
 }
@@ -178,12 +181,17 @@ pub fn run_model_with_ladder(
     config: &RunConfig,
     ladder: &[Timeframe],
 ) -> Result<ModelRun, PipelineError> {
-    let set = load_set_with_limit(
+    let metadata = config
+        .data
+        .canonical_metadata()
+        .map_err(|error| PipelineError::Metadata(error.to_string()))?;
+    let mut set = load_set_with_limit(
         &config.data.source.path,
         config.data.bounds,
         config.data.max_candles,
     )
     .map_err(PipelineError::Source)?;
+    set.attach_metadata(metadata);
     if set.series(Timeframe::M1).is_empty() {
         return Err(PipelineError::EmptyPeriod);
     }

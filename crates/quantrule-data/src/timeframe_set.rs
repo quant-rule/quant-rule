@@ -197,6 +197,7 @@ pub struct TimeframeSet {
     series: [TimeframeSeries; 5],
     buckets: [Option<Bucket>; 4],
     finished: bool,
+    metadata: Option<crate::metadata::CanonicalMetadata>,
 }
 
 impl TimeframeSet {
@@ -207,6 +208,7 @@ impl TimeframeSet {
             series: Timeframe::ALL.map(TimeframeSeries::new),
             buckets: [None; 4],
             finished: false,
+            metadata: None,
         }
     }
 
@@ -249,7 +251,19 @@ impl TimeframeSet {
             }),
             buckets: [None; 4],
             finished: false,
+            metadata: None,
         }
+    }
+
+    /// Attaches the validated canonical metadata for this set.
+    pub fn attach_metadata(&mut self, metadata: crate::metadata::CanonicalMetadata) {
+        self.metadata = Some(metadata);
+    }
+
+    /// The canonical metadata attached at the data boundary, when present.
+    #[must_use]
+    pub fn metadata(&self) -> Option<&crate::metadata::CanonicalMetadata> {
+        self.metadata.as_ref()
     }
 
     /// Parses and accepts one M1 source candle.

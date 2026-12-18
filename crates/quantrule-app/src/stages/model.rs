@@ -285,6 +285,7 @@ fn pipeline_error(config: &RunConfig, error: PipelineError) -> ModelReportError 
         PipelineError::EmptyPeriod => ModelReportError::Model(ModelBundleError::EmptyPeriod {
             period: period_label(config),
         }),
+        PipelineError::Metadata(message) => ModelReportError::Spec(message),
     }
 }
 

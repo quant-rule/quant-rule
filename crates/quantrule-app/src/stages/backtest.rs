@@ -109,6 +109,9 @@ impl fmt::Display for BacktestRunError {
             Self::Pipeline(PipelineError::EmptyPeriod) => {
                 formatter.write_str("the requested period selected no candle")
             }
+            Self::Pipeline(PipelineError::Metadata(message)) => {
+                write!(formatter, "invalid canonical metadata: {message}")
+            }
             Self::Context(error) => error.fmt(formatter),
             Self::Model(message) => formatter.write_str(message),
             Self::StrategyArtifact(error) => error.fmt(formatter),
@@ -148,7 +151,7 @@ impl std::error::Error for BacktestRunError {
         match self {
             Self::Config(error) | Self::StrategyConfig(error) => Some(error),
             Self::Pipeline(PipelineError::Source(error)) => Some(error),
-            Self::Pipeline(PipelineError::EmptyPeriod) => None,
+            Self::Pipeline(PipelineError::EmptyPeriod | PipelineError::Metadata(_)) => None,
             Self::Context(error) => Some(error),
             Self::Model(_) => None,
             Self::StrategyArtifact(error) => Some(error),
