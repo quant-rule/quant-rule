@@ -89,16 +89,18 @@ records 150 premises (10 per each of the 15 candidate domain models) for the
 multi-model campaign and future Expert Assessment evidence. The
 [`model-premise-screening.md`](../reports/2026-12-17/model-premise-screening.md)
 record completes the retired-evidence screen and replaces three exact overlaps
-(`TR-08`, `SE-02`, `ST-03`). It is not an active outcome-running programme:
-execution remains blocked on charter and confirmation-allocation approval; the
-15 domain artifacts are executable (14 single-series plus the `cross-asset`
-panel path), the wave-two indicators/events and evaluator support are
-implemented, and exact cell configs are frozen; no outcomes, claims,
-baselines, or confirmation-data access are claimed. Wave-one
+(`TR-08`, `SE-02`, `ST-03`). The trend wave was
+evaluated once on `model_dev` on 2026-12-18 under `trend-protocol.json`; all
+ten primary cells and four support claims failed the frozen screen and are
+retired (`docs/reports/2026-12-18/model-premise-trend-wave.md`). The remaining
+14 model waves remain preregistered inventory pending their protocols; no
+claim is accepted, no model baseline changed, and no confirmation or validation
+partition was accessed. The 15 domain artifacts are executable (14
+single-series plus the `cross-asset` panel path), the wave-two
+indicators/events and evaluator support are implemented, and exact cell
+configs are frozen under `config/research/PROGRAM-2026-12-17-01/`. Wave-one
 `trend`/`volatility` indicators (`supertrend`, `ichimoku`, `bollinger_bands`
-MAD, `chaikin_volatility`) are implemented with pending claims. The trend wave
-adds pending claims `CLM-0289`..`CLM-0300` and `trend-protocol.json` under
-`config/research/PROGRAM-2026-12-17-01/`; no outcome has been read.
+MAD, `chaikin_volatility`) are implemented with pending claims.
 
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.

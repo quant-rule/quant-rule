@@ -20,7 +20,13 @@ pub(super) struct Effect {
     pub(super) lcb_method: Option<&'static str>,
 }
 
-pub(super) fn random_p(entries: &[Entry], all: &[Entry], seed: u64, draws: usize) -> Option<f64> {
+pub(super) fn random_p(
+    entries: &[Entry],
+    all: &[Entry],
+    seed: u64,
+    draws: usize,
+    decrease: bool,
+) -> Option<f64> {
     if draws == 0 || all.is_empty() {
         return None;
     }
@@ -43,8 +49,12 @@ pub(super) fn random_p(entries: &[Entry], all: &[Entry], seed: u64, draws: usize
     if values.is_empty() {
         return None;
     }
-    let at_least = values.iter().filter(|value| **value >= conditional).count();
-    Some((1 + at_least) as f64 / (values.len() + 1) as f64)
+    let extreme = if decrease {
+        values.iter().filter(|value| **value <= conditional).count()
+    } else {
+        values.iter().filter(|value| **value >= conditional).count()
+    };
+    Some((1 + extreme) as f64 / (values.len() + 1) as f64)
 }
 
 pub(super) fn top_bottom_ratio(entries: &[Entry]) -> Option<f64> {
@@ -128,6 +138,7 @@ pub(super) fn risk_lcbs(
     horizon: i64,
     seed: u64,
     draws: usize,
+    tail_probability: f64,
 ) -> (Option<f64>, Option<f64>) {
     if draws == 0 || entries.is_empty() {
         return (None, None);
@@ -165,17 +176,17 @@ pub(super) fn risk_lcbs(
         }
     }
     (
-        lower_percentile(&mut rank_values),
-        lower_percentile(&mut ratio_values),
+        lower_percentile(&mut rank_values, tail_probability),
+        lower_percentile(&mut ratio_values, tail_probability),
     )
 }
 
-fn lower_percentile(values: &mut [f64]) -> Option<f64> {
+fn lower_percentile(values: &mut [f64], tail_probability: f64) -> Option<f64> {
     if values.is_empty() {
         return None;
     }
     values.sort_by(|left, right| left.total_cmp(right));
-    let index = (((values.len() - 1) as f64) * 0.025).floor() as usize;
+    let index = (((values.len() - 1) as f64) * tail_probability.clamp(0.0, 1.0)).floor() as usize;
     Some(values[index])
 }
 

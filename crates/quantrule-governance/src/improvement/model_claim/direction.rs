@@ -90,6 +90,9 @@ pub(super) fn evaluate(claim: &Claim, args: &Args) -> Result<Value, String> {
         "stop_atr": claim.stop_atr,
         "cost_bps": args.cost_bps,
         "seed": args.seed,
+        "alpha": 0.05,
+        "primary_cells": args.primary_cells,
+        "corrected_alpha": 0.05 / args.primary_cells as f64,
         "n": metrics["n"],
         "clusters": metrics["clusters"],
         "effect": effect,
@@ -106,6 +109,7 @@ pub(super) fn evaluate(claim: &Claim, args: &Args) -> Result<Value, String> {
         "instruments": metrics["instruments"],
         "folds": metrics["folds"],
         "verdict": result["verdict"],
+        "campaign_verdict": result["verdict"],
         "result": result,
         "limitations": [
             "Direction/context evaluation reuses the registered model-prediction barrier evaluator.",

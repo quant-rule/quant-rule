@@ -13,7 +13,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 
 use super::{feasibility, model_eval, model_prediction, store};
-use interaction::{evaluate_indicator_direction, evaluate_interaction};
+use crate::research::stats::inverse_normal_cdf;
+use interaction::evaluate_interaction;
 use outcomes::{READING_METRICS, outcome_for};
 use stats::{
     Effect, cluster_count, contrast_se, mean, quintile_monotonicity, random_p, risk_lcbs, spearman,
@@ -96,7 +97,6 @@ pub fn run(args: &[String]) -> Result<(), String> {
     fs::create_dir_all(&parsed.out)
         .map_err(|error| format!("cannot create {}: {error}", parsed.out.display()))?;
     let document = match claim.claim_type.as_str() {
-        "direction" if claim.kind == "indicator" => evaluate_indicator_direction(&claim, &parsed)?,
         "context" if claim.metric == "interaction_delta" => evaluate_interaction(&claim, &parsed)?,
         "direction" | "context" => direction::evaluate(&claim, &parsed)?,
         "magnitude" | "risk" => evaluate_reading_claim(&claim, &parsed)?,
@@ -370,6 +370,33 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
         .collect();
     let effect = effect_for(claim, &entries, &all_entries, args.seed, args.random_draws);
     let verdict = verdict_for(claim, &entries, &effect);
+    let alpha = 0.05;
+    let corrected_alpha = alpha / args.primary_cells as f64;
+    let z_corrected = inverse_normal_cdf(1.0 - corrected_alpha / 2.0);
+    let (effect_lcb_corrected, effect_ucb_corrected) =
+        corrected_contrast_bounds(&effect, z_corrected);
+    let (rank_ic_lcb_corrected, top_bottom_ratio_lcb_corrected) =
+        if claim.claim_type == "risk" && claim.kind != "event" {
+            stats::risk_lcbs(
+                &entries,
+                claim.horizon,
+                args.seed,
+                args.random_draws,
+                corrected_alpha / 2.0,
+            )
+        } else {
+            (None, None)
+        };
+    let campaign_verdict = verdict_for_campaign(
+        claim,
+        &entries,
+        &effect,
+        effect_lcb_corrected,
+        effect_ucb_corrected,
+        rank_ic_lcb_corrected,
+        top_bottom_ratio_lcb_corrected,
+        corrected_alpha,
+    );
     Ok(json!({
         "schema": SCHEMA,
         "claim_id": claim.id,
@@ -381,19 +408,26 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
         "horizon_bars": claim.horizon,
         "cost_bps": args.cost_bps,
         "seed": args.seed,
+        "alpha": alpha,
+        "primary_cells": args.primary_cells,
+        "corrected_alpha": corrected_alpha,
         "n": entries.len(),
         "clusters": cluster_count(&entries, claim.horizon),
         "effect": effect.value,
         "effect_lcb": effect.lcb,
         "effect_ucb": effect.ucb,
+        "effect_lcb_corrected": effect_lcb_corrected,
+        "effect_ucb_corrected": effect_ucb_corrected,
         "effect_ratio": effect.ratio,
         "lcb_method": effect.lcb_method,
         "coverage": effect.coverage,
         "rank_ic": effect.rank_ic,
         "expected_direction": claim.expected_direction,
         "rank_ic_lcb": effect.rank_ic_lcb,
+        "rank_ic_lcb_corrected": rank_ic_lcb_corrected,
         "top_bottom_ratio": effect.top_bottom_ratio,
         "top_bottom_ratio_lcb": effect.top_bottom_ratio_lcb,
+        "top_bottom_ratio_lcb_corrected": top_bottom_ratio_lcb_corrected,
         "monotonicity": effect.monotonicity,
         "random_p": effect.random_p,
         "stability": if claim.claim_type == "risk" { risk_stability(&entries) } else { Value::Null },
@@ -408,6 +442,7 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
             })
         }).collect::<Vec<_>>(),
         "verdict": verdict,
+        "campaign_verdict": campaign_verdict,
         "criteria": {
             "min_effect": claim.min_effect,
             "calibration": claim.calibration,
@@ -664,7 +699,13 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
             .and_then(|(conditional, baseline)| {
                 (baseline.abs() > f64::EPSILON).then_some(conditional / baseline)
             });
-        let random_p = random_p(entries, all, seed, draws);
+        let random_p = random_p(
+            entries,
+            all,
+            seed,
+            draws,
+            claim.expected_direction == "decrease",
+        );
         let mut event_counts: BTreeMap<(usize, i64), usize> = BTreeMap::new();
         for entry in entries {
             *event_counts.entry((entry.bundle, entry.bar)).or_insert(0) += 1;
@@ -712,7 +753,8 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
     let rank_ic = spearman(&values, &outcomes);
     let top_bottom_ratio = top_bottom_ratio(entries);
     if claim.claim_type == "risk" {
-        let (rank_ic_lcb, top_bottom_ratio_lcb) = risk_lcbs(entries, claim.horizon, seed, draws);
+        let (rank_ic_lcb, top_bottom_ratio_lcb) =
+            risk_lcbs(entries, claim.horizon, seed, draws, 0.025);
         let monotonicity = quintile_monotonicity(entries);
         return Effect {
             value: rank_ic,
@@ -837,6 +879,75 @@ fn verdict_for(claim: &Claim, entries: &[Entry], effect: &Effect) -> Value {
     let lcb_ok = effect.lcb.is_none_or(|value| value > 0.0);
     json!(if effect_ok && lcb_ok { "pass" } else { "fail" })
 }
+fn corrected_contrast_bounds(effect: &Effect, z_corrected: f64) -> (Option<f64>, Option<f64>) {
+    let value = effect.value;
+    let (Some(value), Some(lcb), Some(ucb)) = (value, effect.lcb, effect.ucb) else {
+        return (None, None);
+    };
+    let margin = ((ucb - lcb) / 2.0) * (z_corrected / 1.96);
+    (Some(value - margin), Some(value + margin))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn verdict_for_campaign(
+    claim: &Claim,
+    entries: &[Entry],
+    effect: &Effect,
+    effect_lcb_corrected: Option<f64>,
+    effect_ucb_corrected: Option<f64>,
+    rank_ic_lcb_corrected: Option<f64>,
+    top_bottom_ratio_lcb_corrected: Option<f64>,
+    corrected_alpha: f64,
+) -> Value {
+    if entries.len() < 200 {
+        return json!("insufficient");
+    }
+    if claim.claim_type == "risk" {
+        let calibration = claim.calibration.as_ref().and_then(Value::as_object);
+        let target_coverage = calibration
+            .and_then(|calibration| calibration.get("target_coverage"))
+            .and_then(Value::as_f64);
+        let min_rank_ic = calibration
+            .and_then(|calibration| calibration.get("min_rank_ic"))
+            .and_then(Value::as_f64);
+        let min_ratio = calibration
+            .and_then(|calibration| calibration.get("min_ratio"))
+            .and_then(Value::as_f64);
+        let coverage_ok = target_coverage
+            .is_none_or(|minimum| effect.coverage.is_some_and(|value| value >= minimum));
+        let rank_ok = min_rank_ic.is_none_or(|minimum| {
+            effect.rank_ic.is_some_and(|value| value >= minimum)
+                && rank_ic_lcb_corrected.is_some_and(|value| value > 0.0)
+        });
+        let ratio_ok = min_ratio.is_none_or(|minimum| {
+            effect
+                .top_bottom_ratio
+                .is_some_and(|value| value >= minimum)
+                && top_bottom_ratio_lcb_corrected.is_some_and(|value| value > 1.0)
+        });
+        return json!(if coverage_ok && rank_ok && ratio_ok {
+            "pass"
+        } else {
+            "fail"
+        });
+    }
+    let minimum = claim.min_effect.unwrap_or(0.0);
+    let controls_ok = effect
+        .random_p
+        .is_none_or(|p_value| p_value <= corrected_alpha);
+    if !controls_ok {
+        return json!("fail");
+    }
+    if claim.expected_direction == "decrease" {
+        let effect_ok = effect.value.is_some_and(|value| value <= -minimum);
+        let ucb_ok = effect_ucb_corrected.is_none_or(|value| value < 0.0);
+        return json!(if effect_ok && ucb_ok { "pass" } else { "fail" });
+    }
+    let effect_ok = effect.value.is_some_and(|value| value >= minimum);
+    let lcb_ok = effect_lcb_corrected.is_none_or(|value| value > 0.0);
+    json!(if effect_ok && lcb_ok { "pass" } else { "fail" })
+}
+
 fn event_code(registry: &Path, id: &str) -> Result<u64, String> {
     let document = store::read_json(registry)?;
     document

@@ -216,6 +216,17 @@ model-tier evaluation and the Quant Validator; it never accepts a claim or
 enters production strategy selection. Production strategy parsing rejects
 pending, unaccepted, diagnostic, foreign, and probe references.
 
+Closed domain-model artifacts publish only their bound readings and owned
+events, so they omit the shared ATR outcome denominator and other models'
+context events. `qr-governance improvement evaluation-bundle` composes closed
+artifacts deterministically on the common bar identity into a research-only
+evaluation bundle; the runtime artifact contract is unchanged. A local domain
+artifact is generated through the application service use case with
+`cargo run -q -p quantrule-app --example model_report`. `model-claim` reports
+the nominal interval plus the campaign-corrected interval and `campaign_verdict`
+for multiple-testing control; indicator-state direction claims use the same
+`model-prediction` barrier evaluator as event direction claims.
+
 | Grade | Meaning | Allowed use |
 |---|---|---|
 | A | Passes the model checks and the pre-registered validation criteria | Usable in a strategy |

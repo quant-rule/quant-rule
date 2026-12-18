@@ -51,9 +51,9 @@
           "tests": []
         },
         "math": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_base::ema_row_contract"
+            "readings_golden::every_scalar_reading_matches_the_golden_values"
           ]
         },
         "spec": {
@@ -317,9 +317,9 @@
           "tests": []
         },
         "math": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_base_remaining_indicators::macd_row_contract"
+            "readings_golden::every_scalar_reading_matches_the_golden_values"
           ]
         },
         "spec": {
@@ -579,9 +579,9 @@
           "tests": []
         },
         "math": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_base_remaining_indicators::adx_row_contract"
+            "readings_golden::every_scalar_reading_matches_the_golden_values"
           ]
         },
         "spec": {
