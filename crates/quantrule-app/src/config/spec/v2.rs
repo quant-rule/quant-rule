@@ -29,6 +29,27 @@ pub struct ParsedModelSpecV2 {
     /// Panel instrument -> source path as written, excluding the evaluated
     /// instrument. The shell resolves each path against the spec file.
     pub panel_sources: BTreeMap<String, String>,
+    /// Optional per-instrument canonical metadata declared under
+    /// `panel.metadata`; omitted fields inherit the run configuration and are
+    /// recorded as inherited in provenance.
+    pub panel_metadata: BTreeMap<String, PanelSourceMetadata>,
+}
+
+/// Optional canonical metadata declared for one panel instrument.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct PanelSourceMetadata {
+    /// Price quotation/denomination override.
+    pub price_denomination: Option<String>,
+    /// Volume denomination override.
+    pub volume_denomination: Option<String>,
+    /// Timestamp convention override (`open` or `close`).
+    pub timestamp_convention: Option<String>,
+    /// Adjustment policy override.
+    pub adjustment_policy: Option<String>,
+    /// Frozen universe membership version override.
+    pub universe_version: Option<String>,
+    /// Session calendar/timezone description override.
+    pub session_calendar: Option<String>,
 }
 
 /// Parses and validates a `quantrule.model-spec/v2` document.
@@ -97,7 +118,7 @@ pub fn parse_model_spec_v2(text: &str) -> Result<ParsedModelSpecV2, SpecParseErr
         base.validate()
             .map_err(|error| SpecParseError::new(format!("a v2 condition is invalid: {error}")))?;
     }
-    let (panel_instruments, panel_sources) = parse_panel(object, &instrument)?;
+    let (panel_instruments, panel_sources, panel_metadata) = parse_panel(object, &instrument)?;
     let session = parse_session(object.get("session"))?;
     let spec = ModelSpecV2 {
         schema: schema.to_string(),
@@ -118,6 +139,7 @@ pub fn parse_model_spec_v2(text: &str) -> Result<ParsedModelSpecV2, SpecParseErr
     Ok(ParsedModelSpecV2 {
         spec,
         panel_sources,
+        panel_metadata,
     })
 }
 
@@ -367,15 +389,21 @@ fn resolve_event(id: &str, registry: &Registry) -> Result<SpecEventCode, SpecPar
     })
 }
 
+type ParsedPanel = (
+    Vec<String>,
+    BTreeMap<String, String>,
+    BTreeMap<String, PanelSourceMetadata>,
+);
+
 fn parse_panel(
     object: &Map<String, Value>,
     instrument: &str,
-) -> Result<(Vec<String>, BTreeMap<String, String>), SpecParseError> {
+) -> Result<ParsedPanel, SpecParseError> {
     let Some(value) = object.get("panel") else {
-        return Ok((Vec::new(), BTreeMap::new()));
+        return Ok((Vec::new(), BTreeMap::new(), BTreeMap::new()));
     };
     let panel = as_object(value, "panel")?;
-    allow_only(panel, &["leader", "sources"], "panel")?;
+    allow_only(panel, &["leader", "sources", "metadata"], "panel")?;
     let leader = non_empty(panel, "leader", "panel")?;
     let sources = as_object(field(panel, "sources", "panel")?, "panel.sources")?;
     if sources.is_empty() {
@@ -412,7 +440,61 @@ fn parse_panel(
             names.push(name.clone());
         }
     }
-    Ok((names, paths))
+    let mut metadata = BTreeMap::new();
+    if let Some(value) = panel.get("metadata") {
+        let entries = as_object(value, "panel.metadata")?;
+        for (name, value) in entries {
+            if !paths.contains_key(name) && name != instrument {
+                return Err(SpecParseError::new(format!(
+                    "panel.metadata names unknown panel instrument {name}"
+                )));
+            }
+            let entry = as_object(value, "panel.metadata entry")?;
+            allow_only(
+                entry,
+                &[
+                    "price_denomination",
+                    "volume_denomination",
+                    "timestamp_convention",
+                    "adjustment_policy",
+                    "universe_version",
+                    "session_calendar",
+                ],
+                "panel.metadata entry",
+            )?;
+            let text = |key: &str| -> Result<Option<String>, SpecParseError> {
+                entry
+                    .get(key)
+                    .map(|value| {
+                        let value = as_str(value, key)?;
+                        if value.trim().is_empty() {
+                            return Err(SpecParseError::new(format!(
+                                "panel.metadata {name}.{key} is empty"
+                            )));
+                        }
+                        Ok(value.to_string())
+                    })
+                    .transpose()
+            };
+            let metadata_entry = PanelSourceMetadata {
+                price_denomination: text("price_denomination")?,
+                volume_denomination: text("volume_denomination")?,
+                timestamp_convention: text("timestamp_convention")?,
+                adjustment_policy: text("adjustment_policy")?,
+                universe_version: text("universe_version")?,
+                session_calendar: text("session_calendar")?,
+            };
+            if let Some(convention) = &metadata_entry.timestamp_convention
+                && !matches!(convention.as_str(), "open" | "close")
+            {
+                return Err(SpecParseError::new(
+                    "panel.metadata timestamp_convention must be open or close",
+                ));
+            }
+            metadata.insert(name.clone(), metadata_entry);
+        }
+    }
+    Ok((names, paths, metadata))
 }
 
 fn parse_session(value: Option<&Value>) -> Result<Option<SessionConfig>, SpecParseError> {
@@ -544,6 +626,16 @@ mod tests {
           "BTC": "../btc.csv",
           "SP500": "../sp500.csv",
           "EURUSD": "../eurusd.csv"
+        },
+        "metadata": {
+          "BTC": {
+            "price_denomination": "USDT",
+            "volume_denomination": "BTC",
+            "timestamp_convention": "open",
+            "adjustment_policy": "raw",
+            "universe_version": "panel-2026-12-17",
+            "session_calendar": "utc-24x7"
+          }
         }
       },
       "session": {
@@ -572,6 +664,9 @@ mod tests {
         );
         assert_eq!(parsed.panel_sources.len(), 3);
         assert!(!parsed.panel_sources.contains_key("XAU"));
+        let btc = parsed.panel_metadata.get("BTC").expect("BTC metadata");
+        assert_eq!(btc.price_denomination.as_deref(), Some("USDT"));
+        assert_eq!(btc.timestamp_convention.as_deref(), Some("open"));
         assert!(parsed.spec.session.is_some());
     }
 
