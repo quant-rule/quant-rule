@@ -321,6 +321,20 @@ pub trait RunStore: Send + Sync {
         stages: Vec<StageProgress>,
     ) -> BoxFuture<Result<RunRecord, RunStoreError>>;
 
+    /// Record the computed artifact set, digest, and optional model selection.
+    fn computed_with_selection(
+        &self,
+        run_id: String,
+        term: u64,
+        digest: Digest,
+        artifacts: Vec<ArtifactRef>,
+        stages: Vec<StageProgress>,
+        model_selection: Option<quantrule_api::ModelSelectionManifest>,
+    ) -> BoxFuture<Result<RunRecord, RunStoreError>> {
+        let _ = model_selection;
+        self.computed(run_id, term, digest, artifacts, stages)
+    }
+
     /// Mark a run succeeded with its artifacts and final digest.
     ///
     /// `term` is the worker attempt's run lease term; `leader_term` is the

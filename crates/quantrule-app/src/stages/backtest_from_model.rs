@@ -34,6 +34,27 @@ pub struct BacktestFromModelRequest<'a> {
     pub model_reference: Option<&'a [u8]>,
 }
 
+/// One multi-model staged backtest request.
+pub struct BacktestFromModelsRequest<'a> {
+    /// The run configuration path.
+    pub config: &'a Path,
+    /// The strategy configuration path.
+    pub strategy: &'a Path,
+    /// The materialized model bundle directories, in canonical model order.
+    pub models: &'a [PathBuf],
+    /// The reference-only model-selection manifest bytes, when present.
+    pub selection: Option<&'a [u8]>,
+    /// The output root; the run configuration's root when `None`.
+    pub out: Option<&'a Path>,
+    /// The catalog configuration hash, when the materialized config rewrote a
+    /// data source path.
+    pub config_hash: Option<&'a str>,
+    /// The content identity of the input candles, when the caller knows it.
+    pub data_version_digest: Option<&'a str>,
+    /// The primary model bundle's provenance bytes, when already verified.
+    pub model_reference: Option<&'a [u8]>,
+}
+
 /// Refuse a strategy condition that names an event the model bundle does not
 /// publish.
 fn validate_event_availability(
@@ -206,6 +227,124 @@ pub fn run_resolved(
         strategy_config,
         strategy_config_id,
         signal_rows,
+        data_version_digest,
+        &feed,
+        &root,
+    )
+}
+
+/// Runs strategy, execution, and portfolio from one or more published model
+/// bundles.
+///
+/// The merged bundle feeds the shared strategy stage loop; the primary model
+/// bundle is preserved under `model/` for the legacy report readers and the
+/// reference-only selection manifest is written beside it.
+///
+/// # Errors
+///
+/// Returns [`BacktestRunError`] when the config, strategy, model bundles, stage
+/// bundle, manifest, or writer fails.
+pub fn run_models(
+    request: &BacktestFromModelsRequest<'_>,
+) -> Result<BacktestOutcome, BacktestRunError> {
+    let mut config = RunConfig::load(request.config).map_err(BacktestRunError::Config)?;
+    if let Some(hash) = request.config_hash {
+        config.config_hash = hash.to_owned();
+    }
+    let (strategy_config, strategy_config_id) =
+        crate::config::load_strategy(request.strategy).map_err(BacktestRunError::StrategyConfig)?;
+    run_resolved_models(
+        &config,
+        &strategy_config,
+        &strategy_config_id,
+        request.models,
+        request.selection,
+        request.model_reference,
+        request.out,
+        request.data_version_digest,
+    )
+}
+
+/// Runs the staged backtest from an already-resolved run over several model
+/// bundles.
+///
+/// # Errors
+///
+/// Returns [`BacktestRunError`] when the merged model bundle, context, stage
+/// bundle, manifest, or writer fails.
+#[allow(clippy::too_many_arguments)]
+pub fn run_resolved_models(
+    config: &RunConfig,
+    strategy_config: &StrategyConfig,
+    strategy_config_id: &str,
+    models: &[PathBuf],
+    selection: Option<&[u8]>,
+    model_reference: Option<&[u8]>,
+    out: Option<&Path>,
+    data_version_digest: Option<&str>,
+) -> Result<BacktestOutcome, BacktestRunError> {
+    let out = out.map_or_else(|| config.output_root.clone(), Path::to_path_buf);
+    let root = out.join("backtest");
+    render_report::ensure_available(&root).map_err(BacktestRunError::Bundle)?;
+    let paths: Vec<&Path> = models.iter().map(PathBuf::as_path).collect();
+    let bundle = ModelBundle::load_many(&paths)
+        .map_err(|error| BacktestRunError::Model(error.to_string()))?;
+    let execution = u64::from(config.execution.fill_timeframe.seconds());
+    if data_version_digest.is_none()
+        && !labels_compatible(&config.data.data_version, &bundle.data_version)
+    {
+        return Err(BacktestRunError::DataIdentity {
+            expected: config.data.data_version.clone(),
+            found: bundle.data_version.clone(),
+        });
+    }
+    validate_context(strategy_config, Some(execution), |timeframe| {
+        bundle.contains_timeframe(timeframe)
+    })
+    .map_err(BacktestRunError::Context)?;
+    if !bundle.contains_timeframe(execution) {
+        return Err(BacktestRunError::MissingTimeframe {
+            timeframe_secs: execution,
+        });
+    }
+    validate_event_availability(strategy_config, &bundle)?;
+    let model_dir = root.join("model");
+    std::fs::create_dir_all(&model_dir).map_err(|error| {
+        BacktestRunError::Model(format!(
+            "cannot create the model reference directory {}: {error}",
+            model_dir.display()
+        ))
+    })?;
+    match model_reference {
+        Some(provenance) => {
+            std::fs::write(model_dir.join("provenance.json"), provenance).map_err(|error| {
+                BacktestRunError::Model(format!(
+                    "cannot write the model reference {}: {error}",
+                    model_dir.join("provenance.json").display()
+                ))
+            })?;
+        }
+        None => {
+            let primary = models.first().ok_or_else(|| {
+                BacktestRunError::Model("the multi-model request names no model".to_owned())
+            })?;
+            copy_bundle(primary, &model_dir)?;
+        }
+    }
+    if let Some(bytes) = selection {
+        std::fs::write(model_dir.join("selection.json"), bytes).map_err(|error| {
+            BacktestRunError::Model(format!(
+                "cannot write the model selection {}: {error}",
+                model_dir.join("selection.json").display()
+            ))
+        })?;
+    }
+    let feed = BundleFeed::new(&bundle, execution);
+    run_stages(
+        config,
+        strategy_config,
+        strategy_config_id,
+        None,
         data_version_digest,
         &feed,
         &root,

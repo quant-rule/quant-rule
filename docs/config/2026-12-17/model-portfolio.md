@@ -84,10 +84,21 @@ Rules:
   reinterpret v11. Multi-model stages consume a canonical sorted set of one or
   more frozen model artifacts (`model_artifact` or `model_artifacts` input), and
   the strategy stage emits a `selection.json` model-selection manifest with the
-  exact upstream artifacts, identities, and baseline references. Strategy-pack
-  v12 selection is parsed by the shared strategy parser; the coupled-run
-  multi-model run configuration and worker fan-out remain open orchestration
-  work.
+  exact upstream artifacts, identities, and baseline references.
+- A coupled `quantrule.run/v4` config may declare `models` (unique executable
+  model identities, sorted); when its strategy is v12 the two selections must
+  agree and `model_id` must be one of them. The evidence submit route validates
+  the selection, checks accepted baselines, and records the sorted joined
+  `model_version`.
+- The backtest worker fans out one reference-only model-bundle request per
+  selected identity concurrently (`data_version`, `config_id`, `model_id`),
+  folds results in sorted identity order, and writes `model/selection.json`
+  plus per-model artifact references (`model/*`, `models/01/*`, ...). A failed
+  or missing required model blocks publication; the run row records
+  `model_selection`. The digest is invariant to completion order and worker
+  count; migration `0039_run_model_selection` adds the nullable
+  `runs.runs.model_selection` jsonb column and is compatible with the previous
+  image during rollback (leave the schema expanded).
 
 ## 3. Compatibility
 

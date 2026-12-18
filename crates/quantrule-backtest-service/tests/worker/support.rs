@@ -215,7 +215,7 @@ static NEXT_TEMP: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::n
 pub struct TempDir(std::path::PathBuf);
 
 impl TempDir {
-    fn new(label: &str) -> Self {
+    pub fn new(label: &str) -> Self {
         Self(std::env::temp_dir().join(format!(
             "quantrule-worker-test-{label}-{}-{}",
             std::process::id(),
@@ -223,7 +223,7 @@ impl TempDir {
         )))
     }
 
-    fn path(&self) -> &Path {
+    pub fn path(&self) -> &Path {
         &self.0
     }
 }
@@ -767,11 +767,12 @@ pub struct FixedModel {
 }
 
 impl ModelClient for FixedModel {
-    fn bundle(
+    fn bundle_for_model(
         &self,
         _profile: ProfileId,
         _data_version: Digest,
         _config_id: String,
+        _model_id: Option<String>,
     ) -> BoxFuture<Result<ModelBundleManifest, ClientError>> {
         let manifest = self.manifest.clone();
         Box::pin(async move { Ok(manifest) })
@@ -779,11 +780,12 @@ impl ModelClient for FixedModel {
 }
 
 impl ModelClient for FailingModel {
-    fn bundle(
+    fn bundle_for_model(
         &self,
         _profile: ProfileId,
         _data_version: Digest,
         _config_id: String,
+        _model_id: Option<String>,
     ) -> BoxFuture<Result<ModelBundleManifest, ClientError>> {
         let error = self.error.clone();
         Box::pin(async move { Err(error) })

@@ -509,6 +509,8 @@ async fn event_batch(
 struct ModelBundleRequest {
     data_version: Digest,
     config_id: String,
+    #[serde(default)]
+    model_id: Option<String>,
 }
 
 /// Compute the model once, store the bundle artifacts, and return the manifest.
@@ -529,10 +531,25 @@ async fn compute_bundle(
         data_version,
         config_id,
         config_hash,
-        config,
-        model,
+        mut config,
+        mut model,
         bytes,
     } = inputs;
+    if let Some(model_id) = request.model_id {
+        let identity = quantrule_api::Identity::parse(&model_id)
+            .map_err(|error| failure(ErrorCode::ConfigInvalid, error.reason().to_owned()))?;
+        if identity.kind() != quantrule_api::IdentityKind::Model
+            || quantrule_model::candidate_model(identity.line()).is_none()
+            || !quantrule_model::is_executable_model(identity.line())
+        {
+            return Err(failure(
+                ErrorCode::ConfigInvalid,
+                format!("{model_id} is not an executable candidate domain model"),
+            ));
+        }
+        config.model_id = Some(model_id.clone());
+        model.model_id = Some(model_id);
+    }
 
     let objects = state
         .objects

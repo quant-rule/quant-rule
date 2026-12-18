@@ -22,13 +22,25 @@ use crate::client::{
 /// The worker materializes the referenced objects from the object store and
 /// never recomputes the model.
 pub trait ModelClient: Send + Sync {
+    /// Compute or reuse one model bundle for a profile's dataset, config, and
+    /// optional selected model identity override.
+    fn bundle_for_model(
+        &self,
+        profile: ProfileId,
+        data_version: Digest,
+        config_id: String,
+        model_id: Option<String>,
+    ) -> BoxFuture<Result<ModelBundleManifest, ClientError>>;
+
     /// Compute or reuse one model bundle for a profile's dataset and config.
     fn bundle(
         &self,
         profile: ProfileId,
         data_version: Digest,
         config_id: String,
-    ) -> BoxFuture<Result<ModelBundleManifest, ClientError>>;
+    ) -> BoxFuture<Result<ModelBundleManifest, ClientError>> {
+        self.bundle_for_model(profile, data_version, config_id, None)
+    }
 }
 
 /// The body of one internal model-bundle request.
@@ -36,6 +48,8 @@ pub trait ModelClient: Send + Sync {
 struct BundleRequest<'a> {
     data_version: &'a Digest,
     config_id: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    model_id: Option<&'a str>,
 }
 
 /// Build the internal model-bundle request the service expects.
@@ -43,10 +57,12 @@ fn bundle_request(
     profile: &ProfileId,
     data_version: &Digest,
     config_id: &str,
+    model_id: Option<&str>,
 ) -> Result<ServiceRequest, ClientError> {
     let request = BundleRequest {
         data_version,
         config_id,
+        model_id,
     };
     let body = serde_json::to_vec(&request).map_err(|error| ClientError::InvalidResponse {
         service: Service::Model,
@@ -57,15 +73,16 @@ fn bundle_request(
 }
 
 impl ModelClient for HttpServiceClient {
-    fn bundle(
+    fn bundle_for_model(
         &self,
         profile: ProfileId,
         data_version: Digest,
         config_id: String,
+        model_id: Option<String>,
     ) -> BoxFuture<Result<ModelBundleManifest, ClientError>> {
         let client = self.clone();
         Box::pin(async move {
-            let request = bundle_request(&profile, &data_version, &config_id)?;
+            let request = bundle_request(&profile, &data_version, &config_id, model_id.as_deref())?;
             let response = client
                 .send_with_deadline(Service::Model, request, MODEL_COMPUTE_TIMEOUT)
                 .await?;
@@ -87,7 +104,7 @@ impl ModelClient for HttpServiceClient {
 }
 
 type Bundles =
-    std::sync::Arc<std::sync::Mutex<BTreeMap<(String, String, String), ModelBundleManifest>>>;
+    std::sync::Arc<std::sync::Mutex<BTreeMap<(String, String, String), Vec<ModelBundleManifest>>>>;
 
 /// An in-memory model service, for worker tests.
 #[derive(Debug, Clone, Default)]
@@ -113,7 +130,9 @@ impl MemoryModel {
         self.bundles
             .lock()
             .expect("the bundle lock")
-            .insert(key, manifest);
+            .entry(key)
+            .or_default()
+            .push(manifest);
     }
 
     /// How many bundle requests this fake has answered.
@@ -124,33 +143,42 @@ impl MemoryModel {
 }
 
 impl ModelClient for MemoryModel {
-    fn bundle(
+    fn bundle_for_model(
         &self,
         profile: ProfileId,
         data_version: Digest,
         config_id: String,
+        model_id: Option<String>,
     ) -> BoxFuture<Result<ModelBundleManifest, ClientError>> {
         let bundles = std::sync::Arc::clone(&self.bundles);
         let calls = std::sync::Arc::clone(&self.calls);
         Box::pin(async move {
             *calls.lock().expect("the call lock") += 1;
-            bundles
-                .lock()
-                .map_err(|_| ClientError::InvalidResponse {
-                    service: Service::Model,
-                    message: "the model lock is poisoned".to_owned(),
-                })?
+            let guard = bundles.lock().map_err(|_| ClientError::InvalidResponse {
+                service: Service::Model,
+                message: "the model lock is poisoned".to_owned(),
+            })?;
+            let found = guard
                 .get(&(
                     profile.as_str().to_owned(),
                     data_version.to_string(),
                     config_id,
                 ))
-                .cloned()
-                .ok_or(ClientError::Status {
-                    service: Service::Model,
-                    status: 404,
-                    message: "the model bundle is unknown".to_owned(),
-                })
+                .and_then(|manifests| {
+                    manifests
+                        .iter()
+                        .find(|manifest| {
+                            model_id
+                                .as_deref()
+                                .is_none_or(|model_id| manifest.model_version == model_id)
+                        })
+                        .cloned()
+                });
+            found.ok_or(ClientError::Status {
+                service: Service::Model,
+                status: 404,
+                message: "the model bundle is unknown".to_owned(),
+            })
         })
     }
 }
@@ -183,7 +211,7 @@ mod tests {
         let profile = ProfileId::parse("default").expect("profile");
         let version = Digest::sha256(b"data");
         let request =
-            bundle_request(&profile, &version, "cfg_1").expect("the bundle request builds");
+            bundle_request(&profile, &version, "cfg_1", None).expect("the bundle request builds");
         assert_eq!(request.method, crate::client::Method::Post);
         assert_eq!(request.path, "/internal/v1/model/bundle");
         assert_eq!(
@@ -196,6 +224,14 @@ mod tests {
         let body: serde_json::Value = serde_json::from_slice(&request.body).expect("body");
         assert_eq!(body["data_version"], version.to_string());
         assert_eq!(body["config_id"], "cfg_1");
+        assert!(body.get("model_id").is_none());
+
+        let selected = bundle_request(&profile, &version, "cfg_1", Some("model:trend@2026-12-17"))
+            .expect("the selected bundle request builds");
+        let body: serde_json::Value =
+            serde_json::from_slice(&selected.body).expect("selected body");
+        assert_eq!(body["model_id"], "model:trend@2026-12-17");
+        assert_eq!(body.as_object().map(serde_json::Map::len), Some(3));
     }
 
     #[tokio::test(start_paused = true)]

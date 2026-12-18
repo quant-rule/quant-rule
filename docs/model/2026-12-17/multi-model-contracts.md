@@ -115,6 +115,15 @@ Scoped output is tested against the filtered full-run output, repeated and
 reordered execution, and a shortened-series causality prefix for every
 single-series domain line; cross-asset keeps the v2 panel computation.
 
+A coupled multi-model run declares one or more selected identities in
+`run.json.models` (matching its v12 strategy when present). The backtest worker
+requests each model bundle concurrently with a reference-only
+`{data_version, config_id, model_id}` request, fans the verified artifacts into
+`model/*` and `models/<index>/*`, writes `model/selection.json` plus the run
+row's `model_selection`, and fan-in folds in sorted identity order. One missing
+or failed required model blocks publication; completion order and worker count
+cannot change the canonical digest.
+
 Base bar identity columns are `timeframe_secs`, `bar`, `timestamp`, `open`,
 `high`, `low`, `close`, `volume`. Domain-only progression and London session
 columns are appended only to domain artifacts; `pivots` confirmed levels remain

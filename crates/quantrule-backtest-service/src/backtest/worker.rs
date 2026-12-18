@@ -15,7 +15,9 @@ use std::sync::Arc;
 use quantrule_api::{Digest, ProfileId, RunState, StageName};
 use quantrule_app::config::RunConfig;
 use quantrule_app::service::AppService;
-use quantrule_app::stages::backtest_from_model::BacktestFromModelRequest;
+use quantrule_app::stages::backtest_from_model::{
+    BacktestFromModelRequest, BacktestFromModelsRequest,
+};
 use quantrule_service_api::{RunClaimOutcome, RunManifest};
 
 use crate::backtest::Workspace;
@@ -23,12 +25,14 @@ use crate::backtest::model_input::{
     ModelRead, load_model_artifacts, load_promoted_model, verify_manifest,
 };
 use crate::backtest::resolve::{ReferenceRead, resolve_v5_references};
+use crate::backtest::worker::multi::{MultiModelRun, MultiRead};
 use quantrule_runtime::client::ClientError;
 use quantrule_runtime::queue::ROUTING_COMPUTED;
 
 mod artifacts;
 mod failure;
 mod lease;
+mod multi;
 mod types;
 
 pub use artifacts::publish_artifacts;
@@ -38,6 +42,11 @@ use artifacts::{
 use failure::{client_failure, exhaust, fail, retry_or_exhaust};
 use lease::{LeaseHeartbeat, stopped};
 pub use types::{ProcessOutcome, WorkerError, WorkerServices};
+
+enum MultiModelRunOrSingle {
+    Single(crate::backtest::model_input::ModelMaterial),
+    Multi(Box<MultiModelRun>),
+}
 
 /// Process one `run.requested` run id.
 ///
@@ -229,6 +238,25 @@ pub async fn process(
         .await;
     }
 
+    let selection = match quantrule_app::config::bundle_model_selection(&config.files) {
+        Ok(selection) => selection,
+        Err(message) => {
+            return fail(services, &run_id, term, &message, StageName::Model).await;
+        }
+    };
+    let multi_selection = selection
+        .as_ref()
+        .filter(|selection| selection.models.len() > 1);
+    if multi_selection.is_some() && record.model_artifact_id.is_some() {
+        return fail(
+            services,
+            &run_id,
+            term,
+            "a promoted single-model artifact cannot seed a multi-model run",
+            StageName::Model,
+        )
+        .await;
+    }
     let workspace_config = config.clone();
     let workspace =
         match tokio::task::spawn_blocking(move || Workspace::create(&workspace_config, &bytes))
@@ -262,7 +290,37 @@ pub async fn process(
     if stopped(&lease, services, &run_id).await? {
         return Ok(ProcessOutcome::Skipped);
     }
-    let material = if let Some(artifact_id) = record.model_artifact_id.as_ref() {
+    let prepared = if let Some(selection) = multi_selection {
+        match multi::prepare(
+            services,
+            &record,
+            &workspace,
+            &expected_model_input,
+            selection,
+        )
+        .await
+        {
+            Ok(run) => MultiModelRunOrSingle::Multi(Box::new(run)),
+            Err(MultiRead::Client(error)) => {
+                return client_failure(services, &run_id, term, &error, attempts, StageName::Model)
+                    .await;
+            }
+            Err(MultiRead::Store(message)) => {
+                return retry_or_exhaust(
+                    services,
+                    &run_id,
+                    term,
+                    &message,
+                    attempts,
+                    StageName::Model,
+                )
+                .await;
+            }
+            Err(MultiRead::Mismatch(message)) => {
+                return fail(services, &run_id, term, &message, StageName::Model).await;
+            }
+        }
+    } else if let Some(artifact_id) = record.model_artifact_id.as_ref() {
         match load_promoted_model(
             profile.clone(),
             artifact_id.clone(),
@@ -273,7 +331,7 @@ pub async fn process(
         )
         .await
         {
-            Ok(material) => material,
+            Ok(material) => MultiModelRunOrSingle::Single(material),
             Err(ModelRead::Store(message)) => {
                 return retry_or_exhaust(
                     services,
@@ -316,7 +374,7 @@ pub async fn process(
         )
         .await
         {
-            Ok(material) => material,
+            Ok(material) => MultiModelRunOrSingle::Single(material),
             Err(ModelRead::Store(message)) => {
                 return retry_or_exhaust(
                     services,
@@ -333,26 +391,43 @@ pub async fn process(
             }
         }
     };
-    let model_provenance = material.provenance;
-    let model_artifacts = material.artifacts;
+    let (model_provenance, model_artifacts, multi_run) = match prepared {
+        MultiModelRunOrSingle::Single(material) => (material.provenance, material.artifacts, None),
+        MultiModelRunOrSingle::Multi(run) => (
+            run.primary_provenance.clone(),
+            run.primary_artifacts.clone(),
+            Some(run),
+        ),
+    };
 
-    let v5_references = match resolve_v5_references(
-        &profile,
-        &record,
-        &config,
-        &model_provenance,
-        &model_artifacts,
-        services.data.as_ref(),
-    )
-    .await
-    {
-        Ok(references) => references,
-        Err(ReferenceRead::Store(message)) => {
-            return retry_or_exhaust(services, &run_id, term, &message, attempts, StageName::Data)
+    let v5_references = if multi_run.is_some() {
+        None
+    } else {
+        match resolve_v5_references(
+            &profile,
+            &record,
+            &config,
+            &model_provenance,
+            &model_artifacts,
+            services.data.as_ref(),
+        )
+        .await
+        {
+            Ok(references) => references,
+            Err(ReferenceRead::Store(message)) => {
+                return retry_or_exhaust(
+                    services,
+                    &run_id,
+                    term,
+                    &message,
+                    attempts,
+                    StageName::Data,
+                )
                 .await;
-        }
-        Err(ReferenceRead::Mismatch(message)) => {
-            return fail(services, &run_id, term, &message, StageName::Data).await;
+            }
+            Err(ReferenceRead::Mismatch(message)) => {
+                return fail(services, &run_id, term, &message, StageName::Data).await;
+            }
         }
     };
 
@@ -360,10 +435,33 @@ pub async fn process(
     if stopped(&lease, services, &run_id).await? {
         return Ok(ProcessOutcome::Skipped);
     }
+    let computed_selection = multi_run.as_ref().map(|run| run.selection.clone());
     let run_path = workspace.run_config();
     let model_path = workspace.model();
     let out = workspace.out();
-    let outcome = if let Some(references) = v5_references {
+    let outcome = if let Some(run) = multi_run.as_ref() {
+        let models = run.model_dirs.clone();
+        let selection = run.selection_bytes.clone();
+        let reference = run.primary_provenance.clone();
+        let strategy_path = workspace.strategy();
+        let config_hash = record.config_hash.to_string();
+        let data_version_digest = record.data_version.to_string();
+        let out = out.clone();
+        let run_path = run_path.clone();
+        tokio::task::spawn_blocking(move || {
+            AppService::run_backtest_from_models(&BacktestFromModelsRequest {
+                config: &run_path,
+                strategy: &strategy_path,
+                models: &models,
+                selection: Some(&selection),
+                out: Some(&out),
+                config_hash: Some(&config_hash),
+                data_version_digest: Some(&data_version_digest),
+                model_reference: Some(&reference),
+            })
+        })
+        .await
+    } else if let Some(references) = v5_references {
         let mut resolved = match RunConfig::load_with(&run_path, &references) {
             Ok(config) => config,
             Err(error) => {
@@ -459,12 +557,20 @@ pub async fn process(
         return Ok(ProcessOutcome::Skipped);
     }
     let artifacts = match publish_artifacts(&services.objects, &outcome.root).await {
-        Ok(artifacts) => match merge_model_artifacts(artifacts, model_artifacts) {
-            Ok(artifacts) => artifacts,
-            Err(message) => {
-                return fail(services, &run_id, term, &message, StageName::Backtest).await;
+        Ok(artifacts) => {
+            let merged = match multi_run {
+                Some(run) => {
+                    multi::merge_artifacts(artifacts, run.primary_artifacts, run.extra_artifacts)
+                }
+                None => merge_model_artifacts(artifacts, model_artifacts),
+            };
+            match merged {
+                Ok(artifacts) => artifacts,
+                Err(message) => {
+                    return fail(services, &run_id, term, &message, StageName::Backtest).await;
+                }
             }
-        },
+        }
         Err(error) => {
             return retry_or_exhaust(
                 services,
@@ -510,12 +616,13 @@ pub async fn process(
     }
     let record = match services
         .evidence
-        .computed(
+        .computed_with_selection(
             run_id.clone(),
             term,
             run_manifest.digest.clone(),
             run_manifest.refs(),
             computed_stages(),
+            computed_selection,
         )
         .await
     {

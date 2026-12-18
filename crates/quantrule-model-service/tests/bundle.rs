@@ -220,3 +220,63 @@ async fn an_unknown_dataset_is_not_found_internally() {
     let text = String::from_utf8(body_bytes(response).await).expect("utf8");
     assert!(text.contains("dataset.not_found"), "{text}");
 }
+
+#[tokio::test]
+async fn a_domain_line_override_builds_its_scoped_bundle() {
+    let seed = seed().await;
+    let state = state(&seed);
+    let response = router(std::sync::Arc::clone(&state))
+        .oneshot(
+            Request::post("/internal/v1/model/bundle")
+                .header(PROFILE_HEADER, "default")
+                .header("content-type", "application/json")
+                .body(Body::from(
+                    serde_json::json!({
+                        "data_version": seed.data_version.clone(),
+                        "config_id": "cfg_valid",
+                        "model_id": "model:trend@2026-12-17",
+                    })
+                    .to_string(),
+                ))
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    let status = response.status();
+    if status != StatusCode::OK {
+        let body = body_bytes(response).await;
+        panic!("status {status}: {}", String::from_utf8_lossy(&body));
+    }
+    let manifest: ModelBundleManifest =
+        serde_json::from_slice(&body_bytes(response).await).expect("manifest");
+    assert_eq!(manifest.model_version, "model:trend@2026-12-17");
+    let names: Vec<&str> = manifest
+        .artifacts
+        .iter()
+        .map(|artifact| artifact.name.as_str())
+        .collect();
+    assert_eq!(names, vec!["events.csv", "provenance.json", "readings.csv"]);
+
+    let second = router(state)
+        .oneshot(
+            Request::post("/internal/v1/model/bundle")
+                .header(PROFILE_HEADER, "default")
+                .header("content-type", "application/json")
+                .body(Body::from(
+                    serde_json::json!({
+                        "data_version": seed.data_version.clone(),
+                        "config_id": "cfg_valid",
+                        "model_id": "model:volatility@2026-12-17",
+                    })
+                    .to_string(),
+                ))
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(second.status(), StatusCode::OK);
+    let second: ModelBundleManifest =
+        serde_json::from_slice(&body_bytes(second).await).expect("manifest");
+    assert_eq!(second.model_version, "model:volatility@2026-12-17");
+    assert_ne!(second.manifest_key, manifest.manifest_key);
+}

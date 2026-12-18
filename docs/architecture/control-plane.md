@@ -124,9 +124,9 @@ A promoted run appends the tagged frozen model component:
 run_id = sha256(.. full components .. ‖ "model-artifact" ‖ model_artifact_id)
 ```
 
-The full-run id is unchanged. A promoted run is distinct from the same full run,
-records `model_artifact_id` on the run row, and can still produce the same
-canonical digest.
+The full-run id is unchanged. A promoted run records `model_artifact_id`; a
+multi-model run records `model_selection` and joins sorted model identities in
+`model_version`. Both still produce the same canonical digest.
 
 - The first submission returns `202`; an existing `run_id` returns `200`.
 - The run row and `run.requested`, and the stage row and `stage.requested`,

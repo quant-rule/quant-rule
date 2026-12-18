@@ -108,6 +108,24 @@ fn stage_status(value: &str) -> Result<quantrule_api::StageStatus, crate::runs::
     })
 }
 
+async fn load_model_selection(
+    pool: &PgPool,
+    run_id: &str,
+) -> Result<Option<quantrule_api::ModelSelectionManifest>, crate::runs::RunStoreError> {
+    let row: Option<(Option<String>,)> =
+        sqlx::query_as("SELECT model_selection::text FROM runs.runs WHERE run_id = $1")
+            .bind(run_id)
+            .fetch_optional(pool)
+            .await
+            .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+    row.and_then(|(text,)| text)
+        .map(|text| serde_json::from_str(&text))
+        .transpose()
+        .map_err(|error| {
+            crate::runs::RunStoreError(format!("a stored model selection is malformed: {error}"))
+        })
+}
+
 pub(crate) async fn load_run_rows(
     pool: &PgPool,
     profile: Option<&str>,
@@ -234,6 +252,7 @@ pub(crate) async fn load_run_rows(
             crate::runs::RunStoreError("a stored lease term is negative".to_owned())
         })?,
         lease_expires_at: row.15,
+        model_selection: load_model_selection(pool, &row.0).await?,
     }))
 }
 

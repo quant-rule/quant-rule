@@ -113,7 +113,7 @@ pub(super) async fn load_promoted_model(
         let key = StageManifest::blob_key(&file.sha256);
         materialize_model_file(
             &services.objects,
-            workspace,
+            &workspace.model(),
             &mut material,
             file.name.clone(),
             &key,
@@ -166,6 +166,35 @@ pub(super) fn verify_manifest(
     Ok(())
 }
 
+/// Verify one model bundle in a multi-model fan-out names the expected model.
+pub(super) fn verify_model_manifest(
+    manifest: &ModelBundleManifest,
+    record: &RunRecord,
+    model_id: &str,
+) -> Result<(), String> {
+    verify_manifest(manifest, record)?;
+    if manifest.model_version != model_id {
+        return Err(format!(
+            "the model bundle names model {} instead of {model_id}",
+            manifest.model_version
+        ));
+    }
+    if manifest.artifacts.is_empty() {
+        return Err("the model bundle carries no artifacts".to_owned());
+    }
+    if manifest
+        .artifacts
+        .windows(2)
+        .any(|pair| pair[0].name >= pair[1].name)
+    {
+        return Err("the model bundle artifacts are not sorted by name".to_owned());
+    }
+    if !manifest.manifest_key.ends_with("/manifest.json") {
+        return Err("the model bundle manifest key is not a bundle manifest".to_owned());
+    }
+    Ok(())
+}
+
 /// Stream one model artifact into the workspace and publish its content address.
 ///
 /// The object store writes the file directly and hashes it while streaming, so
@@ -173,16 +202,21 @@ pub(super) fn verify_manifest(
 /// content-addressed copy is streamed from the same file.
 async fn materialize_model_file(
     objects: &Arc<dyn ObjectStore>,
-    workspace: &Workspace,
+    model_root: &std::path::Path,
     material: &mut ModelMaterial,
     name: String,
     source_key: &str,
     expected_bytes: u64,
     expected_sha256: Digest,
 ) -> Result<(), ModelRead> {
-    let path = workspace
-        .model_artifact_path(&name)
+    crate::backtest::workspace::safe_key(&name)
         .map_err(|error| ModelRead::Store(error.to_string()))?;
+    let path = model_root.join(&name);
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|error| {
+            ModelRead::Store(format!("create {name} in the model slot: {error}"))
+        })?;
+    }
     let (bytes, sha256) = objects
         .get_file(source_key, &path)
         .await
@@ -222,6 +256,17 @@ pub(super) async fn load_model_artifacts(
     workspace: &Workspace,
     expected_model_input: &Digest,
 ) -> Result<ModelMaterial, ModelRead> {
+    load_model_artifacts_at(objects, manifest, &workspace.model(), expected_model_input).await
+}
+
+/// Read, verify, and materialize every artifact of one model manifest into a
+/// specific model slot directory.
+pub(super) async fn load_model_artifacts_at(
+    objects: &Arc<dyn ObjectStore>,
+    manifest: &ModelBundleManifest,
+    model_root: &std::path::Path,
+    expected_model_input: &Digest,
+) -> Result<ModelMaterial, ModelRead> {
     let prefix = manifest
         .manifest_key
         .strip_suffix("/manifest.json")
@@ -243,7 +288,7 @@ pub(super) async fn load_model_artifacts(
         };
         materialize_model_file(
             objects,
-            workspace,
+            model_root,
             &mut material,
             artifact.name.clone(),
             &key,

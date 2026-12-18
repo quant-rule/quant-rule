@@ -142,12 +142,13 @@ pub(crate) async fn computed_run(
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no run store is configured"))?;
     let record = runs
-        .computed(
+        .computed_with_selection(
             id,
             computed.term,
             computed.digest,
             computed.artifacts,
             computed.stages,
+            computed.model_selection,
         )
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;

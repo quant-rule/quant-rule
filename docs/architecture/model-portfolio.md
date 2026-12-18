@@ -125,7 +125,10 @@ also records the exact catalog digest beside the config source label.
 Each executable artifact column set is a closed slice over shared bar identity.
 No reading or state owned by another model enters the artifact, domain-only
 progression and London session columns are declared explicitly, and provenance
-declares `active_events` as the owned event identifiers.
+declares `active_events` as the owned event identifiers. A coupled multi-model
+run fans out one reference-only model request per selected identity, folds the
+results in sorted identity order, and records a reference-only selection
+manifest; a missing or failed required model publishes nothing.
 
 ## 6. Strategy selection
 

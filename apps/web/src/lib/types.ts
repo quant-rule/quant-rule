@@ -173,6 +173,25 @@ export interface ArtifactRef {
   sha256: Digest;
 }
 
+/** One selected model in a multi-model run selection manifest. */
+export interface ModelSelectionEntry {
+  model_id: string;
+  model_version: string;
+  model_artifact_id: Digest;
+  baseline_ref?: string | null;
+}
+
+/** A reference-only model-selection manifest. */
+export interface ModelSelectionManifest {
+  schema: string;
+  data_version: Digest;
+  config_id: string;
+  config_hash: Digest;
+  selection_digest: Digest;
+  models: ModelSelectionEntry[];
+  evidence: boolean;
+}
+
 /** One run in detail. */
 export interface RunDetail {
   run_id: Digest;
@@ -181,6 +200,7 @@ export interface RunDetail {
   config_id: string;
   stages: StageProgress[];
   model_artifact_id: Digest | null;
+  model_selection?: ModelSelectionManifest | null;
   provenance: Provenance;
   artifacts: ArtifactRef[];
   digest: Digest | null;

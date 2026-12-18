@@ -808,6 +808,18 @@ impl RunStore for MemoryRuns {
         artifacts: Vec<ArtifactRef>,
         stages: Vec<StageProgress>,
     ) -> BoxFuture<Result<RunRecord, RunStoreError>> {
+        self.computed_with_selection(run_id, term, digest, artifacts, stages, None)
+    }
+
+    fn computed_with_selection(
+        &self,
+        run_id: String,
+        term: u64,
+        digest: Digest,
+        artifacts: Vec<ArtifactRef>,
+        stages: Vec<StageProgress>,
+        model_selection: Option<quantrule_api::ModelSelectionManifest>,
+    ) -> BoxFuture<Result<RunRecord, RunStoreError>> {
         let inner = Arc::clone(&self.inner);
         Box::pin(async move {
             let mut state = inner
@@ -820,6 +832,9 @@ impl RunStore for MemoryRuns {
                 record.digest = Some(digest);
                 record.stages = stages;
                 record.artifacts = artifacts;
+                if model_selection.is_some() {
+                    record.model_selection = model_selection;
+                }
                 let record = record.clone();
                 state.ensure_notification(&run_id, NotificationKind::Computed);
                 return Ok(record);

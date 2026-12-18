@@ -22,6 +22,7 @@ mod qualification;
 pub(crate) mod read;
 mod run;
 mod run_v5;
+mod selection;
 pub mod spec;
 mod strategy;
 
@@ -40,6 +41,7 @@ pub use qualification::{
 pub use run::{RUN_SCHEMA, RUN_SCHEMA_V3, RUN_SCHEMA_V5, RunConfig, fingerprint_bundle};
 pub use run_v5::parse_references as parse_v5_references;
 pub use run_v5::{RunAccount, RunV5};
+pub use selection::{BundleModelSelection, bundle_model_selection};
 pub use strategy::parse as parse_strategy;
 pub use strategy::{StrategyConfig, load as load_strategy};
 pub(crate) use strategy::{StrategyEngine, parse_risk, parse_timeframe};

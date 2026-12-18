@@ -307,6 +307,12 @@
           "name": "baseline-model-version",
           "file": "crates/quantrule-evidence-service/migrations/0038_baseline_model_version.sql",
           "checksum": "1f7de709fd4f924a"
+        },
+        {
+          "version": 39,
+          "name": "run-model-selection",
+          "file": "crates/quantrule-evidence-service/migrations/0039_run_model_selection.sql",
+          "checksum": "4f34242c6b8a22b1"
         }
       ]
     },

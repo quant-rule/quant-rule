@@ -340,6 +340,48 @@ impl AppService {
         backtest_from_model::run(request)
     }
 
+    /// Runs the staged backtest over several frozen model bundles.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BacktestRunError`] when the model bundles, context, stage
+    /// bundle, manifest, or writer fails.
+    pub fn run_backtest_from_models(
+        request: &crate::stages::backtest_from_model::BacktestFromModelsRequest<'_>,
+    ) -> Result<BacktestOutcome, BacktestRunError> {
+        crate::stages::backtest_from_model::run_models(request)
+    }
+
+    /// Runs the staged backtest from an already-resolved run over several
+    /// model bundles.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BacktestRunError`] when the merged model bundle, context,
+    /// stage bundle, manifest, or writer fails.
+    #[allow(clippy::too_many_arguments)]
+    pub fn run_backtest_from_models_resolved(
+        config: &RunConfig,
+        strategy: &StrategyConfig,
+        strategy_id: &str,
+        models: &[std::path::PathBuf],
+        selection: Option<&[u8]>,
+        model_reference: Option<&[u8]>,
+        out: Option<&std::path::Path>,
+        data_version_digest: Option<&str>,
+    ) -> Result<BacktestOutcome, BacktestRunError> {
+        crate::stages::backtest_from_model::run_resolved_models(
+            config,
+            strategy,
+            strategy_id,
+            models,
+            selection,
+            model_reference,
+            out,
+            data_version_digest,
+        )
+    }
+
     /// Runs the staged backtest from an already-resolved v5 run.
     ///
     /// The worker resolves the pack and artifact references once; this seam

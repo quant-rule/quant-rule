@@ -71,6 +71,13 @@
     state: "State",
     elapsed_ms: "Elapsed",
     model_artifact_id: "Frozen model artifact",
+    model_selection: "Model selection",
+    "model_selection.selection_digest": "Selection digest",
+    "model_selection.models": "Models",
+    "model_selection.model_id": "Model",
+    "model_selection.model_version": "Model version",
+    "model_selection.model_artifact_id": "Artifact",
+    "model_selection.baseline_ref": "Baseline",
     provenance: "Provenance",
     "provenance.data_version": "Data version",
     "provenance.config_hash": "Config hash",
@@ -91,6 +98,8 @@
       value === null || value === undefined ? "unavailable" : shortId(String(value)),
     model_artifact_id: (value) =>
       value === null || value === undefined ? "none" : shortId(String(value)),
+    "model_selection.selection_digest": (value) => shortId(String(value)),
+    "model_selection.model_artifact_id": (value) => shortId(String(value)),
     elapsed_ms: (value) => elapsed(value as number | null),
     bytes: (value) => bytes(Number(value)),
     sha256: (value) => shortId(String(value)),
@@ -116,6 +125,7 @@
     "status",
     "stages",
     "provenance",
+    "model_selection",
     "artifacts",
     "digest",
   ] as const;
@@ -473,6 +483,37 @@
             </div>
           {/if}
         </section>
+
+        {#if detail.model_selection}
+          <section
+            class="card"
+            data-field="model_selection"
+            data-value={JSON.stringify(detail.model_selection)}
+          >
+            <h3>Model selection</h3>
+            <p class="muted small">
+              Selection digest:
+              <span class="mono">{shortId(detail.model_selection.selection_digest)}</span>
+            </p>
+            <dl class="facts">
+              {#each detail.model_selection.models as entry}
+                <div class="fact">
+                  <dt>{entry.model_id}</dt>
+                  <dd
+                    class="mono"
+                    title={entry.model_artifact_id}
+                    data-field={`model_selection.${entry.model_id}`}
+                  >
+                    {shortId(entry.model_artifact_id)}
+                    <span class="muted small">
+                      {entry.baseline_ref ?? "no baseline"}
+                    </span>
+                  </dd>
+                </div>
+              {/each}
+            </dl>
+          </section>
+        {/if}
 
         <section
           class="card"

@@ -84,7 +84,8 @@ failed call is `unreachable`, never a stale healthy state.
 ## 3. Submission
 
 A submission carries `data_version`, `config_id`, and an optional
-`model_artifact_id` naming a succeeded model stage. The evidence service
+`model_artifact_id` naming a succeeded model stage; a coupled multi-model
+config declares `models` and must match its `quantrule.strategy/v12` selection. The evidence service
 validates the config and provenance, computes `run_id`, writes `queued`,
 publishes `run.requested`, and returns `{run_id,status,created}`. `202` means new work; `200` means the identical run already exists, and `created` is `true` for `202` and `false` for `200`. A run is content-addressed and shared: each profile that submits it gets a submission row, and a duplicate submission republishes the message so a retry after a lost publish recovers.
 
@@ -96,7 +97,8 @@ A retry is never a mutation and is client-local: it does not change server idemp
 ## 4. Run detail
 
 A run detail carries `run_id`, `status`, `owner`, `stages`, optional
-`model_artifact_id`, `provenance`, `artifacts`, `digest`, and `error`.
+`model_artifact_id`, optional `model_selection`, `provenance`, `artifacts`,
+`digest`, and `error`.
 `elapsed_ms` is control-plane metadata and never appears inside an artifact.
 
 `provenance.model_version` is the model identity from the run configuration (for example `model:price-core@2026-12-13`); `provenance.object_version` is the package version (`CARGO_PKG_VERSION`). The bundle manifest carries the identity; the registry version (`2026-12-17.2`) is in the report and object key. A legacy row omits `config_hash`/`image_digest` with a `*_unavailable` reason.
