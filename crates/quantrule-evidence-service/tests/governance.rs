@@ -550,4 +550,29 @@ async fn frozen_probes_verify_their_hash_and_cannot_be_overwritten() {
     )
     .await;
     assert_eq!(response.status(), StatusCode::NOT_FOUND);
+
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        "/research/governance/probes/PROBE-2026-12-17-01/evaluate",
+        Some(json!({"observations": [0.1, 0.2, 0.3]})),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let result: quantrule_research::ProbeResult =
+        serde_json::from_slice(&body_bytes(response).await).expect("probe result");
+    assert_eq!(result.observations, 3);
+    assert!(!result.claim_acceptance_created);
+    assert!(!result.production_strategy_selectable);
+
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        "/research/governance/probes/PROBE-2026-12-17-01/evaluate",
+        Some(json!({"observations": []})),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
 }
