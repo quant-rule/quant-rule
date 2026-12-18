@@ -138,12 +138,21 @@ pub(crate) fn build(
     let ladder_codes: Vec<String> = ladder.iter().map(|frame| frame.code().to_owned()).collect();
 
     let set = series(content, model_config.data.max_candles).map_err(BundleError::Series)?;
-    let model = pipeline::model_run_from_set_with_ladder_cancellable(
-        &set,
-        &ladder,
-        &model_config.model,
-        cancelled,
-    )
+    let model = match pipeline::model_scope(run_config) {
+        Some(scope) => pipeline::model_run_from_set_with_ladder_scoped_cancellable(
+            &set,
+            &ladder,
+            &model_config.model,
+            &scope,
+            cancelled,
+        ),
+        None => pipeline::model_run_from_set_with_ladder_cancellable(
+            &set,
+            &ladder,
+            &model_config.model,
+            cancelled,
+        ),
+    }
     .map_err(|_| BundleError::Cancelled)?;
     if cancelled() {
         return Err(BundleError::Cancelled);

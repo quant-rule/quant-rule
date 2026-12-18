@@ -60,6 +60,31 @@ impl ModelRun {
         Self { timeframes }
     }
 
+    /// Computes the run restricted to a bound closure, stopping before the next
+    /// timeframe when `cancelled`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Cancelled`] when the caller's check asks to stop.
+    pub fn compute_scoped_with_cancel(
+        inputs: &[TimeframeInput<'_>],
+        config: &MarketStateConfig,
+        scope: &ComputeScope,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, Cancelled> {
+        let mut timeframes = Vec::with_capacity(inputs.len());
+        for input in inputs {
+            if cancelled() {
+                return Err(Cancelled);
+            }
+            if let Some(model) = TimeframeModel::compute_scoped(input, config, scope) {
+                timeframes.push(model);
+            }
+        }
+        timeframes.sort_by_key(TimeframeModel::timeframe_secs);
+        Ok(Self { timeframes })
+    }
+
     /// Computes the run, stopping before the next timeframe when `cancelled`.
     ///
     /// The check runs once before each timeframe. A timeframe already in
