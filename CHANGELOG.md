@@ -20,6 +20,7 @@ history is in Git and the pull requests.
 
 ### Added
 
+- Each `TimeframeSeries` propagates canonical metadata and exposes explicit per-candle `candle_available_at` timestamps using its timeframe interval and timestamp convention.
 - Claim relationship registry carries an explicit structured `evidence_dependence` scope for all 300 claims (pending evidence markers until accepted research evidence is linked); checker rejects empty/unscoped entries.
 - `TimeframeSet` carries validated canonical metadata attached at the pipeline boundary; invalid metadata blocks model loading (`PipelineError::Metadata`).
 - Typed `quantrule_data::CanonicalMetadata` with explicit bar bounds/availability arithmetic; `DataConfig::canonical_metadata` validation at the model bundle boundary; incompatible panel metadata (timestamp convention/adjustment/calendar) is rejected before alignment.
