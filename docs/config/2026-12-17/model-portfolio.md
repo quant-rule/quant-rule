@@ -28,8 +28,8 @@ The artifact is a content-addressed `model/` directory with:
 `config.model_portfolio` carries schema `quantrule.model-portfolio/v1`, model
 line, area, `manifest_hash`, `cache_key`, `indicator_bindings`, `owned_events`,
 `computation_dependencies`, complete `computation_identity` (data, universe,
-model/manifest, registry, parameters, code, runtime, timeframes, alignment,
-output schema), and `canonical_input` metadata. It carries no evidence, grade,
+model/manifest, dependency fingerprint, registry, parameters, code, runtime,
+timeframes, alignment, output schema), and `canonical_input` metadata. It carries no evidence, grade,
 or acceptance field. An indicator change invalidates every dependent model line
 through the generated dependency graph while unrelated artifacts stay reusable.
 The cross-asset artifact writes `readings.csv` (base OHLCV identity plus the

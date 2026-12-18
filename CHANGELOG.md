@@ -20,6 +20,7 @@ history is in Git and the pull requests.
 
 ### Added
 
+- Model artifact cache identity now includes a generated per-model dependency-definition fingerprint; unrelated model artifacts stay reusable while shared dependency changes invalidate dependents, and the model-service bundle prefix uses the dependency token for domain lines.
 - Accepted baseline records carry an optional exact `model_version`; strategy v12 selection and multi-model stage submission reject a baseline that belongs to another model (`model-baseline-mismatch`); migration `0038_baseline_model_version` adds the column.
 - Added evidence-service `POST /research/governance/probes/{probe_id}/evaluate` for frozen research-probe fixture evaluation; results never create acceptance or production strategy eligibility.
 - `quantrule.model-spec/v2` panel declarations may carry per-instrument `panel.metadata` (denominations, timestamp convention, adjustment policy, universe version, session calendar); provenance records the declared metadata and its source.

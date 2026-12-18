@@ -425,6 +425,7 @@ fn domain_model_bundle(
         &timeframe_labels,
     );
     let dependencies = portfolio::model_computation_dependencies(line);
+    let dependency_fingerprint = portfolio::model_dependency_fingerprint(line).unwrap_or("missing");
     let computation = computation_identity(&ComputationIdentityInputs {
         data_version: &config.data.data_version,
         universe_version: &config.data.universe_version,
@@ -432,6 +433,7 @@ fn domain_model_bundle(
         manifest_hash: &manifest_hash.to_string(),
         registry_version: quantrule_model::REGISTRY_VERSION,
         indicator_dependencies: &dependencies,
+        dependency_fingerprint,
         parameters_hash: &config.model_input_hash,
         code_identity: concat!("quantrule-app@", env!("CARGO_PKG_VERSION")),
         runtime_version: concat!("quantrule-runtime@", env!("CARGO_PKG_VERSION")),
@@ -597,6 +599,7 @@ fn cross_asset_model_bundle(
         &timeframe_labels,
     );
     let dependencies = portfolio::model_computation_dependencies(line);
+    let dependency_fingerprint = portfolio::model_dependency_fingerprint(line).unwrap_or("missing");
     let computation = computation_identity(&ComputationIdentityInputs {
         data_version: &config.data.data_version,
         universe_version: &config.data.universe_version,
@@ -604,6 +607,7 @@ fn cross_asset_model_bundle(
         manifest_hash: &manifest_hash.to_string(),
         registry_version: quantrule_model::REGISTRY_VERSION,
         indicator_dependencies: &dependencies,
+        dependency_fingerprint,
         parameters_hash: &config.model_input_hash,
         code_identity: concat!("quantrule-app@", env!("CARGO_PKG_VERSION")),
         runtime_version: concat!("quantrule-runtime@", env!("CARGO_PKG_VERSION")),

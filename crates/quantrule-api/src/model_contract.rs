@@ -420,6 +420,8 @@ pub struct ComputationIdentity {
     pub registry_version: String,
     /// Indicator definition dependencies.
     pub indicator_dependencies: Vec<String>,
+    /// Deterministic fingerprint of the model's dependency definitions.
+    pub dependency_fingerprint: String,
     /// All parameters.
     pub parameters_hash: String,
     /// Source/build code identity.
@@ -444,6 +446,7 @@ impl ComputationIdentity {
             && !self.model_id.is_empty()
             && !self.manifest_hash.is_empty()
             && !self.registry_version.is_empty()
+            && !self.dependency_fingerprint.is_empty()
             && !self.parameters_hash.is_empty()
             && !self.code_identity.is_empty()
             && !self.runtime_version.is_empty()

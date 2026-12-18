@@ -116,6 +116,17 @@ pub fn events_for_model(line: &str) -> Vec<u16> {
         .collect()
 }
 
+/// Returns the deterministic registry-definition fingerprint for one model
+/// line's dependency graph (bound indicators, transitive indicator inputs, and
+/// owned active events). A change to an unrelated model leaves this value
+/// unchanged, enabling dependency-graph cache invalidation.
+#[must_use]
+pub fn model_dependency_fingerprint(line: &str) -> Option<&'static str> {
+    MODEL_DEPENDENCY_FINGERPRINTS
+        .iter()
+        .find_map(|(model, fingerprint)| (*model == line).then_some(*fingerprint))
+}
+
 /// Returns direct active-indicator inputs of one indicator, sorted.
 #[must_use]
 pub fn indicator_inputs(indicator: &str) -> Vec<&'static str> {
