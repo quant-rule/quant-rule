@@ -41,6 +41,18 @@ pub struct RiskSeries {
     pub risk_regime: ReadingSeries,
 }
 
+impl RiskSeries {
+    /// An all-null risk batch of the given length.
+    #[must_use]
+    pub fn empty(len: usize) -> Self {
+        let series = || ReadingSeries::new(vec![None; len]);
+        Self {
+            downside_risk: series(),
+            risk_regime: series(),
+        }
+    }
+}
+
 /// Computes the downside-risk readings over the candles.
 ///
 /// The output length always equals the candle count. The reading is available

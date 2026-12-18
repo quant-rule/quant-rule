@@ -21,6 +21,25 @@ pub(super) struct FibonacciReadings {
     pub(super) nearest_atr: Vec<Option<f64>>,
 }
 
+impl FibonacciReadings {
+    pub(super) fn empty(len: usize) -> Self {
+        let null = || vec![None; len];
+        Self {
+            direction: null(),
+            low: null(),
+            high: null(),
+            level_236: null(),
+            level_382: null(),
+            level_500: null(),
+            level_618: null(),
+            level_786: null(),
+            position: null(),
+            nearest_ratio: null(),
+            nearest_atr: null(),
+        }
+    }
+}
+
 pub(super) fn fibonacci_series(candles: &[Candle], readings: &Readings) -> FibonacciReadings {
     let len = candles.len();
     let null = || vec![None; len];

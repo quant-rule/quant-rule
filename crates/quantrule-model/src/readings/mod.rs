@@ -243,6 +243,16 @@ impl Readings {
     /// every scalar series and for the candidate series.
     #[must_use]
     pub fn compute_with_config(candles: &[Candle], config: &ReadingsConfig) -> Self {
+        Self::compute_with_scope(candles, config, true)
+    }
+
+    /// Computes the configured readings, optionally omitting confirmed pivots
+    /// when the bound computation closure does not need them.
+    pub(crate) fn compute_with_scope(
+        candles: &[Candle],
+        config: &ReadingsConfig,
+        include_pivots: bool,
+    ) -> Self {
         let empty = || ReadingSeries::new(vec![None; candles.len()]);
         Self {
             ema20: if config.ema_active {
@@ -275,7 +285,11 @@ impl Readings {
             } else {
                 empty()
             },
-            pivots: PivotSeries::compute(candles),
+            pivots: if include_pivots {
+                PivotSeries::compute(candles)
+            } else {
+                PivotSeries::empty(candles.len())
+            },
         }
     }
 

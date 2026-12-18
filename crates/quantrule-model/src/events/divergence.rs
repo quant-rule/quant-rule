@@ -160,6 +160,12 @@ pub struct DivergenceEventSeries {
 }
 
 impl DivergenceEventSeries {
+    /// An empty event batch.
+    #[must_use]
+    pub const fn empty() -> Self {
+        Self { events: Vec::new() }
+    }
+
     /// Computes every Divergence event over the readings.
     ///
     /// The input is not modified. The scale comes from the configuration; the

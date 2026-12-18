@@ -2,6 +2,7 @@
 
 use super::{Candle, ExtendedConfig, Readings};
 use crate::kernel::sign;
+use crate::scope::ComputeScope;
 pub(super) struct AnatomyReadings {
     pub(super) body_ratio: Vec<Option<f64>>,
     pub(super) upper_wick_ratio: Vec<Option<f64>>,
@@ -19,33 +20,53 @@ pub(super) struct AnatomyReadings {
     pub(super) range_position: Vec<Option<f64>>,
 }
 
+impl AnatomyReadings {
+    pub(super) fn empty(len: usize) -> Self {
+        let null = || vec![None; len];
+        Self {
+            body_ratio: null(),
+            upper_wick_ratio: null(),
+            lower_wick_ratio: null(),
+            close_position: null(),
+            pattern_code: null(),
+            pattern_direction: null(),
+            gap_atr: null(),
+            gap_filled: null(),
+            path_efficiency: null(),
+            direction_changes: null(),
+            bars_since_high: null(),
+            bars_since_low: null(),
+            drawdown_atr: null(),
+            range_position: null(),
+        }
+    }
+}
+
 pub(super) fn anatomy_series(
     candles: &[Candle],
     readings: &Readings,
     config: &ExtendedConfig,
+    scope: &ComputeScope,
 ) -> AnatomyReadings {
     let len = candles.len();
-    let null = || vec![None; len];
-    let mut result = AnatomyReadings {
-        body_ratio: null(),
-        upper_wick_ratio: null(),
-        lower_wick_ratio: null(),
-        close_position: null(),
-        pattern_code: null(),
-        pattern_direction: null(),
-        gap_atr: null(),
-        gap_filled: null(),
-        path_efficiency: null(),
-        direction_changes: null(),
-        bars_since_high: null(),
-        bars_since_low: null(),
-        drawdown_atr: null(),
-        range_position: null(),
-    };
+    let mut result = AnatomyReadings::empty(len);
+    let need_anatomy = scope.needs_indicator("candle_anatomy");
+    let need_pattern = scope.needs_indicator("candle_pattern");
+    let need_gap = scope.needs_indicator("gap");
+    let need_path_efficiency = scope.needs_indicator("path_efficiency");
+    let need_direction_changes = scope.needs_indicator("direction_changes");
+    let need_bars_since = scope.needs_indicator("bars_since_extreme");
+    let need_drawdown = scope.needs_indicator("drawdown_atr");
+    let need_range_position = scope.needs_indicator("range_position");
+    let need_path_window = need_path_efficiency
+        || need_direction_changes
+        || need_bars_since
+        || need_drawdown
+        || need_range_position;
     for bar in 0..len {
         let candle = candles[bar];
         let span = candle.high() - candle.low();
-        if span > 0.0 {
+        if need_anatomy && span > 0.0 {
             let body = (candle.close() - candle.open()).abs();
             let upper = candle.high() - candle.open().max(candle.close());
             let lower = candle.open().min(candle.close()) - candle.low();
@@ -54,7 +75,7 @@ pub(super) fn anatomy_series(
             result.lower_wick_ratio[bar] = Some(lower / span);
             result.close_position[bar] = Some((candle.close() - candle.low()) / span);
         }
-        if bar >= 1 {
+        if need_pattern && bar >= 1 {
             let previous = candles[bar - 1];
             let previous_bearish = previous.close() < previous.open();
             let previous_bullish = previous.close() > previous.open();
@@ -114,7 +135,7 @@ pub(super) fn anatomy_series(
             result.pattern_code[bar] = Some(code);
             result.pattern_direction[bar] = Some(direction);
         }
-        if bar > 0 {
+        if need_gap && bar > 0 {
             let previous_close = candles[bar - 1].close();
             if let Some(atr) = readings.atr14.get(bar).filter(|atr| *atr > 0.0) {
                 let gap = (candle.open() - previous_close) / atr;
@@ -132,44 +153,53 @@ pub(super) fn anatomy_series(
             }
         }
         let window = config.path_window;
-        if window > 0 && bar + 1 >= window {
+        if need_path_window && window > 0 && bar + 1 >= window {
             let start = bar + 1 - window;
-            let mut path = 0.0;
-            let mut changes = 0_u32;
-            let mut previous_sign: Option<i8> = None;
-            for index in (start + 1)..=bar {
-                let delta = candles[index].close() - candles[index - 1].close();
-                path += delta.abs();
-                let current_sign = sign(delta) as i8;
-                if previous_sign.is_some_and(|previous| previous != current_sign) {
-                    changes += 1;
+            if need_path_efficiency || need_direction_changes {
+                let mut path = 0.0;
+                let mut changes = 0_u32;
+                let mut previous_sign: Option<i8> = None;
+                for index in (start + 1)..=bar {
+                    let delta = candles[index].close() - candles[index - 1].close();
+                    path += delta.abs();
+                    let current_sign = sign(delta) as i8;
+                    if previous_sign.is_some_and(|previous| previous != current_sign) {
+                        changes += 1;
+                    }
+                    previous_sign = Some(current_sign);
                 }
-                previous_sign = Some(current_sign);
-            }
-            let net = (candles[bar].close() - candles[start].close()).abs();
-            if path > 0.0 {
-                result.path_efficiency[bar] = Some(net / path);
-            }
-            result.direction_changes[bar] = Some(changes as f64 / window as f64);
-            let mut high_index = start;
-            let mut low_index = start;
-            for index in start..=bar {
-                if candles[index].high() > candles[high_index].high() {
-                    high_index = index;
+                let net = (candles[bar].close() - candles[start].close()).abs();
+                if need_path_efficiency && path > 0.0 {
+                    result.path_efficiency[bar] = Some(net / path);
                 }
-                if candles[index].low() < candles[low_index].low() {
-                    low_index = index;
+                if need_direction_changes {
+                    result.direction_changes[bar] = Some(changes as f64 / window as f64);
                 }
             }
-            result.bars_since_high[bar] = Some((bar - high_index) as f64);
-            result.bars_since_low[bar] = Some((bar - low_index) as f64);
-            let high = candles[high_index].high();
-            let low = candles[low_index].low();
-            if high > low {
-                result.range_position[bar] = Some((candles[bar].close() - low) / (high - low));
-            }
-            if let Some(atr) = readings.atr14.get(bar).filter(|atr| *atr > 0.0) {
-                result.drawdown_atr[bar] = Some((candles[bar].close() - high) / atr);
+            if need_bars_since || need_range_position || need_drawdown {
+                let mut high_index = start;
+                let mut low_index = start;
+                for index in start..=bar {
+                    if candles[index].high() > candles[high_index].high() {
+                        high_index = index;
+                    }
+                    if candles[index].low() < candles[low_index].low() {
+                        low_index = index;
+                    }
+                }
+                if need_bars_since {
+                    result.bars_since_high[bar] = Some((bar - high_index) as f64);
+                    result.bars_since_low[bar] = Some((bar - low_index) as f64);
+                }
+                let high = candles[high_index].high();
+                let low = candles[low_index].low();
+                if need_range_position && high > low {
+                    result.range_position[bar] = Some((candles[bar].close() - low) / (high - low));
+                }
+                if need_drawdown && let Some(atr) = readings.atr14.get(bar).filter(|atr| *atr > 0.0)
+                {
+                    result.drawdown_atr[bar] = Some((candles[bar].close() - high) / atr);
+                }
             }
         }
     }

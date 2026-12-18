@@ -22,6 +22,21 @@ struct LevelPoint {
     available_at: usize,
 }
 
+impl BandReadings {
+    pub(super) fn empty(len: usize) -> Self {
+        let null = || vec![None; len];
+        Self {
+            upper: null(),
+            lower: null(),
+            center: null(),
+            touches: null(),
+            age: null(),
+            width_atr: null(),
+            position: null(),
+        }
+    }
+}
+
 pub(super) fn band_series(
     candles: &[Candle],
     readings: &Readings,

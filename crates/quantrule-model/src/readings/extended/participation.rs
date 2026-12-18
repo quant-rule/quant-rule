@@ -3,6 +3,7 @@
 use super::shared::{mean_volume, volume};
 use super::{Candle, ExtendedConfig, Readings};
 use crate::kernel::sign;
+use crate::scope::ComputeScope;
 
 #[allow(clippy::type_complexity)]
 pub(super) fn participation_series(
@@ -11,6 +12,7 @@ pub(super) fn participation_series(
     config: &ExtendedConfig,
     vwap: &[Option<f64>],
     poc: &[Option<f64>],
+    scope: &ComputeScope,
 ) -> (
     Vec<Option<f64>>,
     Vec<Option<f64>>,
@@ -34,6 +36,10 @@ pub(super) fn participation_series(
     let mut absorption_flag = vec![None; len];
     let mut absorption_direction = vec![None; len];
     let mut absorption_strength = vec![None; len];
+    let want_rvol = scope.needs_indicator("rvol");
+    let want_oscillator = scope.needs_indicator("volume_oscillator");
+    let want_climax = scope.needs_indicator("volume_climax");
+    let want_absorption = scope.needs_indicator("absorption");
 
     for bar in 0..len {
         let Some(volume) = volume(&candles[bar]) else {
@@ -50,19 +56,22 @@ pub(super) fn participation_series(
         } else {
             None
         };
-        fast[bar] = fast_value;
-        if let Some(slow_mean) = mean_volume(candles, bar, config.rvol_slow)
-            && slow_mean > 0.0
-        {
-            let slow_value = volume / slow_mean;
-            slow[bar] = Some(slow_value);
-            if slow_value > 0.0
-                && let Some(fast_value) = fast_value
+        if want_rvol {
+            fast[bar] = fast_value;
+            if let Some(slow_mean) = mean_volume(candles, bar, config.rvol_slow)
+                && slow_mean > 0.0
             {
-                ratio[bar] = Some(fast_value / slow_value);
+                let slow_value = volume / slow_mean;
+                slow[bar] = Some(slow_value);
+                if slow_value > 0.0
+                    && let Some(fast_value) = fast_value
+                {
+                    ratio[bar] = Some(fast_value / slow_value);
+                }
             }
         }
-        if let Some(long_mean) = mean_volume(candles, bar, config.volume_oscillator)
+        if want_oscillator
+            && let Some(long_mean) = mean_volume(candles, bar, config.volume_oscillator)
             && long_mean > 0.0
         {
             oscillator[bar] = Some((fast_mean - long_mean) / long_mean);
@@ -71,17 +80,24 @@ pub(super) fn participation_series(
         let Some(fast_value) = fast_value else {
             continue;
         };
+        if !want_climax && !want_absorption {
+            continue;
+        }
         let Some(atr) = readings.atr14.get(bar).filter(|atr| *atr > 0.0) else {
             continue;
         };
         let range_atr = (candles[bar].high() - candles[bar].low()) / atr;
-        if fast_value >= config.climax_volume && range_atr >= config.climax_range_atr {
+        if want_climax && fast_value >= config.climax_volume && range_atr >= config.climax_range_atr
+        {
             climax_flag[bar] = Some(1.0);
             let direction = sign(candles[bar].close() - candles[bar].open());
             climax_direction[bar] = Some(direction);
             climax_strength[bar] = Some(fast_value * range_atr);
         }
-        if fast_value >= config.absorption_volume && range_atr <= config.absorption_range_atr {
+        if want_absorption
+            && fast_value >= config.absorption_volume
+            && range_atr <= config.absorption_range_atr
+        {
             let mut nearest: Option<(f64, f64)> = None;
             for level in [vwap[bar], poc[bar]].into_iter().flatten() {
                 let distance = (candles[bar].close() - level).abs();

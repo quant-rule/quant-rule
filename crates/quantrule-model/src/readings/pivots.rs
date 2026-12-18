@@ -110,6 +110,17 @@ pub struct PivotSeries {
 }
 
 impl PivotSeries {
+    /// An all-null pivot series of the given length.
+    #[must_use]
+    pub fn empty(len: usize) -> Self {
+        Self {
+            minor_candidates: vec![None; len],
+            major_candidates: vec![None; len],
+            minor_confirmed: vec![None; len],
+            major_confirmed: vec![None; len],
+        }
+    }
+
     /// Computes both scales from the closed candles.
     #[must_use]
     pub fn compute(candles: &[Candle]) -> Self {

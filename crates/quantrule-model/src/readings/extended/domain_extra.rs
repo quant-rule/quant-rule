@@ -6,6 +6,7 @@
 use super::oscillators::{cci, chaikin_oscillator, force_index, log10_fixed, stochastic, tsi};
 use super::shared::{mean_volume, typical_price, volume};
 use super::{Candle, ExtendedConfig, PivotKind, PivotScale, Readings};
+use crate::scope::ComputeScope;
 
 /// Additional readings for momentum, risk, flow, liquidity, structure,
 /// progression, path, and participation.
@@ -78,46 +79,96 @@ impl DomainExtraReadings {
         candles: &[Candle],
         readings: &Readings,
         config: &ExtendedConfig,
+        scope: &ComputeScope,
     ) -> Self {
         let len = candles.len();
         let null = || vec![None; len];
-        let (stochastic_k, stochastic_d) =
-            stochastic(candles, config.stochastic_window, config.stochastic_smooth);
-        let cci = cci(candles, config.cci_window);
-        let tsi = tsi(candles, config.tsi_long, config.tsi_short);
-        let force_index = force_index(candles, config.force_window);
-        let chaikin_oscillator = chaikin_oscillator(candles);
+        let need_stochastic = scope.needs_indicator("stochastic");
+        let need_cci = scope.needs_indicator("cci");
+        let need_tsi = scope.needs_indicator("tsi");
+        let need_force_index = scope.needs_indicator("force_index");
+        let need_chaikin_oscillator = scope.needs_indicator("chaikin_oscillator");
+        let need_historical = scope.needs_indicator("historical_extreme_range_ratio");
+        let need_adverse = scope.needs_indicator("adverse_close_streak");
+        let need_anchored = scope.needs_indicator("anchored_vwap");
+        let need_rvol_time_of_day = scope.needs_indicator("rvol_time_of_day");
+        let need_close_location = scope.needs_indicator("close_location_volume_pressure");
+        let need_price_impact = scope.needs_indicator("price_impact_proxy");
+        let need_volume_per_range = scope.needs_indicator("volume_per_range");
+        let need_confirmed_rejection = scope.needs_indicator("confirmed_pivot_rejection");
+        let need_equal_highs_lows = scope.needs_indicator("equal_highs_lows");
+        let need_measured_move = scope.needs_indicator("measured_move_targets");
+        let need_chart_pattern = scope.needs_indicator("chart_pattern");
+        let need_high_activity = scope.needs_indicator("high_activity_limited_progress");
+        let need_run_length = scope.needs_indicator("run_length");
+        let need_pullback_depth = scope.needs_indicator("pullback_depth");
+        let need_bar_overlap = scope.needs_indicator("bar_overlap_ratio");
+        let need_range_compression = scope.needs_indicator("range_compression_ratio");
+        let need_choppiness = scope.needs_indicator("choppiness_index");
+        let need_confirmed = need_confirmed_rejection
+            || need_equal_highs_lows
+            || need_measured_move
+            || need_chart_pattern;
+        let (stochastic_k, stochastic_d) = if need_stochastic {
+            stochastic(candles, config.stochastic_window, config.stochastic_smooth)
+        } else {
+            (null(), null())
+        };
+        let cci = if need_cci {
+            cci(candles, config.cci_window)
+        } else {
+            null()
+        };
+        let tsi = if need_tsi {
+            tsi(candles, config.tsi_long, config.tsi_short)
+        } else {
+            null()
+        };
+        let force_index = if need_force_index {
+            force_index(candles, config.force_window)
+        } else {
+            null()
+        };
+        let chaikin_oscillator = if need_chaikin_oscillator {
+            chaikin_oscillator(candles)
+        } else {
+            null()
+        };
 
         let mut historical_extreme_range_ratio = null();
-        let window = config.extreme_range_window.max(1);
-        for bar in 0..len {
-            if bar + 1 < window {
-                continue;
-            }
-            let start = bar + 1 - window;
-            let max_range = candles[start..=bar]
-                .iter()
-                .map(|candle| candle.high() - candle.low())
-                .fold(0.0_f64, f64::max);
-            if max_range > 0.0 {
-                historical_extreme_range_ratio[bar] =
-                    Some((candles[bar].high() - candles[bar].low()) / max_range);
+        if need_historical {
+            let window = config.extreme_range_window.max(1);
+            for bar in 0..len {
+                if bar + 1 < window {
+                    continue;
+                }
+                let start = bar + 1 - window;
+                let max_range = candles[start..=bar]
+                    .iter()
+                    .map(|candle| candle.high() - candle.low())
+                    .fold(0.0_f64, f64::max);
+                if max_range > 0.0 {
+                    historical_extreme_range_ratio[bar] =
+                        Some((candles[bar].high() - candles[bar].low()) / max_range);
+                }
             }
         }
 
         let mut adverse_close_streak = null();
-        let mut streak = 0_i64;
-        for bar in 0..len {
-            if bar == 0 {
-                adverse_close_streak[bar] = Some(0.0);
-                continue;
+        if need_adverse {
+            let mut streak = 0_i64;
+            for bar in 0..len {
+                if bar == 0 {
+                    adverse_close_streak[bar] = Some(0.0);
+                    continue;
+                }
+                if candles[bar].close() < candles[bar - 1].close() {
+                    streak += 1;
+                } else {
+                    streak = 0;
+                }
+                adverse_close_streak[bar] = Some(streak as f64);
             }
-            if candles[bar].close() < candles[bar - 1].close() {
-                streak += 1;
-            } else {
-                streak = 0;
-            }
-            adverse_close_streak[bar] = Some(streak as f64);
         }
 
         let mut anchored_vwap = null();
@@ -148,11 +199,11 @@ impl DomainExtraReadings {
             let candle = candles[bar];
             let range = candle.high() - candle.low();
             let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
-            // Anchored VWAP from the latest confirmed major pivot's occurrence.
-            if let Some(pivot) = readings
-                .pivots
-                .confirmed_as_of(PivotScale::Major, bar)
-                .last()
+            if need_anchored
+                && let Some(pivot) = readings
+                    .pivots
+                    .confirmed_as_of(PivotScale::Major, bar)
+                    .last()
             {
                 let mut weighted = 0.0;
                 let mut total = 0.0;
@@ -169,7 +220,7 @@ impl DomainExtraReadings {
                     anchored_vwap[bar] = Some(weighted / total);
                 }
             }
-            if let Some(volume) = volume(&candle) {
+            if need_rvol_time_of_day && let Some(volume) = volume(&candle) {
                 let slot = candle.timestamp().rem_euclid(86_400);
                 let history = slot_volumes.entry(slot).or_default();
                 if history.len() >= config.time_of_day_min {
@@ -183,17 +234,23 @@ impl DomainExtraReadings {
                 }
                 history.push(volume);
             }
-            if let Some(volume) = volume(&candle)
+            if (need_close_location || need_price_impact || need_volume_per_range)
+                && let Some(volume) = volume(&candle)
                 && let Some(mean) = mean_volume(candles, bar, config.rvol_fast)
                 && mean > 0.0
             {
                 if range > 0.0 {
-                    let location = (candle.close() - candle.low()) / range;
-                    close_location_volume_pressure[bar] =
-                        Some((2.0 * location - 1.0) * volume / mean);
-                    volume_per_range[bar] = Some(volume / range);
+                    if need_close_location {
+                        let location = (candle.close() - candle.low()) / range;
+                        close_location_volume_pressure[bar] =
+                            Some((2.0 * location - 1.0) * volume / mean);
+                    }
+                    if need_volume_per_range {
+                        volume_per_range[bar] = Some(volume / range);
+                    }
                 }
-                if let Some(atr) = atr
+                if need_price_impact
+                    && let Some(atr) = atr
                     && bar > 0
                 {
                     price_impact_proxy[bar] = Some(
@@ -201,9 +258,8 @@ impl DomainExtraReadings {
                     );
                 }
             }
-            // Confirmed-pivot rejection: wick beyond a confirmed extreme, close
-            // back inside within one ATR.
-            if let Some(atr) = atr
+            if need_confirmed_rejection
+                && let Some(atr) = atr
                 && let Some(pivot) = readings
                     .pivots
                     .confirmed_as_of(PivotScale::Major, bar)
@@ -227,13 +283,16 @@ impl DomainExtraReadings {
                     _ => {}
                 }
             }
-            // Equal-highs/lows cluster from confirmed pivots as of this bar.
-            let confirmed: Vec<_> = readings
-                .pivots
-                .confirmed_as_of(PivotScale::Major, bar)
-                .filter(|pivot| pivot.available_at <= bar)
-                .collect();
-            if let (Some(atr), true) = (atr, confirmed.len() >= 2) {
+            let confirmed: Vec<_> = if need_confirmed {
+                readings
+                    .pivots
+                    .confirmed_as_of(PivotScale::Major, bar)
+                    .filter(|pivot| pivot.available_at <= bar)
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            if need_equal_highs_lows && let (Some(atr), true) = (atr, confirmed.len() >= 2) {
                 let tolerance = config.band_atr * atr;
                 let highs: Vec<f64> = confirmed
                     .iter()
@@ -257,38 +316,37 @@ impl DomainExtraReadings {
                     equal_highs_lows_level[bar] = Some(cluster);
                 }
             }
-            // Measured move from the latest confirmed opposite pivot pair.
-            if confirmed.len() >= 2 {
-                let last = confirmed[confirmed.len() - 1];
-                let prior = confirmed[confirmed.len() - 2];
-                let (origin, extreme, direction) = match (prior.kind, last.kind) {
-                    (PivotKind::Low, PivotKind::High) => (prior.price, last.price, 1_i8),
-                    (PivotKind::High, PivotKind::Low) => (prior.price, last.price, -1_i8),
-                    _ => (0.0, 0.0, 0),
-                };
-                if direction != 0 {
-                    let target = extreme + direction as f64 * (extreme - origin).abs();
-                    measured_move_target[bar] = Some(target);
-                    let state = if direction > 0 {
-                        if candle.high() >= target {
+            if (need_measured_move || need_chart_pattern) && confirmed.len() >= 2 {
+                if need_measured_move {
+                    let last = confirmed[confirmed.len() - 1];
+                    let prior = confirmed[confirmed.len() - 2];
+                    let (origin, extreme, direction) = match (prior.kind, last.kind) {
+                        (PivotKind::Low, PivotKind::High) => (prior.price, last.price, 1_i8),
+                        (PivotKind::High, PivotKind::Low) => (prior.price, last.price, -1_i8),
+                        _ => (0.0, 0.0, 0),
+                    };
+                    if direction != 0 {
+                        let target = extreme + direction as f64 * (extreme - origin).abs();
+                        measured_move_target[bar] = Some(target);
+                        let state = if direction > 0 {
+                            if candle.high() >= target {
+                                1.0
+                            } else if candle.low() < origin {
+                                -1.0
+                            } else {
+                                0.0
+                            }
+                        } else if candle.low() <= target {
                             1.0
-                        } else if candle.low() < origin {
+                        } else if candle.high() > origin {
                             -1.0
                         } else {
                             0.0
-                        }
-                    } else if candle.low() <= target {
-                        1.0
-                    } else if candle.high() > origin {
-                        -1.0
-                    } else {
-                        0.0
-                    };
-                    measured_move_target_state[bar] = Some(state);
+                        };
+                        measured_move_target_state[bar] = Some(state);
+                    }
                 }
-                // Chart patterns from confirmed major pivots: double top/bottom
-                // and head-and-shoulders/inverse.
-                if let (Some(atr), true) = (atr, confirmed.len() >= 3) {
+                if need_chart_pattern && let (Some(atr), true) = (atr, confirmed.len() >= 3) {
                     let tolerance = config.band_atr * atr;
                     let highs: Vec<_> = confirmed
                         .iter()
@@ -384,9 +442,9 @@ impl DomainExtraReadings {
                     }
                 }
             }
-            // High activity with limited progress observation.
-            if let (Some(volume), Some(fast_mean)) =
-                (volume(&candle), mean_volume(candles, bar, config.rvol_fast))
+            if need_high_activity
+                && let (Some(volume), Some(fast_mean)) =
+                    (volume(&candle), mean_volume(candles, bar, config.rvol_fast))
                 && fast_mean > 0.0
             {
                 let relative = volume / fast_mean;
@@ -404,8 +462,7 @@ impl DomainExtraReadings {
                         Some(if location >= 0.5 { 1.0 } else { -1.0 });
                 }
             }
-            // Path measures.
-            if bar > 0 {
+            if need_run_length && bar > 0 {
                 let change = candle.close() - candles[bar - 1].close();
                 let direction = if change > 0.0 {
                     1
@@ -424,6 +481,8 @@ impl DomainExtraReadings {
                     streak_length = 0;
                 }
                 run_length[bar] = Some((streak_direction * streak_length) as f64);
+            }
+            if need_bar_overlap && bar > 0 {
                 let previous = candles[bar - 1];
                 let union = previous.high().max(candle.high()) - previous.low().min(candle.low());
                 let overlap = (previous.high().min(candle.high())
@@ -434,7 +493,9 @@ impl DomainExtraReadings {
                 }
             }
             let path_window = config.path_window.max(1);
-            if bar + 1 >= path_window {
+            if (need_pullback_depth || need_range_compression || need_choppiness)
+                && bar + 1 >= path_window
+            {
                 let start = bar + 1 - path_window;
                 let mut high = f64::NEG_INFINITY;
                 let mut low = f64::INFINITY;
@@ -444,37 +505,41 @@ impl DomainExtraReadings {
                     low = low.min(prior.low());
                     range_sum += prior.high() - prior.low();
                 }
-                if high > low {
+                if need_pullback_depth && high > low {
                     pullback_depth[bar] = Some((high - candle.close()) / (high - low));
                 }
-                let mean_range = range_sum / path_window as f64;
-                if mean_range > 0.0 {
-                    range_compression_ratio[bar] = Some(range / mean_range);
+                if need_range_compression {
+                    let mean_range = range_sum / path_window as f64;
+                    if mean_range > 0.0 {
+                        range_compression_ratio[bar] = Some(range / mean_range);
+                    }
                 }
-                let chop_window = config.choppiness_window.max(2);
-                if bar + 1 >= chop_window {
-                    let start = bar + 1 - chop_window;
-                    let mut high = f64::NEG_INFINITY;
-                    let mut low = f64::INFINITY;
-                    for prior in &candles[start..=bar] {
-                        high = high.max(prior.high());
-                        low = low.min(prior.low());
-                    }
-                    let mut tr = 0.0;
-                    for index in (start + 1)..=bar {
-                        let prior = candles[index - 1].close();
-                        tr += (candles[index].high() - candles[index].low())
-                            .max((candles[index].high() - prior).abs())
-                            .max((candles[index].low() - prior).abs());
-                    }
-                    let span = high - low;
-                    if span > 0.0
-                        && tr > 0.0
-                        && let (Some(numerator), Some(denominator)) =
-                            (log10_fixed(tr / span), log10_fixed(chop_window as f64))
-                        && denominator.abs() > 0.0
-                    {
-                        choppiness_index[bar] = Some(100.0 * numerator / denominator);
+                if need_choppiness {
+                    let chop_window = config.choppiness_window.max(2);
+                    if bar + 1 >= chop_window {
+                        let start = bar + 1 - chop_window;
+                        let mut high = f64::NEG_INFINITY;
+                        let mut low = f64::INFINITY;
+                        for prior in &candles[start..=bar] {
+                            high = high.max(prior.high());
+                            low = low.min(prior.low());
+                        }
+                        let mut tr = 0.0;
+                        for index in (start + 1)..=bar {
+                            let prior = candles[index - 1].close();
+                            tr += (candles[index].high() - candles[index].low())
+                                .max((candles[index].high() - prior).abs())
+                                .max((candles[index].low() - prior).abs());
+                        }
+                        let span = high - low;
+                        if span > 0.0
+                            && tr > 0.0
+                            && let (Some(numerator), Some(denominator)) =
+                                (log10_fixed(tr / span), log10_fixed(chop_window as f64))
+                            && denominator.abs() > 0.0
+                        {
+                            choppiness_index[bar] = Some(100.0 * numerator / denominator);
+                        }
                     }
                 }
             }

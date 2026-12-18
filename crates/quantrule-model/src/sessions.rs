@@ -136,6 +136,29 @@ pub struct SessionReadings {
 }
 
 impl SessionReadings {
+    /// An all-null session/calendar reading batch of the given length.
+    #[must_use]
+    pub fn empty(len: usize) -> Self {
+        let series = || ReadingSeries::new(vec![None; len]);
+        Self {
+            session_code: series(),
+            session_age: series(),
+            opening_range_high: series(),
+            opening_range_low: series(),
+            opening_range_atr: series(),
+            session_range_atr: series(),
+            session_vwap: series(),
+            overnight_return: series(),
+            intraday_return: series(),
+            calendar_bucket: series(),
+            time_of_day_baseline: series(),
+            session_opening_gap: series(),
+            session_overlap: series(),
+            opening_range_extension: series(),
+            calendar_seasonality_baseline: series(),
+        }
+    }
+
     /// Computes the session and calendar readings.
     #[must_use]
     pub fn compute(candles: &[Candle], readings: &Readings, config: &SessionConfig) -> Self {

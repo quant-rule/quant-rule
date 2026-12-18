@@ -15,6 +15,20 @@ pub(super) struct ProfileSeries {
 }
 
 impl ProfileSeries {
+    pub(super) fn empty(len: usize) -> Self {
+        let null = || vec![None; len];
+        Self {
+            poc: null(),
+            vah: null(),
+            val: null(),
+            poc_distance_atr: null(),
+            va_position: null(),
+            skew: null(),
+            concentration: null(),
+            poc_migration: null(),
+        }
+    }
+
     pub(super) fn compute(
         candles: &[Candle],
         readings: &Readings,

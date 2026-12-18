@@ -104,6 +104,17 @@ formulas, fixed parameters, events, and verification evidence are registered.
 | `cross-asset` | `relative_strength`, `lead_lag`, `breadth`, `co_movement`, `dispersion`, `relative_strength_slope`, `leadership_rotation`, `cross_asset_spread` | `relative_strength`, `leader_return`, `lead_lag`, `breadth`, `co_movement`, `dispersion`, `relative_strength_slope`, `leadership_rotation`, `cross_asset_spread` |
 | `calendar` | `calendar_bucket`, `calendar_seasonality_baseline` | `calendar_bucket`, `calendar_seasonality_baseline` |
 
+A domain artifact is computed through its bound `ComputeScope`: the run
+computes only the model line's owned indicators, their active-indicator input
+closure, and its owned event detectors. Shared base/event dependencies needed
+by a bound detector (for example EMA and pivots for base level events) are
+included in the closure; unrelated readings and detectors remain all-null or
+empty and are never evaluated. `model:price-core@2026-12-13` and non-candidate
+legacy lines keep the full computation and their published bytes unchanged.
+Scoped output is tested against the filtered full-run output, repeated and
+reordered execution, and a shortened-series causality prefix for every
+single-series domain line; cross-asset keeps the v2 panel computation.
+
 Base bar identity columns are `timeframe_secs`, `bar`, `timestamp`, `open`,
 `high`, `low`, `close`, `volume`. Domain-only progression and London session
 columns are appended only to domain artifacts; `pivots` confirmed levels remain
@@ -134,7 +145,11 @@ production migration from `price-core` occurs.
   completeness (86 indicators, 174 active events), dependency propagation, and
   closed artifact slices.
 - `crates/quantrule-app/src/artifact/model_bundle/domain_tests.rs` tests every
-  executable domain slice's isolation, provenance separation, determinism, and
-  unchanged `price-core` bundle shape plus legacy/domain header boundaries.
+  executable domain slice's isolation, provenance separation, determinism,
+  scoped-vs-full equivalence, causality prefix, and unchanged `price-core`
+  full computation and bundle shape plus legacy/domain header boundaries.
+- `crates/quantrule-model/src/scope.rs` defines `ComputeScope`; the model
+  engine publishes scoped runs through `TimeframeModel::compute_scoped` and
+  `ModelRun::compute_scoped`.
 - `crates/quantrule-backtest/build.rs` emits `owner_model` with every compiled
   claim; `quantrule.strategy/v12` tests enforce selected owner/model identity.

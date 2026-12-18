@@ -20,6 +20,7 @@ history is in Git and the pull requests.
 
 ### Added
 
+- Domain model artifacts compute only their bound dependency closure through `ComputeScope`; legacy `price-core` and non-candidate lines keep the full computation.
 - `quantrule.model-spec/v2` supports `panel.max_staleness_secs`; panel readings and `panel.csv` publish resolved observation staleness and provenance records the bounded as-of policy.
 - `PanelConfig.max_staleness_secs` adds a bounded as-of staleness policy to panel alignment while default zero preserves exact common-timestamp behavior.
 - Each `TimeframeSeries` propagates canonical metadata and exposes explicit per-candle `candle_available_at` timestamps using its timeframe interval and timestamp convention.

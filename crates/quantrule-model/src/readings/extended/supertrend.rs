@@ -15,6 +15,15 @@ pub(super) struct SupertrendSeries {
     pub(super) direction: Vec<Option<f64>>,
 }
 
+impl SupertrendSeries {
+    pub(super) fn empty(len: usize) -> Self {
+        Self {
+            line: vec![None; len],
+            direction: vec![None; len],
+        }
+    }
+}
+
 pub(super) fn supertrend(candles: &[Candle], readings: &Readings) -> SupertrendSeries {
     let len = candles.len();
     let mut line = vec![None; len];

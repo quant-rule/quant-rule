@@ -24,6 +24,7 @@ use quantrule_data::Candle;
 
 use crate::events::{EventRecord, EventType, codes};
 use crate::readings::{ExtendedReadings, PivotKind, PivotScale, ReadingSeries, Readings};
+use crate::scope::ComputeScope;
 
 /// The configuration of the extended event run.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -253,6 +254,12 @@ fn deduplicate_occurrences(events: &mut Vec<EventRecord>) {
 }
 
 impl ExtendedEventSeries {
+    /// An empty extended event batch.
+    #[must_use]
+    pub const fn empty() -> Self {
+        Self { events: Vec::new() }
+    }
+
     /// Computes every extended event over the candles and readings.
     #[must_use]
     pub fn compute(
@@ -261,29 +268,131 @@ impl ExtendedEventSeries {
         extended: &ExtendedReadings,
         config: &ExtendedEventConfig,
     ) -> Self {
+        Self::compute_with_scope(candles, readings, extended, config, &ComputeScope::all())
+    }
+
+    /// Computes only extended-event families owned by a bound model scope.
+    #[must_use]
+    pub fn compute_with_scope(
+        candles: &[Candle],
+        readings: &Readings,
+        extended: &ExtendedReadings,
+        config: &ExtendedEventConfig,
+        scope: &ComputeScope,
+    ) -> Self {
+        let vwap = scope.owns_indicator("vwap");
+        let profile = scope.owns_indicator("volume_profile");
+        let participation =
+            scope.owns_any_indicator(&["rvol", "volume_climax", "absorption", "volume_oscillator"]);
+        let flow = scope.owns_any_indicator(&["obv", "cmf", "mfi", "ad_line"]);
+        let levels = scope.owns_any_indicator(&[
+            "keltner",
+            "donchian",
+            "bos_choch",
+            "gap",
+            "candle_anatomy",
+            "level_strength",
+            "swing_structure",
+        ]);
+        let sequence = scope.owns_indicator("pivot_sequence");
+        let fibonacci = scope.owns_indicator("fibonacci");
+        let band = scope.owns_indicator("horizontal_band");
+        let families =
+            scope.owns_any_indicator(&["momentum", "volatility_asymmetry", "downside_risk"]);
+        let divergence = scope.owns_any_indicator(&["vwap", "volume_profile", "atr_term"]);
+        let atr_divergence = scope.owns_indicator("atr_term");
+        let signals = scope.owns_any_indicator(&[
+            "atr_term",
+            "range_expansion",
+            "mar",
+            "keltner",
+            "donchian",
+            "swing_structure",
+            "level_strength",
+            "aroon",
+            "candle_anatomy",
+            "candle_pattern",
+            "gap",
+            "path_efficiency",
+            "direction_changes",
+            "bars_since_extreme",
+            "drawdown_atr",
+            "range_position",
+            "pivot_sequence",
+            "bos_choch",
+        ]);
+        let trend_volatility =
+            scope.owns_any_indicator(&["supertrend", "ichimoku", "bollinger_bands"]);
+        let domain_events = scope.owns_any_indicator(&[
+            "anchored_vwap",
+            "rvol_time_of_day",
+            "stochastic",
+            "cci",
+            "tsi",
+            "force_index",
+            "equal_highs_lows",
+            "measured_move_targets",
+            "chart_pattern",
+            "confirmed_pivot_rejection",
+            "high_activity_limited_progress",
+            "opening_range_extension",
+            "leadership_rotation",
+        ]);
         let mut events = Vec::new();
         for bar in 0..candles.len() {
             let candle = candles[bar];
             // A zero ATR is a measured value: a level touched exactly still
             // emits a test, and only a missing ATR suppresses the event.
             let atr = readings.atr14.get(bar);
-            vwap_events(candles, extended, config, bar, candle, atr, &mut events);
-            profile_events(candles, readings, extended, config, bar, &mut events);
-            participation_events(candles, readings, extended, config, bar, &mut events);
-            flow_events(candles, extended, config, bar, &mut events);
-            level_extended_events(candles, readings, extended, config, bar, &mut events);
-            structure_sequence_events(readings, extended, config, bar, &mut events);
-            fibonacci_events(candles, readings, extended, config, bar, &mut events);
-            band_events(candles, readings, extended, config, bar, &mut events);
-            families::events(extended, config, bar, &mut events);
+            if vwap {
+                vwap_events(candles, extended, config, bar, candle, atr, &mut events);
+            }
+            if profile {
+                profile_events(candles, readings, extended, config, bar, &mut events);
+            }
+            if participation {
+                participation_events(candles, readings, extended, config, bar, &mut events);
+            }
+            if flow {
+                flow_events(candles, extended, config, bar, &mut events);
+            }
+            if levels {
+                level_extended_events(candles, readings, extended, config, bar, &mut events);
+            }
+            if sequence {
+                structure_sequence_events(readings, extended, config, bar, &mut events);
+            }
+            if fibonacci {
+                fibonacci_events(candles, readings, extended, config, bar, &mut events);
+            }
+            if band {
+                band_events(candles, readings, extended, config, bar, &mut events);
+            }
+            if families {
+                families::events(extended, config, bar, &mut events);
+            }
         }
-        divergence_events(readings, extended, config, &mut events);
-        participation_divergences(readings, extended, config, &mut events);
-        flow_divergences(readings, extended, config, &mut events);
-        atr_divergences(readings, extended, config, &mut events);
-        signals::compute(candles, readings, extended, config, &mut events);
-        trend_volatility::compute(candles, extended, config, &mut events);
-        domain_events::compute(candles, readings, extended, config, &mut events);
+        if divergence {
+            divergence_events(readings, extended, config, &mut events);
+        }
+        if participation {
+            participation_divergences(readings, extended, config, &mut events);
+        }
+        if flow {
+            flow_divergences(readings, extended, config, &mut events);
+        }
+        if atr_divergence {
+            atr_divergences(readings, extended, config, &mut events);
+        }
+        if signals {
+            signals::compute(candles, readings, extended, config, &mut events);
+        }
+        if trend_volatility {
+            trend_volatility::compute(candles, extended, config, &mut events);
+        }
+        if domain_events {
+            domain_events::compute(candles, readings, extended, config, &mut events);
+        }
         deduplicate_occurrences(&mut events);
         Self { events }
     }

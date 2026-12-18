@@ -234,6 +234,29 @@ pub struct ProgressionSeries {
 }
 
 impl ProgressionSeries {
+    /// An all-null progression series of the given length with no legs.
+    #[must_use]
+    pub fn empty(len: usize) -> Self {
+        let bar = ProgressionBar {
+            progress: None,
+            stage_code: None,
+            leg_direction: None,
+            leg_scale_code: None,
+            published_leg: None,
+            minor_leg: None,
+            major_leg: None,
+            size_percentile: None,
+            readiness: Readiness::Unavailable,
+            unavailable_reason: Some(UnavailableReason::InsufficientBars),
+            state_age_bars: 0,
+            state_changes_50: 0,
+        };
+        Self {
+            bars: vec![bar; len],
+            legs: Vec::new(),
+        }
+    }
+
     /// Computes Progression with no timeframe recorded on the legs.
     ///
     /// `candles` supplies the close used by progress and invalidation;

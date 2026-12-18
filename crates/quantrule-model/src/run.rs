@@ -11,6 +11,7 @@
 //! randomness.
 
 use crate::input::{MarketStateConfig, TimeframeInput};
+use crate::scope::ComputeScope;
 use crate::timeframe::{ModelBar, TimeframeModel};
 
 /// The model run stopped at a caller's cancellation check.
@@ -40,6 +41,23 @@ impl ModelRun {
     #[must_use]
     pub fn compute(inputs: &[TimeframeInput<'_>], config: &MarketStateConfig) -> Self {
         Self::compute_until(inputs, config, &|| false).0
+    }
+
+    /// Computes every non-empty timeframe restricted to a bound closure.
+    #[must_use]
+    pub fn compute_scoped(
+        inputs: &[TimeframeInput<'_>],
+        config: &MarketStateConfig,
+        scope: &ComputeScope,
+    ) -> Self {
+        let mut timeframes = Vec::with_capacity(inputs.len());
+        for input in inputs {
+            if let Some(model) = TimeframeModel::compute_scoped(input, config, scope) {
+                timeframes.push(model);
+            }
+        }
+        timeframes.sort_by_key(TimeframeModel::timeframe_secs);
+        Self { timeframes }
     }
 
     /// Computes the run, stopping before the next timeframe when `cancelled`.

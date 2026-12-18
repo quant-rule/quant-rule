@@ -15,6 +15,22 @@ pub(super) struct FlowSeries {
     pub(super) ad_ma: Vec<Option<f64>>,
 }
 
+impl FlowSeries {
+    pub(super) fn empty(len: usize) -> Self {
+        let null = || vec![None; len];
+        Self {
+            obv: null(),
+            obv_ma: null(),
+            obv_slope: null(),
+            cmf: null(),
+            cmf_slope: null(),
+            mfi: null(),
+            ad_line: null(),
+            ad_ma: null(),
+        }
+    }
+}
+
 fn money_flow(candle: &Candle) -> Option<(f64, f64)> {
     let volume = volume(candle)?;
     let span = candle.high() - candle.low();
@@ -31,16 +47,7 @@ fn money_flow_volume(candle: &Candle) -> Option<f64> {
 
 pub(super) fn flow_series(candles: &[Candle], config: &ExtendedConfig) -> FlowSeries {
     let len = candles.len();
-    let mut result = FlowSeries {
-        obv: vec![None; len],
-        obv_ma: vec![None; len],
-        obv_slope: vec![None; len],
-        cmf: vec![None; len],
-        cmf_slope: vec![None; len],
-        mfi: vec![None; len],
-        ad_line: vec![None; len],
-        ad_ma: vec![None; len],
-    };
+    let mut result = FlowSeries::empty(len);
     if len == 0 {
         return result;
     }
