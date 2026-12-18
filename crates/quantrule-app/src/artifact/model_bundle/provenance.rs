@@ -186,13 +186,31 @@ pub fn panel_provenance(
         .panel_instruments
         .iter()
         .map(|name| {
+            let declared = parsed.panel_metadata.get(name);
             let canonical = json!({
-                "price_denomination": config.data.price_denomination,
-                "volume_denomination": config.data.volume_denomination,
-                "timestamp_convention": config.data.timestamp_convention,
-                "adjustment_policy": config.data.adjustment_policy,
-                "universe_version": config.data.universe_version,
-                "session_calendar": format!("{:?}", config.data.session),
+                "price_denomination": declared
+                    .and_then(|metadata| metadata.price_denomination.clone())
+                    .unwrap_or_else(|| config.data.price_denomination.clone()),
+                "volume_denomination": declared
+                    .and_then(|metadata| metadata.volume_denomination.clone())
+                    .unwrap_or_else(|| config.data.volume_denomination.clone()),
+                "timestamp_convention": declared
+                    .and_then(|metadata| metadata.timestamp_convention.clone())
+                    .unwrap_or_else(|| config.data.timestamp_convention.clone()),
+                "adjustment_policy": declared
+                    .and_then(|metadata| metadata.adjustment_policy.clone())
+                    .unwrap_or_else(|| config.data.adjustment_policy.clone()),
+                "universe_version": declared
+                    .and_then(|metadata| metadata.universe_version.clone())
+                    .unwrap_or_else(|| config.data.universe_version.clone()),
+                "session_calendar": declared
+                    .and_then(|metadata| metadata.session_calendar.clone())
+                    .unwrap_or_else(|| format!("{:?}", config.data.session)),
+                "metadata_source": if declared.is_some() {
+                    "panel.metadata"
+                } else {
+                    "run-config"
+                },
                 "max_staleness_secs": 0,
                 "forward_fill": false,
             });
