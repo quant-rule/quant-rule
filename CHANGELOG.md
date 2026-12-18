@@ -87,6 +87,7 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- Typed-claim validation now rejects state-filter keys on unsupported claim types, rejects malformed `state_all` bounds, and requires a present randomization control for event risk/campaign verdicts; WP5 review remediation reclassified 12 semantic-mismatch/overlap premises and 4 evaluator-stop cells as blocked/unresolved with immutable retired claim histories preserved.
 - Wave-two oscillator warm-up now seeds the shared EMA after leading nulls, so `stochastic_d`, `tsi`, and `force_index` (and their registered events) publish causal values; scoped `session` artifacts publish the registered `signal.opening_range_extension` event. The `price-core` compatibility gate is shared by the model-service and spec adapter paths; golden fixtures and verification matrices were refreshed deliberately, and `model:price-core@2026-12-13` bytes remain unchanged.
 - The typed-claim evaluator now separates MFE/MAE and drawdown/tail-loss definitions, fails closed on missing timestamps and malformed or gapped series, rejects unknown metrics, uses cluster-robust contrast confidence bounds, enforces the risk calibration contract with deterministic cluster-bootstrap inference and stability, and normalizes instrument identity for replication.
 - Model-prediction evaluation counts distinct instruments, reports year and regime folds separately, and validates timestamp/bar continuity; model-spec voting groups correlated events by `(event_type, subtype)` family with deterministic conflict cancellation.

@@ -152,7 +152,9 @@
       "hypothesis": "A rejection event aligned against `close_location_volume_pressure` has higher reversal lift than an aligned event.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "resolution": "blocked_claim_mismatch",
+      "blocker": "Only signal.confirmed_pivot_rejection_high was targeted; the premise covers confirmed-pivot rejection events on both sides."
     },
     {
       "premise_id": "LQ-09",
@@ -167,7 +169,9 @@
       "hypothesis": "High `volume_per_range` raises the forward `range_atr` of a confirmed-pivot rejection relative to low.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "resolution": "blocked_claim_mismatch",
+      "blocker": "Only signal.confirmed_pivot_rejection_high was targeted; the premise covers confirmed-pivot rejection events on both sides."
     },
     {
       "premise_id": "LQ-10",
@@ -200,9 +204,11 @@
   "outcome_evidence": "docs/reports/2026-12-18/model-premise-remaining-waves.md",
   "outcome_summary": {
     "pass": 0,
-    "fail": 10,
+    "fail": 8,
     "inconclusive": 0,
     "error": 0,
-    "blocked_pre_outcome": 0
-  }
+    "blocked_pre_outcome": 0,
+    "blocked_claim_mismatch": 2
+  },
+  "review_remediation": "2026-12-18 sequential same-agent review reclassified semantic-mismatch/overlapping and evaluator-stop premises; immutable validation histories preserve mechanical outcomes"
 }

@@ -2,7 +2,7 @@
 
 - Date: 2026-12-18 (UTC)
 - Program: `PROGRAM-2026-12-17-01` (remaining `MO`, `VO`, `RI`, `VL`, `PA`, `FL`, `LQ`, `PR`, `ST`, `PG`, `PT`, `CA`, `SE`, `CL` cells)
-- Status: Closed for `model_dev` development evaluation; every executable claim observed once; failed/underpowered claims retired; role/reading/baseline/empty-cohort premises blocked pre-outcome
+- Status: Closed for `model_dev` mechanical evaluation; post-review remediation leaves 37 of 140 remaining premises blocked/unresolved (21 pre-outcome, 12 claim-mismatch/overlap, 4 evaluator stop) and 103 resolved for development; no claim accepted
 - Owner: Quant Researcher / Quant Developer / sequential same-agent Quant Validator pass (not independent)
 - Protocol files: `config/research/PROGRAM-2026-12-17-01/*-protocol.json`
 - Claims: `docs/registry/validation.json` `CLM-0301`..`CLM-0447`, plus blocked premises recorded in `config/research/PROGRAM-2026-12-17-01/claims.json`
@@ -345,9 +345,12 @@ Support claims:
 
 ## 4. Disposition and limitations
 
-Evaluated claims: 147 total (0 development pass, 138 fail, 5 insufficient/inconclusive, 4 evaluator stop). Primary cells with no claim due pre-outcome blockers: 21 across 21 blocked premises. Development passes are not accepted claims or baselines; independent validation and human acceptance remain open. No confirmation partition was accessed.
+Mechanically observed claims: 147 total (0 development pass, 138 fail, 5 insufficient/inconclusive, 4 evaluator stop). Post-review remediation reclassified 12 premises as blocked claim mismatches/overlap and 4 evaluator-stop cells as blocked stops; with 21 pre-outcome blockers, 37 of 140 remaining premises are blocked/unresolved and 103 are resolved for development. See `docs/reports/2026-12-18/wp5-review-remediation.md`. Development passes are not accepted claims or baselines; independent validation and human acceptance remain open. No confirmation partition was accessed.
 
 - Two instruments, five instrument-years (four for cross-asset), one timeframe, one 20-bar horizon, zero cost; no execution, position sizing, P&L, or portfolio result.
 - The checks are a sequential same-agent pass, not an independent Quant Validator record.
 - Underpowered or zero-entry results are blockers/insufficient, never passes.
 
+## 5. Post-review remediation
+
+See [`wp5-review-remediation.md`](wp5-review-remediation.md) for the 12 semantic-mismatch/overlap reclassifications, 4 evaluator-stop distinctions, and the immutable-history boundary. Mechanical outcome rows above remain the original observations; only mutable resolution status changed.

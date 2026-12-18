@@ -144,7 +144,9 @@
       "hypothesis": "`context_code=1` expanding ranks higher forward `abs_return_atr` than coiling context codes.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "resolution": "blocked_claim_mismatch",
+      "blocker": "Categorical context_code=1 expanding vs coiling codes was tested as a numeric high-vs-low magnitude split, which does not test the premise."
     },
     {
       "premise_id": "VO-09",
@@ -192,9 +194,11 @@
   "outcome_evidence": "docs/reports/2026-12-18/model-premise-remaining-waves.md",
   "outcome_summary": {
     "pass": 0,
-    "fail": 9,
+    "fail": 8,
     "inconclusive": 0,
     "error": 0,
-    "blocked_pre_outcome": 1
-  }
+    "blocked_pre_outcome": 1,
+    "blocked_claim_mismatch": 1
+  },
+  "review_remediation": "2026-12-18 sequential same-agent review reclassified semantic-mismatch/overlapping and evaluator-stop premises; immutable validation histories preserve mechanical outcomes"
 }

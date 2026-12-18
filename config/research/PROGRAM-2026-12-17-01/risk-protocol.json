@@ -74,7 +74,9 @@
       "hypothesis": "`risk_regime=3` predicts higher forward `tail_loss_atr` than lower regimes.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "resolution": "blocked_overlapping_evidence",
+      "blocker": "Duplicate rank-IC evidence unit with RI-04; overlapping evidence is not two independent resolutions."
     },
     {
       "premise_id": "RI-04",
@@ -89,7 +91,9 @@
       "hypothesis": "`risk_regime=1` predicts lower forward `tail_loss_atr` than higher regimes.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "resolution": "blocked_overlapping_evidence",
+      "blocker": "Duplicate rank-IC evidence unit with RI-03; overlapping evidence is not two independent resolutions."
     },
     {
       "premise_id": "RI-05",
@@ -190,9 +194,11 @@
   "outcome_evidence": "docs/reports/2026-12-18/model-premise-remaining-waves.md",
   "outcome_summary": {
     "pass": 0,
-    "fail": 8,
+    "fail": 6,
     "inconclusive": 1,
     "error": 0,
-    "blocked_pre_outcome": 1
-  }
+    "blocked_pre_outcome": 1,
+    "blocked_overlapping_evidence": 2
+  },
+  "review_remediation": "2026-12-18 sequential same-agent review reclassified semantic-mismatch/overlapping and evaluator-stop premises; immutable validation histories preserve mechanical outcomes"
 }

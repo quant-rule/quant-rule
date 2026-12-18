@@ -342,6 +342,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         };
         match claim_type {
             "direction" => {
+                reject_state_fields(claim, &label, &validation_path, root, &mut diagnostics);
                 if kind == "event" {
                     if role != "signal" {
                         diagnostics.push(Diagnostic::path(
@@ -462,6 +463,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                     root,
                 );
                 if kind == "indicator" {
+                    reject_state_fields(claim, &label, &validation_path, root, &mut diagnostics);
                     require_non_empty(
                         &mut diagnostics,
                         claim,
@@ -525,6 +527,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                     root,
                 );
                 if kind == "indicator" {
+                    reject_state_fields(claim, &label, &validation_path, root, &mut diagnostics);
                     require_non_empty(
                         &mut diagnostics,
                         claim,
@@ -745,6 +748,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                 }
             }
             "structure" => {
+                reject_state_fields(claim, &label, &validation_path, root, &mut diagnostics);
                 if kind != "event" {
                     diagnostics.push(Diagnostic::path(
                         "validation",
@@ -931,9 +935,11 @@ fn entry_roles(registry: &Value, key: &str) -> BTreeMap<String, String> {
 
 mod event_state;
 mod state_all;
+mod state_keys;
 
 use event_state::check_event_state_filter;
 use state_all::check_state_all;
+use state_keys::reject_state_fields;
 
 fn output_columns(registry: &Value) -> BTreeSet<String> {
     registry

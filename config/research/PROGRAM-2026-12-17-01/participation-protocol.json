@@ -46,7 +46,9 @@
       "hypothesis": "`signal.high_activity_resolution_break` predicts directional continuation `barrier_net`.",
       "status": "evaluated",
       "verdict": "error",
-      "outcome": "error"
+      "outcome": "error",
+      "resolution": "blocked_evaluator_stop",
+      "blocker": "Evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2018/prediction.csv: no prediction rows"
     },
     {
       "premise_id": "PA-02",
@@ -61,7 +63,9 @@
       "hypothesis": "`signal.high_activity_resolution_rejection` predicts reversal `barrier_net`.",
       "status": "evaluated",
       "verdict": "error",
-      "outcome": "error"
+      "outcome": "error",
+      "resolution": "blocked_evaluator_stop",
+      "blocker": "Evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2020/prediction.csv: no prediction rows"
     },
     {
       "premise_id": "PA-03",
@@ -91,7 +95,9 @@
       "hypothesis": "`signal.climax_reversal` predicts directional reversal `barrier_net`.",
       "status": "evaluated",
       "verdict": "error",
-      "outcome": "error"
+      "outcome": "error",
+      "resolution": "blocked_evaluator_stop",
+      "blocker": "Evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2018/prediction.csv: no prediction rows"
     },
     {
       "premise_id": "PA-05",
@@ -201,7 +207,9 @@
     "pass": 0,
     "fail": 5,
     "inconclusive": 2,
-    "error": 3,
-    "blocked_pre_outcome": 0
-  }
+    "error": 0,
+    "blocked_pre_outcome": 0,
+    "blocked_evaluator_stop": 3
+  },
+  "review_remediation": "2026-12-18 sequential same-agent review reclassified semantic-mismatch/overlapping and evaluator-stop premises; immutable validation histories preserve mechanical outcomes"
 }

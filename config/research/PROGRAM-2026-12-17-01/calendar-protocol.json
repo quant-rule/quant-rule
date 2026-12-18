@@ -82,7 +82,9 @@
       "hypothesis": "Low `calendar_seasonality_baseline` weekday range changes the `signal.atr_compression` forward `range_atr` effect.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "resolution": "blocked_claim_mismatch",
+      "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction."
     },
     {
       "premise_id": "CL-05",
@@ -112,7 +114,9 @@
       "hypothesis": "Month-turn `calendar_seasonality_baseline` changes the `signal.rvol_expansion` forward `range_atr` effect.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "resolution": "blocked_claim_mismatch",
+      "blocker": "No month-turn condition is published; high calendar_seasonality_baseline was substituted as a proxy."
     },
     {
       "premise_id": "CL-07",
@@ -143,7 +147,9 @@
       "hypothesis": "High-volatility month `calendar_seasonality_baseline` changes `signal.rsi_threshold` directional lift.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "resolution": "blocked_claim_mismatch",
+      "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction and an unrepresented high-volatility-month condition."
     },
     {
       "premise_id": "CL-10",
@@ -158,7 +164,9 @@
       "hypothesis": "Weekday `calendar_seasonality_baseline` changes `signal.vwap_reclaim` continuation lift.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "resolution": "blocked_claim_mismatch",
+      "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction."
     }
   ],
   "cohort": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
@@ -176,9 +184,11 @@
   "outcome_evidence": "docs/reports/2026-12-18/model-premise-remaining-waves.md",
   "outcome_summary": {
     "pass": 0,
-    "fail": 6,
+    "fail": 2,
     "inconclusive": 0,
     "error": 0,
-    "blocked_pre_outcome": 4
-  }
+    "blocked_pre_outcome": 4,
+    "blocked_claim_mismatch": 4
+  },
+  "review_remediation": "2026-12-18 sequential same-agent review reclassified semantic-mismatch/overlapping and evaluator-stop premises; immutable validation histories preserve mechanical outcomes"
 }

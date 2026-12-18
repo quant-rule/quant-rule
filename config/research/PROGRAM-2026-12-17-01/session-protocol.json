@@ -166,7 +166,9 @@
       "hypothesis": "High `session_overlap` changes `signal.opening_range_fade` reversal lift relative to low overlap.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "resolution": "blocked_claim_mismatch",
+      "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction on the high session_overlap side."
     },
     {
       "premise_id": "SE-10",
@@ -199,9 +201,11 @@
   "outcome_evidence": "docs/reports/2026-12-18/model-premise-remaining-waves.md",
   "outcome_summary": {
     "pass": 0,
-    "fail": 10,
+    "fail": 9,
     "inconclusive": 0,
     "error": 0,
-    "blocked_pre_outcome": 0
-  }
+    "blocked_pre_outcome": 0,
+    "blocked_claim_mismatch": 1
+  },
+  "review_remediation": "2026-12-18 sequential same-agent review reclassified semantic-mismatch/overlapping and evaluator-stop premises; immutable validation histories preserve mechanical outcomes"
 }
