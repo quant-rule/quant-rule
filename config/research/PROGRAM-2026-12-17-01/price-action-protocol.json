@@ -29,31 +29,37 @@
   "evaluator": "qr-governance improvement model-claim",
   "support_claim_ids": [],
   "stop_rule": "One evaluator pass per cell; no retune or variant after a result. Stop before outcomes if a required indicator, event, artifact, evaluator metric, or claim/config field is missing; record a blocker or underpowered stop, never a pass.",
-  "outcome_status": "evaluated_no_development_pass",
+  "outcome_status": "closed_no_development_pass",
   "cells": [
     {
       "premise_id": "PR-01",
       "claim_id": null,
       "claim_type": "D",
-      "status": "blocked_pre_outcome",
+      "status": "closed_retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.candle_momentum is context role and role promotion is not authorized",
-      "hypothesis": "`signal.candle_momentum` predicts continuation `barrier_net`."
+      "hypothesis": "`signal.candle_momentum` predicts continuation `barrier_net`.",
+      "final_disposition": "human_approved_closed",
+      "resolution": "retired_pre_outcome_blocker"
     },
     {
       "premise_id": "PR-02",
       "claim_id": null,
       "claim_type": "D",
-      "status": "blocked_pre_outcome",
+      "status": "closed_retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.candle_rejection is context role and role promotion is not authorized",
-      "hypothesis": "`signal.candle_rejection` predicts reversal `barrier_net`."
+      "hypothesis": "`signal.candle_rejection` predicts reversal `barrier_net`.",
+      "final_disposition": "human_approved_closed",
+      "resolution": "retired_pre_outcome_blocker"
     },
     {
       "premise_id": "PR-03",
       "claim_id": null,
       "claim_type": "D",
-      "status": "blocked_pre_outcome",
+      "status": "closed_retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.candle_marubozu is context role and role promotion is not authorized",
-      "hypothesis": "`signal.candle_marubozu` predicts continuation `barrier_net`."
+      "hypothesis": "`signal.candle_marubozu` predicts continuation `barrier_net`.",
+      "final_disposition": "human_approved_closed",
+      "resolution": "retired_pre_outcome_blocker"
     },
     {
       "premise_id": "PR-04",
@@ -68,47 +74,58 @@
       "hypothesis": "`signal.candle_doji` raises forward `range_atr` versus non-event bars.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PR-05",
       "claim_id": null,
       "claim_type": "D",
-      "status": "blocked_pre_outcome",
+      "status": "closed_retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.pattern_engulfing is context role and role promotion is not authorized",
-      "hypothesis": "`signal.pattern_engulfing` predicts continuation `barrier_net` in its event direction."
+      "hypothesis": "`signal.pattern_engulfing` predicts continuation `barrier_net` in its event direction.",
+      "final_disposition": "human_approved_closed",
+      "resolution": "retired_pre_outcome_blocker"
     },
     {
       "premise_id": "PR-06",
       "claim_id": null,
       "claim_type": "D",
-      "status": "blocked_pre_outcome",
+      "status": "closed_retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.pattern_hammer is context role and role promotion is not authorized",
-      "hypothesis": "`signal.pattern_hammer` predicts bullish reversal `barrier_net`."
+      "hypothesis": "`signal.pattern_hammer` predicts bullish reversal `barrier_net`.",
+      "final_disposition": "human_approved_closed",
+      "resolution": "retired_pre_outcome_blocker"
     },
     {
       "premise_id": "PR-07",
       "claim_id": null,
       "claim_type": "D",
-      "status": "blocked_pre_outcome",
+      "status": "closed_retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.pattern_star is context role and role promotion is not authorized",
-      "hypothesis": "`signal.pattern_star` predicts bearish reversal `barrier_net`."
+      "hypothesis": "`signal.pattern_star` predicts bearish reversal `barrier_net`.",
+      "final_disposition": "human_approved_closed",
+      "resolution": "retired_pre_outcome_blocker"
     },
     {
       "premise_id": "PR-08",
       "claim_id": null,
       "claim_type": "D",
-      "status": "blocked_pre_outcome",
+      "status": "closed_retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.pattern_three_soldiers is context role and role promotion is not authorized",
-      "hypothesis": "`signal.pattern_three_soldiers` predicts bullish continuation `barrier_net`."
+      "hypothesis": "`signal.pattern_three_soldiers` predicts bullish continuation `barrier_net`.",
+      "final_disposition": "human_approved_closed",
+      "resolution": "retired_pre_outcome_blocker"
     },
     {
       "premise_id": "PR-09",
       "claim_id": null,
       "claim_type": "D",
-      "status": "blocked_pre_outcome",
+      "status": "closed_retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.pattern_three_crows is context role and role promotion is not authorized",
-      "hypothesis": "`signal.pattern_three_crows` predicts bearish continuation `barrier_net`."
+      "hypothesis": "`signal.pattern_three_crows` predicts bearish continuation `barrier_net`.",
+      "final_disposition": "human_approved_closed",
+      "resolution": "retired_pre_outcome_blocker"
     },
     {
       "premise_id": "PR-10",
@@ -123,7 +140,8 @@
       "hypothesis": "A confirmed double-top or head-and-shoulders neckline break predicts bearish `barrier_net`.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     }
   ],
   "cohort": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
@@ -144,6 +162,9 @@
     "fail": 2,
     "inconclusive": 0,
     "error": 0,
-    "blocked_pre_outcome": 8
-  }
+    "retired_pre_outcome_blocker": 8
+  },
+  "final_status": "closed",
+  "final_closure": "docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md",
+  "final_decisions": "docs/governance/2026-12-18/final-closure-decisions.md"
 }

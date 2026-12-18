@@ -192,6 +192,10 @@ registry/library objects, while events and claims have one owning domain model.
 The claim relationship registry is `docs/registry/claim-relationships.json`
 (primitive family, related claims, dependency classification, computation
 dependencies, semantic overlap, evidence dependence, and composition policy).
+Every `evidence_dependence` entry uses structured `scope=...;condition=...;evidence=...`
+fields pointing to an existing repository evidence path; pending placeholders
+are rejected and final WP5 closure scopes are recorded in
+`docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md`.
 The contract is [`model-portfolio.md`](../architecture/model-portfolio.md); the
 generated catalog is in `crates/quantrule-model/src/portfolio.rs` and its build
 generator.

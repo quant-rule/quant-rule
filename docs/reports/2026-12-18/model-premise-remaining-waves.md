@@ -2,7 +2,7 @@
 
 - Date: 2026-12-18 (UTC)
 - Program: `PROGRAM-2026-12-17-01` (remaining `MO`, `VO`, `RI`, `VL`, `PA`, `FL`, `LQ`, `PR`, `ST`, `PG`, `PT`, `CA`, `SE`, `CL` cells)
-- Status: Closed for `model_dev` mechanical evaluation; post-review remediation leaves 37 of 140 remaining premises blocked/unresolved (21 pre-outcome, 12 claim-mismatch/overlap, 4 evaluator stop) and 103 resolved for development; no claim accepted
+- Status: Closed for development; 103 remaining premises development-resolved and 37 human-approved retired outcomes (21 pre-outcome, 12 claim-mismatch/overlap, 4 evaluator stop); no claim accepted
 - Owner: Quant Researcher / Quant Developer / sequential same-agent Quant Validator pass (not independent)
 - Protocol files: `config/research/PROGRAM-2026-12-17-01/*-protocol.json`
 - Claims: `docs/registry/validation.json` `CLM-0301`..`CLM-0447`, plus blocked premises recorded in `config/research/PROGRAM-2026-12-17-01/claims.json`
@@ -24,7 +24,7 @@ Execute each frozen wave protocol once on the `model_dev` cohort after the trend
 
 ### momentum
 
-Protocol: `config/research/PROGRAM-2026-12-17-01/momentum-protocol.json`; outcome: `evaluated_no_development_pass`; counts: {"blocked_pre_outcome": 0, "error": 0, "fail": 10, "inconclusive": 0, "pass": 0}.
+Protocol: `config/research/PROGRAM-2026-12-17-01/momentum-protocol.json`; outcome: `closed_no_development_pass`; counts: {"error": 0, "fail": 10, "inconclusive": 0, "pass": 0, "retired_pre_outcome_blocker": 0}.
 
 | Premise | Claim | Type | n | Clusters | Effect | Corrected bound | Control p | Screen |
 |---|---|---|---:|---:|---:|---|---:|---|
@@ -49,7 +49,7 @@ Support claims:
 
 ### volatility
 
-Protocol: `config/research/PROGRAM-2026-12-17-01/volatility-protocol.json`; outcome: `evaluated_no_development_pass`; counts: {"blocked_pre_outcome": 1, "error": 0, "fail": 9, "inconclusive": 0, "pass": 0}.
+Protocol: `config/research/PROGRAM-2026-12-17-01/volatility-protocol.json`; outcome: `closed_no_development_pass`; counts: {"error": 0, "fail": 8, "inconclusive": 0, "pass": 0, "retired_claim_mismatch": 1, "retired_pre_outcome_blocker": 1}.
 
 | Premise | Claim | Type | n | Clusters | Effect | Corrected bound | Control p | Screen |
 |---|---|---|---:|---:|---:|---|---:|---|
@@ -72,7 +72,7 @@ Support claims:
 
 ### risk
 
-Protocol: `config/research/PROGRAM-2026-12-17-01/risk-protocol.json`; outcome: `evaluated_no_development_pass`; counts: {"blocked_pre_outcome": 1, "error": 0, "fail": 8, "inconclusive": 1, "pass": 0}.
+Protocol: `config/research/PROGRAM-2026-12-17-01/risk-protocol.json`; outcome: `closed_no_development_pass`; counts: {"error": 0, "fail": 6, "inconclusive": 1, "pass": 0, "retired_overlapping_evidence": 2, "retired_pre_outcome_blocker": 1}.
 
 | Premise | Claim | Type | n | Clusters | Effect | Corrected bound | Control p | Screen |
 |---|---|---|---:|---:|---:|---|---:|---|
@@ -89,7 +89,7 @@ Protocol: `config/research/PROGRAM-2026-12-17-01/risk-protocol.json`; outcome: `
 
 ### volume
 
-Protocol: `config/research/PROGRAM-2026-12-17-01/volume-protocol.json`; outcome: `evaluated_no_development_pass`; counts: {"blocked_pre_outcome": 2, "error": 0, "fail": 8, "inconclusive": 0, "pass": 0}.
+Protocol: `config/research/PROGRAM-2026-12-17-01/volume-protocol.json`; outcome: `closed_no_development_pass`; counts: {"error": 0, "fail": 8, "inconclusive": 0, "pass": 0, "retired_pre_outcome_blocker": 2}.
 
 | Premise | Claim | Type | n | Clusters | Effect | Corrected bound | Control p | Screen |
 |---|---|---|---:|---:|---:|---|---:|---|
@@ -106,7 +106,7 @@ Protocol: `config/research/PROGRAM-2026-12-17-01/volume-protocol.json`; outcome:
 
 ### participation
 
-Protocol: `config/research/PROGRAM-2026-12-17-01/participation-protocol.json`; outcome: `evaluated_no_development_pass`; counts: {"blocked_pre_outcome": 0, "error": 3, "fail": 5, "inconclusive": 2, "pass": 0}.
+Protocol: `config/research/PROGRAM-2026-12-17-01/participation-protocol.json`; outcome: `closed_no_development_pass`; counts: {"error": 0, "fail": 5, "inconclusive": 2, "pass": 0, "retired_evaluator_stop": 3, "retired_pre_outcome_blocker": 0}.
 
 | Premise | Claim | Type | n | Clusters | Effect | Corrected bound | Control p | Screen |
 |---|---|---|---:|---:|---:|---|---:|---|
@@ -129,7 +129,7 @@ Support claims:
 
 ### flow
 
-Protocol: `config/research/PROGRAM-2026-12-17-01/flow-protocol.json`; outcome: `evaluated_no_development_pass`; counts: {"blocked_pre_outcome": 0, "error": 0, "fail": 10, "inconclusive": 0, "pass": 0}.
+Protocol: `config/research/PROGRAM-2026-12-17-01/flow-protocol.json`; outcome: `closed_no_development_pass`; counts: {"error": 0, "fail": 10, "inconclusive": 0, "pass": 0, "retired_pre_outcome_blocker": 0}.
 
 | Premise | Claim | Type | n | Clusters | Effect | Corrected bound | Control p | Screen |
 |---|---|---|---:|---:|---:|---|---:|---|
@@ -152,7 +152,7 @@ Support claims:
 
 ### liquidity
 
-Protocol: `config/research/PROGRAM-2026-12-17-01/liquidity-protocol.json`; outcome: `evaluated_no_development_pass`; counts: {"blocked_pre_outcome": 0, "error": 0, "fail": 10, "inconclusive": 0, "pass": 0}.
+Protocol: `config/research/PROGRAM-2026-12-17-01/liquidity-protocol.json`; outcome: `closed_no_development_pass`; counts: {"error": 0, "fail": 8, "inconclusive": 0, "pass": 0, "retired_claim_mismatch": 2, "retired_pre_outcome_blocker": 0}.
 
 | Premise | Claim | Type | n | Clusters | Effect | Corrected bound | Control p | Screen |
 |---|---|---|---:|---:|---:|---|---:|---|
@@ -176,7 +176,7 @@ Support claims:
 
 ### price-action
 
-Protocol: `config/research/PROGRAM-2026-12-17-01/price-action-protocol.json`; outcome: `evaluated_no_development_pass`; counts: {"blocked_pre_outcome": 8, "error": 0, "fail": 2, "inconclusive": 0, "pass": 0}.
+Protocol: `config/research/PROGRAM-2026-12-17-01/price-action-protocol.json`; outcome: `closed_no_development_pass`; counts: {"error": 0, "fail": 2, "inconclusive": 0, "pass": 0, "retired_pre_outcome_blocker": 8}.
 
 | Premise | Claim | Type | n | Clusters | Effect | Corrected bound | Control p | Screen |
 |---|---|---|---:|---:|---:|---|---:|---|
@@ -193,7 +193,7 @@ Protocol: `config/research/PROGRAM-2026-12-17-01/price-action-protocol.json`; ou
 
 ### structure
 
-Protocol: `config/research/PROGRAM-2026-12-17-01/structure-protocol.json`; outcome: `evaluated_no_development_pass`; counts: {"blocked_pre_outcome": 0, "error": 0, "fail": 10, "inconclusive": 0, "pass": 0}.
+Protocol: `config/research/PROGRAM-2026-12-17-01/structure-protocol.json`; outcome: `closed_no_development_pass`; counts: {"error": 0, "fail": 10, "inconclusive": 0, "pass": 0, "retired_pre_outcome_blocker": 0}.
 
 | Premise | Claim | Type | n | Clusters | Effect | Corrected bound | Control p | Screen |
 |---|---|---|---:|---:|---:|---|---:|---|
@@ -216,7 +216,7 @@ Support claims:
 
 ### progression
 
-Protocol: `config/research/PROGRAM-2026-12-17-01/progression-protocol.json`; outcome: `evaluated_no_development_pass`; counts: {"blocked_pre_outcome": 1, "error": 0, "fail": 8, "inconclusive": 1, "pass": 0}.
+Protocol: `config/research/PROGRAM-2026-12-17-01/progression-protocol.json`; outcome: `closed_no_development_pass`; counts: {"error": 0, "fail": 8, "inconclusive": 0, "pass": 0, "retired_claim_mismatch": 1, "retired_pre_outcome_blocker": 1}.
 
 | Premise | Claim | Type | n | Clusters | Effect | Corrected bound | Control p | Screen |
 |---|---|---|---:|---:|---:|---|---:|---|
@@ -243,7 +243,7 @@ Support claims:
 
 ### path
 
-Protocol: `config/research/PROGRAM-2026-12-17-01/path-protocol.json`; outcome: `evaluated_no_development_pass`; counts: {"blocked_pre_outcome": 0, "error": 1, "fail": 9, "inconclusive": 0, "pass": 0}.
+Protocol: `config/research/PROGRAM-2026-12-17-01/path-protocol.json`; outcome: `closed_no_development_pass`; counts: {"error": 0, "fail": 9, "inconclusive": 0, "pass": 0, "retired_evaluator_stop": 1, "retired_pre_outcome_blocker": 0}.
 
 | Premise | Claim | Type | n | Clusters | Effect | Corrected bound | Control p | Screen |
 |---|---|---|---:|---:|---:|---|---:|---|
@@ -270,7 +270,7 @@ Support claims:
 
 ### cross-asset
 
-Protocol: `config/research/PROGRAM-2026-12-17-01/cross-asset-protocol.json`; outcome: `evaluated_no_development_pass`; counts: {"blocked_pre_outcome": 4, "error": 0, "fail": 6, "inconclusive": 0, "pass": 0}.
+Protocol: `config/research/PROGRAM-2026-12-17-01/cross-asset-protocol.json`; outcome: `closed_no_development_pass`; counts: {"error": 0, "fail": 5, "inconclusive": 0, "pass": 0, "retired_claim_mismatch": 1, "retired_pre_outcome_blocker": 4}.
 
 | Premise | Claim | Type | n | Clusters | Effect | Corrected bound | Control p | Screen |
 |---|---|---|---:|---:|---:|---|---:|---|
@@ -294,7 +294,7 @@ Support claims:
 
 ### session
 
-Protocol: `config/research/PROGRAM-2026-12-17-01/session-protocol.json`; outcome: `evaluated_no_development_pass`; counts: {"blocked_pre_outcome": 0, "error": 0, "fail": 10, "inconclusive": 0, "pass": 0}.
+Protocol: `config/research/PROGRAM-2026-12-17-01/session-protocol.json`; outcome: `closed_no_development_pass`; counts: {"error": 0, "fail": 9, "inconclusive": 0, "pass": 0, "retired_claim_mismatch": 1, "retired_pre_outcome_blocker": 0}.
 
 | Premise | Claim | Type | n | Clusters | Effect | Corrected bound | Control p | Screen |
 |---|---|---|---:|---:|---:|---|---:|---|
@@ -317,7 +317,7 @@ Support claims:
 
 ### calendar
 
-Protocol: `config/research/PROGRAM-2026-12-17-01/calendar-protocol.json`; outcome: `evaluated_no_development_pass`; counts: {"blocked_pre_outcome": 4, "error": 0, "fail": 6, "inconclusive": 0, "pass": 0}.
+Protocol: `config/research/PROGRAM-2026-12-17-01/calendar-protocol.json`; outcome: `closed_no_development_pass`; counts: {"error": 0, "fail": 2, "inconclusive": 0, "pass": 0, "retired_claim_mismatch": 4, "retired_pre_outcome_blocker": 4}.
 
 | Premise | Claim | Type | n | Clusters | Effect | Corrected bound | Control p | Screen |
 |---|---|---|---:|---:|---:|---|---:|---|
@@ -345,7 +345,7 @@ Support claims:
 
 ## 4. Disposition and limitations
 
-Mechanically observed claims: 147 total (0 development pass, 138 fail, 5 insufficient/inconclusive, 4 evaluator stop). Post-review remediation reclassified 12 premises as blocked claim mismatches/overlap and 4 evaluator-stop cells as blocked stops; with 21 pre-outcome blockers, 37 of 140 remaining premises are blocked/unresolved and 103 are resolved for development. See `docs/reports/2026-12-18/wp5-review-remediation.md`. Development passes are not accepted claims or baselines; independent validation and human acceptance remain open. No confirmation partition was accessed.
+Mechanically observed claims: 147 total (0 development pass, 138 fail, 5 insufficient/inconclusive, 4 evaluator stop). Final closure: 103 of 140 remaining premises are development-resolved and 37 are human-approved retired outcomes without new evidence (21 pre-outcome, 12 claim-mismatch/overlap, 4 evaluator stop); all 150 premises across the programme have final dispositions. See `docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md` and `docs/reports/2026-12-18/wp5-review-remediation.md`. Development passes are not accepted claims or baselines; no confirmation partition was accessed.
 
 - Two instruments, five instrument-years (four for cross-asset), one timeframe, one 20-bar horizon, zero cost; no execution, position sizing, P&L, or portfolio result.
 - The checks are a sequential same-agent pass, not an independent Quant Validator record.
@@ -354,3 +354,7 @@ Mechanically observed claims: 147 total (0 development pass, 138 fail, 5 insuffi
 ## 5. Post-review remediation
 
 See [`wp5-review-remediation.md`](wp5-review-remediation.md) for the 12 semantic-mismatch/overlap reclassifications, 4 evaluator-stop distinctions, and the immutable-history boundary. Mechanical outcome rows above remain the original observations; only mutable resolution status changed.
+
+## 6. Final closure
+
+All 150 premises have final dispositions. The 37 blocked/unresolved remaining cells are closed as human-approved retired outcomes without new evidence; see [`programme-2026-12-17-01-final-closure.md`](programme-2026-12-17-01-final-closure.md).

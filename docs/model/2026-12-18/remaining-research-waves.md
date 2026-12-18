@@ -1,7 +1,7 @@
 # Remaining Fourteen Model Research Waves — Contract and Development Closeout
 
 - Date: 2026-12-18 (UTC)
-- Status: Closed for mechanical `model_dev` evaluation with 37 of 140 remaining premises blocked/unresolved after review remediation; independent validation and human acceptance remain open
+- Status: Closed for development; all 150 premises have final dispositions (103 remaining development-resolved + 37 human-approved retired outcomes, plus closed trend wave); no accepted claim or baseline
 - Program: `PROGRAM-2026-12-17-01` (remaining 14 waves)
 - Claims: `docs/registry/validation.json` `CLM-0301`..`CLM-0447` plus 21 blocked pre-outcome premises in `config/research/PROGRAM-2026-12-17-01/claims.json`
 - Protocols: `config/research/PROGRAM-2026-12-17-01/<wave>-protocol.json`
@@ -35,8 +35,8 @@ declared 150-cell two-level Bonferroni correction. No `model_validation`,
 
 - Registered/evaluated claims: 147 (primary and support targets).
 - Mechanical outcomes: 0 development pass; 138 fail; 5 insufficient/inconclusive; 4 evaluator stops.
-- Post-review blocked/unresolved remaining premises: 37 of 140 — 21 pre-outcome, 12 claim-mismatch/overlap, 4 evaluator stop; 103 remaining premises resolved for development (113 with trend).
-- Immutable retired claim histories are preserved; review remediation is recorded in `docs/reports/2026-12-18/wp5-review-remediation.md`.
+- Final closure: 103 of 140 remaining premises development-resolved and 37 human-approved retired outcomes without new evidence (21 pre-outcome, 12 claim-mismatch/overlap, 4 evaluator stop); all 150 premises across the programme have final dispositions (113 development-resolved including trend).
+- Immutable retired claim histories are preserved; final closure is recorded in `docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md`; strategy research is formally closed with no eligible baseline.
 - No claim was accepted, no model baseline changed, and no confirmation data
   was accessed. Failed and underpowered claims are retired under the human
   2026-12-18 instruction; development passes, if any, remain pending independent

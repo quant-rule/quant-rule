@@ -32,7 +32,7 @@
     "CLM-0372"
   ],
   "stop_rule": "One evaluator pass per cell; no retune or variant after a result. Stop before outcomes if a required indicator, event, artifact, evaluator metric, or claim/config field is missing; record a blocker or underpowered stop, never a pass.",
-  "outcome_status": "evaluated_no_development_pass",
+  "outcome_status": "closed_no_development_pass",
   "cells": [
     {
       "premise_id": "LQ-01",
@@ -47,7 +47,8 @@
       "hypothesis": "High `close_location_volume_pressure` half predicts positive `barrier_net`.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "LQ-02",
@@ -62,7 +63,8 @@
       "hypothesis": "High `close_location_volume_pressure` half ranks higher forward `range_atr` than low half.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "LQ-03",
@@ -77,7 +79,8 @@
       "hypothesis": "High `price_impact_proxy` half ranks higher forward `range_atr` than low half.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "LQ-04",
@@ -92,7 +95,8 @@
       "hypothesis": "High `price_impact_proxy` increases the `signal.momentum_threshold` forward `range_atr` effect.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "LQ-05",
@@ -107,7 +111,8 @@
       "hypothesis": "Low `volume_per_range` half ranks higher forward `abs_return_atr` than high half.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "LQ-06",
@@ -122,7 +127,8 @@
       "hypothesis": "`confirmed_pivot_rejection_high` predicts bearish reversal `barrier_net`.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "LQ-07",
@@ -137,7 +143,8 @@
       "hypothesis": "`confirmed_pivot_rejection_low` predicts bullish reversal `barrier_net`.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "LQ-08",
@@ -153,8 +160,9 @@
       "status": "evaluated",
       "verdict": "fail",
       "outcome": "fail",
-      "resolution": "blocked_claim_mismatch",
-      "blocker": "Only signal.confirmed_pivot_rejection_high was targeted; the premise covers confirmed-pivot rejection events on both sides."
+      "resolution": "retired_claim_mismatch",
+      "blocker": "Only signal.confirmed_pivot_rejection_high was targeted; the premise covers confirmed-pivot rejection events on both sides.",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "LQ-09",
@@ -170,8 +178,9 @@
       "status": "evaluated",
       "verdict": "fail",
       "outcome": "fail",
-      "resolution": "blocked_claim_mismatch",
-      "blocker": "Only signal.confirmed_pivot_rejection_high was targeted; the premise covers confirmed-pivot rejection events on both sides."
+      "resolution": "retired_claim_mismatch",
+      "blocker": "Only signal.confirmed_pivot_rejection_high was targeted; the premise covers confirmed-pivot rejection events on both sides.",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "LQ-10",
@@ -186,7 +195,8 @@
       "hypothesis": "High `price_impact_proxy` with low `volume_per_range` increases directional continuation after a confirmed-pivot rejection.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     }
   ],
   "cohort": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
@@ -207,8 +217,11 @@
     "fail": 8,
     "inconclusive": 0,
     "error": 0,
-    "blocked_pre_outcome": 0,
-    "blocked_claim_mismatch": 2
+    "retired_pre_outcome_blocker": 0,
+    "retired_claim_mismatch": 2
   },
-  "review_remediation": "2026-12-18 sequential same-agent review reclassified semantic-mismatch/overlapping and evaluator-stop premises; immutable validation histories preserve mechanical outcomes"
+  "review_remediation": "2026-12-18 sequential same-agent review reclassified semantic-mismatch/overlapping and evaluator-stop premises; immutable validation histories preserve mechanical outcomes",
+  "final_status": "closed",
+  "final_closure": "docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md",
+  "final_decisions": "docs/governance/2026-12-18/final-closure-decisions.md"
 }

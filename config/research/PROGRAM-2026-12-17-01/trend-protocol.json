@@ -2,7 +2,7 @@
   "schema": "quantrule.research-wave/v1",
   "program_id": "PROGRAM-2026-12-17-01",
   "wave": "trend",
-  "status": "frozen_pending_development",
+  "status": "closed_for_development",
   "model_version": "model:trend@2026-12-17",
   "registry": "docs/registry/indicators.json@2026-12-17.2",
   "partition": "model_dev",
@@ -132,5 +132,9 @@
     ]
   },
   "cohort": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
-  "outcome_evidence": "docs/reports/2026-12-18/model-premise-trend-wave.md"
+  "outcome_evidence": "docs/reports/2026-12-18/model-premise-trend-wave.md",
+  "final_status": "closed",
+  "final_closure": "docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md",
+  "final_decisions": "docs/governance/2026-12-18/final-closure-decisions.md",
+  "final_disposition": "human_approved_closed"
 }

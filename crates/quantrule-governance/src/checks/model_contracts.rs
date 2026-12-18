@@ -609,11 +609,11 @@ fn check_relationships(
                     ));
                 }
                 for value in values.iter().filter_map(Value::as_str) {
-                    if !value.contains(':') {
+                    if let Some(message) = evidence_entry_error(value, root) {
                         diagnostics.push(finding(
                             path,
                             root,
-                            format!("{label}.evidence_dependence entry is not scoped: {value}"),
+                            format!("{label}.evidence_dependence entry {message}: {value}"),
                         ));
                     }
                 }
@@ -648,6 +648,51 @@ fn check_relationships(
     }
 }
 
+fn evidence_entry_error(value: &str, root: &Path) -> Option<String> {
+    if value.starts_with("pending:") {
+        return Some("must not be a pending placeholder".to_owned());
+    }
+    let mut fields = BTreeMap::new();
+    for part in value.split(';') {
+        let Some((key, field_value)) = part.split_once('=') else {
+            return Some("must use semicolon-separated key=value fields".to_owned());
+        };
+        if !matches!(key, "scope" | "condition" | "evidence") {
+            return Some(format!("has unknown field {key:?}"));
+        }
+        if field_value.trim().is_empty() {
+            return Some(format!("field {key:?} must be non-empty"));
+        }
+        if fields.insert(key, field_value.trim()).is_some() {
+            return Some(format!("repeats field {key:?}"));
+        }
+    }
+    for required in ["scope", "condition", "evidence"] {
+        if !fields.contains_key(required) {
+            return Some(format!("missing field {required:?}"));
+        }
+    }
+    let evidence = fields["evidence"];
+    let path = Path::new(evidence);
+    if path.is_absolute()
+        || !evidence.starts_with("docs/")
+        || path.components().any(|component| {
+            matches!(
+                component,
+                std::path::Component::ParentDir
+                    | std::path::Component::RootDir
+                    | std::path::Component::Prefix(_)
+            )
+        })
+    {
+        return Some("must be a repo-relative path inside docs/ without traversal".to_owned());
+    }
+    if !root.join(path).is_file() {
+        return Some(format!("evidence path does not exist: {evidence}"));
+    }
+    None
+}
+
 fn finding(path: &Path, root: &Path, message: impl Into<String>) -> Diagnostic {
     Diagnostic::path("model-contracts", path, root, message)
 }
@@ -667,6 +712,49 @@ mod tests {
         assert!(
             diagnostics.is_empty(),
             "model contract diagnostics: {diagnostics:?}"
+        );
+    }
+
+    #[test]
+    fn evidence_entries_require_structured_scope_condition_and_existing_evidence() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .expect("workspace root");
+        assert!(super::evidence_entry_error(
+            "scope=model_dev;condition=development_screen;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md",
+            &root
+        )
+        .is_none());
+        assert!(
+            super::evidence_entry_error("pending:no-accepted-evidence-recorded:CLM-0001", &root)
+                .is_some_and(|message| message.contains("pending"))
+        );
+        assert!(super::evidence_entry_error(
+            "scope=model_dev;condition=development_screen;evidence=docs/reports/2026-12-18/missing.md",
+            &root
+        )
+        .is_some_and(|message| message.contains("does not exist")));
+        assert!(
+            super::evidence_entry_error(
+                "scope=model_dev;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md",
+                &root
+            )
+            .is_some_and(|message| message.contains("missing field"))
+        );
+        assert!(
+            super::evidence_entry_error(
+                "scope=model_dev;condition=test;evidence=/etc/passwd",
+                &root
+            )
+            .is_some_and(|message| message.contains("repo-relative"))
+        );
+        assert!(
+            super::evidence_entry_error(
+                "scope=model_dev;condition=test;evidence=docs/../Cargo.toml",
+                &root
+            )
+            .is_some_and(|message| message.contains("repo-relative"))
         );
     }
 }

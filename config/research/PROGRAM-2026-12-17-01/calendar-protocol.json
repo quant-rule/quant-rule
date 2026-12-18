@@ -36,23 +36,27 @@
     "CLM-0446"
   ],
   "stop_rule": "One evaluator pass per cell; no retune or variant after a result. Stop before outcomes if a required indicator, event, artifact, evaluator metric, or claim/config field is missing; record a blocker or underpowered stop, never a pass.",
-  "outcome_status": "evaluated_no_development_pass",
+  "outcome_status": "closed_no_development_pass",
   "cells": [
     {
       "premise_id": "CL-01",
       "claim_id": null,
       "claim_type": "C",
-      "status": "blocked_pre_outcome",
+      "status": "closed_retired_pre_outcome_blocker",
       "blocker": "context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized",
-      "hypothesis": "`calendar_bucket` Monday differs from other weekdays in `signal.ema_pair_cross` directional lift."
+      "hypothesis": "`calendar_bucket` Monday differs from other weekdays in `signal.ema_pair_cross` directional lift.",
+      "final_disposition": "human_approved_closed",
+      "resolution": "retired_pre_outcome_blocker"
     },
     {
       "premise_id": "CL-02",
       "claim_id": null,
       "claim_type": "C",
-      "status": "blocked_pre_outcome",
+      "status": "closed_retired_pre_outcome_blocker",
       "blocker": "context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized",
-      "hypothesis": "`calendar_bucket` January differs from other months in `signal.momentum_zero_cross` directional lift."
+      "hypothesis": "`calendar_bucket` January differs from other months in `signal.momentum_zero_cross` directional lift.",
+      "final_disposition": "human_approved_closed",
+      "resolution": "retired_pre_outcome_blocker"
     },
     {
       "premise_id": "CL-03",
@@ -67,7 +71,8 @@
       "hypothesis": "High `calendar_seasonality_baseline` weekday range increases the `signal.range_expansion` forward `range_atr` effect.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "CL-04",
@@ -83,8 +88,9 @@
       "status": "evaluated",
       "verdict": "fail",
       "outcome": "fail",
-      "resolution": "blocked_claim_mismatch",
-      "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction."
+      "resolution": "retired_claim_mismatch",
+      "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction.",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "CL-05",
@@ -99,7 +105,8 @@
       "hypothesis": "High `calendar_seasonality_baseline` month range increases `signal.opening_range_breakout` directional lift.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "CL-06",
@@ -115,24 +122,29 @@
       "status": "evaluated",
       "verdict": "fail",
       "outcome": "fail",
-      "resolution": "blocked_claim_mismatch",
-      "blocker": "No month-turn condition is published; high calendar_seasonality_baseline was substituted as a proxy."
+      "resolution": "retired_claim_mismatch",
+      "blocker": "No month-turn condition is published; high calendar_seasonality_baseline was substituted as a proxy.",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "CL-07",
       "claim_id": null,
       "claim_type": "C",
-      "status": "blocked_pre_outcome",
+      "status": "closed_retired_pre_outcome_blocker",
       "blocker": "signal.absorption_break has zero events in the frozen model_dev cohort; no evaluable context target lift",
-      "hypothesis": "Quarter-end versus mid-quarter changes `signal.absorption_break` continuation lift."
+      "hypothesis": "Quarter-end versus mid-quarter changes `signal.absorption_break` continuation lift.",
+      "final_disposition": "human_approved_closed",
+      "resolution": "retired_pre_outcome_blocker"
     },
     {
       "premise_id": "CL-08",
       "claim_id": null,
       "claim_type": "C",
-      "status": "blocked_pre_outcome",
+      "status": "closed_retired_pre_outcome_blocker",
       "blocker": "context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized",
-      "hypothesis": "Weekday `calendar_bucket` changes `signal.climax_reversal` reversal lift."
+      "hypothesis": "Weekday `calendar_bucket` changes `signal.climax_reversal` reversal lift.",
+      "final_disposition": "human_approved_closed",
+      "resolution": "retired_pre_outcome_blocker"
     },
     {
       "premise_id": "CL-09",
@@ -148,8 +160,9 @@
       "status": "evaluated",
       "verdict": "fail",
       "outcome": "fail",
-      "resolution": "blocked_claim_mismatch",
-      "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction and an unrepresented high-volatility-month condition."
+      "resolution": "retired_claim_mismatch",
+      "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction and an unrepresented high-volatility-month condition.",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "CL-10",
@@ -165,8 +178,9 @@
       "status": "evaluated",
       "verdict": "fail",
       "outcome": "fail",
-      "resolution": "blocked_claim_mismatch",
-      "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction."
+      "resolution": "retired_claim_mismatch",
+      "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction.",
+      "final_disposition": "human_approved_closed"
     }
   ],
   "cohort": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
@@ -187,8 +201,11 @@
     "fail": 2,
     "inconclusive": 0,
     "error": 0,
-    "blocked_pre_outcome": 4,
-    "blocked_claim_mismatch": 4
+    "retired_pre_outcome_blocker": 4,
+    "retired_claim_mismatch": 4
   },
-  "review_remediation": "2026-12-18 sequential same-agent review reclassified semantic-mismatch/overlapping and evaluator-stop premises; immutable validation histories preserve mechanical outcomes"
+  "review_remediation": "2026-12-18 sequential same-agent review reclassified semantic-mismatch/overlapping and evaluator-stop premises; immutable validation histories preserve mechanical outcomes",
+  "final_status": "closed",
+  "final_closure": "docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md",
+  "final_decisions": "docs/governance/2026-12-18/final-closure-decisions.md"
 }
