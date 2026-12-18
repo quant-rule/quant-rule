@@ -94,8 +94,9 @@ production strategy. Its frozen manifest (`quantrule.research-probe/v1`) fixes
 the candidate model, diagnostic claims, evaluation rules, control strategy,
 execution config, portfolio config, and manifest hash before execution. A
 changed probe is a new pre-registration; it never creates claim acceptance.
-The model-tier coupled run preserves the `run.json` strategy requirement; the
-probe is the fixed control evaluation inside that research context.
+`POST /research/governance/probes/{probe_id}/execute` submits the fixed config
+through the coupled model-tier pipeline path, restricted to `model_dev`, and
+appends a diagnostic `coupled_probe_execution` experiment-ledger entry only.
 
 ## Coupled run identity and model reuse
 

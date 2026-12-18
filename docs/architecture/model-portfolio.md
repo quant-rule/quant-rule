@@ -152,9 +152,10 @@ each selected model. Each registered claim referenced by the strategy must have:
 `quantrule.strategy/v11` remains readable and unchanged; a `models` field is
 rejected there. A v12 strategy cannot select an unknown model line or a claim
 owned by an unselected model. Model confirmation and strategy confirmation
-remain research phases; the research probe is currently manifest/fixture
-validation only; the stage path consumes one or several frozen model artifacts
-through a model-selection manifest.
+remain research phases; a frozen probe executes through the coupled model-tier
+path as model_dev-only diagnostic experiment-ledger evidence and is never
+production-selectable; the stage path consumes frozen model artifacts through a
+model-selection manifest.
 
 ## 7. Evidence and runtime boundary
 

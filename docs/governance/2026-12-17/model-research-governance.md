@@ -66,10 +66,15 @@ evaluate them in a frozen research probe: fixed evaluation rules, fixed control
 strategy, fixed execution config, fixed portfolio config, and a probe
 identity/manifest hash frozen before the run. The probe is research-only, cannot
 be selected by a production strategy, cannot tune the model from strategy P&L,
-and a changed probe is a new pre-registration. Probe evaluation feeds model-tier
-claim evaluation and the Quant Validator; after human baseline acceptance only
-accepted A/B claims become eligible for production strategy selection. Production
-strategy parsing rejects pending/unaccepted/diagnostic/foreign claims.
+and a changed probe is a new pre-registration. Probe execution submits the
+fixed config through the coupled model-tier pipeline path, accepts only the
+`model_dev` partition window (never validation/confirmation), and appends a
+diagnostic `coupled_probe_execution` experiment-ledger entry; it creates no
+evidence record, validator decision, acceptance, or baseline. Probe evaluation
+feeds model-tier claim evaluation and the Quant Validator; after human baseline
+acceptance only accepted A/B claims become eligible for production strategy
+selection. Production strategy parsing rejects pending/unaccepted/diagnostic/
+foreign/probe claims.
 
 ## 5. D6 / D9 and scope gates
 

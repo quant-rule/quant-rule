@@ -21,6 +21,8 @@ pub const EVIDENCE_CONTRACT_SCHEMA: &str = "quantrule.evidence-contract/v1";
 pub const RESEARCH_PROBE_SCHEMA: &str = "quantrule.research-probe/v1";
 /// Schema for a research programme version.
 pub const RESEARCH_PROGRAMME_SCHEMA: &str = "quantrule.research-programme/v1";
+/// Schema for one diagnostic coupled-probe execution result.
+pub const PROBE_EXECUTION_SCHEMA: &str = "quantrule.probe-execution/v1";
 /// Schema for the complete model-artifact computation identity.
 pub const COMPUTATION_IDENTITY_SCHEMA: &str = "quantrule.computation-identity/v1";
 /// Schema for one append-only experiment-ledger entry.
@@ -402,6 +404,53 @@ impl ResearchProgrammeVersion {
     }
 }
 
+/// Diagnostic result of executing one frozen research probe through the
+/// model-tier coupled pipeline path.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProbeExecutionResult {
+    /// Schema token.
+    pub schema: String,
+    /// Frozen probe identity.
+    pub probe_id: String,
+    /// Candidate model identity.
+    pub model_id: String,
+    /// Frozen probe manifest hash.
+    pub manifest_hash: String,
+    /// Coupled pipeline run created for the probe.
+    pub run_id: crate::run::RunId,
+    /// Current state of that pipeline run.
+    pub run_status: crate::run::RunState,
+    /// Whether this execution created the run.
+    pub created: bool,
+    /// Diagnostic experiment-ledger entry identity.
+    pub experiment_id: String,
+    /// Model-tier development partition only.
+    pub partition: String,
+    /// Always true: this execution is diagnostic only.
+    pub diagnostic_only: bool,
+    /// Always false: a probe never accepts a claim.
+    pub claim_acceptance_created: bool,
+    /// Always false: a probe is never production-strategy selectable.
+    pub production_strategy_selectable: bool,
+}
+
+impl ProbeExecutionResult {
+    /// Whether the result carries only diagnostic, non-production flags.
+    #[must_use]
+    pub fn is_diagnostic_only(&self) -> bool {
+        self.schema == PROBE_EXECUTION_SCHEMA
+            && !self.probe_id.trim().is_empty()
+            && !self.model_id.trim().is_empty()
+            && !self.manifest_hash.trim().is_empty()
+            && !self.experiment_id.trim().is_empty()
+            && self.partition == "model_dev"
+            && self.diagnostic_only
+            && !self.claim_acceptance_created
+            && !self.production_strategy_selectable
+    }
+}
+
 /// Complete model-artifact computation identity.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -654,6 +703,28 @@ mod tests {
         assert!(entry.is_valid());
         entry.payload = json!([1, 2]);
         assert!(!entry.is_valid());
+    }
+
+    #[test]
+    fn a_probe_execution_result_is_diagnostic_only() {
+        let result = super::ProbeExecutionResult {
+            schema: super::PROBE_EXECUTION_SCHEMA.to_owned(),
+            probe_id: "PROBE-2026-12-17-01".to_owned(),
+            model_id: "model:trend@2026-12-17".to_owned(),
+            manifest_hash: "fnv1a64:test".to_owned(),
+            run_id: crate::run::RunId(crate::digest::Digest::sha256(b"run")),
+            run_status: crate::run::RunState::Queued,
+            created: true,
+            experiment_id: "EXP-PROBE-2026-12-17-01".to_owned(),
+            partition: "model_dev".to_owned(),
+            diagnostic_only: true,
+            claim_acceptance_created: false,
+            production_strategy_selectable: false,
+        };
+        assert!(result.is_diagnostic_only());
+        let mut invalid = result;
+        invalid.claim_acceptance_created = true;
+        assert!(!invalid.is_diagnostic_only());
     }
 
     #[test]
