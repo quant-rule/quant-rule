@@ -7,6 +7,7 @@ use std::path::{Component, Path, PathBuf};
 use quantrule_app::config::DataConfig;
 use quantrule_app::config::RunConfig;
 use quantrule_app::pack::MemoryReferences;
+use quantrule_app::pipeline;
 use quantrule_data::Timeframe;
 use quantrule_model::input::MarketStateConfig;
 use quantrule_runtime::temp::{private_directory, private_file};
@@ -37,7 +38,7 @@ impl ModelConfig {
         Self {
             model_id: config.model_id.clone(),
             data: config.data.clone(),
-            model: config.model,
+            model: pipeline::model_config_for_run(config),
             ladder,
         }
     }

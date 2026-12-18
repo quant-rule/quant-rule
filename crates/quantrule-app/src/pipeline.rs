@@ -193,6 +193,31 @@ pub fn model_scope(config: &RunConfig) -> Option<ComputeScope> {
     model_scope_for_model_id(config.model_id.as_deref())
 }
 
+/// Apply the model-line compatibility gates to one effective model config.
+///
+/// `model:price-core@2026-12-13` stays on its frozen legacy formula gate: the
+/// additive wave-one/wave-two readings and detectors are disabled even on the
+/// model-service and spec adapter paths.
+pub fn apply_model_config_gates(config: &RunConfig, model: &mut MarketStateConfig) {
+    if let Some(model_id) = config.model_id.as_deref()
+        && let Ok(identity) = Identity::parse(model_id)
+        && identity.kind() == IdentityKind::Model
+        && identity.line() == "price-core"
+    {
+        let mut extended = model.extended();
+        extended.premise_wave1 = false;
+        model.set_extended(extended);
+    }
+}
+
+/// The effective model configuration for a run, including compatibility gates.
+#[must_use]
+pub fn model_config_for_run(config: &RunConfig) -> MarketStateConfig {
+    let mut model = config.model;
+    apply_model_config_gates(config, &mut model);
+    model
+}
+
 /// Build a model run over an explicit ladder, stopping between timeframes when
 /// the caller asks to cancel.
 ///
@@ -242,16 +267,7 @@ pub fn run_model_with_ladder(
     if set.series(Timeframe::M1).is_empty() {
         return Err(PipelineError::EmptyPeriod);
     }
-    let mut model = config.model;
-    if let Some(model_id) = config.model_id.as_deref()
-        && let Ok(identity) = Identity::parse(model_id)
-        && identity.kind() == IdentityKind::Model
-        && identity.line() == "price-core"
-    {
-        let mut extended = model.extended();
-        extended.premise_wave1 = false;
-        model.set_extended(extended);
-    }
+    let model = model_config_for_run(config);
     match model_scope(config) {
         Some(scope) => Ok(model_run_from_set_with_ladder_scoped(
             &set, ladder, &model, &scope,

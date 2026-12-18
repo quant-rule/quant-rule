@@ -70,6 +70,7 @@ pub(super) fn compute(
     let owns_opening_range = scope.needs_any_event(&[
         codes::SIGNAL_OPENING_RANGE_BREAKOUT,
         codes::SIGNAL_OPENING_RANGE_FADE,
+        codes::SIGNAL_OPENING_RANGE_EXTENSION,
     ]);
     let panel_events = [86_u16, 87, 88, 89, 90, 91, 126, 127, 128, 129, 130, 177];
     let has_single_series_events = scope.needs_any_event_except(&panel_events);
@@ -154,9 +155,9 @@ pub(super) fn compute(
         ContextSeries::empty(input.candles.len())
     };
 
-    // The coupled model promotes only the opening-range events. The rest of
-    // the session family remains spec-only so a strategy cannot read a
-    // diagnostic session event through the coupled bundle.
+    // The coupled model publishes the owned opening-range family, including
+    // the registered signal extension event; unrelated spec-only session
+    // diagnostics remain out of the coupled event batch.
     let session_config = SessionConfig::london();
     let session_readings = if needs_session {
         SessionReadings::compute(input.candles, &readings, &session_config)
@@ -176,7 +177,9 @@ pub(super) fn compute(
         .filter(|event| {
             matches!(
                 event.event_code,
-                codes::SIGNAL_OPENING_RANGE_BREAKOUT | codes::SIGNAL_OPENING_RANGE_FADE
+                codes::SIGNAL_OPENING_RANGE_BREAKOUT
+                    | codes::SIGNAL_OPENING_RANGE_FADE
+                    | codes::SIGNAL_OPENING_RANGE_EXTENSION
             )
         })
         .copied()

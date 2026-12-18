@@ -38,6 +38,15 @@ market impact, order-book liquidity, or a fitted coefficient.
 
 ## 3. Shared construct semantics
 
+- `stochastic`, `tsi`, and `force_index` use the shared recursive EMA with an
+  SMA seed over the first `period` consecutive available values after leading
+  warm-up nulls; earlier bars are null. The seed and propagation are causal and
+  deterministic, and a later null ends that series instead of inventing values
+  across a missing region.
+- The scoped `session` artifact publishes the registered
+  `signal.opening_range_extension` event alongside the opening-range breakout
+  and fade events; other spec-only session diagnostics remain outside the
+  coupled event batch.
 - `close_location_volume_pressure`: signed `(close - low) / (high - low)` times
   `volume / mean(volume)`, zero-range -> null, missing volume -> null. It is
   candle directional volume pressure, not order-flow imbalance, bid/ask
