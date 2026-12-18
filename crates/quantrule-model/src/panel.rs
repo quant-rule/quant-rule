@@ -34,6 +34,9 @@ pub struct PanelConfig {
     pub atr_period: usize,
     /// Window for the relative-strength slope.
     pub slope_window: usize,
+    /// Maximum permissible staleness for an as-of panel observation in seconds.
+    /// Zero keeps exact common closed-timestamp alignment.
+    pub max_staleness_secs: u64,
 }
 
 impl PanelConfig {
@@ -44,6 +47,7 @@ impl PanelConfig {
         co_movement_window: 20,
         atr_period: 14,
         slope_window: 5,
+        max_staleness_secs: 0,
     };
 }
 
@@ -103,32 +107,62 @@ impl PanelReadings {
                     .collect()
             })
             .collect();
-        let mut common: BTreeSet<i64> = maps[0].keys().copied().collect();
-        for map in maps.iter().skip(1) {
-            common.retain(|timestamp| map.contains_key(timestamp));
-        }
-        let timestamps: Vec<i64> = common.into_iter().collect();
+        let timestamps: Vec<i64> = if config.max_staleness_secs == 0 {
+            let mut common: BTreeSet<i64> = maps[0].keys().copied().collect();
+            for map in maps.iter().skip(1) {
+                common.retain(|timestamp| map.contains_key(timestamp));
+            }
+            common.into_iter().collect()
+        } else {
+            let mut union: BTreeSet<i64> = BTreeSet::new();
+            for map in &maps {
+                union.extend(map.keys().copied());
+            }
+            union.into_iter().collect()
+        };
         if timestamps.is_empty() {
             return Self {
                 timestamps,
                 instruments: BTreeMap::new(),
             };
         }
+        let max_staleness = i64::try_from(config.max_staleness_secs).unwrap_or(i64::MAX);
+        let bar_indices: Vec<Vec<Option<usize>>> = maps
+            .iter()
+            .map(|map| {
+                timestamps
+                    .iter()
+                    .map(|timestamp| {
+                        if let Some(index) = map.get(timestamp) {
+                            return Some(*index);
+                        }
+                        if config.max_staleness_secs == 0 {
+                            return None;
+                        }
+                        map.range(..=*timestamp)
+                            .next_back()
+                            .and_then(|(observed, index)| {
+                                (timestamp.saturating_sub(*observed) <= max_staleness)
+                                    .then_some(*index)
+                            })
+                    })
+                    .collect()
+            })
+            .collect();
         let atrs: Vec<Vec<Option<f64>>> = panel
             .iter()
             .map(|instrument| atr(instrument.candles, config.atr_period).values().to_vec())
             .collect();
         let mut returns: Vec<Vec<Option<f64>>> = vec![vec![None; timestamps.len()]; panel.len()];
         for (instrument_index, instrument) in panel.iter().enumerate() {
-            for (position, timestamp) in timestamps.iter().enumerate() {
+            for position in 0..timestamps.len() {
                 if position < config.return_window {
                     continue;
                 }
-                let Some(&bar) = maps[instrument_index].get(timestamp) else {
+                let Some(bar) = bar_indices[instrument_index][position] else {
                     continue;
                 };
-                let Some(&prior) =
-                    maps[instrument_index].get(&timestamps[position - config.return_window])
+                let Some(prior) = bar_indices[instrument_index][position - config.return_window]
                 else {
                     continue;
                 };
@@ -580,5 +614,50 @@ mod tests {
             );
             assert_eq!(btc_full.breadth[index], btc_prefix.breadth[index]);
         }
+    }
+
+    #[test]
+    fn non_zero_staleness_allows_as_of_observations_but_never_beyond_bound() {
+        let data = panel();
+        let missing = data[1]
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| *index != 10)
+            .map(|(_, candle)| *candle)
+            .collect::<Vec<_>>();
+        let instruments = [
+            PanelInstrument {
+                name: "BTC",
+                candles: &data[0],
+            },
+            PanelInstrument {
+                name: "ETH",
+                candles: &missing,
+            },
+            PanelInstrument {
+                name: "XAU",
+                candles: &data[2],
+            },
+        ];
+        let exact = PanelReadings::compute(&instruments, &PanelConfig::DEFAULT);
+        assert!(!exact.timestamps.contains(&(START + 10 * 3600)));
+        let stale = PanelReadings::compute(
+            &instruments,
+            &PanelConfig {
+                max_staleness_secs: 3600,
+                ..PanelConfig::DEFAULT
+            },
+        );
+        assert!(stale.timestamps.contains(&(START + 10 * 3600)));
+        let bounded = PanelReadings::compute(
+            &instruments,
+            &PanelConfig {
+                max_staleness_secs: 1800,
+                ..PanelConfig::DEFAULT
+            },
+        );
+        assert!(bounded.timestamps.contains(&(START + 11 * 3600)));
+        let eth = bounded.instruments.get("ETH").expect("eth");
+        assert!(eth.relative_strength[10].is_none());
     }
 }
