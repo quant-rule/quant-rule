@@ -54,6 +54,7 @@ pub struct TimeframeSeries {
     window: CandleWindow,
     gaps: Vec<Gap>,
     partial_buckets: Vec<PartialBucket>,
+    metadata: Option<crate::metadata::CanonicalMetadata>,
 }
 
 impl TimeframeSeries {
@@ -67,6 +68,7 @@ impl TimeframeSeries {
             window,
             gaps: Vec::new(),
             partial_buckets: Vec::new(),
+            metadata: None,
         }
     }
 
@@ -118,6 +120,30 @@ impl TimeframeSeries {
     /// Iterates over the retained candles from oldest to newest.
     pub fn iter(&self) -> impl DoubleEndedIterator<Item = &Candle> + ExactSizeIterator {
         self.window.iter()
+    }
+
+    /// Attaches validated canonical metadata to this series.
+    pub fn attach_metadata(&mut self, metadata: crate::metadata::CanonicalMetadata) {
+        self.metadata = Some(metadata);
+    }
+
+    /// The canonical metadata attached to this series, when present.
+    #[must_use]
+    pub fn metadata(&self) -> Option<&crate::metadata::CanonicalMetadata> {
+        self.metadata.as_ref()
+    }
+
+    /// The explicit availability timestamp of one candle in this series.
+    #[must_use]
+    pub fn candle_available_at(&self, index: usize) -> Option<i64> {
+        let candle = self.window.get(index)?;
+        let metadata = self.metadata.as_ref()?;
+        Some(match metadata.timestamp_convention {
+            crate::metadata::TimestampConvention::Open => candle
+                .timestamp()
+                .saturating_add(i64::from(self.timeframe.seconds())),
+            crate::metadata::TimestampConvention::Close => candle.timestamp(),
+        })
     }
 
     /// The gaps recorded between consecutive candles, oldest first.
@@ -255,9 +281,18 @@ impl TimeframeSet {
         }
     }
 
-    /// Attaches the validated canonical metadata for this set.
+    /// Attaches the validated canonical metadata for this set and every series.
     pub fn attach_metadata(&mut self, metadata: crate::metadata::CanonicalMetadata) {
-        self.metadata = Some(metadata);
+        self.metadata = Some(metadata.clone());
+        for series in &mut self.series {
+            series.attach_metadata(metadata.clone());
+        }
+    }
+
+    /// The explicit availability timestamp of one candle in a timeframe series.
+    #[must_use]
+    pub fn candle_available_at(&self, timeframe: Timeframe, index: usize) -> Option<i64> {
+        self.series(timeframe).candle_available_at(index)
     }
 
     /// The canonical metadata attached at the data boundary, when present.

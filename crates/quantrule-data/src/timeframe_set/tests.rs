@@ -767,3 +767,36 @@ fn a_full_set_derives_the_same_buckets_as_a_bounded_set() {
         );
     }
 }
+
+#[test]
+fn attached_metadata_publishes_explicit_candle_availability() {
+    let mut set = TimeframeSet::new();
+    for offset in 0..60 {
+        set.push_values(values_at(minute(offset))).expect("candle");
+    }
+    set.finish().expect("finish");
+    let metadata = crate::CanonicalMetadata::new(
+        "BTCUSDT",
+        "USDT",
+        "BTC",
+        60,
+        "open",
+        "raw",
+        "sha256:data",
+        "utc-24x7",
+        "universe-1",
+    )
+    .expect("metadata");
+    set.attach_metadata(metadata);
+    let first = set
+        .candle_available_at(Timeframe::M1, 0)
+        .expect("available");
+    let second = set
+        .candle_available_at(Timeframe::M1, 1)
+        .expect("available");
+    assert_eq!(second - first, 60);
+    let h1 = set
+        .candle_available_at(Timeframe::H1, 0)
+        .expect("available");
+    assert_eq!(h1 - first, 3600 - 60);
+}
