@@ -159,16 +159,38 @@ pub fn model_run_from_set_with_ladder_scoped(
     ModelRun::compute_scoped(&inputs.as_inputs(), config, scope)
 }
 
-/// The bound computation scope for a configured model line, when one of the
-/// fifteen domain models owns the run. Legacy lines keep the full computation.
+/// Builds a scoped model run over an explicit ladder with cancellation.
+///
+/// # Errors
+///
+/// Returns [`Cancelled`] when the caller's check asks to stop.
+pub fn model_run_from_set_with_ladder_scoped_cancellable(
+    set: &TimeframeSet,
+    ladder: &[Timeframe],
+    config: &MarketStateConfig,
+    scope: &ComputeScope,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<ModelRun, Cancelled> {
+    let inputs = ModelInputs::from_set_with_ladder(set, ladder);
+    ModelRun::compute_scoped_with_cancel(&inputs.as_inputs(), config, scope, cancelled)
+}
+
+/// The bound computation scope for one model identity, when one of the fifteen
+/// domain models owns the run. Legacy lines keep the full computation.
 #[must_use]
-pub fn model_scope(config: &RunConfig) -> Option<ComputeScope> {
-    let model_id = config.model_id.as_deref()?;
-    let identity = Identity::parse(model_id).ok()?;
+pub fn model_scope_for_model_id(model_id: Option<&str>) -> Option<ComputeScope> {
+    let identity = Identity::parse(model_id?).ok()?;
     if identity.kind() != IdentityKind::Model {
         return None;
     }
     ComputeScope::for_model(identity.line())
+}
+
+/// The bound computation scope for a configured model line, when one of the
+/// fifteen domain models owns the run. Legacy lines keep the full computation.
+#[must_use]
+pub fn model_scope(config: &RunConfig) -> Option<ComputeScope> {
+    model_scope_for_model_id(config.model_id.as_deref())
 }
 
 /// Build a model run over an explicit ladder, stopping between timeframes when

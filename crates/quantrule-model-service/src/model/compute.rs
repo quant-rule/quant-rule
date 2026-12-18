@@ -1,7 +1,9 @@
 //! Compute the model over a bounded set and the declared ladder.
 
 use quantrule_app::artifact::render_report;
-use quantrule_app::pipeline::model_run_from_set_with_ladder;
+use quantrule_app::pipeline::{
+    model_run_from_set_with_ladder, model_run_from_set_with_ladder_scoped, model_scope_for_model_id,
+};
 use quantrule_data::{Timeframe, TimeframeSet};
 use quantrule_model::report::{FlatReport, FlatTimeframe};
 
@@ -125,7 +127,10 @@ fn resolve_ladder(
 }
 
 fn report_for(set: &TimeframeSet, config: &ModelConfig, ladder: &[Timeframe]) -> FlatReport {
-    let run = model_run_from_set_with_ladder(set, ladder, &config.model);
+    let run = match model_scope_for_model_id(config.model_id.as_deref()) {
+        Some(scope) => model_run_from_set_with_ladder_scoped(set, ladder, &config.model, &scope),
+        None => model_run_from_set_with_ladder(set, ladder, &config.model),
+    };
     let seconds: Vec<u64> = ladder
         .iter()
         .map(|timeframe| u64::from(timeframe.seconds()))
@@ -191,6 +196,18 @@ mod tests {
             ));
         }
         load_series(&canonical_csv(&csv), 600_000).expect("series")
+    }
+
+    #[test]
+    fn a_domain_model_uses_the_scoped_computation_path() {
+        let mut config = config();
+        config.model_id = Some("model:trend@2026-12-17".to_owned());
+        let set = fixture_set();
+        let full = compute_full(&set, &config, None, "sha256:test").expect("full");
+        let sharded = compute_sharded(&set, &config, None, "sha256:test").expect("sharded");
+        assert_eq!(full.bytes, sharded.bytes);
+        let text = String::from_utf8(full.bytes).expect("utf8");
+        assert!(text.contains("model:trend@2026-12-17"), "{text}");
     }
 
     #[test]
