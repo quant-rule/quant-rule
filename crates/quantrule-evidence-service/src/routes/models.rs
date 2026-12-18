@@ -5,7 +5,7 @@
 //! and joins each selected model to its roster entry, baseline reference, and
 //! claim grades. Neither route recomputes a metric or writes a record.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use axum::Json;
@@ -128,12 +128,12 @@ pub(crate) async fn selection(
             )
         })?;
     let claim_ids: BTreeSet<String> = collect_claim_ids(&strategy).into_iter().collect();
-    let accepted_baselines: BTreeSet<String> = research_store(&state)?
+    let accepted_baselines: BTreeMap<String, Option<String>> = research_store(&state)?
         .baselines(profile.clone())
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
         .into_iter()
-        .map(|record| record.baseline_id)
+        .map(|record| (record.baseline_id, record.model_version))
         .collect();
     let mut selected_models = Vec::with_capacity(models.len());
     let mut pairs = Vec::with_capacity(models.len());
@@ -157,11 +157,20 @@ pub(crate) async fn selection(
                     format!("model-baseline-missing: {model_id} has no baseline reference"),
                 )
             })?;
-        if !accepted_baselines.contains(baseline_ref) {
+        let Some(owner) = accepted_baselines.get(baseline_ref) else {
             return Err(failure(
                 ErrorCode::ConfigInvalid,
                 format!(
                     "model-baseline-unknown: {model_id} names baseline {baseline_ref}, which is not an accepted baseline"
+                ),
+            ));
+        };
+        if owner.as_deref() != Some(model_id) {
+            return Err(failure(
+                ErrorCode::ConfigInvalid,
+                format!(
+                    "model-baseline-mismatch: baseline {baseline_ref} belongs to {}, not {model_id}",
+                    owner.as_deref().unwrap_or("no model identity")
                 ),
             ));
         }

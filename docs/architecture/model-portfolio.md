@@ -125,7 +125,9 @@ each selected model. Each registered claim referenced by the strategy must have:
 - accepted grade A/B, passing predictive status, and non-diagnostic role;
 - a timeframe declared by the claim (`claim-timeframe-mismatch` otherwise);
 - every declared `model_baselines` reference is an accepted baseline in the
-  profile evidence ledger (`model-baseline-unknown` otherwise);
+  profile evidence ledger whose declared `model_version` equals the selected
+  model identity (`model-baseline-unknown` / `model-baseline-mismatch`
+  otherwise);
 - a pre-registered `claim_compositions` pair when two claims are related or
   overlapping under the claim relationship policy
   (`claim-composition-policy` otherwise);

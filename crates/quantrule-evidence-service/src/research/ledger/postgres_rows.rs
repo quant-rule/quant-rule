@@ -47,6 +47,7 @@ pub(crate) type BaselineRow = (
     String,
     Option<String>,
     Option<String>,
+    Option<String>,
     String,
     String,
     String,
@@ -183,6 +184,7 @@ pub(crate) fn baseline_from_row(row: BaselineRow) -> Result<BaselineRecord, Impr
     let (
         baseline_id,
         tier_name,
+        model_version,
         run_id,
         improvement_id,
         accepted_by,
@@ -192,6 +194,7 @@ pub(crate) fn baseline_from_row(row: BaselineRow) -> Result<BaselineRecord, Impr
         created_at,
     ) = row;
     Ok(BaselineRecord {
+        model_version,
         baseline_id,
         tier: tier(&tier_name)?,
         run_id,
@@ -225,7 +228,7 @@ pub(crate) async fn load_baseline(
     baseline_id: &str,
 ) -> Result<Option<BaselineRecord>, ImprovementStoreError> {
     let row: Option<BaselineRow> = sqlx::query_as(
-        "SELECT baseline_id, tier, run_id, improvement_id, accepted_by,
+        "SELECT baseline_id, tier, model_version, run_id, improvement_id, accepted_by,
                 to_char(accepted_on, 'YYYY-MM-DD'), scope, supersedes,
                 to_char(created_at AT TIME ZONE 'UTC',
                         'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')

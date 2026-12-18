@@ -291,6 +291,7 @@ async fn compare_marks_a_baseline_without_a_pipeline_run_unavailable() {
         .add_baseline(
             profile("default"),
             BaselineRecord {
+                model_version: None,
                 baseline_id: "MODEL-NO-RUN".to_owned(),
                 tier: ImprovementTier::Model,
                 run_id: Some("MODEL-2026-11-04-04..05".to_owned()),
@@ -384,6 +385,7 @@ async fn compare_reads_portfolio_metrics_from_the_candidate_and_baseline() {
         .add_baseline(
             profile("default"),
             BaselineRecord {
+                model_version: None,
                 baseline_id: "STRATEGY-BASELINE".to_owned(),
                 tier: ImprovementTier::Strategy,
                 run_id: Some(baseline.to_string()),
@@ -463,6 +465,7 @@ async fn compare_refuses_a_changed_candidate_metrics_blob() {
         .add_baseline(
             profile("default"),
             BaselineRecord {
+                model_version: None,
                 baseline_id: "STRATEGY-CHANGED".to_owned(),
                 tier: ImprovementTier::Strategy,
                 run_id: Some(baseline.to_string()),
@@ -653,6 +656,7 @@ async fn a_duplicate_registry_row_rolls_back_the_decision() {
         .add_baseline(
             profile("default"),
             BaselineRecord {
+                model_version: None,
                 baseline_id: detail.improvement_id.clone(),
                 tier: ImprovementTier::Model,
                 run_id: Some("MODEL-2026-11-04-04..05".to_owned()),
@@ -735,6 +739,7 @@ async fn a_stage_artifact_is_not_a_pipeline_run_for_acceptance() {
 async fn baseline_show_selects_the_row_without_a_successor() {
     let harness = harness();
     let earlier = BaselineRecord {
+        model_version: None,
         baseline_id: "BASELINE-SAME-DAY-A".to_owned(),
         tier: ImprovementTier::Model,
         run_id: Some("MODEL-SAME-DAY-A".to_owned()),
@@ -781,6 +786,7 @@ async fn baseline_show_selects_the_row_without_a_successor() {
 async fn registry_lists_are_profile_scoped_and_show_the_tier_baseline() {
     let harness = harness();
     let baseline = BaselineRecord {
+        model_version: None,
         baseline_id: "MODEL-2026-12-13-01".to_owned(),
         tier: ImprovementTier::Model,
         run_id: Some("MODEL-2026-12-13-01".to_owned()),

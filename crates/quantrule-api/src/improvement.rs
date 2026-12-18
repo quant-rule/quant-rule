@@ -665,6 +665,9 @@ pub struct BaselineRecord {
     pub baseline_id: String,
     /// The baseline tier.
     pub tier: ImprovementTier,
+    /// The exact model identity this baseline belongs to, when model-tier.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model_version: Option<String>,
     /// The accepted pipeline run id or historical run range.
     pub run_id: Option<String>,
     /// The improvement id, when the run is a ledger record.

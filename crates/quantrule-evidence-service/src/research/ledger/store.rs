@@ -315,6 +315,7 @@ pub trait ImprovementStore: Send + Sync {
 
 pub(super) fn validate_baseline(record: &BaselineRecord) -> Result<(), ImprovementStoreError> {
     for (field, value) in [
+        ("model_version", &record.model_version),
         ("run_id", &record.run_id),
         ("improvement_id", &record.improvement_id),
     ] {

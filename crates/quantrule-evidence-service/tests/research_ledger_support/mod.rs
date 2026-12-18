@@ -42,6 +42,7 @@ pub fn digest(seed: &str) -> Digest {
 
 pub fn baseline(owner: &str) -> BaselineRecord {
     BaselineRecord {
+        model_version: None,
         baseline_id: format!("BASELINE-{owner}"),
         tier: ImprovementTier::Model,
         run_id: Some(format!("MODEL-{owner}")),
@@ -282,6 +283,7 @@ pub async fn ledger_conformance(store: &dyn ImprovementStore, owner: &ProfileId)
 /// Two baselines on one date: the later `created_at` must be first.
 pub async fn baseline_order_conformance(store: &dyn ImprovementStore, owner: &ProfileId) {
     let earlier = BaselineRecord {
+        model_version: None,
         baseline_id: format!("BASELINE-{}-A", owner.as_str()),
         tier: ImprovementTier::Model,
         run_id: Some(format!("MODEL-{}-A", owner.as_str())),
@@ -293,6 +295,7 @@ pub async fn baseline_order_conformance(store: &dyn ImprovementStore, owner: &Pr
         created_at: "2026-11-17T00:00:00Z".to_owned(),
     };
     let later = BaselineRecord {
+        model_version: None,
         baseline_id: format!("BASELINE-{}-Z", owner.as_str()),
         tier: ImprovementTier::Model,
         run_id: Some(format!("MODEL-{}-Z", owner.as_str())),
