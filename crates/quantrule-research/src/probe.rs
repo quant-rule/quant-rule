@@ -218,7 +218,7 @@ impl ResearchProbe {
 }
 
 /// Deterministic probe result; never an acceptance or production eligibility.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ProbeResult {
     /// Probe identity.
     pub probe_id: String,

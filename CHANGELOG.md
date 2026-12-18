@@ -20,6 +20,7 @@ history is in Git and the pull requests.
 
 ### Added
 
+- Added evidence-service `POST /research/governance/probes/{probe_id}/evaluate` for frozen research-probe fixture evaluation; results never create acceptance or production strategy eligibility.
 - `quantrule.model-spec/v2` panel declarations may carry per-instrument `panel.metadata` (denominations, timestamp convention, adjustment policy, universe version, session calendar); provenance records the declared metadata and its source.
 - `qr-governance improvement claim-decision` appends validated immutable acceptance, validation, decision, or retirement history events to `validation.json`, bridging governance decisions to strategy claim eligibility without editing definitions.
 - Domain model readings publish per-row `available_at` and domain event artifacts publish `occurred_at`/`available_at`; complete live contract records for active indicators/events/non-legacy claims are checked by the extended `model-contracts` checker (`docs/registry/contracts.json`).

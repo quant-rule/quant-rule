@@ -15,6 +15,7 @@ use quantrule_api::{
     AcceptanceDecision, ErrorCode, EvidenceContract, ExperimentLedgerEntry, ProfileId,
     ResearchProbeManifest, ResearchProgrammeVersion, ValidatorDecision,
 };
+use quantrule_research::{ProbeResult, ResearchProbe};
 use serde::Deserialize;
 
 use super::research::now;
@@ -309,6 +310,43 @@ pub(crate) async fn list_probes(
     Ok(Json(rows))
 }
 
+/// One synthetic/designated fixture evaluation request.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ProbeEvaluationBody {
+    observations: Vec<f64>,
+}
+
+/// Evaluate one frozen research probe on a synthetic/designated fixture.
+pub(crate) async fn evaluate_probe(
+    State(state): State<Arc<EvidenceState>>,
+    headers: HeaderMap,
+    Path(probe_id): Path<String>,
+    payload: Result<Json<ProbeEvaluationBody>, JsonRejection>,
+) -> Result<Json<ProbeResult>, ApiFailure> {
+    let profile = request_profile(&headers)?;
+    let Json(body) = payload.map_err(|_| invalid("the body is not a probe fixture"))?;
+    let manifest = store(&state)?
+        .probe(profile, probe_id.clone())
+        .await
+        .map_err(governance_failure)?
+        .ok_or_else(|| {
+            failure(
+                ErrorCode::ResearchNotFound,
+                format!("research probe {probe_id} is unknown"),
+            )
+        })?;
+    let probe: ResearchProbe = serde_json::from_value(
+        serde_json::to_value(&manifest)
+            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?,
+    )
+    .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    let result = probe
+        .evaluate_fixture(&body.observations)
+        .map_err(|error| invalid(&error.to_string()))?;
+    Ok(Json(result))
+}
+
 /// Read one frozen research probe.
 pub(crate) async fn get_probe(
     State(state): State<Arc<EvidenceState>>,
@@ -331,7 +369,7 @@ pub(crate) async fn get_probe(
 
 /// The governance routes before state is attached.
 pub(super) fn routes() -> axum::Router<Arc<EvidenceState>> {
-    use axum::routing::get;
+    use axum::routing::{get, post};
     axum::Router::new()
         .route(
             "/research/governance/programmes/{programme_id}/versions",
@@ -366,4 +404,8 @@ pub(super) fn routes() -> axum::Router<Arc<EvidenceState>> {
             get(list_probes).post(freeze_probe),
         )
         .route("/research/governance/probes/{probe_id}", get(get_probe))
+        .route(
+            "/research/governance/probes/{probe_id}/evaluate",
+            post(evaluate_probe),
+        )
 }
