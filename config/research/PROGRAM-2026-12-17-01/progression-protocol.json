@@ -35,7 +35,7 @@
     "CLM-0399"
   ],
   "stop_rule": "One evaluator pass per cell; no retune or variant after a result. Stop before outcomes if a required indicator, event, artifact, evaluator metric, or claim/config field is missing; record a blocker or underpowered stop, never a pass.",
-  "outcome_status": "evaluated_no_development_pass",
+  "outcome_status": "closed_no_development_pass",
   "cells": [
     {
       "premise_id": "PG-01",
@@ -50,7 +50,8 @@
       "hypothesis": "High `progress` half ranks higher forward `range_atr` than low half.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PG-02",
@@ -65,7 +66,8 @@
       "hypothesis": "Later `progression_stage_code` stages have lower forward `abs_return_atr` than earlier stages.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PG-03",
@@ -80,7 +82,8 @@
       "hypothesis": "`leg_direction` aligned with `ema_stack` increases `signal.trend_continuation` directional lift.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PG-04",
@@ -95,7 +98,8 @@
       "hypothesis": "`progress > 1.0` reverses the `signal.momentum_threshold` continuation lift relative to `progress <= 1.0`.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PG-05",
@@ -110,7 +114,8 @@
       "hypothesis": "Active progression lifecycle raises the `signal.range_expansion` forward `range_atr` effect relative to invalidated leg.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PG-06",
@@ -126,8 +131,9 @@
       "status": "evaluated",
       "verdict": "insufficient",
       "outcome": "inconclusive",
-      "resolution": "blocked_claim_mismatch",
-      "blocker": "The evaluated baseline was matched_non_event, not the premise's pending-target baseline."
+      "resolution": "retired_claim_mismatch",
+      "blocker": "The evaluated baseline was matched_non_event, not the premise's pending-target baseline.",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PG-07",
@@ -142,15 +148,18 @@
       "hypothesis": "`measured_move_targets` hit before invalidation increases `signal.ema_pair_cross` direction lift.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PG-08",
       "claim_id": null,
       "claim_type": "M",
-      "status": "blocked_pre_outcome",
+      "status": "closed_retired_pre_outcome_blocker",
       "blocker": "one-bar progress change is not a published reading; magnitude contrast cannot be computed from the progress level alone",
-      "hypothesis": "Positive one-bar `progress` change ranks higher forward `abs_return_atr` than negative change."
+      "hypothesis": "Positive one-bar `progress` change ranks higher forward `abs_return_atr` than negative change.",
+      "final_disposition": "human_approved_closed",
+      "resolution": "retired_pre_outcome_blocker"
     },
     {
       "premise_id": "PG-09",
@@ -165,7 +174,8 @@
       "hypothesis": "`leg_direction` agreement with `macd_state` increases `signal.macd_zero_cross` continuation lift.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PG-10",
@@ -180,7 +190,8 @@
       "hypothesis": "`measured_move_targets` extension-level test produces stronger path reaction than a non-extension level.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     }
   ],
   "cohort": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
@@ -201,8 +212,11 @@
     "fail": 8,
     "inconclusive": 0,
     "error": 0,
-    "blocked_pre_outcome": 1,
-    "blocked_claim_mismatch": 1
+    "retired_pre_outcome_blocker": 1,
+    "retired_claim_mismatch": 1
   },
-  "review_remediation": "2026-12-18 sequential same-agent review reclassified semantic-mismatch/overlapping and evaluator-stop premises; immutable validation histories preserve mechanical outcomes"
+  "review_remediation": "2026-12-18 sequential same-agent review reclassified semantic-mismatch/overlapping and evaluator-stop premises; immutable validation histories preserve mechanical outcomes",
+  "final_status": "closed",
+  "final_closure": "docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md",
+  "final_decisions": "docs/governance/2026-12-18/final-closure-decisions.md"
 }

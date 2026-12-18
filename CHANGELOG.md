@@ -81,6 +81,7 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- `PROGRAM-2026-12-17-01` WP5 final closure records the 37 remaining blocked/unresolved premises as human-approved retired outcomes without new evidence (21 pre-outcome, 12 claim-mismatch/overlap, 4 evaluator stop), publishes the final closure and formal `no_eligible_baseline/no_edge` strategy closure, records Phase 7 as no production migration/release with `price-core` frozen, and normalizes all 447 claim-relationship `evidence_dependence` entries to structured `scope=...;condition=...;evidence=...` references enforced by the model-contracts checker.
 - `PROGRAM-2026-12-17-01` trend wave executed once on `model_dev` using closed `trend` + `volatility` evaluation bundles; all ten primary cells and four support target claims failed the frozen screen and are retired (`docs/reports/2026-12-18/model-premise-trend-wave.md`); no claim accepted, no baseline changed, no confirmation access.
 - The RVOL characterization evaluator remediation is merged in PR #1702 (`9492e944`); `AUD-2026-12-16-01..09` are `Verified`, the v2 evaluator is separate, and the v1 evaluator remains historical for reproduction. The historical 26-cell evidence and accepted baseline are unchanged; no claim or protocol run was added.
 - Assessment records now live under a UTC date folder matching the assessment ID: `docs/assessments/<YYYY-MM-DD>/dossier/` and `docs/assessments/<YYYY-MM-DD>/diagnosis/`. The checker and renderer enforce the dated layout, and the first assessment moved to `docs/assessments/2026-12-14/`.

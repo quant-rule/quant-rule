@@ -31,7 +31,7 @@
     "CLM-0348"
   ],
   "stop_rule": "One evaluator pass per cell; no retune or variant after a result. Stop before outcomes if a required indicator, event, artifact, evaluator metric, or claim/config field is missing; record a blocker or underpowered stop, never a pass.",
-  "outcome_status": "evaluated_no_development_pass",
+  "outcome_status": "closed_no_development_pass",
   "cells": [
     {
       "premise_id": "PA-01",
@@ -47,8 +47,9 @@
       "status": "evaluated",
       "verdict": "error",
       "outcome": "error",
-      "resolution": "blocked_evaluator_stop",
-      "blocker": "Evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2018/prediction.csv: no prediction rows"
+      "resolution": "retired_evaluator_stop",
+      "blocker": "Evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2018/prediction.csv: no prediction rows",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PA-02",
@@ -64,8 +65,9 @@
       "status": "evaluated",
       "verdict": "error",
       "outcome": "error",
-      "resolution": "blocked_evaluator_stop",
-      "blocker": "Evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2020/prediction.csv: no prediction rows"
+      "resolution": "retired_evaluator_stop",
+      "blocker": "Evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2020/prediction.csv: no prediction rows",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PA-03",
@@ -80,7 +82,8 @@
       "hypothesis": "`level.high_activity_limited_progress_test` produces stronger path reaction than a matched non-event baseline.",
       "status": "evaluated",
       "verdict": "insufficient",
-      "outcome": "inconclusive"
+      "outcome": "inconclusive",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PA-04",
@@ -96,8 +99,9 @@
       "status": "evaluated",
       "verdict": "error",
       "outcome": "error",
-      "resolution": "blocked_evaluator_stop",
-      "blocker": "Evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2018/prediction.csv: no prediction rows"
+      "resolution": "retired_evaluator_stop",
+      "blocker": "Evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2018/prediction.csv: no prediction rows",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PA-05",
@@ -112,7 +116,8 @@
       "hypothesis": "`signal.climax_continuation` predicts directional continuation `barrier_net`.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PA-06",
@@ -127,7 +132,8 @@
       "hypothesis": "`signal.volume_oscillator_cross` raises forward `range_atr` versus non-event bars.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PA-07",
@@ -142,7 +148,8 @@
       "hypothesis": "`rvol_regime=1` increases `signal.climax_continuation` directional lift.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PA-08",
@@ -157,7 +164,8 @@
       "hypothesis": "`signal.high_activity_limited_progress` has a larger forward `range_atr` effect under high `rvol_regime` than low regime.",
       "status": "evaluated",
       "verdict": "insufficient",
-      "outcome": "inconclusive"
+      "outcome": "inconclusive",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PA-09",
@@ -172,7 +180,8 @@
       "hypothesis": "`divergence.climax_bullish` predicts positive reversal `barrier_net`.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "PA-10",
@@ -187,7 +196,8 @@
       "hypothesis": "High `rvol_time_of_day` ranks higher forward `range_atr` than low half.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     }
   ],
   "cohort": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
@@ -208,8 +218,11 @@
     "fail": 5,
     "inconclusive": 2,
     "error": 0,
-    "blocked_pre_outcome": 0,
-    "blocked_evaluator_stop": 3
+    "retired_pre_outcome_blocker": 0,
+    "retired_evaluator_stop": 3
   },
-  "review_remediation": "2026-12-18 sequential same-agent review reclassified semantic-mismatch/overlapping and evaluator-stop premises; immutable validation histories preserve mechanical outcomes"
+  "review_remediation": "2026-12-18 sequential same-agent review reclassified semantic-mismatch/overlapping and evaluator-stop premises; immutable validation histories preserve mechanical outcomes",
+  "final_status": "closed",
+  "final_closure": "docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md",
+  "final_decisions": "docs/governance/2026-12-18/final-closure-decisions.md"
 }

@@ -51,10 +51,11 @@ The single mixed classification is replaced by four distinct fields:
 
 `distinct` means distinct construct definition, not statistical independence.
 
-Every relationship record carries an explicit `evidence_dependence` scope.
-Until accepted research evidence is linked, it records a structured
-`pending:no-accepted-evidence-recorded:<claim_id>` scope; research closure
-replaces it with the evidence reference, scope, and evaluation conditions.
+Every relationship record carries a structured `evidence_dependence` entry
+with `scope=<scope>;condition=<condition>;evidence=<repo-relative-evidence-path>`.
+Pending placeholders are rejected; every evidence path must exist. Unvalidated,
+retired, and closed claims point to a closure or disposition report with a
+non-empty condition; accepted claims point to their validation evidence.
 Empirically correlated claims remain correlated despite separate IDs and
 owners. Claim ownership stays exclusive; an indicator formula is implemented
 once in the shared registry/library.

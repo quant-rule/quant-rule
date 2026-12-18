@@ -1,0 +1,49 @@
+# PROGRAM-2026-12-17-01 — Final WP5 Closure Record
+
+- Date: 2026-12-18 (UTC)
+- Status: Closed for development; all 150 premises have final dispositions; no accepted claim or baseline
+- Program: `PROGRAM-2026-12-17-01`
+- Human decision record: [`final-closure-decisions.md`](../../governance/2026-12-18/final-closure-decisions.md)
+- Strategy closure: [`strategy-research-closure.md`](strategy-research-closure.md)
+- Claim type: Behaviour Claim / research governance record
+
+## 1. Final disposition counts
+
+- Total premises: 150 (10 trend + 140 remaining).
+- Development-resolved: 113 (10 trend + 103 remaining).
+- Human-approved retired outcomes without new evidence: 37 (21 pre-outcome blockers, 10 claim-mismatch, 2 overlapping-evidence, 4 evaluator-stop).
+- Remaining-wave registered claims mechanically observed: 147 (0 development pass, 138 fail, 5 insufficient/inconclusive, 4 evaluator stop); the separate trend wave has 14 registered claims also retired/failed; immutable claim histories preserved.
+- Accepted claims/baselines: none added; existing `model:price-core@2026-12-13` and `MODEL-2026-12-15-01` remain frozen.
+
+## 2. Human-approved retired outcomes
+
+The 16 claim-mismatch/overlap/evaluator-stop cells are detailed in [`wp5-review-remediation.md`](wp5-review-remediation.md) and retain their mechanical histories.
+The 21 pre-outcome blockers below are retired under the frozen stop rule; no claim was executed, and no variant is permitted.
+
+| Premise | Wave model | Cell | Blocker reason |
+|---|---|---|---|
+| `VO-06` | volatility | `VO-06` | signal.compression_breakout is disabled in the frozen model config and has zero cohort events; matched coiling non-breakout baseline is not implemented |
+| `RI-05` | risk | `RI-05` | signal.risk_expansion has zero events in the frozen model_dev cohort; no evaluable risk-event entries |
+| `VL-03` | volume | `VL-03` | signal.profile_va_breakout has zero events in the frozen model_dev cohort; no evaluable direction entries |
+| `VL-09` | volume | `VL-09` | signal.profile_poc_cross outside value area requires a union (va_position < 0 or > 1); state_all supports conjunctive clauses only |
+| `PR-01` | price-action | `PR-01` | direction claim requires a signal-role event; signal.candle_momentum is context role and role promotion is not authorized |
+| `PR-02` | price-action | `PR-02` | direction claim requires a signal-role event; signal.candle_rejection is context role and role promotion is not authorized |
+| `PR-03` | price-action | `PR-03` | direction claim requires a signal-role event; signal.candle_marubozu is context role and role promotion is not authorized |
+| `PR-05` | price-action | `PR-05` | direction claim requires a signal-role event; signal.pattern_engulfing is context role and role promotion is not authorized |
+| `PR-06` | price-action | `PR-06` | direction claim requires a signal-role event; signal.pattern_hammer is context role and role promotion is not authorized |
+| `PR-07` | price-action | `PR-07` | direction claim requires a signal-role event; signal.pattern_star is context role and role promotion is not authorized |
+| `PR-08` | price-action | `PR-08` | direction claim requires a signal-role event; signal.pattern_three_soldiers is context role and role promotion is not authorized |
+| `PR-09` | price-action | `PR-09` | direction claim requires a signal-role event; signal.pattern_three_crows is context role and role promotion is not authorized |
+| `PG-08` | progression | `PG-08` | one-bar progress change is not a published reading; magnitude contrast cannot be computed from the progress level alone |
+| `CA-01` | cross-asset | `CA-01` | direction claim requires a signal-role event; signal.relative_strength_cross is diagnostic role and promotion is not authorized |
+| `CA-02` | cross-asset | `CA-02` | direction claim requires a signal-role event; signal.lead_lag_cross is diagnostic role and promotion is not authorized |
+| `CA-04` | cross-asset | `CA-04` | context claim subject co_movement is diagnostic role; promotion is not authorized |
+| `CA-09` | cross-asset | `CA-09` | subject/events relative_strength_cross and breadth_cross are diagnostic role; direction target and context claim require role promotion |
+| `CL-01` | calendar | `CL-01` | context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized |
+| `CL-02` | calendar | `CL-02` | context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized |
+| `CL-07` | calendar | `CL-07` | signal.absorption_break has zero events in the frozen model_dev cohort; no evaluable context target lift |
+| `CL-08` | calendar | `CL-08` | context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized |
+
+## 3. Closure rule and immutable history
+
+A retired human-approved outcome is a closed programme result, not a claim acceptance or new statistical evidence. The mechanical outcomes in `docs/registry/validation.json` remain immutable; mutable protocols, inventory, reports, and relationship scopes record the final closure. No failed or blocked premise is re-run as a variant.

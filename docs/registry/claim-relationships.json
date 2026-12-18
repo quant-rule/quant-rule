@@ -14,7 +14,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0000"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -31,7 +31,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0001"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -48,7 +48,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0002"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -65,7 +65,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0003"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -82,7 +82,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0004"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -99,7 +99,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0005"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -116,7 +116,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0006"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -133,7 +133,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0007"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -150,7 +150,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0008"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -167,7 +167,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0009"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -184,7 +184,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0010"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -201,7 +201,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0011"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -218,7 +218,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0012"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -235,7 +235,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0013"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -255,7 +255,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0014"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -272,7 +272,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0015"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -289,7 +289,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0016"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -306,7 +306,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0017"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -323,7 +323,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0018"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -342,7 +342,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0019"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -359,7 +359,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0020"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -378,7 +378,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0021"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -395,7 +395,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0022"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -412,7 +412,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0023"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -431,7 +431,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0024"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -448,7 +448,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0025"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -465,7 +465,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0026"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -482,7 +482,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0027"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -499,7 +499,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0028"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -518,7 +518,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0029"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -537,7 +537,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0030"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -554,7 +554,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0031"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -571,7 +571,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0032"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -591,7 +591,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0033"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -608,7 +608,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0034"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -625,7 +625,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0035"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -642,7 +642,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0036"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -659,7 +659,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0037"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -676,7 +676,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0038"
+        "scope=model_dev+model_validation;condition=accepted_baseline_model_validation;evidence=docs/reports/2026-12-15/model-hundred-premise-validation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -693,7 +693,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0039"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -712,7 +712,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0040"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -729,7 +729,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0041"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -748,7 +748,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0042"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -765,7 +765,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0043"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -784,7 +784,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0044"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -803,7 +803,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0045"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -820,7 +820,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0046"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -837,7 +837,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0047"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -854,7 +854,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0048"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -871,7 +871,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0049"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -888,7 +888,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0050"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -905,7 +905,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0051"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -924,7 +924,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0052"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -943,7 +943,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0053"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -960,7 +960,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0054"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -977,7 +977,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0055"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -994,7 +994,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0056"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1011,7 +1011,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0057"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1028,7 +1028,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0058"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1045,7 +1045,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0059"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1062,7 +1062,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0060"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1079,7 +1079,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0061"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1096,7 +1096,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0062"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1113,7 +1113,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0063"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1130,7 +1130,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0064"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1147,7 +1147,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0065"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1164,7 +1164,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0066"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1181,7 +1181,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0067"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1200,7 +1200,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0068"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1219,7 +1219,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0069"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1236,7 +1236,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0070"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1253,7 +1253,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0071"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1270,7 +1270,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0072"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1287,7 +1287,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0073"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1304,7 +1304,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0074"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1321,7 +1321,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0075"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1338,7 +1338,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0076"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1355,7 +1355,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0077"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1374,7 +1374,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0078"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1393,7 +1393,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0079"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1412,7 +1412,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0080"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1431,7 +1431,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0081"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1450,7 +1450,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0082"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1467,7 +1467,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0083"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1484,7 +1484,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0084"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1501,7 +1501,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0085"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1518,7 +1518,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0086"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1535,7 +1535,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0087"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1554,7 +1554,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0088"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1573,7 +1573,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0089"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1590,7 +1590,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0090"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1609,7 +1609,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0091"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1628,7 +1628,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0092"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1647,7 +1647,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0093"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1666,7 +1666,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0094"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1685,7 +1685,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0095"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1704,7 +1704,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0096"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1721,7 +1721,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0097"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1740,7 +1740,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0098"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1757,7 +1757,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0099"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1776,7 +1776,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0100"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1795,7 +1795,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0101"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1814,7 +1814,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0102"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1831,7 +1831,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0103"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1850,7 +1850,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0104"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -1869,7 +1869,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0105"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -1886,7 +1886,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0106"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1903,7 +1903,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0107"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1920,7 +1920,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0108"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1937,7 +1937,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0109"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1954,7 +1954,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0110"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1971,7 +1971,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0111"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -1988,7 +1988,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0112"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2005,7 +2005,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0113"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2022,7 +2022,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0114"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2039,7 +2039,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0115"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2056,7 +2056,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0116"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2075,7 +2075,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0117"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2094,7 +2094,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0118"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2111,7 +2111,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0119"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2128,7 +2128,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0120"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2145,7 +2145,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0121"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2165,7 +2165,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0122"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2185,7 +2185,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0123"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2205,7 +2205,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0124"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2222,7 +2222,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0125"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2239,7 +2239,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0126"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2256,7 +2256,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0127"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2273,7 +2273,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0128"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2290,7 +2290,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0129"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2309,7 +2309,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0130"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2328,7 +2328,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0131"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2345,7 +2345,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0132"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2362,7 +2362,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0133"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2379,7 +2379,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0134"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2396,7 +2396,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0135"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2413,7 +2413,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0136"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2432,7 +2432,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0137"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2451,7 +2451,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0138"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2468,7 +2468,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0139"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2485,7 +2485,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0140"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2502,7 +2502,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0141"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2519,7 +2519,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0142"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2536,7 +2536,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0143"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2553,7 +2553,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0144"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2570,7 +2570,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0145"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2587,7 +2587,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0146"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2604,7 +2604,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0147"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2621,7 +2621,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0148"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2638,7 +2638,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0149"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2657,7 +2657,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0150"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2676,7 +2676,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0151"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2695,7 +2695,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0152"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2714,7 +2714,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0153"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2731,7 +2731,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0154"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2748,7 +2748,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0155"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2765,7 +2765,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0156"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2782,7 +2782,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0157"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2799,7 +2799,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0158"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2816,7 +2816,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0159"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2833,7 +2833,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0160"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2850,7 +2850,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0161"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2869,7 +2869,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0162"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2888,7 +2888,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0163"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2907,7 +2907,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0164"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2926,7 +2926,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0165"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2943,7 +2943,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0166"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2960,7 +2960,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0167"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2977,7 +2977,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0168"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -2994,7 +2994,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0169"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3011,7 +3011,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0170"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3028,7 +3028,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0171"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3045,7 +3045,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0172"
+        "scope=model_dev+model_validation;condition=accepted_baseline_model_validation;evidence=docs/reports/2026-12-15/model-hundred-premise-validation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3062,7 +3062,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0173"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3079,7 +3079,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0174"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3096,7 +3096,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0175"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3115,7 +3115,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0176"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3134,7 +3134,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0177"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3153,7 +3153,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0178"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3170,7 +3170,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0179"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3187,7 +3187,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0180"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3204,7 +3204,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0181"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3223,7 +3223,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0182"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3242,7 +3242,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0183"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3261,7 +3261,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0184"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3280,7 +3280,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0185"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3299,7 +3299,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0186"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3319,7 +3319,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0187"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3336,7 +3336,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0188"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3355,7 +3355,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0189"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3374,7 +3374,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0190"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3391,7 +3391,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0191"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3408,7 +3408,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0192"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3427,7 +3427,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0193"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3446,7 +3446,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0194"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3465,7 +3465,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0195"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3482,7 +3482,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0196"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3501,7 +3501,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0197"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3520,7 +3520,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0198"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3539,7 +3539,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0199"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3558,7 +3558,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0200"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3575,7 +3575,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0201"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3592,7 +3592,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0202"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3611,7 +3611,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0203"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3630,7 +3630,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0204"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3649,7 +3649,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0205"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3666,7 +3666,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0207"
+        "scope=model_dev;condition=superseded_claim_no_accepted_evidence;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3683,7 +3683,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0208"
+        "scope=model_dev;condition=superseded_claim_no_accepted_evidence;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3700,7 +3700,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0209"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3717,7 +3717,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0210"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3734,7 +3734,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0211"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3751,7 +3751,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0212"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3768,7 +3768,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0213"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3785,7 +3785,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0214"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3802,7 +3802,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0215"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3819,7 +3819,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0216"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3836,7 +3836,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0217"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3853,7 +3853,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0218"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3870,7 +3870,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0219"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3887,7 +3887,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0220"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3904,7 +3904,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0221"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3921,7 +3921,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0222"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3938,7 +3938,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0223"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3955,7 +3955,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0224"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3972,7 +3972,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0225"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -3989,7 +3989,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0226"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4006,7 +4006,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0227"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4023,7 +4023,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0228"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4040,7 +4040,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0229"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4057,7 +4057,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0230"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4074,7 +4074,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0231"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4091,7 +4091,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0232"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4108,7 +4108,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0233"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4125,7 +4125,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0234"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4144,7 +4144,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0235"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4161,7 +4161,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0236"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4180,7 +4180,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-trend-wave.md"
+        "scope=model_dev;condition=development_screen_retired_no_edge;evidence=docs/reports/2026-12-18/model-premise-trend-wave.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4197,7 +4197,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-trend-wave.md"
+        "scope=model_dev;condition=development_screen_retired_no_edge;evidence=docs/reports/2026-12-18/model-premise-trend-wave.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4214,7 +4214,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0239"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4231,7 +4231,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0240"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4248,7 +4248,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0241"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4265,7 +4265,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0242"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4282,7 +4282,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0243"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4299,7 +4299,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0244"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4316,7 +4316,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0245"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4333,7 +4333,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0246"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4356,7 +4356,7 @@
         "vwap"
       ],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0247"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -4373,7 +4373,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0248"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4399,7 +4399,7 @@
         "signal.high_activity_resolution_rejection"
       ],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0249"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -4416,7 +4416,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0250"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4433,7 +4433,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0251"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4458,7 +4458,7 @@
         "confirmed_pivot_rejection"
       ],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0252"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -4483,7 +4483,7 @@
         "volume_per_range"
       ],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0253"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -4506,7 +4506,7 @@
         "price_impact_proxy"
       ],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0254"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -4530,7 +4530,7 @@
         "equal_highs_lows"
       ],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0255"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -4550,7 +4550,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0256"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4574,7 +4574,7 @@
         "confirmed_pivot_rejection"
       ],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0257"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -4594,7 +4594,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0258"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4611,7 +4611,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0259"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4628,7 +4628,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0260"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4645,7 +4645,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0261"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4662,7 +4662,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0262"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4679,7 +4679,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0263"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4704,7 +4704,7 @@
         "leadership_rotation"
       ],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0264"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -4727,7 +4727,7 @@
         "relative_strength_slope"
       ],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0265"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -4746,7 +4746,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0266"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4771,7 +4771,7 @@
         "calendar_seasonality_baseline"
       ],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0267"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -4790,7 +4790,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0268"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4807,7 +4807,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0269"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4826,7 +4826,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0270"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4849,7 +4849,7 @@
         "time_of_day_baseline"
       ],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0271"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -4866,7 +4866,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0272"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4883,7 +4883,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0273"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4900,7 +4900,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0274"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4919,7 +4919,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0275"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4945,7 +4945,7 @@
         "signal.high_activity_resolution_rejection"
       ],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0276"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -4965,7 +4965,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0277"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -4985,7 +4985,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0278"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5005,7 +5005,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0279"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5022,7 +5022,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0280"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5042,7 +5042,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0281"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5062,7 +5062,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0282"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5082,7 +5082,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0283"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5102,7 +5102,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0284"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5122,7 +5122,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0285"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5142,7 +5142,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0286"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5165,7 +5165,7 @@
         "relative_strength_slope"
       ],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0287"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -5184,7 +5184,7 @@
       ],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "pending:no-accepted-evidence-recorded:CLM-0288"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5201,7 +5201,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-trend-wave.md"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5218,7 +5218,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-trend-wave.md"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5235,7 +5235,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-trend-wave.md"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5252,7 +5252,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-trend-wave.md"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5269,7 +5269,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-trend-wave.md"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5286,7 +5286,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-trend-wave.md"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5303,7 +5303,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-trend-wave.md"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5320,7 +5320,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-trend-wave.md"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5337,7 +5337,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-trend-wave.md"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5354,7 +5354,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-trend-wave.md"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5371,7 +5371,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-trend-wave.md"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5388,7 +5388,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-trend-wave.md"
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5405,7 +5405,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5422,7 +5422,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5439,7 +5439,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5456,7 +5456,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5473,7 +5473,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5490,7 +5490,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5507,7 +5507,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5524,7 +5524,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5541,7 +5541,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5558,7 +5558,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5575,7 +5575,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5592,7 +5592,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5609,7 +5609,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5626,7 +5626,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5643,7 +5643,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5660,7 +5660,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5677,7 +5677,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5694,7 +5694,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5711,7 +5711,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5728,7 +5728,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5745,7 +5745,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+        "scope=model_dev;condition=human_approved_retired_claim_mismatch;evidence=docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5762,7 +5762,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5779,7 +5779,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5796,7 +5796,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5813,7 +5813,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5834,7 +5834,7 @@
         "risk_regime vs tail_loss_atr rank-IC premise duplicated across RI-03 and RI-04"
       ],
       "evidence_dependence": [
-        "blocked:overlapping-evidence:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+        "scope=model_dev;condition=human_approved_retired_overlapping_evidence;evidence=docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -5855,7 +5855,7 @@
         "risk_regime vs tail_loss_atr rank-IC premise duplicated across RI-03 and RI-04"
       ],
       "evidence_dependence": [
-        "blocked:overlapping-evidence:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+        "scope=model_dev;condition=human_approved_retired_overlapping_evidence;evidence=docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
@@ -5872,7 +5872,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5889,7 +5889,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5906,7 +5906,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5923,7 +5923,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5940,7 +5940,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5957,7 +5957,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5974,7 +5974,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5991,7 +5991,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6008,7 +6008,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6025,7 +6025,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6042,7 +6042,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6059,7 +6059,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6076,7 +6076,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6093,7 +6093,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "blocked:evaluator-stop:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+        "scope=model_dev;condition=human_approved_retired_evaluator_stop;evidence=docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6110,7 +6110,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "blocked:evaluator-stop:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+        "scope=model_dev;condition=human_approved_retired_evaluator_stop;evidence=docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6127,7 +6127,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6144,7 +6144,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "blocked:evaluator-stop:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+        "scope=model_dev;condition=human_approved_retired_evaluator_stop;evidence=docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6161,7 +6161,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6178,7 +6178,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6195,7 +6195,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6212,7 +6212,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6229,7 +6229,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6246,7 +6246,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6263,7 +6263,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6280,7 +6280,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6297,7 +6297,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6314,7 +6314,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6331,7 +6331,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6348,7 +6348,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6365,7 +6365,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6382,7 +6382,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6399,7 +6399,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6416,7 +6416,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6433,7 +6433,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6450,7 +6450,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6467,7 +6467,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6484,7 +6484,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6501,7 +6501,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6518,7 +6518,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6535,7 +6535,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6552,7 +6552,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6569,7 +6569,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6586,7 +6586,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6603,7 +6603,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+        "scope=model_dev;condition=human_approved_retired_claim_mismatch;evidence=docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6620,7 +6620,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6637,7 +6637,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+        "scope=model_dev;condition=human_approved_retired_claim_mismatch;evidence=docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6654,7 +6654,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6671,7 +6671,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6688,7 +6688,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6705,7 +6705,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6722,7 +6722,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6739,7 +6739,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6756,7 +6756,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6773,7 +6773,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6790,7 +6790,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6807,7 +6807,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6824,7 +6824,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6841,7 +6841,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6858,7 +6858,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6875,7 +6875,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6892,7 +6892,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6909,7 +6909,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6926,7 +6926,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6943,7 +6943,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6960,7 +6960,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6977,7 +6977,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6994,7 +6994,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7011,7 +7011,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7028,7 +7028,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+        "scope=model_dev;condition=human_approved_retired_claim_mismatch;evidence=docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7045,7 +7045,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7062,7 +7062,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7079,7 +7079,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7096,7 +7096,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7113,7 +7113,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7130,7 +7130,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7147,7 +7147,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7164,7 +7164,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7181,7 +7181,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7198,7 +7198,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7215,7 +7215,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7232,7 +7232,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7249,7 +7249,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7266,7 +7266,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7283,7 +7283,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7300,7 +7300,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7317,7 +7317,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "blocked:evaluator-stop:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+        "scope=model_dev;condition=human_approved_retired_evaluator_stop;evidence=docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7334,7 +7334,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7351,7 +7351,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7368,7 +7368,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7385,7 +7385,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7402,7 +7402,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+        "scope=model_dev;condition=human_approved_retired_claim_mismatch;evidence=docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7419,7 +7419,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7436,7 +7436,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7453,7 +7453,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7470,7 +7470,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7487,7 +7487,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7504,7 +7504,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7521,7 +7521,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7538,7 +7538,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7555,7 +7555,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7572,7 +7572,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7589,7 +7589,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7606,7 +7606,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7623,7 +7623,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7640,7 +7640,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7657,7 +7657,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7674,7 +7674,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+        "scope=model_dev;condition=human_approved_retired_claim_mismatch;evidence=docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7691,7 +7691,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7708,7 +7708,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7725,7 +7725,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7742,7 +7742,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7759,7 +7759,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+        "scope=model_dev;condition=human_approved_retired_claim_mismatch;evidence=docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7776,7 +7776,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7793,7 +7793,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7810,7 +7810,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7827,7 +7827,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+        "scope=model_dev;condition=human_approved_retired_claim_mismatch;evidence=docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7844,7 +7844,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7861,7 +7861,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+        "scope=model_dev;condition=human_approved_retired_claim_mismatch;evidence=docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7878,7 +7878,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7895,7 +7895,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+        "scope=model_dev;condition=human_approved_retired_claim_mismatch;evidence=docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
