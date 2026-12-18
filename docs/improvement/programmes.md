@@ -94,9 +94,11 @@ evaluated once on `model_dev` on 2026-12-18 under `trend-protocol.json`; all
 ten primary cells and four support claims failed the frozen screen and are
 retired (`docs/reports/2026-12-18/model-premise-trend-wave.md`). The remaining
 14 model waves were frozen and evaluated once on `model_dev` under their
-protocols on 2026-12-18 (147 registerable primary/support claims:
-0 development pass, 138 fail, 5 insufficient, 4
-evaluator stop; 21 premises blocked pre-outcome;
+protocols on 2026-12-18 (147 registerable primary/support claims
+mechanically observed: 0 development pass, 138 fail, 5 insufficient, 4
+evaluator stop; post-review 37 of 140 remaining premises blocked/unresolved:
+21 pre-outcome, 12 claim-mismatch/overlap, 4 evaluator stop; 103 remaining
+resolved for development;
 `docs/reports/2026-12-18/model-premise-remaining-waves.md`). No claim is accepted, no model baseline changed, and no
 confirmation or validation partition was accessed. The 15 domain artifacts are executable (14
 single-series plus the `cross-asset` panel path), the wave-two

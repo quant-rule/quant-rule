@@ -145,8 +145,26 @@ pub(super) fn check_state_all(
         let match_column = string_column("match_column", diagnostics);
         let oppose_column = string_column("oppose_column", diagnostics);
         let values = clause.get("values").and_then(Value::as_array);
-        let has_min = clause.get("min").and_then(Value::as_f64).is_some();
-        let has_max = clause.get("max").and_then(Value::as_f64).is_some();
+        let has_min = clause.get("min").is_some();
+        let has_max = clause.get("max").is_some();
+        let minimum = clause.get("min").and_then(Value::as_f64);
+        let maximum = clause.get("max").and_then(Value::as_f64);
+        if has_min && minimum.is_none() {
+            diagnostics.push(Diagnostic::path(
+                "validation",
+                path,
+                root,
+                format!("{prefix}.min must be a number"),
+            ));
+        }
+        if has_max && maximum.is_none() {
+            diagnostics.push(Diagnostic::path(
+                "validation",
+                path,
+                root,
+                format!("{prefix}.max must be a number"),
+            ));
+        }
         let has_bound = has_min || has_max;
         for (key, present) in [("min_exclusive", has_min), ("max_exclusive", has_max)] {
             match clause.get(key) {
@@ -211,10 +229,8 @@ pub(super) fn check_state_all(
                 ));
             }
         }
-        if let (Some(minimum), Some(maximum)) = (
-            clause.get("min").and_then(Value::as_f64),
-            clause.get("max").and_then(Value::as_f64),
-        ) && minimum > maximum
+        if let (Some(minimum), Some(maximum)) = (minimum, maximum)
+            && minimum > maximum
         {
             diagnostics.push(Diagnostic::path(
                 "validation",

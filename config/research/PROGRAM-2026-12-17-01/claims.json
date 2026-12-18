@@ -263,7 +263,8 @@
       "type": "M",
       "target": "abs_return",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "blocked_claim_mismatch",
+      "blocker": "Categorical context_code=1 expanding vs coiling codes was tested as a numeric high-vs-low magnitude split, which does not test the premise."
     },
     {
       "cell_id": "VO-09",
@@ -308,7 +309,8 @@
       "type": "R",
       "target": "tail_loss_atr",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "blocked_overlapping_evidence",
+      "blocker": "Duplicate rank-IC evidence unit with RI-04; overlapping evidence is not two independent resolutions."
     },
     {
       "cell_id": "RI-04",
@@ -317,7 +319,8 @@
       "type": "R",
       "target": "tail_loss_atr",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "blocked_overlapping_evidence",
+      "blocker": "Duplicate rank-IC evidence unit with RI-03; overlapping evidence is not two independent resolutions."
     },
     {
       "cell_id": "RI-05",
@@ -473,8 +476,8 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `high_activity_limited_progress` (canonical observation/resolution; absorption is a labelled hypothesis)",
-      "status": "retired_inconclusive",
-      "blocker": "evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2018/prediction.csv: no prediction rows"
+      "status": "blocked_evaluator_stop",
+      "blocker": "Evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2018/prediction.csv: no prediction rows"
     },
     {
       "cell_id": "PA-02",
@@ -483,8 +486,8 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `high_activity_limited_progress`",
-      "status": "retired_inconclusive",
-      "blocker": "evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2020/prediction.csv: no prediction rows"
+      "status": "blocked_evaluator_stop",
+      "blocker": "Evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2020/prediction.csv: no prediction rows"
     },
     {
       "cell_id": "PA-03",
@@ -502,8 +505,8 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_inconclusive",
-      "blocker": "evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2018/prediction.csv: no prediction rows"
+      "status": "blocked_evaluator_stop",
+      "blocker": "Evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2018/prediction.csv: no prediction rows"
     },
     {
       "cell_id": "PA-05",
@@ -719,7 +722,8 @@
       "type": "C",
       "target": "lift_delta on rejection event",
       "source": "Implemented `confirmed_pivot_rejection`, `close_location_volume_pressure`",
-      "status": "retired_no_edge"
+      "status": "blocked_claim_mismatch",
+      "blocker": "Only signal.confirmed_pivot_rejection_high was targeted; the premise covers confirmed-pivot rejection events on both sides."
     },
     {
       "cell_id": "LQ-09",
@@ -728,7 +732,8 @@
       "type": "C",
       "target": "interaction_delta on rejection event",
       "source": "Implemented `volume_per_range`, `confirmed_pivot_rejection`",
-      "status": "retired_no_edge"
+      "status": "blocked_claim_mismatch",
+      "blocker": "Only signal.confirmed_pivot_rejection_high was targeted; the premise covers confirmed-pivot rejection events on both sides."
     },
     {
       "cell_id": "LQ-10",
@@ -979,7 +984,8 @@
       "type": "M",
       "target": "range",
       "source": "Implemented `measured_move_targets`",
-      "status": "retired_inconclusive"
+      "status": "blocked_claim_mismatch",
+      "blocker": "The evaluated baseline was matched_non_event, not the premise's pending-target baseline."
     },
     {
       "cell_id": "PG-07",
@@ -1088,8 +1094,8 @@
       "type": "C",
       "target": "interaction_delta on `range_expansion`",
       "source": "Implemented `range_compression_ratio`",
-      "status": "retired_inconclusive",
-      "blocker": "evaluator stop: error: the interaction claim has no evaluable in/out state entries (in=0, out=3200)"
+      "status": "blocked_evaluator_stop",
+      "blocker": "Evaluator stop: error: the interaction claim has no evaluable in/out state entries (in=0, out=3200)"
     },
     {
       "cell_id": "PT-09",
@@ -1155,7 +1161,8 @@
       "type": "M",
       "target": "range",
       "source": "Existing panel; promotion required",
-      "status": "retired_no_edge"
+      "status": "blocked_claim_mismatch",
+      "blocker": "Magnitude claim on diagnostic-role dispersion does not satisfy the signal/context role boundary."
     },
     {
       "cell_id": "CA-06",
@@ -1282,7 +1289,8 @@
       "type": "C",
       "target": "lift_delta on `opening_range_fade`",
       "source": "Implemented `session_overlap`",
-      "status": "retired_no_edge"
+      "status": "blocked_claim_mismatch",
+      "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction on the high session_overlap side."
     },
     {
       "cell_id": "SE-10",
@@ -1329,7 +1337,8 @@
       "type": "C",
       "target": "interaction_delta on `atr_compression`",
       "source": "Implemented `calendar_seasonality_baseline`",
-      "status": "retired_no_edge"
+      "status": "blocked_claim_mismatch",
+      "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction."
     },
     {
       "cell_id": "CL-05",
@@ -1347,7 +1356,8 @@
       "type": "C",
       "target": "interaction_delta on `rvol_expansion`",
       "source": "Implemented `calendar_seasonality_baseline`",
-      "status": "retired_no_edge"
+      "status": "blocked_claim_mismatch",
+      "blocker": "No month-turn condition is published; high calendar_seasonality_baseline was substituted as a proxy."
     },
     {
       "cell_id": "CL-07",
@@ -1376,7 +1386,8 @@
       "type": "C",
       "target": "lift_delta on `rsi_threshold`",
       "source": "Implemented `calendar_seasonality_baseline`",
-      "status": "retired_no_edge"
+      "status": "blocked_claim_mismatch",
+      "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction and an unrepresented high-volatility-month condition."
     },
     {
       "cell_id": "CL-10",
@@ -1385,9 +1396,11 @@
       "type": "C",
       "target": "lift_delta on `vwap_reclaim`",
       "source": "Implemented `calendar_seasonality_baseline`",
-      "status": "retired_no_edge"
+      "status": "blocked_claim_mismatch",
+      "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction."
     }
   ],
   "trend_closeout": "2026-12-18: all 10 primary trend cells and 4 support target claims failed the frozen model_dev screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md",
-  "remaining_waves": "2026-12-18: fourteen remaining waves frozen and evaluated once on model_dev; all executable claims recorded with observed outcomes; failed/underpowered claims retired; role/reading/baseline/empty-cohort premises blocked pre-outcome; no claim accepted, no baseline changed, no confirmation access"
+  "remaining_waves": "2026-12-18: fourteen remaining waves frozen and evaluated once on model_dev; 147 registered claims mechanically observed (0 pass, 138 fail, 5 insufficient, 4 evaluator stop); post-review remediation reclassified 12 semantic/overlap premises and 4 evaluator-stop cells as blocked; 21 pre-outcome blockers; 103 remaining premises resolved for development (113 with trend); no claim accepted, no baseline changed, no confirmation access",
+  "review_remediation": "docs/reports/2026-12-18/wp5-review-remediation.md"
 }

@@ -5745,7 +5745,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -5825,14 +5825,18 @@
       "subject": "downside_risk",
       "model_owner": "risk",
       "primitive_family": "risk",
-      "related_claims": [],
-      "dependency_classification": "distinct",
-      "computation_dependencies": [],
-      "semantic_overlap": [],
-      "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      "related_claims": [
+        "CLM-0327"
       ],
-      "composition_policy": "allowed",
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [],
+      "semantic_overlap": [
+        "risk_regime vs tail_loss_atr rank-IC premise duplicated across RI-03 and RI-04"
+      ],
+      "evidence_dependence": [
+        "blocked:overlapping-evidence:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+      ],
+      "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "downside_risk"
       ]
@@ -5842,14 +5846,18 @@
       "subject": "downside_risk",
       "model_owner": "risk",
       "primitive_family": "risk",
-      "related_claims": [],
-      "dependency_classification": "distinct",
-      "computation_dependencies": [],
-      "semantic_overlap": [],
-      "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      "related_claims": [
+        "CLM-0326"
       ],
-      "composition_policy": "allowed",
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [],
+      "semantic_overlap": [
+        "risk_regime vs tail_loss_atr rank-IC premise duplicated across RI-03 and RI-04"
+      ],
+      "evidence_dependence": [
+        "blocked:overlapping-evidence:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
+      ],
+      "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "downside_risk"
       ]
@@ -6085,7 +6093,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "blocked:evaluator-stop:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6102,7 +6110,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "blocked:evaluator-stop:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6136,7 +6144,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "blocked:evaluator-stop:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6595,7 +6603,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -6629,7 +6637,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7020,7 +7028,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7309,7 +7317,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "blocked:evaluator-stop:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7394,7 +7402,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7666,7 +7674,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7751,7 +7759,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7819,7 +7827,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7853,7 +7861,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [
@@ -7887,7 +7895,7 @@
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
-        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+        "blocked:claim-mismatch:model_dev:docs/reports/2026-12-18/wp5-review-remediation.md"
       ],
       "composition_policy": "allowed",
       "source_indicators": [

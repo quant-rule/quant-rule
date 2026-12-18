@@ -86,7 +86,9 @@
       "hypothesis": "High `dispersion` ranks higher forward `range_atr` than low dispersion.",
       "status": "evaluated",
       "verdict": "fail",
-      "outcome": "fail"
+      "outcome": "fail",
+      "resolution": "blocked_claim_mismatch",
+      "blocker": "Magnitude claim on diagnostic-role dispersion does not satisfy the signal/context role boundary."
     },
     {
       "premise_id": "CA-06",
@@ -161,9 +163,11 @@
   "outcome_evidence": "docs/reports/2026-12-18/model-premise-remaining-waves.md",
   "outcome_summary": {
     "pass": 0,
-    "fail": 6,
+    "fail": 5,
     "inconclusive": 0,
     "error": 0,
-    "blocked_pre_outcome": 4
-  }
+    "blocked_pre_outcome": 4,
+    "blocked_claim_mismatch": 1
+  },
+  "review_remediation": "2026-12-18 sequential same-agent review reclassified semantic-mismatch/overlapping and evaluator-stop premises; immutable validation histories preserve mechanical outcomes"
 }

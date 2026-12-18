@@ -155,7 +155,9 @@
       "hypothesis": "Low `range_compression_ratio` increases the `signal.range_expansion` forward `range_atr` effect.",
       "status": "evaluated",
       "verdict": "error",
-      "outcome": "error"
+      "outcome": "error",
+      "resolution": "blocked_evaluator_stop",
+      "blocker": "Evaluator stop: error: the interaction claim has no evaluable in/out state entries (in=0, out=3200)"
     },
     {
       "premise_id": "PT-09",
@@ -205,7 +207,9 @@
     "pass": 0,
     "fail": 9,
     "inconclusive": 0,
-    "error": 1,
-    "blocked_pre_outcome": 0
-  }
+    "error": 0,
+    "blocked_pre_outcome": 0,
+    "blocked_evaluator_stop": 1
+  },
+  "review_remediation": "2026-12-18 sequential same-agent review reclassified semantic-mismatch/overlapping and evaluator-stop premises; immutable validation histories preserve mechanical outcomes"
 }

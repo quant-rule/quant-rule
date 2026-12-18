@@ -255,3 +255,69 @@ fn interaction_magnitude_event_target_matches_event_direction() {
     assert!(claim["n"].as_u64().is_some_and(|n| n > 0), "{claim}");
     assert!(claim["effect_lcb_corrected"].is_number() || claim["effect_lcb_corrected"].is_null());
 }
+
+#[test]
+fn event_verdicts_require_a_present_random_control() {
+    let entries: Vec<Entry> = (0..200)
+        .map(|index| Entry {
+            bundle: 0,
+            bar: index,
+            value: 1.0,
+            outcome: 1.0,
+        })
+        .collect();
+    let effect = stats::Effect {
+        value: Some(0.2),
+        lcb: Some(0.05),
+        ucb: Some(0.35),
+        ratio: None,
+        rank_ic: None,
+        rank_ic_lcb: None,
+        top_bottom_ratio: None,
+        top_bottom_ratio_lcb: None,
+        monotonicity: None,
+        coverage: Some(0.6),
+        random_p: None,
+        lcb_method: Some("cluster_contrast"),
+    };
+    let risk_event = Claim {
+        id: "risk_event".to_owned(),
+        subject: "signal.ema_pair_cross".to_owned(),
+        kind: "event".to_owned(),
+        claim_type: "risk".to_owned(),
+        metric: "downside_atr".to_owned(),
+        horizon: 20,
+        target_atr: None,
+        stop_atr: None,
+        baseline: Some("matched_non_event".to_owned()),
+        source_column: None,
+        target_claim: None,
+        state_column: None,
+        state_all: None,
+        state_values: None,
+        state_min: None,
+        state_max: None,
+        min_effect: Some(0.05),
+        calibration: Some(json!({"target_coverage": 0.5})),
+        expected_direction: "increase".to_owned(),
+    };
+    assert_eq!(verdict_for(&risk_event, &entries, &effect), json!("fail"));
+    let magnitude_event = Claim {
+        claim_type: "magnitude".to_owned(),
+        calibration: None,
+        ..risk_event
+    };
+    assert_eq!(
+        verdict_for_campaign(
+            &magnitude_event,
+            &entries,
+            &effect,
+            Some(0.02),
+            Some(0.4),
+            None,
+            None,
+            0.001
+        ),
+        json!("fail")
+    );
+}

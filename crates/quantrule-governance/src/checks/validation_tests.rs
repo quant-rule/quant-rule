@@ -428,4 +428,30 @@ mod typed_claim_tests {
         );
         fs::remove_dir_all(&root).expect("cleanup");
     }
+
+    #[test]
+    fn an_indicator_magnitude_claim_rejects_state_filter_fields() {
+        let claim = r#"{"id":"atr","kind":"indicator","claim_type":"magnitude","construct_tests":["claim_construct"],"construct_status":"covered","primary_outcome":"volatility","predictive_status":"pending","metric":"range_atr","horizon_bars":20,"baseline":"unconditional","source_column":"atr","min_effect":0.1,"state_column":"atr","state_values":[1]}"#;
+        let root = fixture(claim);
+        let diagnostics = check(&root);
+        assert!(diagnostics.iter().any(|diagnostic| {
+            diagnostic
+                .message
+                .contains("state_column is not supported on this claim type")
+        }));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_state_all_malformed_bound_is_rejected() {
+        let claim = r#"{"id":"atr","kind":"indicator","claim_type":"context","construct_tests":["claim_construct"],"construct_status":"covered","primary_outcome":"participation","predictive_status":"pending","metric":"lift_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"CLM-0001","state_all":[{"column":"atr","values":[1],"min":"1"}],"min_effect":0.01}"#;
+        let root = fixture(claim);
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| { diagnostic.message.contains("min must be a number") })
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
 }

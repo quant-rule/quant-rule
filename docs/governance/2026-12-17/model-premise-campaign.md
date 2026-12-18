@@ -2,7 +2,7 @@
 
 - Date: 2026-12-17 (UTC)
 - Program ID: `PROGRAM-2026-12-17-01`
-- Status: Approved research-specification inventory; amendment 2 aligns absorption premises with the canonical `high_activity_limited_progress` observation/resolution split and records wave-two implementation; the trend wave and the remaining 14 model waves were evaluated once on `model_dev` on 2026-12-18 under their frozen protocols (147 registered claims: 0 development pass, 138 fail, 5 insufficient, 4 evaluator stop; 21 premises blocked pre-outcome); no claim accepted, no baseline changed; **no confirmation or validation partition is authorized**
+- Status: Approved research-specification inventory; amendment 2 aligns absorption premises with the canonical `high_activity_limited_progress` observation/resolution split and records wave-two implementation; the trend wave and the remaining 14 model waves were evaluated once on `model_dev` on 2026-12-18 under their frozen protocols (147 registered claims mechanically observed: 0 development pass, 138 fail, 5 insufficient, 4 evaluator stop; post-review 37 of 140 remaining premises blocked/unresolved: 21 pre-outcome, 12 claim-mismatch/overlap, 4 evaluator stop; 103 remaining premises resolved for development); no claim accepted, no baseline changed; **no confirmation or validation partition is authorized**
 - Owner: human
 - Approval: Human, 2026-12-17 (UTC), instruction `aproved proceed with everyhthing do not stop until no action remains`
 - Claim type: ADR (Architecture Decision) / research-specification inventory
@@ -340,12 +340,14 @@ needs context-role promotion.
 Trend (`CLM-0289`..`CLM-0300`, `CLM-0237`, `CLM-0238`) and the remaining 14
 waves were frozen and evaluated once on `model_dev` under their protocols in
 `config/research/PROGRAM-2026-12-17-01/`. Across the remaining waves 147
-primary/support claims were evaluated: 0 development pass, 138 fail,
-5 insufficient/inconclusive, 4 evaluator stop; 21
-premises were blocked pre-outcome under the stop rule. All failed or
-underpowered claims are retired without variants; no claim was accepted, no
-model baseline changed, and no confirmation or validation partition was opened.
-Every premise is resolved for development (evaluated or pre-outcome blocked)
-with evidence in `docs/reports/2026-12-18/model-premise-remaining-waves.md` and the wave protocols. Independent Quant Validator
-reproduction, human acceptance, and confirmation remain open; the strategy
-tier stays gated.
+primary/support claims were mechanically observed: 0 development pass, 138
+fail, 5 insufficient/inconclusive, 4 evaluator stop. Post-review remediation
+reclassified 12 premises as blocked claim mismatches/overlap and 4 evaluator
+stops as blocked stops; with 21 pre-outcome blockers, 37 of 140 remaining
+premises are blocked/unresolved and 103 are resolved for development (113 of
+150 including the closed trend wave). See
+`docs/reports/2026-12-18/wp5-review-remediation.md` and
+`docs/reports/2026-12-18/model-premise-remaining-waves.md`. No claim was
+accepted, no model baseline changed, and no confirmation or validation
+partition was opened. Independent Quant Validator reproduction, human
+acceptance, and confirmation remain open; the strategy tier stays gated.

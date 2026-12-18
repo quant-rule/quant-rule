@@ -74,7 +74,7 @@ pub(super) fn verdict_for(claim: &Claim, entries: &[Entry], effect: &Effect) -> 
     if claim.claim_type == "risk" {
         if claim.kind == "event" {
             let coverage_ok = risk_coverage_ok(claim, effect);
-            let controls_ok = effect.random_p.is_none_or(|p_value| p_value <= 0.05);
+            let controls_ok = effect.random_p.is_some_and(|p_value| p_value <= 0.05);
             if !coverage_ok || !controls_ok {
                 return json!("fail");
             }
@@ -132,9 +132,15 @@ pub(super) fn verdict_for_campaign(
     if entries.len() < 200 {
         return json!("insufficient");
     }
-    let controls_ok = effect
-        .random_p
-        .is_none_or(|p_value| p_value <= corrected_alpha);
+    let controls_ok = if claim.kind == "event" {
+        effect
+            .random_p
+            .is_some_and(|p_value| p_value <= corrected_alpha)
+    } else {
+        effect
+            .random_p
+            .is_none_or(|p_value| p_value <= corrected_alpha)
+    };
     if claim.claim_type == "risk" {
         if !controls_ok || !risk_coverage_ok(claim, effect) {
             return json!("fail");
