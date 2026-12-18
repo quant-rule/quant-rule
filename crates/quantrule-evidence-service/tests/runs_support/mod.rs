@@ -149,6 +149,52 @@ pub async fn harness_with_image(image_digest: Option<Digest>) -> (Arc<EvidenceSt
             bundle("cfg_changed", b"changed", "model:price-core@2026-12-12"),
         );
         data.add_config(profile, v3_bundle());
+        let multi_run = serde_json::json!({
+            "schema": "quantrule.run/v4",
+            "model_id": "model:trend@2026-12-17",
+            "models": ["model:volatility@2026-12-17", "model:trend@2026-12-17"],
+            "strategy": "strategy.json",
+        });
+        data.add_config(
+            profile,
+            ConfigBundle {
+                config_id: "cfg_multi".to_owned(),
+                references: Vec::new(),
+                files: BTreeMap::from([
+                    ("run.json".to_owned(), multi_run.to_string()),
+                    (
+                        "strategy.json".to_owned(),
+                        r#"{"schema":"quantrule.strategy/v1"}"#.to_owned(),
+                    ),
+                ]),
+                valid: true,
+                message: None,
+                config_hash: Some(digest(b"multi")),
+            },
+        );
+        let bad_multi = serde_json::json!({
+            "schema": "quantrule.run/v4",
+            "model_id": "model:risk@2026-12-17",
+            "models": ["model:volatility@2026-12-17", "model:trend@2026-12-17"],
+            "strategy": "strategy.json",
+        });
+        data.add_config(
+            profile,
+            ConfigBundle {
+                config_id: "cfg_multi_bad".to_owned(),
+                references: Vec::new(),
+                files: BTreeMap::from([
+                    ("run.json".to_owned(), bad_multi.to_string()),
+                    (
+                        "strategy.json".to_owned(),
+                        r#"{"schema":"quantrule.strategy/v1"}"#.to_owned(),
+                    ),
+                ]),
+                valid: true,
+                message: None,
+                config_hash: Some(digest(b"multi-bad")),
+            },
+        );
         data.add_config(
             profile,
             ConfigBundle {

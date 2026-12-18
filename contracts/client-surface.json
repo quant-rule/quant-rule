@@ -155,7 +155,7 @@
       "preview": "none",
       "name": "model selection",
       "usage": "model selection <config_id>",
-      "summary": "Read one v12 strategy configuration’s model selection and baseline references.",
+      "summary": "Read one v12 strategy configuration\u2019s model selection and baseline references.",
       "output": "strategy id, selection digest, selected model identities, baseline references, referenced claims, and claim grades",
       "notes": [
         "Only quantrule.strategy/v12 configurations declare a model selection and per-model baselines.",
@@ -9298,6 +9298,16 @@
           "view": null
         },
         {
+          "name": "model_selection",
+          "type": "object",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": "ModelSelectionManifest"
+        },
+        {
           "name": "provenance",
           "type": "object",
           "nullable": false,
@@ -17946,6 +17956,126 @@
           "view": null
         }
       ]
+    },
+    "ModelSelectionEntry": {
+      "name": "ModelSelectionEntry",
+      "fields": [
+        {
+          "name": "model_id",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "model_version",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "model_artifact_id",
+          "type": "digest",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "baseline_ref",
+          "type": "string",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "ModelSelectionManifest": {
+      "name": "ModelSelectionManifest",
+      "fields": [
+        {
+          "name": "schema",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "data_version",
+          "type": "digest",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "config_id",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "config_hash",
+          "type": "digest",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "selection_digest",
+          "type": "digest",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "models",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": "ModelSelectionEntry",
+          "view": null
+        },
+        {
+          "name": "evidence",
+          "type": "boolean",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
     }
   },
   "errors": [
@@ -18953,7 +19083,7 @@
           "id": "expectancy",
           "label": "Expectancy",
           "section": "Trades",
-          "definition": "Mean net P&L per closed trade: win rate × average win minus loss rate × absolute average loss.",
+          "definition": "Mean net P&L per closed trade: win rate \u00d7 average win minus loss rate \u00d7 absolute average loss.",
           "unit": "currency",
           "direction": "higher",
           "source": "derived",
@@ -19171,7 +19301,7 @@
         },
         {
           "id": "daily_return_stdev",
-          "label": "Daily return σ",
+          "label": "Daily return \u03c3",
           "section": "Returns",
           "definition": "Standard deviation of daily equity returns.",
           "unit": "percent",
@@ -19193,7 +19323,7 @@
         },
         {
           "id": "weekly_return_stdev",
-          "label": "Weekly return σ",
+          "label": "Weekly return \u03c3",
           "section": "Returns",
           "definition": "Standard deviation of weekly returns.",
           "unit": "percent",
@@ -19215,7 +19345,7 @@
         },
         {
           "id": "monthly_return_stdev",
-          "label": "Monthly return σ",
+          "label": "Monthly return \u03c3",
           "section": "Returns",
           "definition": "Standard deviation of monthly returns.",
           "unit": "percent",
@@ -20583,23 +20713,23 @@
         },
         {
           "label": "glyph:succeeded",
-          "value": "✓ succeeded"
+          "value": "\u2713 succeeded"
         },
         {
           "label": "glyph:failed",
-          "value": "✗ failed"
+          "value": "\u2717 failed"
         },
         {
           "label": "glyph:running",
-          "value": "● running"
+          "value": "\u25cf running"
         },
         {
           "label": "glyph:queued",
-          "value": "· queued"
+          "value": "\u00b7 queued"
         },
         {
           "label": "glyph:cancelled",
-          "value": "× cancelled"
+          "value": "\u00d7 cancelled"
         },
         {
           "label": "status-codes",

@@ -85,6 +85,7 @@ fn run_detail_prints_the_frozen_model_artifact_or_none() {
         config_id: "cfg".to_owned(),
         stages: Vec::<StageProgress>::new(),
         model_artifact_id: Some(digest.clone()),
+        model_selection: None,
         provenance: Provenance {
             data_version: digest.clone(),
             config_hash: Some(digest.clone()),
@@ -111,4 +112,72 @@ fn run_detail_prints_the_frozen_model_artifact_or_none() {
     crate::output::run_detail(&mut buffer, &plain).expect("run detail");
     let text = String::from_utf8(buffer).expect("UTF-8");
     assert!(text.contains("model_artifact_id: none"), "{text}");
+}
+
+#[test]
+fn run_detail_prints_a_multi_model_selection() {
+    use quantrule_api::{
+        Digest, ModelSelectionEntry, ModelSelectionManifest, Provenance, RunDetail, RunId,
+        RunState, StageInput, StageProgress,
+    };
+
+    let digest = Digest::sha256(b"fixture");
+    let entries = vec![
+        ModelSelectionEntry {
+            model_id: "model:trend@2026-12-17".to_owned(),
+            model_version: "model:trend@2026-12-17".to_owned(),
+            model_artifact_id: Digest::sha256(b"trend"),
+            baseline_ref: Some("MODEL-TREND-01".to_owned()),
+        },
+        ModelSelectionEntry {
+            model_id: "model:volatility@2026-12-17".to_owned(),
+            model_version: "model:volatility@2026-12-17".to_owned(),
+            model_artifact_id: Digest::sha256(b"vol"),
+            baseline_ref: None,
+        },
+    ];
+    let selection_digest = StageInput::model_artifacts(
+        entries
+            .iter()
+            .map(|entry| entry.model_artifact_id.clone())
+            .collect(),
+    )
+    .expect("selection input")
+    .digest()
+    .clone();
+    let selection = ModelSelectionManifest::new(
+        digest.clone(),
+        "cfg".to_owned(),
+        digest.clone(),
+        selection_digest,
+        entries,
+    )
+    .expect("selection");
+    let detail = RunDetail {
+        run_id: RunId(digest.clone()),
+        status: RunState::Succeeded,
+        owner: "default".to_owned(),
+        config_id: "cfg".to_owned(),
+        stages: Vec::<StageProgress>::new(),
+        model_artifact_id: None,
+        model_selection: Some(selection),
+        provenance: Provenance {
+            data_version: digest.clone(),
+            config_hash: Some(digest.clone()),
+            config_hash_unavailable: None,
+            model_version: "model:trend@2026-12-17,model:volatility@2026-12-17".to_owned(),
+            image_digest: Some(digest),
+            image_digest_unavailable: None,
+        },
+        artifacts: Vec::new(),
+        digest: None,
+        error: None,
+    };
+    let mut buffer = Vec::new();
+    crate::output::run_detail(&mut buffer, &detail).expect("run detail");
+    let text = String::from_utf8(buffer).expect("UTF-8");
+    assert!(text.contains("model_selection: 2 models"), "{text}");
+    assert!(text.contains("model model:trend@2026-12-17"), "{text}");
+    assert!(text.contains("baseline=MODEL-TREND-01"), "{text}");
+    assert!(text.contains("baseline=none"), "{text}");
 }

@@ -436,6 +436,18 @@ pub(crate) fn run_detail(writer: &mut dyn Write, detail: &RunDetail) -> io::Resu
             .as_ref()
             .map_or_else(|| "unavailable".to_owned(), ToString::to_string)
     )?;
+    if let Some(selection) = &detail.model_selection {
+        writeln!(writer, "model_selection: {} models", selection.models.len())?;
+        for entry in &selection.models {
+            writeln!(
+                writer,
+                "  model {} artifact={} baseline={}",
+                entry.model_id,
+                entry.model_artifact_id,
+                entry.baseline_ref.as_deref().unwrap_or("none")
+            )?;
+        }
+    }
     writeln!(writer, "stages: {}", detail.stages.len())?;
     for stage in &detail.stages {
         writeln!(

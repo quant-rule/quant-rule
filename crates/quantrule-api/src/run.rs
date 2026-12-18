@@ -3,6 +3,7 @@
 //! A run is the full pipeline. Its identity is content-derived, so resubmitting
 //! the same inputs is a lookup rather than new work.
 
+use crate::stage::ModelSelectionManifest;
 use serde::{Deserialize, Serialize};
 
 use crate::action::ActionId;
@@ -266,6 +267,9 @@ pub struct RunDetail {
     /// The frozen model artifact the run reused, when it is a promoted run.
     #[serde(default)]
     pub model_artifact_id: Option<Digest>,
+    /// The reference-only model selection manifest for a multi-model run.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model_selection: Option<ModelSelectionManifest>,
     /// What produced the run.
     pub provenance: Provenance,
     /// The artifact set, once complete.
@@ -472,6 +476,7 @@ mod tests {
                 elapsed_ms: Some(1_200),
             }],
             model_artifact_id: None,
+            model_selection: None,
             provenance: Provenance {
                 data_version: digest(),
                 config_hash: Some(digest()),

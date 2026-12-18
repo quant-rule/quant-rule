@@ -62,6 +62,9 @@ pub struct RunConfig {
     pub paths: ConfigPaths,
     /// The optional model identity, such as `model:price-core@2026-12-12`.
     pub model_id: Option<String>,
+    /// The selected model identities for a multi-model run, sorted. Empty for
+    /// a single-model legacy run.
+    pub model_ids: Vec<String>,
     /// The optional execution identity, such as `execution:next-open@2026-12-12`.
     pub execution_id: Option<String>,
     /// The optional portfolio identity, such as `portfolio:fixed-risk@2026-12-12`.
@@ -277,7 +280,8 @@ impl RunConfig {
             config_hash,
             model_input_hash,
             paths,
-            model_id: run.model_id,
+            model_id: run.model_id.clone(),
+            model_ids: run.models.clone().unwrap_or_default(),
             execution_id: run.execution_id,
             portfolio_id: run.portfolio_id,
             data,
@@ -326,6 +330,7 @@ impl RunConfig {
                 "$.model_id",
             ));
         }
+        super::selection::validate_model_selection(self)?;
         for (field, value, kind) in [
             ("model_id", self.model_id.as_deref(), IdentityKind::Model),
             (
@@ -516,6 +521,7 @@ pub(super) struct RunFile {
     pub(super) name: String,
     pub(super) schema: String,
     model_id: Option<String>,
+    models: Option<Vec<String>>,
     execution_id: Option<String>,
     portfolio_id: Option<String>,
     data: String,
@@ -557,6 +563,7 @@ pub(super) fn parse(value: &Value, file: &str) -> Result<RunFile, ConfigError> {
             "schema",
             "name",
             "model_id",
+            "models",
             "execution_id",
             "portfolio_id",
             "data",
@@ -667,6 +674,7 @@ pub(super) fn parse(value: &Value, file: &str) -> Result<RunFile, ConfigError> {
             .to_owned(),
         schema,
         model_id: optional_identity(file, object, "model_id")?,
+        models: super::selection::parse_registered_models(file, object)?,
         execution_id: optional_identity(file, object, "execution_id")?,
         portfolio_id: optional_identity(file, object, "portfolio_id")?,
         data: read::non_empty_string(file, "$.data", read::field(file, ROOT, object, "data")?)?
@@ -885,7 +893,7 @@ fn model_input_hash(
 }
 
 /// The file's own name, for an error message that never prints its path.
-fn file_name(path: &Path) -> &str {
+pub(super) fn file_name(path: &Path) -> &str {
     path.file_name()
         .and_then(|name| name.to_str())
         .unwrap_or("run.json")

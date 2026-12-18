@@ -5,6 +5,7 @@
 mod cancel;
 mod drain;
 mod failure;
+mod multi_model;
 mod path;
 mod portfolio_stage;
 mod promotion;

@@ -201,14 +201,14 @@ async fn release_unowned_stage(
 }
 
 /// The v12 strategy model selection parsed from a config bundle, when present.
-struct StrategySelection {
-    models: Vec<String>,
-    baselines: Vec<(String, String)>,
+pub(crate) struct StrategySelection {
+    pub(crate) models: Vec<String>,
+    pub(crate) baselines: Vec<(String, String)>,
 }
 
-fn parse_strategy_selection(
+pub(crate) fn parse_strategy_selection(
     files: &std::collections::BTreeMap<String, String>,
-) -> Result<Option<StrategySelection>, ApiFailure> {
+) -> Result<Option<StrategySelection>, String> {
     let Some(run_text) = files.get("run.json") else {
         return Ok(None);
     };
@@ -218,12 +218,9 @@ fn parse_strategy_selection(
     let Some(strategy_name) = run.get("strategy").and_then(serde_json::Value::as_str) else {
         return Ok(None);
     };
-    let strategy_text = files.get(strategy_name).ok_or_else(|| {
-        failure(
-            ErrorCode::StageInvalid,
-            format!("the config bundle has no strategy file {strategy_name}"),
-        )
-    })?;
+    let Some(strategy_text) = files.get(strategy_name) else {
+        return Ok(None);
+    };
     let Ok(strategy) = serde_json::from_str::<serde_json::Value>(strategy_text) else {
         return Ok(None);
     };
@@ -235,24 +232,14 @@ fn parse_strategy_selection(
         .get("models")
         .and_then(serde_json::Value::as_array)
         .filter(|values| !values.is_empty())
-        .ok_or_else(|| {
-            failure(
-                ErrorCode::StageInvalid,
-                "a v12 strategy needs a non-empty models selection",
-            )
-        })?
+        .ok_or_else(|| "a v12 strategy needs a non-empty models selection".to_owned())?
         .iter()
         .map(|value| {
             value
                 .as_str()
                 .filter(|model| !model.trim().is_empty())
                 .map(str::to_owned)
-                .ok_or_else(|| {
-                    failure(
-                        ErrorCode::StageInvalid,
-                        "a selected model identity is not a non-empty string",
-                    )
-                })
+                .ok_or_else(|| "a selected model identity is not a non-empty string".to_owned())
         })
         .collect::<Result<Vec<_>, _>>()?;
     if models
@@ -261,19 +248,13 @@ fn parse_strategy_selection(
         .len()
         != models.len()
     {
-        return Err(failure(
-            ErrorCode::StageInvalid,
-            "the strategy repeats a selected model identity",
-        ));
+        return Err("the strategy repeats a selected model identity".to_owned());
     }
     let baseline_map = strategy
         .get("model_baselines")
         .and_then(serde_json::Value::as_object)
         .ok_or_else(|| {
-            failure(
-                ErrorCode::StageInvalid,
-                "a v12 strategy needs a model_baselines map (model-baseline-missing)",
-            )
+            "a v12 strategy needs a model_baselines map (model-baseline-missing)".to_owned()
         })?;
     let mut baselines = Vec::with_capacity(models.len());
     for model in &models {
@@ -282,9 +263,8 @@ fn parse_strategy_selection(
             .and_then(serde_json::Value::as_str)
             .filter(|baseline| !baseline.trim().is_empty())
         else {
-            return Err(failure(
-                ErrorCode::StageInvalid,
-                format!("model-baseline-missing: {model} has no baseline reference"),
+            return Err(format!(
+                "model-baseline-missing: {model} has no baseline reference"
             ));
         };
         baselines.push((model.clone(), baseline.to_owned()));
@@ -292,35 +272,30 @@ fn parse_strategy_selection(
     Ok(Some(StrategySelection { models, baselines }))
 }
 
-async fn require_accepted_model_baselines(
+pub(crate) async fn require_accepted_model_baselines(
     state: &EvidenceState,
     profile: &ProfileId,
     baselines: &[(String, String)],
-) -> Result<(), ApiFailure> {
+) -> Result<(), String> {
     let accepted: std::collections::BTreeMap<String, Option<String>> =
-        super::research::store(state)?
+        super::research::store(state)
+            .map_err(|_| "the research ledger is unavailable".to_owned())?
             .baselines(profile.clone())
             .await
-            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+            .map_err(|error| error.to_string())?
             .into_iter()
             .map(|record| (record.baseline_id, record.model_version))
             .collect();
     for (model, baseline) in baselines {
         let Some(owner) = accepted.get(baseline) else {
-            return Err(failure(
-                ErrorCode::StageInvalid,
-                format!(
-                    "model-baseline-unknown: {model} names baseline {baseline}, which is not an accepted baseline"
-                ),
+            return Err(format!(
+                "model-baseline-unknown: {model} names baseline {baseline}, which is not an accepted baseline"
             ));
         };
         if owner.as_deref() != Some(model.as_str()) {
-            return Err(failure(
-                ErrorCode::StageInvalid,
-                format!(
-                    "model-baseline-mismatch: baseline {baseline} belongs to {}, not {model}",
-                    owner.as_deref().unwrap_or("no model identity")
-                ),
+            return Err(format!(
+                "model-baseline-mismatch: baseline {baseline} belongs to {}, not {model}",
+                owner.as_deref().unwrap_or("no model identity")
             ));
         }
     }
@@ -506,13 +481,17 @@ pub(crate) async fn submit_stage(
                 ));
             }
             if multi_model_strategy {
-                let selection = parse_strategy_selection(&config.files)?.ok_or_else(|| {
-                    failure(
-                        ErrorCode::StageInvalid,
-                        "a multi-model strategy stage needs a quantrule.strategy/v12 selection",
-                    )
-                })?;
-                require_accepted_model_baselines(&state, &profile, &selection.baselines).await?;
+                let selection = parse_strategy_selection(&config.files)
+                    .map_err(|message| failure(ErrorCode::StageInvalid, message))?
+                    .ok_or_else(|| {
+                        failure(
+                            ErrorCode::StageInvalid,
+                            "a multi-model strategy stage needs a quantrule.strategy/v12 selection",
+                        )
+                    })?;
+                require_accepted_model_baselines(&state, &profile, &selection.baselines)
+                    .await
+                    .map_err(|message| failure(ErrorCode::StageInvalid, message))?;
                 let upstream_versions: Vec<String> = upstreams
                     .iter()
                     .map(|upstream| upstream.provenance.model_version.clone())
@@ -553,7 +532,8 @@ pub(crate) async fn submit_stage(
                         "the strategy config model_version disagrees with the upstream model stage",
                     ));
                 }
-                if let Some(selection) = parse_strategy_selection(&config.files)?
+                if let Some(selection) = parse_strategy_selection(&config.files)
+                    .map_err(|message| failure(ErrorCode::StageInvalid, message))?
                     && !selection.models.contains(&config_model_version)
                 {
                     return Err(failure(

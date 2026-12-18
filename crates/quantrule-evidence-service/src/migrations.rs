@@ -170,6 +170,11 @@ pub fn available() -> Vec<Migration> {
             name: "baseline-model-version",
             sql: include_str!("../migrations/0038_baseline_model_version.sql"),
         },
+        Migration {
+            version: 39,
+            name: "run-model-selection",
+            sql: include_str!("../migrations/0039_run_model_selection.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -214,7 +219,7 @@ mod tests {
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
             vec![
                 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-                31, 32, 33, 34, 35, 36, 37, 38
+                31, 32, 33, 34, 35, 36, 37, 38, 39
             ]
         );
     }
@@ -240,7 +245,7 @@ mod tests {
             versions,
             vec![
                 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-                30, 31, 32, 33, 34, 35, 36, 37, 38
+                30, 31, 32, 33, 34, 35, 36, 37, 38, 39
             ]
         );
     }
@@ -281,6 +286,20 @@ mod tests {
         assert_eq!(migration.name, "model-selection-stage");
         assert!(migration.sql.contains("stage.selection_artifacts"));
         assert!(migration.sql.contains("model_artifacts"));
+    }
+
+    #[test]
+    fn the_run_model_selection_migration_is_registered() {
+        let migration = available()
+            .into_iter()
+            .find(|migration| migration.version == 39)
+            .expect("migration 39");
+        assert_eq!(migration.name, "run-model-selection");
+        assert!(
+            migration
+                .sql
+                .contains("ALTER TABLE runs.runs ADD COLUMN IF NOT EXISTS model_selection")
+        );
     }
 
     #[test]

@@ -5235,6 +5235,27 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "total_claims", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
+  "ModelSelectionEntry": {
+    name: "ModelSelectionEntry",
+    fields: [
+      { name: "model_id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "model_version", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "model_artifact_id", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "baseline_ref", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "ModelSelectionManifest": {
+    name: "ModelSelectionManifest",
+    fields: [
+      { name: "schema", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "data_version", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "config_id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "config_hash", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "selection_digest", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "models", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ModelSelectionEntry", view: null },
+      { name: "evidence", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
   "ModelSelectionView": {
     name: "ModelSelectionView",
     fields: [
@@ -5639,6 +5660,7 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "owner", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "stages", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "StageProgress", view: null },
       { name: "model_artifact_id", type: "digest", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "model_selection", type: "object", nullable: true, values: [], format: null, direction: null, item_view: null, view: "ModelSelectionManifest" },
       { name: "provenance", type: "object", nullable: false, values: [], format: null, direction: null, item_view: null, view: "Provenance" },
       { name: "artifacts", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ArtifactRef", view: null },
       { name: "digest", type: "digest", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
@@ -6682,7 +6704,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:32c3a540f4c89d20a3bd50d8350e397ad943520ab636500ed9d0cf88962b9d3f";
+export const CONTRACT_HASH = "sha256:e406ec53ec8a57248a5038fcf78e974d70415f70a09f31e7dfda812e4e0d2b3b";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

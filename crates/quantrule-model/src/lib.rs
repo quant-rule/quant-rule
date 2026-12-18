@@ -36,7 +36,7 @@ pub mod spec;
 pub mod timeframe;
 
 /// Re-export of the deterministic model dependency fingerprint lookup.
-pub use portfolio::model_dependency_fingerprint;
+pub use portfolio::{candidate_model, is_executable_model, model_dependency_fingerprint};
 
 /// The registry version that defines the published indicator and event codes.
 ///

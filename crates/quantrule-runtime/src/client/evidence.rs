@@ -55,6 +55,20 @@ pub trait EvidenceClient: Send + Sync {
         stages: Vec<StageProgress>,
     ) -> BoxFuture<Result<RunRecord, ClientError>>;
 
+    /// Record the computed artifact set, digest, and optional model selection.
+    fn computed_with_selection(
+        &self,
+        run_id: String,
+        term: u64,
+        digest: Digest,
+        artifacts: Vec<ArtifactRef>,
+        stages: Vec<StageProgress>,
+        model_selection: Option<quantrule_api::ModelSelectionManifest>,
+    ) -> BoxFuture<Result<RunRecord, ClientError>> {
+        let _ = model_selection;
+        self.computed(run_id, term, digest, artifacts, stages)
+    }
+
     /// Record a terminal failure.
     fn failed(
         &self,
@@ -180,6 +194,43 @@ impl EvidenceClient for HttpServiceClient {
                 digest,
                 artifacts,
                 stages,
+                model_selection: None,
+            };
+            client
+                .post_json(
+                    Service::Evidence,
+                    format!("/internal/v1/runs/{run_id}/computed"),
+                    &computed,
+                )
+                .await
+        })
+    }
+
+    fn computed_with_selection(
+        &self,
+        run_id: String,
+        term: u64,
+        digest: Digest,
+        artifacts: Vec<ArtifactRef>,
+        stages: Vec<StageProgress>,
+        model_selection: Option<quantrule_api::ModelSelectionManifest>,
+    ) -> BoxFuture<Result<RunRecord, ClientError>> {
+        let client = self.clone();
+        Box::pin(async move {
+            let id =
+                RunId(
+                    Digest::parse(&run_id).map_err(|error| ClientError::InvalidResponse {
+                        service: Service::Evidence,
+                        message: format!("the run id is invalid: {error}"),
+                    })?,
+                );
+            let computed = RunComputed {
+                run_id: id,
+                term,
+                digest,
+                artifacts,
+                stages,
+                model_selection,
             };
             client
                 .post_json(
@@ -562,6 +613,40 @@ impl EvidenceClient for MemoryEvidence {
                 record.digest = Some(digest);
                 record.stages = stages;
                 record.artifacts = artifacts;
+            }
+            Ok(record.clone())
+        })
+    }
+
+    fn computed_with_selection(
+        &self,
+        run_id: String,
+        term: u64,
+        digest: Digest,
+        artifacts: Vec<ArtifactRef>,
+        stages: Vec<StageProgress>,
+        model_selection: Option<quantrule_api::ModelSelectionManifest>,
+    ) -> BoxFuture<Result<RunRecord, ClientError>> {
+        let inner = std::sync::Arc::clone(&self.inner);
+        Box::pin(async move {
+            let mut state = inner.lock().map_err(|_| ClientError::InvalidResponse {
+                service: Service::Evidence,
+                message: "the evidence lock is poisoned".to_owned(),
+            })?;
+            let Some(record) = state.runs.get_mut(&run_id) else {
+                return Err(ClientError::Status {
+                    service: Service::Evidence,
+                    status: 404,
+                    message: format!("run {run_id} is unknown"),
+                });
+            };
+            if record.status == RunState::Running && record.lease_term == term {
+                record.digest = Some(digest);
+                record.stages = stages;
+                record.artifacts = artifacts;
+                if model_selection.is_some() {
+                    record.model_selection = model_selection;
+                }
             }
             Ok(record.clone())
         })

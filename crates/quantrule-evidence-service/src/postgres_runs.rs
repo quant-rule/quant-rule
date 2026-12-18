@@ -747,6 +747,18 @@ impl crate::runs::RunStore for PgRunStore {
         artifacts: Vec<quantrule_api::ArtifactRef>,
         stages: Vec<quantrule_api::StageProgress>,
     ) -> BoxFuture<Result<crate::runs::RunRecord, crate::runs::RunStoreError>> {
+        self.computed_with_selection(run_id, term, digest, artifacts, stages, None)
+    }
+
+    fn computed_with_selection(
+        &self,
+        run_id: String,
+        term: u64,
+        digest: quantrule_api::Digest,
+        artifacts: Vec<quantrule_api::ArtifactRef>,
+        stages: Vec<quantrule_api::StageProgress>,
+        model_selection: Option<quantrule_api::ModelSelectionManifest>,
+    ) -> BoxFuture<Result<crate::runs::RunRecord, crate::runs::RunStoreError>> {
         let pool = self.pool.clone();
         Box::pin(async move {
             let term = i64::try_from(term)
@@ -757,13 +769,21 @@ impl crate::runs::RunStore for PgRunStore {
                 .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
             // The term is the fence: a stale worker cannot write the digest or
             // the artifact set of a later attempt.
+            let selection_json = model_selection
+                .as_ref()
+                .map(serde_json::to_string)
+                .transpose()
+                .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
             let updated = sqlx::query(
-                "UPDATE runs.runs SET digest = $2
+                "UPDATE runs.runs
+                    SET digest = $2,
+                        model_selection = COALESCE($4::jsonb, model_selection)
                   WHERE run_id = $1 AND status = 'running' AND lease_term = $3",
             )
             .bind(&run_id)
             .bind(digest.to_string())
             .bind(term)
+            .bind(selection_json)
             .execute(&mut *transaction)
             .await
             .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;

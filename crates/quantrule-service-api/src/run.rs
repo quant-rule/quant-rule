@@ -136,6 +136,9 @@ pub struct RunRecord {
     /// The frozen model artifact reused, when this is a promoted run.
     #[serde(default)]
     pub model_artifact_id: Option<Digest>,
+    /// The reference-only model selection manifest for a multi-model run.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model_selection: Option<quantrule_api::ModelSelectionManifest>,
     /// The submission time.
     pub submitted_at: String,
     /// Per-stage progress.
@@ -175,6 +178,7 @@ impl RunRecord {
             image_digest: run.image_digest.clone(),
             image_digest_available: true,
             model_artifact_id: run.model_artifact_id.clone(),
+            model_selection: None,
             submitted_at: run.submitted_at.clone(),
             stages: [
                 StageName::Data,
@@ -223,6 +227,7 @@ impl RunRecord {
             config_id: self.config_id.clone(),
             stages: self.stages.clone(),
             model_artifact_id: self.model_artifact_id.clone(),
+            model_selection: self.model_selection.clone(),
             provenance: Provenance {
                 data_version: self.data_version.clone(),
                 config_hash: self.config_hash_available.then(|| self.config_hash.clone()),
@@ -297,6 +302,10 @@ pub struct RunComputed {
     pub artifacts: Vec<ArtifactRef>,
     /// Per-stage progress.
     pub stages: Vec<StageProgress>,
+    /// The reference-only model selection manifest, when the worker computed
+    /// several models.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model_selection: Option<quantrule_api::ModelSelectionManifest>,
 }
 
 /// A worker's failure payload.
@@ -522,6 +531,7 @@ mod tests {
                 sha256: digest(b"{}"),
             }],
             stages: record().stages,
+            model_selection: None,
         };
         let text = serde_json::to_string(&computed).expect("encode");
         assert_eq!(

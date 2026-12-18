@@ -146,6 +146,19 @@ impl Workspace {
         Ok(path)
     }
 
+    /// One per-model materialization directory for a multi-model run.
+    ///
+    /// The primary slot uses the single-model directory so the legacy layout is
+    /// unchanged; additional slots live under `models/<index>`.
+    #[must_use]
+    pub fn model_slot(&self, index: usize) -> PathBuf {
+        if index == 0 {
+            self.model.clone()
+        } else {
+            self.root.join("models").join(format!("{index:02}"))
+        }
+    }
+
     /// Write one materialized model bundle artifact from bytes.
     ///
     /// The streaming path uses [`Self::model_artifact_path`]; this byte helper

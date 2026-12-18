@@ -21,7 +21,7 @@ use crate::routes::{ApiFailure, data_failure, failure, request_profile};
 use crate::runs::{NewRun, RunRecord, derive_with_model};
 use crate::state::EvidenceState;
 
-use super::model::model_version;
+use super::model::{model_version, run_models};
 use super::validation::require_frozen_packs;
 use super::{UnownedRunReferences, release_unowned_run};
 
@@ -148,7 +148,49 @@ pub(crate) async fn submit_validated_pipeline(
         }
     }
 
-    let model_version = model_version(config.files.get("run.json").map_or("", String::as_str));
+    let strategy_selection = crate::routes::stages::parse_strategy_selection(&config.files)
+        .map_err(|message| failure(ErrorCode::ConfigInvalid, message))?;
+    let declared_models = run_models(config.files.get("run.json").map_or("", String::as_str))
+        .map_err(|message| failure(ErrorCode::ConfigInvalid, message))?;
+    let mut model_version = model_version(config.files.get("run.json").map_or("", String::as_str));
+    let selected_models = match (declared_models.is_empty(), &strategy_selection) {
+        (false, Some(selection)) => {
+            let mut strategy_models = selection.models.clone();
+            strategy_models.sort();
+            if declared_models != strategy_models {
+                return Err(failure(
+                    ErrorCode::ConfigInvalid,
+                    "run.json.models and the strategy models selection disagree",
+                ));
+            }
+            declared_models
+        }
+        (false, None) => declared_models,
+        (true, Some(selection)) => {
+            let mut models = selection.models.clone();
+            models.sort();
+            models
+        }
+        (true, None) => Vec::new(),
+    };
+    if selected_models.len() > 1 {
+        if let Some(selection) = &strategy_selection {
+            crate::routes::stages::require_accepted_model_baselines(
+                state,
+                profile,
+                &selection.baselines,
+            )
+            .await
+            .map_err(|message| failure(ErrorCode::ConfigInvalid, message))?;
+        }
+        if !selected_models.iter().any(|model| model == &model_version) {
+            return Err(failure(
+                ErrorCode::ConfigInvalid,
+                format!("the run model_id {model_version} is not in the models selection"),
+            ));
+        }
+        model_version = selected_models.join(",");
+    }
     // A run identity names the build that executed it. If the server has no
     // image digest, refuse the submission instead of recording a synthetic
     // identity that two different builds would share.
