@@ -66,6 +66,9 @@ pub(super) struct StateClause {
     min_exclusive: bool,
     max_exclusive: bool,
     match_prediction: bool,
+    oppose_prediction: bool,
+    match_column: Option<String>,
+    oppose_column: Option<String>,
 }
 
 #[derive(Clone)]

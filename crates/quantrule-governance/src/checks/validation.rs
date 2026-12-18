@@ -480,6 +480,15 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                             format!("{label}.source_column is not a registered reading: {column}"),
                         ));
                     }
+                } else {
+                    check_event_state_filter(
+                        claim,
+                        &label,
+                        &validation_path,
+                        root,
+                        &reading_columns,
+                        &mut diagnostics,
+                    );
                 }
             }
             "risk" => {
@@ -536,27 +545,60 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                     }
                 }
                 let calibration = claim.get("calibration").and_then(Value::as_object);
-                let has_calibration = calibration.is_some_and(|calibration| {
-                    calibration
-                        .get("target_coverage")
-                        .and_then(Value::as_f64)
-                        .is_some_and(|value| (0.0..=1.0).contains(&value))
-                        || calibration
-                            .get("min_rank_ic")
-                            .and_then(Value::as_f64)
-                            .is_some()
-                        || calibration
-                            .get("min_ratio")
-                            .and_then(Value::as_f64)
-                            .is_some()
-                });
-                if !has_calibration {
-                    diagnostics.push(Diagnostic::path(
-                        "validation",
+                if kind == "event" {
+                    require_positive(
+                        &mut diagnostics,
+                        claim,
+                        &label,
+                        "min_effect",
                         &validation_path,
                         root,
-                        format!("{label}.calibration must name target_coverage, min_rank_ic, or min_ratio"),
-                    ));
+                    );
+                    let has_coverage = calibration
+                        .and_then(|calibration| calibration.get("target_coverage"))
+                        .and_then(Value::as_f64)
+                        .is_some_and(|value| (0.0..=1.0).contains(&value));
+                    if !has_coverage {
+                        diagnostics.push(Diagnostic::path(
+                            "validation",
+                            &validation_path,
+                            root,
+                            format!(
+                                "{label}.calibration must name target_coverage for an event risk claim"
+                            ),
+                        ));
+                    }
+                    check_event_state_filter(
+                        claim,
+                        &label,
+                        &validation_path,
+                        root,
+                        &reading_columns,
+                        &mut diagnostics,
+                    );
+                } else {
+                    let has_calibration = calibration.is_some_and(|calibration| {
+                        calibration
+                            .get("target_coverage")
+                            .and_then(Value::as_f64)
+                            .is_some_and(|value| (0.0..=1.0).contains(&value))
+                            || calibration
+                                .get("min_rank_ic")
+                                .and_then(Value::as_f64)
+                                .is_some()
+                            || calibration
+                                .get("min_ratio")
+                                .and_then(Value::as_f64)
+                                .is_some()
+                    });
+                    if !has_calibration {
+                        diagnostics.push(Diagnostic::path(
+                            "validation",
+                            &validation_path,
+                            root,
+                            format!("{label}.calibration must name target_coverage, min_rank_ic, or min_ratio"),
+                        ));
+                    }
                 }
             }
             "context" => {
@@ -887,8 +929,10 @@ fn entry_roles(registry: &Value, key: &str) -> BTreeMap<String, String> {
         .collect()
 }
 
+mod event_state;
 mod state_all;
 
+use event_state::check_event_state_filter;
 use state_all::check_state_all;
 
 fn output_columns(registry: &Value) -> BTreeSet<String> {

@@ -65,6 +65,30 @@ struct Claim {
     expected_direction: String,
 }
 
+impl Claim {
+    fn event_state_filter(&self) -> Option<EventStateFilter<'_>> {
+        let column = self
+            .state_column
+            .as_deref()
+            .map(str::trim)
+            .filter(|column| !column.is_empty())?;
+        Some(EventStateFilter {
+            column,
+            values: self.state_values.as_deref(),
+            min: self.state_min,
+            max: self.state_max,
+        })
+    }
+}
+
+#[derive(Clone, Copy)]
+struct EventStateFilter<'a> {
+    column: &'a str,
+    values: Option<&'a [i64]>,
+    min: Option<f64>,
+    max: Option<f64>,
+}
+
 #[derive(Clone)]
 struct Row {
     bar: i64,
@@ -309,6 +333,7 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
     };
     let split_start = parse_split(args.split_start.as_deref(), false);
     let split_end = parse_split(args.split_end.as_deref(), true);
+    let event_state = claim.event_state_filter();
     let mut bundles = Vec::new();
     for (bundle_index, (name, path)) in args.bundles.iter().enumerate() {
         let rows = read_readings(path, args.timeframe)?;
@@ -330,6 +355,7 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
                     metric,
                     split_start,
                     split_end,
+                    state: event_state,
                 },
             )?
         } else {
@@ -604,6 +630,7 @@ struct EventQuery<'a> {
     metric: &'a str,
     split_start: Option<i64>,
     split_end: Option<i64>,
+    state: Option<EventStateFilter<'a>>,
 }
 
 fn event_entries(bundle: usize, query: &EventQuery<'_>) -> Result<Vec<Entry>, String> {
@@ -651,6 +678,11 @@ fn event_entries(bundle: usize, query: &EventQuery<'_>) -> Result<Vec<Entry>, St
         let Some(index) = query.index_by_bar.get(&available).copied() else {
             continue;
         };
+        if let Some(state) = query.state
+            && !event_state_matches(&query.rows[index].values, state)
+        {
+            continue;
+        }
         let Some(outcome) = outcome_for(query.rows, index, query.horizon, query.metric)? else {
             continue;
         };
@@ -667,6 +699,22 @@ fn event_entries(bundle: usize, query: &EventQuery<'_>) -> Result<Vec<Entry>, St
     }
     entries.sort_by_key(|entry| entry.bar);
     Ok(entries)
+}
+
+fn event_state_matches(fields: &BTreeMap<String, String>, state: EventStateFilter<'_>) -> bool {
+    let Some(value) = fields
+        .get(state.column)
+        .and_then(|value| value.parse::<f64>().ok())
+        .filter(|value| value.is_finite())
+    else {
+        return false;
+    };
+    state.values.is_none_or(|values| {
+        values
+            .iter()
+            .any(|candidate| (value - *candidate as f64).abs() < 1e-12)
+    }) && state.min.is_none_or(|minimum| value >= minimum)
+        && state.max.is_none_or(|maximum| value <= maximum)
 }
 
 fn within_split(timestamp: Option<i64>, start: Option<i64>, end: Option<i64>) -> bool {
@@ -812,142 +860,6 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
     }
 }
 
-fn risk_stability(entries: &[Entry]) -> Value {
-    let mut grouped: BTreeMap<usize, Vec<&Entry>> = BTreeMap::new();
-    for entry in entries {
-        grouped.entry(entry.bundle).or_default().push(entry);
-    }
-    let mut total = 0_usize;
-    let mut positive = 0_usize;
-    for values in grouped.values() {
-        let left: Vec<f64> = values.iter().map(|entry| entry.value).collect();
-        let right: Vec<f64> = values.iter().map(|entry| entry.outcome).collect();
-        if let Some(rank_ic) = spearman(&left, &right) {
-            total += 1;
-            if rank_ic > 0.0 {
-                positive += 1;
-            }
-        }
-    }
-    json!({
-        "bundles": total,
-        "positive_rank_ic_bundles": positive,
-        "positive_share": (total > 0).then(|| positive as f64 / total as f64),
-    })
-}
-
-fn verdict_for(claim: &Claim, entries: &[Entry], effect: &Effect) -> Value {
-    if entries.len() < 200 {
-        return json!("insufficient");
-    }
-    if claim.claim_type == "risk" {
-        let calibration = claim.calibration.as_ref().and_then(Value::as_object);
-        let target_coverage = calibration
-            .and_then(|calibration| calibration.get("target_coverage"))
-            .and_then(Value::as_f64);
-        let min_rank_ic = calibration
-            .and_then(|calibration| calibration.get("min_rank_ic"))
-            .and_then(Value::as_f64);
-        let min_ratio = calibration
-            .and_then(|calibration| calibration.get("min_ratio"))
-            .and_then(Value::as_f64);
-        let coverage_ok = target_coverage
-            .is_none_or(|minimum| effect.coverage.is_some_and(|value| value >= minimum));
-        let rank_ok = min_rank_ic.is_none_or(|minimum| {
-            effect.rank_ic.is_some_and(|value| value >= minimum)
-                && effect.rank_ic_lcb.is_some_and(|value| value > 0.0)
-        });
-        let ratio_ok = min_ratio.is_none_or(|minimum| {
-            effect
-                .top_bottom_ratio
-                .is_some_and(|value| value >= minimum)
-                && effect.top_bottom_ratio_lcb.is_some_and(|value| value > 1.0)
-        });
-        return json!(if coverage_ok && rank_ok && ratio_ok {
-            "pass"
-        } else {
-            "fail"
-        });
-    }
-    let minimum = claim.min_effect.unwrap_or(0.0);
-    if claim.expected_direction == "decrease" {
-        let effect_ok = effect.value.is_some_and(|value| value <= -minimum);
-        let ucb_ok = effect.ucb.is_none_or(|value| value < 0.0);
-        return json!(if effect_ok && ucb_ok { "pass" } else { "fail" });
-    }
-    let effect_ok = effect.value.is_some_and(|value| value >= minimum);
-    let lcb_ok = effect.lcb.is_none_or(|value| value > 0.0);
-    json!(if effect_ok && lcb_ok { "pass" } else { "fail" })
-}
-fn corrected_contrast_bounds(effect: &Effect, z_corrected: f64) -> (Option<f64>, Option<f64>) {
-    let value = effect.value;
-    let (Some(value), Some(lcb), Some(ucb)) = (value, effect.lcb, effect.ucb) else {
-        return (None, None);
-    };
-    let margin = ((ucb - lcb) / 2.0) * (z_corrected / 1.96);
-    (Some(value - margin), Some(value + margin))
-}
-
-#[allow(clippy::too_many_arguments)]
-fn verdict_for_campaign(
-    claim: &Claim,
-    entries: &[Entry],
-    effect: &Effect,
-    effect_lcb_corrected: Option<f64>,
-    effect_ucb_corrected: Option<f64>,
-    rank_ic_lcb_corrected: Option<f64>,
-    top_bottom_ratio_lcb_corrected: Option<f64>,
-    corrected_alpha: f64,
-) -> Value {
-    if entries.len() < 200 {
-        return json!("insufficient");
-    }
-    if claim.claim_type == "risk" {
-        let calibration = claim.calibration.as_ref().and_then(Value::as_object);
-        let target_coverage = calibration
-            .and_then(|calibration| calibration.get("target_coverage"))
-            .and_then(Value::as_f64);
-        let min_rank_ic = calibration
-            .and_then(|calibration| calibration.get("min_rank_ic"))
-            .and_then(Value::as_f64);
-        let min_ratio = calibration
-            .and_then(|calibration| calibration.get("min_ratio"))
-            .and_then(Value::as_f64);
-        let coverage_ok = target_coverage
-            .is_none_or(|minimum| effect.coverage.is_some_and(|value| value >= minimum));
-        let rank_ok = min_rank_ic.is_none_or(|minimum| {
-            effect.rank_ic.is_some_and(|value| value >= minimum)
-                && rank_ic_lcb_corrected.is_some_and(|value| value > 0.0)
-        });
-        let ratio_ok = min_ratio.is_none_or(|minimum| {
-            effect
-                .top_bottom_ratio
-                .is_some_and(|value| value >= minimum)
-                && top_bottom_ratio_lcb_corrected.is_some_and(|value| value > 1.0)
-        });
-        return json!(if coverage_ok && rank_ok && ratio_ok {
-            "pass"
-        } else {
-            "fail"
-        });
-    }
-    let minimum = claim.min_effect.unwrap_or(0.0);
-    let controls_ok = effect
-        .random_p
-        .is_none_or(|p_value| p_value <= corrected_alpha);
-    if !controls_ok {
-        return json!("fail");
-    }
-    if claim.expected_direction == "decrease" {
-        let effect_ok = effect.value.is_some_and(|value| value <= -minimum);
-        let ucb_ok = effect_ucb_corrected.is_none_or(|value| value < 0.0);
-        return json!(if effect_ok && ucb_ok { "pass" } else { "fail" });
-    }
-    let effect_ok = effect.value.is_some_and(|value| value >= minimum);
-    let lcb_ok = effect_lcb_corrected.is_none_or(|value| value > 0.0);
-    json!(if effect_ok && lcb_ok { "pass" } else { "fail" })
-}
-
 fn event_code(registry: &Path, id: &str) -> Result<u64, String> {
     let document = store::read_json(registry)?;
     document
@@ -988,8 +900,10 @@ mod direction;
 mod interaction;
 mod outcomes;
 mod output;
-
 mod stats;
+mod verdict;
+
+use verdict::{corrected_contrast_bounds, risk_stability, verdict_for, verdict_for_campaign};
 
 #[cfg(test)]
 mod tests;

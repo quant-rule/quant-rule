@@ -99,3 +99,22 @@ declared calibration/ranking metric (`target_coverage`, `min_rank_ic`, or
 `min_ratio`); context uses lift/interaction delta on a named target claim; and
 structure uses path reaction or target-before-stop. The same rubric applies to
 every model line; only the declared metric and threshold differ.
+
+## 6. Typed evaluator condition gates
+
+- `state_all` clauses evaluate as a conjunction over published readings. A
+  clause chooses exactly one mode: `values`/`min`/`max` bounds,
+  `match_prediction`, `oppose_prediction`, `match_column`, or `oppose_column`.
+  Prediction and cross-column modes compare nonzero signs; a missing or null
+  reading fails the clause. `interaction_delta` applies `state_all` to the
+  target direction claim, honors `expected_direction: decrease`, and reports
+  nominal and campaign-corrected effect bounds.
+- Event magnitude and risk claims may filter event entries by one reading with
+  `state_column` plus `state_values` or `state_min`/`state_max`, evaluated at
+  the event's available bar; a missing reading drops the entry. `state_all` is
+  context-only and is rejected on event claims.
+- Indicator risk claims retain the rank-IC/top-bottom-ratio calibration path
+  (`target_coverage`, `min_rank_ic`, `min_ratio`). Event risk claims use the
+  directional conditional-versus-baseline effect with `min_effect`,
+  `expected_direction`, campaign-corrected bound, randomization control, and
+  calibrated `target_coverage`.

@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use super::Entry;
 use crate::research::random::Random;
 
+#[derive(Clone)]
 pub(super) struct Effect {
     pub(super) value: Option<f64>,
     pub(super) lcb: Option<f64>,

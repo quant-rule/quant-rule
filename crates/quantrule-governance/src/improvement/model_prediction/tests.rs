@@ -96,6 +96,9 @@ fn a_state_clause_requires_a_published_value() {
             min_exclusive: false,
             max_exclusive: false,
             match_prediction: false,
+            oppose_prediction: false,
+            match_column: None,
+            oppose_column: None,
         }],
         raw: serde_json::json!({}),
     };
@@ -122,6 +125,9 @@ fn a_float_state_bound_matches_a_reading() {
             min_exclusive: false,
             max_exclusive: false,
             match_prediction: false,
+            oppose_prediction: false,
+            match_column: None,
+            oppose_column: None,
         }],
         raw: serde_json::json!({}),
     };
@@ -147,6 +153,9 @@ fn a_match_prediction_clause_requires_the_same_nonzero_sign() {
             min_exclusive: false,
             max_exclusive: false,
             match_prediction: true,
+            oppose_prediction: false,
+            match_column: None,
+            oppose_column: None,
         }],
         raw: serde_json::json!({}),
     };
@@ -173,6 +182,9 @@ fn an_exclusive_state_bound_rejects_the_boundary() {
             min_exclusive: true,
             max_exclusive: false,
             match_prediction: false,
+            oppose_prediction: false,
+            match_column: None,
+            oppose_column: None,
         }],
         raw: serde_json::json!({}),
     };
@@ -296,4 +308,70 @@ fn replication_counts_distinct_instruments_not_bundles() {
     );
     assert_eq!(regimes.len(), 2);
     assert_eq!(regimes["high"]["n"], 2);
+}
+
+#[test]
+fn an_opposed_prediction_clause_requires_the_opposite_sign() {
+    let gate = StateGate {
+        clauses: vec![StateClause {
+            column: "macd_state".to_owned(),
+            values: None,
+            min_value: None,
+            max_value: None,
+            min_exclusive: false,
+            max_exclusive: false,
+            match_prediction: false,
+            oppose_prediction: true,
+            match_column: None,
+            oppose_column: None,
+        }],
+        raw: serde_json::json!({}),
+    };
+    let mut value = row(100.0, 100.5, 99.5, 1.0);
+    value.states.insert("macd_state".to_owned(), "1".to_owned());
+    assert!(state_matches_for(&value, &gate, -1));
+    assert!(!state_matches_for(&value, &gate, 1));
+}
+
+#[test]
+fn cross_column_clauses_compare_reading_signs() {
+    let gate = StateGate {
+        clauses: vec![StateClause {
+            column: "ema_stack".to_owned(),
+            values: None,
+            min_value: None,
+            max_value: None,
+            min_exclusive: false,
+            max_exclusive: false,
+            match_prediction: false,
+            oppose_prediction: false,
+            match_column: Some("di_state".to_owned()),
+            oppose_column: None,
+        }],
+        raw: serde_json::json!({}),
+    };
+    let mut value = row(100.0, 100.5, 99.5, 1.0);
+    value.states.insert("ema_stack".to_owned(), "1".to_owned());
+    value.states.insert("di_state".to_owned(), "1".to_owned());
+    assert!(state_matches_for(&value, &gate, 0));
+    value.states.insert("di_state".to_owned(), "-1".to_owned());
+    assert!(!state_matches_for(&value, &gate, 0));
+    let opposed = StateGate {
+        clauses: vec![StateClause {
+            column: "ema_stack".to_owned(),
+            values: None,
+            min_value: None,
+            max_value: None,
+            min_exclusive: false,
+            max_exclusive: false,
+            match_prediction: false,
+            oppose_prediction: false,
+            match_column: None,
+            oppose_column: Some("di_state".to_owned()),
+        }],
+        raw: serde_json::json!({}),
+    };
+    assert!(state_matches_for(&value, &opposed, 0));
+    value.states.remove("di_state");
+    assert!(!state_matches_for(&value, &opposed, 0));
 }
