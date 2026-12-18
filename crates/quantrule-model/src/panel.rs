@@ -81,6 +81,10 @@ pub struct PanelReadings {
     pub timestamps: Vec<i64>,
     /// The per-instrument readings, keyed by instrument name.
     pub instruments: BTreeMap<String, PanelInstrumentReadings>,
+    /// Per-instrument staleness in seconds at each panel timestamp, keyed by
+    /// instrument name. Exact observations are zero; an unavailable observation
+    /// is `None`.
+    pub staleness_secs: BTreeMap<String, Vec<Option<u64>>>,
 }
 
 impl PanelReadings {
@@ -94,6 +98,7 @@ impl PanelReadings {
             return Self {
                 timestamps: Vec::new(),
                 instruments: BTreeMap::new(),
+                staleness_secs: BTreeMap::new(),
             };
         }
         let maps: Vec<BTreeMap<i64, usize>> = panel
@@ -124,17 +129,18 @@ impl PanelReadings {
             return Self {
                 timestamps,
                 instruments: BTreeMap::new(),
+                staleness_secs: BTreeMap::new(),
             };
         }
         let max_staleness = i64::try_from(config.max_staleness_secs).unwrap_or(i64::MAX);
-        let bar_indices: Vec<Vec<Option<usize>>> = maps
+        let resolved: Vec<Vec<Option<(i64, usize)>>> = maps
             .iter()
             .map(|map| {
                 timestamps
                     .iter()
                     .map(|timestamp| {
                         if let Some(index) = map.get(timestamp) {
-                            return Some(*index);
+                            return Some((*timestamp, *index));
                         }
                         if config.max_staleness_secs == 0 {
                             return None;
@@ -143,12 +149,34 @@ impl PanelReadings {
                             .next_back()
                             .and_then(|(observed, index)| {
                                 (timestamp.saturating_sub(*observed) <= max_staleness)
-                                    .then_some(*index)
+                                    .then_some((*observed, *index))
                             })
                     })
                     .collect()
             })
             .collect();
+        let bar_indices: Vec<Vec<Option<usize>>> = resolved
+            .iter()
+            .map(|series| {
+                series
+                    .iter()
+                    .map(|entry| entry.map(|(_, index)| index))
+                    .collect()
+            })
+            .collect();
+        let mut staleness_secs = BTreeMap::new();
+        for (instrument_index, instrument) in panel.iter().enumerate() {
+            let values = resolved[instrument_index]
+                .iter()
+                .zip(&timestamps)
+                .map(|(entry, timestamp)| {
+                    entry.map(|(observed, _)| {
+                        u64::try_from(timestamp.saturating_sub(observed)).unwrap_or(u64::MAX)
+                    })
+                })
+                .collect();
+            staleness_secs.insert(instrument.name.to_owned(), values);
+        }
         let atrs: Vec<Vec<Option<f64>>> = panel
             .iter()
             .map(|instrument| atr(instrument.candles, config.atr_period).values().to_vec())
@@ -297,6 +325,7 @@ impl PanelReadings {
         Self {
             timestamps,
             instruments,
+            staleness_secs,
         }
     }
 }
@@ -659,5 +688,12 @@ mod tests {
         assert!(bounded.timestamps.contains(&(START + 11 * 3600)));
         let eth = bounded.instruments.get("ETH").expect("eth");
         assert!(eth.relative_strength[10].is_none());
+        let eth_staleness = stale.staleness_secs.get("ETH").expect("eth staleness");
+        assert_eq!(eth_staleness[10], Some(3600));
+        let bounded_staleness = bounded.staleness_secs.get("ETH").expect("eth staleness");
+        assert_eq!(bounded_staleness[10], None);
+        assert_eq!(bounded_staleness[11], Some(0));
+        let btc_staleness = stale.staleness_secs.get("BTC").expect("btc staleness");
+        assert_eq!(btc_staleness[10], Some(0));
     }
 }

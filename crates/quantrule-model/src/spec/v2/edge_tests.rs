@@ -44,6 +44,7 @@ fn spec() -> ModelSpecV2 {
         conditions: Vec::new(),
         session: None,
         panel_instruments: Vec::new(),
+        panel_max_staleness_secs: 0,
     }
 }
 

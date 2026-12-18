@@ -118,7 +118,8 @@ pub fn parse_model_spec_v2(text: &str) -> Result<ParsedModelSpecV2, SpecParseErr
         base.validate()
             .map_err(|error| SpecParseError::new(format!("a v2 condition is invalid: {error}")))?;
     }
-    let (panel_instruments, panel_sources, panel_metadata) = parse_panel(object, &instrument)?;
+    let (panel_instruments, panel_sources, panel_metadata, panel_max_staleness_secs) =
+        parse_panel(object, &instrument)?;
     let session = parse_session(object.get("session"))?;
     let spec = ModelSpecV2 {
         schema: schema.to_string(),
@@ -133,6 +134,7 @@ pub fn parse_model_spec_v2(text: &str) -> Result<ParsedModelSpecV2, SpecParseErr
         conditions,
         session,
         panel_instruments,
+        panel_max_staleness_secs,
     };
     spec.validate()
         .map_err(|error| SpecParseError::new(format!("the spec is invalid: {error}")))?;
@@ -393,6 +395,7 @@ type ParsedPanel = (
     Vec<String>,
     BTreeMap<String, String>,
     BTreeMap<String, PanelSourceMetadata>,
+    u64,
 );
 
 fn parse_panel(
@@ -400,10 +403,18 @@ fn parse_panel(
     instrument: &str,
 ) -> Result<ParsedPanel, SpecParseError> {
     let Some(value) = object.get("panel") else {
-        return Ok((Vec::new(), BTreeMap::new(), BTreeMap::new()));
+        return Ok((Vec::new(), BTreeMap::new(), BTreeMap::new(), 0));
     };
     let panel = as_object(value, "panel")?;
-    allow_only(panel, &["leader", "sources", "metadata"], "panel")?;
+    allow_only(
+        panel,
+        &["leader", "sources", "metadata", "max_staleness_secs"],
+        "panel",
+    )?;
+    let max_staleness_secs = match panel.get("max_staleness_secs") {
+        Some(value) => as_u64(value, "panel.max_staleness_secs")?,
+        None => 0,
+    };
     let leader = non_empty(panel, "leader", "panel")?;
     let sources = as_object(field(panel, "sources", "panel")?, "panel.sources")?;
     if sources.is_empty() {
@@ -494,7 +505,7 @@ fn parse_panel(
             metadata.insert(name.clone(), metadata_entry);
         }
     }
-    Ok((names, paths, metadata))
+    Ok((names, paths, metadata, max_staleness_secs))
 }
 
 fn parse_session(value: Option<&Value>) -> Result<Option<SessionConfig>, SpecParseError> {
@@ -724,6 +735,16 @@ mod tests {
         );
         let error = parse_model_spec_v2(&document).expect_err("an inactive event");
         assert!(error.to_string().contains("not active"));
+    }
+
+    #[test]
+    fn a_v2_fixture_parses_the_panel_staleness_bound() {
+        let document = FIXTURE.replace(
+            "\"metadata\": {",
+            "\"max_staleness_secs\": 3600,\n        \"metadata\": {",
+        );
+        let parsed = parse_model_spec_v2(&document).expect("the bounded panel spec parses");
+        assert_eq!(parsed.spec.panel_max_staleness_secs, 3600);
     }
 
     #[test]

@@ -51,9 +51,12 @@ no observation is forward-filled beyond the bound): a source observation is usab
 common timestamp and must use the run's declared timestamp convention and
 session calendar; a source with a different calendar or missing observation is
 rejected at Data Lifecycle admission rather than aligned by forward fill.
-Every `panel.csv` row records its `available_at` and `staleness_secs` (zero for
-the exact common timestamp), and provenance records each source's content hash,
-data version, canonical metadata, and staleness/forward-fill policy. Per-instrument canonical metadata may be declared in the v2 spec under
+A v2 model spec may declare `panel.max_staleness_secs` (default `0`, exact
+intersection); `SpecRun` passes that bound to `PanelConfig`. Every `panel.csv`
+row records its `available_at` and the resolved observation `staleness_secs`
+(zero for the exact common timestamp), and provenance records each source's
+content hash, data version, canonical metadata, and staleness/forward-fill
+policy (`exact-common-closed-timestamp` or `as-of-bounded-staleness`). Per-instrument canonical metadata may be declared in the v2 spec under
 `panel.metadata`; omitted fields inherit the run configuration and provenance
 records whether each source's metadata came from `panel.metadata` or the
 `run-config`.

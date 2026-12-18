@@ -414,6 +414,7 @@ fn cross_asset_panel_artifact_is_executable_from_a_v2_spec() {
         conditions: Vec::new(),
         session: None,
         panel_instruments: vec!["EURUSD".to_owned(), "ETHUSD".to_owned()],
+        panel_max_staleness_secs: 0,
     };
     let panel = [
         PanelInstrument {
