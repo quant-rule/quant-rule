@@ -22,6 +22,8 @@ pub struct ComputationIdentityInputs<'a> {
     pub registry_version: &'a str,
     /// Shared indicator/helper dependency IDs.
     pub indicator_dependencies: &'a [&'a str],
+    /// Deterministic fingerprint of the dependency definitions.
+    pub dependency_fingerprint: &'a str,
     /// Hash of all model/indicator parameters.
     pub parameters_hash: &'a str,
     /// Source/build identity.
@@ -51,6 +53,7 @@ pub fn computation_identity(inputs: &ComputationIdentityInputs<'_>) -> Computati
             .iter()
             .map(|value| (*value).to_owned())
             .collect(),
+        dependency_fingerprint: inputs.dependency_fingerprint.to_owned(),
         parameters_hash: inputs.parameters_hash.to_owned(),
         code_identity: inputs.code_identity.to_owned(),
         runtime_version: inputs.runtime_version.to_owned(),
@@ -71,6 +74,7 @@ pub fn identity_hash(identity: &ComputationIdentity) -> Digest {
         "manifest_hash": identity.manifest_hash,
         "registry_version": identity.registry_version,
         "indicator_dependencies": identity.indicator_dependencies,
+        "dependency_fingerprint": identity.dependency_fingerprint,
         "parameters_hash": identity.parameters_hash,
         "code_identity": identity.code_identity,
         "runtime_version": identity.runtime_version,
@@ -98,6 +102,7 @@ pub fn model_manifest_hash(
         "events": portfolio::artifact_event_codes(line).unwrap_or_default(),
         "columns": portfolio::artifact_reading_columns(line).unwrap_or(&[]),
         "dependencies": portfolio::model_computation_dependencies(line),
+        "dependency_fingerprint": portfolio::model_dependency_fingerprint(line).unwrap_or(""),
         "timeframes": timeframes,
     });
     Digest::sha256(
@@ -108,10 +113,30 @@ pub fn model_manifest_hash(
 }
 
 /// Cache key over the identity and the artifact name set.
+///
+/// The key hashes the dependency-definition fingerprint instead of the global
+/// registry version label, so a change to an unrelated indicator or event does
+/// not invalidate this model's cached artifact. The complete identity record
+/// (including the global registry version) remains in provenance and
+/// [`identity_hash`].
 #[must_use]
 pub fn artifact_cache_key(identity: &ComputationIdentity) -> Digest {
-    let value = serde_json::to_string(identity).unwrap_or_default();
-    Digest::sha256(value.as_bytes())
+    let value = json!({
+        "schema": identity.schema,
+        "data_version": identity.data_version,
+        "universe_version": identity.universe_version,
+        "model_id": identity.model_id,
+        "manifest_hash": identity.manifest_hash,
+        "indicator_dependencies": identity.indicator_dependencies,
+        "dependency_fingerprint": identity.dependency_fingerprint,
+        "parameters_hash": identity.parameters_hash,
+        "code_identity": identity.code_identity,
+        "runtime_version": identity.runtime_version,
+        "timeframes": identity.timeframes,
+        "alignment_policy": identity.alignment_policy,
+        "output_schema": identity.output_schema,
+    });
+    Digest::sha256(serde_json::to_string(&value).unwrap_or_default().as_bytes())
 }
 
 /// Model lines whose cached artifacts must be invalidated by one indicator
@@ -165,6 +190,8 @@ mod tests {
             manifest_hash: &manifest.to_string(),
             registry_version: "test",
             indicator_dependencies: &["atr"],
+            dependency_fingerprint: portfolio::model_dependency_fingerprint(line)
+                .unwrap_or("test-fingerprint"),
             parameters_hash: "params",
             code_identity: "code",
             runtime_version: "runtime",
@@ -192,18 +219,43 @@ mod tests {
     }
 
     #[test]
-    fn a_data_or_registry_change_invalidates_the_key() {
+    fn a_data_or_dependency_change_invalidates_the_key() {
         let mut other = identity("trend");
         other.data_version = "data-v2".to_owned();
         assert_ne!(
             artifact_cache_key(&identity("trend")),
             artifact_cache_key(&other)
         );
-        let mut registry = identity("trend");
-        registry.registry_version = "next".to_owned();
+        let mut dependency = identity("trend");
+        dependency.dependency_fingerprint = "other-fingerprint".to_owned();
         assert_ne!(
             artifact_cache_key(&identity("trend")),
-            artifact_cache_key(&registry)
+            artifact_cache_key(&dependency)
+        );
+        let mut provenance = identity("trend");
+        provenance.registry_version = "next".to_owned();
+        assert_eq!(
+            artifact_cache_key(&identity("trend")),
+            artifact_cache_key(&provenance),
+            "global registry label is provenance, not selective cache invalidation"
+        );
+        assert_ne!(
+            identity_hash(&identity("trend")),
+            identity_hash(&provenance)
+        );
+    }
+
+    #[test]
+    fn dependency_fingerprints_differ_by_model_and_only_affected_cache_changes() {
+        let flow = identity("flow");
+        let risk = identity("risk");
+        assert_ne!(flow.dependency_fingerprint, risk.dependency_fingerprint);
+        let mut changed_flow = flow.clone();
+        changed_flow.dependency_fingerprint = "changed-flow".to_owned();
+        assert_ne!(artifact_cache_key(&flow), artifact_cache_key(&changed_flow));
+        assert_eq!(
+            artifact_cache_key(&risk),
+            artifact_cache_key(&identity("risk"))
         );
     }
 

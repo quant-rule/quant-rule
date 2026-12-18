@@ -158,7 +158,14 @@ pub(crate) fn build(
     let mut artifacts = output.names;
     artifacts.sort();
 
-    let prefix = prefix(data_version, config_hash, image_digest, &ladder_codes);
+    let registry_token = registry_token(run_config);
+    let prefix = prefix(
+        data_version,
+        config_hash,
+        image_digest,
+        &ladder_codes,
+        &registry_token,
+    );
     let manifest_key = format!("{prefix}/manifest.json");
     Ok(BuiltBundle {
         key_prefix: prefix,
@@ -196,6 +203,23 @@ fn file_digest(path: &std::path::Path) -> Result<(u64, Digest), BundleError> {
     Ok((length, Digest::from_sha256(hasher.finish())))
 }
 
+/// The dependency-specific registry token for one model config.
+///
+/// Domain model lines use the generated dependency-definition fingerprint so a
+/// change to an unrelated indicator/event does not invalidate the bundle;
+/// legacy/price-core configs retain the global registry version token.
+#[must_use]
+pub(crate) fn registry_token(run_config: &RunConfig) -> String {
+    if let Some(id) = run_config.model_id.as_deref()
+        && let Some(rest) = id.strip_prefix("model:")
+        && let Some((line, _)) = rest.split_once('@')
+        && let Some(fingerprint) = quantrule_model::model_dependency_fingerprint(line)
+    {
+        return fingerprint.to_owned();
+    }
+    MODEL_REGISTRY_VERSION.to_owned()
+}
+
 /// The content-addressed key prefix for one model bundle.
 ///
 /// The image identity is part of the key because the bundle bytes include
@@ -206,6 +230,7 @@ fn prefix(
     config_hash: &Digest,
     image_digest: Option<&Digest>,
     ladder: &[String],
+    registry_token: &str,
 ) -> String {
     let image = image_digest.map_or_else(
         || "no-image".to_owned(),
@@ -215,7 +240,7 @@ fn prefix(
         "model/{}/{}/{}/{}/{}/bundle",
         data_version.as_hex(),
         config_hash.as_hex(),
-        MODEL_REGISTRY_VERSION,
+        registry_token,
         image,
         ladder.join("-")
     )
@@ -237,10 +262,17 @@ pub(crate) fn manifest_key_for(
     config_hash: &Digest,
     image_digest: Option<&Digest>,
     ladder: &[String],
+    registry_token: &str,
 ) -> String {
     format!(
         "{}/manifest.json",
-        prefix(data_version, config_hash, image_digest, ladder)
+        prefix(
+            data_version,
+            config_hash,
+            image_digest,
+            ladder,
+            registry_token
+        )
     )
 }
 
@@ -503,13 +535,42 @@ mod tests {
         let ladder = ["1m".to_owned()];
         let first_image = Digest::sha256(b"image-a");
         let second_image = Digest::sha256(b"image-b");
-        let first = prefix(&data, &config, Some(&first_image), &ladder);
-        let second = prefix(&data, &config, Some(&second_image), &ladder);
-        let none = prefix(&data, &config, None, &ladder);
+        let first = prefix(&data, &config, Some(&first_image), &ladder, "registry-a");
+        let second = prefix(&data, &config, Some(&second_image), &ladder, "registry-a");
+        let none = prefix(&data, &config, None, &ladder, "registry-a");
 
         assert_ne!(first, second);
         assert!(first.contains(first_image.as_hex()));
         assert!(none.contains("/no-image/"));
+        let other_registry = prefix(&data, &config, Some(&first_image), &ladder, "registry-b");
+        assert_ne!(first, other_registry);
+        assert!(other_registry.contains("registry-b"));
+    }
+
+    #[test]
+    fn each_domain_model_line_has_a_dependency_fingerprint() {
+        let lines = [
+            "trend",
+            "momentum",
+            "volatility",
+            "risk",
+            "volume",
+            "participation",
+            "flow",
+            "liquidity",
+            "price-action",
+            "structure",
+            "progression",
+            "path",
+            "cross-asset",
+            "session",
+            "calendar",
+        ];
+        let fingerprints: std::collections::BTreeSet<&str> = lines
+            .iter()
+            .filter_map(|line| quantrule_model::model_dependency_fingerprint(line))
+            .collect();
+        assert_eq!(fingerprints.len(), 15);
     }
 
     #[test]
@@ -572,7 +633,7 @@ mod tests {
         let data = Digest::sha256(b"data");
         let config = Digest::sha256(b"config");
         let ladder = vec!["1m".to_owned()];
-        let key = manifest_key_for(&data, &config, None, &ladder);
+        let key = manifest_key_for(&data, &config, None, &ladder, "registry-a");
         let bytes = b"alpha";
         let manifest = ModelBundleManifest {
             schema: MODEL_BUNDLE_SCHEMA.to_owned(),

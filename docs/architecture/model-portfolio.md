@@ -109,6 +109,14 @@ change propagates through `INDICATOR_INPUTS` to every dependent model line.
 `affected_models_by_indicator_change` returns all affected lines; an artifact
 cache must invalidate those lines while reusing unrelated artifacts.
 
+Each domain model line also carries a generated dependency-definition
+fingerprint over its bound indicators, transitive indicator inputs, and owned
+events. The artifact cache key uses this fingerprint instead of the global
+registry version label, so a change to an unrelated indicator/event reuses the
+cached artifact while a shared dependency change invalidates only dependents;
+the full identity provenance still records the global registry version and
+`identity_hash`.
+
 Each executable artifact column set is a closed slice over shared bar identity.
 No reading or state owned by another model enters the artifact, domain-only
 progression and London session columns are declared explicitly, and provenance

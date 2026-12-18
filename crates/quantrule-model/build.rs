@@ -61,6 +61,7 @@ fn main() {
     let mut active_indicators: BTreeMap<String, String> = BTreeMap::new();
     let mut indicator_owners: BTreeMap<String, &'static str> = BTreeMap::new();
     let mut raw_inputs: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let mut indicator_definitions: BTreeMap<String, String> = BTreeMap::new();
     for indicator in indicators {
         if indicator.get("status").and_then(Value::as_str) != Some("active") {
             continue;
@@ -78,6 +79,10 @@ fn main() {
             .unwrap_or_else(|| panic!("active indicator {id} has unmapped taxonomy {taxonomy}"));
         active_indicators.insert(id.clone(), taxonomy.to_owned());
         indicator_owners.insert(id.clone(), owner);
+        indicator_definitions.insert(
+            id.clone(),
+            serde_json::to_string(indicator).expect("indicator serializes"),
+        );
         let inputs = indicator
             .get("inputs")
             .and_then(Value::as_array)
@@ -93,6 +98,7 @@ fn main() {
     }
 
     let mut event_owners: BTreeMap<u16, &'static str> = BTreeMap::new();
+    let mut owned_event_definitions: BTreeMap<&'static str, Vec<(u16, String)>> = BTreeMap::new();
     for event in events {
         if event.get("status").and_then(Value::as_str) != Some("active") {
             continue;
@@ -113,6 +119,10 @@ fn main() {
             event_owners.insert(code, owner).is_none(),
             "the registry reuses active event code {code}"
         );
+        owned_event_definitions.entry(owner).or_default().push((
+            code,
+            serde_json::to_string(event).expect("event serializes"),
+        ));
     }
 
     let mut indicator_inputs: BTreeSet<(String, String)> = BTreeSet::new();
@@ -145,6 +155,54 @@ fn main() {
     generated.push_str("pub(super) const INDICATOR_INPUTS: &[(&str, &str)] = &[\n");
     for (input, dependent) in &indicator_inputs {
         generated.push_str(&format!("    ({input:?}, {dependent:?}),\n"));
+    }
+    generated.push_str("];\n");
+    generated.push_str("pub(super) const MODEL_DEPENDENCY_FINGERPRINTS: &[(&str, &str)] = &[\n");
+    for (line, _) in MODELS {
+        let bound: Vec<String> = indicator_owners
+            .iter()
+            .filter_map(|(id, owner)| (*owner == line).then_some(id.clone()))
+            .collect();
+        let mut closure = BTreeSet::new();
+        let mut pending = bound;
+        while let Some(current) = pending.pop() {
+            if !closure.insert(current.clone()) {
+                continue;
+            }
+            if let Some(inputs) = raw_inputs.get(&current) {
+                for input in inputs {
+                    if active_indicators.contains_key(input) && !closure.contains(input) {
+                        pending.push(input.clone());
+                    }
+                }
+            }
+        }
+        let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+        let mut feed = |text: &str| {
+            for byte in text.as_bytes() {
+                hash ^= u64::from(*byte);
+                hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+            }
+        };
+        for id in &closure {
+            feed("indicator:");
+            feed(id);
+            feed(":");
+            feed(indicator_definitions.get(id).map_or("", String::as_str));
+            feed("\n");
+        }
+        if let Some(event_list) = owned_event_definitions.get(line) {
+            let mut sorted = event_list.clone();
+            sorted.sort_by_key(|(code, _)| *code);
+            for (code, raw) in sorted {
+                feed("event:");
+                feed(&code.to_string());
+                feed(":");
+                feed(&raw);
+                feed("\n");
+            }
+        }
+        generated.push_str(&format!("    ({line:?}, \"{hash:016x}\"),\n"));
     }
     generated.push_str("];\n");
 

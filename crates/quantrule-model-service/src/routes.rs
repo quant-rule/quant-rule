@@ -543,11 +543,13 @@ async fn compute_bundle(
         .model_id
         .clone()
         .unwrap_or_else(|| "unknown".to_owned());
+    let registry_token = bundle::registry_token(&config);
     let manifest_key = bundle::manifest_key_for(
         &data_version,
         &config_hash,
         state.version.image_digest.as_ref(),
         &ladder,
+        &registry_token,
     );
     if let Some(manifest) = bundle::cached_manifest(
         objects.as_ref(),
