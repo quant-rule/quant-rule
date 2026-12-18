@@ -482,3 +482,38 @@ fn price_core_bundle_remains_the_full_artifact_set() {
     assert!(files.contains_key("readings.csv"));
     assert!(files.contains_key("events.csv"));
 }
+
+#[test]
+fn supplied_data_and_build_identity_reach_artifact_provenance() {
+    use crate::artifact::model_bundle::model_bundle_from_with_identity;
+    let fixture = Fixture::new("build-identity", "model:trend@2026-12-17");
+    let config = fixture.load();
+    let model_run = pipeline::run_model(&config).expect("the model runs");
+    let output = model_bundle_from_with_identity(
+        &config,
+        &fixture.root.join("out-identity"),
+        &model_run,
+        "sha256:catalog-digest",
+        "quantrule-model-service@test#image:sha256:image-a",
+        "quantrule-runtime#image:sha256:image-a",
+    )
+    .expect("the identity bundle is written");
+    let provenance: Value = serde_json::from_slice(
+        &fs::read(output.path.join("provenance.json")).expect("provenance readable"),
+    )
+    .expect("provenance JSON");
+    let identity = &provenance["config"]["model_portfolio"]["computation_identity"];
+    assert_eq!(identity["data_version"], "sha256:catalog-digest");
+    assert_eq!(
+        identity["code_identity"],
+        "quantrule-model-service@test#image:sha256:image-a"
+    );
+    assert_eq!(
+        identity["runtime_version"],
+        "quantrule-runtime#image:sha256:image-a"
+    );
+    assert_eq!(
+        provenance["config"]["model_portfolio"]["canonical_input"]["data_identity"],
+        "sha256:catalog-digest"
+    );
+}

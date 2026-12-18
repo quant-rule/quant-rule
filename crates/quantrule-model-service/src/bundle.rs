@@ -17,7 +17,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use quantrule_api::{ArtifactRef, Digest, Sha256};
-use quantrule_app::artifact::model_bundle::{ModelBundleError, model_bundle_from};
+use quantrule_app::artifact::model_bundle::{ModelBundleError, model_bundle_from_with_identity};
 use quantrule_app::config::RunConfig;
 use quantrule_app::pipeline;
 use quantrule_runtime::adapters::ObjectStore;
@@ -150,11 +150,25 @@ pub(crate) fn build(
     }
 
     let staging = Staging::new()?;
-    let output =
-        model_bundle_from(run_config, staging.path(), &model).map_err(|error| match error {
-            ModelBundleError::EmptyPeriod { .. } => BundleError::EmptyPeriod,
-            other => BundleError::Output(other.to_string()),
-        })?;
+    let data_identity = data_version.to_string();
+    let image = image_digest.map_or_else(|| "no-image".to_owned(), |digest| digest.to_string());
+    let code_identity = format!(
+        "quantrule-model-service@{}#image:{image}",
+        env!("CARGO_PKG_VERSION")
+    );
+    let runtime_version = format!("quantrule-runtime#image:{image}");
+    let output = model_bundle_from_with_identity(
+        run_config,
+        staging.path(),
+        &model,
+        &data_identity,
+        &code_identity,
+        &runtime_version,
+    )
+    .map_err(|error| match error {
+        ModelBundleError::EmptyPeriod { .. } => BundleError::EmptyPeriod,
+        other => BundleError::Output(other.to_string()),
+    })?;
     let mut artifacts = output.names;
     artifacts.sort();
 

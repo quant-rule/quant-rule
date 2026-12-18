@@ -117,6 +117,11 @@ cached artifact while a shared dependency change invalidates only dependents;
 the full identity provenance still records the global registry version and
 `identity_hash`.
 
+The model service supplies the immutable catalog data digest as the artifact
+computation `data_version` and includes the execution image digest in the
+source/build and runtime identity strings; `canonical_input.data_identity`
+also records the exact catalog digest beside the config source label.
+
 Each executable artifact column set is a closed slice over shared bar identity.
 No reading or state owned by another model enters the artifact, domain-only
 progression and London session columns are declared explicitly, and provenance

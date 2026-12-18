@@ -20,6 +20,7 @@ history is in Git and the pull requests.
 
 ### Added
 
+- Model-service model artifacts now record the exact catalog data digest and execution image identity in computation provenance; `canonical_input.data_identity` records the catalog digest beside the config label.
 - Model artifact cache identity now includes a generated per-model dependency-definition fingerprint; unrelated model artifacts stay reusable while shared dependency changes invalidate dependents, and the model-service bundle prefix uses the dependency token for domain lines.
 - Accepted baseline records carry an optional exact `model_version`; strategy v12 selection and multi-model stage submission reject a baseline that belongs to another model (`model-baseline-mismatch`); migration `0038_baseline_model_version` adds the column.
 - Added evidence-service `POST /research/governance/probes/{probe_id}/evaluate` for frozen research-probe fixture evaluation; results never create acceptance or production strategy eligibility.

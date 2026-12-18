@@ -16,7 +16,10 @@ mod event_csv;
 mod provenance;
 mod simulation;
 
-pub use bundle::{BundleOutput, SpecRunArtifacts, model_bundle_from, model_bundle_with_spec};
+pub use bundle::{
+    BundleOutput, SpecRunArtifacts, model_bundle_from, model_bundle_from_with_identity,
+    model_bundle_with_spec,
+};
 pub use cache::{
     ComputationIdentityInputs, artifact_cache_key, computation_identity, identity_hash,
     invalidated_model_lines, model_manifest_hash, partition_cached_models,
