@@ -589,6 +589,7 @@ mod tests {
             crate::panel::PanelReadings {
                 timestamps,
                 instruments,
+                staleness_secs: Default::default(),
             }
         }
 
@@ -774,6 +775,7 @@ mod tests {
         let readings = crate::panel::PanelReadings {
             timestamps,
             instruments,
+            staleness_secs: Default::default(),
         };
         let series = PanelEventSeries::compute(
             &[PanelInstrument {
@@ -848,6 +850,7 @@ mod tests {
         let readings = crate::panel::PanelReadings {
             timestamps,
             instruments,
+            staleness_secs: Default::default(),
         };
         let series = PanelEventSeries::compute(
             &[PanelInstrument {

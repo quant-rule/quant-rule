@@ -713,8 +713,12 @@ fn cross_asset_model_bundle(
         "universe_version": config.data.universe_version,
         "panel_instruments": spec.panel_instruments,
         "panel_alignment": {
-            "policy": "exact-common-closed-timestamp",
-            "max_staleness_secs": 0,
+            "policy": if spec.panel_max_staleness_secs == 0 {
+                "exact-common-closed-timestamp"
+            } else {
+                "as-of-bounded-staleness"
+            },
+            "max_staleness_secs": spec.panel_max_staleness_secs,
             "forward_fill": false,
             "source_identity": "panel_provenance"
         },
@@ -741,6 +745,7 @@ fn cross_asset_model_bundle(
         "evaluation_timeframe": spec.evaluation_timeframe_secs,
         "registry_version": quantrule_model::REGISTRY_VERSION,
         "panel_instruments": spec.panel_instruments,
+        "panel_max_staleness_secs": spec.panel_max_staleness_secs,
     });
     let provenance = render_report::provenance_bytes(&Provenance {
         report: "model",

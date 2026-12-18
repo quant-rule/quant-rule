@@ -91,6 +91,7 @@ fn spec() -> ModelSpecV2 {
         conditions: Vec::new(),
         session: None,
         panel_instruments: Vec::new(),
+        panel_max_staleness_secs: 0,
     }
 }
 
@@ -144,6 +145,7 @@ fn correlated_events_in_one_family_count_once() {
         conditions: Vec::new(),
         session: None,
         panel_instruments: Vec::new(),
+        panel_max_staleness_secs: 0,
     };
     let record = |code| EventRecord {
         event_code: code,
@@ -199,6 +201,7 @@ fn independent_families_count_separately_and_conflicts_cancel() {
         conditions: Vec::new(),
         session: None,
         panel_instruments: Vec::new(),
+        panel_max_staleness_secs: 0,
     };
     let record = |code, subtype| EventRecord {
         event_code: code,
@@ -544,4 +547,47 @@ fn a_v2_condition_with_a_zero_event_code_is_rejected() {
         }),
     }];
     assert!(matches!(spec.validate(), Err(SpecV2Error::Conditions(_))));
+}
+
+#[test]
+fn a_panel_staleness_bound_requires_a_panel_and_is_used_by_the_run() {
+    let mut without_panel = spec();
+    without_panel.panel_max_staleness_secs = 3600;
+    assert!(matches!(
+        without_panel.validate(),
+        Err(SpecV2Error::PanelStalenessWithoutPanel)
+    ));
+
+    let candles = candles(400);
+    let mut stale = Vec::with_capacity(candles.len());
+    for (index, candle) in candles.iter().enumerate() {
+        if index == 100 {
+            continue;
+        }
+        stale.push(*candle);
+    }
+    let panel = [
+        PanelInstrument {
+            name: "XAU",
+            candles: &candles,
+        },
+        PanelInstrument {
+            name: "BTC",
+            candles: &stale,
+        },
+    ];
+    let mut bounded = spec();
+    bounded.panel_instruments = vec!["XAU".to_string(), "BTC".to_string()];
+    bounded.panel_max_staleness_secs = 300;
+    let result = SpecRun::compute(&bounded, run(&candles), &panel).expect("bounded panel run");
+    let readings = result.panel_readings().expect("panel readings");
+    let missing_timestamp = candles[100].timestamp();
+    assert!(readings.timestamps.contains(&missing_timestamp));
+    let btc_staleness = readings.staleness_secs.get("BTC").expect("btc staleness");
+    let position = readings
+        .timestamps
+        .iter()
+        .position(|timestamp| *timestamp == missing_timestamp)
+        .expect("timestamp position");
+    assert_eq!(btc_staleness[position], Some(300));
 }

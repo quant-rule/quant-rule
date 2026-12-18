@@ -20,6 +20,7 @@ history is in Git and the pull requests.
 
 ### Added
 
+- `quantrule.model-spec/v2` supports `panel.max_staleness_secs`; panel readings and `panel.csv` publish resolved observation staleness and provenance records the bounded as-of policy.
 - `PanelConfig.max_staleness_secs` adds a bounded as-of staleness policy to panel alignment while default zero preserves exact common-timestamp behavior.
 - Each `TimeframeSeries` propagates canonical metadata and exposes explicit per-candle `candle_available_at` timestamps using its timeframe interval and timestamp convention.
 - Claim relationship registry carries an explicit structured `evidence_dependence` scope for all 300 claims (pending evidence markers until accepted research evidence is linked); checker rejects empty/unscoped entries.

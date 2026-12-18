@@ -349,13 +349,21 @@ pub(super) fn panel_csv(
             timestamp.saturating_add(i64::try_from(timeframe_secs).unwrap_or(i64::MAX))
         };
         for (instrument, series) in &readings.instruments {
+            let staleness = readings
+                .staleness_secs
+                .get(instrument)
+                .and_then(|values| values.get(position))
+                .copied()
+                .flatten()
+                .map_or_else(String::new, |value| value.to_string());
             let _ = writeln!(
                 csv,
-                "{},{},{},{},0,{},{},{},{},{},{},{},{},{}",
+                "{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
                 timestamp,
                 instrument,
                 u8::from(instrument == leader),
                 available_at,
+                staleness,
                 optional(series.relative_strength.get(position).copied().flatten()),
                 optional(series.leader_return.get(position).copied().flatten()),
                 optional(series.lead_lag.get(position).copied().flatten()),
@@ -691,6 +699,10 @@ mod tests {
         let readings = PanelReadings {
             timestamps: vec![100],
             instruments,
+            staleness_secs: BTreeMap::from([
+                (String::from("ETH"), vec![Some(0)]),
+                (String::from("BTC"), vec![Some(0)]),
+            ]),
         };
         let csv = panel_csv(&readings, "BTC", 300, "open");
         assert_eq!(

@@ -128,6 +128,9 @@ pub struct ModelSpecV2 {
     pub session: Option<SessionConfig>,
     /// The panel instrument names, leader first. Empty when no panel is used.
     pub panel_instruments: Vec<String>,
+    /// Maximum permissible staleness for panel as-of observations in seconds.
+    /// Zero keeps exact common closed-timestamp alignment.
+    pub panel_max_staleness_secs: u64,
 }
 
 /// A v2 spec that failed validation or could not be evaluated.
@@ -179,6 +182,8 @@ pub enum SpecV2Error {
     UnexpectedPanel,
     /// A panel was declared but has fewer than two instruments.
     PanelTooSmall(usize),
+    /// A panel staleness bound was declared without a panel.
+    PanelStalenessWithoutPanel,
     /// The session start and end are invalid.
     InvalidSession,
     /// There are too many conditions.
@@ -258,6 +263,10 @@ impl std::fmt::Display for SpecV2Error {
                     "the panel has {count} instruments; at least two are required"
                 )
             }
+            Self::PanelStalenessWithoutPanel => write!(
+                formatter,
+                "a panel staleness bound requires a declared panel"
+            ),
             Self::InvalidSession => {
                 write!(formatter, "the session hours or opening range are invalid")
             }
@@ -390,6 +399,8 @@ impl ModelSpecV2 {
             if !names.contains(self.instrument.as_str()) {
                 return Err(SpecV2Error::InstrumentNotInPanel(self.instrument.clone()));
             }
+        } else if self.panel_max_staleness_secs > 0 {
+            return Err(SpecV2Error::PanelStalenessWithoutPanel);
         }
         if let Some(session) = self.session
             && (session.start_hour >= session.end_hour
@@ -525,7 +536,13 @@ impl SpecRun {
         let panel_readings = if spec.panel_instruments.is_empty() {
             None
         } else {
-            Some(PanelReadings::compute(panel, &PanelConfig::DEFAULT))
+            Some(PanelReadings::compute(
+                panel,
+                &PanelConfig {
+                    max_staleness_secs: spec.panel_max_staleness_secs,
+                    ..PanelConfig::DEFAULT
+                },
+            ))
         };
         let panel_events = match &panel_readings {
             Some(readings) => {

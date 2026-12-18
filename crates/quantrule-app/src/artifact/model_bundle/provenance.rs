@@ -143,6 +143,7 @@ pub(super) fn spec_v2_provenance(
             "flat_bars": prediction.values.iter().filter(|value| **value == 0).count(),
         },
         "panel": spec.panel_instruments,
+        "panel_max_staleness_secs": spec.panel_max_staleness_secs,
         "panel_sources": panel_sources,
         "session": spec.session.map(|session| json!({
             "zone": session_zone_label(session.zone),
@@ -211,7 +212,7 @@ pub fn panel_provenance(
                 } else {
                     "run-config"
                 },
-                "max_staleness_secs": 0,
+                "max_staleness_secs": parsed.spec.panel_max_staleness_secs,
                 "forward_fill": false,
             });
             if name == &parsed.spec.instrument {

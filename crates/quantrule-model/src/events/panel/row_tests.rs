@@ -97,6 +97,7 @@ fn panel_readings(
     PanelReadings {
         timestamps,
         instruments,
+        staleness_secs: Default::default(),
     }
 }
 
@@ -362,6 +363,7 @@ fn cross_events(len: usize, metric: &str) -> Vec<EventRecord> {
     let readings = PanelReadings {
         timestamps,
         instruments,
+        staleness_secs: Default::default(),
     };
     super::PanelEventSeries::compute(
         &[PanelInstrument {
