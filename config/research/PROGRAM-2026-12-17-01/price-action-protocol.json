@@ -1,0 +1,149 @@
+{
+  "schema": "quantrule.research-wave/v1",
+  "program_id": "PROGRAM-2026-12-17-01",
+  "wave": "price-action",
+  "status": "closed_for_development",
+  "model_version": "model:price-action@2026-12-17",
+  "registry": "docs/registry/indicators.json@2026-12-17.2",
+  "partition": "model_dev",
+  "partition_range": "2018-01-01..2020-12-31",
+  "timeframe_secs": 3600,
+  "horizon_bars": 20,
+  "cost_bps": 0,
+  "seed": 0,
+  "primary_cells": 10,
+  "alpha": 0.05,
+  "model_family_alpha": 0.0033333333333333335,
+  "corrected_alpha": 0.0003333333333333334,
+  "correction": {
+    "method": "two-level equal Bonferroni",
+    "model_families": 15,
+    "premises_per_family": 10,
+    "programme_premises": 150
+  },
+  "instruments": [
+    "BTCUSDT",
+    "EURUSD"
+  ],
+  "claims_inventory": "config/research/PROGRAM-2026-12-17-01/claims.json",
+  "evaluator": "qr-governance improvement model-claim",
+  "support_claim_ids": [],
+  "stop_rule": "One evaluator pass per cell; no retune or variant after a result. Stop before outcomes if a required indicator, event, artifact, evaluator metric, or claim/config field is missing; record a blocker or underpowered stop, never a pass.",
+  "outcome_status": "evaluated_no_development_pass",
+  "cells": [
+    {
+      "premise_id": "PR-01",
+      "claim_id": null,
+      "claim_type": "D",
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.candle_momentum is context role and role promotion is not authorized",
+      "hypothesis": "`signal.candle_momentum` predicts continuation `barrier_net`."
+    },
+    {
+      "premise_id": "PR-02",
+      "claim_id": null,
+      "claim_type": "D",
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.candle_rejection is context role and role promotion is not authorized",
+      "hypothesis": "`signal.candle_rejection` predicts reversal `barrier_net`."
+    },
+    {
+      "premise_id": "PR-03",
+      "claim_id": null,
+      "claim_type": "D",
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.candle_marubozu is context role and role promotion is not authorized",
+      "hypothesis": "`signal.candle_marubozu` predicts continuation `barrier_net`."
+    },
+    {
+      "premise_id": "PR-04",
+      "claim_id": "CLM-0375",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "expected_direction": "increase",
+      "target_claim": null,
+      "support_claim_id": null,
+      "hypothesis": "`signal.candle_doji` raises forward `range_atr` versus non-event bars.",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail"
+    },
+    {
+      "premise_id": "PR-05",
+      "claim_id": null,
+      "claim_type": "D",
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.pattern_engulfing is context role and role promotion is not authorized",
+      "hypothesis": "`signal.pattern_engulfing` predicts continuation `barrier_net` in its event direction."
+    },
+    {
+      "premise_id": "PR-06",
+      "claim_id": null,
+      "claim_type": "D",
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.pattern_hammer is context role and role promotion is not authorized",
+      "hypothesis": "`signal.pattern_hammer` predicts bullish reversal `barrier_net`."
+    },
+    {
+      "premise_id": "PR-07",
+      "claim_id": null,
+      "claim_type": "D",
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.pattern_star is context role and role promotion is not authorized",
+      "hypothesis": "`signal.pattern_star` predicts bearish reversal `barrier_net`."
+    },
+    {
+      "premise_id": "PR-08",
+      "claim_id": null,
+      "claim_type": "D",
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.pattern_three_soldiers is context role and role promotion is not authorized",
+      "hypothesis": "`signal.pattern_three_soldiers` predicts bullish continuation `barrier_net`."
+    },
+    {
+      "premise_id": "PR-09",
+      "claim_id": null,
+      "claim_type": "D",
+      "status": "blocked_pre_outcome",
+      "blocker": "direction claim requires a signal-role event; signal.pattern_three_crows is context role and role promotion is not authorized",
+      "hypothesis": "`signal.pattern_three_crows` predicts bearish continuation `barrier_net`."
+    },
+    {
+      "premise_id": "PR-10",
+      "claim_id": "CLM-0376",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "baseline": "matched_barrier",
+      "min_effect": null,
+      "expected_direction": null,
+      "target_claim": null,
+      "support_claim_id": null,
+      "hypothesis": "A confirmed double-top or head-and-shoulders neckline break predicts bearish `barrier_net`.",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail"
+    }
+  ],
+  "cohort": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
+  "instrument_years": {
+    "BTCUSDT": [
+      "2018",
+      "2019",
+      "2020"
+    ],
+    "EURUSD": [
+      "2018",
+      "2019"
+    ]
+  },
+  "outcome_evidence": "docs/reports/2026-12-18/model-premise-remaining-waves.md",
+  "outcome_summary": {
+    "pass": 0,
+    "fail": 2,
+    "inconclusive": 0,
+    "error": 0,
+    "blocked_pre_outcome": 8
+  }
+}

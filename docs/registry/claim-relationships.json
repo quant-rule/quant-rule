@@ -5394,6 +5394,2505 @@
       "source_indicators": [
         "adx"
       ]
+    },
+    {
+      "claim_id": "CLM-0301",
+      "subject": "divergence.rsi_regular_bullish",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rsi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0302",
+      "subject": "divergence.rsi_hidden_bullish",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rsi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0303",
+      "subject": "divergence.rsi_regular_bearish",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rsi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0304",
+      "subject": "divergence.rsi_hidden_bearish",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rsi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0305",
+      "subject": "signal.rsi_zone_change",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rsi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0306",
+      "subject": "signal.momentum_zero_cross",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "momentum"
+      ]
+    },
+    {
+      "claim_id": "CLM-0307",
+      "subject": "signal.momentum_threshold",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "momentum"
+      ]
+    },
+    {
+      "claim_id": "CLM-0308",
+      "subject": "momentum",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "momentum"
+      ]
+    },
+    {
+      "claim_id": "CLM-0309",
+      "subject": "signal.momentum_zero_cross",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "momentum"
+      ]
+    },
+    {
+      "claim_id": "CLM-0310",
+      "subject": "rsi",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rsi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0311",
+      "subject": "signal.stochastic_cross",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "stochastic"
+      ]
+    },
+    {
+      "claim_id": "CLM-0312",
+      "subject": "signal.cci_threshold",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "cci"
+      ]
+    },
+    {
+      "claim_id": "CLM-0313",
+      "subject": "tsi",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "tsi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0314",
+      "subject": "signal.atr_compression",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "atr_term"
+      ]
+    },
+    {
+      "claim_id": "CLM-0315",
+      "subject": "signal.atr_expansion",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "atr_term"
+      ]
+    },
+    {
+      "claim_id": "CLM-0316",
+      "subject": "signal.atr_regime",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "atr_term"
+      ]
+    },
+    {
+      "claim_id": "CLM-0317",
+      "subject": "signal.range_expansion",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "range_expansion"
+      ]
+    },
+    {
+      "claim_id": "CLM-0318",
+      "subject": "signal.range_contraction",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "range_expansion"
+      ]
+    },
+    {
+      "claim_id": "CLM-0319",
+      "subject": "signal.momentum_threshold",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "momentum"
+      ]
+    },
+    {
+      "claim_id": "CLM-0320",
+      "subject": "atr_term",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "atr_term"
+      ]
+    },
+    {
+      "claim_id": "CLM-0321",
+      "subject": "context",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "context"
+      ]
+    },
+    {
+      "claim_id": "CLM-0322",
+      "subject": "signal.bollinger_breakout",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bollinger_bands"
+      ]
+    },
+    {
+      "claim_id": "CLM-0323",
+      "subject": "chaikin_volatility",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "chaikin_volatility"
+      ]
+    },
+    {
+      "claim_id": "CLM-0324",
+      "subject": "downside_risk",
+      "model_owner": "risk",
+      "primitive_family": "risk",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "downside_risk"
+      ]
+    },
+    {
+      "claim_id": "CLM-0325",
+      "subject": "downside_risk",
+      "model_owner": "risk",
+      "primitive_family": "risk",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "downside_risk"
+      ]
+    },
+    {
+      "claim_id": "CLM-0326",
+      "subject": "downside_risk",
+      "model_owner": "risk",
+      "primitive_family": "risk",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "downside_risk"
+      ]
+    },
+    {
+      "claim_id": "CLM-0327",
+      "subject": "downside_risk",
+      "model_owner": "risk",
+      "primitive_family": "risk",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "downside_risk"
+      ]
+    },
+    {
+      "claim_id": "CLM-0328",
+      "subject": "signal.risk_contraction",
+      "model_owner": "risk",
+      "primitive_family": "risk",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "downside_risk"
+      ]
+    },
+    {
+      "claim_id": "CLM-0329",
+      "subject": "signal.drawdown_threshold",
+      "model_owner": "risk",
+      "primitive_family": "risk",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "drawdown_atr"
+      ]
+    },
+    {
+      "claim_id": "CLM-0330",
+      "subject": "signal.drawdown_recovery",
+      "model_owner": "risk",
+      "primitive_family": "risk",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "drawdown_atr"
+      ]
+    },
+    {
+      "claim_id": "CLM-0331",
+      "subject": "atr",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "atr"
+      ]
+    },
+    {
+      "claim_id": "CLM-0332",
+      "subject": "historical_extreme_range_ratio",
+      "model_owner": "risk",
+      "primitive_family": "risk",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "historical_extreme_range_ratio"
+      ]
+    },
+    {
+      "claim_id": "CLM-0333",
+      "subject": "signal.vwap_reclaim",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0334",
+      "subject": "signal.vwap_rejection",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0335",
+      "subject": "signal.profile_poc_cross",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0336",
+      "subject": "level.vwap_test",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0337",
+      "subject": "level.profile_poc_test",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0338",
+      "subject": "divergence.vwap_regular_bullish",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0339",
+      "subject": "divergence.profile_poc_bullish",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0340",
+      "subject": "signal.anchored_vwap_reclaim",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "anchored_vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0341",
+      "subject": "signal.high_activity_resolution_break",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "high_activity_limited_progress"
+      ]
+    },
+    {
+      "claim_id": "CLM-0342",
+      "subject": "signal.high_activity_resolution_rejection",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "high_activity_limited_progress"
+      ]
+    },
+    {
+      "claim_id": "CLM-0343",
+      "subject": "level.high_activity_limited_progress_test",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "high_activity_limited_progress"
+      ]
+    },
+    {
+      "claim_id": "CLM-0344",
+      "subject": "signal.climax_reversal",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_climax"
+      ]
+    },
+    {
+      "claim_id": "CLM-0345",
+      "subject": "signal.climax_continuation",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_climax"
+      ]
+    },
+    {
+      "claim_id": "CLM-0346",
+      "subject": "signal.volume_oscillator_cross",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_oscillator"
+      ]
+    },
+    {
+      "claim_id": "CLM-0347",
+      "subject": "rvol",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0348",
+      "subject": "signal.high_activity_limited_progress",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "high_activity_limited_progress"
+      ]
+    },
+    {
+      "claim_id": "CLM-0349",
+      "subject": "high_activity_limited_progress",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "high_activity_limited_progress"
+      ]
+    },
+    {
+      "claim_id": "CLM-0350",
+      "subject": "divergence.climax_bullish",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_climax"
+      ]
+    },
+    {
+      "claim_id": "CLM-0351",
+      "subject": "rvol_time_of_day",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol_time_of_day"
+      ]
+    },
+    {
+      "claim_id": "CLM-0352",
+      "subject": "signal.obv_cross",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "obv"
+      ]
+    },
+    {
+      "claim_id": "CLM-0353",
+      "subject": "signal.cmf_cross",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "cmf"
+      ]
+    },
+    {
+      "claim_id": "CLM-0354",
+      "subject": "signal.ad_cross",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "ad_line"
+      ]
+    },
+    {
+      "claim_id": "CLM-0355",
+      "subject": "signal.mfi_threshold",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "mfi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0356",
+      "subject": "divergence.obv_regular_bullish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "obv"
+      ]
+    },
+    {
+      "claim_id": "CLM-0357",
+      "subject": "divergence.obv_hidden_bullish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "obv"
+      ]
+    },
+    {
+      "claim_id": "CLM-0358",
+      "subject": "divergence.cmf_regular_bearish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "cmf"
+      ]
+    },
+    {
+      "claim_id": "CLM-0359",
+      "subject": "divergence.mfi_regular_bullish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "mfi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0360",
+      "subject": "cmf",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "cmf"
+      ]
+    },
+    {
+      "claim_id": "CLM-0361",
+      "subject": "signal.force_index_cross",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "force_index"
+      ]
+    },
+    {
+      "claim_id": "CLM-0362",
+      "subject": "chaikin_oscillator",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "chaikin_oscillator"
+      ]
+    },
+    {
+      "claim_id": "CLM-0363",
+      "subject": "close_location_volume_pressure",
+      "model_owner": "liquidity",
+      "primitive_family": "liquidity",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "close_location_volume_pressure"
+      ]
+    },
+    {
+      "claim_id": "CLM-0364",
+      "subject": "close_location_volume_pressure",
+      "model_owner": "liquidity",
+      "primitive_family": "liquidity",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "close_location_volume_pressure"
+      ]
+    },
+    {
+      "claim_id": "CLM-0365",
+      "subject": "price_impact_proxy",
+      "model_owner": "liquidity",
+      "primitive_family": "liquidity",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "price_impact_proxy"
+      ]
+    },
+    {
+      "claim_id": "CLM-0366",
+      "subject": "signal.momentum_threshold",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "momentum"
+      ]
+    },
+    {
+      "claim_id": "CLM-0367",
+      "subject": "price_impact_proxy",
+      "model_owner": "liquidity",
+      "primitive_family": "liquidity",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "price_impact_proxy"
+      ]
+    },
+    {
+      "claim_id": "CLM-0368",
+      "subject": "volume_per_range",
+      "model_owner": "liquidity",
+      "primitive_family": "liquidity",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_per_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0369",
+      "subject": "signal.confirmed_pivot_rejection_high",
+      "model_owner": "liquidity",
+      "primitive_family": "liquidity",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "confirmed_pivot_rejection"
+      ]
+    },
+    {
+      "claim_id": "CLM-0370",
+      "subject": "signal.confirmed_pivot_rejection_low",
+      "model_owner": "liquidity",
+      "primitive_family": "liquidity",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "confirmed_pivot_rejection"
+      ]
+    },
+    {
+      "claim_id": "CLM-0371",
+      "subject": "close_location_volume_pressure",
+      "model_owner": "liquidity",
+      "primitive_family": "liquidity",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "close_location_volume_pressure"
+      ]
+    },
+    {
+      "claim_id": "CLM-0372",
+      "subject": "signal.confirmed_pivot_rejection_high",
+      "model_owner": "liquidity",
+      "primitive_family": "liquidity",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "confirmed_pivot_rejection"
+      ]
+    },
+    {
+      "claim_id": "CLM-0373",
+      "subject": "volume_per_range",
+      "model_owner": "liquidity",
+      "primitive_family": "liquidity",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_per_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0374",
+      "subject": "price_impact_proxy",
+      "model_owner": "liquidity",
+      "primitive_family": "liquidity",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "price_impact_proxy"
+      ]
+    },
+    {
+      "claim_id": "CLM-0375",
+      "subject": "signal.candle_doji",
+      "model_owner": "price-action",
+      "primitive_family": "price-action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "candle_anatomy"
+      ]
+    },
+    {
+      "claim_id": "CLM-0376",
+      "subject": "signal.chart_pattern_breakout",
+      "model_owner": "price-action",
+      "primitive_family": "price-action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "chart_pattern"
+      ]
+    },
+    {
+      "claim_id": "CLM-0377",
+      "subject": "level.test",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "pivots"
+      ]
+    },
+    {
+      "claim_id": "CLM-0378",
+      "subject": "level.cross",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "pivots"
+      ]
+    },
+    {
+      "claim_id": "CLM-0379",
+      "subject": "level.donchian_test",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "donchian"
+      ]
+    },
+    {
+      "claim_id": "CLM-0380",
+      "subject": "level.strength_test",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "level_strength"
+      ]
+    },
+    {
+      "claim_id": "CLM-0381",
+      "subject": "level.bos",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bos_choch"
+      ]
+    },
+    {
+      "claim_id": "CLM-0382",
+      "subject": "level.choch",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bos_choch"
+      ]
+    },
+    {
+      "claim_id": "CLM-0383",
+      "subject": "signal.donchian_breakout",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "donchian"
+      ]
+    },
+    {
+      "claim_id": "CLM-0384",
+      "subject": "donchian",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "donchian"
+      ]
+    },
+    {
+      "claim_id": "CLM-0385",
+      "subject": "signal.trend_continuation",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "adx"
+      ]
+    },
+    {
+      "claim_id": "CLM-0386",
+      "subject": "swing_structure",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "swing_structure"
+      ]
+    },
+    {
+      "claim_id": "CLM-0387",
+      "subject": "level.equal_highs_lows_test",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "equal_highs_lows"
+      ]
+    },
+    {
+      "claim_id": "CLM-0388",
+      "subject": "progression",
+      "model_owner": "progression",
+      "primitive_family": "progression",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "progression"
+      ]
+    },
+    {
+      "claim_id": "CLM-0389",
+      "subject": "progression",
+      "model_owner": "progression",
+      "primitive_family": "progression",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "progression"
+      ]
+    },
+    {
+      "claim_id": "CLM-0390",
+      "subject": "signal.trend_continuation",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "adx"
+      ]
+    },
+    {
+      "claim_id": "CLM-0391",
+      "subject": "progression",
+      "model_owner": "progression",
+      "primitive_family": "progression",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "progression"
+      ]
+    },
+    {
+      "claim_id": "CLM-0392",
+      "subject": "signal.momentum_threshold",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "momentum"
+      ]
+    },
+    {
+      "claim_id": "CLM-0393",
+      "subject": "progression",
+      "model_owner": "progression",
+      "primitive_family": "progression",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "progression"
+      ]
+    },
+    {
+      "claim_id": "CLM-0394",
+      "subject": "signal.range_expansion",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "range_expansion"
+      ]
+    },
+    {
+      "claim_id": "CLM-0395",
+      "subject": "progression",
+      "model_owner": "progression",
+      "primitive_family": "progression",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "progression"
+      ]
+    },
+    {
+      "claim_id": "CLM-0396",
+      "subject": "signal.measured_move_target_hit",
+      "model_owner": "progression",
+      "primitive_family": "progression",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "measured_move_targets"
+      ]
+    },
+    {
+      "claim_id": "CLM-0397",
+      "subject": "signal.ema_pair_cross",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "ema"
+      ]
+    },
+    {
+      "claim_id": "CLM-0398",
+      "subject": "measured_move_targets",
+      "model_owner": "progression",
+      "primitive_family": "progression",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "measured_move_targets"
+      ]
+    },
+    {
+      "claim_id": "CLM-0399",
+      "subject": "signal.macd_zero_cross",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "macd"
+      ]
+    },
+    {
+      "claim_id": "CLM-0400",
+      "subject": "progression",
+      "model_owner": "progression",
+      "primitive_family": "progression",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "progression"
+      ]
+    },
+    {
+      "claim_id": "CLM-0401",
+      "subject": "level.measured_move_target_test",
+      "model_owner": "progression",
+      "primitive_family": "progression",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "measured_move_targets"
+      ]
+    },
+    {
+      "claim_id": "CLM-0402",
+      "subject": "signal.momentum_zero_cross",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "momentum"
+      ]
+    },
+    {
+      "claim_id": "CLM-0403",
+      "subject": "bars_since_extreme",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bars_since_extreme"
+      ]
+    },
+    {
+      "claim_id": "CLM-0404",
+      "subject": "bars_since_extreme",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bars_since_extreme"
+      ]
+    },
+    {
+      "claim_id": "CLM-0405",
+      "subject": "bars_since_extreme",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bars_since_extreme"
+      ]
+    },
+    {
+      "claim_id": "CLM-0406",
+      "subject": "bars_since_extreme",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bars_since_extreme"
+      ]
+    },
+    {
+      "claim_id": "CLM-0407",
+      "subject": "signal.momentum_threshold",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "momentum"
+      ]
+    },
+    {
+      "claim_id": "CLM-0408",
+      "subject": "run_length",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "run_length"
+      ]
+    },
+    {
+      "claim_id": "CLM-0409",
+      "subject": "signal.trend_continuation",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "adx"
+      ]
+    },
+    {
+      "claim_id": "CLM-0410",
+      "subject": "pullback_depth",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "pullback_depth"
+      ]
+    },
+    {
+      "claim_id": "CLM-0411",
+      "subject": "bar_overlap_ratio",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bar_overlap_ratio"
+      ]
+    },
+    {
+      "claim_id": "CLM-0412",
+      "subject": "signal.range_expansion",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "range_expansion"
+      ]
+    },
+    {
+      "claim_id": "CLM-0413",
+      "subject": "range_compression_ratio",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:inconclusive:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "range_compression_ratio"
+      ]
+    },
+    {
+      "claim_id": "CLM-0414",
+      "subject": "signal.ema_pair_cross",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "ema"
+      ]
+    },
+    {
+      "claim_id": "CLM-0415",
+      "subject": "bar_overlap_ratio",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bar_overlap_ratio"
+      ]
+    },
+    {
+      "claim_id": "CLM-0416",
+      "subject": "choppiness_index",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "choppiness_index"
+      ]
+    },
+    {
+      "claim_id": "CLM-0417",
+      "subject": "breadth",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross-asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "breadth"
+      ]
+    },
+    {
+      "claim_id": "CLM-0418",
+      "subject": "dispersion",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross-asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "dispersion"
+      ]
+    },
+    {
+      "claim_id": "CLM-0419",
+      "subject": "relative_strength_slope",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross-asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "relative_strength_slope"
+      ]
+    },
+    {
+      "claim_id": "CLM-0420",
+      "subject": "signal.leadership_rotation",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross-asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "leadership_rotation"
+      ]
+    },
+    {
+      "claim_id": "CLM-0421",
+      "subject": "signal.ema_pair_cross",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "ema"
+      ]
+    },
+    {
+      "claim_id": "CLM-0422",
+      "subject": "cross_asset_spread",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross-asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "cross_asset_spread"
+      ]
+    },
+    {
+      "claim_id": "CLM-0423",
+      "subject": "signal.momentum_threshold",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "momentum"
+      ]
+    },
+    {
+      "claim_id": "CLM-0424",
+      "subject": "lead_lag",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross-asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "lead_lag"
+      ]
+    },
+    {
+      "claim_id": "CLM-0425",
+      "subject": "signal.opening_range_breakout",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "opening_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0426",
+      "subject": "signal.opening_range_breakout",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "opening_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0427",
+      "subject": "opening_range",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "opening_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0428",
+      "subject": "session_range",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "session_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0429",
+      "subject": "overnight_intraday",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "overnight_intraday"
+      ]
+    },
+    {
+      "claim_id": "CLM-0430",
+      "subject": "signal.opening_range_fade",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "opening_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0431",
+      "subject": "overnight_intraday",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "overnight_intraday"
+      ]
+    },
+    {
+      "claim_id": "CLM-0432",
+      "subject": "time_of_day_baseline",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "time_of_day_baseline"
+      ]
+    },
+    {
+      "claim_id": "CLM-0433",
+      "subject": "session_opening_gap",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "session_opening_gap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0434",
+      "subject": "session_overlap",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "session_overlap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0435",
+      "subject": "signal.opening_range_extension",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "opening_range_extension"
+      ]
+    },
+    {
+      "claim_id": "CLM-0436",
+      "subject": "signal.range_expansion",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "range_expansion"
+      ]
+    },
+    {
+      "claim_id": "CLM-0437",
+      "subject": "calendar_seasonality_baseline",
+      "model_owner": "calendar",
+      "primitive_family": "calendar",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "calendar_seasonality_baseline"
+      ]
+    },
+    {
+      "claim_id": "CLM-0438",
+      "subject": "signal.atr_compression",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "atr_term"
+      ]
+    },
+    {
+      "claim_id": "CLM-0439",
+      "subject": "calendar_seasonality_baseline",
+      "model_owner": "calendar",
+      "primitive_family": "calendar",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "calendar_seasonality_baseline"
+      ]
+    },
+    {
+      "claim_id": "CLM-0440",
+      "subject": "signal.opening_range_breakout",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "opening_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0441",
+      "subject": "calendar_seasonality_baseline",
+      "model_owner": "calendar",
+      "primitive_family": "calendar",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "calendar_seasonality_baseline"
+      ]
+    },
+    {
+      "claim_id": "CLM-0442",
+      "subject": "signal.rvol_expansion",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0443",
+      "subject": "calendar_seasonality_baseline",
+      "model_owner": "calendar",
+      "primitive_family": "calendar",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "calendar_seasonality_baseline"
+      ]
+    },
+    {
+      "claim_id": "CLM-0444",
+      "subject": "signal.rsi_threshold",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rsi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0445",
+      "subject": "calendar_seasonality_baseline",
+      "model_owner": "calendar",
+      "primitive_family": "calendar",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "calendar_seasonality_baseline"
+      ]
+    },
+    {
+      "claim_id": "CLM-0446",
+      "subject": "signal.vwap_reclaim",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0447",
+      "subject": "calendar_seasonality_baseline",
+      "model_owner": "calendar",
+      "primitive_family": "calendar",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "retired:no-edge:model_dev:docs/reports/2026-12-18/model-premise-remaining-waves.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "calendar_seasonality_baseline"
+      ]
     }
   ]
 }

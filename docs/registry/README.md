@@ -1,7 +1,7 @@
 # Indicator and Parameter Registry
 
 - Date: 2026-11-03 (UTC)
-- Updated: 2026-12-17 for wave-two candidate-model indicators and 145 fixed/configurable parameters (86 indicators, 174 active events, 300 validation records); 2026-12-16 for immutable validation-claim identities and history
+- Updated: 2026-12-18 for the remaining 14 model-wave protocols and 147 registered typed protocol/support claims (`CLM-0301`..`CLM-0447`), bringing the validation registry to 447 records; 2026-12-17 for wave-two candidate-model indicators and 145 fixed/configurable parameters (86 indicators, 174 active events); 2026-12-16 for immutable validation-claim identities and history
 - Status: Current; populated 2026-11-03; CI check: `qr-governance check --checker registry`
 - Contract: [`docs/model/2026-12-13/price-core.md`](../model/2026-12-13/price-core.md)
 - ADR: [`docs/adr/2026-11-03/flat-indicator-event-model.md`](../adr/2026-11-03/flat-indicator-event-model.md)
@@ -162,8 +162,12 @@ A `direction` claim is not inferred from the `signal` role. A `participation` or
 `volatility` event is not silently evaluated as a direction claim. An indicator
 state direction claim requires a registered `source_column` and a written
 `notes` rationale. A context claim conditions on a signal or context subject
-(never a diagnostic), and `state_all` clauses are conjunctive value/bound or
-`match_prediction` sign conditions.
+(never a diagnostic), and `state_all` clauses are conjunctive value/bound,
+`match_prediction`, `oppose_prediction`, `match_column`, or `oppose_column`
+conditions. Event magnitude/risk claims may filter entries by one reading at the
+available bar; indicator risk keeps its rank/ratio calibration while event risk
+uses the directional effect, corrected bound, randomization control, and
+declared coverage.
 
 A claim definition also binds `source_version`, `model_version`, optional
 `units`, `timeframes`, `preregistration`, `data_partitions`, and

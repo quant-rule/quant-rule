@@ -113,6 +113,9 @@ every model line; only the declared metric and threshold differ.
   `state_column` plus `state_values` or `state_min`/`state_max`, evaluated at
   the event's available bar; a missing reading drops the entry. `state_all` is
   context-only and is rejected on event claims.
+- For an event target, an `interaction_delta` prediction-sign clause compares
+  the reading sign with the target event's event-direction entry; for an
+  indicator target it compares with the target's sign prediction.
 - Indicator risk claims retain the rank-IC/top-bottom-ratio calibration path
   (`target_coverage`, `min_rank_ic`, `min_ratio`). Event risk claims use the
   directional conditional-versus-baseline effect with `min_effect`,
