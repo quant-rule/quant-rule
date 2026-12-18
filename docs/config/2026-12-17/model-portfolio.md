@@ -65,7 +65,9 @@ Rules:
 - `model_baselines` names the exact baseline reference for every selected model;
   missing or extra entries are rejected (`model-baseline-missing`), and the
   evidence-service selection and strategy-stage paths reject a reference that is
-  not an accepted baseline in the profile ledger (`model-baseline-unknown`).
+  not an accepted baseline in the profile ledger (`model-baseline-unknown`) or
+  whose baseline `model_version` does not equal the selected model identity
+  (`model-baseline-mismatch`).
 - A production strategy rejects any research-probe reference
   (`research-probe-not-strategy`).
 - Every referenced claim must have an eligible accepted A/B state, passing

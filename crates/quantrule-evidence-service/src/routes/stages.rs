@@ -297,19 +297,29 @@ async fn require_accepted_model_baselines(
     profile: &ProfileId,
     baselines: &[(String, String)],
 ) -> Result<(), ApiFailure> {
-    let accepted: std::collections::BTreeSet<String> = super::research::store(state)?
-        .baselines(profile.clone())
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
-        .into_iter()
-        .map(|record| record.baseline_id)
-        .collect();
+    let accepted: std::collections::BTreeMap<String, Option<String>> =
+        super::research::store(state)?
+            .baselines(profile.clone())
+            .await
+            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+            .into_iter()
+            .map(|record| (record.baseline_id, record.model_version))
+            .collect();
     for (model, baseline) in baselines {
-        if !accepted.contains(baseline) {
+        let Some(owner) = accepted.get(baseline) else {
             return Err(failure(
                 ErrorCode::StageInvalid,
                 format!(
                     "model-baseline-unknown: {model} names baseline {baseline}, which is not an accepted baseline"
+                ),
+            ));
+        };
+        if owner.as_deref() != Some(model.as_str()) {
+            return Err(failure(
+                ErrorCode::StageInvalid,
+                format!(
+                    "model-baseline-mismatch: baseline {baseline} belongs to {}, not {model}",
+                    owner.as_deref().unwrap_or("no model identity")
                 ),
             ));
         }

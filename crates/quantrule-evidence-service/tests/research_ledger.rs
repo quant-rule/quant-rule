@@ -135,6 +135,7 @@ async fn concurrent_postgres_accepts_leave_one_current_head() {
             note: "the concurrent criterion passed".to_owned(),
             decided_at: "2026-11-17T00:10:00Z".to_owned(),
             baseline: Some(BaselineRecord {
+                model_version: None,
                 baseline_id: id.to_owned(),
                 tier: ImprovementTier::Model,
                 run_id: Some(RunId(digest(seed)).to_string()),
@@ -242,6 +243,7 @@ async fn the_postgres_ledger_conforms() {
                     note: "the baseline criteria passed".to_owned(),
                     decided_at: "2026-11-17T00:10:00Z".to_owned(),
                     baseline: Some(BaselineRecord {
+                        model_version: None,
                         baseline_id: id.to_owned(),
                         tier: ImprovementTier::Model,
                         run_id: Some(RunId(digest(seed)).to_string()),

@@ -78,6 +78,11 @@ async fn seed_baselines(harness: &Harness, baselines: &[&str]) {
             .add_baseline(
                 profile.clone(),
                 BaselineRecord {
+                    model_version: Some(if baseline.starts_with("MODEL-TREND") {
+                        "model:trend@2026-12-17".to_owned()
+                    } else {
+                        "model:volatility@2026-12-17".to_owned()
+                    }),
                     baseline_id: (*baseline).to_owned(),
                     tier: ImprovementTier::Model,
                     run_id: None,

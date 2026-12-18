@@ -28,6 +28,7 @@ async fn roster_joins_models_claims_and_baselines() {
         .add_baseline(
             profile("default"),
             BaselineRecord {
+                model_version: Some("model:trend@2026-12-17".to_owned()),
                 baseline_id: "MODEL-TREND-TEST-01".to_owned(),
                 tier: ImprovementTier::Model,
                 run_id: None,
@@ -96,6 +97,11 @@ async fn selection_joins_the_strategy_models_baselines_and_claim_grades() {
             .add_baseline(
                 profile("default"),
                 BaselineRecord {
+                    model_version: Some(if baseline_id.starts_with("MODEL-TREND") {
+                        "model:trend@2026-12-17".to_owned()
+                    } else {
+                        "model:volatility@2026-12-17".to_owned()
+                    }),
                     baseline_id: baseline_id.to_owned(),
                     tier: ImprovementTier::Model,
                     run_id: None,
@@ -203,6 +209,41 @@ async fn selection_joins_the_strategy_models_baselines_and_claim_grades() {
         envelope["error"]["message"]
             .as_str()
             .is_some_and(|message| message.contains("model-baseline-unknown")),
+        "{envelope}"
+    );
+
+    let mut mismatched = strategy.clone();
+    mismatched["model_baselines"]["model:trend@2026-12-17"] =
+        serde_json::json!("MODEL-VOL-TEST-01");
+    let mismatch_bundle = ConfigBundle {
+        config_id: "cfg_mismatched_baseline".to_owned(),
+        references: Vec::new(),
+        files: BTreeMap::from([
+            ("run.json".to_owned(), run.to_string()),
+            ("strategy.json".to_owned(), mismatched.to_string()),
+        ]),
+        valid: true,
+        message: None,
+        config_hash: Some(Digest::sha256(b"mismatched baseline config")),
+    };
+    harness
+        .data
+        .add_config(&profile("default"), mismatch_bundle);
+    let response = send(
+        harness.state.clone(),
+        "default",
+        Method::GET,
+        "/models/selection/cfg_mismatched_baseline",
+        None,
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    let envelope: serde_json::Value =
+        serde_json::from_slice(&body_bytes(response).await).expect("error json");
+    assert!(
+        envelope["error"]["message"]
+            .as_str()
+            .is_some_and(|message| message.contains("model-baseline-mismatch")),
         "{envelope}"
     );
 

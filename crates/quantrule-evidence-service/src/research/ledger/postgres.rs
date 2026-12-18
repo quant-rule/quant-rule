@@ -674,14 +674,15 @@ impl ImprovementStore for PgImprovementStore {
             let profile_id = profile.as_str().to_owned();
             let inserted = sqlx::query(
                 "INSERT INTO research.baselines
-                     (profile_id, baseline_id, tier, run_id, improvement_id,
+                     (profile_id, baseline_id, tier, model_version, run_id, improvement_id,
                       accepted_by, accepted_on, scope, supersedes, created_at)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7::date, $8, $9, $10::timestamptz)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8::date, $9, $10, $11::timestamptz)
                  ON CONFLICT (profile_id, baseline_id) DO NOTHING",
             )
             .bind(&profile_id)
             .bind(&record.baseline_id)
             .bind(record.tier.as_str())
+            .bind(record.model_version.as_deref())
             .bind(record.run_id.as_deref())
             .bind(record.improvement_id.as_deref())
             .bind(&record.accepted_by)

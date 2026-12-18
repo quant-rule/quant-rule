@@ -78,6 +78,7 @@ pub(crate) async fn decide(
                 ));
             };
             baseline = Some(BaselineRecord {
+                model_version: None,
                 baseline_id: detail.improvement_id.clone(),
                 tier: detail.manifest.tier,
                 run_id: Some(run_id.to_string()),

@@ -789,6 +789,7 @@ pub fn seeded_baselines() -> Vec<BaselineRecord> {
     ]
     .into_iter()
     .map(|(id, scope, supersedes)| BaselineRecord {
+        model_version: None,
         baseline_id: id.to_owned(),
         tier: ImprovementTier::Model,
         run_id: Some(id.to_owned()),
