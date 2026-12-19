@@ -3,7 +3,8 @@
 - Date: 2026-12-19 (UTC)
 - Status: Implementation and verification complete; final fresh-context review
   approved at `47b35cb2`; dossier built and verified from snapshot `d3232ea0`;
-  merge/cleanup gates remain
+  PR #1747 merged at `b945bcc6`; task worktree and branches removed;
+  external expert send/diagnosis remains a human-only gate
 - Plan: [`multi-model-final-closure.md`](../../execution-plans/2026-12-19/multi-model-final-closure.md)
 - Decision record: [`multi-model-final-closure-decisions.md`](../../governance/2026-12-19/multi-model-final-closure-decisions.md)
 - Claim type: Behaviour Claim / verification record
@@ -96,3 +97,18 @@ code fixes from the fresh-context reviews.
   is documented in `status-reconciliation.md` and is not a public bypass.
 - Independent review is a fresh-context AI audit, not an external human audit
   or external model validation; external expert diagnosis was not performed.
+
+## 6. Merge and cleanup
+
+- PR [#1747](https://github.com/quant-rule/quant-rule/pull/1747) passed CI
+  checks `plan_and_check`, `rust`, `web`, `web-cross-browser`, `web-e2e`,
+  `Gate`, and `sync`, then merged at
+  `b945bcc6e1600ea5c529edf4b088befdf202f179` (2026-12-19 UTC).
+- `qr-governance worktree check` reported clean after generated ignored build
+  artifacts were removed; the task worktree
+  `quant-rule--multi-model-final-closure` and local/remote branch
+  `fix/multi-model-final-closure` were removed, and `main` is clean at the
+  merge commit.
+- No claim/baseline acceptance, confirmation/validation access, production
+  migration, release tag, or external expert send/diagnosis occurred; the
+  dossier remains `draft`.

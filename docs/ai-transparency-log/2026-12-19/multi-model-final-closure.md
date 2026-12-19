@@ -66,6 +66,13 @@ findings G1–G8 and the ledger/verification omissions while keeping
   remains a human gate.
 - Verification remains sequential-agent plus fresh-context AI audit, not
   external human review.
+- Post-merge records: PR #1747 passed checks `plan_and_check`, `rust`, `web`,
+  `web-cross-browser`, `web-e2e`, `Gate`, and `sync`, then merged at
+  `b945bcc6e1600ea5c529edf4b088befdf202f179`. `qr-governance worktree check`
+  passed after removing generated ignored build artifacts; the task worktree
+  `quant-rule--multi-model-final-closure` and local/remote branch
+  `fix/multi-model-final-closure` were removed, and `main` is clean at the
+  merge commit.
 - No claim/baseline acceptance, confirmation partition access, production
   migration, deployment, or release tag was created.
 

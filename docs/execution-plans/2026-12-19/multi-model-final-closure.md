@@ -1,7 +1,8 @@
 # Multi-Model Final Gap Closure — Execution Plan
 
 - Date: 2026-12-19 (UTC)
-- Status: In Progress
+- Status: Verified
+- Merged: PR #1747 at `b945bcc6e1600ea5c529edf4b088befdf202f179` (2026-12-19 UTC)
 - Approved: Human, 2026-12-19 (UTC), instruction `APROVE PROCEED`
 - Claim type: ADR (Architecture Decision) / requirements remediation
 - Workflow: Audit Workflow + Requirements & Design + Model Change + Release & Operations + Expert Assessment
@@ -103,7 +104,7 @@ external expert diagnosis.
 | FIX-11 | WP5 | Clean image, Composed, multi-host, live migration/rollback | clean build; `tools/test_tiers.sh composed`; `tools/test_tiers.sh multi-host`; rollback probe | Pass | At `68484ec6`: image `sha256:090cbf...`, Composed exit 0 with v4 digest `sha256:553498...` and v5 `sha256:6fa5c2...`, local multi-host exit 0 with same v4 digest, live migration 0042 applied with 887/0.000056369785794813985/129 row; earlier previous-image `QR_MIGRATE=0` rollback probe exit 0 | Pass | Sequential same-agent verifier | 2026-12-19 | Local Composed/multi-host, not real HA/LAN |
 | FIX-12 | WP5 | `price-core` and historical immutables unchanged | `git diff main -- docs/registry/validation.json`; price-core tests; git diff path audit | Pass | `validation.json` unchanged; price-core 2 tests pass; frozen raw results and v1 ledger untouched; no claim/baseline/confirmation access | Pass | Sequential same-agent verifier | 2026-12-19 | No production migration |
 | FIX-13 | WP5 | Fresh dossier built and verified; external send human-gated | assessment build/check; hash verification | Pass | `ASSESS-2026-12-19-02` manifest snapshot `d3232ea0`, status `draft`, 313 included files; briefing/MD/PDF SHA-256 hashes match build metadata (`3a07b753...`, `252fc7be...`, `3ff12d04...`); `check --checker assessments` and `check --all` pass; external send/diagnosis remains human gate | Pass | Sequential same-agent verifier | 2026-12-19 | Dossier snapshot is `d3232ea0`; not independent |
-| FIX-14 | WP6 | Status sweep, fresh no-gap audit, records, cleanup | audit reports; git status; worktree check | Pass | Fresh-context reviews at `5da4ee1a`, `3c589d8d`, `54c92b58`, `68484ec6`, and `47b35cb2` completed; final review approved at `47b35cb2` and recorded; dossier built and verified from snapshot `d3232ea0`; post-merge cleanup pending | Pending | Fresh-context subagent + sequential same-agent verifier | 2026-12-19 | No external human audit |
+| FIX-14 | WP6 | Status sweep, fresh no-gap audit, records, cleanup | audit reports; git status; worktree check | Pass | Fresh-context reviews at `5da4ee1a`, `3c589d8d`, `54c92b58`, `68484ec6`, and `47b35cb2` completed; final review approved at `47b35cb2` and recorded; dossier built and verified from snapshot `d3232ea0`; PR #1747 checks (`plan_and_check`, `rust`, `web`, `web-cross-browser`, `web-e2e`, `Gate`, `sync`) passed and merged at `b945bcc6e1600ea5c529edf4b088befdf202f179`; task worktree and local/remote branch removed after `qr-governance worktree check` returned clean; main clean | Pass | Fresh-context subagent + sequential same-agent verifier | 2026-12-19 | No external human audit |
 
 ## 6. Risks and recovery
 
