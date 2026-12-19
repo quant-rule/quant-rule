@@ -60,9 +60,12 @@ confirmation access, dossier build output, or expert diagnosis is changed.
 - Full `tools/gate.sh` — passed with worktree-local target (335 web tests).
 - Fresh-context review — initial **Request changes**; remediation recorded;
   fresh-context re-review returned **Approve** (not external human audit).
-- PR CI, merge, worktree/branch cleanup, and the post-merge `VR-25`/`RC-07`
-  `Pass` update follow this record; they are recorded in the post-merge
-  records update rather than claimed here before execution.
+- PR #1740 CI (`plan_and_check`, `sync`, `Gate`) passed and merged at
+  `884e9a7d48b3d047d1b20035b89fb61e343ac046`; `quant-rule--reconcile-master-vr`
+  worktree and `docs/reconcile-master-vr` local/remote branch were removed after
+  `qr-governance worktree check` reported clean.
+- Post-merge records update moved master `VR-25` and plan `RC-07` to `Pass`,
+  updated the plan to `Verified`, and records actual merge/cleanup evidence.
 
 ## Learning
 
