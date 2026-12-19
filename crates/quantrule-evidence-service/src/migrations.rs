@@ -180,6 +180,11 @@ pub fn available() -> Vec<Migration> {
             name: "programme-search-space",
             sql: include_str!("../migrations/0040_programme_search_space.sql"),
         },
+        Migration {
+            version: 41,
+            name: "programme-search-space-v3",
+            sql: include_str!("../migrations/0041_programme_search_space_v3.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -224,7 +229,7 @@ mod tests {
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
             vec![
                 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-                31, 32, 33, 34, 35, 36, 37, 38, 39, 40
+                31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41
             ]
         );
     }
@@ -250,7 +255,7 @@ mod tests {
             versions,
             vec![
                 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-                30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40
+                30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41
             ]
         );
     }
@@ -279,6 +284,19 @@ mod tests {
         }
         assert!(migration.sql.contains("append-only"));
         assert!(migration.sql.contains("PROGRAM-2026-12-17-01"));
+    }
+
+    #[test]
+    fn the_programme_v3_migration_is_registered() {
+        let available = available();
+        let migration = available
+            .iter()
+            .find(|migration| migration.version == 41)
+            .expect("migration 41");
+        assert_eq!(migration.name, "programme-search-space-v3");
+        assert!(migration.sql.contains("PROGRAM-2026-12-17-01"));
+        assert!(migration.sql.contains("884"));
+        assert!(migration.sql.contains("0.00005656108597285068"));
     }
 
     #[test]

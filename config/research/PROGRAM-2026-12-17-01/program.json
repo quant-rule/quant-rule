@@ -1,8 +1,8 @@
 {
   "schema": "quantrule.research-program/v1",
   "program_id": "PROGRAM-2026-12-17-01",
-  "version": 2,
-  "status": "preregistered_pending_development_no_outcome_access",
+  "version": 3,
+  "status": "closed_all_premises_resolved_no_accepted_claim",
   "owner": "human",
   "approved_on": "2026-12-17",
   "partition": "model_dev",
@@ -18,18 +18,18 @@
     "method": "hierarchical FWER Bonferroni over the full recorded search ledger",
     "search_space_opportunities": 884,
     "per_model_alpha": 0.0033333333333333335,
-    "per_premise_alpha": 0.0003333333333333334,
-    "full_search_alpha": 0.00005656108597285068,
+    "per_premise_alpha": 5.656108597285068e-05,
+    "full_search_alpha": 5.656108597285068e-05,
     "error_budget": 0.05,
-    "consumed": 0
+    "consumed": 0.0
   },
   "iteration_cap": 1,
   "stop_rule": "one evaluator pass per cell; no retune or variant after a result; stop before outcomes if an indicator, event, domain artifact, evaluator metric, or claim/config field is missing",
   "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
   "probe": "config/research/PROGRAM-2026-12-17-01/probe-trend-volatility.json",
   "data_policy": "no validation or confirmation access; D6 allocation required before confirmation evidence",
-  "previous_version": 1,
-  "programme_version_record": "migration 0040_programme_search_space",
+  "previous_version": 2,
+  "programme_version_record": "migration 0041_programme_search_space_v3",
   "search_space": {
     "primary_cells": 150,
     "remaining_wave_registered_claims": 147,
@@ -43,5 +43,12 @@
   "probes": [
     "config/research/PROGRAM-2026-12-17-01/probe-trend-volatility.json",
     "config/research/PROGRAM-2026-12-17-01/probe-volatility.json"
-  ]
+  ],
+  "preregistration_status": "preregistered_pending_development_no_outcome_access",
+  "experiment_ledger_contract": {
+    "ledger": "config/research/PROGRAM-2026-12-17-01/experiment-ledger.json",
+    "code_hash": "sha256:1a9595a6000283fb214657c344f8be0190993ec12827c66cdfdda21185a21bc0",
+    "ordering": "chronological_by_preregistered_at_then_original_order",
+    "programme_version": 3
+  }
 }

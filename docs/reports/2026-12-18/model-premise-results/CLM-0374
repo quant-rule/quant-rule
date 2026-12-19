@@ -1,0 +1,31 @@
+{
+  "alpha": 0.05,
+  "baseline": "target_claim",
+  "campaign_verdict": "fail",
+  "claim_id": "CLM-0374",
+  "claim_type": "context",
+  "corrected_alpha": 0.0003333333333333334,
+  "cost_bps": 0.0,
+  "effect": 0.15488055687391236,
+  "effect_lcb": -0.08488407433922812,
+  "effect_lcb_corrected": -0.28402507487370954,
+  "effect_ratio": null,
+  "effect_ucb": 0.39464518808705285,
+  "effect_ucb_corrected": 0.5937861886215342,
+  "expected_direction": "increase",
+  "horizon_bars": 20,
+  "limitations": [
+    "Interaction delta compares the target direction claim's causal barrier outcome inside and outside the declared state gate.",
+    "Same-bar target and stop ambiguity is excluded, never resolved in the favourable direction.",
+    "It is context only and never selects a side."
+  ],
+  "metric": "interaction_delta",
+  "n": 674,
+  "partition": "model_dev",
+  "primary_cells": 150,
+  "schema": "quantrule.model-claim/v1",
+  "seed": 0,
+  "target_claim": "CLM-0369",
+  "target_metric": "barrier_net",
+  "verdict": "fail"
+}

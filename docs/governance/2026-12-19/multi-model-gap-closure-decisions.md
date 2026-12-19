@@ -49,3 +49,17 @@
    access, production migration, deployment, or release tag is approved by this
    record. `model:price-core@2026-12-13` and `MODEL-2026-12-15-01` remain
    frozen.
+
+
+## 9. Gap-closure 2 amendment (2026-12-19)
+
+Programme version 3 (migration `0041_programme_search_space_v3`) reconciles
+the multiplicity rule to the full recorded 884-opportunity search ledger alpha
+`0.05/884 = 0.00005656108597285068`; see
+[`multi-model-gap-closure-2-decisions.md`](multi-model-gap-closure-2-decisions.md).
+Version 2 remains immutable history and its 150-cell evaluation outputs are
+preserved as historical evidence; no development pass existed, so the stricter
+alpha preserves all fail/insufficient/stop dispositions. Contract records,
+charters, event precedence, property evidence, and selective cache identity
+were also reconciled by that work item. No claim or baseline acceptance,
+confirmation access, production migration, or release tag is created.

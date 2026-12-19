@@ -1,0 +1,72 @@
+{
+  "alpha": 0.05,
+  "baseline": "unconditional",
+  "campaign_verdict": "fail",
+  "claim_id": "CLM-0417",
+  "claim_type": "magnitude",
+  "clusters": 1280,
+  "corrected_alpha": 0.0003333333333333334,
+  "cost_bps": 0.0,
+  "coverage": 0.7838197892697105,
+  "criteria": {
+    "calibration": null,
+    "min_effect": 0.1
+  },
+  "effect": 0.1920800986977067,
+  "effect_lcb": -0.07723106846473787,
+  "effect_lcb_corrected": -0.3009124972579722,
+  "effect_ratio": 1.0374624883740031,
+  "effect_ucb": 0.4613912658601513,
+  "effect_ucb_corrected": 0.6850726946533856,
+  "expected_direction": "increase",
+  "horizon_bars": 20,
+  "instruments": [
+    {
+      "mean": 5.063436340687057,
+      "n": 5881,
+      "name": "BTCUSDT-2018",
+      "rank_ic": 0.05172396862929173
+    },
+    {
+      "mean": 5.343372859079251,
+      "n": 5900,
+      "name": "BTCUSDT-2019",
+      "rank_ic": -0.002495289817476135
+    },
+    {
+      "mean": 5.236307394327336,
+      "n": 4083,
+      "name": "EURUSD-2018",
+      "rank_ic": -0.017588942538736538
+    },
+    {
+      "mean": 5.2736135298093485,
+      "n": 3552,
+      "name": "EURUSD-2019",
+      "rank_ic": 0.08773308785156163
+    }
+  ],
+  "lcb_method": "cluster_contrast",
+  "limitations": [
+    "Magnitude and risk claims are evaluated on the recorded readings/events; no execution or P&L.",
+    "Rank and ratio metrics are descriptive; the calibration threshold is the pre-registered criterion.",
+    "A missing reading or a non-positive ATR yields no entry, not a fabricated zero."
+  ],
+  "metric": "range_atr",
+  "monotonicity": null,
+  "n": 19416,
+  "partition": "model_dev",
+  "primary_cells": 150,
+  "random_p": null,
+  "rank_ic": 0.026399021020541053,
+  "rank_ic_lcb": null,
+  "rank_ic_lcb_corrected": null,
+  "schema": "quantrule.model-claim/v1",
+  "seed": 0,
+  "stability": null,
+  "target_claim": null,
+  "top_bottom_ratio": 1.0404852851402908,
+  "top_bottom_ratio_lcb": null,
+  "top_bottom_ratio_lcb_corrected": null,
+  "verdict": "fail"
+}

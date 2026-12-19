@@ -28,7 +28,7 @@ and `MODEL-2026-12-15-01` remain frozen.
 | Partition | `model_dev`, 2018-01-01..2020-12-31, 1h, 20-bar forward horizon, 0 bps, seed 0 |
 | Cohort | BTCUSDT 2018–2020; EURUSD 2018–2019 (five instrument-years) |
 | Source SHA-256 | BTCUSDT `46af1a54a82a809cc4eb8e14ddda9dfbe04c0670ad143faaaad1c2bf7fb7c1b1`; EURUSD `52dd8d1656fffdcb81921dc0dc27c175a6b74f42100c1d139eabee4142cafd50` |
-| Correction | two-level equal Bonferroni over 150 primary cells; per-premise alpha `0.0003333333333333334` |
+| Correction | historical evaluation: two-level equal Bonferroni over 150 primary cells (`0.0003333333333333334`); version 3 reconciliation: full recorded search ledger `0.05/884 = 0.00005656108597285068` (all fail dispositions preserved) |
 | Controls | 2,000 random and 2,000 shuffle draws; back-lag 20 bars; min 2 instruments |
 
 The closed domain artifacts contain only their bound reading columns and owned
@@ -86,8 +86,8 @@ the nominal 95% cluster-robust LCB and the campaign-corrected LCB.
 | `TR-10` | `CLM-0238` `signal.ichimoku_cloud_break` → `barrier_net` | direction | 1,669 | 518 | +1.27% | -3.40% | graded C; controls and back-lag fail | fail; retired |
 
 No primary cell meets the pre-registered screen. `CLM-0291` is the only cell
-whose nominal 95% interval clears zero; it fails the declared 150-cell
-correction (`-0.0806`) and the event random control (`0.0050 > 0.000333`).
+whose nominal 95% interval clears zero; it fails the declared full-search
+correction (`-0.0806`; `0.0050 > 0.000056561`) and the event random control.
 `TR-05` and `TR-08` are also below the 200-entry sample floor. There is no
 development candidate and no promotion to validation.
 
@@ -123,3 +123,16 @@ accessed.
   Validator record.
 - `TR-05` and `TR-08` are underpowered at the declared state gate; their
   negative point estimates are descriptive, not evidence of an effect.
+
+
+## 7. Version 3 reconciliation
+
+The historical raw claim JSON files were generated with
+`--primary-cells 150` and carry `corrected_alpha: 0.0003333333333333334`.
+Programme version 3 (migration `0041_programme_search_space_v3`) reconciles the
+applied programme-wide correction to the full recorded search ledger
+`0.05/884 = 0.00005656108597285068`. Every recorded trend verdict was fail;
+a stricter alpha cannot create a pass. Raw claim outputs and evaluation
+manifests are committed under
+`docs/reports/2026-12-18/model-premise-results/`; the ledger references those
+files. No claim was accepted and no baseline changed.

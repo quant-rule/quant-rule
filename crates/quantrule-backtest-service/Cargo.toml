@@ -24,3 +24,6 @@ tracing = "0.1.44"
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+quantrule-model = { path = "../quantrule-model" }

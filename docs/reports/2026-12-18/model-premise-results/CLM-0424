@@ -1,0 +1,30 @@
+{
+  "alpha": 0.05,
+  "baseline": "target_claim",
+  "campaign_verdict": "fail",
+  "claim_id": "CLM-0424",
+  "claim_type": "context",
+  "corrected_alpha": 0.0003333333333333334,
+  "cost_bps": 0.0,
+  "effect": 0.2027756338072697,
+  "effect_lcb": -0.15979288286254106,
+  "effect_lcb_corrected": -0.4609309481668611,
+  "effect_ratio": null,
+  "effect_ucb": 0.5653441504770804,
+  "effect_ucb_corrected": 0.8664822157814005,
+  "expected_direction": "increase",
+  "horizon_bars": 20,
+  "limitations": [
+    "Interaction delta compares the target claim's forward outcome inside and outside the declared state gate.",
+    "It is context only and never selects a side."
+  ],
+  "metric": "interaction_delta",
+  "n": 2166,
+  "partition": "model_dev",
+  "primary_cells": 150,
+  "schema": "quantrule.model-claim/v1",
+  "seed": 0,
+  "target_claim": "CLM-0423",
+  "target_metric": "range_atr",
+  "verdict": "fail"
+}

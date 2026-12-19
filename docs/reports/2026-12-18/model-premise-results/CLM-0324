@@ -1,0 +1,86 @@
+{
+  "alpha": 0.05,
+  "baseline": "unconditional",
+  "campaign_verdict": "fail",
+  "claim_id": "CLM-0324",
+  "claim_type": "risk",
+  "clusters": 1868,
+  "corrected_alpha": 0.0003333333333333334,
+  "cost_bps": 0.0,
+  "coverage": 0.9992800791912889,
+  "criteria": {
+    "calibration": {
+      "min_rank_ic": 0.05,
+      "min_ratio": 1.1,
+      "target_coverage": 0.8
+    },
+    "min_effect": 0.05
+  },
+  "effect": 0.00044556598986232067,
+  "effect_lcb": -0.032670401427584886,
+  "effect_lcb_corrected": null,
+  "effect_ratio": null,
+  "effect_ucb": null,
+  "effect_ucb_corrected": null,
+  "expected_direction": "increase",
+  "horizon_bars": 20,
+  "instruments": [
+    {
+      "mean": 2.6451060474728236,
+      "n": 8470,
+      "name": "BTCUSDT-2018",
+      "rank_ic": -0.016952950372515332
+    },
+    {
+      "mean": 2.5154944203587584,
+      "n": 8568,
+      "name": "BTCUSDT-2019",
+      "rank_ic": -0.03274297283330805
+    },
+    {
+      "mean": 2.4109417805311177,
+      "n": 8560,
+      "name": "BTCUSDT-2020",
+      "rank_ic": -0.04994503454585098
+    },
+    {
+      "mean": 2.709062264540965,
+      "n": 4131,
+      "name": "EURUSD-2018",
+      "rank_ic": 0.03043345283440031
+    },
+    {
+      "mean": 2.7666328754431686,
+      "n": 3584,
+      "name": "EURUSD-2019",
+      "rank_ic": 0.024822964874895773
+    }
+  ],
+  "lcb_method": "cluster_bootstrap",
+  "limitations": [
+    "Magnitude and risk claims are evaluated on the recorded readings/events; no execution or P&L.",
+    "Rank and ratio metrics are descriptive; the calibration threshold is the pre-registered criterion.",
+    "A missing reading or a non-positive ATR yields no entry, not a fabricated zero."
+  ],
+  "metric": "downside_atr",
+  "monotonicity": 0.0,
+  "n": 33313,
+  "partition": "model_dev",
+  "primary_cells": 150,
+  "random_p": null,
+  "rank_ic": 0.00044556598986232067,
+  "rank_ic_lcb": -0.032670401427584886,
+  "rank_ic_lcb_corrected": -0.05718958259914959,
+  "schema": "quantrule.model-claim/v1",
+  "seed": 0,
+  "stability": {
+    "bundles": 5,
+    "positive_rank_ic_bundles": 2,
+    "positive_share": 0.4
+  },
+  "target_claim": null,
+  "top_bottom_ratio": 1.01871149202387,
+  "top_bottom_ratio_lcb": 0.9169056370795244,
+  "top_bottom_ratio_lcb_corrected": 0.849407605947416,
+  "verdict": "fail"
+}

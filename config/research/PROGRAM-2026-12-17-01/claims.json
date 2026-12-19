@@ -6,9 +6,14 @@
   "timeframe": "1h",
   "horizon_bars": 20,
   "correction": {
-    "method": "two-level equal Bonferroni",
+    "method": "hierarchical FWER Bonferroni over the full recorded search ledger",
+    "model_families": 15,
+    "premises_per_family": 10,
+    "programme_premises": 150,
+    "recorded_opportunities": 884,
     "per_model_alpha": 0.0033333333333333335,
-    "per_premise_alpha": 0.0003333333333333334
+    "per_premise_alpha": 5.656108597285068e-05,
+    "full_search_alpha": 5.656108597285068e-05
   },
   "cell_count": 150,
   "claims": [
@@ -19,7 +24,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0289",
+      "null_hypothesis": "No effect on barrier_net relative to the declared baseline.",
+      "target_variable": "barrier_net",
+      "expected_direction": "event_direction",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "TR-02",
@@ -28,7 +38,12 @@
       "type": "M",
       "target": "abs_return",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0290",
+      "null_hypothesis": "No effect on abs_return_atr relative to the declared baseline.",
+      "target_variable": "abs_return_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "TR-03",
@@ -37,7 +52,12 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0291",
+      "null_hypothesis": "No effect on range_atr relative to the declared baseline.",
+      "target_variable": "range_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "TR-04",
@@ -46,7 +66,12 @@
       "type": "C",
       "target": "lift_delta on `macd_zero_cross`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0293",
+      "null_hypothesis": "No effect on lift_delta relative to the declared baseline.",
+      "target_variable": "lift_delta",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "TR-05",
@@ -55,7 +80,12 @@
       "type": "C",
       "target": "lift_delta on `di_cross`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0295",
+      "null_hypothesis": "No effect on lift_delta relative to the declared baseline.",
+      "target_variable": "lift_delta",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "TR-06",
@@ -64,7 +94,12 @@
       "type": "C",
       "target": "lift_delta on `trend_continuation`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0297",
+      "null_hypothesis": "No effect on lift_delta relative to the declared baseline.",
+      "target_variable": "lift_delta",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "TR-07",
@@ -73,7 +108,12 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0298",
+      "null_hypothesis": "No effect on range_atr relative to the declared baseline.",
+      "target_variable": "range_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "TR-08",
@@ -82,7 +122,12 @@
       "type": "C",
       "target": "lift_delta on `ema_stack_change`",
       "source": "Existing (replacement for retired `CELL-02` overlap)",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0300",
+      "null_hypothesis": "No effect on lift_delta relative to the declared baseline.",
+      "target_variable": "lift_delta",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "TR-09",
@@ -91,7 +136,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `supertrend`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0237",
+      "null_hypothesis": "No effect on barrier_net relative to the declared baseline.",
+      "target_variable": "barrier_net",
+      "expected_direction": "event_direction",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "TR-10",
@@ -100,7 +150,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `ichimoku`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0238",
+      "null_hypothesis": "No effect on barrier_net relative to the declared baseline.",
+      "target_variable": "barrier_net",
+      "expected_direction": "event_direction",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "MO-01",
@@ -109,7 +164,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0301",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "positive",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "MO-02",
@@ -118,7 +178,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0302",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "positive",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "MO-03",
@@ -127,7 +192,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0303",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "negative",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "MO-04",
@@ -136,7 +206,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0304",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "negative",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "MO-05",
@@ -145,7 +220,12 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0305",
+      "null_hypothesis": "No effect on range_atr relative to matched_non_event.",
+      "target_variable": "range_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "MO-06",
@@ -154,7 +234,12 @@
       "type": "M",
       "target": "abs_return",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0306",
+      "null_hypothesis": "No effect on abs_return_atr relative to matched_non_event.",
+      "target_variable": "abs_return_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "MO-07",
@@ -163,7 +248,12 @@
       "type": "C",
       "target": "interaction_delta on `momentum_threshold`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0308",
+      "null_hypothesis": "No effect on CLM-0307 relative to target_claim.",
+      "target_variable": "CLM-0307",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "MO-08",
@@ -172,7 +262,12 @@
       "type": "C",
       "target": "lift_delta on `momentum_zero_cross`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0310",
+      "null_hypothesis": "No effect on CLM-0309 relative to target_claim.",
+      "target_variable": "CLM-0309",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "MO-09",
@@ -181,7 +276,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `stochastic`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0311",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "event_direction",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "MO-10",
@@ -190,7 +290,12 @@
       "type": "C",
       "target": "interaction_delta on `cci` event",
       "source": "Implemented `tsi`, `cci`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0313",
+      "null_hypothesis": "No effect on CLM-0312 relative to target_claim.",
+      "target_variable": "CLM-0312",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "VO-01",
@@ -199,7 +304,12 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0314",
+      "null_hypothesis": "No effect on range_atr relative to matched_non_event.",
+      "target_variable": "range_atr",
+      "expected_direction": "decrease",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "VO-02",
@@ -208,7 +318,12 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0315",
+      "null_hypothesis": "No effect on range_atr relative to matched_non_event.",
+      "target_variable": "range_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "VO-03",
@@ -217,7 +332,12 @@
       "type": "M",
       "target": "abs_return",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0316",
+      "null_hypothesis": "No effect on abs_return_atr relative to matched_non_event.",
+      "target_variable": "abs_return_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "VO-04",
@@ -226,7 +346,12 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0317",
+      "null_hypothesis": "No effect on range_atr relative to matched_non_event.",
+      "target_variable": "range_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "VO-05",
@@ -235,7 +360,12 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0318",
+      "null_hypothesis": "No effect on range_atr relative to matched_non_event.",
+      "target_variable": "range_atr",
+      "expected_direction": "decrease",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "VO-06",
@@ -246,7 +376,12 @@
       "source": "Existing",
       "status": "retired_pre_outcome_blocker",
       "blocker": "signal.compression_breakout is disabled in the frozen model config and has zero cohort events; matched coiling non-breakout baseline is not implemented",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on range_atr relative to the declared baseline for: `signal.compression_breakout` raises forward `range_atr` versus matched coiling non-breakout baseline.",
+      "target_variable": "range_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "VO-07",
@@ -255,7 +390,12 @@
       "type": "C",
       "target": "interaction_delta on `momentum_threshold`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0320",
+      "null_hypothesis": "No effect on CLM-0319 relative to target_claim.",
+      "target_variable": "CLM-0319",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "VO-08",
@@ -266,7 +406,12 @@
       "source": "Existing",
       "status": "retired_claim_mismatch",
       "blocker": "Categorical context_code=1 expanding vs coiling codes was tested as a numeric high-vs-low magnitude split, which does not test the premise.",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": "CLM-0321",
+      "null_hypothesis": "No effect on abs_return_atr relative to unconditional.",
+      "target_variable": "abs_return_atr",
+      "expected_direction": "decrease",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "VO-09",
@@ -275,7 +420,12 @@
       "type": "M",
       "target": "range",
       "source": "Implemented `bollinger_bands` (MAD ADR 2026-12-17)",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0322",
+      "null_hypothesis": "No effect on range_atr relative to matched_non_event.",
+      "target_variable": "range_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "VO-10",
@@ -284,7 +434,12 @@
       "type": "M",
       "target": "abs_return",
       "source": "Implemented `chaikin_volatility`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0323",
+      "null_hypothesis": "No effect on abs_return_atr relative to unconditional.",
+      "target_variable": "abs_return_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "RI-01",
@@ -293,7 +448,12 @@
       "type": "R",
       "target": "downside_atr",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0324",
+      "null_hypothesis": "No effect on downside_atr relative to unconditional.",
+      "target_variable": "downside_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "RI-02",
@@ -302,7 +462,12 @@
       "type": "R",
       "target": "drawdown_atr",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0325",
+      "null_hypothesis": "No effect on drawdown_atr relative to unconditional.",
+      "target_variable": "drawdown_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "RI-03",
@@ -313,7 +478,12 @@
       "source": "Existing",
       "status": "retired_overlapping_evidence",
       "blocker": "Duplicate rank-IC evidence unit with RI-04; overlapping evidence is not two independent resolutions.",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": "CLM-0326",
+      "null_hypothesis": "No effect on tail_loss_atr relative to unconditional.",
+      "target_variable": "tail_loss_atr",
+      "expected_direction": "decrease",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "RI-04",
@@ -324,7 +494,12 @@
       "source": "Existing",
       "status": "retired_overlapping_evidence",
       "blocker": "Duplicate rank-IC evidence unit with RI-03; overlapping evidence is not two independent resolutions.",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": "CLM-0327",
+      "null_hypothesis": "No effect on tail_loss_atr relative to unconditional.",
+      "target_variable": "tail_loss_atr",
+      "expected_direction": "decrease",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "RI-05",
@@ -335,7 +510,12 @@
       "source": "Existing",
       "status": "retired_pre_outcome_blocker",
       "blocker": "signal.risk_expansion has zero events in the frozen model_dev cohort; no evaluable risk-event entries",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on downside_atr relative to the declared baseline for: `signal.risk_expansion` predicts higher forward `downside_atr` than non-event bars.",
+      "target_variable": "downside_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "RI-06",
@@ -344,7 +524,12 @@
       "type": "R",
       "target": "drawdown_atr",
       "source": "Existing",
-      "status": "retired_inconclusive"
+      "status": "retired_inconclusive",
+      "claim_id": "CLM-0328",
+      "null_hypothesis": "No effect on drawdown_atr relative to matched_non_event.",
+      "target_variable": "drawdown_atr",
+      "expected_direction": "decrease",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "RI-07",
@@ -353,7 +538,12 @@
       "type": "R",
       "target": "drawdown_atr",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0329",
+      "null_hypothesis": "No effect on drawdown_atr relative to matched_non_event.",
+      "target_variable": "drawdown_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "RI-08",
@@ -362,7 +552,12 @@
       "type": "R",
       "target": "tail_loss_atr",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0330",
+      "null_hypothesis": "No effect on tail_loss_atr relative to matched_non_event.",
+      "target_variable": "tail_loss_atr",
+      "expected_direction": "decrease",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "RI-09",
@@ -371,7 +566,12 @@
       "type": "R",
       "target": "downside_atr",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0331",
+      "null_hypothesis": "No effect on downside_atr relative to unconditional.",
+      "target_variable": "downside_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "RI-10",
@@ -380,7 +580,12 @@
       "type": "R",
       "target": "tail_loss_atr",
       "source": "Implemented `historical_extreme_range_ratio`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0332",
+      "null_hypothesis": "No effect on tail_loss_atr relative to unconditional.",
+      "target_variable": "tail_loss_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "VL-01",
@@ -389,7 +594,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0333",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "positive",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "VL-02",
@@ -398,7 +608,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0334",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "negative",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "VL-03",
@@ -409,7 +624,12 @@
       "source": "Existing",
       "status": "retired_pre_outcome_blocker",
       "blocker": "signal.profile_va_breakout has zero events in the frozen model_dev cohort; no evaluable direction entries",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on barrier_net relative to the declared baseline for: `signal.profile_va_breakout` predicts continuation `barrier_net`.",
+      "target_variable": "barrier_net",
+      "expected_direction": "event_direction",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "VL-04",
@@ -418,7 +638,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0335",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "sign_match",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "VL-05",
@@ -427,7 +652,12 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0336",
+      "null_hypothesis": "No effect on path_reaction relative to matched_non_event.",
+      "target_variable": "path_reaction",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "VL-06",
@@ -436,7 +666,12 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0337",
+      "null_hypothesis": "No effect on path_reaction relative to matched_non_event.",
+      "target_variable": "path_reaction",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "VL-07",
@@ -445,7 +680,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0338",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "positive",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "VL-08",
@@ -454,7 +694,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0339",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "positive",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "VL-09",
@@ -465,7 +710,12 @@
       "source": "Existing",
       "status": "retired_pre_outcome_blocker",
       "blocker": "signal.profile_poc_cross outside value area requires a union (va_position < 0 or > 1); state_all supports conjunctive clauses only",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on lift_delta relative to the declared baseline for: `signal.profile_poc_cross` outside the value area has higher continuation lift than inside.",
+      "target_variable": "lift_delta",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "VL-10",
@@ -474,7 +724,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `anchored_vwap`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0340",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "positive",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "PA-01",
@@ -485,7 +740,12 @@
       "source": "Implemented `high_activity_limited_progress` (canonical observation/resolution; absorption is a labelled hypothesis)",
       "status": "retired_evaluator_stop",
       "blocker": "Evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2018/prediction.csv: no prediction rows",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": "CLM-0341",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "sign_match",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "PA-02",
@@ -496,7 +756,12 @@
       "source": "Implemented `high_activity_limited_progress`",
       "status": "retired_evaluator_stop",
       "blocker": "Evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2020/prediction.csv: no prediction rows",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": "CLM-0342",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "sign_match",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "PA-03",
@@ -505,7 +770,12 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Implemented `high_activity_limited_progress`",
-      "status": "retired_inconclusive"
+      "status": "retired_inconclusive",
+      "claim_id": "CLM-0343",
+      "null_hypothesis": "No effect on path_reaction relative to matched_non_event.",
+      "target_variable": "path_reaction",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "PA-04",
@@ -516,7 +786,12 @@
       "source": "Existing",
       "status": "retired_evaluator_stop",
       "blocker": "Evaluator stop: error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2018/prediction.csv: no prediction rows",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": "CLM-0344",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "sign_match",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "PA-05",
@@ -525,7 +800,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0345",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "sign_match",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "PA-06",
@@ -534,7 +814,12 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0346",
+      "null_hypothesis": "No effect on range_atr relative to matched_non_event.",
+      "target_variable": "range_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "PA-07",
@@ -543,7 +828,12 @@
       "type": "C",
       "target": "lift_delta on `climax_continuation`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0347",
+      "null_hypothesis": "No effect on CLM-0345 relative to target_claim.",
+      "target_variable": "CLM-0345",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "PA-08",
@@ -552,7 +842,12 @@
       "type": "C",
       "target": "interaction_delta on high_activity_limited_progress",
       "source": "Implemented `high_activity_limited_progress`",
-      "status": "retired_inconclusive"
+      "status": "retired_inconclusive",
+      "claim_id": "CLM-0349",
+      "null_hypothesis": "No effect on CLM-0348 relative to target_claim.",
+      "target_variable": "CLM-0348",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "PA-09",
@@ -561,7 +856,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0350",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "positive",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "PA-10",
@@ -570,7 +870,12 @@
       "type": "M",
       "target": "range",
       "source": "Implemented `rvol_time_of_day`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0351",
+      "null_hypothesis": "No effect on range_atr relative to unconditional.",
+      "target_variable": "range_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "FL-01",
@@ -579,7 +884,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0352",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "event_direction",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "FL-02",
@@ -588,7 +898,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0353",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "event_direction",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "FL-03",
@@ -597,7 +912,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0354",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "event_direction",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "FL-04",
@@ -606,7 +926,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0355",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "event_direction",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "FL-05",
@@ -615,7 +940,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0356",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "positive",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "FL-06",
@@ -624,7 +954,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0357",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "positive",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "FL-07",
@@ -633,7 +968,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0358",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "negative",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "FL-08",
@@ -642,7 +982,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0359",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "positive",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "FL-09",
@@ -651,7 +996,12 @@
       "type": "C",
       "target": "lift_delta on `obv_cross`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0360",
+      "null_hypothesis": "No effect on CLM-0352 relative to target_claim.",
+      "target_variable": "CLM-0352",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "FL-10",
@@ -660,7 +1010,12 @@
       "type": "C",
       "target": "interaction_delta on `force_index`",
       "source": "Implemented `force_index`, `chaikin_oscillator`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0362",
+      "null_hypothesis": "No effect on CLM-0361 relative to target_claim.",
+      "target_variable": "CLM-0361",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "LQ-01",
@@ -669,7 +1024,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `close_location_volume_pressure`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0363",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "positive",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "LQ-02",
@@ -678,7 +1038,12 @@
       "type": "M",
       "target": "range",
       "source": "Implemented `close_location_volume_pressure`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0364",
+      "null_hypothesis": "No effect on range_atr relative to unconditional.",
+      "target_variable": "range_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "LQ-03",
@@ -687,7 +1052,12 @@
       "type": "M",
       "target": "range",
       "source": "Implemented `price_impact_proxy` (formula contract pending)",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0365",
+      "null_hypothesis": "No effect on range_atr relative to unconditional.",
+      "target_variable": "range_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "LQ-04",
@@ -696,7 +1066,12 @@
       "type": "C",
       "target": "interaction_delta on `momentum_threshold`",
       "source": "Implemented `price_impact_proxy`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0367",
+      "null_hypothesis": "No effect on CLM-0366 relative to target_claim.",
+      "target_variable": "CLM-0366",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "LQ-05",
@@ -705,7 +1080,12 @@
       "type": "M",
       "target": "abs_return",
       "source": "Implemented `volume_per_range`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0368",
+      "null_hypothesis": "No effect on abs_return_atr relative to unconditional.",
+      "target_variable": "abs_return_atr",
+      "expected_direction": "decrease",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "LQ-06",
@@ -714,7 +1094,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `confirmed_pivot_rejection`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0369",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "negative",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "LQ-07",
@@ -723,7 +1108,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `confirmed_pivot_rejection`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0370",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "positive",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "LQ-08",
@@ -734,7 +1124,12 @@
       "source": "Implemented `confirmed_pivot_rejection`, `close_location_volume_pressure`",
       "status": "retired_claim_mismatch",
       "blocker": "Only signal.confirmed_pivot_rejection_high was targeted; the premise covers confirmed-pivot rejection events on both sides.",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": "CLM-0371",
+      "null_hypothesis": "No effect on CLM-0369 relative to target_claim.",
+      "target_variable": "CLM-0369",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "LQ-09",
@@ -745,7 +1140,12 @@
       "source": "Implemented `volume_per_range`, `confirmed_pivot_rejection`",
       "status": "retired_claim_mismatch",
       "blocker": "Only signal.confirmed_pivot_rejection_high was targeted; the premise covers confirmed-pivot rejection events on both sides.",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": "CLM-0373",
+      "null_hypothesis": "No effect on CLM-0372 relative to target_claim.",
+      "target_variable": "CLM-0372",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "LQ-10",
@@ -754,7 +1154,12 @@
       "type": "C",
       "target": "interaction_delta on rejection event",
       "source": "Implemented `price_impact_proxy`, `volume_per_range`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0374",
+      "null_hypothesis": "No effect on CLM-0369 relative to target_claim.",
+      "target_variable": "CLM-0369",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "PR-01",
@@ -765,7 +1170,12 @@
       "source": "Existing",
       "status": "retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.candle_momentum is context role and role promotion is not authorized",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on barrier_net relative to the declared baseline for: `signal.candle_momentum` predicts continuation `barrier_net`.",
+      "target_variable": "barrier_net",
+      "expected_direction": "event_direction",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "PR-02",
@@ -776,7 +1186,12 @@
       "source": "Existing",
       "status": "retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.candle_rejection is context role and role promotion is not authorized",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on barrier_net relative to the declared baseline for: `signal.candle_rejection` predicts reversal `barrier_net`.",
+      "target_variable": "barrier_net",
+      "expected_direction": "event_direction",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "PR-03",
@@ -787,7 +1202,12 @@
       "source": "Existing",
       "status": "retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.candle_marubozu is context role and role promotion is not authorized",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on barrier_net relative to the declared baseline for: `signal.candle_marubozu` predicts continuation `barrier_net`.",
+      "target_variable": "barrier_net",
+      "expected_direction": "event_direction",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "PR-04",
@@ -796,7 +1216,12 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0375",
+      "null_hypothesis": "No effect on range_atr relative to matched_non_event.",
+      "target_variable": "range_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "PR-05",
@@ -807,7 +1232,12 @@
       "source": "Existing",
       "status": "retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.pattern_engulfing is context role and role promotion is not authorized",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on barrier_net relative to the declared baseline for: `signal.pattern_engulfing` predicts continuation `barrier_net` in its event direction.",
+      "target_variable": "barrier_net",
+      "expected_direction": "event_direction",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "PR-06",
@@ -818,7 +1248,12 @@
       "source": "Existing",
       "status": "retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.pattern_hammer is context role and role promotion is not authorized",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on barrier_net relative to the declared baseline for: `signal.pattern_hammer` predicts bullish reversal `barrier_net`.",
+      "target_variable": "barrier_net",
+      "expected_direction": "positive",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "PR-07",
@@ -829,7 +1264,12 @@
       "source": "Existing",
       "status": "retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.pattern_star is context role and role promotion is not authorized",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on barrier_net relative to the declared baseline for: `signal.pattern_star` predicts bearish reversal `barrier_net`.",
+      "target_variable": "barrier_net",
+      "expected_direction": "negative",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "PR-08",
@@ -840,7 +1280,12 @@
       "source": "Existing",
       "status": "retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.pattern_three_soldiers is context role and role promotion is not authorized",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on barrier_net relative to the declared baseline for: `signal.pattern_three_soldiers` predicts bullish continuation `barrier_net`.",
+      "target_variable": "barrier_net",
+      "expected_direction": "positive",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "PR-09",
@@ -851,7 +1296,12 @@
       "source": "Existing",
       "status": "retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.pattern_three_crows is context role and role promotion is not authorized",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on barrier_net relative to the declared baseline for: `signal.pattern_three_crows` predicts bearish continuation `barrier_net`.",
+      "target_variable": "barrier_net",
+      "expected_direction": "negative",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "PR-10",
@@ -860,7 +1310,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `chart_pattern`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0376",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "negative",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "ST-01",
@@ -869,7 +1324,12 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0377",
+      "null_hypothesis": "No effect on path_reaction relative to matched_non_event.",
+      "target_variable": "path_reaction",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "ST-02",
@@ -878,7 +1338,12 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0378",
+      "null_hypothesis": "No effect on path_reaction relative to matched_non_event.",
+      "target_variable": "path_reaction",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "ST-03",
@@ -887,7 +1352,12 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Existing (replacement for retired legacy `level.break` overlap)",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0379",
+      "null_hypothesis": "No effect on path_reaction relative to matched_non_event.",
+      "target_variable": "path_reaction",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "ST-04",
@@ -896,7 +1366,12 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0380",
+      "null_hypothesis": "No effect on path_reaction relative to matched_non_event.",
+      "target_variable": "path_reaction",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "ST-05",
@@ -905,7 +1380,12 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0381",
+      "null_hypothesis": "No effect on path_reaction relative to matched_non_event.",
+      "target_variable": "path_reaction",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "ST-06",
@@ -914,7 +1394,12 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0382",
+      "null_hypothesis": "No effect on path_reaction relative to matched_non_event.",
+      "target_variable": "path_reaction",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "ST-07",
@@ -923,7 +1408,12 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0383",
+      "null_hypothesis": "No effect on range_atr relative to matched_non_event.",
+      "target_variable": "range_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "ST-08",
@@ -932,7 +1422,12 @@
       "type": "C",
       "target": "interaction_delta on `donchian_breakout`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0384",
+      "null_hypothesis": "No effect on CLM-0383 relative to target_claim.",
+      "target_variable": "CLM-0383",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "ST-09",
@@ -941,7 +1436,12 @@
       "type": "C",
       "target": "lift_delta on `trend_continuation`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0386",
+      "null_hypothesis": "No effect on CLM-0385 relative to target_claim.",
+      "target_variable": "CLM-0385",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "ST-10",
@@ -950,7 +1450,12 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Implemented `equal_highs_lows`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0387",
+      "null_hypothesis": "No effect on path_reaction relative to matched_non_event.",
+      "target_variable": "path_reaction",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "PG-01",
@@ -959,7 +1464,12 @@
       "type": "M",
       "target": "range",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0388",
+      "null_hypothesis": "No effect on range_atr relative to unconditional.",
+      "target_variable": "range_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "PG-02",
@@ -968,7 +1478,12 @@
       "type": "M",
       "target": "abs_return",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0389",
+      "null_hypothesis": "No effect on abs_return_atr relative to unconditional.",
+      "target_variable": "abs_return_atr",
+      "expected_direction": "decrease",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "PG-03",
@@ -977,7 +1492,12 @@
       "type": "C",
       "target": "lift_delta on `trend_continuation`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0391",
+      "null_hypothesis": "No effect on CLM-0390 relative to target_claim.",
+      "target_variable": "CLM-0390",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "PG-04",
@@ -986,7 +1506,12 @@
       "type": "C",
       "target": "interaction_delta on `momentum_threshold`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0393",
+      "null_hypothesis": "No effect on CLM-0392 relative to target_claim.",
+      "target_variable": "CLM-0392",
+      "expected_direction": "decrease",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "PG-05",
@@ -995,7 +1520,12 @@
       "type": "C",
       "target": "interaction_delta on `range_expansion`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0395",
+      "null_hypothesis": "No effect on CLM-0394 relative to target_claim.",
+      "target_variable": "CLM-0394",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "PG-06",
@@ -1006,7 +1536,12 @@
       "source": "Implemented `measured_move_targets`",
       "status": "retired_claim_mismatch",
       "blocker": "The evaluated baseline was matched_non_event, not the premise's pending-target baseline.",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": "CLM-0396",
+      "null_hypothesis": "No effect on range_atr relative to matched_non_event.",
+      "target_variable": "range_atr",
+      "expected_direction": "decrease",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "PG-07",
@@ -1015,7 +1550,12 @@
       "type": "C",
       "target": "lift_delta on `ema_pair_cross`",
       "source": "Implemented `measured_move_targets`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0398",
+      "null_hypothesis": "No effect on CLM-0397 relative to target_claim.",
+      "target_variable": "CLM-0397",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "PG-08",
@@ -1026,7 +1566,12 @@
       "source": "Existing",
       "status": "retired_pre_outcome_blocker",
       "blocker": "one-bar progress change is not a published reading; magnitude contrast cannot be computed from the progress level alone",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on abs_return_atr relative to the declared baseline for: Positive one-bar `progress` change ranks higher forward `abs_return_atr` than negative change.",
+      "target_variable": "abs_return_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "PG-09",
@@ -1035,7 +1580,12 @@
       "type": "C",
       "target": "lift_delta on `macd_zero_cross`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0400",
+      "null_hypothesis": "No effect on CLM-0399 relative to target_claim.",
+      "target_variable": "CLM-0399",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "PG-10",
@@ -1044,7 +1594,12 @@
       "type": "S",
       "target": "path_reaction",
       "source": "Implemented `measured_move_targets`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0401",
+      "null_hypothesis": "No effect on path_reaction relative to matched_non_event.",
+      "target_variable": "path_reaction",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "PT-01",
@@ -1053,7 +1608,12 @@
       "type": "C",
       "target": "lift_delta on `momentum_zero_cross`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0403",
+      "null_hypothesis": "No effect on CLM-0402 relative to target_claim.",
+      "target_variable": "CLM-0402",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "PT-02",
@@ -1062,7 +1622,12 @@
       "type": "C",
       "target": "lift_delta on `momentum_zero_cross`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0404",
+      "null_hypothesis": "No effect on CLM-0402 relative to target_claim.",
+      "target_variable": "CLM-0402",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "PT-03",
@@ -1071,7 +1636,12 @@
       "type": "C",
       "target": "interaction_delta on `momentum_zero_cross`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0405",
+      "null_hypothesis": "No effect on CLM-0402 relative to target_claim.",
+      "target_variable": "CLM-0402",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "PT-04",
@@ -1080,7 +1650,12 @@
       "type": "C",
       "target": "interaction_delta on `momentum_zero_cross`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0406",
+      "null_hypothesis": "No effect on CLM-0402 relative to target_claim.",
+      "target_variable": "CLM-0402",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "PT-05",
@@ -1089,7 +1664,12 @@
       "type": "C",
       "target": "lift_delta on `momentum_threshold`",
       "source": "Implemented `run_length`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0408",
+      "null_hypothesis": "No effect on CLM-0407 relative to target_claim.",
+      "target_variable": "CLM-0407",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "PT-06",
@@ -1098,7 +1678,12 @@
       "type": "C",
       "target": "lift_delta on `trend_continuation`",
       "source": "Implemented `pullback_depth`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0410",
+      "null_hypothesis": "No effect on CLM-0409 relative to target_claim.",
+      "target_variable": "CLM-0409",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "PT-07",
@@ -1107,7 +1692,12 @@
       "type": "C",
       "target": "lift_delta on `trend_continuation`",
       "source": "Implemented `bar_overlap_ratio`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0411",
+      "null_hypothesis": "No effect on CLM-0409 relative to target_claim.",
+      "target_variable": "CLM-0409",
+      "expected_direction": "decrease",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "PT-08",
@@ -1118,7 +1708,12 @@
       "source": "Implemented `range_compression_ratio`",
       "status": "retired_evaluator_stop",
       "blocker": "Evaluator stop: error: the interaction claim has no evaluable in/out state entries (in=0, out=3200)",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": "CLM-0413",
+      "null_hypothesis": "No effect on CLM-0412 relative to target_claim.",
+      "target_variable": "CLM-0412",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "PT-09",
@@ -1127,7 +1722,12 @@
       "type": "C",
       "target": "lift_delta on `ema_pair_cross`",
       "source": "Implemented `bar_overlap_ratio`, `run_length`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0415",
+      "null_hypothesis": "No effect on CLM-0414 relative to target_claim.",
+      "target_variable": "CLM-0414",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "PT-10",
@@ -1136,7 +1736,12 @@
       "type": "C",
       "target": "lift_delta on `momentum_zero_cross`",
       "source": "Implemented `choppiness_index` (ADR required for log)",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0416",
+      "null_hypothesis": "No effect on CLM-0402 relative to target_claim.",
+      "target_variable": "CLM-0402",
+      "expected_direction": "decrease",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "CA-01",
@@ -1147,7 +1752,12 @@
       "source": "Existing panel; promotion required",
       "status": "retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.relative_strength_cross is diagnostic role and promotion is not authorized",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on barrier_net relative to the declared baseline for: Positive `signal.relative_strength_cross` predicts positive `barrier_net`.",
+      "target_variable": "barrier_net",
+      "expected_direction": "positive",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "CA-02",
@@ -1158,7 +1768,12 @@
       "source": "Existing panel; promotion required",
       "status": "retired_pre_outcome_blocker",
       "blocker": "direction claim requires a signal-role event; signal.lead_lag_cross is diagnostic role and promotion is not authorized",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on barrier_net relative to the declared baseline for: Positive `signal.lead_lag_cross` predicts positive `barrier_net`.",
+      "target_variable": "barrier_net",
+      "expected_direction": "positive",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "CA-03",
@@ -1167,7 +1782,12 @@
       "type": "M",
       "target": "range",
       "source": "Existing panel; promotion required",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0417",
+      "null_hypothesis": "No effect on range_atr relative to unconditional.",
+      "target_variable": "range_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "CA-04",
@@ -1178,7 +1798,12 @@
       "source": "Existing panel; promotion required",
       "status": "retired_pre_outcome_blocker",
       "blocker": "context claim subject co_movement is diagnostic role; promotion is not authorized",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on lift_delta relative to the declared baseline for: High `co_movement` reduces `signal.trend_continuation` directional lift relative to low.",
+      "target_variable": "lift_delta",
+      "expected_direction": "decrease",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "CA-05",
@@ -1189,7 +1814,12 @@
       "source": "Existing panel; promotion required",
       "status": "retired_claim_mismatch",
       "blocker": "Magnitude claim on diagnostic-role dispersion does not satisfy the signal/context role boundary.",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": "CLM-0418",
+      "null_hypothesis": "No effect on range_atr relative to unconditional.",
+      "target_variable": "range_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "CA-06",
@@ -1198,7 +1828,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `relative_strength_slope`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0419",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "positive",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "CA-07",
@@ -1207,7 +1842,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `leadership_rotation`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0420",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "sign_match",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "CA-08",
@@ -1216,7 +1856,12 @@
       "type": "C",
       "target": "interaction_delta on `ema_pair_cross`",
       "source": "Implemented `cross_asset_spread`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0422",
+      "null_hypothesis": "No effect on CLM-0421 relative to target_claim.",
+      "target_variable": "CLM-0421",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "CA-09",
@@ -1227,7 +1872,12 @@
       "source": "Existing panel; promotion required",
       "status": "retired_pre_outcome_blocker",
       "blocker": "subject/events relative_strength_cross and breadth_cross are diagnostic role; direction target and context claim require role promotion",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on lift_delta relative to the declared baseline for: `signal.relative_strength_cross` aligned with `signal.breadth_cross` has higher directional lift than disagreement.",
+      "target_variable": "lift_delta",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "CA-10",
@@ -1236,7 +1886,12 @@
       "type": "C",
       "target": "interaction_delta on `momentum_threshold`",
       "source": "Existing panel; promotion required",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0424",
+      "null_hypothesis": "No effect on CLM-0423 relative to target_claim.",
+      "target_variable": "CLM-0423",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "SE-01",
@@ -1245,7 +1900,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0425",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "sign_match",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "SE-02",
@@ -1254,7 +1914,12 @@
       "type": "M",
       "target": "range",
       "source": "Existing (replacement for retired `CELL-09` overlap)",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0426",
+      "null_hypothesis": "No effect on range_atr relative to matched_non_event.",
+      "target_variable": "range_atr",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "SE-03",
@@ -1263,7 +1928,12 @@
       "type": "C",
       "target": "lift_delta on `opening_range_breakout`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0427",
+      "null_hypothesis": "No effect on CLM-0425 relative to target_claim.",
+      "target_variable": "CLM-0425",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "SE-04",
@@ -1272,7 +1942,12 @@
       "type": "C",
       "target": "interaction_delta on `opening_range_breakout`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0428",
+      "null_hypothesis": "No effect on CLM-0426 relative to target_claim.",
+      "target_variable": "CLM-0426",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "SE-05",
@@ -1281,7 +1956,12 @@
       "type": "C",
       "target": "lift_delta on `opening_range_breakout`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0429",
+      "null_hypothesis": "No effect on CLM-0425 relative to target_claim.",
+      "target_variable": "CLM-0425",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "SE-06",
@@ -1290,7 +1970,12 @@
       "type": "C",
       "target": "lift_delta on `opening_range_fade`",
       "source": "Existing",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0431",
+      "null_hypothesis": "No effect on CLM-0430 relative to target_claim.",
+      "target_variable": "CLM-0430",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "SE-07",
@@ -1299,7 +1984,12 @@
       "type": "C",
       "target": "interaction_delta on `opening_range_breakout`",
       "source": "Implemented `time_of_day_baseline`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0432",
+      "null_hypothesis": "No effect on CLM-0426 relative to target_claim.",
+      "target_variable": "CLM-0426",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "SE-08",
@@ -1308,7 +1998,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `session_opening_gap`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0433",
+      "null_hypothesis": "No effect on CLM-0425 relative to target_claim.",
+      "target_variable": "CLM-0425",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "SE-09",
@@ -1319,7 +2014,12 @@
       "source": "Implemented `session_overlap`",
       "status": "retired_claim_mismatch",
       "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction on the high session_overlap side.",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": "CLM-0434",
+      "null_hypothesis": "No effect on CLM-0430 relative to target_claim.",
+      "target_variable": "CLM-0430",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "SE-10",
@@ -1328,7 +2028,12 @@
       "type": "D",
       "target": "barrier_net",
       "source": "Implemented `opening_range_extension`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0435",
+      "null_hypothesis": "No effect on barrier_net relative to matched_barrier.",
+      "target_variable": "barrier_net",
+      "expected_direction": "sign_match",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "CL-01",
@@ -1339,7 +2044,12 @@
       "source": "Existing `calendar_bucket`; promotion needed",
       "status": "retired_pre_outcome_blocker",
       "blocker": "context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on lift_delta relative to the declared baseline for: `calendar_bucket` Monday differs from other weekdays in `signal.ema_pair_cross` directional lift.",
+      "target_variable": "lift_delta",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "CL-02",
@@ -1350,7 +2060,12 @@
       "source": "Existing `calendar_bucket`; promotion needed",
       "status": "retired_pre_outcome_blocker",
       "blocker": "context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on lift_delta relative to the declared baseline for: `calendar_bucket` January differs from other months in `signal.momentum_zero_cross` directional lift.",
+      "target_variable": "lift_delta",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "CL-03",
@@ -1359,7 +2074,12 @@
       "type": "C",
       "target": "interaction_delta on `range_expansion`",
       "source": "Implemented `calendar_seasonality_baseline`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0437",
+      "null_hypothesis": "No effect on CLM-0436 relative to target_claim.",
+      "target_variable": "CLM-0436",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "CL-04",
@@ -1370,7 +2090,12 @@
       "source": "Implemented `calendar_seasonality_baseline`",
       "status": "retired_claim_mismatch",
       "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction.",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": "CLM-0439",
+      "null_hypothesis": "No effect on CLM-0438 relative to target_claim.",
+      "target_variable": "CLM-0438",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "CL-05",
@@ -1379,7 +2104,12 @@
       "type": "C",
       "target": "lift_delta on `opening_range_breakout`",
       "source": "Implemented `calendar_seasonality_baseline`",
-      "status": "retired_no_edge"
+      "status": "retired_no_edge",
+      "claim_id": "CLM-0441",
+      "null_hypothesis": "No effect on CLM-0440 relative to target_claim.",
+      "target_variable": "CLM-0440",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "CL-06",
@@ -1390,7 +2120,12 @@
       "source": "Implemented `calendar_seasonality_baseline`",
       "status": "retired_claim_mismatch",
       "blocker": "No month-turn condition is published; high calendar_seasonality_baseline was substituted as a proxy.",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": "CLM-0443",
+      "null_hypothesis": "No effect on CLM-0442 relative to target_claim.",
+      "target_variable": "CLM-0442",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.1
     },
     {
       "cell_id": "CL-07",
@@ -1402,7 +2137,12 @@
       "status": "retired_pre_outcome_blocker",
       "blocker": "signal.high_activity_resolution_break has zero events in the frozen model_dev cohort; no evaluable context target lift",
       "human_decision": "approved_retired_outcome_without_new_evidence",
-      "source_reconciliation": "Legacy signal.absorption_break renamed to canonical signal.high_activity_resolution_break; premise was a pre-outcome blocker and no outcome was executed."
+      "source_reconciliation": "Legacy signal.absorption_break renamed to canonical signal.high_activity_resolution_break; premise was a pre-outcome blocker and no outcome was executed.",
+      "claim_id": null,
+      "null_hypothesis": "No effect on lift_delta relative to the declared baseline for: Quarter-end versus mid-quarter changes `signal.high_activity_resolution_break` continuation lift.",
+      "target_variable": "lift_delta",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "CL-08",
@@ -1413,7 +2153,12 @@
       "source": "Existing `calendar_bucket`; promotion needed",
       "status": "retired_pre_outcome_blocker",
       "blocker": "context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": null,
+      "null_hypothesis": "No effect on lift_delta relative to the declared baseline for: Weekday `calendar_bucket` changes `signal.climax_reversal` reversal lift.",
+      "target_variable": "lift_delta",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.05
     },
     {
       "cell_id": "CL-09",
@@ -1424,7 +2169,12 @@
       "source": "Implemented `calendar_seasonality_baseline`",
       "status": "retired_claim_mismatch",
       "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction and an unrepresented high-volatility-month condition.",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": "CLM-0445",
+      "null_hypothesis": "No effect on CLM-0444 relative to target_claim.",
+      "target_variable": "CLM-0444",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.01
     },
     {
       "cell_id": "CL-10",
@@ -1435,7 +2185,12 @@
       "source": "Implemented `calendar_seasonality_baseline`",
       "status": "retired_claim_mismatch",
       "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction.",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "claim_id": "CLM-0447",
+      "null_hypothesis": "No effect on CLM-0446 relative to target_claim.",
+      "target_variable": "CLM-0446",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.01
     }
   ],
   "trend_closeout": "2026-12-18: all 10 primary trend cells and 4 support target claims failed the frozen model_dev screen; retired; no variant; evidence docs/reports/2026-12-18/model-premise-trend-wave.md",
@@ -1444,5 +2199,6 @@
   "final_closure": "docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md",
   "final_decisions": "docs/governance/2026-12-18/final-closure-decisions.md",
   "strategy_closure": "docs/reports/2026-12-18/strategy-research-closure.md",
-  "phase7_decision": "remain_on_frozen_price_core_no_production_migration_or_release"
+  "phase7_decision": "remain_on_frozen_price_core_no_production_migration_or_release",
+  "correction_reconciliation": "2026-12-19: full recorded search space (884 opportunities); full-search alpha 0.05/884; all recorded development verdicts remain fail/insufficient/stop (no pass existed, stricter correction cannot create one)."
 }

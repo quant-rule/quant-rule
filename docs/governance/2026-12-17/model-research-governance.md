@@ -2,7 +2,7 @@
 
 - Date: 2026-12-17 (UTC)
 - Status: Current Phase 0/1 governance contract
-- Approval: Human, 2026-12-19 (UTC), gap-closure decision record [`multi-model-gap-closure-decisions.md`](../../governance/2026-12-19/multi-model-gap-closure-decisions.md) (D1/D6/D9 and programme version 2)
+- Approval: Human, 2026-12-19 (UTC), gap-closure decision record [`multi-model-gap-closure-decisions.md`](../../governance/2026-12-19/multi-model-gap-closure-decisions.md) (D1/D6/D9 and programme version 2), and [`multi-model-gap-closure-2-decisions.md`](../../governance/2026-12-19/multi-model-gap-closure-2-decisions.md) (programme version 3 full-search correction)
 - Claim type: ADR (Architecture Decision)
 - Related: [`claim-contract.md`](../../model/2026-12-17/claim-contract.md), [`model-premise-campaign.md`](model-premise-campaign.md), [`model-research.md`](../../workflows/model-research.md)
 
@@ -12,9 +12,10 @@ The error-control objective is hierarchical family-wise error control (FWER)
 implemented as equal two-level Bonferroni unless a wave charter records a
 different pre-registered method approved by the Quant Validator before any
 confirmatory outcome. For `PROGRAM-2026-12-17-01` the family is the 15 ten-cell
-model families (150 primary cells): per-model alpha is `0.05 / 15` and
-per-premise alpha is `0.05 / 150`; exploratory cells receive no confirmatory
-credit. Within each model, the ten-cell within-model correction is the second
+model families (150 primary cells) **and the full recorded search ledger of
+884 opportunities**: per-model family alpha is `0.05 / 15` and the applied
+per-premise/full-search alpha is `0.05 / 884 = 0.00005656108597285068`
+(version 3); exploratory cells receive no confirmatory credit. Within each model, the ten-cell within-model correction is the second
 level; promotion requires the model primary family and the programme-wide
 correction to pass; one passing claim never overrides the family correction.
 
@@ -24,11 +25,15 @@ model-family acceptance rule, allocated alpha/error budget per wave, consumed
 budget, and a parent version. Adding a model or claim family creates a new
 programme version with its own explicitly allocated budget; it cannot inherit
 the original 15-model budget. Current programme: `PROGRAM-2026-12-17-01`
-version 2 (migration `0040_programme_search_space`), budget 0.05, model families 15,
-primary cells 150, full recorded search opportunities 884 (150 primary cells,
-147 remaining-wave registered claims including 28 support claims, 14 trend
-registered claims, 126 prior campaign cells, and 447 legacy validation records),
-consumed 0. The complete committed ledger is
+version 3 (migration `0041_programme_search_space_v3`; versions 1/2 remain
+immutable history), budget 0.05, model families 15, primary cells 150, full
+recorded search opportunities 884 (150 primary cells, 147 remaining-wave
+registered claims including 28 support claims, 14 trend registered claims, 126
+prior campaign cells, and 447 legacy validation records), consumed 0, applied
+full-search alpha `0.05 / 884 = 0.00005656108597285068`. Version 2 recorded the
+search ledger but its protocol evaluations used the historical 150-cell alpha;
+version 3 is the reconciled applied rule. No development pass existed under the
+historical alpha, so the stricter alpha cannot convert a disposition to pass. The complete committed ledger is
 `config/research/PROGRAM-2026-12-17-01/experiment-ledger.json`. Version 1 remains
 immutable history.
 

@@ -133,3 +133,14 @@ Stop and request human direction if the reconciliation would require changing
 the frozen dossier snapshot, accepting a claim/baseline, changing `price-core`,
 claiming an expert diagnosis/send, implementing queue architecture changes, or
 passing a gate/test that fails without an in-scope fix.
+
+## Addendum — 2026-12-19 bounded fan-out clarification
+
+The `VR-07` spot check and decisions above describe the tree before the merged
+gap-closure PR #1745 (`c18abf09`). That later merged change added an explicit
+in-worker fan-out semaphore (limit 4) and two-attempt per-model retry, with
+per-model idempotency and deterministic sorted fold; the gap-closure 2 work
+keeps and tests that implementation. Separate per-model RabbitMQ stage jobs and
+per-model leases remain the documented boundary. This addendum corrects the
+stale "no explicit fan-out semaphore" wording without rewriting the original
+reconciliation record.

@@ -30,6 +30,15 @@
             "per_row_base::ema_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -94,6 +103,15 @@
           "scope": "row",
           "tests": [
             "per_row_base::rsi_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -162,6 +180,15 @@
             "per_row_base::atr_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -224,6 +251,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::rvol_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -297,6 +333,15 @@
             "per_row_base_remaining_indicators::macd_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -361,6 +406,15 @@
           "scope": "row",
           "tests": [
             "per_row_base::pivots_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -429,6 +483,15 @@
             "context_golden::the_context_matches_the_golden_fixture"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -495,6 +558,15 @@
             "progression_golden::the_per_bar_fixture_matches_the_computed_series"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -557,6 +629,15 @@
           "scope": "row",
           "tests": [
             "per_row_base_remaining_indicators::adx_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -625,6 +706,15 @@
             "per_row_base_remaining_indicators::dmi_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -689,6 +779,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::vwap_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -762,6 +861,15 @@
             "per_row_extended_indicators::volume_profile_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -831,6 +939,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::volume_climax_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -904,6 +1021,15 @@
             "per_row_extended_indicators::absorption_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -973,6 +1099,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::volume_oscillator_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -1046,6 +1181,15 @@
             "per_row_extended_indicators::obv_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -1115,6 +1259,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::cmf_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -1188,6 +1341,15 @@
             "per_row_extended_indicators::mfi_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -1257,6 +1419,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::ad_line_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -1330,6 +1501,15 @@
             "per_row_extended_indicators::atr_term_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -1399,6 +1579,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::range_expansion_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -1472,6 +1661,15 @@
             "per_row_extended_indicators::mar_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -1541,6 +1739,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::keltner_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -1614,6 +1821,15 @@
             "per_row_extended_indicators::donchian_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -1683,6 +1899,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::swing_structure_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -1756,6 +1981,15 @@
             "per_row_extended_indicators::level_strength_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -1825,6 +2059,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::aroon_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -1898,6 +2141,15 @@
             "per_row_extended_indicators::bos_choch_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -1967,6 +2219,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::candle_anatomy_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -2040,6 +2301,15 @@
             "per_row_extended_indicators::candle_pattern_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -2109,6 +2379,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::gap_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -2182,6 +2461,15 @@
             "per_row_extended_indicators::path_efficiency_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -2251,6 +2539,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::direction_changes_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -2324,6 +2621,15 @@
             "per_row_extended_indicators::bars_since_extreme_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -2393,6 +2699,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::drawdown_atr_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -2466,6 +2781,15 @@
             "per_row_extended_indicators::range_position_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -2537,6 +2861,15 @@
             "per_row_panel_indicators::relative_strength_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -2601,6 +2934,15 @@
           "scope": "row",
           "tests": [
             "per_row_panel_indicators::lead_lag_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -2669,6 +3011,15 @@
             "per_row_panel_indicators::breadth_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -2733,6 +3084,15 @@
           "scope": "row",
           "tests": [
             "per_row_panel_indicators::co_movement_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -2801,6 +3161,15 @@
             "per_row_panel_indicators::dispersion_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -2865,6 +3234,15 @@
           "scope": "row",
           "tests": [
             "per_row_session_indicators::session_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -2933,6 +3311,15 @@
             "per_row_session_indicators::opening_range_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -2997,6 +3384,15 @@
           "scope": "row",
           "tests": [
             "per_row_session_indicators::overnight_intraday_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -3065,6 +3461,15 @@
             "per_row_session_indicators::session_range_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -3131,6 +3536,15 @@
             "per_row_session_indicators::calendar_bucket_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -3193,6 +3607,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::pivot_sequence_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -3265,6 +3688,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::fibonacci_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -3345,6 +3777,15 @@
             "per_row_extended_indicators::horizontal_band_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -3423,6 +3864,15 @@
             "per_row_extended_indicators::momentum_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -3492,6 +3942,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::volatility_asymmetry_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -3565,6 +4024,15 @@
             "per_row_extended_indicators::downside_risk_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -3634,6 +4102,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::supertrend_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -3707,6 +4184,15 @@
             "per_row_extended_indicators::ichimoku_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -3776,6 +4262,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::bollinger_bands_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -3849,6 +4344,15 @@
             "per_row_extended_indicators::chaikin_volatility_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -3916,6 +4420,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::stochastic_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -3989,6 +4502,15 @@
             "per_row_extended_indicators::cci_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -4058,6 +4580,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::tsi_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -4131,6 +4662,15 @@
             "per_row_extended_indicators::historical_extreme_range_ratio_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -4200,6 +4740,15 @@
             "per_row_extended_indicators::adverse_close_streak_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -4267,6 +4816,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::anchored_vwap_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -4340,6 +4898,15 @@
             "per_row_extended_indicators::rvol_time_of_day_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -4407,6 +4974,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::high_activity_limited_progress_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -4480,6 +5056,15 @@
             "per_row_extended_indicators::force_index_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -4551,6 +5136,15 @@
             "per_row_extended_indicators::chaikin_oscillator_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -4618,6 +5212,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::close_location_volume_pressure_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -4689,6 +5292,15 @@
             "per_row_extended_indicators::price_impact_proxy_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -4758,6 +5370,15 @@
             "per_row_extended_indicators::volume_per_range_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -4825,6 +5446,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::confirmed_pivot_rejection_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -4898,6 +5528,15 @@
             "per_row_extended_indicators::chart_pattern_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -4967,6 +5606,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::equal_highs_lows_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -5040,6 +5688,15 @@
             "per_row_extended_indicators::measured_move_targets_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -5111,6 +5768,15 @@
             "per_row_extended_indicators::run_length_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -5178,6 +5844,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::pullback_depth_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -5249,6 +5924,15 @@
             "per_row_extended_indicators::bar_overlap_ratio_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -5316,6 +6000,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::range_compression_ratio_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -5387,6 +6080,15 @@
             "per_row_extended_indicators::choppiness_index_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -5456,6 +6158,15 @@
             "per_row_panel_indicators::relative_strength_slope_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -5518,6 +6229,15 @@
           "scope": "row",
           "tests": [
             "per_row_panel_indicators::leadership_rotation_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -5586,6 +6306,15 @@
             "per_row_panel_indicators::cross_asset_spread_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -5648,6 +6377,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::time_of_day_baseline_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -5719,6 +6457,15 @@
             "per_row_extended_indicators::session_opening_gap_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -5788,6 +6535,15 @@
             "per_row_extended_indicators::session_overlap_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -5855,6 +6611,15 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::opening_range_extension_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -5928,6 +6693,15 @@
             "per_row_extended_indicators::calendar_seasonality_baseline_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_readings_preserve_length_and_finiteness",
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "row",
           "tests": [
@@ -5998,6 +6772,13 @@
           "scope": "row",
           "tests": [
             "per_row_base_events::level_test_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -6073,6 +6854,13 @@
             "per_row_base_events::level_cross_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -6144,6 +6932,13 @@
           "scope": "row",
           "tests": [
             "per_row_base_events::level_break_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -6218,6 +7013,13 @@
             "per_row_base_events::divergence_rsi_regular_bullish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -6286,6 +7088,13 @@
           "scope": "row",
           "tests": [
             "per_row_base_events::divergence_rsi_regular_bearish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -6358,6 +7167,13 @@
             "per_row_base_events::divergence_rsi_hidden_bullish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -6426,6 +7242,13 @@
           "scope": "row",
           "tests": [
             "per_row_base_events::divergence_rsi_hidden_bearish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -6498,6 +7321,13 @@
             "per_row_base_events::rsi_threshold_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -6566,6 +7396,13 @@
           "scope": "row",
           "tests": [
             "per_row_base_events::ema_pair_cross_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -6638,6 +7475,13 @@
             "per_row_base_events::ema_stack_change_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -6706,6 +7550,13 @@
           "scope": "row",
           "tests": [
             "per_row_base_events::rsi_zone_change_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -6778,6 +7629,13 @@
             "per_row_base_events::macd_line_signal_cross_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -6846,6 +7704,13 @@
           "scope": "row",
           "tests": [
             "per_row_base_events::macd_histogram_slope_flip_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -6918,6 +7783,13 @@
             "per_row_base_events::macd_zero_cross_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -6988,6 +7860,13 @@
             "per_row_base_events::di_cross_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -7056,6 +7935,13 @@
           "scope": "row",
           "tests": [
             "per_row_base_events::trend_continuation_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -7130,6 +8016,13 @@
             "per_row_event_compression::signal_compression_breakout_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -7198,6 +8091,13 @@
           "scope": "row",
           "tests": [
             "per_row_event_compression::signal_compression_range_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -7270,6 +8170,13 @@
             "per_row_event_compression::signal_compression_range_onset_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -7338,6 +8245,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_vwap_test_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -7410,6 +8324,13 @@
             "per_row_extended_session_events::level_vwap_cross_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -7478,6 +8399,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_vwap_break_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -7550,6 +8478,13 @@
             "events::extended::row_tests::divergence_vwap_regular_bullish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -7618,6 +8553,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_vwap_regular_bearish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -7690,6 +8632,13 @@
             "events::extended::row_tests::divergence_vwap_hidden_bullish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -7758,6 +8707,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_vwap_hidden_bearish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -7830,6 +8786,13 @@
             "per_row_extended_session_events::signal_vwap_reclaim_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -7898,6 +8861,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_vwap_rejection_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -7970,6 +8940,13 @@
             "per_row_extended_session_events::signal_vwap_slope_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -8038,6 +9015,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_profile_poc_test_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -8110,6 +9094,13 @@
             "per_row_extended_session_events::level_profile_vah_test_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -8178,6 +9169,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_profile_val_test_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -8250,6 +9248,13 @@
             "per_row_extended_session_events::level_profile_va_break_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -8318,6 +9323,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_profile_va_reentry_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -8390,6 +9402,13 @@
             "per_row_extended_session_events::divergence_profile_poc_bullish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -8458,6 +9477,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_profile_poc_bearish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -8530,6 +9556,13 @@
             "per_row_extended_session_events::signal_profile_va_breakout_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -8598,6 +9631,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_profile_poc_cross_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -8670,6 +9710,13 @@
             "per_row_extended_session_events::signal_profile_skew_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -8738,6 +9785,13 @@
           "scope": "row",
           "tests": [
             "events::extended::row_tests::signal_profile_concentration_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -8810,6 +9864,13 @@
             "per_row_extended_session_events::divergence_rvol_bullish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -8878,6 +9939,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_rvol_bearish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -8950,6 +10018,13 @@
             "per_row_extended_session_events::signal_rvol_expansion_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -9018,6 +10093,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_rvol_contraction_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -9090,6 +10172,13 @@
             "per_row_extended_session_events::signal_rvol_ratio_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -9158,6 +10247,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_climax_bullish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -9230,6 +10326,13 @@
             "per_row_extended_session_events::divergence_climax_bearish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -9298,6 +10401,13 @@
           "scope": "row",
           "tests": [
             "events::extended::row_tests::signal_climax_reversal_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -9371,6 +10481,13 @@
             "events::extended::row_tests::signal_climax_continuation_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -9439,6 +10556,13 @@
           "scope": "row",
           "tests": [
             "events::extended::row_tests::level_absorption_test_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -9511,6 +10635,13 @@
             "events::extended::row_tests::signal_absorption_break_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -9579,6 +10710,13 @@
           "scope": "row",
           "tests": [
             "events::extended::row_tests::signal_absorption_rejection_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -9651,6 +10789,13 @@
             "per_row_extended_session_events::signal_volume_oscillator_cross_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -9719,6 +10864,13 @@
           "scope": "row",
           "tests": [
             "events::extended::row_tests::divergence_obv_regular_bullish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -9791,6 +10943,13 @@
             "per_row_extended_session_events::divergence_obv_regular_bearish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -9859,6 +11018,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_obv_hidden_bullish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -9931,6 +11097,13 @@
             "events::extended::row_tests::divergence_obv_hidden_bearish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -9999,6 +11172,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_obv_cross_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -10071,6 +11251,13 @@
             "per_row_extended_session_events::signal_obv_slope_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -10139,6 +11326,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_cmf_regular_bullish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -10211,6 +11405,13 @@
             "per_row_extended_session_events::divergence_cmf_regular_bearish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -10279,6 +11480,13 @@
           "scope": "row",
           "tests": [
             "events::extended::row_tests::divergence_cmf_hidden_bullish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -10351,6 +11559,13 @@
             "per_row_extended_session_events::divergence_cmf_hidden_bearish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -10419,6 +11634,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_cmf_cross_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -10491,6 +11713,13 @@
             "per_row_extended_session_events::signal_cmf_threshold_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -10559,6 +11788,13 @@
           "scope": "row",
           "tests": [
             "events::extended::row_tests::divergence_mfi_regular_bullish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -10631,6 +11867,13 @@
             "events::extended::row_tests::divergence_mfi_regular_bearish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -10699,6 +11942,13 @@
           "scope": "row",
           "tests": [
             "events::extended::row_tests::divergence_mfi_hidden_bullish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -10771,6 +12021,13 @@
             "per_row_extended_session_events::divergence_mfi_hidden_bearish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -10839,6 +12096,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_mfi_threshold_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -10911,6 +12175,13 @@
             "per_row_extended_session_events::signal_mfi_zone_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -10979,6 +12250,13 @@
           "scope": "row",
           "tests": [
             "events::extended::row_tests::divergence_ad_regular_bullish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -11051,6 +12329,13 @@
             "per_row_extended_session_events::divergence_ad_regular_bearish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -11119,6 +12404,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_ad_cross_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -11191,6 +12483,13 @@
             "per_row_extended_session_events::level_keltner_test_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -11259,6 +12558,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_donchian_test_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -11331,6 +12637,13 @@
             "per_row_extended_session_events::level_strength_test_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -11399,6 +12712,13 @@
           "scope": "row",
           "tests": [
             "events::extended::row_signal_tests::level_wick_test_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -11471,6 +12791,13 @@
             "per_row_extended_session_events::level_gap_fill_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -11539,6 +12866,13 @@
           "scope": "family",
           "tests": [
             "level_events_golden::the_level_events_match_the_golden_fixture"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -11611,6 +12945,13 @@
             "per_row_extended_session_events::divergence_atr_bullish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -11679,6 +13020,13 @@
           "scope": "row",
           "tests": [
             "events::extended::row_tests::divergence_atr_bearish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -11751,6 +13099,13 @@
             "events::panel::row_tests::divergence_rs_regular_bullish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -11819,6 +13174,13 @@
           "scope": "row",
           "tests": [
             "events::panel::row_tests::divergence_rs_regular_bearish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -11891,6 +13253,13 @@
             "events::panel::row_tests::divergence_lead_lag_bullish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -11959,6 +13328,13 @@
           "scope": "row",
           "tests": [
             "events::panel::row_tests::divergence_lead_lag_bearish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -12031,6 +13407,13 @@
             "events::panel::row_tests::divergence_breadth_regular_bullish_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -12099,6 +13482,13 @@
           "scope": "row",
           "tests": [
             "events::panel::row_tests::divergence_breadth_regular_bearish_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -12171,6 +13561,13 @@
             "events::extended::row_signal_tests::signal_atr_compression_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -12239,6 +13636,13 @@
           "scope": "row",
           "tests": [
             "events::extended::row_signal_tests::signal_atr_expansion_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -12311,6 +13715,13 @@
             "events::extended::row_signal_tests::signal_atr_regime_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -12379,6 +13790,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_range_expansion_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -12451,6 +13869,13 @@
             "per_row_extended_session_events::signal_range_contraction_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -12519,6 +13944,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_mar_regime_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -12591,6 +14023,13 @@
             "per_row_extended_session_events::signal_keltner_breakout_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -12659,6 +14098,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_keltner_position_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -12731,6 +14177,13 @@
             "per_row_extended_session_events::signal_donchian_breakout_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -12799,6 +14252,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_donchian_position_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -12871,6 +14331,13 @@
             "per_row_extended_session_events::signal_structure_change_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -12939,6 +14406,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_strength_change_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -13011,6 +14485,13 @@
             "per_row_extended_session_events::signal_aroon_cross_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -13079,6 +14560,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_aroon_osc_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -13151,6 +14639,13 @@
             "events::extended::row_signal_tests::signal_candle_momentum_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -13219,6 +14714,13 @@
           "scope": "row",
           "tests": [
             "events::extended::row_signal_tests::signal_candle_rejection_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -13291,6 +14793,13 @@
             "per_row_extended_session_events::signal_candle_doji_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -13359,6 +14868,13 @@
           "scope": "row",
           "tests": [
             "events::extended::row_signal_tests::signal_candle_marubozu_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -13431,6 +14947,13 @@
             "event_validation::extended_and_session_events_match_their_fixtures"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -13499,6 +15022,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_pattern_inside_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -13571,6 +15101,13 @@
             "per_row_extended_session_events::signal_pattern_outside_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -13639,6 +15176,13 @@
           "scope": "row",
           "tests": [
             "events::extended::row_signal_tests::signal_pattern_hammer_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -13711,6 +15255,13 @@
             "events::extended::row_signal_tests::signal_pattern_star_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -13779,6 +15330,13 @@
           "scope": "row",
           "tests": [
             "events::extended::row_signal_tests::signal_pattern_three_soldiers_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -13851,6 +15409,13 @@
             "events::extended::row_signal_tests::signal_pattern_three_crows_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -13919,6 +15484,13 @@
           "scope": "row",
           "tests": [
             "events::extended::row_signal_tests::signal_gap_continuation_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -13991,6 +15563,13 @@
             "events::extended::row_signal_tests::signal_gap_fade_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -14059,6 +15638,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_path_efficiency_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -14131,6 +15717,13 @@
             "per_row_extended_session_events::signal_direction_changes_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -14199,6 +15792,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_extreme_new_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -14271,6 +15871,13 @@
             "per_row_extended_session_events::signal_extreme_stale_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -14339,6 +15946,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_drawdown_threshold_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -14411,6 +16025,13 @@
             "per_row_extended_session_events::signal_drawdown_recovery_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -14479,6 +16100,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_range_position_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -14551,6 +16179,13 @@
             "events::panel::row_tests::signal_relative_strength_cross_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -14619,6 +16254,13 @@
           "scope": "row",
           "tests": [
             "events::panel::row_tests::signal_lead_lag_cross_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -14691,6 +16333,13 @@
             "events::panel::row_tests::signal_breadth_cross_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -14759,6 +16408,13 @@
           "scope": "row",
           "tests": [
             "events::panel::row_tests::signal_co_movement_cross_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -14831,6 +16487,13 @@
             "events::panel::row_tests::signal_dispersion_cross_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -14899,6 +16562,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_session_open_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -14971,6 +16641,13 @@
             "per_row_extended_session_events::signal_session_close_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -15039,6 +16716,13 @@
           "scope": "row",
           "tests": [
             "events::session::row_tests::signal_opening_range_breakout_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -15111,6 +16795,13 @@
             "per_row_extended_session_events::signal_opening_range_fade_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -15179,6 +16870,13 @@
           "scope": "row",
           "tests": [
             "events::session::row_tests::signal_overnight_continuation_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -15251,6 +16949,13 @@
             "events::session::row_tests::signal_overnight_fade_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -15319,6 +17024,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_session_range_expansion_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -15391,6 +17103,13 @@
             "events::session::row_tests::signal_session_range_contraction_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -15459,6 +17178,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_bos_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -15531,6 +17257,13 @@
             "per_row_extended_session_events::level_choch_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -15599,6 +17332,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_session_vwap_test_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -15671,6 +17411,13 @@
             "per_row_extended_session_events::level_opening_range_test_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -15739,6 +17486,13 @@
           "scope": "row",
           "tests": [
             "events::session::row_tests::signal_opening_range_sweep_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -15811,6 +17565,13 @@
             "events::session::row_tests::signal_opening_range_sweep_control_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -15879,6 +17640,13 @@
           "scope": "family",
           "tests": [
             "retest_events_golden::the_retest_events_match_the_golden_fixture"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -15951,6 +17719,13 @@
             "per_row_extended_session_events::signal_lower_high_sequence_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -16019,6 +17794,13 @@
           "scope": "row",
           "tests": [
             "per_row_extended_session_events::signal_lower_low_sequence_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -16093,6 +17875,13 @@
             "per_row_extended_session_events::level_fib_test_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -16162,6 +17951,13 @@
           "scope": "row",
           "tests": [
             "per_row_extended_session_events::level_band_test_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -16240,6 +18036,13 @@
             "events::extended::families::tests::momentum_zero_cross_row_contract",
             "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
             "events::extended::families::tests::price_core_events_publish_registered_records"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -16324,6 +18127,13 @@
             "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -16404,6 +18214,13 @@
             "events::extended::families::tests::momentum_slope_flip_row_contract",
             "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
             "events::extended::families::tests::price_core_events_publish_registered_records"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -16488,6 +18305,13 @@
             "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -16568,6 +18392,13 @@
             "events::extended::families::tests::volatility_asymmetry_low_row_contract",
             "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
             "events::extended::families::tests::price_core_events_publish_registered_records"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -16652,6 +18483,13 @@
             "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -16732,6 +18570,13 @@
             "events::extended::families::tests::risk_contraction_row_contract",
             "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
             "events::extended::families::tests::price_core_events_publish_registered_records"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -16816,6 +18661,13 @@
             "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -16896,6 +18748,13 @@
             "events::extended::trend_volatility::tests::bollinger_breakout_emits_both_directions",
             "events::extended::tests::appending_future_bars_does_not_change_past_events",
             "events::extended::tests::repeated_computation_is_identical"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -16980,6 +18839,13 @@
             "events::extended::tests::repeated_computation_is_identical"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -17062,6 +18928,13 @@
             "events::extended::tests::repeated_computation_is_identical"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -17136,6 +19009,13 @@
             "per_row_extended_session_events::signal_stochastic_cross_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -17204,6 +19084,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_cci_threshold_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -17276,6 +19163,13 @@
             "per_row_extended_session_events::signal_tsi_cross_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -17344,6 +19238,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_anchored_vwap_reclaim_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -17416,6 +19317,13 @@
             "per_row_extended_session_events::signal_high_activity_limited_progress_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -17484,6 +19392,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_high_activity_resolution_break_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -17556,6 +19471,13 @@
             "per_row_extended_session_events::signal_high_activity_resolution_rejection_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -17624,6 +19546,13 @@
           "scope": "family",
           "tests": [
             "level_events_golden::the_level_events_match_the_golden_fixture"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -17696,6 +19625,13 @@
             "per_row_extended_session_events::signal_force_index_cross_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -17764,6 +19700,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_confirmed_pivot_rejection_high_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -17836,6 +19779,13 @@
             "per_row_extended_session_events::signal_confirmed_pivot_rejection_low_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -17904,6 +19854,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_chart_pattern_breakout_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -17976,6 +19933,13 @@
             "per_row_extended_session_events::level_equal_highs_lows_test_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -18044,6 +20008,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_measured_move_target_hit_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {
@@ -18116,6 +20087,13 @@
             "per_row_extended_session_events::level_measured_move_target_test_row_contract"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -18186,6 +20164,13 @@
             "event_validation::extended_and_session_events_match_their_fixtures"
           ]
         },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
         "edge": {
           "scope": "family",
           "tests": [
@@ -18254,6 +20239,13 @@
           "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_opening_range_extension_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
           ]
         },
         "edge": {

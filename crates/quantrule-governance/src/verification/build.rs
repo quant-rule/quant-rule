@@ -11,11 +11,12 @@ use super::evidence;
 use super::json::Json;
 
 /// Evidence classes in the manifest order.
-pub(super) const CLASSES: [&str; 11] = [
+pub(super) const CLASSES: [&str; 12] = [
     "formula",
     "causality",
     "determinism",
     "golden",
+    "property",
     "edge",
     "availability",
     "no_double_count",
@@ -212,6 +213,18 @@ fn indicator_entry(indicator: &Value, claims: &BTreeMap<String, Value>, events: 
     map.set("causality", family_tests[0].clone());
     map.set("determinism", family_tests[1].clone());
     map.set("golden", family_tests[2].clone());
+    map.set(
+        "property",
+        slot(
+            "family",
+            tests_of(&[
+                "domain_properties::domain_readings_preserve_length_and_finiteness",
+                "domain_properties::domain_readings_are_causal_and_deterministic",
+                "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+                "domain_properties::domain_events_handle_edge_cases",
+            ]),
+        ),
+    );
     map.set("edge", family_tests[3].clone());
     // Arithmetic evidence is the numeric row contract or golden fixture, not a
     // governance gate. A checker proves the registry parses; it does not prove
@@ -349,6 +362,16 @@ fn event_entry(
             "family",
             evidence::event_golden_override(&ident)
                 .map_or_else(|| tests_of(event_golden(event)), tests_of),
+        ),
+    );
+    map.set(
+        "property",
+        slot(
+            "family",
+            tests_of(&[
+                "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+                "domain_properties::domain_events_handle_edge_cases",
+            ]),
         ),
     );
     let mut edge = tests_of(evidence::EVENT_EDGE_TESTS);

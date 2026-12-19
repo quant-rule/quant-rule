@@ -135,3 +135,13 @@ is re-registered. The remaining work item is a wave-scoped execution protocol
 and approval (confirmation allocation D6, frozen protocol, and human gate),
 while keeping `model:price-core@2026-12-13` and `MODEL-2026-12-15-01` frozen.
 No confirmation data has been opened.
+
+## Addendum — 2026-12-19 full-search correction reconciliation
+
+The pre-outcome screening paragraph above records the campaign correction as
+the original 150-cell two-level Bonferroni alpha (`0.05/150`). Programme version
+3 (migration `0041_programme_search_space_v3`) reconciles the applied
+programme-wide correction to the full recorded search ledger
+`0.05/884 = 0.00005656108597285068`; the 150 hypotheses, outcome evidence, and
+retired dispositions are unchanged, and no development pass existed under the
+historical alpha. See `docs/governance/2026-12-19/multi-model-gap-closure-2-decisions.md`.

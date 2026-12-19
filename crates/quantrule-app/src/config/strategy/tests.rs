@@ -333,6 +333,44 @@ mod typed_v2 {
         owner_model: "trend",
     };
 
+    static LIQUIDITY_PRESSURE: ClaimMeta = ClaimMeta {
+        claim_id: "CLM-0252",
+        subject: "close_location_volume_pressure",
+        kind: "indicator",
+        claim_type: "magnitude",
+        eligible: true,
+        trust_grade: Some("B"),
+        acceptance_status: "accepted",
+        predictive_status: "pass",
+        source_column: Some("close_location_volume_pressure"),
+        units: Some("ratio"),
+        timeframes: &["1h"],
+        horizon_bars: Some(20),
+        model_version: "model:liquidity@2026-12-17",
+        source_version: "test",
+        definition_sha256: "test",
+        owner_model: "liquidity",
+    };
+
+    static PRICE_IMPACT: ClaimMeta = ClaimMeta {
+        claim_id: "CLM-0253",
+        subject: "price_impact_proxy",
+        kind: "indicator",
+        claim_type: "magnitude",
+        eligible: true,
+        trust_grade: Some("B"),
+        acceptance_status: "accepted",
+        predictive_status: "pass",
+        source_column: Some("price_impact_proxy"),
+        units: Some("ratio"),
+        timeframes: &["1h"],
+        horizon_bars: Some(20),
+        model_version: "model:liquidity@2026-12-17",
+        source_version: "test",
+        definition_sha256: "test",
+        owner_model: "liquidity",
+    };
+
     static TEST_TREND_DIRECTION: ClaimMeta = ClaimMeta {
         claim_id: "CLM-9100",
         subject: "signal.ema_pair_cross",
@@ -447,6 +485,41 @@ mod typed_v2 {
             error.to_string().contains("claim-timeframe-mismatch"),
             "{error}"
         );
+    }
+
+    #[test]
+    fn a_related_claim_composition_requires_an_explicit_pair() {
+        fn lookup_pair(claim_id: &str) -> Option<&'static ClaimMeta> {
+            if claim_id == "CLM-0252" {
+                Some(&LIQUIDITY_PRESSURE)
+            } else if claim_id == "CLM-0253" {
+                Some(&PRICE_IMPACT)
+            } else if claim_id == "CLM-9100" {
+                Some(&TEST_TREND_DIRECTION)
+            } else {
+                None
+            }
+        }
+        let mut value = v12_valid();
+        value["models"] = json!(["model:liquidity@2026-12-17", "model:trend@2026-12-17"]);
+        value["model_baselines"] = json!({
+            "model:liquidity@2026-12-17": "MODEL-LIQUIDITY-TEST-01",
+            "model:trend@2026-12-17": "MODEL-TREND-TEST-01"
+        });
+        value["entry"] = json!([
+            {"kind": "event", "claim_id": "CLM-9100", "timeframe": "1h", "event_type": 3, "subtype": 2, "source": 1, "event_code": 9, "direction": 1},
+            {"kind": "measurement", "claim_id": "CLM-0252", "timeframe": "1h", "operator": "gte", "value": 1.0},
+            {"kind": "measurement", "claim_id": "CLM-0253", "timeframe": "1h", "operator": "gte", "value": 1.0}
+        ]);
+        let error = parse_with_lookup(&value, "strategy.json", &lookup_pair)
+            .expect_err("related claims require a composition pair");
+        assert!(
+            error.to_string().contains("claim-composition-policy"),
+            "{error}"
+        );
+        value["claim_compositions"] = json!([["CLM-0252", "CLM-0253"]]);
+        parse_with_lookup(&value, "strategy.json", &lookup_pair)
+            .expect("the declared composition pair parses");
     }
 
     fn typed_valid() -> serde_json::Value {

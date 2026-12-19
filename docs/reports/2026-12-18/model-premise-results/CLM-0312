@@ -1,0 +1,78 @@
+{
+  "alpha": 0.05,
+  "baseline": "matched_non_event",
+  "campaign_verdict": "fail",
+  "claim_id": "CLM-0312",
+  "claim_type": "magnitude",
+  "clusters": 1626,
+  "corrected_alpha": 0.0003333333333333334,
+  "cost_bps": 0.0,
+  "coverage": 0.09059003509613943,
+  "criteria": {
+    "calibration": null,
+    "min_effect": 0.1
+  },
+  "effect": 0.1444603079999247,
+  "effect_lcb": 0.03220172335451822,
+  "effect_lcb_corrected": -0.06103674452024571,
+  "effect_ratio": 1.028121058562303,
+  "effect_ucb": 0.2567188926453312,
+  "effect_ucb_corrected": 0.34995736052009513,
+  "expected_direction": "increase",
+  "horizon_bars": 20,
+  "instruments": [
+    {
+      "mean": 5.147928532800995,
+      "n": 780,
+      "name": "BTCUSDT-2018",
+      "rank_ic": -0.07325668456417771
+    },
+    {
+      "mean": 5.579773141879331,
+      "n": 789,
+      "name": "BTCUSDT-2019",
+      "rank_ic": 0.02701702779340513
+    },
+    {
+      "mean": 5.190182259643423,
+      "n": 748,
+      "name": "BTCUSDT-2020",
+      "rank_ic": 0.0338207745506749
+    },
+    {
+      "mean": 5.142807572684051,
+      "n": 383,
+      "name": "EURUSD-2018",
+      "rank_ic": -0.052190121683126346
+    },
+    {
+      "mean": 5.251544429413831,
+      "n": 320,
+      "name": "EURUSD-2019",
+      "rank_ic": 0.06321285684850178
+    }
+  ],
+  "lcb_method": "cluster_contrast",
+  "limitations": [
+    "Magnitude and risk claims are evaluated on the recorded readings/events; no execution or P&L.",
+    "Rank and ratio metrics are descriptive; the calibration threshold is the pre-registered criterion.",
+    "A missing reading or a non-positive ATR yields no entry, not a fabricated zero."
+  ],
+  "metric": "range_atr",
+  "monotonicity": null,
+  "n": 3020,
+  "partition": "model_dev",
+  "primary_cells": 150,
+  "random_p": 0.010994502748625687,
+  "rank_ic": null,
+  "rank_ic_lcb": null,
+  "rank_ic_lcb_corrected": null,
+  "schema": "quantrule.model-claim/v1",
+  "seed": 0,
+  "stability": null,
+  "target_claim": null,
+  "top_bottom_ratio": null,
+  "top_bottom_ratio_lcb": null,
+  "top_bottom_ratio_lcb_corrected": null,
+  "verdict": "pass"
+}

@@ -14,12 +14,16 @@
   "primary_cells": 10,
   "alpha": 0.05,
   "model_family_alpha": 0.0033333333333333335,
-  "corrected_alpha": 0.0003333333333333334,
+  "corrected_alpha": 5.656108597285068e-05,
   "correction": {
-    "method": "two-level equal Bonferroni",
+    "method": "hierarchical FWER Bonferroni over the full recorded search ledger",
     "model_families": 15,
     "premises_per_family": 10,
-    "programme_premises": 150
+    "programme_premises": 150,
+    "recorded_opportunities": 884,
+    "per_model_alpha": 0.0033333333333333335,
+    "per_premise_alpha": 5.656108597285068e-05,
+    "full_search_alpha": 5.656108597285068e-05
   },
   "instruments": [
     "BTCUSDT",
@@ -196,20 +200,21 @@
     {
       "premise_id": "PG-08",
       "claim_id": null,
-      "claim_type": "M",
+      "claim_type": "magnitude",
       "status": "closed_retired_pre_outcome_blocker",
       "blocker": "one-bar progress change is not a published reading; magnitude contrast cannot be computed from the progress level alone",
       "hypothesis": "Positive one-bar `progress` change ranks higher forward `abs_return_atr` than negative change.",
       "final_disposition": "human_approved_closed",
       "resolution": "retired_pre_outcome_blocker",
-      "null_hypothesis": "No effect on undefined relative to the declared baseline.",
+      "null_hypothesis": "No effect on abs_return_atr relative to the declared baseline for: Positive one-bar `progress` change ranks higher forward `abs_return_atr` than negative change.",
       "expected_direction": "increase",
       "min_effect": 0.05,
       "minimum_meaningful_effect": 0.05,
       "evaluation_population": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
       "minimum_evidence": "Pre-registered minimum sample, coverage, controls, and one-shot validation before any claim acceptance.",
       "budget": "one evaluator pass per cell; 10 primary cells; no retune or variant after a result",
-      "target_variable": "M"
+      "target_variable": "abs_return_atr",
+      "charter_status": "complete_pre_outcome_retired"
     },
     {
       "premise_id": "PG-09",
@@ -285,5 +290,10 @@
   "evaluation_population": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
   "minimum_evidence": "Pre-registered minimum sample, coverage, controls, and one-shot validation before any claim acceptance.",
   "budget": "one evaluator pass per cell; 10 primary cells; no retune or variant after a result",
-  "preregistered_at": "2026-12-18T00:00:00Z"
+  "preregistered_at": "2026-12-18T00:00:00Z",
+  "experiment_ledger": {
+    "ledger": "config/research/PROGRAM-2026-12-17-01/experiment-ledger.json",
+    "config_hash": "sha256:64fddb3d97fa45057e7ee520424de317d5f923c251ddacd8f066b4330a069ea2",
+    "code_hash": "sha256:1a9595a6000283fb214657c344f8be0190993ec12827c66cdfdda21185a21bc0"
+  }
 }

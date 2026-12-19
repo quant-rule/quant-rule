@@ -102,14 +102,13 @@ pub fn claims_require_composition_evidence(left: &str, right: &str) -> bool {
     };
     let related = left_relationship.related_claims.contains(&right)
         || right_relationship.related_claims.contains(&left);
-    let overlapping = !left_relationship.semantic_overlap.is_empty()
-        || !right_relationship.semantic_overlap.is_empty();
-    let policy = left_relationship.composition_policy == "explicit_evidence_required"
-        || right_relationship.composition_policy == "explicit_evidence_required";
-    related
-        || (overlapping
-            && left_relationship.primitive_family == right_relationship.primitive_family)
-        || (policy && left_relationship.primitive_family == right_relationship.primitive_family)
+    let explicitly_overlaps = left_relationship
+        .semantic_overlap
+        .contains(&right_relationship.subject)
+        || right_relationship
+            .semantic_overlap
+            .contains(&left_relationship.subject);
+    related || explicitly_overlaps
 }
 
 /// One registered event identity.

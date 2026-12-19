@@ -10,7 +10,7 @@
 
 ## 1. Purpose and boundary
 
-Execute each frozen wave protocol once on the `model_dev` cohort after the trend wave, using the deterministic composed evaluation bundles (`evaluation-bundle` output under `/home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/`), with seed 0, 20-bar horizon, 0 bps costs, 2,000 random/shuffle draws, and declared 150-cell correction. No `model_validation`, `model_confirmation`, strategy, or portfolio partition was accessed; no claim was accepted, no baseline changed, and `model:price-core@2026-12-13` / `MODEL-2026-12-15-01` remain frozen. Sequential same-agent verification is not independent Quant Validator review.
+Execute each frozen wave protocol once on the `model_dev` cohort after the trend wave, using deterministic composed evaluation bundles whose manifests and raw claim results are committed under `docs/reports/2026-12-18/model-premise-results/` (historical evaluation used the 150-cell alpha; version 3 reconciles the full recorded search ledger `0.05/884 = 0.00005656108597285068`), with seed 0, 20-bar horizon, 0 bps costs, and 2,000 random/shuffle draws. No `model_validation`, `model_confirmation`, strategy, or portfolio partition was accessed; no claim was accepted, no baseline changed, and `model:price-core@2026-12-13` / `MODEL-2026-12-15-01` remain frozen. Sequential same-agent verification is not independent Quant Validator review.
 
 ## 2. Method and evaluator notes
 
@@ -358,3 +358,18 @@ See [`wp5-review-remediation.md`](wp5-review-remediation.md) for the 12 semantic
 ## 6. Final closure
 
 All 150 premises have final dispositions. The 37 blocked/unresolved remaining cells are closed as human-approved retired outcomes without new evidence; see [`programme-2026-12-17-01-final-closure.md`](programme-2026-12-17-01-final-closure.md).
+
+
+## 7. Version 3 reconciliation and committed evidence
+
+Programme version 3 (migration `0041_programme_search_space_v3`) records the
+full recorded search ledger correction `0.05/884 = 0.00005656108597285068`
+across all 15 protocols, `claims.json`, and the programme decision records.
+The historical raw claim results under
+`docs/reports/2026-12-18/model-premise-results/` were generated with the
+original 150-cell alpha; all 147 remaining-wave registered claims have
+fail/insufficient/stop outcomes, so the stricter correction cannot create a
+development pass. Evaluation bundle manifests are committed alongside the
+claim results; the external raw evaluation bundles remain historical inputs and
+the result files are the repository evidence. No claim was accepted, no
+baseline changed, and no confirmation partition was accessed.

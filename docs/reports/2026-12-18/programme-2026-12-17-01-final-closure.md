@@ -47,8 +47,29 @@ The 21 pre-outcome blockers below are retired under the frozen stop rule; no cla
 ## 3. Closure rule and immutable history
 
 The preregistration manifest `config/research/PROGRAM-2026-12-17-01/program.json`
-retains its initial `preregistered_pending_development_no_outcome_access` status
-as frozen preregistration metadata; the programme closure status is recorded in
-`claims.json`, all 15 protocols, the human decision record, and this report.
+retains `preregistration_status: preregistered_pending_development_no_outcome_access`
+as frozen history and records the reconciled closure status in `status`
+(`closed_all_premises_resolved_no_accepted_claim`) at programme version 3
+(migration `0041_programme_search_space_v3`). The programme closure status is
+also recorded in `claims.json`, all 15 protocols, the human decision record,
+and this report.
 
 A retired human-approved outcome is a closed programme result, not a claim acceptance or new statistical evidence. The mechanical outcomes in `docs/registry/validation.json` remain immutable; mutable protocols, inventory, reports, and relationship scopes record the final closure. No failed or blocked premise is re-run as a variant.
+
+
+## 4. Version 3 reconciliation and evidence preservation
+
+- Programme version 3 (migration `0041_programme_search_space_v3`) records the
+  full recorded search ledger correction `0.05/884 = 0.00005656108597285068`;
+  historical raw claim outputs were generated under the 150-cell alpha and
+  remain as evidence. All 147 remaining-wave claims and 14 trend claims have
+  fail/insufficient/stop outcomes, so the stricter alpha cannot create a pass.
+- The 21 pre-outcome blocker cells now carry concrete `null_hypothesis`,
+  `target_variable`, and `expected_direction` fields in protocols, claims
+  inventory, and ledger payloads; their retired dispositions are unchanged.
+- Raw claim results and evaluation manifests are committed under
+  `docs/reports/2026-12-18/model-premise-results/`; the ledger `result_ref`
+  fields are repository-relative and the 150-cell summary is
+  `cell-results.json`.
+- No claim was accepted, no baseline changed, and no confirmation partition was
+  accessed.

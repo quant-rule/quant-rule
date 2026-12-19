@@ -60,7 +60,8 @@
         "availability",
         "events",
         "tests",
-        "status"
+        "status",
+        "implementation_revision"
       ],
       "additionalProperties": false,
       "properties": {
@@ -110,7 +111,8 @@
           "minItems": 1,
           "uniqueItems": true
         },
-        "status": { "$ref": "#/$defs/status" }
+        "status": { "$ref": "#/$defs/status" },
+        "implementation_revision": { "type": "string", "minLength": 1 }
       }
     },
     "event": {
@@ -127,7 +129,8 @@
         "formula",
         "parameters",
         "tests",
-        "status"
+        "status",
+        "implementation_revision"
       ],
       "additionalProperties": false,
       "properties": {
@@ -174,7 +177,8 @@
           "minItems": 1,
           "uniqueItems": true
         },
-        "status": { "$ref": "#/$defs/status" }
+        "status": { "$ref": "#/$defs/status" },
+        "implementation_revision": { "type": "string", "minLength": 1 }
       }
     },
     "parameter": {

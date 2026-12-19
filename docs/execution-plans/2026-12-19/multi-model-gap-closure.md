@@ -176,3 +176,29 @@ architecture change beyond the approved scope.
 | V38 | Pass | Computation dependencies, semantic overlap, evidence dependence and composition policy are separate fields; old mixed classification removed. |
 | V39 | Pass | High-activity observation and resolution have separate `available_at`; causality fixtures pass. |
 | V40 | Pass | Tests distinguish real 15-model plan/fold from synthetic 15-job worker fan-out; actual two-model worker integration passes. |
+
+
+## Superseding corrections — multi-model-gap-closure-2 (2026-12-19)
+
+- `MG-05` / `V19` / `V29`: version 2 recorded the 884-opportunity search space
+  but the protocols/evaluator used the 150-cell alpha. Programme version 3
+  (migration `0041_programme_search_space_v3`) records and applies the
+  full-search alpha `0.05/884 = 0.00005656108597285068`; protocols, claims,
+  reports, and the governance checker now agree. All recorded development
+  verdicts remain fail/insufficient/stop.
+- `V03` / `V15` / `V25` / `V30`: `contracts.json` now matches
+  `claim-relationships.json` and the indicator/validation registries
+  field-for-field, with a checker that fails on drift; related claim links are
+  reciprocal; legacy claims are explicitly historical exceptions; event
+  precedence and measured-move ambiguity contracts are synchronized.
+- `V05`: every active indicator/event declares `property` evidence and cites the
+  committed `domain_properties` tests; the verification checker requires it.
+- `V13` / `V31`: selective cache keys exclude global registry-version and
+  image/runtime labels (kept in provenance), `implementation_revision` enters
+  the dependency fingerprint, and a real 15-model worker integration test was
+  added.
+- `MG-03`/`V19`: the 21 pre-outcome blocker cells now carry concrete null
+  hypotheses, target variables, and declared directions.
+- Empty per-cell result evidence: raw claim results, error records, and bundle
+  manifests are committed under `docs/reports/2026-12-18/model-premise-results/`
+  with repository-relative ledger references.

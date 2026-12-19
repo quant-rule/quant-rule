@@ -56,15 +56,12 @@ effect/evaluation population/hypothesis/composition), evidence (samples/results/
 uncertainty/correction/grade). A runtime model artifact carries computed values
 and provenance only; it carries no validation result, grade, or acceptance state.
 
-Approved model identities, computational dependencies, claim ownership,
-baselines, strategy eligibility, timeframes/availability, artifact resolution,
-and the portfolio manifest are defined by the generated catalog and
-`quantrule.model-portfolio/v1`. Claim relationship classification is in
-`docs/registry/claim-relationships.json` (`computation_dependencies`,
-`semantic_overlap`, `evidence_dependence`, `composition_policy`) and the frozen
-research probe is the only way diagnostic/unaccepted claims are evaluated. See
-[`claim-contract.md`](../model/2026-12-17/claim-contract.md) and
-[`model-research-governance.md`](../governance/2026-12-17/model-research-governance.md).
+Approved identities, dependencies, ownership, baselines, eligibility,
+timeframes/availability, resolution, and portfolio manifest are defined by the
+generated catalog and `quantrule.model-portfolio/v1`. Claim relationships are in
+`docs/registry/claim-relationships.json`; probes are the only way diagnostic or
+unaccepted claims are evaluated. See [`claim-contract.md`](../model/2026-12-17/claim-contract.md)
+and [`model-research-governance.md`](../governance/2026-12-17/model-research-governance.md).
 
 ## 4. Candidate model inventory
 
@@ -104,31 +101,26 @@ separate modules with a high burden for calendar.
 ## 5. Dependency graph and invalidation
 
 Shared indicator definitions are not duplicated. Every active indicator/event
-has a deterministic owner line from the registry taxonomy. A shared indicator
-change propagates through `INDICATOR_INPUTS` to every dependent model line.
-`affected_models_by_indicator_change` returns all affected lines; an artifact
-cache must invalidate those lines while reusing unrelated artifacts.
-
-Each domain model line also carries a generated dependency-definition
-fingerprint over its bound indicators, transitive indicator inputs, and owned
-events. The artifact cache key uses this fingerprint instead of the global
-registry version label, so a change to an unrelated indicator/event reuses the
-cached artifact while a shared dependency change invalidates only dependents;
-the full identity provenance still records the global registry version and
-`identity_hash`.
-
-The model service supplies the immutable catalog data digest as the artifact
-computation `data_version` and includes the execution image digest in the
-source/build and runtime identity strings; `canonical_input.data_identity`
-also records the exact catalog digest beside the config source label.
+has a deterministic owner line from the registry taxonomy and an
+`implementation_revision` folded into the dependency fingerprint. A shared
+definition or implementation revision change propagates through
+`INDICATOR_INPUTS` to every dependent line; `affected_models_by_indicator_change`
+returns all affected lines and the selective cache reuses unrelated artifacts.
+`registry_version`, source/build identity, and runtime/image identity remain in
+complete provenance (`ComputationIdentity`), not in the selective cache key.
+The model-service bundle prefix uses the dependency+implementation fingerprint
+and omits the global image digest; artifact provenance still records the
+producing image identity. The model service supplies the catalog data digest as
+`data_version`; provenance records code/runtime image strings and the exact
+`canonical_input.data_identity` beside the config source label.
 
 Each executable artifact column set is a closed slice over shared bar identity.
-No reading or state owned by another model enters the artifact, domain-only
-progression and London session columns are declared explicitly, and provenance
-declares `active_events` as the owned event identifiers. A coupled multi-model
-run fans out one reference-only model request per selected identity, folds the
-results in sorted identity order, and records a reference-only selection
-manifest; a missing or failed required model publishes nothing.
+No reading or state owned by another model enters the artifact; domain-only
+progression and London session columns are explicit and provenance declares
+`active_events` as owned event identifiers. A coupled multi-model run fans out
+one reference-only model request per selected identity, folds results in sorted
+order, and records a selection manifest; a missing or failed required model
+publishes nothing.
 
 ## 6. Strategy selection
 
@@ -149,13 +141,16 @@ each selected model. Each registered claim referenced by the strategy must have:
   (`claim-composition-policy` otherwise);
 - no production reference to a research probe (`research-probe-not-strategy`).
 
-`quantrule.strategy/v11` remains readable and unchanged; a `models` field is
-rejected there. A v12 strategy cannot select an unknown model line or a claim
-owned by an unselected model. Model confirmation and strategy confirmation
-remain research phases; a frozen probe executes through the coupled model-tier
-path as model_dev-only diagnostic experiment-ledger evidence and is never
-production-selectable; the stage path consumes frozen model artifacts through a
-model-selection manifest.
+`quantrule.strategy/v11` remains readable and rejects `models`. A v12 strategy
+cannot select an unknown model line or a claim owned by an unselected model.
+Related/overlapping claims have reciprocal `related_claims` in
+`claim-relationships.json`; related pairs require a declared
+`claim_compositions` pair and `contracts.json` mirrors the relationship fields.
+Event contracts record level-event precedence where enforced. Probes are
+research-only and never production-selectable; the stage path consumes frozen
+artifacts through a model-selection manifest. A single-timeframe ladder can
+combine all 15 domain lines (including cross-asset); mixed multi-timeframe
+selections must keep the same ladder across selected artifacts.
 
 ## 7. Evidence and runtime boundary
 

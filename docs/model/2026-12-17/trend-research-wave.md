@@ -47,7 +47,10 @@ A missing reading or null fails the clause.
 | TR-10 | `CLM-0238` | direction | `signal.ichimoku_cloud_break` → `barrier_net` | — |
 
 Horizon is 20 bars; direction barriers are 1 ATR target and 1 ATR stop; the
-campaign correction is two-level equal Bonferroni (`0.05/150` per premise).
+campaign correction is reconciled in programme version 3 to the full-search
+ledger alpha (`0.05/884 = 0.000056561...`); the historical raw trend outputs
+were produced under the original 150-cell alpha (`0.05/150`) and all failed,
+so the stricter correction preserves the dispositions.
 Minimum effects are inherited from the approved campaign: `abs_return_atr`
 0.05, `range_atr` 0.1, and context `lift_delta` 0.01. Volatility and later
 model waves remain pending claim preregistration; the shared evaluator includes

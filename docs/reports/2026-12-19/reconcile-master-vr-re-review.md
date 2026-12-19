@@ -64,3 +64,10 @@ None.
 ## 6. Verdict
 
 **Approve.** Both prior findings are remediated: `VR-25` is honestly `Pending` with post-merge timing documented, `RC-07` and plan status are honestly pending/in progress, and the AI transparency log is populated. No false claim of completed merge, CI, or cleanup remains for this package. Final CI, merge, worktree/branch cleanup, and the post-merge `VR-25`/`RC-07` `Pass` update remain expected post-merge actions and are not a blocking gap because they are stated truthfully as pending.
+
+## Addendum — 2026-12-19 bounded fan-out clarification
+
+The review above was performed on the pre-#1745 tree at `2acc490a`; the merged
+gap-closure PR #1745 (`c18abf09`) later added an explicit bounded fan-out
+semaphore (limit 4) and two-attempt per-model retry. The `VR-07` residual
+boundary is now separate per-model RabbitMQ stage jobs and per-model leases.

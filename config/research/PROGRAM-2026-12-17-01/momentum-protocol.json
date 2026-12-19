@@ -14,12 +14,16 @@
   "primary_cells": 10,
   "alpha": 0.05,
   "model_family_alpha": 0.0033333333333333335,
-  "corrected_alpha": 0.0003333333333333334,
+  "corrected_alpha": 5.656108597285068e-05,
   "correction": {
-    "method": "two-level equal Bonferroni",
+    "method": "hierarchical FWER Bonferroni over the full recorded search ledger",
     "model_families": 15,
     "premises_per_family": 10,
-    "programme_premises": 150
+    "programme_premises": 150,
+    "recorded_opportunities": 884,
+    "per_model_alpha": 0.0033333333333333335,
+    "per_premise_alpha": 5.656108597285068e-05,
+    "full_search_alpha": 5.656108597285068e-05
   },
   "instruments": [
     "BTCUSDT",
@@ -283,5 +287,10 @@
   "evaluation_population": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
   "minimum_evidence": "Pre-registered minimum sample, coverage, controls, and one-shot validation before any claim acceptance.",
   "budget": "one evaluator pass per cell; 10 primary cells; no retune or variant after a result",
-  "preregistered_at": "2026-12-18T00:00:00Z"
+  "preregistered_at": "2026-12-18T00:00:00Z",
+  "experiment_ledger": {
+    "ledger": "config/research/PROGRAM-2026-12-17-01/experiment-ledger.json",
+    "config_hash": "sha256:3d3a6a011af20e5f73d7b4a6f27c0020508afbe6e54a392e96bff60c17fdf398",
+    "code_hash": "sha256:1a9595a6000283fb214657c344f8be0190993ec12827c66cdfdda21185a21bc0"
+  }
 }

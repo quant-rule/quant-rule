@@ -127,5 +127,13 @@ identity, event headers, and explicitly requested measurement columns still
 fail closed when missing. The evidence governance, programme-version, baseline-owner, model-selection,
 and run-selection schema changes are registered in migrations
 `0036_model_governance`, `0037_model_selection`, `0038_baseline_model_version`,
-`0039_run_model_selection`, and `0040_programme_search_space`; the legacy
-`price-core` model path and its artifact bytes are unchanged.
+`0039_run_model_selection`, `0040_programme_search_space`, and
+`0041_programme_search_space_v3`; the legacy `price-core` model path and its
+artifact bytes are unchanged. Every active registry indicator and event carries
+`implementation_revision`, included in the generated dependency fingerprint.
+The selective app cache key and model-service bundle prefix use the
+dependency/implementation fingerprint; global registry version and producing
+image/runtime identity remain complete provenance fields. Related/overlap claim
+relationships are mirrored in `contracts.json` and require explicit
+`claim_compositions` pairs. Event contracts include precedence for level events
+where the engine enforces it.

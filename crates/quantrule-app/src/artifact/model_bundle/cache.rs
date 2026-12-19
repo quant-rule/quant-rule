@@ -90,14 +90,17 @@ pub fn identity_hash(identity: &ComputationIdentity) -> Digest {
 pub fn model_manifest_hash(
     line: &str,
     model_id: &str,
-    registry_version: &str,
+    _registry_version: &str,
     timeframes: &[String],
 ) -> Digest {
+    // The registry version label is provenance, not part of the selective model
+    // manifest: a global label bump for an unrelated registry entry must not
+    // invalidate every model artifact. Shared definition and implementation
+    // identity is carried by `dependency_fingerprint`.
     let manifest = json!({
         "schema": portfolio::MODEL_PORTFOLIO_SCHEMA,
         "model_id": model_id,
         "model_line": line,
-        "registry_version": registry_version,
         "indicators": portfolio::indicators_for_model(line),
         "events": portfolio::artifact_event_codes(line).unwrap_or_default(),
         "columns": portfolio::artifact_reading_columns(line).unwrap_or(&[]),
@@ -130,8 +133,6 @@ pub fn artifact_cache_key(identity: &ComputationIdentity) -> Digest {
         "indicator_dependencies": identity.indicator_dependencies,
         "dependency_fingerprint": identity.dependency_fingerprint,
         "parameters_hash": identity.parameters_hash,
-        "code_identity": identity.code_identity,
-        "runtime_version": identity.runtime_version,
         "timeframes": identity.timeframes,
         "alignment_policy": identity.alignment_policy,
         "output_schema": identity.output_schema,
@@ -238,6 +239,18 @@ mod tests {
             artifact_cache_key(&identity("trend")),
             artifact_cache_key(&provenance),
             "global registry label is provenance, not selective cache invalidation"
+        );
+        assert_ne!(
+            identity_hash(&identity("trend")),
+            identity_hash(&provenance)
+        );
+        let mut provenance = identity("trend");
+        provenance.code_identity = "rebuilt-image".to_owned();
+        provenance.runtime_version = "rebuilt-runtime".to_owned();
+        assert_eq!(
+            artifact_cache_key(&identity("trend")),
+            artifact_cache_key(&provenance),
+            "image/runtime provenance alone does not invalidate a model whose dependency revision is unchanged"
         );
         assert_ne!(
             identity_hash(&identity("trend")),

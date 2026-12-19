@@ -1,0 +1,112 @@
+{
+  "common_columns": [
+    "timeframe_secs",
+    "bar",
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "available_at"
+  ],
+  "events_columns": 15,
+  "events_rows": 78838,
+  "events_sha256": "307ea656bf9935d838a13b4f2c898d24f5d05e0314f2a2e3ac69995b2993cefb",
+  "readings_columns": 194,
+  "readings_rows": 6074,
+  "readings_sha256": "10c68025278c4be444cf625cc352c32b0af90bccca1972aba645b235c7139f9d",
+  "schema": "quantrule.evaluation-bundle/v1",
+  "sources": [
+    {
+      "events_sha256": "bc31c1928b8eb39105ceece9aad57038b6afca124328bb8b58b5527a46d84310",
+      "name": "calendar",
+      "provenance_sha256": "e3a531c931d1267ff3305e22c18d3f0dd06fa3e7f48f36511f017521e84c1e11",
+      "readings_sha256": "44107ebc9e5643aa5bc7cb42dec2dbb3276d5027583285e75d9e1a0cdeba09fa"
+    },
+    {
+      "events_sha256": "42a03a5185b7ba8c5c7ce3e54e6778a0763888336da4300adca242d43bd642fd",
+      "name": "cross-asset",
+      "provenance_sha256": "ab5a47a3042c16c5e1fc0382e9b100a3cefae308854756c21bddc832afc5b469",
+      "readings_sha256": "ea881f01491a6bf11eebd134603a23627fd996f789f712ee8b04fc3650d1d634"
+    },
+    {
+      "events_sha256": "e3fcef85d8c88074074c1c9b73388cd13b3b994acbe1bd912c6c04cff7e3ad31",
+      "name": "flow",
+      "provenance_sha256": "91b706119a63fbd0dfa721d5dc440614ec2073c438f6d46cedee8ed2a760738b",
+      "readings_sha256": "d37825e14f6733ba11f400deeaec9216513f1fdc9913c3f57b693a73a1968dd6"
+    },
+    {
+      "events_sha256": "afd57262293119f2231f8392db089426e3164a655496fcbfd14133eecd35f208",
+      "name": "liquidity",
+      "provenance_sha256": "db781d6f02f72dd4dc01c9c9198dc63e691908474c2339d80de1cbf4633d11ef",
+      "readings_sha256": "33e79cdaf4b482b6753ed95619621d6615857eedc4603f5355d31904bc34c8e1"
+    },
+    {
+      "events_sha256": "fafe3cefbf53fdf5c8fa5e31c783b1a985fb483850615c8a3dd3e5eef2e516f8",
+      "name": "momentum",
+      "provenance_sha256": "015fdfed662260e0c90dbf656d6dccc7a9b458a7705922c75ab9c40f1ca97023",
+      "readings_sha256": "eb07f48a09794cec47a796eb7fa26c9ca5bb317089b1647f4051c54f39fc1761"
+    },
+    {
+      "events_sha256": "20a322998c998d4c9c6b3ecd83442633323c8ace905718723132a20dad756d06",
+      "name": "participation",
+      "provenance_sha256": "f26810b3024b0839401c7aaeb2041a587de9333c463726e4f07cc30aaf8c3aba",
+      "readings_sha256": "7b06eb0273d1e57964ee2aad75ded0daa013b3fe5872fbab59fce870084ea0b4"
+    },
+    {
+      "events_sha256": "46fcaf2d654531af95361f4664f3923f686c2b021dae2ff7015d6a3359e14520",
+      "name": "path",
+      "provenance_sha256": "da1a3c7b8035ce4c9c815ced0f12a4bced257c972168143047b3cd8005bb9d93",
+      "readings_sha256": "d08ef09142ad1478faa477ddbe693f251bc916ab677eab7e06ba6623048d0457"
+    },
+    {
+      "events_sha256": "a6917d49e538817af8284df266a68ca2fba8b4ee946309c18457706729812fad",
+      "name": "price-action",
+      "provenance_sha256": "3f339317ed0a4c39c3eb10ee4e58e5f6bf347b1d66994f7ef235e980fae0cf79",
+      "readings_sha256": "d5432ce21dd8fa79c590b8e8050836bf54bdf463347de3779795b84253f82345"
+    },
+    {
+      "events_sha256": "16eaa1eefd6118031fe99eef3d526889a17bad2023ed8858f3ee2dd2321f088b",
+      "name": "progression",
+      "provenance_sha256": "36e5e89a2214174ef2698bd15af893772c0a5a1b4f04ddc8ed43186809ef1a42",
+      "readings_sha256": "85c367b6d3556f885117f34ec00a4fee0b6c5206ade7abc9a73b363731581ed9"
+    },
+    {
+      "events_sha256": "89f76e2a94e0c01a61cbcaae36d5f236c98ad587d29aa6fe6a4958325f089778",
+      "name": "risk",
+      "provenance_sha256": "539e08d4b2c278ed3362b8aee7d61d859b20c3555c9bfd82384aad36b3055597",
+      "readings_sha256": "9eceb2a6db58587fe22927be90768b6ab37c59439f16f5c58bca2236c045176d"
+    },
+    {
+      "events_sha256": "a436086efb4ed5b97d04cc41396af3b39b62631c1760ebf7663f591f4df085d0",
+      "name": "session",
+      "provenance_sha256": "4b0348624aa9be7825065f522fc3faceb699944b4fd68665d389033d2f8f188b",
+      "readings_sha256": "268bce89cc300b4fc4e4129c055e3c0d108c9601e481c513d4b397fd02fbf70e"
+    },
+    {
+      "events_sha256": "06de732068c671f43ab58415e362ab02c620b74aa89c13c3adebe58a1285e2ae",
+      "name": "structure",
+      "provenance_sha256": "f45ecb2ae96ca2e3760cfb6c2bdf2caf8179f4753af5eb3634100732ca3de3e0",
+      "readings_sha256": "0ac30c6bd33fa7608b08f08f32ca273055aa91b7e7656b548cf6db091c31dbd2"
+    },
+    {
+      "events_sha256": "0103cd367b366a4e8dbcf5ee83e59997249cbbff1d712b3e2100aaf7661770dd",
+      "name": "trend",
+      "provenance_sha256": "560807c1bfa416d867e75389c9d031f2d3e42fccdcc8186960cfed44ff7d6d3d",
+      "readings_sha256": "4e1edd02f78f4c635f355279f9ab4d2ca3c3047cdf734394daaf00450d6c56b3"
+    },
+    {
+      "events_sha256": "5bfbd01c63b3910d68a46c0cab014b71756e505d04d43fe2d58b1ab5b006dc88",
+      "name": "volatility",
+      "provenance_sha256": "44f8729f8b756b82c53ec8cb2917930980e1bbf34c3f6b1623eb51567c686f18",
+      "readings_sha256": "bd667c71e99922e0403754ccb305ddf26bc975b0080d5807a1817fe9e7a4ffe9"
+    },
+    {
+      "events_sha256": "e0b432f177771828420a93e9615d5923cbfe37db2464dabd59d621cfb3bf3bf4",
+      "name": "volume",
+      "provenance_sha256": "3ee368ca3d59766d1794a13a549f75ab8547a08574540da98c8935f8886e35de",
+      "readings_sha256": "ec8dd6e1de49b26bf0b7655edb481d180f3a448738f48554a584493cd196cdcd"
+    }
+  ]
+}
