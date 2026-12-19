@@ -25,12 +25,12 @@
 | ID | Severity | Finding | Remediation |
 |---|---|---|---|
 | A-01 | Major | G4 symlink escape was lexical only; a normal component that was a symlink to a file outside the spec directory was accepted and no symlink test existed. | `resolve_spec_path` now canonicalizes the spec directory and resolved source (including existing ancestors) and rejects targets outside it; `provenance` unit tests and `report_spec_isolation` add real symlink-escape negative tests. The stale shell fixture panel path was changed from `../state_m1.csv` to `state_m1.csv`. |
-| A-02 | Major | G1 direct evaluator returned `Ok(())` for `state_all` when `state_column` was absent and accepted `state_all` on event claims and mixed `state_column` + `state_all`, so a malformed filter could evaluate unfiltered. | `validate_state_filter` is now claim-kind aware, rejects `state_all` on event claims, and rejects mixing `state_column` with `state_all`; negative evaluator tests cover both cases. |
+| A-02 | Major | G1 direct evaluator returned `Ok(())` for `state_all` when `state_column` was absent and accepted `state_all` on event claims and mixed `state_column` + `state_all`, so a malformed filter could evaluate unfiltered. | `validate_state_filter` is now claim-kind and claim-type aware: it rejects `state_all` on event claims, rejects mixed `state_column`/`state_all`, rejects state fields on claim types that do not consume them, and requires a state filter for context claims; negative evaluator tests cover these cases. |
 | A-03 | Major | G2 campaign control could not pass at the corrected alpha: the plus-one p-value floor `1/(draws+1)` with 1,000/2,000 draws exceeded `0.05/887`; the new test used 100 draws and `corrected_alpha = 0.05`. | Added `research::eval::control_draws` (and `minimum_control_draws`) to raise positive requested draws to the resolution required by the corrected alpha while keeping zero disabled. `model-claim` and `model-prediction` use it and record effective/requested draws. A full-search test uses `0.05/887` and recorded 2,000 requested draws, asserting pass and fail magnitude verdicts plus a risk control. |
 | A-04 | Major | G7 living contracts still said wave-one/two indicators had “pending” claims, and historical plans carried unqualified pending statements. | `model-portfolio.md`, `multi-model-contracts.md`, `programmes.md`, and the 2026-12-17 plans now state the closed/no-accepted-claim disposition with dated historical qualifiers; the stale statement in `reconcile-master-vr.md` is dated and cross-linked. |
 | A-05 | Major | Verification records and AI log contained premature or unsupported claims: symlink rejection was claimed before implementation, the AI log claimed a fresh audit result was recorded before the report existed, and the validation header said verification was complete while FIX-13/14 were pending. | Validation header, G1–G4 rows, audit reference, AI log, and this report now distinguish observed evidence from pending re-review/dossier/gates; FIX-13/FIX-14 remain pending until completed. |
 | A-06 | Minor | G6 residual contradiction: `reconcile-master-vr.md` still asserted no `V01–V40` table existed. | Qualified as a dated historical statement and linked to the later table at `multi-model-gap-closure.md:135`. |
-| A-07 | Minor | Checker negative-test claim was overstated; `ledger.rs` had no tests and validated prior entries mainly by count/prefix/payload programme. | Added ledger negative tests for wrong count, duplicate/unknown prefix, missing legacy ledger, and config-hash mismatch; prior entries are now checked against prior programme/claims records and every expected prior cell. |
+| A-07 | Minor | Checker negative-test claim was overstated; `ledger.rs` had no tests and validated prior entries mainly by count/prefix/payload programme. | Added ledger negative tests for wrong count, duplicate/unknown prefix, missing legacy ledger, config-hash mismatch, malformed frozen legacy ledger, malformed prior programme records, and unknown/mismatched/missing prior cells; prior entries are now checked against prior programme/claims records and every expected prior cell. |
 | A-08 | Minor | Stale shell fixture `spec-v2.json` still used `../state_m1.csv`. | Updated to the confined relative path `state_m1.csv`. |
 | A-09 | Minor | AI-log typo said “126-vs-127” prior-cell count. | Corrected to “126-vs-129”. |
 
@@ -47,7 +47,10 @@
 
 ## 4. Status
 
-All nine findings have working-tree remediations. A fresh re-review of the
-remediated tree is recorded under `docs/reports/2026-12-19/` before the dossier
-snapshot; the dossier snapshot and merge/cleanup gates remain pending until
-that review and the final gate complete.
+The initial nine findings were remediated in commit `3c589d8d`. A fresh-context
+re-review then returned five further findings (M1, M2, N1–N3), recorded in
+[`multi-model-final-closure-re-review.md`](multi-model-final-closure-re-review.md);
+those remediations are applied in this package. A final fresh-context
+re-review is recorded before the dossier snapshot; the dossier snapshot and
+merge/cleanup gates remain pending until that review and the final gate
+complete.

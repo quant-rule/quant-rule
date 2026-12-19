@@ -1,12 +1,13 @@
 //! Validation of single-reading state filters in model-claim documents.
 //!
 //! The direct evaluator CLI accepts a custom claims file, so it must apply the
-//! same completeness and type rules as the registry validation checker instead
-//! of treating a partial state filter as an unconditional match.
+//! same completeness, type, and claim-kind rules as the registry validation
+//! checker instead of treating a partial or ignored state filter as valid.
 
 pub(super) fn validate_state_filter(
     claim_id: &str,
     claim_kind: &str,
+    claim_type: &str,
     state_column: Option<&str>,
     state_values: Option<&[f64]>,
     state_min: Option<f64>,
@@ -17,6 +18,20 @@ pub(super) fn validate_state_filter(
     let min_present = state_min.is_some();
     let max_present = state_max.is_some();
     let has_condition = values_present || min_present || max_present;
+    let any_state_key = state_column.is_some() || has_condition || state_all;
+    let consumes_state = match claim_type {
+        "context" => true,
+        "magnitude" | "risk" => claim_kind == "event",
+        _ => false,
+    };
+    if !consumes_state {
+        if any_state_key {
+            return Err(format!(
+                "claim {claim_id} state fields are not supported on this claim type"
+            ));
+        }
+        return Ok(());
+    }
     if state_all && claim_kind == "event" {
         return Err(format!(
             "claim {claim_id} state_all is not supported on an event claim"
@@ -37,6 +52,9 @@ pub(super) fn validate_state_filter(
             return Err(format!(
                 "claim {claim_id} state_values and state_min/state_max require state_column"
             ));
+        }
+        if claim_type == "context" && !state_all {
+            return Err(format!("claim {claim_id} needs state_column or state_all"));
         }
         return Ok(());
     }

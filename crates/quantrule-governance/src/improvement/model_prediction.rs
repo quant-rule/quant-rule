@@ -327,13 +327,21 @@ fn parse<T: std::str::FromStr>(
         .map_err(|_| "invalid numeric value".to_owned())
 }
 
+fn resolved_control_draws(args: &Args, corrected_alpha: f64) -> (usize, usize) {
+    (
+        eval::control_draws(args.random_draws, corrected_alpha),
+        eval::control_draws(args.shuffle_draws, corrected_alpha),
+    )
+}
+
 fn evaluate(args: &Args) -> Result<Value, String> {
     let random_draws_requested = args.random_draws;
     let shuffle_draws_requested = args.shuffle_draws;
     let corrected_alpha = args.alpha / args.primary_cells as f64;
+    let (random_draws, shuffle_draws) = resolved_control_draws(args, corrected_alpha);
     let mut effective = args.clone();
-    effective.random_draws = eval::control_draws(args.random_draws, corrected_alpha);
-    effective.shuffle_draws = eval::control_draws(args.shuffle_draws, corrected_alpha);
+    effective.random_draws = random_draws;
+    effective.shuffle_draws = shuffle_draws;
     let args = &effective;
     let gate = args
         .state_file

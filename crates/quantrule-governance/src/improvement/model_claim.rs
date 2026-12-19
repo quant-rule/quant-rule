@@ -349,6 +349,7 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
     validate_state_filter(
         &args.claim_id,
         &kind,
+        &claim_type,
         state_column.as_deref(),
         state_values.as_deref(),
         state_min,

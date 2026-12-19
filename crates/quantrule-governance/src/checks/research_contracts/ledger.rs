@@ -289,15 +289,7 @@ pub(super) fn check(
         }
         if let Some(expected_cells) = prior.get(programme) {
             let seen = seen_prior.get(programme).cloned().unwrap_or_default();
-            for cell_id in expected_cells.keys() {
-                if !seen.contains(cell_id) {
-                    diagnostics.push(finding(
-                        path,
-                        root,
-                        format!("ledger has no entry for prior {programme} cell {cell_id}"),
-                    ));
-                }
-            }
+            check_prior_coverage(programme, expected_cells, &seen, path, root, diagnostics);
         }
     }
     if current_count != 150 {
@@ -338,6 +330,25 @@ pub(super) fn check(
                 path,
                 root,
                 format!("ledger has no entry for programme premise {premise}"),
+            ));
+        }
+    }
+}
+
+fn check_prior_coverage(
+    programme: &str,
+    expected: &BTreeMap<String, Value>,
+    seen: &BTreeSet<String>,
+    path: &Path,
+    root: &Path,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    for cell_id in expected.keys() {
+        if !seen.contains(cell_id) {
+            diagnostics.push(finding(
+                path,
+                root,
+                format!("ledger has no entry for prior {programme} cell {cell_id}"),
             ));
         }
     }
@@ -655,152 +666,4 @@ fn prior_cells(root: &Path, diagnostics: &mut Vec<Diagnostic>) -> PriorCells {
 }
 
 #[cfg(test)]
-mod tests {
-    use std::sync::atomic::{AtomicUsize, Ordering};
-
-    use super::*;
-
-    fn temp_root(name: &str) -> std::path::PathBuf {
-        static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let root = std::env::temp_dir().join(format!(
-            "qr-ledger-check-{name}-{}-{}",
-            std::process::id(),
-            NEXT.fetch_add(1, Ordering::Relaxed)
-        ));
-        let _ = fs::remove_dir_all(&root);
-        fs::create_dir_all(root.join("config/research/PROGRAM-2026-12-17-01"))
-            .expect("ledger fixture directory");
-        fs::write(root.join("result.json"), "{}").expect("result fixture");
-        root
-    }
-
-    fn hash(byte: char) -> String {
-        format!("sha256:{}", byte.to_string().repeat(64))
-    }
-
-    fn entry(id: &str, config_hash: &str, code_hash: &str) -> Value {
-        json!({
-            "schema": "quantrule.experiment-ledger-entry/v1",
-            "experiment_id": id,
-            "preregistered_at": "2026-12-18T00:00:00Z",
-            "config_hash": config_hash,
-            "code_hash": code_hash,
-            "partition": "model_dev",
-            "result_ref": "result.json",
-            "payload": { "premise_id": "P-01" }
-        })
-    }
-
-    fn ledger(entries: Vec<Value>) -> Value {
-        json!({
-            "schema": "quantrule.experiment-ledger/v1",
-            "version": 4,
-            "ledger_version": 2,
-            "entries_count": entries.len(),
-            "entries": entries,
-        })
-    }
-
-    fn run_check(
-        root: &std::path::Path,
-        ledger: &Value,
-        program: &Value,
-        charters: &BTreeMap<String, Value>,
-        hashes: &BTreeMap<String, (String, String)>,
-    ) -> Vec<String> {
-        let path = root.join("config/research/PROGRAM-2026-12-17-01/experiment-ledger-v2.json");
-        fs::write(&path, serde_json::to_string(ledger).expect("ledger JSON"))
-            .expect("ledger write");
-        let mut diagnostics = Vec::new();
-        check(&path, root, program, charters, hashes, &mut diagnostics);
-        diagnostics
-            .into_iter()
-            .map(|diagnostic| diagnostic.message)
-            .collect()
-    }
-
-    fn program() -> Value {
-        json!({ "experiment_ledger_contract": { "code_hash": hash('a') } })
-    }
-
-    #[test]
-    fn rejects_wrong_entry_count_and_missing_legacy_ledger() {
-        let root = temp_root("count");
-        let messages = run_check(
-            &root,
-            &ledger(Vec::new()),
-            &program(),
-            &BTreeMap::new(),
-            &BTreeMap::new(),
-        );
-        assert!(
-            messages
-                .iter()
-                .any(|message| message.contains("ledger must contain 279 entries, found 0"))
-        );
-        assert!(messages.iter().any(|message| {
-            message.contains("superseded experiment-ledger.json history must remain readable")
-        }));
-        let _ = fs::remove_dir_all(root);
-    }
-
-    #[test]
-    fn rejects_duplicate_and_unknown_experiment_prefixes() {
-        let root = temp_root("prefix");
-        let messages = run_check(
-            &root,
-            &ledger(vec![
-                entry("EXP-UNKNOWN-01", &hash('b'), &hash('a')),
-                entry("EXP-UNKNOWN-01", &hash('b'), &hash('a')),
-                entry("EXP-PROGRAM-2026-12-17-01-P-01", &hash('b'), &hash('a')),
-            ]),
-            &program(),
-            &BTreeMap::new(),
-            &BTreeMap::new(),
-        );
-        assert!(
-            messages
-                .iter()
-                .any(|message| message.contains("unknown programme prefix"))
-        );
-        assert!(
-            messages
-                .iter()
-                .any(|message| message.contains("repeats experiment_id EXP-UNKNOWN-01"))
-        );
-        let _ = fs::remove_dir_all(root);
-    }
-
-    #[test]
-    fn rejects_a_protocol_config_hash_mismatch() {
-        let root = temp_root("hash");
-        let mut charters = BTreeMap::new();
-        charters.insert(
-            "P-01".to_owned(),
-            json!({
-                "premise_id": "P-01",
-                "target_variable": "range_atr",
-                "null_hypothesis": "no effect",
-                "expected_direction": "increase",
-                "minimum_meaningful_effect": 0.1,
-            }),
-        );
-        let mut hashes = BTreeMap::new();
-        hashes.insert("P-01".to_owned(), (hash('1'), hash('a')));
-        let mut item = entry("EXP-PROGRAM-2026-12-17-01-P-01", &hash('2'), &hash('a'));
-        item["payload"] = json!({
-            "premise_id": "P-01",
-            "target_variable": "range_atr",
-            "null_hypothesis": "no effect",
-            "expected_direction": "increase",
-            "minimum_meaningful_effect": 0.1,
-        });
-        let messages = run_check(&root, &ledger(vec![item]), &program(), &charters, &hashes);
-        assert!(
-            messages
-                .iter()
-                .any(|message| message.contains("config_hash disagrees with protocol P-01"))
-        );
-        let _ = fs::remove_dir_all(root);
-    }
-}
+mod tests;

@@ -466,7 +466,12 @@ fn direct_evaluator_state_filters_fail_closed_and_preserve_valid_filters() {
             {"id":"string_values","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"state_column":"poc_distance_atr","state_values":["x"]},
             {"id":"values_without_column","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"state_values":[0.2]},
             {"id":"event_state_all","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"state_all":[{"column":"adx_regime","values":[1]}]},
-            {"id":"mixed_column_and_state_all","kind":"indicator","claim_type":"context","metric":"interaction_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"signal.ema_pair_cross","state_column":"adx_regime","state_all":[{"column":"adx_regime","values":[1]}]}
+            {"id":"mixed_column_and_state_all","kind":"indicator","claim_type":"context","metric":"interaction_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"signal.ema_pair_cross","state_column":"adx_regime","state_all":[{"column":"adx_regime","values":[1]}]},
+            {"id":"indicator_magnitude_state_all","kind":"indicator","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"unconditional","source_column":"momentum_atr","min_effect":0.1,"state_all":[{"column":"adx_regime","values":[1]}]},
+            {"id":"indicator_risk_state_column","kind":"indicator","claim_type":"risk","metric":"realized_range_atr","horizon_bars":20,"baseline":"unconditional","source_column":"momentum_atr","state_column":"adx_regime","state_values":[1]},
+            {"id":"structure_state_column","kind":"event","claim_type":"structure","metric":"path_reaction","horizon_bars":20,"baseline":"matched_non_event","state_column":"adx_regime","state_values":[1]},
+            {"id":"direction_state_values","kind":"event","claim_type":"direction","metric":"barrier_net","horizon_bars":20,"baseline":"matched_barrier","target_atr":1.0,"stop_atr":1.0,"state_column":"adx_regime","state_values":[1]},
+            {"id":"context_missing_state","kind":"indicator","claim_type":"context","metric":"interaction_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"signal.ema_pair_cross"}
         ]}"#,
     )
     .expect("claims");
@@ -491,6 +496,23 @@ fn direct_evaluator_state_filters_fail_closed_and_preserve_valid_filters() {
             "mixed_column_and_state_all",
             "must not mix state_column with state_all",
         ),
+        (
+            "indicator_magnitude_state_all",
+            "state fields are not supported on this claim type",
+        ),
+        (
+            "indicator_risk_state_column",
+            "state fields are not supported on this claim type",
+        ),
+        (
+            "structure_state_column",
+            "state fields are not supported on this claim type",
+        ),
+        (
+            "direction_state_values",
+            "state fields are not supported on this claim type",
+        ),
+        ("context_missing_state", "needs state_column or state_all"),
     ] {
         let out = root.join(id);
         let error = run(&args_with_claims(&root, id, &out, &claims))
@@ -573,6 +595,42 @@ fn non_event_campaign_control_is_deterministic_and_available_for_magnitude_and_r
         risk_effect.random_p,
         effect_for(&risk, &entries, &entries, 0, 100).random_p
     );
+}
+
+#[test]
+fn cli_reports_effective_and_requested_draws_for_corrected_alpha() {
+    let root = fixture();
+    let claims = root.join("g2-cli-claims.json");
+    fs::write(
+        &claims,
+        r#"{"schema":"quantrule.validation/v2","version":"test","claims":[
+            {"id":"g2_cli","kind":"indicator","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"unconditional","source_column":"momentum_atr","min_effect":0.1,"expected_direction":"increase"}
+        ]}"#,
+    )
+    .expect("claims");
+    let out = root.join("g2_cli_out");
+    let mut run_args = args_with_claims(&root, "g2_cli", &out, &claims);
+    run_args.extend([
+        "--primary-cells".to_owned(),
+        "887".to_owned(),
+        "--random-draws".to_owned(),
+        "2000".to_owned(),
+    ]);
+    run(&run_args).expect("full-search magnitude claim");
+    let claim = store::read_json(&out.join("claim.json")).expect("claim");
+    assert_eq!(claim["random_draws_requested"], 2000);
+    assert!(
+        claim["random_draws"]
+            .as_u64()
+            .is_some_and(|draws| draws >= 17_739)
+    );
+    assert!(
+        claim["corrected_alpha"]
+            .as_f64()
+            .is_some_and(|alpha| (alpha - 0.05 / 887.0).abs() < 1e-15)
+    );
+    assert!(claim["random_p"].is_number());
+    assert!(claim["campaign_verdict"].is_string());
 }
 
 #[test]
