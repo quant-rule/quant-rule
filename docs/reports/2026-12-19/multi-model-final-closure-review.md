@@ -50,10 +50,10 @@
 The initial nine findings were remediated in commit `3c589d8d`. A fresh-context
 re-review then returned five further findings (M1, M2, N1–N3), recorded in
 [`multi-model-final-closure-re-review.md`](multi-model-final-closure-re-review.md);
-those remediations are applied in this package. A final fresh-context review
-then returned one Major dossier-wording finding and three Minor findings,
-remediated in commit `68484ec6`, and a follow-up final review returned two
-Minor verification-record wording findings, remediated in this package. The
-final review record will be added before the dossier snapshot; the dossier
-snapshot and merge/cleanup gates remain pending until that record and dossier
-build complete.
+those remediations were applied in later commits. Subsequent fresh-context
+reviews returned dossier/verification wording findings, all remediated, and the
+final review at `47b35cb2` returned **Approve** (no Critical/Major/Minor),
+recorded in
+[`multi-model-final-closure-final-review.md`](multi-model-final-closure-final-review.md).
+The dossier snapshot and merge/cleanup gates remain pending until the build and
+merge complete.

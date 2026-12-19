@@ -1,9 +1,8 @@
 # Multi-Model Final Closure — Verification Record
 
 - Date: 2026-12-19 (UTC)
-- Status: Implementation and verification complete on code commit `68484ec6`;
-  fresh-context final review record, dossier snapshot, and merge/cleanup gates
-  remain
+- Status: Implementation and verification complete; final fresh-context review
+  approved at `47b35cb2`; dossier snapshot and merge/cleanup gates remain
 - Plan: [`multi-model-final-closure.md`](../../execution-plans/2026-12-19/multi-model-final-closure.md)
 - Decision record: [`multi-model-final-closure-decisions.md`](../../governance/2026-12-19/multi-model-final-closure-decisions.md)
 - Claim type: Behaviour Claim / verification record
@@ -81,11 +80,10 @@ code fixes from the fresh-context reviews.
   A-01–A-09, remediated in `3c589d8d`; the fresh-context re-review at
   `3c589d8d` returned findings M1, M2, N1–N3, recorded in
   [`multi-model-final-closure-re-review.md`](multi-model-final-closure-re-review.md)
-  and remediated in this package. A final fresh-context review then returned
-  one Major dossier-wording finding and three Minor findings, remediated in
-  this package, and a follow-up final review returned two Minor
-  verification-record wording findings, also remediated; the final review
-  record will be added before the dossier snapshot.
+  and remediated in this package. Subsequent fresh-context reviews returned
+  dossier/record wording findings, all remediated; the final review at
+  `47b35cb2` returned **Approve** (no Critical/Major/Minor), recorded in
+  [`multi-model-final-closure-final-review.md`](multi-model-final-closure-final-review.md).
 
 ## 5. Residual boundaries
 
