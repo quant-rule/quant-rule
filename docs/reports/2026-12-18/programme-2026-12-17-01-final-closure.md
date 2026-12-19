@@ -46,4 +46,9 @@ The 21 pre-outcome blockers below are retired under the frozen stop rule; no cla
 
 ## 3. Closure rule and immutable history
 
+The preregistration manifest `config/research/PROGRAM-2026-12-17-01/program.json`
+retains its initial `preregistered_pending_development_no_outcome_access` status
+as frozen preregistration metadata; the programme closure status is recorded in
+`claims.json`, all 15 protocols, the human decision record, and this report.
+
 A retired human-approved outcome is a closed programme result, not a claim acceptance or new statistical evidence. The mechanical outcomes in `docs/registry/validation.json` remain immutable; mutable protocols, inventory, reports, and relationship scopes record the final closure. No failed or blocked premise is re-run as a variant.
