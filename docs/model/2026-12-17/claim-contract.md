@@ -18,7 +18,7 @@ another contract.
 | Indicator | Stable ID, formula, inputs, parameters, units, warm-up, numerical behavior, dependencies, causal `available_at`, reconstructed OHLCV allocation methodology, edge cases, version provenance | Null hypothesis, minimum effect, correction family, validation result, grade, acceptance |
 | Event | Stable ID, trigger, occurrence anchor (`event_time`), confirmation rule, lifecycle, `available_at`, observation/resolution split, source indicator bindings, precedence | Research/evidence fields, future outcome data, grades |
 | Claim | `claim_id`, owner model, target variable, horizon, units, evaluation population, available_at/event_time causal provenance, null hypothesis, expected direction, minimum meaningful effect, metric, baseline, correction family, validation requirements, source indicator/event binding, `primitive_family`, `related_claims`, `dependency_classification`, `permitted_composition`, `source_indicators`, `model_owner`, preregistration reference | Measured results, grades, acceptance status, runtime values |
-| Evidence | Claim reference, partition/data keys, sample counts, cohort, measured results, uncertainty, controls, correction family/method, corrected thresholds, grade, partition/data keys, immutable history | Formula/parameter authority, runtime model values |
+| Evidence | Claim reference, partition/data keys, sample counts, cohort, measured results, uncertainty, controls, correction family/method, corrected thresholds, grade, immutable history | Formula/parameter authority, runtime model values |
 
 A runtime model artifact publishes readings, states, events, levels, progression,
 context, and provenance only. It never contains a validation result, evidence

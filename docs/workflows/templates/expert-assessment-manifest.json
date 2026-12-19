@@ -9,7 +9,7 @@
   "briefing": "docs/assessments/YYYY-MM-DD/dossier/ASSESS-YYYY-MM-DD-NN.briefing.md",
   "snapshot": {
     "commit": "0000000000000000000000000000000000000000",
-    "release": "v2.1.1",
+    "release": "v2.2.0",
     "model": "model:price-core@2026-12-13",
     "registry": "2026-12-13.1"
   },

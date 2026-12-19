@@ -146,15 +146,16 @@ partition, and the manifest names it.
 | Partition | Window | Use |
 |---|---|---|
 | `model_dev` | 2018-01-01..2020-12-31 | Model development |
-| `model_validation` | 2021-01-01..2022-12-31 | Model confidence |
+| `model_validation` | 2021-01-01..2022-12-31 | Historical model confidence validation |
+| `model_confirmation` | 2023-01-01..2023-12-31 | One-shot multi-model claim confirmation (8 approved instruments) |
 | `strategy_dev` | 2018-01-01..2022-12-31 | Strategy candidates |
 | `strategy_validation` | 2024-01-01..2024-12-31 | One-shot strategy out-of-sample |
 | `portfolio_dev` | 2024-01-01..2024-12-31 | Portfolio variants |
 | `portfolio_holdout` | 2025-01-01..2025-12-31 | Final portfolio holdout |
 
-- **2023 is excluded from every partition.** The 2023 crypto data is not
-  repaired for this reset; including it in one tier only would make the tiers
-  incomparable.
+- **2023 belongs only to `model_confirmation`.** No other partition covers it;
+  the approved model-confirmation universe and quality gates are recorded in
+  `docs/config/2026-12-16/data-change-MODEL-CONFIRMATION-01.md`.
 - **2024 answers two different questions.** `strategy_validation` judges a frozen
   strategy; `portfolio_dev` tests execution and portfolio variants after the
   strategy baseline is accepted. A portfolio variant may not re-tune the strategy

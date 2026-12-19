@@ -526,8 +526,16 @@ fn domain_model_bundle(
         "volume_denomination": config.data.volume_denomination,
         "bar_interval": "per-row timeframe_secs",
         "row_timeframe_column": "timeframe_secs",
-        "bar_start": "timestamp",
-        "bar_end": "timestamp + timeframe_secs",
+        "bar_start": if config.data.timestamp_convention == "close" {
+            "timestamp - timeframe_secs"
+        } else {
+            "timestamp"
+        },
+        "bar_end": if config.data.timestamp_convention == "close" {
+            "timestamp"
+        } else {
+            "timestamp + timeframe_secs"
+        },
         "timestamp_convention": config.data.timestamp_convention,
         "available_at": if config.data.timestamp_convention == "close" {
             "timestamp"
@@ -705,8 +713,8 @@ fn cross_asset_model_bundle(
         "volume_denomination": config.data.volume_denomination,
         "bar_interval": "per-row timeframe_secs",
         "row_timeframe_column": "timeframe_secs",
-        "bar_start": "timestamp",
-        "bar_end": "timestamp + timeframe_secs",
+        "bar_start": if config.data.timestamp_convention == "close" { "timestamp - timeframe_secs" } else { "timestamp" },
+        "bar_end": if config.data.timestamp_convention == "close" { "timestamp" } else { "timestamp + timeframe_secs" },
         "timestamp_convention": config.data.timestamp_convention,
         "available_at": if config.data.timestamp_convention == "close" { "timestamp" } else { "timestamp + timeframe_secs" },
         "adjustment_policy": config.data.adjustment_policy,

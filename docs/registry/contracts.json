@@ -1728,7 +1728,7 @@
         "atr"
       ],
       "available_at": "bar 4 with ATR and volume",
-      "edge_cases": "Empty, short, zero-range, zero-volume, and missing-history inputs return null; see row tests.",
+      "edge_cases": "Null on missing/zero ATR, zero or missing volume, or zero fast mean; zero-range with positive volume returns 0.0; empty/short history returns null; see row and edge tests.",
       "source_version": "docs/registry/indicators.json@2026-12-17.2"
     },
     {

@@ -1,6 +1,6 @@
 # Configuration Index
 
-- Status: Current in v2.1.1
+- Status: Current in v2.2.0
 - Run contract: [`docs/workflows/run-contract.md`](../workflows/run-contract.md)
 - Config tree: [`config/README.md`](../../config/README.md)
 
@@ -26,13 +26,13 @@ document states which schema and run version it applies to.
 | Backup and restore | Current for HA-013 phases 1a and 2: one `quantrule` pgBackRest stanza, 13 check rows, the derived Patroni image, the four-database Compose archive, the backup-age signal, the off-host S3 reference, the stage lease/outbox, and `tools/queue-rebuild.sh`; the 2026-11-25 Compose restore and in-place DR are `Measured`, and the empty-broker drill remains not executed | `docs/config/2026-11-24/backup-restore.md` |
 | HA failure and chaos matrix | Current for HA-014: the 23-row `quantrule.ha-matrix/v1` record, the `ha-matrix` governance checker, the opt-in `--chaos` lab cases, and the operator Real HA gate; the 2026-11-25 lab records 13 `Simulated HA` rows, HA-22/HA-23 remain `Unverified`, and the AZ1 MinIO/ingress limitation is an accepted risk | `docs/config/2026-11-24/chaos-matrix.md` |
 | Research readiness | Current for HA-015: the eight-row `quantrule.research-readiness/v1` record, the research-only boundary, the accepted single-host lab risk, and the `research-readiness` governance checker | `docs/config/2026-11-25/research-readiness.md` |
-| Support matrix and licence | Current for v2.1.1: supported OS/Docker/Compose, pinned component versions, unsupported list, support window, and the MIT licence; releases up to v1.6.0 retain their published dual grant | `docs/config/2026-11-25/support-and-licence.md` |
+| Support matrix and licence | Current for v2.2.0: supported OS/Docker/Compose, pinned component versions, unsupported list, support window, and the MIT licence; releases up to v1.6.0 retain their published dual grant | `docs/config/2026-11-25/support-and-licence.md` |
 | File-backed secrets | Current; `*_FILE` contract, explicit S3 credentials, gateway token rotation, and the SMTP URL | `docs/config/2026-11-23/secret-files.md` |
-| Email accounts and mail | Current in v2.1.1; modes, sessions, agent tokens, legacy claim, Mailpit dev stack | `docs/config/2026-12-04/accounts.md` |
+| Email accounts and mail | Current in v2.2.0; modes, sessions, agent tokens, legacy claim, Mailpit dev stack | `docs/config/2026-12-04/accounts.md` |
 | Schema migrations | Current; forward-only ledgers, checksum pin, expand/contract and rollback runbook | `docs/architecture/migrations.md` |
 | Run v3 and portfolio constraints | Accepted for a model-only run; `run v3` must not carry a strategy | `docs/config/2026-11-11/run-v3-and-portfolio-constraints.md` |
 | Local research memory | Historical; the local SQLite module was removed on 2026-11-16; memory lives in the evidence service (#661) | `docs/config/2026-11-11/research-memory-v1.md` |
-| Client surfaces | Product 2.1.1: Svelte browser client and command shell; no desktop package | `docs/architecture/client.md` |
+| Client surfaces | Product 2.2.0: Svelte browser client and command shell; no desktop package | `docs/architecture/client.md` |
 | Distribution | Current; container image and GitHub Release assets. The static page was retired | `ADR-2026-11-12-08` |
 | Desktop profile | Removed in v1.5.0 | — |
 | Config tree | Current; current, evidence, and historical directories | `config/README.md` |
@@ -44,7 +44,7 @@ document states which schema and run version it applies to.
 | Typed strategy consumption | Current; `quantrule.strategy/v11`, immutable claim references, measurement projection, and side authorization | `docs/config/2026-12-16/strategy-typed-consumption.md` |
 | Multi-model portfolio and strategy selection | Current for Phase 0/1 and all 15 executable models (14 single-series plus the panel `cross-asset` line); domain artifact slices, complete computation identity/cache, `quantrule.strategy/v12` model/baseline/ownership/composition checks, model-selection stage/manifest, roster/selection commands, and `price-core` compatibility | `docs/config/2026-12-17/model-portfolio.md` |
 | Canonical OHLCV input | Current; permitted inputs/metadata, explicit `bar_start`/`bar_end`/`available_at`, no-forward-fill panel alignment, two-level split policy | `docs/config/2026-12-17/canonical-ohlcv.md` |
-| Confirmation partition allocation | Proposed allocation contract (D6); two-level confirmation partitions, common panel boundaries, horizon-based purge and embargo; no confirmation data opened | `docs/config/2026-12-17/partition-allocation.md` |
+| Confirmation partition allocation | Approved allocation contract (D6); two-level confirmation partitions (`model_confirmation` 2023 and `strategy_validation` 2024), common panel boundaries, horizon-based purge and embargo; no confirmation data opened | `docs/config/2026-12-17/partition-allocation.md` |
 | RVOL characterization tooling | Current; protocol validation, exact metrics, block/cluster inference, 100,000-draw controls, preflight/power gates, prepared-observation CLI, bundle extraction | `docs/config/2026-12-16/inference-evidence-tooling.md` |
 | RVOL characterization protocol proposal | Proposed; 26-cell protocol with development-derived per-instrument cutpoints/tolerance/threshold; pending human approval and candidate edition/claim ids | `docs/config/2026-12-16/rvol-characterization-protocol.md` |
 | Qualification criteria | Current; human-owned criteria, verdict semantics, and human acceptance | `docs/config/2026-11-06/qualification-criteria.md` |

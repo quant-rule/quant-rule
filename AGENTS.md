@@ -71,7 +71,7 @@ The Rust workspace holds one crate per pipeline stage, a shared application serv
 
 The analytics research engine was retired in P3. Historical research output contracts remain under `docs/analytics/` as history; `quantrule-research` is the current research-domain crate, not the retired analytics engine.
 
-The distributed platform was first released as v0.9.0 (prepared as v1.0.0) under `DIST-000`; the current release is v2.1.1. The current tree implements the 101-command gateway surface in `docs/architecture/command-surface.md` section 3, which the shell `help` renders from the same registry. `run submit` also accepts the optional `--model-artifact <id>` flag for a promoted run. The stage contract and the discovery gate are in the same document.
+The distributed platform was first released as v0.9.0 (prepared as v1.0.0) under `DIST-000`; the current release is v2.2.0. The current tree implements the 103-command gateway surface in `docs/architecture/command-surface.md` section 3, which the shell `help` renders from the same registry. `run submit` also accepts the optional `--model-artifact <id>` flag for a promoted run. The stage contract and the discovery gate are in the same document.
 
 The research artifact surface is implemented: `pack create`, `pack list`, `pack show`, `pack validate`, `pack freeze`, `pack retire`, `pack fetch`, `signal create`, `signal list`, `signal show`, `signal fetch`, and `run lineage`. Packs are definitions, signals are computed alpha, and neither is evidence. A deployment without the strategy service answers signal create with `503 service.unavailable`; pack and signal reads still work.
 
@@ -954,16 +954,17 @@ The workflow changes one tier at a time while the other engines stay frozen:
 
 | Tier | Changed | Frozen | Development | Validation |
 |---|---|---|---|---|
-| Model | Model | Data, strategy, execution, portfolio, analytics | `model_dev` | `model_validation` |
+| Model | Model | Data, strategy, execution, portfolio, analytics | `model_dev` | `model_validation` (2021–2022) and `model_confirmation` (2023) |
 | Strategy | Strategy | Data, accepted model, execution, portfolio, analytics | `strategy_dev` | `strategy_validation` |
 | Portfolio | Execution, portfolio | Data, accepted model, accepted strategy, analytics | `portfolio_dev` | `portfolio_holdout` |
 
 The data partitions are `model_dev` 2018-01-01..2020-12-31, `model_validation`
-2021-01-01..2022-12-31, `strategy_dev` 2018-01-01..2022-12-31,
-`strategy_validation` 2024-01-01..2024-12-31, `portfolio_dev`
-2024-01-01..2024-12-31, and `portfolio_holdout` 2025-01-01..2025-12-31. 2023 is
-excluded from every partition. Validation and holdout are one-shot per
-hypothesis.
+2021-01-01..2022-12-31, `model_confirmation` 2023-01-01..2023-12-31 (the
+approved eight-instrument multi-model confirmation universe), `strategy_dev`
+2018-01-01..2022-12-31, `strategy_validation` 2024-01-01..2024-12-31,
+`portfolio_dev` 2024-01-01..2024-12-31, and `portfolio_holdout`
+2025-01-01..2025-12-31. `2023` belongs only to `model_confirmation`; no other
+partition covers it. Validation and holdout are one-shot per hypothesis.
 
 The human owns the strategy, approves the protocol and the holdout,
 accepts baselines, and accepts residual risk. The workflow may stop at “no

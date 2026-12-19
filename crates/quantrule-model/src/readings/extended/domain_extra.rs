@@ -250,12 +250,16 @@ impl DomainExtraReadings {
                     }
                 }
                 if need_price_impact
+                    && volume > 0.0
                     && let Some(atr) = atr
                     && bar > 0
                 {
-                    price_impact_proxy[bar] = Some(
-                        ((candle.close() - candles[bar - 1].close()).abs() / atr) / (volume / mean),
-                    );
+                    let displacement = if range > 0.0 {
+                        ((candle.close() - candles[bar - 1].close()).abs() / atr) / (volume / mean)
+                    } else {
+                        0.0
+                    };
+                    price_impact_proxy[bar] = Some(displacement);
                 }
             }
             if need_confirmed_rejection

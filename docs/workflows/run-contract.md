@@ -75,7 +75,8 @@ A run's partition determines what it may read:
 | Tier | Partition | Use |
 |---|---|---|
 | `MODEL` | `model_dev` | Model development |
-| `MODEL` | `model_validation` | Model confidence |
+| `MODEL` | `model_validation` | Model confidence (historical 2021–2022) |
+| `MODEL` | `model_confirmation` | One-shot multi-model claim confirmation (2023) |
 | `STRATEGY` | `strategy_dev` | Strategy candidates |
 | `STRATEGY` | `strategy_validation` | One-shot strategy out-of-sample |
 | `PORTFOLIO` | `portfolio_dev` | Portfolio variants |

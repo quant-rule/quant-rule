@@ -153,6 +153,44 @@ fn assert_extended_safe(extended: &ExtendedReadings) {
     assert_safe(&extended.volatility_asymmetry);
     assert_safe(&extended.downside_risk);
     assert_safe(&extended.risk_regime);
+    assert_safe(&extended.supertrend);
+    assert_safe(&extended.supertrend_direction);
+    assert_safe(&extended.ichimoku_tenkan);
+    assert_safe(&extended.ichimoku_kijun);
+    assert_safe(&extended.ichimoku_cloud_upper);
+    assert_safe(&extended.ichimoku_cloud_lower);
+    assert_safe(&extended.bollinger_middle);
+    assert_safe(&extended.bollinger_upper);
+    assert_safe(&extended.bollinger_lower);
+    assert_safe(&extended.bollinger_bandwidth);
+    assert_safe(&extended.chaikin_volatility);
+    assert_safe(&extended.stochastic_k);
+    assert_safe(&extended.stochastic_d);
+    assert_safe(&extended.cci);
+    assert_safe(&extended.tsi);
+    assert_safe(&extended.force_index);
+    assert_safe(&extended.chaikin_oscillator);
+    assert_safe(&extended.historical_extreme_range_ratio);
+    assert_safe(&extended.adverse_close_streak);
+    assert_safe(&extended.anchored_vwap);
+    assert_safe(&extended.rvol_time_of_day);
+    assert_safe(&extended.close_location_volume_pressure);
+    assert_safe(&extended.price_impact_proxy);
+    assert_safe(&extended.volume_per_range);
+    assert_safe(&extended.confirmed_pivot_rejection);
+    assert_safe(&extended.equal_highs_lows_flag);
+    assert_safe(&extended.equal_highs_lows_level);
+    assert_safe(&extended.measured_move_target);
+    assert_safe(&extended.measured_move_target_state);
+    assert_safe(&extended.chart_pattern_code);
+    assert_safe(&extended.chart_pattern_direction);
+    assert_safe(&extended.high_activity_limited_progress_flag);
+    assert_safe(&extended.high_activity_limited_progress_direction);
+    assert_safe(&extended.run_length);
+    assert_safe(&extended.pullback_depth);
+    assert_safe(&extended.bar_overlap_ratio);
+    assert_safe(&extended.range_compression_ratio);
+    assert_safe(&extended.choppiness_index);
 }
 
 fn assert_extended_empty(extended: &ExtendedReadings) {
@@ -251,6 +289,44 @@ fn assert_extended_empty(extended: &ExtendedReadings) {
     assert_empty(&extended.volatility_asymmetry);
     assert_empty(&extended.downside_risk);
     assert_empty(&extended.risk_regime);
+    assert_empty(&extended.supertrend);
+    assert_empty(&extended.supertrend_direction);
+    assert_empty(&extended.ichimoku_tenkan);
+    assert_empty(&extended.ichimoku_kijun);
+    assert_empty(&extended.ichimoku_cloud_upper);
+    assert_empty(&extended.ichimoku_cloud_lower);
+    assert_empty(&extended.bollinger_middle);
+    assert_empty(&extended.bollinger_upper);
+    assert_empty(&extended.bollinger_lower);
+    assert_empty(&extended.bollinger_bandwidth);
+    assert_empty(&extended.chaikin_volatility);
+    assert_empty(&extended.stochastic_k);
+    assert_empty(&extended.stochastic_d);
+    assert_empty(&extended.cci);
+    assert_empty(&extended.tsi);
+    assert_empty(&extended.force_index);
+    assert_empty(&extended.chaikin_oscillator);
+    assert_empty(&extended.historical_extreme_range_ratio);
+    assert_empty(&extended.adverse_close_streak);
+    assert_empty(&extended.anchored_vwap);
+    assert_empty(&extended.rvol_time_of_day);
+    assert_empty(&extended.close_location_volume_pressure);
+    assert_empty(&extended.price_impact_proxy);
+    assert_empty(&extended.volume_per_range);
+    assert_empty(&extended.confirmed_pivot_rejection);
+    assert_empty(&extended.equal_highs_lows_flag);
+    assert_empty(&extended.equal_highs_lows_level);
+    assert_empty(&extended.measured_move_target);
+    assert_empty(&extended.measured_move_target_state);
+    assert_empty(&extended.chart_pattern_code);
+    assert_empty(&extended.chart_pattern_direction);
+    assert_empty(&extended.high_activity_limited_progress_flag);
+    assert_empty(&extended.high_activity_limited_progress_direction);
+    assert_empty(&extended.run_length);
+    assert_empty(&extended.pullback_depth);
+    assert_empty(&extended.bar_overlap_ratio);
+    assert_empty(&extended.range_compression_ratio);
+    assert_empty(&extended.choppiness_index);
 }
 
 fn assert_session_safe(sessions: &SessionReadings) {
@@ -264,6 +340,11 @@ fn assert_session_safe(sessions: &SessionReadings) {
     assert_safe(&sessions.overnight_return);
     assert_safe(&sessions.intraday_return);
     assert_safe(&sessions.calendar_bucket);
+    assert_safe(&sessions.time_of_day_baseline);
+    assert_safe(&sessions.session_opening_gap);
+    assert_safe(&sessions.session_overlap);
+    assert_safe(&sessions.opening_range_extension);
+    assert_safe(&sessions.calendar_seasonality_baseline);
 }
 
 fn assert_session_empty(sessions: &SessionReadings) {
@@ -277,6 +358,11 @@ fn assert_session_empty(sessions: &SessionReadings) {
     assert_empty(&sessions.overnight_return);
     assert_empty(&sessions.intraday_return);
     assert_empty(&sessions.calendar_bucket);
+    assert_empty(&sessions.time_of_day_baseline);
+    assert_empty(&sessions.session_opening_gap);
+    assert_empty(&sessions.session_overlap);
+    assert_empty(&sessions.opening_range_extension);
+    assert_empty(&sessions.calendar_seasonality_baseline);
 }
 
 #[test]
@@ -352,6 +438,29 @@ fn zero_volume_publishes_no_volume_weighted_readings() {
     assert_eq!(extended.vwap.get(39), None);
     assert_eq!(extended.poc.get(39), None);
     assert_eq!(extended.rvol_ratio.get(39), None);
+}
+
+#[test]
+fn price_impact_proxy_nulls_zero_volume_and_zeroes_zero_range() {
+    let mut mixed: Vec<Candle> = (0..40)
+        .map(|index| {
+            let close = 100.0 + index as f64 * 0.1;
+            candle(index, close, close + 0.5, close - 0.5, close, 10.0)
+        })
+        .collect();
+    mixed[25] = candle(25, 102.5, 103.0, 102.0, 102.6, 0.0);
+    let readings = Readings::compute(&mixed);
+    let extended = ExtendedReadings::compute(&mixed, &readings, &ExtendedConfig::DEFAULT);
+    assert_extended_safe(&extended);
+    assert_eq!(extended.price_impact_proxy.get(25), None);
+    assert!(extended.price_impact_proxy.get(26).is_some());
+
+    let zero_range = candle(26, 103.0, 103.0, 103.0, 103.0, 10.0);
+    mixed[26] = zero_range;
+    let readings = Readings::compute(&mixed);
+    let extended = ExtendedReadings::compute(&mixed, &readings, &ExtendedConfig::DEFAULT);
+    assert_extended_safe(&extended);
+    assert_eq!(extended.price_impact_proxy.get(26), Some(0.0));
 }
 
 #[test]

@@ -753,6 +753,7 @@ pub const EXTENDED_EDGE_TESTS: &[&str] = &[
     "edge_cases::a_flat_series_does_not_divide_by_zero",
     "edge_cases::zero_volume_publishes_no_volume_weighted_readings",
     "edge_cases::missing_volume_publishes_no_volume_weighted_readings",
+    "edge_cases::price_impact_proxy_nulls_zero_volume_and_zeroes_zero_range",
     "edge_cases::equal_highs_and_lows_are_handled",
 ];
 pub const EVENT_EDGE_TESTS: &[&str] = &["event_edge_cases::event_batches_are_safe_on_edge_inputs"];
