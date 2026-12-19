@@ -52,6 +52,8 @@ re-review then returned five further findings (M1, M2, N1–N3), recorded in
 [`multi-model-final-closure-re-review.md`](multi-model-final-closure-re-review.md);
 those remediations are applied in this package. A final fresh-context review
 then returned one Major dossier-wording finding and three Minor findings,
-remediated in this package; the final review record will be added before the
-dossier snapshot. The dossier snapshot and merge/cleanup gates remain pending
-until the final review and dossier build complete.
+remediated in commit `68484ec6`, and a follow-up final review returned two
+Minor verification-record wording findings, remediated in this package. The
+final review record will be added before the dossier snapshot; the dossier
+snapshot and merge/cleanup gates remain pending until that record and dossier
+build complete.

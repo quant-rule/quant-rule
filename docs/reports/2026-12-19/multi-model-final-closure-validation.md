@@ -1,8 +1,8 @@
 # Multi-Model Final Closure — Verification Record
 
 - Date: 2026-12-19 (UTC)
-- Status: Implementation and verification complete on code commit `72284830`;
-  fresh-context final re-review, dossier snapshot, and merge/cleanup gates
+- Status: Implementation and verification complete on code commit `68484ec6`;
+  fresh-context final review record, dossier snapshot, and merge/cleanup gates
   remain
 - Plan: [`multi-model-final-closure.md`](../../execution-plans/2026-12-19/multi-model-final-closure.md)
 - Decision record: [`multi-model-final-closure-decisions.md`](../../governance/2026-12-19/multi-model-final-closure-decisions.md)
@@ -21,7 +21,7 @@ frozen.
 
 | Item | Change | Verification |
 |---|---|---|
-| G1 | Direct evaluator rejects missing state conditions, empty/non-numeric values, mixed values and bounds, inverted bounds, event `state_all`, mixed `state_column`/`state_all`, state fields on non-consumer claim types (indicator magnitude/risk, structure, direction), and missing-state context claims; numeric state types aligned across claim/prediction/condition parsers | `cargo test -p quantrule-governance --lib` — 417 passed; targeted `improvement::model_claim` negative tests cover the claim-type matrix and event/mixed cases |
+| G1 | Direct evaluator rejects missing state conditions, empty/non-numeric values, mixed values and bounds, inverted bounds, non-context event `state_all` (event magnitude/risk), mixed `state_column`/`state_all`, state fields on non-consumer claim types (indicator magnitude/risk, structure, direction), missing-state context claims, and `state_all: null` presence; context event `state_all` is accepted per registry parity; numeric state types aligned across claim/prediction/condition parsers | `cargo test -p quantrule-governance --lib` — 417 passed; targeted `improvement::model_claim` negative tests cover the claim-type matrix and event/mixed/null cases; context event `state_all` positive path passes |
 | G2 | Deterministic seeded permutation controls populated for non-event magnitude/risk claims; `control_draws` raises draws so the plus-one p-value floor can reach the corrected alpha | `non_event_campaign_control_is_deterministic_and_available_for_magnitude_and_risk`, `non_event_campaign_control_reaches_the_full_search_alpha`, `cli_reports_effective_and_requested_draws_for_corrected_alpha` (CLI `--primary-cells 887 --random-draws 2000`), and `model_prediction::control_draws_are_raised_for_the_corrected_alpha` passed; at `0.05/887` the effective floor resolves pass/fail magnitude controls and a risk control; historical raw result files unchanged |
 | G3 | Domain and cross-asset provenance use `TradingCalendar::canonical_token()` | `artifact::model_bundle` tests — 36 passed; canonical session assertion added; price-core fixture test passed |
 | G4 | Panel source paths restricted to normal relative components inside the spec directory; canonical resolution rejects absolute, parent-traversing, current-dir, and symlink-escaping paths; shell fixture uses a confined path | `config` tests — 140 passed; `artifact::model_bundle` — 36 passed including symlink-escape unit test; `report_spec_isolation` — 3 passed including real symlink escape; public-submission selection rejection remains |
@@ -33,28 +33,28 @@ frozen.
 
 ## 3. Gate and build evidence
 
-The evidence below was produced on remediation commit `72284830` after all
-code fixes from both fresh-context reviews.
+The evidence below was produced on final code commit `68484ec6` after all
+code fixes from the fresh-context reviews.
 
 - Current-source `cargo run -q -p quantrule-governance -- check --all`: `governance check ok`.
-- `tools/gate.sh` at `72284830`: exit 0, `gate passed: full`; includes fmt, clippy,
+- `tools/gate.sh` at `68484ec6`: exit 0, `gate passed: full`; includes fmt, clippy,
   workspace tests, rustdoc, governance, and 335 browser tests (svelte-check 0
   errors/0 warnings).
-- Clean image build at `72284830`:
+- Clean image build at `68484ec6`:
   `docker build --platform linux/amd64 -t quantrule-server:local .`
-  — exit 0; image ID `sha256:f003787149f6aea73d4c031ff7d249783d286fd5f04d6fe2f4f0896e52229df5`.
-- Composed tier at `72284830` against fresh project `quantrule-final` on port 18081:
+  — exit 0; image ID `sha256:090cbf6c06482a42abad779b1d6b2c77c555a47ac9c12f36fee84cd053b829dd`.
+- Composed tier at `68484ec6` against fresh project `quantrule-final` on port 18081:
   `tools/test_tiers.sh composed` — exit 0; queue isolation verified; 17 Postgres
   targets passed; RabbitMQ quorum passed; v4 canonical digest
   `sha256:553498932b69f59812a329ab2116c8d5303aa00f005887098ec74b887c02abd5`;
   v5 canonical digest
   `sha256:6fa5c2853df13e9b3aa6618868bffecebec020f2835db9b14612ffa695a9645c`.
-- Multi-host tier at `72284830`:
+- Multi-host tier at `68484ec6`:
   `QR_IMAGE=quantrule-server:local tools/test_tiers.sh multi-host`
   — exit 0; six services same image digest; only gateway published; one-worker
   and two-worker canonical digest match Composed v4
   `sha256:553498932b69f59812a329ab2116c8d5303aa00f005887098ec74b887c02abd5`.
-- Live migration at `72284830`: fresh stack `runs.schema_migrations` has version
+- Live migration at `68484ec6`: fresh stack `runs.schema_migrations` has version
   `42`, name `programme-search-space-v4`, checksum `8b70dab0274b8e2d`;
   `research.programme_versions` has versions 1–4 and version 4 records
   `recorded_opportunities=887`, `full_search_alpha=0.000056369785794813985`,
@@ -83,7 +83,9 @@ code fixes from both fresh-context reviews.
   [`multi-model-final-closure-re-review.md`](multi-model-final-closure-re-review.md)
   and remediated in this package. A final fresh-context review then returned
   one Major dossier-wording finding and three Minor findings, remediated in
-  this package; its record will be added before the dossier snapshot.
+  this package, and a follow-up final review returned two Minor
+  verification-record wording findings, also remediated; the final review
+  record will be added before the dossier snapshot.
 
 ## 5. Residual boundaries
 

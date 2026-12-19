@@ -39,11 +39,11 @@ findings G1–G8 and the ledger/verification omissions while keeping
   search-space decomposition, ledger entry count, duplicate/unknown prefixes,
   missing legacy ledger, protocol hash mismatch, and prior programme-cell
   reconciliation.
-- Final implementation verification at `72284830` is recorded in
+- Final implementation verification at `68484ec6` is recorded in
   `docs/reports/2026-12-19/multi-model-final-closure-validation.md`: full
   `tools/gate.sh` passed (fmt, clippy, workspace tests, rustdoc, governance,
   335 browser tests), governance check passed, clean image build
-  `sha256:f00378...` passed, Composed and local multi-host tiers passed with
+  `sha256:090cbf...` passed, Composed and local multi-host tiers passed with
   the same v4 canonical digest
   `sha256:553498932b69f59812a329ab2116c8d5303aa00f005887098ec74b887c02abd5`,
   live migration 0042 applied on a fresh stack, and the previous image
@@ -58,7 +58,9 @@ findings G1–G8 and the ledger/verification omissions while keeping
   model-prediction draw tests, ledger prior-cell/legacy negative fixtures,
   verification-record accuracy). A final fresh-context review then returned
   one Major dossier-wording finding and three Minor findings, remediated in
-  this package; its record will be added before the dossier snapshot.
+  this package, and a follow-up final review returned two Minor
+  verification-record wording findings, also remediated. The final review
+  record will be added before the dossier snapshot.
   Verification remains sequential-agent plus fresh-context AI audit, not
   external human review.
 - No claim/baseline acceptance, confirmation partition access, production
