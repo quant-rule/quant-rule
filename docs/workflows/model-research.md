@@ -183,8 +183,8 @@ result. A failed cell is retired; it is not retried with a variant.
 
 - Exploratory cells are labelled `exploratory` and receive no multiple-testing
   credit.
-- A positive exploratory cell is a hypothesis for a primary cell, not a
-  candidate.
+- A positive exploratory cell is a hypothesis for a primary cell, not a candidate.
+- A confirmatory partition requires a pre-outcome Quant Validator record.
 - The human freezes the exploratory and primary specs before the first run.
 - A cell agent may not add, remove, or retune an event after seeing a result.
 - A failed exploratory cell is retired; it is not retried with a variant.
@@ -207,8 +207,8 @@ untouched partitions; model-subset selection is a separate pre-registered
 strategy experiment.
 
 A candidate diagnosis is evaluated only through a frozen **research probe**:
-fixed evaluation rules, control strategy, execution config, portfolio config,
-and manifest hash frozen before the run. Coupled probe execution submits the
+fixed evaluation rules, exact content hashes for control strategy, execution
+config, and portfolio config, and a manifest hash frozen before the run. Coupled probe execution submits the
 fixed config through the model-tier pipeline path, accepts only the `model_dev`
 partition, and appends a diagnostic experiment-ledger entry. Probe output feeds
 model-tier evaluation and the Quant Validator; it never accepts a claim or

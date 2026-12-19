@@ -93,7 +93,7 @@ formulas, fixed parameters, events, and verification evidence are registered.
 | `volatility` | `atr`, `context`, `atr_term`, `range_expansion`, `mar`, `keltner`, `volatility_asymmetry`, `bollinger_bands`, `chaikin_volatility` | `atr`, `atr_ratio`, `rvol_ratio`, `context_code`, `extended_atr_ratio`, `atr_slope`, `vol_regime`, `range_expansion`, `mar_fast`, `mar_slow`, `mar_ratio`, `keltner_upper`, `keltner_lower`, `keltner_position`, `upside_share`, `volatility_asymmetry`, `bollinger_middle`, `bollinger_upper`, `bollinger_lower`, `bollinger_bandwidth`, `chaikin_volatility` |
 | `risk` | `downside_risk`, `drawdown_atr`, `historical_extreme_range_ratio`, `adverse_close_streak` | `downside_risk`, `risk_regime`, `drawdown_atr`, `historical_extreme_range_ratio`, `adverse_close_streak` |
 | `volume` | `vwap`, `volume_profile`, `anchored_vwap` | `vwap`, `vwap_distance_atr`, `vwap_slope`, `vwap_band_upper`, `vwap_band_lower`, `poc`, `vah`, `val`, `poc_distance_atr`, `va_position`, `profile_skew`, `profile_concentration`, `poc_migration`, `anchored_vwap` |
-| `participation` | `rvol`, `volume_climax`, `absorption`, `volume_oscillator`, `rvol_time_of_day`, `high_activity_limited_progress` | `rvol`, `rvol_fast`, `rvol_slow`, `extended_rvol_ratio`, `rvol_regime`, `volume_oscillator`, `climax_flag`, `climax_direction`, `climax_strength`, `absorption_flag`, `absorption_direction`, `absorption_strength`, `rvol_time_of_day`, `high_activity_limited_progress_flag`, `high_activity_limited_progress_direction` |
+| `participation` | `rvol`, `volume_climax`, `volume_oscillator`, `rvol_time_of_day`, `high_activity_limited_progress` | `rvol`, `rvol_fast`, `rvol_slow`, `extended_rvol_ratio`, `rvol_regime`, `volume_oscillator`, `climax_flag`, `climax_direction`, `climax_strength`, `rvol_time_of_day`, `high_activity_limited_progress_flag`, `high_activity_limited_progress_direction` |
 | `flow` | `obv`, `cmf`, `mfi`, `ad_line`, `force_index`, `chaikin_oscillator` | `obv`, `obv_ma`, `obv_slope`, `cmf`, `cmf_slope`, `mfi`, `ad_line`, `ad_ma`, `force_index`, `chaikin_oscillator` |
 | `liquidity` | `close_location_volume_pressure`, `price_impact_proxy`, `volume_per_range`, `confirmed_pivot_rejection` | `close_location_volume_pressure`, `price_impact_proxy`, `volume_per_range`, `confirmed_pivot_rejection` |
 | `price-action` | `candle_anatomy`, `candle_pattern`, `gap`, `chart_pattern` | `body_ratio`, `upper_wick_ratio`, `lower_wick_ratio`, `close_position`, `pattern_code`, `pattern_direction`, `gap_atr`, `gap_filled`, `chart_pattern_code`, `chart_pattern_direction` |
@@ -109,7 +109,10 @@ computes only the model line's owned indicators, their active-indicator input
 closure, and its owned event detectors. Shared base/event dependencies needed
 by a bound detector (for example EMA and pivots for base level events) are
 included in the closure; unrelated readings and detectors remain all-null or
-empty and are never evaluated. `model:price-core@2026-12-13` and non-candidate
+empty and are never evaluated. The legacy `absorption` indicator and its three
+events remain registered as `diagnostic` aliases for frozen `price-core`
+compatibility only; they are excluded from the new participation artifact and
+cannot enter a strategy. `model:price-core@2026-12-13` and non-candidate
 legacy lines keep the full computation and their published bytes unchanged.
 Scoped output is tested against the filtered full-run output, repeated and
 reordered execution, and a shortened-series causality prefix for every

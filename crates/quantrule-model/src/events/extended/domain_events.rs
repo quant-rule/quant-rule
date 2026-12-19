@@ -437,4 +437,35 @@ mod tests {
         );
         let _ = EventType::Signal;
     }
+
+    #[test]
+    fn an_ambiguous_measured_move_state_never_emits_a_target_hit() {
+        use crate::readings::ReadingSeries;
+        let candles: Vec<Candle> = (0..3)
+            .map(|index| {
+                Candle::new(
+                    index,
+                    index as i64 * 3_600,
+                    100.0,
+                    101.0,
+                    99.0,
+                    100.0,
+                    Some(1.0),
+                )
+                .expect("candle")
+            })
+            .collect();
+        let readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+        let mut extended = ExtendedReadings::empty(candles.len());
+        extended.measured_move_target = ReadingSeries::new(vec![None, Some(110.0), None]);
+        extended.measured_move_target_state = ReadingSeries::new(vec![None, Some(2.0), None]);
+        let config = ExtendedEventConfig::from_secs(3_600).expect("timeframe");
+        let mut events = Vec::new();
+        compute(&candles, &readings, &extended, &config, &mut events);
+        assert!(
+            events
+                .iter()
+                .all(|event| event.event_code != codes::SIGNAL_MEASURED_MOVE_TARGET_HIT)
+        );
+    }
 }

@@ -51,6 +51,42 @@ fn validation_failure(error: GovernanceError) -> ApiFailure {
     failure(ErrorCode::ResearchInvalid, error.to_string())
 }
 
+/// A frozen probe names exact content hashes for its fixed control strategy,
+/// execution config, and portfolio config. Execution refuses a bundle whose
+/// files do not match those hashes, so a caller cannot substitute a different
+/// control configuration after the probe was frozen.
+fn require_probe_config(
+    probe: &ResearchProbe,
+    config: &quantrule_service_api::ConfigBundle,
+) -> Result<(), ApiFailure> {
+    for (field, file, expected) in [
+        ("control_strategy", "strategy.json", &probe.control_strategy),
+        (
+            "execution_config",
+            "execution.json",
+            &probe.execution_config,
+        ),
+        (
+            "portfolio_config",
+            "portfolio.json",
+            &probe.portfolio_config,
+        ),
+    ] {
+        let body = config.files.get(file).ok_or_else(|| {
+            invalid(&format!(
+                "the probe {field} requires the frozen config file {file}"
+            ))
+        })?;
+        let actual = Digest::sha256(body.as_bytes()).to_string();
+        if &actual != expected {
+            return Err(invalid(&format!(
+                "the probe {field} hash does not match the submitted {file}"
+            )));
+        }
+    }
+    Ok(())
+}
+
 fn governance_failure(error: GovernanceError) -> ApiFailure {
     let message = error.to_string();
     if message.contains("already")
@@ -407,6 +443,7 @@ pub(crate) async fn execute_probe(
         model_artifact_id: None,
     };
     let config = validated_config(&state, &profile, &submit).await?;
+    require_probe_config(&probe, &config)?;
     require_coupled(&config).map_err(|message| failure(ErrorCode::ResearchInvalid, message))?;
     let run_json = config.files.get("run.json").ok_or_else(|| {
         failure(

@@ -313,6 +313,12 @@
           "name": "run-model-selection",
           "file": "crates/quantrule-evidence-service/migrations/0039_run_model_selection.sql",
           "checksum": "4f34242c6b8a22b1"
+        },
+        {
+          "version": 40,
+          "name": "programme-search-space",
+          "file": "crates/quantrule-evidence-service/migrations/0040_programme_search_space.sql",
+          "checksum": "0d500374ef8b58e5"
         }
       ]
     },

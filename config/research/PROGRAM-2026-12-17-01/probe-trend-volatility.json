@@ -6,11 +6,11 @@
     "CLM-0237",
     "CLM-0238"
   ],
-  "evaluation_rules": "fixed synthetic fixture evaluation; no outcomes; no claim acceptance",
-  "control_strategy": "fixture:control",
-  "execution_config": "fixture:execution",
-  "portfolio_config": "fixture:portfolio",
-  "manifest_hash": "fnv1a64:bef757b04e6a26d3",
+  "evaluation_rules": "fixed synthetic fixture evaluation of diagnostic claims; no outcomes; no claim acceptance; evaluation rules and frozen control/execution/portfolio config hashes are fixed before execution",
+  "control_strategy": "sha256:64e9d1a1315b9f88a918944f4ca9da6950f478e38bb52a4c6c44e43de138a684",
+  "execution_config": "sha256:61c6fcf861c74173818b4524110ea8910f21915525ffe94e02a9919100ab85f6",
+  "portfolio_config": "sha256:1c8cae5caf70e6fe2df5f5bb67f4a875d2c1bb3356a7566e36a8edb3f5aca48a",
+  "manifest_hash": "fnv1a64:da67442e66eec6df",
   "production_strategy_selectable": false,
   "research_only": true
 }

@@ -1,7 +1,7 @@
 {
   "schema": "quantrule.research-program/v1",
   "program_id": "PROGRAM-2026-12-17-01",
-  "version": 1,
+  "version": 2,
   "status": "preregistered_pending_development_no_outcome_access",
   "owner": "human",
   "approved_on": "2026-12-17",
@@ -15,9 +15,11 @@
   "primary_cells": 150,
   "cohort": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
   "correction": {
-    "method": "hierarchical FWER Bonferroni",
+    "method": "hierarchical FWER Bonferroni over the full recorded search ledger",
+    "search_space_opportunities": 884,
     "per_model_alpha": 0.0033333333333333335,
     "per_premise_alpha": 0.0003333333333333334,
+    "full_search_alpha": 0.00005656108597285068,
     "error_budget": 0.05,
     "consumed": 0
   },
@@ -25,5 +27,21 @@
   "stop_rule": "one evaluator pass per cell; no retune or variant after a result; stop before outcomes if an indicator, event, domain artifact, evaluator metric, or claim/config field is missing",
   "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
   "probe": "config/research/PROGRAM-2026-12-17-01/probe-trend-volatility.json",
-  "data_policy": "no validation or confirmation access; D6 allocation required before confirmation evidence"
+  "data_policy": "no validation or confirmation access; D6 allocation required before confirmation evidence",
+  "previous_version": 1,
+  "programme_version_record": "migration 0040_programme_search_space",
+  "search_space": {
+    "primary_cells": 150,
+    "remaining_wave_registered_claims": 147,
+    "remaining_wave_support_claims": 28,
+    "trend_registered_claims": 14,
+    "prior_campaign_cells": 126,
+    "legacy_validation_records": 447,
+    "total_recorded_opportunities": 884
+  },
+  "experiment_ledger": "config/research/PROGRAM-2026-12-17-01/experiment-ledger.json",
+  "probes": [
+    "config/research/PROGRAM-2026-12-17-01/probe-trend-volatility.json",
+    "config/research/PROGRAM-2026-12-17-01/probe-volatility.json"
+  ]
 }

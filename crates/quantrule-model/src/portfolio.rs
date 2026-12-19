@@ -234,7 +234,26 @@ pub fn artifact_reading_columns(line: &str) -> Option<&'static [&'static str]> {
 /// Returns the event codes published by an executable domain model.
 #[must_use]
 pub fn artifact_event_codes(line: &str) -> Option<Vec<u16>> {
-    is_executable_model(line).then(|| events_for_model(line))
+    is_executable_model(line).then(|| {
+        events_for_model(line)
+            .into_iter()
+            .filter(|code| !LEGACY_ABSORPTION_EVENT_CODES.contains(code))
+            .collect()
+    })
+}
+
+/// Legacy price-core absorption event codes retained for historical registry
+/// ownership but excluded from the new participation domain artifact.
+const LEGACY_ABSORPTION_EVENT_CODES: &[u16] = &[50, 51, 52];
+
+/// Indicator definitions bound to a domain model artifact, excluding legacy
+/// price-core-only aliases that are not published by the new domain model.
+#[must_use]
+pub fn artifact_indicators_for_model(line: &str) -> Vec<&'static str> {
+    indicators_for_model(line)
+        .into_iter()
+        .filter(|indicator| *indicator != "absorption")
+        .collect()
 }
 
 /// Returns the shared-indicator dependencies of one executable domain model.
@@ -409,9 +428,6 @@ const PARTICIPATION_COLUMNS: &[&str] = &[
     "climax_flag",
     "climax_direction",
     "climax_strength",
-    "absorption_flag",
-    "absorption_direction",
-    "absorption_strength",
     "rvol_time_of_day",
     "high_activity_limited_progress_flag",
     "high_activity_limited_progress_direction",

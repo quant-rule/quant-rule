@@ -595,10 +595,9 @@ fn probe_config(
         references: Vec::new(),
         files: BTreeMap::from([
             ("run.json".to_owned(), run),
-            (
-                "strategy.json".to_owned(),
-                r#"{"schema":"quantrule.strategy/v1"}"#.to_owned(),
-            ),
+            ("strategy.json".to_owned(), PROBE_STRATEGY.to_owned()),
+            ("execution.json".to_owned(), PROBE_EXECUTION.to_owned()),
+            ("portfolio.json".to_owned(), PROBE_PORTFOLIO.to_owned()),
             ("data.json".to_owned(), data),
         ]),
         valid: true,
@@ -607,15 +606,21 @@ fn probe_config(
     }
 }
 
+const PROBE_STRATEGY: &str = r#"{"schema":"quantrule.strategy/v11","id":"strategy:probe-control@2026-12-17","engine":"event_composite","execution_timeframe":"1h","context_timeframes":[],"entry":[],"exit":[],"risk":{"stop_atr_multiple":2.0,"reward_to_risk":1.5}}"#;
+const PROBE_EXECUTION: &str =
+    r#"{"schema":"quantrule.execution/v1","cost_bps":0,"slippage_bps":0,"fill":"next_open"}"#;
+const PROBE_PORTFOLIO: &str =
+    r#"{"schema":"quantrule.portfolio/v1","initial_cash":10000,"risk_fraction":0.01}"#;
+
 fn frozen_trend_probe(probe_id: &str) -> ResearchProbeManifest {
     let probe = ResearchProbe::freeze(
         probe_id,
         "model:trend@2026-12-17",
         vec!["CLM-0237".to_owned()],
         "fixed fixture rules",
-        "fixture:control",
-        "fixture:execution",
-        "fixture:portfolio",
+        &quantrule_api::Digest::sha256(PROBE_STRATEGY.as_bytes()).to_string(),
+        &quantrule_api::Digest::sha256(PROBE_EXECUTION.as_bytes()).to_string(),
+        &quantrule_api::Digest::sha256(PROBE_PORTFOLIO.as_bytes()).to_string(),
     )
     .expect("probe freezes");
     serde_json::from_value(serde_json::to_value(probe).expect("probe json"))
@@ -754,6 +759,48 @@ async fn a_frozen_probe_executes_through_the_coupled_model_tier_path_diagnostica
             serde_json::from_slice(&body_bytes(response).await).expect("rows");
         assert!(rows.is_empty(), "{path} must stay empty");
     }
+}
+
+#[tokio::test]
+async fn probe_execution_rejects_changed_control_config() {
+    let harness = harness();
+    let probe = frozen_trend_probe("PROBE-2026-12-17-04");
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        "/research/governance/probes",
+        Some(serde_json::to_value(&probe).expect("probe body")),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let mut config = probe_config(
+        "cfg_probe_changed",
+        "model:trend@2026-12-17",
+        "2018-01-01",
+        "2020-12-31",
+    );
+    config.files.insert(
+        "execution.json".to_owned(),
+        r#"{"changed":true}"#.to_owned(),
+    );
+    harness
+        .data
+        .add_config(&research_routes_support::profile("default"), config);
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        "/research/governance/probes/PROBE-2026-12-17-04/execute",
+        Some(json!({
+            "data_version": harness.data_version.to_string(),
+            "config_id": "cfg_probe_changed",
+        })),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    let body = String::from_utf8(body_bytes(response).await).expect("body");
+    assert!(body.contains("hash does not match"), "{body}");
 }
 
 #[tokio::test]

@@ -3,6 +3,7 @@
 - Date: 2026-12-17 (UTC)
 - Status: Current for the 15 executable domain model artifacts (14 single-series plus the panel cross-asset line)
 - Architecture: [`model-portfolio.md`](../../architecture/model-portfolio.md)
+- Approval: Human, 2026-12-19 (UTC), gap-closure decision record [`multi-model-gap-closure-decisions.md`](../../governance/2026-12-19/multi-model-gap-closure-decisions.md)
 - Model contract: [`multi-model-contracts.md`](../../model/2026-12-17/multi-model-contracts.md)
 - Claim type: configuration and artifact contract
 
@@ -104,9 +105,11 @@ Rules:
   `{data_version, config_id}`. The config must be coupled, its `model_id` must
   equal the probe's candidate model, and its data window must lie inside
   `model_dev` (2018-01-01..2020-12-31); validation and confirmation windows are
-  refused, so a probe cannot access confirmation data. Execution submits the
-  normal coupled pipeline run (model-tier worker path with the frozen probe's
-  control config) and appends one diagnostic `coupled_probe_execution`
+  refused, so a probe cannot access confirmation data. Execution requires the
+  submitted config's `strategy.json`, `execution.json`, and `portfolio.json`
+  content hashes to equal the frozen probe's `control_strategy`,
+  `execution_config`, and `portfolio_config` hashes, then submits the normal
+  coupled pipeline run and appends one diagnostic `coupled_probe_execution`
   experiment-ledger entry (`parent_hypothesis = probe_id`, `partition =
   model_dev`, `result_ref = run:<run_id>`). The returned
   `quantrule.probe-execution/v1` result and ledger payload keep
@@ -121,7 +124,8 @@ The legacy `price-core` model path produces the previous full artifact set and
 remains unchanged. Domain artifacts remain readable by the strategy bundle
 reader even when unrelated state/context columns are absent; required base bar
 identity, event headers, and explicitly requested measurement columns still
-fail closed when missing. The evidence governance and model-selection schema
-changes are registered in migrations `0036_model_governance` and
-`0037_model_selection`; the legacy `price-core` model path and its artifact
-bytes are unchanged.
+fail closed when missing. The evidence governance, programme-version, baseline-owner, model-selection,
+and run-selection schema changes are registered in migrations
+`0036_model_governance`, `0037_model_selection`, `0038_baseline_model_version`,
+`0039_run_model_selection`, and `0040_programme_search_space`; the legacy
+`price-core` model path and its artifact bytes are unchanged.

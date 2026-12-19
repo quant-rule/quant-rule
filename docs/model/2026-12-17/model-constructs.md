@@ -49,8 +49,10 @@ market impact, order-book liquidity, or a fitted coefficient.
   coupled event batch.
 - `close_location_volume_pressure`: signed
   `(2 * (close - low) / (high - low) - 1) * volume / mean(volume, 5)`,
-  zero-range -> null, missing volume -> null. It is
-  candle directional volume pressure, not order-flow imbalance, bid/ask
+  zero-range -> null, missing volume -> null. The denominator is the causal
+  five-bar relative-volume baseline (not a trade-level total-volume share);
+  this is the frozen normalization for the OHLCV proxy. It is candle
+  directional volume pressure, not order-flow imbalance, bid/ask
   supply-demand, limit orders, cancellations, or queue changes.
 - `high_activity_limited_progress`: observation event when relative volume is
   high and bar range / ATR is compressed with documented close position; the
@@ -74,7 +76,10 @@ market impact, order-book liquidity, or a fitted coefficient.
   independence from the historical sample selection.
 - `equal_highs_lows`, `measured_move_targets`, `chart_pattern`: structural
   confirmations use confirmed pivots only; `available_at` is the confirmation
-  bar, never a displayed or retrospective chart coordinate.
+  bar, never a displayed or retrospective chart coordinate. A
+  `measured_move_target_state` of `2` is ambiguous: the bar touched both the
+  target and the invalidation origin, so OHLCV cannot order them and no hit
+  event is emitted.
 
 ## 4. Narrow numerical ADRs
 

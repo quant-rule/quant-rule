@@ -2,6 +2,7 @@
 
 - Date: 2026-12-17 (UTC)
 - Status: Current Phase 0/1 contract
+- Approval: Human, 2026-12-19 (UTC), gap-closure decision record [`multi-model-gap-closure-decisions.md`](../../governance/2026-12-19/multi-model-gap-closure-decisions.md) (D5)
 - Claim type: ADR (Architecture Decision) / input contract
 - Related: [`multi-model-contracts.md`](../../model/2026-12-17/multi-model-contracts.md), [`data-lifecycle.md`](../../workflows/data-lifecycle.md)
 
@@ -98,7 +99,14 @@ metadata.
   separate per-instrument boundaries.
 - Every forward outcome interval crossing a validation boundary is purged;
   embargo follows the declared split design and dependence risk, not an
-  arbitrary fixed percentage.
+  arbitrary fixed percentage. The concrete default is the larger of the
+  forward horizon and the declared cross-instrument lead-lag horizon plus one
+  common panel bar (for 1h / 20 bars and a one-bar lag, 21 bars), recorded per
+  charter before access.
+- Corporate actions and futures rolls are explicit metadata decisions: each
+  dataset records its adjustment policy (`raw`, `split`, `back`, or continuous
+  contract) and any roll rule/calendar; a panel rejects mixed policies without
+  a recorded Data Steward alignment decision.
 - Model-confirmation and strategy-confirmation are separate untouched
   partitions. A strategy-confirmation partition has not influenced model
   selection, strategy construction, parameter selection, or exploratory work.

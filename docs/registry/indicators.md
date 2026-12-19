@@ -21,7 +21,7 @@
 | `vwap` | 11 | volume | context | active | A reclaim or rejection at the rolling VWAP reaches the ATR target before the stop more often than a matched barrier base. |
 | `volume_profile` | 12 | volume | context | active | A value-area breakout or POC cross reaches the ATR target before the stop more often than a matched barrier base. |
 | `volume_climax` | 13 | participation | signal | active | A high-volume wide-range bar marks a participation climax; the close location decides reversal or continuation. |
-| `absorption` | 14 | participation | signal | active | High volume with a small range at VWAP or POC is a high-activity limited-progress observation; absorption is a labelled market hypothesis only, not an observed order-book fact. |
+| `absorption` | 14 | participation | diagnostic | active | Legacy price-core absorption alias; retained for historical price-core compatibility only. Absorption is a labelled market hypothesis, not an observed fact, and this diagnostic reading is not published by the new participation domain artifact. |
 | `volume_oscillator` | 15 | participation | context | active | The fast/slow volume spread describes participation trend; it is context, not a standalone direction. |
 | `obv` | 16 | flow | context | active | Cumulative signed volume describes flow; an OBV/MA cross or divergence is a flow claim. |
 | `cmf` | 17 | flow | context | active | Money-flow volume over the flow window describes accumulation or distribution. |
@@ -148,9 +148,9 @@
 | `divergence.climax_bearish` | 47 | 2 | 2 | 21 | volume_climax | signal | active | A higher price high with a lower climax volume marks fading demand. |
 | `signal.climax_reversal` | 48 | 3 | 11 | 21 | volume_climax | signal | active | A climax bar that closes back inside the prior range reverses. |
 | `signal.climax_continuation` | 49 | 3 | 11 | 21 | volume_climax | signal | active | A climax bar that closes at its extreme continues. |
-| `level.absorption_test` | 50 | 1 | 1 | 22 | absorption | context | active | A high-volume, narrow-range bar at the VWAP or POC records a high-activity limited-progress observation (absorption is a labelled hypothesis) at that level. |
-| `signal.absorption_break` | 51 | 3 | 12 | 22 | absorption | signal | active | A break of the high-activity observation bar's range continues. |
-| `signal.absorption_rejection` | 52 | 3 | 12 | 22 | absorption | signal | active | A rejection back inside the absorption range reverses. |
+| `level.absorption_test` | 50 | 1 | 1 | 22 | absorption | diagnostic | active | none |
+| `signal.absorption_break` | 51 | 3 | 12 | 22 | absorption | diagnostic | active | none |
+| `signal.absorption_rejection` | 52 | 3 | 12 | 22 | absorption | diagnostic | active | none |
 | `signal.volume_oscillator_cross` | 53 | 3 | 11 | 23 | volume_oscillator | context | active | A zero cross of the volume oscillator marks a change in fast versus slow volume. |
 | `divergence.obv_regular_bullish` | 54 | 2 | 1 | 24 | obv | signal | active | A lower price low with a higher OBV marks accumulation. |
 | `divergence.obv_regular_bearish` | 55 | 2 | 2 | 24 | obv | signal | active | A higher price high with a lower OBV marks distribution. |

@@ -552,6 +552,18 @@ mod tests {
     }
 
     #[test]
+    fn the_dependency_token_changes_the_bundle_key_for_shared_indicator_updates() {
+        let data = Digest::sha256(b"data");
+        let config = Digest::sha256(b"config");
+        let ladder = vec!["1h".to_owned()];
+        let before = manifest_key_for(&data, &config, None, &ladder, "fingerprint-v1");
+        let after = manifest_key_for(&data, &config, None, &ladder, "fingerprint-v2");
+        assert_ne!(before, after);
+        let unrelated = manifest_key_for(&data, &config, None, &ladder, "unrelated-v1");
+        assert_ne!(before, unrelated);
+    }
+
+    #[test]
     fn the_image_identity_is_part_of_the_bundle_key() {
         let data = Digest::sha256(b"data");
         let config = Digest::sha256(b"config");

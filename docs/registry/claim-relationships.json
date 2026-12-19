@@ -8,7 +8,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [
         "atr"
       ],
@@ -27,7 +26,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -44,7 +42,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -61,7 +58,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -78,7 +74,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -95,7 +90,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -112,7 +106,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -129,7 +122,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -146,7 +138,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross_asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -163,7 +154,6 @@
       "model_owner": "calendar",
       "primitive_family": "calendar",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -180,7 +170,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -197,7 +186,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -214,7 +202,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -231,7 +218,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross_asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -248,7 +234,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr",
         "rvol"
@@ -268,7 +253,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -285,7 +269,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross_asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -302,7 +285,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -319,7 +301,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -336,7 +317,6 @@
       "model_owner": "risk",
       "primitive_family": "risk",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -355,7 +335,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -372,7 +351,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -391,7 +369,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -408,7 +385,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross_asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -425,7 +401,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -444,7 +419,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -461,7 +435,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -478,7 +451,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -495,7 +467,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -512,7 +483,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -531,7 +501,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -550,7 +519,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -567,7 +535,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -584,7 +551,6 @@
       "model_owner": "progression",
       "primitive_family": "progression",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr",
         "pivots"
@@ -604,7 +570,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -621,7 +586,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -638,7 +602,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross_asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -655,7 +618,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -672,7 +634,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -689,7 +650,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -706,7 +666,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -725,7 +684,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -742,7 +700,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -761,7 +718,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -778,7 +734,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -797,7 +752,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -816,7 +770,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -833,7 +786,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -850,7 +802,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -867,7 +818,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -884,7 +834,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross_asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -901,7 +850,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross_asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -918,7 +866,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -937,7 +884,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -956,7 +902,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -973,7 +918,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -990,7 +934,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1007,7 +950,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1024,7 +966,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross_asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1041,7 +982,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross_asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1058,7 +998,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1075,7 +1014,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1092,7 +1030,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1109,7 +1046,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1126,7 +1062,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1143,7 +1078,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1160,7 +1094,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1177,7 +1110,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1194,7 +1126,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1213,7 +1144,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1232,7 +1162,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross_asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1249,7 +1178,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross_asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1266,7 +1194,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1283,7 +1210,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1300,7 +1226,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1317,7 +1242,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1334,7 +1258,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1351,7 +1274,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1368,7 +1290,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1387,7 +1308,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1406,7 +1326,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1425,7 +1344,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1444,7 +1362,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1463,7 +1380,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1480,7 +1396,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1497,7 +1412,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1514,7 +1428,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1531,7 +1444,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1548,7 +1460,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1567,7 +1478,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1586,7 +1496,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1603,7 +1512,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1622,7 +1530,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1641,7 +1548,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1660,7 +1566,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1679,7 +1584,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1698,7 +1602,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1717,7 +1620,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1734,7 +1636,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1753,7 +1654,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1770,7 +1670,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1789,7 +1688,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1808,7 +1706,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -1827,7 +1724,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1844,7 +1740,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [
         "atr"
       ],
@@ -1863,7 +1758,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [
         "atr"
       ],
@@ -1882,7 +1776,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1899,7 +1792,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1916,7 +1808,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1933,7 +1824,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1950,7 +1840,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1967,7 +1856,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -1984,7 +1872,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross_asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2001,7 +1888,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2018,7 +1904,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2035,7 +1920,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2052,7 +1936,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2069,7 +1952,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -2088,7 +1970,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -2107,7 +1988,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2124,7 +2004,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2141,7 +2020,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross_asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2158,7 +2036,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr",
         "rvol"
@@ -2178,7 +2055,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr",
         "rvol"
@@ -2198,7 +2074,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr",
         "rvol"
@@ -2218,7 +2093,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2235,7 +2109,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2252,7 +2125,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross_asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2269,7 +2141,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2286,7 +2157,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2303,7 +2173,6 @@
       "model_owner": "risk",
       "primitive_family": "risk",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -2322,7 +2191,6 @@
       "model_owner": "risk",
       "primitive_family": "risk",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -2341,7 +2209,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2358,7 +2225,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2375,7 +2241,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2392,7 +2257,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2409,7 +2273,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2426,7 +2289,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -2445,7 +2307,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -2464,7 +2325,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2481,7 +2341,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2498,7 +2357,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross_asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2515,7 +2373,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2532,7 +2389,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2549,7 +2405,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2566,7 +2421,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2583,7 +2437,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2600,7 +2453,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2617,7 +2469,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2634,7 +2485,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2651,7 +2501,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -2670,7 +2519,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -2689,7 +2537,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -2708,7 +2555,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -2727,7 +2573,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2744,7 +2589,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2761,7 +2605,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2778,7 +2621,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2795,7 +2637,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2812,7 +2653,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2829,7 +2669,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2846,7 +2685,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2863,7 +2701,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -2882,7 +2719,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -2901,7 +2737,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -2920,7 +2755,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -2939,7 +2773,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2956,7 +2789,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2973,7 +2805,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -2990,7 +2821,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross_asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3007,7 +2837,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3024,7 +2853,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3041,7 +2869,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3058,7 +2885,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3075,7 +2901,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3092,7 +2917,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3109,7 +2933,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3128,7 +2951,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3147,7 +2969,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3166,7 +2987,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3183,7 +3003,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3200,7 +3019,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3217,7 +3035,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3236,7 +3053,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3255,7 +3071,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3274,7 +3089,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3293,7 +3107,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3312,7 +3125,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr",
         "rvol"
@@ -3332,7 +3144,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3349,7 +3160,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3368,7 +3178,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3387,7 +3196,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3404,7 +3212,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3421,7 +3228,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3440,7 +3246,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3459,7 +3264,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3478,7 +3282,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3495,7 +3298,6 @@
       "model_owner": "risk",
       "primitive_family": "risk",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3514,7 +3316,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3533,7 +3334,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3552,7 +3352,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3571,7 +3370,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3588,7 +3386,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3605,7 +3402,6 @@
       "model_owner": "risk",
       "primitive_family": "risk",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3624,7 +3420,6 @@
       "model_owner": "risk",
       "primitive_family": "risk",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3643,7 +3438,6 @@
       "model_owner": "risk",
       "primitive_family": "risk",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -3662,7 +3456,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3679,7 +3472,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3696,7 +3488,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3713,7 +3504,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3730,7 +3520,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3747,7 +3536,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3764,7 +3552,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3781,7 +3568,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3798,7 +3584,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3815,7 +3600,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3832,7 +3616,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3849,7 +3632,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3866,7 +3648,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3883,7 +3664,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3900,7 +3680,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3917,7 +3696,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3934,7 +3712,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3951,7 +3728,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3968,7 +3744,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -3985,7 +3760,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4002,7 +3776,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4019,7 +3792,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4036,7 +3808,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4053,7 +3824,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4070,7 +3840,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4087,7 +3856,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4104,7 +3872,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4121,7 +3888,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4138,7 +3904,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -4157,7 +3922,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4174,7 +3938,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -4193,7 +3956,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4210,7 +3972,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4227,7 +3988,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4244,7 +4004,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4261,7 +4020,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4278,7 +4036,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4295,7 +4052,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4312,7 +4068,6 @@
       "model_owner": "risk",
       "primitive_family": "risk",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4329,7 +4084,6 @@
       "model_owner": "risk",
       "primitive_family": "risk",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4348,7 +4102,6 @@
       "related_claims": [
         "CLM-0045"
       ],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [
         "pivots"
       ],
@@ -4369,7 +4122,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4389,7 +4141,6 @@
         "CLM-0277",
         "CLM-0278"
       ],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [
         "atr",
         "vwap"
@@ -4412,7 +4163,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4429,7 +4179,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4450,7 +4199,6 @@
         "CLM-0254",
         "CLM-0255"
       ],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [],
       "semantic_overlap": [
         "price_impact_proxy",
@@ -4474,7 +4222,6 @@
         "CLM-0252",
         "CLM-0254"
       ],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [
         "atr"
       ],
@@ -4499,7 +4246,6 @@
         "CLM-0252",
         "CLM-0253"
       ],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [],
       "semantic_overlap": [
         "close_location_volume_pressure",
@@ -4521,7 +4267,6 @@
       "related_claims": [
         "CLM-0257"
       ],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [
         "atr",
         "pivots"
@@ -4543,7 +4288,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr",
         "pivots"
@@ -4565,7 +4309,6 @@
       "related_claims": [
         "CLM-0255"
       ],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [
         "atr",
         "pivots"
@@ -4587,7 +4330,6 @@
       "model_owner": "progression",
       "primitive_family": "progression",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr",
         "pivots"
@@ -4607,7 +4349,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4624,7 +4365,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4641,7 +4381,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4658,7 +4397,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4675,7 +4413,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4695,7 +4432,6 @@
         "CLM-0036",
         "CLM-0265"
       ],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [
         "relative_strength"
       ],
@@ -4719,7 +4455,6 @@
       "related_claims": [
         "CLM-0264"
       ],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [
         "relative_strength_slope"
       ],
@@ -4740,7 +4475,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross_asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "relative_strength"
       ],
@@ -4762,7 +4496,6 @@
         "CLM-0248",
         "CLM-0271"
       ],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [
         "atr"
       ],
@@ -4784,7 +4517,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -4803,7 +4535,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4820,7 +4551,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -4841,7 +4571,6 @@
       "related_claims": [
         "CLM-0267"
       ],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [
         "atr"
       ],
@@ -4862,7 +4591,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4879,7 +4607,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4896,7 +4623,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -4913,7 +4639,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "pivots"
       ],
@@ -4935,7 +4660,6 @@
         "CLM-0277",
         "CLM-0278"
       ],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [
         "atr",
         "vwap"
@@ -4958,7 +4682,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr",
         "vwap"
@@ -4978,7 +4701,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr",
         "vwap"
@@ -4998,7 +4720,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr",
         "vwap"
@@ -5018,7 +4739,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5035,7 +4755,6 @@
       "model_owner": "liquidity",
       "primitive_family": "liquidity",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr",
         "pivots"
@@ -5055,7 +4774,6 @@
       "model_owner": "liquidity",
       "primitive_family": "liquidity",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr",
         "pivots"
@@ -5075,7 +4793,6 @@
       "model_owner": "price-action",
       "primitive_family": "price_action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr",
         "pivots"
@@ -5095,7 +4812,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr",
         "pivots"
@@ -5115,7 +4831,6 @@
       "model_owner": "progression",
       "primitive_family": "progression",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr",
         "pivots"
@@ -5135,7 +4850,6 @@
       "model_owner": "progression",
       "primitive_family": "progression",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr",
         "pivots"
@@ -5157,7 +4871,6 @@
       "related_claims": [
         "CLM-0264"
       ],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [
         "relative_strength_slope"
       ],
@@ -5178,7 +4891,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [
         "atr"
       ],
@@ -5197,7 +4909,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5214,7 +4925,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5231,7 +4941,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5248,7 +4957,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5265,7 +4973,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5282,7 +4989,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5299,7 +5005,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5316,7 +5021,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5333,7 +5037,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5350,7 +5053,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5367,7 +5069,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5384,7 +5085,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5401,7 +5101,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5418,7 +5117,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5435,7 +5133,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5452,7 +5149,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5469,7 +5165,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5486,7 +5181,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5503,7 +5197,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5520,7 +5213,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5537,7 +5229,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5554,7 +5245,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5571,7 +5261,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5588,7 +5277,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5605,7 +5293,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5622,7 +5309,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5639,7 +5325,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5656,7 +5341,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5673,7 +5357,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5690,7 +5373,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5707,7 +5389,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5724,7 +5405,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5741,7 +5421,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5758,7 +5437,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5775,7 +5453,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5792,7 +5469,6 @@
       "model_owner": "risk",
       "primitive_family": "risk",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5809,7 +5485,6 @@
       "model_owner": "risk",
       "primitive_family": "risk",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5828,7 +5503,6 @@
       "related_claims": [
         "CLM-0327"
       ],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [],
       "semantic_overlap": [
         "risk_regime vs tail_loss_atr rank-IC premise duplicated across RI-03 and RI-04"
@@ -5849,7 +5523,6 @@
       "related_claims": [
         "CLM-0326"
       ],
-      "dependency_classification": "overlapping",
       "computation_dependencies": [],
       "semantic_overlap": [
         "risk_regime vs tail_loss_atr rank-IC premise duplicated across RI-03 and RI-04"
@@ -5868,7 +5541,6 @@
       "model_owner": "risk",
       "primitive_family": "risk",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5885,7 +5557,6 @@
       "model_owner": "risk",
       "primitive_family": "risk",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5902,7 +5573,6 @@
       "model_owner": "risk",
       "primitive_family": "risk",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5919,7 +5589,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5936,7 +5605,6 @@
       "model_owner": "risk",
       "primitive_family": "risk",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5953,7 +5621,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5970,7 +5637,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -5987,7 +5653,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6004,7 +5669,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6021,7 +5685,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6038,7 +5701,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6055,7 +5717,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6072,7 +5733,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6089,7 +5749,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6106,7 +5765,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6123,7 +5781,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6140,7 +5797,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6157,7 +5813,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6174,7 +5829,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6191,7 +5845,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6208,7 +5861,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6225,7 +5877,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6242,7 +5893,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6259,7 +5909,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6276,7 +5925,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6293,7 +5941,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6310,7 +5957,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6327,7 +5973,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6344,7 +5989,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6361,7 +6005,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6378,7 +6021,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6395,7 +6037,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6412,7 +6053,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6429,7 +6069,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6446,7 +6085,6 @@
       "model_owner": "flow",
       "primitive_family": "flow",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6463,7 +6101,6 @@
       "model_owner": "liquidity",
       "primitive_family": "liquidity",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6480,7 +6117,6 @@
       "model_owner": "liquidity",
       "primitive_family": "liquidity",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6497,7 +6133,6 @@
       "model_owner": "liquidity",
       "primitive_family": "liquidity",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6514,7 +6149,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6531,7 +6165,6 @@
       "model_owner": "liquidity",
       "primitive_family": "liquidity",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6548,7 +6181,6 @@
       "model_owner": "liquidity",
       "primitive_family": "liquidity",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6565,7 +6197,6 @@
       "model_owner": "liquidity",
       "primitive_family": "liquidity",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6582,7 +6213,6 @@
       "model_owner": "liquidity",
       "primitive_family": "liquidity",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6599,7 +6229,6 @@
       "model_owner": "liquidity",
       "primitive_family": "liquidity",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6616,7 +6245,6 @@
       "model_owner": "liquidity",
       "primitive_family": "liquidity",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6633,7 +6261,6 @@
       "model_owner": "liquidity",
       "primitive_family": "liquidity",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6650,7 +6277,6 @@
       "model_owner": "liquidity",
       "primitive_family": "liquidity",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6667,7 +6293,6 @@
       "model_owner": "price-action",
       "primitive_family": "price-action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6684,7 +6309,6 @@
       "model_owner": "price-action",
       "primitive_family": "price-action",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6701,7 +6325,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6718,7 +6341,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6735,7 +6357,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6752,7 +6373,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6769,7 +6389,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6786,7 +6405,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6803,7 +6421,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6820,7 +6437,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6837,7 +6453,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6854,7 +6469,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6871,7 +6485,6 @@
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6888,7 +6501,6 @@
       "model_owner": "progression",
       "primitive_family": "progression",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6905,7 +6517,6 @@
       "model_owner": "progression",
       "primitive_family": "progression",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6922,7 +6533,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6939,7 +6549,6 @@
       "model_owner": "progression",
       "primitive_family": "progression",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6956,7 +6565,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6973,7 +6581,6 @@
       "model_owner": "progression",
       "primitive_family": "progression",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -6990,7 +6597,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7007,7 +6613,6 @@
       "model_owner": "progression",
       "primitive_family": "progression",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7024,7 +6629,6 @@
       "model_owner": "progression",
       "primitive_family": "progression",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7041,7 +6645,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7058,7 +6661,6 @@
       "model_owner": "progression",
       "primitive_family": "progression",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7075,7 +6677,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7092,7 +6693,6 @@
       "model_owner": "progression",
       "primitive_family": "progression",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7109,7 +6709,6 @@
       "model_owner": "progression",
       "primitive_family": "progression",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7126,7 +6725,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7143,7 +6741,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7160,7 +6757,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7177,7 +6773,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7194,7 +6789,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7211,7 +6805,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7228,7 +6821,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7245,7 +6837,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7262,7 +6853,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7279,7 +6869,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7296,7 +6885,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7313,7 +6901,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7330,7 +6917,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7347,7 +6933,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7364,7 +6949,6 @@
       "model_owner": "path",
       "primitive_family": "path",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7381,7 +6965,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross-asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7398,7 +6981,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross-asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7415,7 +6997,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross-asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7432,7 +7013,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross-asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7449,7 +7029,6 @@
       "model_owner": "trend",
       "primitive_family": "trend",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7466,7 +7045,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross-asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7483,7 +7061,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7500,7 +7077,6 @@
       "model_owner": "cross-asset",
       "primitive_family": "cross-asset",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7517,7 +7093,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7534,7 +7109,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7551,7 +7125,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7568,7 +7141,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7585,7 +7157,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7602,7 +7173,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7619,7 +7189,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7636,7 +7205,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7653,7 +7221,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7670,7 +7237,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7687,7 +7253,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7704,7 +7269,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7721,7 +7285,6 @@
       "model_owner": "calendar",
       "primitive_family": "calendar",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7738,7 +7301,6 @@
       "model_owner": "volatility",
       "primitive_family": "volatility",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7755,7 +7317,6 @@
       "model_owner": "calendar",
       "primitive_family": "calendar",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7772,7 +7333,6 @@
       "model_owner": "session",
       "primitive_family": "session",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7789,7 +7349,6 @@
       "model_owner": "calendar",
       "primitive_family": "calendar",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7806,7 +7365,6 @@
       "model_owner": "participation",
       "primitive_family": "participation",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7823,7 +7381,6 @@
       "model_owner": "calendar",
       "primitive_family": "calendar",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7840,7 +7397,6 @@
       "model_owner": "momentum",
       "primitive_family": "momentum",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7857,7 +7413,6 @@
       "model_owner": "calendar",
       "primitive_family": "calendar",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7874,7 +7429,6 @@
       "model_owner": "volume",
       "primitive_family": "volume",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [
@@ -7891,7 +7445,6 @@
       "model_owner": "calendar",
       "primitive_family": "calendar",
       "related_claims": [],
-      "dependency_classification": "distinct",
       "computation_dependencies": [],
       "semantic_overlap": [],
       "evidence_dependence": [

@@ -175,6 +175,11 @@ pub fn available() -> Vec<Migration> {
             name: "run-model-selection",
             sql: include_str!("../migrations/0039_run_model_selection.sql"),
         },
+        Migration {
+            version: 40,
+            name: "programme-search-space",
+            sql: include_str!("../migrations/0040_programme_search_space.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -219,7 +224,7 @@ mod tests {
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
             vec![
                 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-                31, 32, 33, 34, 35, 36, 37, 38, 39
+                31, 32, 33, 34, 35, 36, 37, 38, 39, 40
             ]
         );
     }
@@ -245,7 +250,7 @@ mod tests {
             versions,
             vec![
                 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-                30, 31, 32, 33, 34, 35, 36, 37, 38, 39
+                30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40
             ]
         );
     }

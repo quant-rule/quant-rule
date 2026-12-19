@@ -2,9 +2,10 @@
 
 - Date: 2026-12-17 (UTC)
 - Status: Current Phase 0/1 contract (D2, D7, D8)
+- Approval: Human, 2026-12-19 (UTC), gap-closure decision record [`multi-model-gap-closure-decisions.md`](../../governance/2026-12-19/multi-model-gap-closure-decisions.md) (D2/D7/D8)
 - Claim type: ADR (Architecture Decision) / contract
 - Related: [`model-portfolio.md`](../../architecture/model-portfolio.md), [`multi-model-contracts.md`](multi-model-contracts.md), [`model-research-governance.md`](../../governance/2026-12-17/model-research-governance.md)
-- Schemas: `docs/registry/{indicator,event,claim,evidence}.schema.json`; active contract records: `docs/registry/contracts.json`
+- Schemas: `docs/registry/{indicator,event,claim,evidence,model-portfolio,computation-identity}.schema.json`; active contract records: `docs/registry/contracts.json` (86 indicator, 174 event, 447 claim contracts)
 
 ## 1. Four distinct contracts
 
@@ -17,7 +18,7 @@ another contract.
 |---|---|---|
 | Indicator | Stable ID, formula, inputs, parameters, units, warm-up, numerical behavior, dependencies, causal `available_at`, reconstructed OHLCV allocation methodology, edge cases, version provenance | Null hypothesis, minimum effect, correction family, validation result, grade, acceptance |
 | Event | Stable ID, trigger, occurrence anchor (`event_time`), confirmation rule, lifecycle, `available_at`, observation/resolution split, source indicator bindings, precedence | Research/evidence fields, future outcome data, grades |
-| Claim | `claim_id`, owner model, target variable, horizon, units, evaluation population, available_at/event_time causal provenance, null hypothesis, expected direction, minimum meaningful effect, metric, baseline, correction family, validation requirements, source indicator/event binding, `primitive_family`, `related_claims`, `dependency_classification`, `permitted_composition`, `source_indicators`, `model_owner`, preregistration reference | Measured results, grades, acceptance status, runtime values |
+| Claim | `claim_id`, owner model, target variable, horizon, units, evaluation population, available_at/event_time causal provenance, null hypothesis, expected direction, minimum meaningful effect, metric, baseline, correction family, validation requirements, source indicator/event binding, `primitive_family`, `related_claims`, `computation_dependencies`, `semantic_overlap`, `evidence_dependence`, `permitted_composition`, `source_indicators`, `model_owner`, preregistration reference | Measured results, grades, acceptance status, runtime values |
 | Evidence | Claim reference, partition/data keys, sample counts, cohort, measured results, uncertainty, controls, correction family/method, corrected thresholds, grade, immutable history | Formula/parameter authority, runtime model values |
 
 A runtime model artifact publishes readings, states, events, levels, progression,

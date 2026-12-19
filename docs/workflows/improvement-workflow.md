@@ -108,8 +108,8 @@ stages; the append-only experiment ledger records every alternative tested.
 Model confirmation and strategy confirmation use separate untouched partitions.
 
 A frozen research probe (`quantrule.research-probe/v1`) is the only place
-diagnostic/unaccepted candidate claims are evaluated: evaluation rules, control
-strategy, execution, portfolio, and manifest hash are frozen before the run;
+diagnostic/unaccepted candidate claims are evaluated: evaluation rules, control strategy, execution, portfolio content hashes, and
+manifest hash are frozen before the run;
 the probe never accepts a claim and is never selectable by a production
 strategy.
 
