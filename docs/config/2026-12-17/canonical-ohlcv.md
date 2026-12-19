@@ -81,11 +81,13 @@ The legacy CSV source (`Date,Open,High,Low,Close,Volume`) uses the documented
 open timestamp convention and closes at `timestamp + timeframe_secs` for each
 row's declared timeframe; the application service writes this convention and
 the metadata from `data.json` into run provenance. Domain model provenance
-records `bar_interval` as the per-row `timeframe_secs` column, with
-`bar_end = timestamp + timeframe_secs` and `available_at = timestamp` for a
-close convention or `timestamp + timeframe_secs` for an open convention. Domain
-domain model artifacts publish the row `available_at` column and provenance
-metadata while maintaining the existing frozen `price-core` bytes. New data versions may supply
+records `bar_interval` as the per-row `timeframe_secs` column. Under the close
+convention, `bar_start = timestamp - timeframe_secs`, `bar_end = timestamp`, and
+`available_at = timestamp`; under the open convention,
+`bar_start = timestamp`, `bar_end = timestamp + timeframe_secs`, and
+`available_at = timestamp + timeframe_secs`. Domain model artifacts publish the
+row `available_at` column and provenance metadata while maintaining the existing
+frozen `price-core` bytes. New data versions may supply
 explicit metadata fields; missing fields on legacy inputs are recorded as the
 documented legacy convention, never silently treated as known exchange
 metadata.

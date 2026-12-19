@@ -18,8 +18,10 @@ event, or event family has enough forward evidence to become a model baseline?**
 It is the front half of the model tier. It turns an observation into a
 falsifiable premise, screens the premise before spending a charter, pre-registers
 a finite cell set, explores on `model_dev`, promotes at most the declared primary
-cells, confirms on `model_validation` once, and records the outcome as a
-baseline or `no edge`.
+cells, confirms once on the declared confirmation partition (`model_confirmation`
+2023 for the multi-model portfolio; `model_validation` 2021–2022 remains the
+historical validation window), and records the outcome as a baseline or `no
+edge`.
 
 It does not implement a new indicator or event. That is
 [`model-change.md`](model-change.md). It does not decide a strategy. That is
@@ -56,7 +58,7 @@ Diagnose -> Intake -> Screen -> Pre-register -> Explore -> Promote -> Confirm ->
 | 3. Pre-register | What is the finite cell set, correction, budget, and stop rule? | Quant Researcher + Coordinator | Program charter | Human approves the charter |
 | 4. Explore | What does `model_dev` say about coverage and the premise? | Cell agents | Exploratory cell results | Coverage and power preflight pass |
 | 5. Promote | Which cells, if any, become primary? | Human + Quant Researcher | Promoted cell list | Human promotes at most the declared cells |
-| 6. Confirm | Does the frozen candidate survive `model_validation` once? | Coordinator + Quant Validator | Validation result and grade | Quant Validator record; human accepts or rejects |
+| 6. Confirm | Does the frozen candidate survive its declared confirmation partition once? | Coordinator + Quant Validator | Validation result and grade | Quant Validator record; human accepts or rejects |
 | 7. Accept/Retire | Is this a baseline or `no edge`? | Human + Triage Officer | Baseline or no-edge record | Registry updated; downstream tier opened or kept closed |
 
 ## 4. Intake and screening
@@ -119,10 +121,7 @@ example is in the M3 charter.
 
 ### 4.5 Amplification candidates
 
-These are premises, not an approved program. Each needs a model-tier claim, a
-finite cell list, `model_dev` exploration, one-shot `model_validation`, and an
-accepted model baseline or `no edge`. No strategy run starts before that
-baseline.
+These are premises, not an approved program. Each needs a model-tier claim, a finite cell list, `model_dev` exploration, one-shot confirmation on the declared confirmation partition (`model_confirmation` 2023 for the multi-model portfolio), and an accepted model baseline or `no edge`. No strategy run starts before that baseline.
 
 | Candidate | Current state | Premise type | Gate |
 |---|---|---|---|
@@ -180,7 +179,7 @@ result. A failed cell is retired; it is not retried with a variant.
 | Mode | Cells | Partition | Evidence | Ranked | Validation |
 |---|---|---|---|---|---|
 | Exploratory | One cell per information area, or the declared exploration set | `model_dev` only | Coverage and hypothesis generation | No | Never |
-| Confirmatory | The declared primary cells | `model_dev`, then one-shot `model_validation` | Corrected primary evidence | Yes | Only after human promotion |
+| Confirmatory | The declared primary cells | `model_dev`, then one-shot `model_confirmation` (2023) or the declared historical validation partition | Corrected primary evidence | Yes | Only after human promotion |
 
 - Exploratory cells are labelled `exploratory` and receive no multiple-testing
   credit.

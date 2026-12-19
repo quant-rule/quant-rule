@@ -315,6 +315,49 @@ mod tests {
     }
 
     #[test]
+    fn all_fifteen_real_domain_models_plan_and_fold_deterministically() {
+        let lines = [
+            "trend",
+            "momentum",
+            "volatility",
+            "risk",
+            "volume",
+            "participation",
+            "flow",
+            "liquidity",
+            "price-action",
+            "structure",
+            "progression",
+            "path",
+            "cross-asset",
+            "session",
+            "calendar",
+        ];
+        let batches = plan_for_models(&lines, 4).expect("all real models plan");
+        assert_eq!(batches.len(), 4);
+        let jobs: Vec<ModelJob> = batches.into_iter().flatten().collect();
+        assert_eq!(jobs.len(), 15);
+        assert!(jobs.iter().all(|job| job.model_id.starts_with("model:")));
+        let results: Vec<ModelJobResult> = jobs
+            .iter()
+            .map(|job| result(job, &format!("sha256:{}", job.model_id)))
+            .collect();
+        let published = fan_in(&jobs, &results).expect("all real models complete");
+        assert_eq!(published.lineage.len(), 15);
+        let one = scale_invariant_digest(&jobs, &results).expect("digest");
+        let five: Vec<ModelJob> = partition_jobs(&jobs, 5).into_iter().flatten().collect();
+        assert_eq!(
+            one,
+            scale_invariant_digest(&five, &results).expect("five-worker digest")
+        );
+        let reversed: Vec<ModelJobResult> = results.into_iter().rev().collect();
+        assert_eq!(
+            one,
+            scale_invariant_digest(&jobs, &reversed).expect("reverse-order digest")
+        );
+    }
+
+    #[test]
     fn scale_invariance_holds_across_worker_counts() {
         let jobs = synthetic_jobs(15);
         let results: Vec<ModelJobResult> = jobs

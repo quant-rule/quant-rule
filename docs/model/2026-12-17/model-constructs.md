@@ -47,8 +47,9 @@ market impact, order-book liquidity, or a fitted coefficient.
   `signal.opening_range_extension` event alongside the opening-range breakout
   and fade events; other spec-only session diagnostics remain outside the
   coupled event batch.
-- `close_location_volume_pressure`: signed `(close - low) / (high - low)` times
-  `volume / mean(volume)`, zero-range -> null, missing volume -> null. It is
+- `close_location_volume_pressure`: signed
+  `(2 * (close - low) / (high - low) - 1) * volume / mean(volume, 5)`,
+  zero-range -> null, missing volume -> null. It is
   candle directional volume pressure, not order-flow imbalance, bid/ask
   supply-demand, limit orders, cancellations, or queue changes.
 - `high_activity_limited_progress`: observation event when relative volume is

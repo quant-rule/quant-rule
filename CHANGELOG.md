@@ -13,10 +13,12 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v2.1.1`. See
+> and records the version it was prepared as. The current tag is `v2.2.0`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
+
+## [2.2.0] - 2026-12-19
 
 ### Added
 
@@ -91,6 +93,11 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- `price_impact_proxy` now returns null on a zero-volume bar instead of dividing by zero, and returns `0.0` on a zero-range bar with positive volume as the D3 contract requires; new-domain and new-session readings are included in the shared edge/finiteness assertions and a mixed zero-volume/zero-range regression test is pinned.
+- Domain and cross-asset provenance now records `bar_start = timestamp - timeframe_secs`, `bar_end = timestamp`, and `available_at = timestamp` under the close timestamp convention (and `timestamp`, `timestamp + timeframe_secs`, `timestamp + timeframe_secs` under the open convention), matching `CanonicalMetadata::bar_bounds`; the canonical OHLCV contract and close-convention test were corrected.
+- The confirmation partition governance now agrees with `data/partitions.json`: `model_confirmation` is the approved 2023-01-01..2023-12-31 eight-instrument partition, `model_validation` remains 2021-2022, and the stale blanket 2023 exclusion/status wording was removed from the living workflow, architecture, and configuration indexes.
+- A real 15-model identity orchestration test now plans, partitions, folds, and checks scale invariance for all 15 executable domain models without relying on synthetic jobs.
+- Living documentation counts and statuses were reconciled (447 validation records, 15 executable model contracts, approved D6 allocation, canonical construct formulas), and the human-approved v2.2.0 release decision records the release-tag authorization while preserving frozen `price-core` and no production migration.
 - Typed-claim validation now rejects state-filter keys on unsupported claim types, rejects malformed `state_all` bounds, and requires a present randomization control for event risk/campaign verdicts; WP5 review remediation reclassified 12 semantic-mismatch/overlap premises and 4 evaluator-stop cells as blocked/unresolved with immutable retired claim histories preserved.
 - Wave-two oscillator warm-up now seeds the shared EMA after leading nulls, so `stochastic_d`, `tsi`, and `force_index` (and their registered events) publish causal values; scoped `session` artifacts publish the registered `signal.opening_range_extension` event. The `price-core` compatibility gate is shared by the model-service and spec adapter paths; golden fixtures and verification matrices were refreshed deliberately, and `model:price-core@2026-12-13` bytes remain unchanged.
 - The typed-claim evaluator now separates MFE/MAE and drawdown/tail-loss definitions, fails closed on missing timestamps and malformed or gapped series, rejects unknown metrics, uses cluster-robust contrast confidence bounds, enforces the risk calibration contract with deterministic cluster-bootstrap inference and stability, and normalizes instrument identity for replication.

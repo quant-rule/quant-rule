@@ -552,6 +552,50 @@ fn supplied_data_and_build_identity_reach_artifact_provenance() {
 }
 
 #[test]
+fn close_convention_provenance_reports_close_bar_bounds_and_availability() {
+    let fixture = Fixture::new("close-bounds", "model:trend@2026-12-17");
+    let data_path = fixture.root.join("data.json");
+    let mut data: Value =
+        serde_json::from_str(&fs::read_to_string(&data_path).expect("data fixture readable"))
+            .expect("data fixture JSON");
+    data["timestamp_convention"] = serde_json::json!("close");
+    fs::write(
+        &data_path,
+        serde_json::to_vec_pretty(&data).expect("data fixture JSON"),
+    )
+    .expect("data fixture written");
+    let (_loaded, files) = build(&fixture, "out-close-bounds", "trend");
+    let provenance: Value =
+        serde_json::from_slice(&files["provenance.json"]).expect("provenance JSON");
+    let canonical = &provenance["config"]["model_portfolio"]["canonical_input"];
+    assert_eq!(canonical["bar_start"], "timestamp - timeframe_secs");
+    assert_eq!(canonical["bar_end"], "timestamp");
+    assert_eq!(canonical["available_at"], "timestamp");
+    let readings = std::str::from_utf8(&files["readings.csv"]).expect("utf8");
+    let header: Vec<&str> = readings
+        .lines()
+        .next()
+        .expect("header")
+        .split(',')
+        .collect();
+    let timestamp_index = header
+        .iter()
+        .position(|c| *c == "timestamp")
+        .expect("timestamp");
+    let available_index = header
+        .iter()
+        .position(|c| *c == "available_at")
+        .expect("available_at");
+    let row: Vec<&str> = readings
+        .lines()
+        .nth(1)
+        .expect("first row")
+        .split(',')
+        .collect();
+    assert_eq!(row[timestamp_index], row[available_index]);
+}
+
+#[test]
 fn every_single_series_domain_model_scoped_run_matches_the_filtered_full_run() {
     for line in [
         "trend",
