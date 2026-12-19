@@ -1,7 +1,7 @@
 # Multi-Model Final Closure — Verification Record
 
 - Date: 2026-12-19 (UTC)
-- Status: Implementation in progress; final gate/image/tier rerun,
+- Status: Implementation and verification complete on code commit `72284830`;
   fresh-context final re-review, dossier snapshot, and merge/cleanup gates
   remain
 - Plan: [`multi-model-final-closure.md`](../../execution-plans/2026-12-19/multi-model-final-closure.md)
@@ -33,35 +33,34 @@ frozen.
 
 ## 3. Gate and build evidence
 
-The evidence below was produced on commit `3c589d8d` before the second
-re-review remediation (M1, M2, N1–N3); the final gate/image/tier rerun on the
-final remediation commit is pending.
+The evidence below was produced on remediation commit `72284830` after all
+code fixes from both fresh-context reviews.
 
-- Current-source `cargo run -q -p quantrule-governance -- check --all`: `governance check ok` (current tree).
-- `tools/gate.sh` at `3c589d8d`: exit 0, `gate passed: full`; includes fmt, clippy,
+- Current-source `cargo run -q -p quantrule-governance -- check --all`: `governance check ok`.
+- `tools/gate.sh` at `72284830`: exit 0, `gate passed: full`; includes fmt, clippy,
   workspace tests, rustdoc, governance, and 335 browser tests (svelte-check 0
   errors/0 warnings).
-- Clean image build at `3c589d8d`:
+- Clean image build at `72284830`:
   `docker build --platform linux/amd64 -t quantrule-server:local .`
-  — exit 0; image ID `sha256:3e29e617bdd17d0cea370501478a736b3af54b4414355b02df243ece6cb03317`.
-- Composed tier at `3c589d8d` against fresh project `quantrule-final` on port 18081:
+  — exit 0; image ID `sha256:f003787149f6aea73d4c031ff7d249783d286fd5f04d6fe2f4f0896e52229df5`.
+- Composed tier at `72284830` against fresh project `quantrule-final` on port 18081:
   `tools/test_tiers.sh composed` — exit 0; queue isolation verified; 17 Postgres
   targets passed; RabbitMQ quorum passed; v4 canonical digest
   `sha256:553498932b69f59812a329ab2116c8d5303aa00f005887098ec74b887c02abd5`;
   v5 canonical digest
   `sha256:6fa5c2853df13e9b3aa6618868bffecebec020f2835db9b14612ffa695a9645c`.
-- Multi-host tier at `3c589d8d`:
+- Multi-host tier at `72284830`:
   `QR_IMAGE=quantrule-server:local tools/test_tiers.sh multi-host`
   — exit 0; six services same image digest; only gateway published; one-worker
   and two-worker canonical digest match Composed v4
   `sha256:553498932b69f59812a329ab2116c8d5303aa00f005887098ec74b887c02abd5`.
-- Live migration at `3c589d8d`: fresh stack `runs.schema_migrations` has version
+- Live migration at `72284830`: fresh stack `runs.schema_migrations` has version
   `42`, name `programme-search-space-v4`, checksum `8b70dab0274b8e2d`;
   `research.programme_versions` has versions 1–4 and version 4 records
   `recorded_opportunities=887`, `full_search_alpha=0.000056369785794813985`,
   `prior_campaign_cells=129`; `runs.runs.model_selection` is nullable `jsonb`.
-- Rollback smoke (pre-`3c589d8d` evidence, unchanged migration files): previous
-  image `quantrule-server:pre-wp6-rollback`
+- Rollback smoke (previous image, unchanged migration files): previous image
+  `quantrule-server:pre-wp6-rollback`
   (`sha256:917b9a348fa0291e130c253ee200e9e68d625bd1d7455a043fdec5bfb6934988`)
   started a one-off `qr-evidence` with `QR_MIGRATE=0` on the migrated network;
   logs showed `starting evidence service`; `qr-gateway --healthcheck` returned

@@ -39,15 +39,15 @@ findings G1–G8 and the ledger/verification omissions while keeping
   search-space decomposition, ledger entry count, duplicate/unknown prefixes,
   missing legacy ledger, protocol hash mismatch, and prior programme-cell
   reconciliation.
-- Pre-remediation verification at `3c589d8d` is recorded in
+- Final implementation verification at `72284830` is recorded in
   `docs/reports/2026-12-19/multi-model-final-closure-validation.md`: full
   `tools/gate.sh` passed (fmt, clippy, workspace tests, rustdoc, governance,
-  335 browser tests), governance check passed, clean image build passed,
-  Composed and local multi-host tiers passed with the same v4 canonical digest
+  335 browser tests), governance check passed, clean image build
+  `sha256:f00378...` passed, Composed and local multi-host tiers passed with
+  the same v4 canonical digest
   `sha256:553498932b69f59812a329ab2116c8d5303aa00f005887098ec74b887c02abd5`,
   live migration 0042 applied on a fresh stack, and the previous image
-  rollback smoke returned healthy. The final gate/image/tier rerun on the
-  post-re-review remediation commit is pending.
+  rollback smoke returned healthy.
 - A fresh-context read-only audit was run against commit `5da4ee1a`; findings
   A-01–A-09 were remediated in `3c589d8d` and recorded in
   `docs/reports/2026-12-19/multi-model-final-closure-review.md`. A second
