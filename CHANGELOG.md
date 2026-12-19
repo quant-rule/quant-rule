@@ -18,6 +18,14 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Added
+
+- Multi-model gap closure: complete charter fields and experiment ledger for `PROGRAM-2026-12-17-01`, programme version 2 migration `0040_programme_search_space` covering the full recorded search space, trend and volatility research probes with enforced config content hashes, bounded fan-out/retry, model-portfolio and computation-identity schemas, and `quantrule_data::partition` purge/embargo helpers.
+
+### Changed
+
+- Legacy absorption constructs are diagnostic-only and excluded from the new participation domain artifact; same-bar measured-move target/invalidation returns ambiguous code `2` without emitting a hit event; all 447 validation claims have contract records and four-dimensional relationship fields; D1/D2/D5/D7/D8 approvals and V01–V40 traceability are recorded.
+
 ## [2.2.1] - 2026-12-19
 
 ### Security

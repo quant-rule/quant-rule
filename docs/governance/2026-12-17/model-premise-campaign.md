@@ -307,7 +307,7 @@ needs context-role promotion.
 | CL-04 | Low `calendar_seasonality_baseline` weekday range changes the `signal.atr_compression` forward `range_atr` effect. | C / interaction_delta on `atr_compression` | NEW `calendar_seasonality_baseline` |
 | CL-05 | High `calendar_seasonality_baseline` month range increases `signal.opening_range_breakout` directional lift. | C / lift_delta on `opening_range_breakout` | NEW `calendar_seasonality_baseline` |
 | CL-06 | Month-turn `calendar_seasonality_baseline` changes the `signal.rvol_expansion` forward `range_atr` effect. | C / interaction_delta on `rvol_expansion` | NEW `calendar_seasonality_baseline` |
-| CL-07 | Quarter-end versus mid-quarter changes `signal.absorption_break` continuation lift. | C / lift_delta on `absorption_break` | NEW `calendar_seasonality_baseline` |
+| CL-07 | Quarter-end versus mid-quarter changes `signal.high_activity_resolution_break` continuation lift. | C / lift_delta on `high_activity_resolution_break` | NEW `calendar_seasonality_baseline` (legacy `absorption_break` alias renamed; pre-outcome blocker) |
 | CL-08 | Weekday `calendar_bucket` changes `signal.climax_reversal` reversal lift. | C / lift_delta on `climax_reversal` | Existing `calendar_bucket`; promotion needed |
 | CL-09 | High-volatility month `calendar_seasonality_baseline` changes `signal.rsi_threshold` directional lift. | C / lift_delta on `rsi_threshold` | NEW `calendar_seasonality_baseline` |
 | CL-10 | Weekday `calendar_seasonality_baseline` changes `signal.vwap_reclaim` continuation lift. | C / lift_delta on `vwap_reclaim` | NEW `calendar_seasonality_baseline` |

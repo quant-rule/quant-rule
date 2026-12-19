@@ -117,10 +117,21 @@ pub(super) async fn prepare(
     })
 }
 
-/// Fan out one reference-only bundle request per selected model concurrently.
+/// Maximum concurrent model-bundle requests in one worker.
 ///
-/// The results are collected by model identity and returned in sorted order, so
-/// completion timing cannot change the fan-in order.
+/// A fifteen-model strategy therefore cannot occupy unbounded worker tasks or
+/// starve unrelated runs; the remaining requests wait for a permit.
+pub(super) const MAX_CONCURRENT_MODEL_REQUESTS: usize = 4;
+
+/// Attempts per model request before the required-model failure is returned.
+///
+/// The model service is idempotent for one `(data_version, config_id, model_id)`
+/// request, so a transient retry cannot publish a second artifact.
+pub(super) const MODEL_REQUEST_ATTEMPTS: usize = 2;
+
+/// Fan out one reference-only bundle request per selected model with bounded
+/// concurrency and per-model retry. Results are collected by model identity and
+/// returned in sorted order, so completion timing cannot change fan-in order.
 async fn fan_out(
     model: Arc<dyn ModelClient>,
     profile: quantrule_api::ProfileId,
@@ -128,18 +139,45 @@ async fn fan_out(
     config_id: String,
     models: &[String],
 ) -> Result<Vec<(String, ModelBundleManifest)>, MultiRead> {
+    let permits = Arc::new(tokio::sync::Semaphore::new(MAX_CONCURRENT_MODEL_REQUESTS));
     let mut set = tokio::task::JoinSet::new();
     for model_id in models {
         let model = Arc::clone(&model);
+        let permits = Arc::clone(&permits);
         let profile = profile.clone();
         let data_version = data_version.clone();
         let config_id = config_id.clone();
         let selected = model_id.clone();
         set.spawn(async move {
-            let result = model
-                .bundle_for_model(profile, data_version, config_id, Some(selected.clone()))
-                .await;
-            (selected, result)
+            let mut last_error = None;
+            for _ in 0..MODEL_REQUEST_ATTEMPTS {
+                let permit = match Arc::clone(&permits).acquire_owned().await {
+                    Ok(permit) => permit,
+                    Err(error) => return (selected, Err(MultiRead::Store(error.to_string()))),
+                };
+                let result = model
+                    .bundle_for_model(
+                        profile.clone(),
+                        data_version.clone(),
+                        config_id.clone(),
+                        Some(selected.clone()),
+                    )
+                    .await;
+                drop(permit);
+                match result {
+                    Ok(manifest) => return (selected, Ok(manifest)),
+                    Err(error) => last_error = Some(error),
+                }
+            }
+            (
+                selected,
+                Err(MultiRead::Client(last_error.unwrap_or_else(|| {
+                    ClientError::InvalidResponse {
+                        service: quantrule_runtime::client::Service::Model,
+                        message: "the model request failed without an error".to_owned(),
+                    }
+                }))),
+            )
         });
     }
     let mut results = BTreeMap::new();
@@ -148,7 +186,7 @@ async fn fan_out(
             Ok((model_id, Ok(manifest))) => {
                 results.insert(model_id, manifest);
             }
-            Ok((_, Err(error))) => return Err(MultiRead::Client(error)),
+            Ok((_, Err(error))) => return Err(error),
             Err(error) => return Err(MultiRead::Store(format!("the model task failed: {error}"))),
         }
     }
@@ -207,7 +245,7 @@ fn merge_prefixed(
 mod tests {
     use super::*;
     use quantrule_api::{ArtifactRef, Digest, ProfileId};
-    use quantrule_runtime::client::MemoryModel;
+    use quantrule_runtime::client::{ClientError, MemoryModel, ModelClient};
     use quantrule_service_api::MODEL_BUNDLE_SCHEMA;
 
     fn manifest(
@@ -284,6 +322,83 @@ mod tests {
             .await
             .expect_err("missing model");
         assert!(matches!(error, MultiRead::Client(_)));
+    }
+
+    struct BoundedModel {
+        in_flight: Arc<std::sync::atomic::AtomicUsize>,
+        max_in_flight: Arc<std::sync::atomic::AtomicUsize>,
+        attempts: Arc<std::sync::atomic::AtomicUsize>,
+        failed_once: Arc<std::sync::Mutex<std::collections::BTreeSet<String>>>,
+    }
+
+    impl ModelClient for BoundedModel {
+        fn bundle_for_model(
+            &self,
+            _profile: ProfileId,
+            data_version: Digest,
+            _config_id: String,
+            model_id: Option<String>,
+        ) -> quantrule_runtime::adapters::BoxFuture<Result<ModelBundleManifest, ClientError>>
+        {
+            let in_flight = Arc::clone(&self.in_flight);
+            let max_in_flight = Arc::clone(&self.max_in_flight);
+            let attempts = Arc::clone(&self.attempts);
+            let failed_once = Arc::clone(&self.failed_once);
+            let model_id = model_id.unwrap_or_default();
+            Box::pin(async move {
+                let current = in_flight.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
+                max_in_flight.fetch_max(current, std::sync::atomic::Ordering::SeqCst);
+                tokio::task::yield_now().await;
+                in_flight.fetch_sub(1, std::sync::atomic::Ordering::SeqCst);
+                attempts.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                if model_id.ends_with("synthetic-07@2026-12-17")
+                    && failed_once
+                        .lock()
+                        .expect("failed-once lock")
+                        .insert(model_id.clone())
+                {
+                    return Err(ClientError::InvalidResponse {
+                        service: quantrule_runtime::client::Service::Model,
+                        message: "transient model failure".to_owned(),
+                    });
+                }
+                Ok(manifest(
+                    &model_id,
+                    &data_version,
+                    &Digest::sha256(b"config"),
+                ))
+            })
+        }
+    }
+
+    #[tokio::test]
+    async fn bounded_fan_out_limits_concurrency_and_retries_a_transient_model_failure() {
+        let profile = ProfileId::parse("default").expect("profile");
+        let data = Digest::sha256(b"data");
+        let models: Vec<String> = (0..15)
+            .map(|index| format!("model:synthetic-{index:02}@2026-12-17"))
+            .collect();
+        let model = Arc::new(BoundedModel {
+            in_flight: Arc::new(std::sync::atomic::AtomicUsize::new(0)),
+            max_in_flight: Arc::new(std::sync::atomic::AtomicUsize::new(0)),
+            attempts: Arc::new(std::sync::atomic::AtomicUsize::new(0)),
+            failed_once: Arc::new(std::sync::Mutex::new(std::collections::BTreeSet::new())),
+        });
+        let result = fan_out(model.clone(), profile, data, "cfg".to_owned(), &models)
+            .await
+            .expect("bounded fan out");
+        assert_eq!(result.len(), 15);
+        assert!(
+            model
+                .max_in_flight
+                .load(std::sync::atomic::Ordering::SeqCst)
+                <= MAX_CONCURRENT_MODEL_REQUESTS
+        );
+        assert_eq!(
+            model.attempts.load(std::sync::atomic::Ordering::SeqCst),
+            16,
+            "one transient failure is retried once"
+        );
     }
 
     #[test]

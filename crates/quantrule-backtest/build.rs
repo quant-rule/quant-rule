@@ -487,12 +487,11 @@ fn main() {
                 .unwrap_or_default()
         };
         generated.push_str(&format!(
-            "    ClaimRelationship {{ claim_id: {:?}, subject: {:?}, model_owner: {:?}, primitive_family: {:?}, dependency_classification: {:?}, composition_policy: {:?}, related_claims: &[{}], computation_dependencies: &[{}], semantic_overlap: &[{}], evidence_dependence: &[{}], source_indicators: &[{}] }},\n",
+            "    ClaimRelationship {{ claim_id: {:?}, subject: {:?}, model_owner: {:?}, primitive_family: {:?}, composition_policy: {:?}, related_claims: &[{}], computation_dependencies: &[{}], semantic_overlap: &[{}], evidence_dependence: &[{}], source_indicators: &[{}] }},\n",
             string("claim_id"),
             string("subject"),
             string("model_owner"),
             string("primitive_family"),
-            string("dependency_classification"),
             string("composition_policy"),
             list("related_claims"),
             list("computation_dependencies"),

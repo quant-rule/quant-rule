@@ -171,10 +171,14 @@ pub struct ClaimContract {
     pub primitive_family: String,
     /// Related claim IDs.
     pub related_claims: Vec<String>,
-    /// Relationship classification.
-    pub dependency_classification: String,
-    /// Four-dimensional relationship registry.
-    pub relationships: DependencyRelations,
+    /// Shared indicators, registry definitions, and source fields.
+    pub computation_dependencies: Vec<String>,
+    /// Similar underlying constructs.
+    pub semantic_overlap: Vec<String>,
+    /// Observed evidence dependence with scope.
+    pub evidence_dependence: Vec<String>,
+    /// Conditions for simultaneous strategy use.
+    pub permitted_composition: serde_json::Value,
     /// Source indicators.
     pub source_indicators: Vec<String>,
     /// Preregistration reference.
@@ -509,9 +513,9 @@ impl ComputationIdentity {
 mod tests {
     use super::{
         CLAIM_CONTRACT_SCHEMA, ClaimContract, DependencyRelations, EVIDENCE_CONTRACT_SCHEMA,
-        EvidenceContract, INDICATOR_CONTRACT_SCHEMA, IndicatorContract, PROVENANCE_ENVELOPE_SCHEMA,
-        ProvenanceEnvelope, RESEARCH_PROBE_SCHEMA, RESEARCH_PROGRAMME_SCHEMA,
-        ResearchProbeManifest, ResearchProgrammeVersion,
+        EventContract, EvidenceContract, INDICATOR_CONTRACT_SCHEMA, IndicatorContract,
+        PROVENANCE_ENVELOPE_SCHEMA, ProvenanceEnvelope, RESEARCH_PROBE_SCHEMA,
+        RESEARCH_PROGRAMME_SCHEMA, ResearchProbeManifest, ResearchProgrammeVersion,
     };
     use serde_json::json;
 
@@ -579,13 +583,10 @@ mod tests {
             "source_bindings": ["signal.ema_pair_cross"],
             "primitive_family": "directional_persistence",
             "related_claims": [],
-            "dependency_classification": "distinct",
-            "relationships": {
-                "computation_dependencies": [],
-                "semantic_overlap": [],
-                "evidence_dependence": [],
-                "composition_policy": "explicit"
-            },
+            "computation_dependencies": [],
+            "semantic_overlap": [],
+            "evidence_dependence": [],
+            "permitted_composition": {"policy": "explicit"},
             "source_indicators": ["ema"],
             "preregistration_reference": "PROGRAM-2026-12-17-01",
             "measured_results": {"lift": 0.2}
@@ -618,6 +619,25 @@ mod tests {
         let mut value: serde_json::Value = serde_json::from_str(&text).expect("json");
         value["formula"] = json!("EMA");
         assert!(serde_json::from_value::<EvidenceContract>(value).is_err());
+    }
+
+    #[test]
+    fn committed_contract_records_deserialize_into_their_contract_types() {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/registry/contracts.json"
+        );
+        let text = std::fs::read_to_string(path).expect("contracts json");
+        let value: serde_json::Value = serde_json::from_str(&text).expect("contracts json");
+        for row in value["indicators"].as_array().expect("indicators") {
+            serde_json::from_value::<IndicatorContract>(row.clone()).expect("indicator contract");
+        }
+        for row in value["events"].as_array().expect("events") {
+            serde_json::from_value::<EventContract>(row.clone()).expect("event contract");
+        }
+        for row in value["claims"].as_array().expect("claims") {
+            serde_json::from_value::<ClaimContract>(row.clone()).expect("claim contract");
+        }
     }
 
     #[test]

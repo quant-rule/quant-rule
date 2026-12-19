@@ -1,9 +1,9 @@
 # Indicator and Parameter Registry
 
 - Date: 2026-11-03 (UTC)
-- Updated: 2026-12-18 for the remaining 14 model-wave protocols and 147 registered typed protocol/support claims (`CLM-0301`..`CLM-0447`), bringing the validation registry to 447 records; 2026-12-17 for wave-two candidate-model indicators and 145 fixed/configurable parameters (86 indicators, 174 active events); 2026-12-16 for immutable validation-claim identities and history
+- Updated: 2026-12-19 for the gap-closure contracts: 86 indicators, 174 active events, 447 validation claims and 447 claim-contract records, six contract schemas (indicator, event, claim, evidence, model-portfolio, computation-identity), and complete four-dimensional claim relationships; 2026-12-18 for the remaining 14 model-wave protocols and 147 registered typed protocol/support claims (`CLM-0301`..`CLM-0447`); 2026-12-17 for wave-two candidate-model indicators and 145 fixed/configurable parameters; 2026-12-16 for immutable validation-claim identities and history
 - Status: Current; populated 2026-11-03; CI check: `qr-governance check --checker registry`
-- Contract: [`docs/model/2026-12-13/price-core.md`](../model/2026-12-13/price-core.md)
+- Contract: [`docs/model/2026-12-17/multi-model-contracts.md`](../model/2026-12-17/multi-model-contracts.md) and [`docs/model/2026-12-17/claim-contract.md`](../model/2026-12-17/claim-contract.md)
 - ADR: [`docs/adr/2026-11-03/flat-indicator-event-model.md`](../adr/2026-11-03/flat-indicator-event-model.md)
 
 ## 1. Purpose
@@ -31,6 +31,10 @@ docs/registry/
   indicators.json    indicators, events, parameters, and codes
   validation.json    immutable typed claim records with append-only history
   verification.json  one evidence map per active indicator and event
+  contracts.json     indicator, event, and claim contract records
+  claim-relationships.json  four-dimensional claim relationship registry
+  indicator.schema.json, event.schema.json, claim.schema.json, evidence.schema.json
+  model-portfolio.schema.json, computation-identity.schema.json
   indicators.md      generated human-readable table
   history.md         current-vs-history boundary after the 2026-12-12 reset
 ```

@@ -1395,13 +1395,14 @@
     {
       "cell_id": "CL-07",
       "model": "calendar",
-      "premise": "Quarter-end versus mid-quarter changes `signal.absorption_break` continuation lift.",
+      "premise": "Quarter-end versus mid-quarter changes `signal.high_activity_resolution_break` continuation lift.",
       "type": "C",
-      "target": "lift_delta on `absorption_break`",
+      "target": "lift_delta on `high_activity_resolution_break`",
       "source": "Implemented `calendar_seasonality_baseline`",
       "status": "retired_pre_outcome_blocker",
-      "blocker": "signal.absorption_break has zero events in the frozen model_dev cohort; no evaluable context target lift",
-      "human_decision": "approved_retired_outcome_without_new_evidence"
+      "blocker": "signal.high_activity_resolution_break has zero events in the frozen model_dev cohort; no evaluable context target lift",
+      "human_decision": "approved_retired_outcome_without_new_evidence",
+      "source_reconciliation": "Legacy signal.absorption_break renamed to canonical signal.high_activity_resolution_break; premise was a pre-outcome blocker and no outcome was executed."
     },
     {
       "cell_id": "CL-08",

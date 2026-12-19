@@ -38,11 +38,16 @@ impl ComputeScope {
     #[must_use]
     pub fn for_model(line: &str) -> Option<Self> {
         portfolio::candidate_model(line)?;
-        let owned_indicators = portfolio::indicators_for_model(line).into_iter().collect();
+        let owned_indicators = portfolio::artifact_indicators_for_model(line)
+            .into_iter()
+            .collect();
         let indicators = portfolio::model_indicator_closure(line)
             .into_iter()
             .collect();
-        let events = portfolio::events_for_model(line).into_iter().collect();
+        let events = portfolio::artifact_event_codes(line)
+            .unwrap_or_default()
+            .into_iter()
+            .collect();
         Some(Self {
             full: false,
             owned_indicators,

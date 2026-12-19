@@ -13,6 +13,7 @@ mod bucket;
 mod candle;
 mod ladder;
 mod metadata;
+pub mod partition;
 mod source_cadence;
 mod time;
 mod timeframe;

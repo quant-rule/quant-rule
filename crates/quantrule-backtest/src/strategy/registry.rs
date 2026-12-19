@@ -68,8 +68,6 @@ pub struct ClaimRelationship {
     pub model_owner: &'static str,
     /// Broad underlying market phenomenon.
     pub primitive_family: &'static str,
-    /// `shared`, `overlapping`, `complementary`, or `distinct`.
-    pub dependency_classification: &'static str,
     /// `allowed` or `explicit_evidence_required`.
     pub composition_policy: &'static str,
     /// Related claim IDs.
@@ -104,8 +102,8 @@ pub fn claims_require_composition_evidence(left: &str, right: &str) -> bool {
     };
     let related = left_relationship.related_claims.contains(&right)
         || right_relationship.related_claims.contains(&left);
-    let overlapping = left_relationship.dependency_classification == "overlapping"
-        || right_relationship.dependency_classification == "overlapping";
+    let overlapping = !left_relationship.semantic_overlap.is_empty()
+        || !right_relationship.semantic_overlap.is_empty();
     let policy = left_relationship.composition_policy == "explicit_evidence_required"
         || right_relationship.composition_policy == "explicit_evidence_required";
     related
@@ -323,10 +321,6 @@ mod tests {
                 .unwrap_or_else(|| panic!("claim {} has no relationship", claim.claim_id));
             assert_eq!(relationship.model_owner, claim.owner_model);
             assert!(!relationship.primitive_family.is_empty());
-            assert!(matches!(
-                relationship.dependency_classification,
-                "shared" | "overlapping" | "complementary" | "distinct"
-            ));
             assert!(matches!(
                 relationship.composition_policy,
                 "allowed" | "explicit_evidence_required"

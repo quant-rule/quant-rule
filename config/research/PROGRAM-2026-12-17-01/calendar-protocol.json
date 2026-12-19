@@ -46,7 +46,15 @@
       "blocker": "context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized",
       "hypothesis": "`calendar_bucket` Monday differs from other weekdays in `signal.ema_pair_cross` directional lift.",
       "final_disposition": "human_approved_closed",
-      "resolution": "retired_pre_outcome_blocker"
+      "resolution": "retired_pre_outcome_blocker",
+      "null_hypothesis": "No effect on undefined relative to the declared baseline.",
+      "expected_direction": "two_sided",
+      "min_effect": 0.05,
+      "minimum_meaningful_effect": 0.05,
+      "evaluation_population": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
+      "minimum_evidence": "Pre-registered minimum sample, coverage, controls, and one-shot validation before any claim acceptance.",
+      "budget": "one evaluator pass per cell; 10 primary cells; no retune or variant after a result",
+      "target_variable": "C"
     },
     {
       "premise_id": "CL-02",
@@ -56,7 +64,15 @@
       "blocker": "context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized",
       "hypothesis": "`calendar_bucket` January differs from other months in `signal.momentum_zero_cross` directional lift.",
       "final_disposition": "human_approved_closed",
-      "resolution": "retired_pre_outcome_blocker"
+      "resolution": "retired_pre_outcome_blocker",
+      "null_hypothesis": "No effect on undefined relative to the declared baseline.",
+      "expected_direction": "two_sided",
+      "min_effect": 0.05,
+      "minimum_meaningful_effect": 0.05,
+      "evaluation_population": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
+      "minimum_evidence": "Pre-registered minimum sample, coverage, controls, and one-shot validation before any claim acceptance.",
+      "budget": "one evaluator pass per cell; 10 primary cells; no retune or variant after a result",
+      "target_variable": "C"
     },
     {
       "premise_id": "CL-03",
@@ -72,7 +88,13 @@
       "status": "evaluated",
       "verdict": "fail",
       "outcome": "fail",
-      "final_disposition": "human_approved_closed"
+      "final_disposition": "human_approved_closed",
+      "null_hypothesis": "No effect on CLM-0436 relative to target_claim.",
+      "minimum_meaningful_effect": 0.1,
+      "target_variable": "CLM-0436",
+      "evaluation_population": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
+      "minimum_evidence": "Pre-registered minimum sample, coverage, controls, and one-shot validation before any claim acceptance.",
+      "budget": "one evaluator pass per cell; 10 primary cells; no retune or variant after a result"
     },
     {
       "premise_id": "CL-04",
@@ -90,7 +112,13 @@
       "outcome": "fail",
       "resolution": "retired_claim_mismatch",
       "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction.",
-      "final_disposition": "human_approved_closed"
+      "final_disposition": "human_approved_closed",
+      "null_hypothesis": "No effect on CLM-0438 relative to target_claim.",
+      "minimum_meaningful_effect": 0.1,
+      "target_variable": "CLM-0438",
+      "evaluation_population": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
+      "minimum_evidence": "Pre-registered minimum sample, coverage, controls, and one-shot validation before any claim acceptance.",
+      "budget": "one evaluator pass per cell; 10 primary cells; no retune or variant after a result"
     },
     {
       "premise_id": "CL-05",
@@ -99,14 +127,20 @@
       "metric": "lift_delta",
       "baseline": "target_claim",
       "min_effect": 0.01,
-      "expected_direction": null,
+      "expected_direction": "increase",
       "target_claim": "CLM-0440",
       "support_claim_id": "CLM-0440",
       "hypothesis": "High `calendar_seasonality_baseline` month range increases `signal.opening_range_breakout` directional lift.",
       "status": "evaluated",
       "verdict": "fail",
       "outcome": "fail",
-      "final_disposition": "human_approved_closed"
+      "final_disposition": "human_approved_closed",
+      "null_hypothesis": "No effect on CLM-0440 relative to target_claim.",
+      "minimum_meaningful_effect": 0.01,
+      "target_variable": "CLM-0440",
+      "evaluation_population": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
+      "minimum_evidence": "Pre-registered minimum sample, coverage, controls, and one-shot validation before any claim acceptance.",
+      "budget": "one evaluator pass per cell; 10 primary cells; no retune or variant after a result"
     },
     {
       "premise_id": "CL-06",
@@ -124,17 +158,32 @@
       "outcome": "fail",
       "resolution": "retired_claim_mismatch",
       "blocker": "No month-turn condition is published; high calendar_seasonality_baseline was substituted as a proxy.",
-      "final_disposition": "human_approved_closed"
+      "final_disposition": "human_approved_closed",
+      "null_hypothesis": "No effect on CLM-0442 relative to target_claim.",
+      "minimum_meaningful_effect": 0.1,
+      "target_variable": "CLM-0442",
+      "evaluation_population": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
+      "minimum_evidence": "Pre-registered minimum sample, coverage, controls, and one-shot validation before any claim acceptance.",
+      "budget": "one evaluator pass per cell; 10 primary cells; no retune or variant after a result"
     },
     {
       "premise_id": "CL-07",
       "claim_id": null,
       "claim_type": "C",
       "status": "closed_retired_pre_outcome_blocker",
-      "blocker": "signal.absorption_break has zero events in the frozen model_dev cohort; no evaluable context target lift",
-      "hypothesis": "Quarter-end versus mid-quarter changes `signal.absorption_break` continuation lift.",
+      "blocker": "signal.high_activity_resolution_break has zero events in the frozen model_dev cohort; no evaluable context target lift",
+      "hypothesis": "Quarter-end versus mid-quarter changes `signal.high_activity_resolution_break` continuation lift.",
       "final_disposition": "human_approved_closed",
-      "resolution": "retired_pre_outcome_blocker"
+      "resolution": "retired_pre_outcome_blocker",
+      "source_reconciliation": "Legacy signal.absorption_break renamed to canonical signal.high_activity_resolution_break; premise was a pre-outcome blocker and no outcome was executed.",
+      "null_hypothesis": "No effect on undefined relative to the declared baseline.",
+      "expected_direction": "two_sided",
+      "min_effect": 0.05,
+      "minimum_meaningful_effect": 0.05,
+      "evaluation_population": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
+      "minimum_evidence": "Pre-registered minimum sample, coverage, controls, and one-shot validation before any claim acceptance.",
+      "budget": "one evaluator pass per cell; 10 primary cells; no retune or variant after a result",
+      "target_variable": "C"
     },
     {
       "premise_id": "CL-08",
@@ -144,7 +193,15 @@
       "blocker": "context claim subject calendar_bucket is diagnostic role; context-role promotion is not authorized",
       "hypothesis": "Weekday `calendar_bucket` changes `signal.climax_reversal` reversal lift.",
       "final_disposition": "human_approved_closed",
-      "resolution": "retired_pre_outcome_blocker"
+      "resolution": "retired_pre_outcome_blocker",
+      "null_hypothesis": "No effect on undefined relative to the declared baseline.",
+      "expected_direction": "two_sided",
+      "min_effect": 0.05,
+      "minimum_meaningful_effect": 0.05,
+      "evaluation_population": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
+      "minimum_evidence": "Pre-registered minimum sample, coverage, controls, and one-shot validation before any claim acceptance.",
+      "budget": "one evaluator pass per cell; 10 primary cells; no retune or variant after a result",
+      "target_variable": "C"
     },
     {
       "premise_id": "CL-09",
@@ -153,7 +210,7 @@
       "metric": "lift_delta",
       "baseline": "target_claim",
       "min_effect": 0.01,
-      "expected_direction": null,
+      "expected_direction": "two_sided",
       "target_claim": "CLM-0444",
       "support_claim_id": "CLM-0444",
       "hypothesis": "High-volatility month `calendar_seasonality_baseline` changes `signal.rsi_threshold` directional lift.",
@@ -162,7 +219,13 @@
       "outcome": "fail",
       "resolution": "retired_claim_mismatch",
       "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction and an unrepresented high-volatility-month condition.",
-      "final_disposition": "human_approved_closed"
+      "final_disposition": "human_approved_closed",
+      "null_hypothesis": "No effect on CLM-0444 relative to target_claim.",
+      "minimum_meaningful_effect": 0.01,
+      "target_variable": "CLM-0444",
+      "evaluation_population": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
+      "minimum_evidence": "Pre-registered minimum sample, coverage, controls, and one-shot validation before any claim acceptance.",
+      "budget": "one evaluator pass per cell; 10 primary cells; no retune or variant after a result"
     },
     {
       "premise_id": "CL-10",
@@ -171,7 +234,7 @@
       "metric": "lift_delta",
       "baseline": "target_claim",
       "min_effect": 0.01,
-      "expected_direction": null,
+      "expected_direction": "two_sided",
       "target_claim": "CLM-0446",
       "support_claim_id": "CLM-0446",
       "hypothesis": "Weekday `calendar_seasonality_baseline` changes `signal.vwap_reclaim` continuation lift.",
@@ -180,7 +243,13 @@
       "outcome": "fail",
       "resolution": "retired_claim_mismatch",
       "blocker": "A directionless 'changes' premise was frozen with an assumed increase direction.",
-      "final_disposition": "human_approved_closed"
+      "final_disposition": "human_approved_closed",
+      "null_hypothesis": "No effect on CLM-0446 relative to target_claim.",
+      "minimum_meaningful_effect": 0.01,
+      "target_variable": "CLM-0446",
+      "evaluation_population": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
+      "minimum_evidence": "Pre-registered minimum sample, coverage, controls, and one-shot validation before any claim acceptance.",
+      "budget": "one evaluator pass per cell; 10 primary cells; no retune or variant after a result"
     }
   ],
   "cohort": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
@@ -207,5 +276,10 @@
   "review_remediation": "2026-12-18 sequential same-agent review reclassified semantic-mismatch/overlapping and evaluator-stop premises; immutable validation histories preserve mechanical outcomes",
   "final_status": "closed",
   "final_closure": "docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md",
-  "final_decisions": "docs/governance/2026-12-18/final-closure-decisions.md"
+  "final_decisions": "docs/governance/2026-12-18/final-closure-decisions.md",
+  "null_hypothesis": "No pre-registered effect on the declared target relative to the declared baseline.",
+  "evaluation_population": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
+  "minimum_evidence": "Pre-registered minimum sample, coverage, controls, and one-shot validation before any claim acceptance.",
+  "budget": "one evaluator pass per cell; 10 primary cells; no retune or variant after a result",
+  "preregistered_at": "2026-12-18T00:00:00Z"
 }

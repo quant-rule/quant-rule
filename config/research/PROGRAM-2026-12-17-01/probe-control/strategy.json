@@ -1,0 +1,1 @@
+{"schema":"quantrule.strategy/v11","id":"strategy:probe-control@2026-12-17","engine":"event_composite","execution_timeframe":"1h","context_timeframes":[],"entry":[],"exit":[],"risk":{"stop_atr_multiple":2.0,"reward_to_risk":1.5}}

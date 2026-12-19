@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quant-rule.dev/registry/model-portfolio/v1.json",
+  "title": "QuantRule model portfolio manifest contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "model_line", "area", "manifest_hash", "cache_key", "indicator_bindings", "owned_events", "computation_dependencies", "computation_identity", "canonical_input"],
+  "properties": {
+    "schema": { "const": "quantrule.model-portfolio/v1" },
+    "model_line": { "type": "string", "minLength": 1 },
+    "area": { "type": "string", "minLength": 1 },
+    "manifest_hash": { "type": "string", "minLength": 1 },
+    "cache_key": { "type": "string", "minLength": 1 },
+    "indicator_bindings": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "owned_events": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "computation_dependencies": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "computation_identity": { "type": "object" },
+    "canonical_input": { "type": "object" }
+  }
+}

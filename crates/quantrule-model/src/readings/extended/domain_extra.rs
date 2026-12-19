@@ -332,21 +332,7 @@ impl DomainExtraReadings {
                     if direction != 0 {
                         let target = extreme + direction as f64 * (extreme - origin).abs();
                         measured_move_target[bar] = Some(target);
-                        let state = if direction > 0 {
-                            if candle.high() >= target {
-                                1.0
-                            } else if candle.low() < origin {
-                                -1.0
-                            } else {
-                                0.0
-                            }
-                        } else if candle.low() <= target {
-                            1.0
-                        } else if candle.high() > origin {
-                            -1.0
-                        } else {
-                            0.0
-                        };
+                        let state = measured_move_state(direction, candle, target, origin);
                         measured_move_target_state[bar] = Some(state);
                     }
                 }
@@ -582,6 +568,31 @@ impl DomainExtraReadings {
     }
 }
 
+/// Classifies a measured-move target bar.
+///
+/// A bar that touches both the target and the invalidation origin cannot
+/// establish which occurred first from OHLCV alone. The contract requires an
+/// explicit ambiguous code rather than assuming the favourable target-first
+/// sequence; `2.0` is that ambiguous code.
+pub(super) fn measured_move_state(direction: i8, candle: Candle, target: f64, origin: f64) -> f64 {
+    let target_hit = if direction > 0 {
+        candle.high() >= target
+    } else {
+        candle.low() <= target
+    };
+    let invalidated = if direction > 0 {
+        candle.low() < origin
+    } else {
+        candle.high() > origin
+    };
+    match (target_hit, invalidated) {
+        (true, true) => 2.0,
+        (true, false) => 1.0,
+        (false, true) => -1.0,
+        (false, false) => 0.0,
+    }
+}
+
 fn closest_cluster(values: &[f64], tolerance: f64) -> Option<(f64, usize)> {
     let mut best: Option<(f64, usize)> = None;
     for (index, value) in values.iter().enumerate() {
@@ -601,4 +612,61 @@ fn closest_cluster(values: &[f64], tolerance: f64) -> Option<(f64, usize)> {
         }
     }
     best
+}
+
+#[cfg(test)]
+mod tests {
+    use super::measured_move_state;
+    use crate::readings::Candle;
+
+    fn candle(high: f64, low: f64) -> Candle {
+        Candle::new(
+            0,
+            0,
+            (high + low) / 2.0,
+            high,
+            low,
+            (high + low) / 2.0,
+            Some(1.0),
+        )
+        .expect("valid candle")
+    }
+
+    #[test]
+    fn measured_move_state_is_ambiguous_when_one_bar_touches_target_and_origin() {
+        // Up target at 110, origin 100: the bar touches both sides.
+        assert_eq!(
+            measured_move_state(1, candle(111.0, 99.0), 110.0, 100.0),
+            2.0
+        );
+        // Down target at 90, origin 100: the bar touches both sides.
+        assert_eq!(
+            measured_move_state(-1, candle(101.0, 89.0), 90.0, 100.0),
+            2.0
+        );
+    }
+
+    #[test]
+    fn measured_move_state_keeps_unambiguous_target_invalidation_and_pending_codes() {
+        assert_eq!(
+            measured_move_state(1, candle(111.0, 100.5), 110.0, 100.0),
+            1.0
+        );
+        assert_eq!(
+            measured_move_state(1, candle(109.0, 99.0), 110.0, 100.0),
+            -1.0
+        );
+        assert_eq!(
+            measured_move_state(1, candle(109.0, 100.5), 110.0, 100.0),
+            0.0
+        );
+        assert_eq!(
+            measured_move_state(-1, candle(99.5, 89.0), 90.0, 100.0),
+            1.0
+        );
+        assert_eq!(
+            measured_move_state(-1, candle(101.0, 91.0), 90.0, 100.0),
+            -1.0
+        );
+    }
 }

@@ -92,8 +92,9 @@ data exists, the strategy remains a development candidate.
 
 A research-only probe is not a strategy run and is never selectable by a
 production strategy. Its frozen manifest (`quantrule.research-probe/v1`) fixes
-the candidate model, diagnostic claims, evaluation rules, control strategy,
-execution config, portfolio config, and manifest hash before execution. A
+the candidate model, diagnostic claims, evaluation rules, and exact content
+hashes for the control strategy, execution config, and portfolio config before
+execution; execution refuses a config whose file hashes differ. A
 changed probe is a new pre-registration; it never creates claim acceptance.
 `POST /research/governance/probes/{probe_id}/execute` submits the fixed config
 through the coupled model-tier pipeline path, restricted to `model_dev`, and

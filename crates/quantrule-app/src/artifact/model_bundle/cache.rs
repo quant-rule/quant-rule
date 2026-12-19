@@ -283,6 +283,31 @@ mod tests {
     }
 
     #[test]
+    fn scenario_b_shared_indicator_change_invalidates_dependents_and_reuses_unrelated() {
+        // Three-node synthetic dependency fixture: trend and volatility share
+        // ATR; flow is unrelated. Changing the shared ATR definition must
+        // change both dependent keys and the combined digest, while flow's
+        // cache key stays reusable.
+        let trend = identity("trend");
+        let volatility = identity("volatility");
+        let flow = identity("flow");
+        let before = [&trend, &volatility, &flow].map(artifact_cache_key);
+        let mut trend_changed = trend.clone();
+        let mut volatility_changed = volatility.clone();
+        trend_changed.dependency_fingerprint = "shared-atr-v2".to_owned();
+        volatility_changed.dependency_fingerprint = "shared-atr-v2".to_owned();
+        let after = [
+            artifact_cache_key(&trend_changed),
+            artifact_cache_key(&volatility_changed),
+            artifact_cache_key(&flow),
+        ];
+        assert_ne!(before[0], after[0]);
+        assert_ne!(before[1], after[1]);
+        assert_eq!(before[2], after[2]);
+        assert_ne!(before, after);
+    }
+
+    #[test]
     fn the_same_artifact_bytes_follow_from_every_worker() {
         let identity = identity("trend");
         let worker_a = artifact_cache_key(&identity).to_string();
