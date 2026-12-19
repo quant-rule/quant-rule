@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use quantrule_api::Digest;
 use serde_json::Value;
 
-use super::config_files;
+use super::{config_files, resolve_spec_path};
 use crate::artifact::model_bundle::model_bundle_from;
 use crate::config::RunConfig;
 use crate::pipeline;
@@ -299,4 +299,55 @@ fn a_v4_strategy_content_change_keeps_the_model_bundle_identity() {
     assert_eq!(first, second);
     assert_eq!(first.get("provenance.json"), second.get("provenance.json"));
     assert_eq!(set_digest(&first), set_digest(&second));
+}
+
+#[test]
+fn panel_source_paths_must_stay_inside_the_spec_directory() {
+    let base =
+        std::env::temp_dir().join(format!("quantrule-panel-path-test-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&base);
+    let spec_dir = base.join("spec");
+    fs::create_dir_all(spec_dir.join("sub")).expect("spec directory");
+    fs::write(spec_dir.join("btc.csv"), "fixture").expect("relative fixture");
+    let spec = spec_dir.join("model.json");
+    let resolved = resolve_spec_path(&spec, "btc.csv").expect("relative path");
+    assert_eq!(
+        resolved,
+        fs::canonicalize(spec_dir.join("btc.csv")).expect("canonical")
+    );
+    assert!(resolve_spec_path(&spec, "sub/btc.csv").is_ok());
+    for source in [
+        "",
+        "   ",
+        "/etc/passwd",
+        "../btc.csv",
+        "sub/../btc.csv",
+        "./btc.csv",
+    ] {
+        assert!(
+            resolve_spec_path(&spec, source).is_err(),
+            "unsafe source accepted: {source}"
+        );
+    }
+    #[cfg(unix)]
+    {
+        let outside = base.join("outside.csv");
+        fs::write(&outside, "outside").expect("outside fixture");
+        let link = spec_dir.join("escape.csv");
+        std::os::unix::fs::symlink(&outside, &link).expect("file symlink");
+        assert!(
+            resolve_spec_path(&spec, "escape.csv").is_err(),
+            "symlink to a file outside the spec directory must be rejected"
+        );
+        let outside_dir = base.join("outside-dir");
+        fs::create_dir_all(&outside_dir).expect("outside directory");
+        fs::write(outside_dir.join("data.csv"), "outside").expect("outside data");
+        let dir_link = spec_dir.join("linkdir");
+        std::os::unix::fs::symlink(&outside_dir, &dir_link).expect("directory symlink");
+        assert!(
+            resolve_spec_path(&spec, "linkdir/data.csv").is_err(),
+            "symlink to a directory outside the spec directory must be rejected"
+        );
+    }
+    let _ = fs::remove_dir_all(&base);
 }

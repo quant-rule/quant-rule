@@ -90,7 +90,7 @@ fn a_state_clause_requires_a_published_value() {
     let gate = StateGate {
         clauses: vec![StateClause {
             column: "adx_regime".to_owned(),
-            values: Some(vec![1]),
+            values: Some(vec![1.0]),
             min_value: None,
             max_value: None,
             min_exclusive: false,
@@ -112,6 +112,21 @@ fn a_state_clause_requires_a_published_value() {
 #[test]
 fn the_args_helper_is_usable() {
     assert_eq!(args("barrier").horizon, 2);
+}
+
+#[test]
+fn control_draws_are_raised_for_the_corrected_alpha() {
+    let mut control = args("barrier");
+    control.primary_cells = 887;
+    control.random_draws = 2_000;
+    control.shuffle_draws = 2_000;
+    let corrected = 0.05 / 887.0;
+    let (random_draws, shuffle_draws) = resolved_control_draws(&control, corrected);
+    assert!(random_draws >= 17_739, "random_draws={random_draws}");
+    assert!(shuffle_draws >= 17_739, "shuffle_draws={shuffle_draws}");
+    assert!(1.0 / (random_draws as f64 + 1.0) <= corrected);
+    control.random_draws = 0;
+    assert_eq!(resolved_control_draws(&control, corrected).0, 0);
 }
 
 #[test]
@@ -359,11 +374,11 @@ fn load_state_gate_rejects_malformed_clauses() {
         ),
         (
             r#"{"schema":"quantrule.model-state-gate/v1","all":[{"column":"adx_regime","values":[]}]}"#,
-            "non-empty integer list",
+            "non-empty numeric list",
         ),
         (
             r#"{"schema":"quantrule.model-state-gate/v1","all":[{"column":"adx_regime","values":["x"]}]}"#,
-            "non-empty integer list",
+            "non-empty numeric list",
         ),
         (
             r#"{"schema":"quantrule.model-state-gate/v1","all":[{"column":"adx_regime","min":1,"min_exclusive":"yes"}]}"#,

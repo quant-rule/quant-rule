@@ -10,10 +10,10 @@
     "model_families": 15,
     "premises_per_family": 10,
     "programme_premises": 150,
-    "recorded_opportunities": 884,
+    "recorded_opportunities": 887,
     "per_model_alpha": 0.0033333333333333335,
-    "per_premise_alpha": 5.656108597285068e-05,
-    "full_search_alpha": 5.656108597285068e-05
+    "per_premise_alpha": 0.000056369785794813985,
+    "full_search_alpha": 0.000056369785794813985
   },
   "cell_count": 150,
   "claims": [
@@ -2200,5 +2200,5 @@
   "final_decisions": "docs/governance/2026-12-18/final-closure-decisions.md",
   "strategy_closure": "docs/reports/2026-12-18/strategy-research-closure.md",
   "phase7_decision": "remain_on_frozen_price_core_no_production_migration_or_release",
-  "correction_reconciliation": "2026-12-19: full recorded search space (884 opportunities); full-search alpha 0.05/884; all recorded development verdicts remain fail/insufficient/stop (no pass existed, stricter correction cannot create one)."
+  "correction_reconciliation": "2026-12-19: full recorded search space (887 opportunities = 150 primary cells + 147 remaining-wave registered claims + 14 trend registered claims + 129 prior campaign cells + 447 legacy validation records; conservative envelope over overlapping scopes); full-search alpha 0.05/887; all recorded development verdicts remain fail/insufficient/stop (no pass existed, stricter correction cannot create one)."
 }

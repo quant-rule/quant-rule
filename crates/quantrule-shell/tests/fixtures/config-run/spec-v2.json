@@ -44,7 +44,7 @@
   "panel": {
     "leader": "BTC",
     "sources": {
-      "BTC": "../state_m1.csv"
+      "BTC": "state_m1.csv"
     }
   },
   "session": {

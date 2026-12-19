@@ -23,7 +23,8 @@ and causal; `model:price-core@2026-12-13` formulas and accepted baseline
 ## 2. Scope
 
 - Add fixed-parameter registry entries, source codes, event codes, and
-  validation claims (pending; no outcome or acceptance).
+  validation claims (pending at the 2026-12-17 plan date; later evaluated and
+  closed with no accepted claim).
 - Implement deterministic OHLCV readings and event detectors with causality,
   determinism, golden, and edge tests.
 - Publish new columns only through domain artifacts; preserve the legacy

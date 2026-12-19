@@ -616,4 +616,27 @@ mod tests {
         let atr = readings.atr14.get(39).expect("ATR at the session close");
         assert!((value - (high - low) / atr).abs() < 1e-9);
     }
+
+    #[test]
+    fn time_of_day_baseline_uses_the_session_local_clock_across_dst() {
+        // Before the London DST change, local noon is 12:00 UTC; after it,
+        // local noon is 11:00 UTC. A UTC-slot implementation would see no
+        // prior 11:00 UTC observations and return None on the final bar.
+        let base = timestamp(2024, 2, 20, 0);
+        let dst = timestamp(2024, 3, 31, 0);
+        let mut candles = Vec::new();
+        for day in 0..42_i64 {
+            let day_start = base + day * 86_400;
+            let hour = if day_start >= dst { 11 } else { 12 };
+            let ts = day_start + hour * 3_600;
+            candles.push(candle(candles.len(), ts, 100.0, 101.0, 99.0, 100.5));
+        }
+        let readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+        let sessions = SessionReadings::compute(&candles, &readings, &SessionConfig::london());
+        let last = candles.len() - 1;
+        assert!(
+            sessions.time_of_day_baseline.get(last).is_some(),
+            "the local-noon baseline must publish after the DST shift"
+        );
+    }
 }

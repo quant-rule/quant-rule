@@ -46,10 +46,11 @@ declared 150-cell two-level Bonferroni correction. No `model_validation`,
 ## Addendum — 2026-12-19 full-search correction reconciliation
 
 The final evaluation used the historical 150-cell alpha recorded in the raw
-claim result files. Programme version 3 (migration
-`0041_programme_search_space_v3`) reconciles the applied full recorded search
-ledger correction to `0.05/884 = 0.00005656108597285068` across the 15
-protocols, `claims.json`, `cell-results.json`, and the reports; all 147
-registered claims remain fail/insufficient/inconclusive, so no disposition
-changes. The raw claim result files and evaluation manifests are committed under
+claim result files. Programme version 4 (migration
+`0042_programme_search_space_v4`) reconciles the applied full recorded search
+ledger correction to `0.05/887 = 0.000056369785794813985` across the 15
+protocols, `claims.json`, `cell-results.json`, and the reports, including all
+three prior `PROGRAM-2026-12-14-01` cells; all 147 registered claims remain
+fail/insufficient/inconclusive, so no disposition changes. The raw claim
+result files and evaluation manifests are committed under
 `docs/reports/2026-12-18/model-premise-results/`.

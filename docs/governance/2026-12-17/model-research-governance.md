@@ -2,7 +2,7 @@
 
 - Date: 2026-12-17 (UTC)
 - Status: Current Phase 0/1 governance contract
-- Approval: Human, 2026-12-19 (UTC), gap-closure decision record [`multi-model-gap-closure-decisions.md`](../../governance/2026-12-19/multi-model-gap-closure-decisions.md) (D1/D6/D9 and programme version 2), and [`multi-model-gap-closure-2-decisions.md`](../../governance/2026-12-19/multi-model-gap-closure-2-decisions.md) (programme version 3 full-search correction)
+- Approval: Human, 2026-12-19 (UTC), gap-closure decision record [`multi-model-gap-closure-decisions.md`](../../governance/2026-12-19/multi-model-gap-closure-decisions.md) (D1/D6/D9 and programme version 2), [`multi-model-gap-closure-2-decisions.md`](../../governance/2026-12-19/multi-model-gap-closure-2-decisions.md) (programme version 3 full-search correction), and [`multi-model-final-closure-decisions.md`](../../governance/2026-12-19/multi-model-final-closure-decisions.md) (programme version 4 reconciliation)
 - Claim type: ADR (Architecture Decision)
 - Related: [`claim-contract.md`](../../model/2026-12-17/claim-contract.md), [`model-premise-campaign.md`](model-premise-campaign.md), [`model-research.md`](../../workflows/model-research.md)
 
@@ -13,9 +13,9 @@ implemented as equal two-level Bonferroni unless a wave charter records a
 different pre-registered method approved by the Quant Validator before any
 confirmatory outcome. For `PROGRAM-2026-12-17-01` the family is the 15 ten-cell
 model families (150 primary cells) **and the full recorded search ledger of
-884 opportunities**: per-model family alpha is `0.05 / 15` and the applied
-per-premise/full-search alpha is `0.05 / 884 = 0.00005656108597285068`
-(version 3); exploratory cells receive no confirmatory credit. Within each model, the ten-cell within-model correction is the second
+887 opportunities**: per-model family alpha is `0.05 / 15` and the applied
+per-premise/full-search alpha is `0.05 / 887 = 0.000056369785794813985`
+(version 4); exploratory cells receive no confirmatory credit. Within each model, the ten-cell within-model correction is the second
 level; promotion requires the model primary family and the programme-wide
 correction to pass; one passing claim never overrides the family correction.
 
@@ -25,17 +25,23 @@ model-family acceptance rule, allocated alpha/error budget per wave, consumed
 budget, and a parent version. Adding a model or claim family creates a new
 programme version with its own explicitly allocated budget; it cannot inherit
 the original 15-model budget. Current programme: `PROGRAM-2026-12-17-01`
-version 3 (migration `0041_programme_search_space_v3`; versions 1/2 remain
+version 4 (migration `0042_programme_search_space_v4`; versions 1–3 remain
 immutable history), budget 0.05, model families 15, primary cells 150, full
-recorded search opportunities 884 (150 primary cells, 147 remaining-wave
-registered claims including 28 support claims, 14 trend registered claims, 126
-prior campaign cells, and 447 legacy validation records), consumed 0, applied
-full-search alpha `0.05 / 884 = 0.00005656108597285068`. Version 2 recorded the
-search ledger but its protocol evaluations used the historical 150-cell alpha;
-version 3 is the reconciled applied rule. No development pass existed under the
-historical alpha, so the stricter alpha cannot convert a disposition to pass. The complete committed ledger is
-`config/research/PROGRAM-2026-12-17-01/experiment-ledger.json`. Version 1 remains
-immutable history.
+recorded search opportunities 887 (150 primary cells, 147 remaining-wave
+registered claims including 28 support claims, 14 trend registered claims, 129
+prior campaign cells — 3 + 10 + 90 + 26, including all three
+`PROGRAM-2026-12-14-01` cells — and 447 legacy validation records), consumed 0,
+applied full-search alpha `0.05 / 887 = 0.000056369785794813985`. The
+opportunity total is a conservative envelope over overlapping scopes and must
+never understate the recorded search. Version 2 recorded the search ledger but
+used the historical 150-cell alpha; version 3 recorded 884 opportunities and
+applied `0.05/884`; version 4 corrects the omitted prior programme cells. No
+development pass existed under any alpha, so the stricter alpha cannot convert
+a disposition to pass. The complete committed ledger is
+`config/research/PROGRAM-2026-12-17-01/experiment-ledger-v2.json` (279
+individual experiment entries; the superseded ledger remains frozen as version
+3 history), with the 447 legacy validation records bound by SHA-256 reference
+to `docs/registry/validation.json`. Version 1 remains immutable history.
 
 ## 2. Three stages and append-only experiment ledger
 

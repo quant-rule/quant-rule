@@ -105,3 +105,12 @@ Stop and request human direction if implementation requires accepting a claim
 or baseline, consuming confirmation/validation data, altering frozen
 `price-core` output, adding an external dependency, or making an unapproved
 public contract change.
+
+## Superseding correction — 2026-12-19 final closure
+
+The 887-opportunity programme version 4 reconciliation and 279-row ledger v2
+supersede the 884/127-row figures in the historical table above: prior campaign
+cells are 129 (3 + 10 + 90 + 26) and full-search alpha is
+`0.05/887 = 0.000056369785794813985`. See
+`docs/governance/2026-12-19/multi-model-final-closure-decisions.md`; historical
+raw results and the version 1 ledger remain unchanged.

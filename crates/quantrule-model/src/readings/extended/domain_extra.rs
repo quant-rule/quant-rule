@@ -616,8 +616,8 @@ fn closest_cluster(values: &[f64], tolerance: f64) -> Option<(f64, usize)> {
 
 #[cfg(test)]
 mod tests {
-    use super::measured_move_state;
-    use crate::readings::Candle;
+    use super::{ExtendedConfig, measured_move_state};
+    use crate::readings::{Candle, ExtendedReadings, Readings};
 
     fn candle(high: f64, low: f64) -> Candle {
         Candle::new(
@@ -668,5 +668,49 @@ mod tests {
             measured_move_state(-1, candle(101.0, 91.0), 90.0, 100.0),
             -1.0
         );
+    }
+
+    #[test]
+    fn rvol_time_of_day_groups_by_utc_slot_and_requires_ten_prior_observations() {
+        let mut candles = Vec::new();
+        for day in 0..10_i64 {
+            let timestamp = 1_704_067_200 + day * 86_400 + 3_600;
+            candles.push(
+                Candle::new(day as u64, timestamp, 100.0, 101.0, 99.0, 100.5, Some(2.0))
+                    .expect("valid candle"),
+            );
+        }
+        // Bar 10 is a different UTC slot; bar 11 returns to the first slot.
+        let other_slot = Candle::new(
+            10,
+            1_704_067_200 + 10 * 86_400 + 7_200,
+            100.0,
+            101.0,
+            99.0,
+            100.5,
+            Some(2.0),
+        )
+        .expect("valid other-slot candle");
+        let returning = Candle::new(
+            11,
+            1_704_067_200 + 11 * 86_400 + 3_600,
+            100.0,
+            101.0,
+            99.0,
+            100.5,
+            Some(2.0),
+        )
+        .expect("valid returning candle");
+        candles.push(other_slot);
+        candles.push(returning);
+        let readings = Readings::compute(&candles);
+        let extended = ExtendedReadings::compute(&candles, &readings, &ExtendedConfig::DEFAULT);
+        assert_eq!(extended.rvol_time_of_day.get(9), None);
+        assert_eq!(extended.rvol_time_of_day.get(10), None);
+        let value = extended
+            .rvol_time_of_day
+            .get(11)
+            .expect("ten prior bars in the same UTC slot");
+        assert!((value - 1.0).abs() < 1e-12, "value = {value}");
     }
 }

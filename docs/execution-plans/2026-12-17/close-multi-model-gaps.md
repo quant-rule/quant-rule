@@ -20,7 +20,8 @@ without accepting a claim or baseline, opening confirmation data, changing
   contract; record the sequential same-agent Quant Validator procedure review;
   fix execution-plan statuses and stale claim counts/doc statements.
 - Freeze the per-instrument cohort in `trend-protocol.json` and mark the ten
-  trend cells as preregistered pending development.
+  trend cells as preregistered pending development at the 2026-12-17 plan date
+  (later evaluated and closed no-edge on 2026-12-18; no accepted claim).
 - Add a `model-contracts` governance checker: four distinct schema checks,
   derived claim ownership, and complete four-dimensional claim relationship
   registry coverage.

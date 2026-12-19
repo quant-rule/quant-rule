@@ -129,10 +129,13 @@ accessed.
 
 The historical raw claim JSON files were generated with
 `--primary-cells 150` and carry `corrected_alpha: 0.0003333333333333334`.
-Programme version 3 (migration `0041_programme_search_space_v3`) reconciles the
-applied programme-wide correction to the full recorded search ledger
-`0.05/884 = 0.00005656108597285068`. Every recorded trend verdict was fail;
-a stricter alpha cannot create a pass. Raw claim outputs and evaluation
+Programme version 3 (migration `0041_programme_search_space_v3`) recorded the
+884-opportunity envelope at `0.05/884 = 0.00005656108597285068`; programme
+version 4 (migration `0042_programme_search_space_v4`) supersedes that
+accounting with the complete 887-opportunity envelope and alpha
+`0.05/887 = 0.000056369785794813985`, including all three prior
+`PROGRAM-2026-12-14-01` cells. Every recorded trend verdict was fail; a
+stricter alpha cannot create a pass. Raw claim outputs and evaluation
 manifests are committed under
 `docs/reports/2026-12-18/model-premise-results/`; the ledger references those
 files. No claim was accepted and no baseline changed.

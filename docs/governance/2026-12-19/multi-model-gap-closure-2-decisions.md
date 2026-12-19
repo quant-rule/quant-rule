@@ -83,3 +83,14 @@ production migration, or external expert diagnosis.
   correction remains recorded under `CHANGELOG.md` `[Unreleased]` for a future
   human release decision. No claim or baseline was accepted and no
   confirmation or validation partition was accessed.
+
+## 10. Final closure amendment (2026-12-19)
+
+Programme version 4 (migration `0042_programme_search_space_v4`) supersedes the
+version 3 count: the full recorded search envelope is **887 opportunities**
+(150 primary + 147 remaining-wave registered claims + 14 trend + 129 prior
+campaign cells + 447 legacy validation records), with alpha
+`0.05/887 = 0.000056369785794813985`. `experiment-ledger-v2.json` records 279
+individual experiment entries while the v1 ledger remains frozen history.
+Versions 1–3 and all raw historical results are unchanged; see
+[`multi-model-final-closure-decisions.md`](multi-model-final-closure-decisions.md).

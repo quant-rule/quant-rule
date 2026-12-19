@@ -108,7 +108,9 @@ single-series plus the `cross-asset` panel path), the wave-two
 indicators/events and evaluator support are implemented, and exact cell
 configs are frozen under `config/research/PROGRAM-2026-12-17-01/`. Wave-one
 `trend`/`volatility` indicators (`supertrend`, `ichimoku`, `bollinger_bands`
-MAD, `chaikin_volatility`) are implemented with pending claims.
+MAD, `chaikin_volatility`) are implemented; their validation waves were
+evaluated and closed with no accepted claim, consistent with the final closure
+above.
 
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.

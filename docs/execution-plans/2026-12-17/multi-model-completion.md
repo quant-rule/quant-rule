@@ -70,8 +70,9 @@ authorization.
   narrow ADR before implementation).
 - Existing `price-core` artifacts and its wave gate remain byte-compatible.
 - No external crate is added.
-- Research outcomes remain pending; construct claims are registered only to
-  make the measurement testable.
+- Research outcomes remained pending at the 2026-12-17 plan date; they were
+  evaluated and closed no-edge on 2026-12-18, no claim was accepted, and
+  construct claims were registered only to make the measurement testable.
 
 ## 5. Work breakdown
 

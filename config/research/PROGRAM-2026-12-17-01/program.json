@@ -1,7 +1,7 @@
 {
   "schema": "quantrule.research-program/v1",
   "program_id": "PROGRAM-2026-12-17-01",
-  "version": 3,
+  "version": 4,
   "status": "closed_all_premises_resolved_no_accepted_claim",
   "owner": "human",
   "approved_on": "2026-12-17",
@@ -16,39 +16,51 @@
   "cohort": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
   "correction": {
     "method": "hierarchical FWER Bonferroni over the full recorded search ledger",
-    "search_space_opportunities": 884,
+    "search_space_opportunities": 887,
     "per_model_alpha": 0.0033333333333333335,
-    "per_premise_alpha": 5.656108597285068e-05,
-    "full_search_alpha": 5.656108597285068e-05,
+    "per_premise_alpha": 0.000056369785794813985,
+    "full_search_alpha": 0.000056369785794813985,
     "error_budget": 0.05,
-    "consumed": 0.0
+    "consumed": 0
   },
   "iteration_cap": 1,
   "stop_rule": "one evaluator pass per cell; no retune or variant after a result; stop before outcomes if an indicator, event, domain artifact, evaluator metric, or claim/config field is missing",
   "preregistration": "config/research/PROGRAM-2026-12-17-01/claims.json",
   "probe": "config/research/PROGRAM-2026-12-17-01/probe-trend-volatility.json",
   "data_policy": "no validation or confirmation access; D6 allocation required before confirmation evidence",
-  "previous_version": 2,
-  "programme_version_record": "migration 0041_programme_search_space_v3",
+  "previous_version": 3,
+  "programme_version_record": "migration 0042_programme_search_space_v4",
   "search_space": {
     "primary_cells": 150,
     "remaining_wave_registered_claims": 147,
     "remaining_wave_support_claims": 28,
     "trend_registered_claims": 14,
-    "prior_campaign_cells": 126,
+    "prior_campaign_cells": 129,
     "legacy_validation_records": 447,
-    "total_recorded_opportunities": 884
+    "total_recorded_opportunities": 887,
+    "prior_campaign_programmes": {
+      "PROGRAM-2026-12-14-01": 3,
+      "PROGRAM-2026-12-15-01": 10,
+      "PROGRAM-2026-12-15-02": 90,
+      "PROGRAM-2026-12-16-01": 26
+    }
   },
-  "experiment_ledger": "config/research/PROGRAM-2026-12-17-01/experiment-ledger.json",
+  "experiment_ledger": "config/research/PROGRAM-2026-12-17-01/experiment-ledger-v2.json",
   "probes": [
     "config/research/PROGRAM-2026-12-17-01/probe-trend-volatility.json",
     "config/research/PROGRAM-2026-12-17-01/probe-volatility.json"
   ],
   "preregistration_status": "preregistered_pending_development_no_outcome_access",
   "experiment_ledger_contract": {
-    "ledger": "config/research/PROGRAM-2026-12-17-01/experiment-ledger.json",
+    "ledger": "config/research/PROGRAM-2026-12-17-01/experiment-ledger-v2.json",
     "code_hash": "sha256:1a9595a6000283fb214657c344f8be0190993ec12827c66cdfdda21185a21bc0",
     "ordering": "chronological_by_preregistered_at_then_original_order",
-    "programme_version": 3
+    "programme_version": 4,
+    "ledger_version": 2
+  },
+  "legacy_experiment_ledger": "config/research/PROGRAM-2026-12-17-01/experiment-ledger.json",
+  "legacy_validation_manifest": {
+    "path": "docs/registry/validation.json",
+    "sha256": "sha256:9af891d46ca9d175ec46e5cae972032578856ffadb0205916898b40dbc32f2c1"
   }
 }

@@ -1,11 +1,11 @@
 {
   "schema": "quantrule.model-premise-cell-results/v1",
   "programme_id": "PROGRAM-2026-12-17-01",
-  "programme_version": 3,
+  "programme_version": 4,
   "multiplicity": {
     "method": "hierarchical FWER Bonferroni over the full recorded search ledger",
-    "opportunities": 884,
-    "full_search_alpha": 5.656108597285068e-05
+    "opportunities": 887,
+    "full_search_alpha": 0.000056369785794813985
   },
   "results": [
     {

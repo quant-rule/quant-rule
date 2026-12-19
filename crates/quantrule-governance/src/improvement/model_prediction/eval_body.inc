@@ -94,23 +94,26 @@ pub(super) fn load_state_gate(path: &str) -> Result<StateGate, String> {
                 format!("state gate all[{index}].max must be a number")
             })?),
         };
-        let values: Option<Vec<i64>> = match raw.get("values") {
+        let values: Option<Vec<f64>> = match raw.get("values") {
             Some(values) => {
                 let entries = values.as_array().ok_or_else(|| {
-                    format!("state gate all[{index}].values must be a non-empty integer list")
+                    format!("state gate all[{index}].values must be a non-empty numeric list")
                 })?;
                 if entries.is_empty() {
                     return Err(format!(
-                        "state gate all[{index}].values must be a non-empty integer list"
+                        "state gate all[{index}].values must be a non-empty numeric list"
                     ));
                 }
                 let mut parsed = Vec::with_capacity(entries.len());
                 for value in entries {
-                    let number = value.as_i64().ok_or_else(|| {
-                        format!(
-                            "state gate all[{index}].values must be a non-empty integer list"
-                        )
-                    })?;
+                    let number = value
+                        .as_f64()
+                        .filter(|number| number.is_finite())
+                        .ok_or_else(|| {
+                            format!(
+                                "state gate all[{index}].values must be a non-empty numeric list"
+                            )
+                        })?;
                     parsed.push(number);
                 }
                 Some(parsed)
@@ -224,7 +227,7 @@ fn state_clause_matches(
     let values_ok = clause.values.as_ref().is_none_or(|values| {
         values
             .iter()
-            .any(|candidate| (value - *candidate as f64).abs() < 1e-12)
+            .any(|candidate| (value - *candidate).abs() < 1e-12)
     });
     let min_ok = clause.min_value.is_none_or(|minimum| {
         if clause.min_exclusive {

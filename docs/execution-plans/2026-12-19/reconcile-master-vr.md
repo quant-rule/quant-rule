@@ -79,8 +79,11 @@ Excluded:
   lease/retry/cancellation/idempotency, and queue payload guard. There are no
   per-model RabbitMQ stage jobs or per-model leases; selected models are bounded
   by the 15 executable domain lines.
-- No separate `V01–V40` verification table exists for this programme in the
-  repository; `WP0-V1..WP6-V1` plus `VR-01..VR-25` are the authoritative rows.
+- At the time of this 2026-12-19 reconciliation no separate `V01–V40`
+  verification table had been located in the tree; the later final-closure
+  reconciliation records the table at
+  `docs/execution-plans/2026-12-19/multi-model-gap-closure.md:135`, while
+  `WP0-V1..WP6-V1` plus `VR-01..VR-25` remain the authoritative rows.
 - The dossier stays `draft` per the Expert Assessment status vocabulary:
   `draft` is not replaced by `closed`/`answered` without an expert diagnosis, and
   `sent` would falsely claim a send. Human review/acceptance is recorded as a

@@ -21,11 +21,15 @@ programme `PROGRAM-2026-12-17-01`:
 
 The historical raw claim files were generated with the original 150-cell
 evaluation alpha (`0.05/150 = 0.0003333333333333334`) recorded inside those
-files; programme version 3 (migration `0041_programme_search_space_v3`)
+files; programme version 4 (migration `0042_programme_search_space_v4`)
 reconciles the applied full recorded search-ledger correction to
-`0.05/884 = 0.00005656108597285068`. All recorded development outcomes are
-fail, insufficient/inconclusive, evaluator-stop, or pre-outcome blocked; the
-stricter correction cannot create a pass. The raw files are preserved as
-history rather than rewritten. The experiment ledger references these
-repository-relative files. No `model_validation` or `model_confirmation`
-partition was accessed, and no claim or baseline was accepted.
+`0.05/887 = 0.000056369785794813985` across 887 opportunities (including all
+three prior `PROGRAM-2026-12-14-01` cells and 129 prior cells total);
+`experiment-ledger-v2.json` records 279 individual experiment entries while
+`experiment-ledger.json` remains frozen version 3 history. All recorded
+development outcomes are fail, insufficient/inconclusive, evaluator-stop, or
+pre-outcome blocked; the stricter correction cannot create a pass. The raw
+files are preserved as history rather than rewritten. The experiment ledger
+references these repository-relative files. No `model_validation` or
+`model_confirmation` partition was accessed, and no claim or baseline was
+accepted.

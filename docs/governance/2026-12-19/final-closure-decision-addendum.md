@@ -46,9 +46,12 @@ decisions without rewriting the 2026-12-18 decision record.
    rollback drill; the forbidden-input boundary is structural because only the
    fixed six-column OHLCV CSV source exists; the Quant Validator review of WP5
    records was a post-outcome closure review, not per-wave pre-outcome approval;
-   and no separate programme-specific `V01–V40` verification table exists (the
-   reference in the pasted checklist is stale template text; authoritative rows
-   are `WP0-V1..WP6-V1` and `VR-01..VR-25`).
+   and no separate programme-specific `V01–V40` verification table existed at
+   the time of the reconciliation (the later 2026-12-19 gap-closure plan added
+   the authoritative `V01–V40` traceability table at
+   `docs/execution-plans/2026-12-19/multi-model-gap-closure.md:135`; it and the
+   `WP0-V1..WP6-V1` / `VR-01..VR-25` rows are both authoritative for their
+   respective scopes).
 4. **Human review/acceptance of the draft dossier.** Human review and acceptance
    of `ASSESS-2026-12-18-01` as the draft final-closure dossier is recorded from
    instruction `aprove proceed`. The manifest remains `draft` because the dossier
@@ -82,3 +85,14 @@ implementation; separate per-model RabbitMQ stage jobs and per-model leases
 remain outside the accepted bounded 15-model design. No claim/baseline
 acceptance, confirmation access, production migration, or release tag for the
 multi-model programme is created by this correction.
+
+## 5. Final closure search-space addendum (2026-12-19)
+
+Programme version 4 (migration `0042_programme_search_space_v4`) supersedes the
+version 3 count: including all three prior `PROGRAM-2026-12-14-01` cells
+(`CELL-01`, `CELL-02`, `CELL-03`), the prior campaign has 129 cells and the
+full recorded search envelope is **887 opportunities**, with alpha
+`0.05/887 = 0.000056369785794813985`. `experiment-ledger-v2.json` records 279
+individual experiment entries and preserves `experiment-ledger.json` as
+version 3 history; all 150 dispositions and raw result files are unchanged.
+See [`multi-model-final-closure-decisions.md`](multi-model-final-closure-decisions.md).

@@ -58,6 +58,82 @@ pub(super) fn random_p(
     Some((1 + extreme) as f64 / (values.len() + 1) as f64)
 }
 
+/// Deterministic permutation control for a non-event claim.
+///
+/// Non-event magnitude/context claims compare the high half with the low half
+/// of the reading values; risk claims use the rank IC. Permuting outcomes among
+/// the observed reading values yields a deterministic one-sided p-value without
+/// depending on wall-clock time or unordered iteration.
+pub(super) fn non_event_random_p(
+    entries: &[Entry],
+    seed: u64,
+    draws: usize,
+    decrease: bool,
+    risk: bool,
+) -> Option<f64> {
+    if draws == 0 || entries.len() < 2 {
+        return None;
+    }
+    let values: Vec<f64> = entries.iter().map(|entry| entry.value).collect();
+    let outcomes: Vec<f64> = entries.iter().map(|entry| entry.outcome).collect();
+    let observed = if risk {
+        spearman(&values, &outcomes)?
+    } else {
+        let mut order: Vec<usize> = (0..entries.len()).collect();
+        order.sort_by(|left, right| {
+            entries[*left]
+                .value
+                .total_cmp(&entries[*right].value)
+                .then_with(|| left.cmp(right))
+        });
+        let sorted: Vec<f64> = order.iter().map(|index| outcomes[*index]).collect();
+        high_low(&sorted)?
+    };
+    let mut order: Vec<usize> = (0..entries.len()).collect();
+    order.sort_by(|left, right| {
+        entries[*left]
+            .value
+            .total_cmp(&entries[*right].value)
+            .then_with(|| left.cmp(right))
+    });
+    let mut rng = Random::new(seed);
+    let mut extreme = 0_usize;
+    let mut valid = 0_usize;
+    for _ in 0..draws {
+        let mut shuffled = outcomes.clone();
+        rng.shuffle(&mut shuffled);
+        let statistic = if risk {
+            spearman(&values, &shuffled)
+        } else {
+            let sorted: Vec<f64> = order.iter().map(|index| shuffled[*index]).collect();
+            high_low(&sorted)
+        };
+        let Some(statistic) = statistic else {
+            continue;
+        };
+        valid += 1;
+        let hit = if decrease {
+            statistic <= observed
+        } else {
+            statistic >= observed
+        };
+        if hit {
+            extreme += 1;
+        }
+    }
+    (valid > 0).then(|| (1 + extreme) as f64 / (valid + 1) as f64)
+}
+
+fn high_low(sorted_outcomes: &[f64]) -> Option<f64> {
+    if sorted_outcomes.len() < 2 {
+        return None;
+    }
+    let half = (sorted_outcomes.len() / 2).max(1);
+    let low = mean(&sorted_outcomes[..half])?;
+    let high = mean(&sorted_outcomes[sorted_outcomes.len() - half..])?;
+    Some(high - low)
+}
+
 pub(super) fn top_bottom_ratio(entries: &[Entry]) -> Option<f64> {
     if entries.len() < 2 {
         return None;

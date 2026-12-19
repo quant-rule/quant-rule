@@ -47,12 +47,15 @@ A missing reading or null fails the clause.
 | TR-10 | `CLM-0238` | direction | `signal.ichimoku_cloud_break` → `barrier_net` | — |
 
 Horizon is 20 bars; direction barriers are 1 ATR target and 1 ATR stop; the
-campaign correction is reconciled in programme version 3 to the full-search
-ledger alpha (`0.05/884 = 0.000056561...`); the historical raw trend outputs
-were produced under the original 150-cell alpha (`0.05/150`) and all failed,
-so the stricter correction preserves the dispositions.
+campaign correction is reconciled in programme version 4 to the full-search
+ledger alpha (`0.05/887 = 0.000056369785794813985`); the historical raw trend
+outputs were produced under the original 150-cell alpha (`0.05/150`) and all
+failed, so the stricter correction preserves the dispositions.
 Minimum effects are inherited from the approved campaign: `abs_return_atr`
-0.05, `range_atr` 0.1, and context `lift_delta` 0.01. Volatility and later
-model waves remain pending claim preregistration; the shared evaluator includes
-the main-branch `interaction_delta`, structure `path_reaction`, and
-indicator-state direction paths.
+0.05, `range_atr` 0.1, and context `lift_delta` 0.01. All fifteen waves are
+closed for development with no accepted claim or baseline; the shared evaluator
+includes `interaction_delta`, structure `path_reaction`, and indicator-state
+direction paths. Programme version 4 (migration
+`0042_programme_search_space_v4`) reconciles the full-search alpha to
+`0.05/887 = 0.000056369785794813985` across all 15 protocols and claims; the
+historical raw outputs remain preserved under the original 150-cell alpha.

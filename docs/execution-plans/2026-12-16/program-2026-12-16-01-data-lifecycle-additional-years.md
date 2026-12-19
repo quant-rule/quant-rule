@@ -1,6 +1,7 @@
 # Data Lifecycle Expansion and Additional Validation Years
 
 - Status: In Progress
+- Historical status note (2026-12-19): retained as a historical implementation record; its remaining pending rows are not active gaps of the 2026-12-19 multi-model final closure. See `docs/governance/2026-12-19/status-reconciliation.md`.
 - Date: 2026-12-16 (UTC)
 - Issue: none assigned; descriptive branch slug `feat/rvol-data-lifecycle`
 - Claim type: Behaviour Claim

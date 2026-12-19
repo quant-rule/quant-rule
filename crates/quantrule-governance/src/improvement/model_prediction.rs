@@ -60,7 +60,7 @@ pub(super) struct Args {
 #[derive(Clone)]
 pub(super) struct StateClause {
     column: String,
-    values: Option<Vec<i64>>,
+    values: Option<Vec<f64>>,
     min_value: Option<f64>,
     max_value: Option<f64>,
     min_exclusive: bool,
@@ -327,14 +327,28 @@ fn parse<T: std::str::FromStr>(
         .map_err(|_| "invalid numeric value".to_owned())
 }
 
+fn resolved_control_draws(args: &Args, corrected_alpha: f64) -> (usize, usize) {
+    (
+        eval::control_draws(args.random_draws, corrected_alpha),
+        eval::control_draws(args.shuffle_draws, corrected_alpha),
+    )
+}
+
 fn evaluate(args: &Args) -> Result<Value, String> {
+    let random_draws_requested = args.random_draws;
+    let shuffle_draws_requested = args.shuffle_draws;
+    let corrected_alpha = args.alpha / args.primary_cells as f64;
+    let (random_draws, shuffle_draws) = resolved_control_draws(args, corrected_alpha);
+    let mut effective = args.clone();
+    effective.random_draws = random_draws;
+    effective.shuffle_draws = shuffle_draws;
+    let args = &effective;
     let gate = args
         .state_file
         .as_deref()
         .map(load_state_gate)
         .transpose()?;
     let z = inverse_normal_cdf(1.0 - args.alpha / (2.0 * args.primary_cells as f64));
-    let corrected_alpha = args.alpha / args.primary_cells as f64;
     let mut bundles = Vec::new();
     for (index, bundle) in args.bundles.iter().enumerate() {
         bundles.push(evaluate_bundle(index, bundle, args, gate.as_ref())?);
@@ -404,6 +418,12 @@ fn evaluate(args: &Args) -> Result<Value, String> {
     if args.random_draws == 0 || args.shuffle_draws == 0 {
         limitations.push("One or both controls were disabled by zero draws.".to_owned());
     }
+    if args.random_draws != random_draws_requested || args.shuffle_draws != shuffle_draws_requested
+    {
+        limitations.push(
+            "Permutation draws were raised to the minimum resolution required by the corrected alpha.".to_owned(),
+        );
+    }
     let mut criteria_value = criteria;
     if gate.is_some() {
         criteria_value.insert(
@@ -421,6 +441,8 @@ fn evaluate(args: &Args) -> Result<Value, String> {
         "cost_bps": args.cost_bps, "primary_cells": args.primary_cells, "alpha": args.alpha,
         "corrected_alpha": corrected_alpha, "z": z, "seed": args.seed,
         "random_draws": args.random_draws, "shuffle_draws": args.shuffle_draws,
+        "random_draws_requested": random_draws_requested,
+        "shuffle_draws_requested": shuffle_draws_requested,
         "back_lag": args.back_lag.unwrap_or(args.horizon),
         "criteria": {
             "min_events": args.min_events, "min_clusters": args.min_clusters,

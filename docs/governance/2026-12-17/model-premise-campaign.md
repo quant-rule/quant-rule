@@ -52,13 +52,14 @@ events; "absorption" remains a labelled hypothesis only.
 - Cohort and bundle identity: frozen in each wave protocol before outcomes;
   current `trend`/`volatility` vertical slice uses existing canonical OHLCV
   inputs only.
-- Campaign correction (version 3 reconciliation): hierarchical FWER Bonferroni
-  over the full recorded search ledger of 884 opportunities — per-model family
+- Campaign correction (version 4 reconciliation): hierarchical FWER Bonferroni
+  over the full recorded search ledger of 887 opportunities — per-model family
   alpha `0.05/15 = 0.003333...` and applied per-premise/full-search alpha
-  `0.05/884 = 0.000056561...`. Historical protocol evaluations used the
-  original 150-cell alpha `0.05/150 = 0.000333...`; no development pass existed,
-  so the stricter correction cannot create one. Exploratory cells receive no
-  confirmatory credit.
+  `0.05/887 = 0.000056369785794813985`. Historical protocol evaluations used
+  the original 150-cell alpha `0.05/150 = 0.000333...`; versions 2 and 3
+  recorded smaller envelopes before the final search-space resolution. No
+  development pass existed, so the stricter correction cannot create one.
+  Exploratory cells receive no confirmatory credit.
 - Data budget: `model_dev` cohort BTCUSDT 2018–2020 and EURUSD 2018–2019 at
   1h (five instrument-years); validation and confirmation remain closed.
 - Iteration cap and stop rule: one evaluator pass per cell; no retune or
@@ -356,8 +357,8 @@ migration or release. Evidence:
 
 ## Amendment 3 — 2026-12-19 full-search correction and charter completion
 
-Programme version 3 (migration `0041_programme_search_space_v3`) records the
-full recorded search ledger alpha `0.05/884 = 0.00005656108597285068` across
+Programme version 3 (migration `0041_programme_search_space_v3`) recorded the
+historical search ledger alpha `0.05/884 = 0.00005656108597285068` across
 all 15 protocols, `claims.json`, and the result summary. The 21 pre-outcome
 blocker cells now carry concrete null hypotheses, target variables, and
 declared directions; their retired dispositions are preserved. Raw claim
@@ -365,3 +366,15 @@ results and evaluation manifests are committed under
 `docs/reports/2026-12-18/model-premise-results/` and the experiment ledger
 references those repository-relative evidence files. No claim was accepted,
 no baseline changed, and no confirmation partition was accessed.
+
+## Amendment 4 — 2026-12-19 final search-space reconciliation
+
+Programme version 4 (migration `0042_programme_search_space_v4`) supersedes the
+884-opportunity accounting because `PROGRAM-2026-12-14-01` contained three
+prior cells (`CELL-01`, `CELL-02`, `CELL-03`) rather than one or zero. The
+recorded envelope is now 887 opportunities: 150 primary + 147 remaining-wave
+registered claims + 14 trend registered claims + 129 prior campaign cells
+(3 + 10 + 90 + 26) + 447 legacy validation records; alpha is
+`0.05/887 = 0.000056369785794813985`. The complete per-experiment ledger is
+`experiment-ledger-v2.json` with 279 rows; the prior ledger remains frozen as
+history. All 150 premise dispositions are unchanged and no claim was accepted.

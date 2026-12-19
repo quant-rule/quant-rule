@@ -67,7 +67,8 @@ timestamp/availability fields; it adds no data source and no ingestion change.
   earliest availability. Deterministic calculation does not imply statistical
   independence from historical sample selection.
 - `close_location_volume_pressure` measures signed close-location × volume /
-  total volume, not order-flow imbalance. `high_activity_limited_progress` is an
+  `mean(volume, 5)` (the causal five-bar relative-volume baseline), not
+  order-flow imbalance. `high_activity_limited_progress` is an
   observation pattern with a separate later resolution event; “absorption” is a
   labelled hypothesis. `confirmed_pivot_rejection` is an observed pivot
   rejection; “liquidity sweep” is a hypothesis. No claim asserts order-book
@@ -145,9 +146,9 @@ replication/stability, reproducibility, validator record, and human acceptance.
 Numerical thresholds are metric- and construct-specific and frozen before
 outcomes. Grade A/B never implies statistical independence between models.
 
-Wave-one and wave-two indicators are implemented with pending validation claims;
-no claim or baseline is accepted, no confirmation data is opened, and no
-production migration from `price-core` occurs.
+Wave-one and wave-two indicators are implemented; their validation waves were
+evaluated and closed with no accepted claim. No confirmation data is opened,
+and no production migration from `price-core` occurs.
 
 ## 6. Verification
 

@@ -63,3 +63,16 @@ alpha preserves all fail/insufficient/stop dispositions. Contract records,
 charters, event precedence, property evidence, and selective cache identity
 were also reconciled by that work item. No claim or baseline acceptance,
 confirmation access, production migration, or release tag is created.
+
+## 10. Final closure amendment (2026-12-19)
+
+Programme version 4 (migration `0042_programme_search_space_v4`) supersedes the
+884-opportunity accounting in this record: the recorded corpus contains 129
+prior campaign cells (including all three `PROGRAM-2026-12-14-01` cells), so
+the conservative full-search envelope is **887 opportunities** and the
+applied full-search alpha is `0.05/887 = 0.000056369785794813985`.
+`experiment-ledger-v2.json` contains 279 individual experiment entries and the
+447 legacy validation records are bound by SHA-256 to
+`docs/registry/validation.json`; versions 1–3 and the v1 ledger remain
+immutable history. See
+[`multi-model-final-closure-decisions.md`](multi-model-final-closure-decisions.md).

@@ -25,9 +25,10 @@ research-readiness wave: no outcome is read, no claim is accepted, and
 - `docs/reports/2026-12-17/model-premise-screening.md` records the missing
   indicator-state directional predictor, `state_all` conditioning gaps, and
   missing claim/config files.
-- `docs/registry/validation.json` has only seven pending claims for the
+- `docs/registry/validation.json` has [at that date] only seven pending claims for the
   programme; `config/research/PROGRAM-2026-12-17-01/` is absent even though
-  those claims reference it.
+  those claims reference it. (Historical 2026-12-17 current-state note; later
+  waves and final closure are recorded under `docs/reports/2026-12-18/`.)
 - The claim evaluator requires `prediction.csv` for direction/context claims
   and has no event-derived or indicator-state prediction path.
 - `docs/registry/indicators.json` lists `ema_stack_state` while the published
@@ -69,6 +70,8 @@ Excluded:
 - No `price-core` formula or artifact change; no new indicator or event.
 - Volatility and later model waves remain gated on their own evaluator
   prerequisites (`interaction_delta`, group contrasts, and remaining premises).
+  (Historical 2026-12-17 plan boundary; later waves were implemented,
+  evaluated, and closed on 2026-12-18 with no accepted claim.)
 
 ## 4. Decisions and assumptions
 
@@ -136,6 +139,6 @@ baseline, or requires confirmation-data access.
 | V-03 | Claim schema | `state_all` and `expected_direction` validate and unknown keys still fail | `cargo test -p quantrule-governance validation` | Pass | 372 lib tests pass, including positive/negative schema fixtures | Pass | Sequential same-agent verifier (not independent) | 2026-12-17 | |
 | V-04 | Evaluator | Event-derived and indicator-state direction predictions are causal and deterministic | `cargo test -p quantrule-governance model_claim` | Pass | Governance tests pass; event, reading-sign, and registered `CLM-0289` paths covered | Pass | Sequential same-agent verifier (not independent) | 2026-12-17 | |
 | V-05 | Context | Composite state and `match_prediction` gates evaluate against prediction direction | `cargo test -p quantrule-governance model_prediction` | Pass | Governance tests pass; alignment and exclusive-bound fixtures covered | Pass | Sequential same-agent verifier (not independent) | 2026-12-17 | |
-| V-06 | Claims | Trend premises and target claims registered pending with valid hashes | `qr-governance check --all`; validation audit | Pass | `governance check ok`; 300 claims, 12 trend claims `CLM-0289`..`CLM-0300` pending | Pass | Sequential same-agent verifier (not independent) | 2026-12-17 | |
+| V-06 | Claims | Trend premises and target claims registered pending with valid hashes | `qr-governance check --all`; validation audit | Pass | `governance check ok`; 300 claims, 12 trend claims `CLM-0289`..`CLM-0300` pending | Pass | Sequential same-agent verifier (not independent) | 2026-12-17 | Historical 2026-12-17 preregistration state; later closed with no accepted claim |
 | V-07 | Preregistration | Claims/protocol files exist and match registered claim IDs | File review; `jq empty` | Present | `trend-protocol.json` (10 cells, target IDs) and main `claims.json` inventory valid JSON | Pass | Sequential same-agent verifier (not independent) | 2026-12-17 | |
 | V-08 | Gate | Format, clippy, docs, tests, governance, full gate pass | Commands in §6 | Pass | `cargo test --workspace --no-fail-fast` passed; clippy `-D warnings` passed; rustdoc passed; `tools/gate.sh` passed full; web 335 passed | Pass | Sequential same-agent verifier (not independent) | 2026-12-17 | |
