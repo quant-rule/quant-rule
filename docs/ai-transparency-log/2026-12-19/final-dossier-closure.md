@@ -42,4 +42,13 @@ expert send is claimed or performed.
 - `cargo fmt --all -- --check` and `cargo run -q -p quantrule-governance -- check --all` — passed after final dossier/records updates.
 - Fresh-context no-gap audit verdict: Approve (not external human audit).
 - `tools/gate.sh` — passed full with worktree-local target after final dossier/records updates (335 web tests; workspace tests, clippy, rustdoc, governance).
-- PR CI, merge, worktree/branch cleanup — follow this verified closure record.
+- PR CI, merge, worktree/branch cleanup — PR #1739 CI passed, merged at `2acc490a`, and the worktree/branches were cleaned up.
+
+## Addendum — 2026-12-19 VR reconciliation
+
+The merged master plan's first `VR-01..VR-25` reconciliation table was a
+reconstruction rather than the human-approved checklist. The authoritative
+criteria, `VR-07` scope/risk clarification, human review/acceptance of the
+draft dossier, and the review/tier/rollback limitation record are reconciled in
+`docs/execution-plans/2026-12-19/reconcile-master-vr.md` and
+`docs/governance/2026-12-19/final-closure-decision-addendum.md`.

@@ -1,7 +1,8 @@
 # WP5 Remaining Model Waves — Execution Plan
 
 - Date: 2026-12-18 (UTC)
-- Status: In Progress
+- Status: Verified
+- Reconciled: Status set to Verified 2026-12-19 after all verification rows were `Pass` and the work merged; see the 2026-12-19 master plan VR reconciliation.
 - Approved: Human, 2026-12-18 (UTC), instruction `foix everything` (WP5 development execution on `model_dev` only; no confirmation access)
 - Claim type: Behaviour Claim
 - Workflow: Model Research + Execution Plan
