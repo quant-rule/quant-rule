@@ -4,16 +4,28 @@
 //! same completeness, type, and claim-kind rules as the registry validation
 //! checker instead of treating a partial or ignored state filter as valid.
 
-pub(super) fn validate_state_filter(
-    claim_id: &str,
-    claim_kind: &str,
-    claim_type: &str,
-    state_column: Option<&str>,
-    state_values: Option<&[f64]>,
-    state_min: Option<f64>,
-    state_max: Option<f64>,
-    state_all: bool,
-) -> Result<(), String> {
+pub(super) struct StateFilter<'a> {
+    pub claim_id: &'a str,
+    pub claim_kind: &'a str,
+    pub claim_type: &'a str,
+    pub state_column: Option<&'a str>,
+    pub state_values: Option<&'a [f64]>,
+    pub state_min: Option<f64>,
+    pub state_max: Option<f64>,
+    pub state_all: bool,
+}
+
+pub(super) fn validate_state_filter(filter: StateFilter<'_>) -> Result<(), String> {
+    let StateFilter {
+        claim_id,
+        claim_kind,
+        claim_type,
+        state_column,
+        state_values,
+        state_min,
+        state_max,
+        state_all,
+    } = filter;
     let values_present = state_values.is_some();
     let min_present = state_min.is_some();
     let max_present = state_max.is_some();

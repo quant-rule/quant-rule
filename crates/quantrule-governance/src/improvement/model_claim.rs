@@ -346,16 +346,16 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
         .cloned()
         .filter(|value| !value.is_null());
     let kind = text("kind").unwrap_or_default();
-    validate_state_filter(
-        &args.claim_id,
-        &kind,
-        &claim_type,
-        state_column.as_deref(),
-        state_values.as_deref(),
+    validate_state_filter(StateFilter {
+        claim_id: &args.claim_id,
+        claim_kind: &kind,
+        claim_type: &claim_type,
+        state_column: state_column.as_deref(),
+        state_values: state_values.as_deref(),
         state_min,
         state_max,
-        state_all.is_some(),
-    )?;
+        state_all: state_all.is_some(),
+    })?;
     Ok(Claim {
         id: args.claim_id.clone(),
         subject: text("subject").unwrap_or_else(|| args.claim_id.clone()),
@@ -923,7 +923,7 @@ mod stats;
 mod verdict;
 
 use readers::{read_csv, read_readings};
-use state::validate_state_filter;
+use state::{StateFilter, validate_state_filter};
 use verdict::{corrected_contrast_bounds, risk_stability, verdict_for, verdict_for_campaign};
 
 #[cfg(test)]
