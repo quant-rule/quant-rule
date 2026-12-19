@@ -12,6 +12,9 @@ use std::path::Path;
 
 use serde_json::Value;
 
+use super::model_contract_alignment::{
+    check_contract_alignment, check_relationship_reciprocity, schema_requirements,
+};
 use crate::report::Diagnostic;
 
 const SCHEMAS: [(&str, &str); 6] = [
@@ -31,7 +34,7 @@ const SCHEMAS: [(&str, &str); 6] = [
         "computation-identity/v1",
     ),
 ];
-const TAXONOMY_TO_MODEL: [(&str, &str); 15] = [
+pub(super) const TAXONOMY_TO_MODEL: [(&str, &str); 15] = [
     ("trend", "trend"),
     ("momentum", "momentum"),
     ("volatility", "volatility"),
@@ -130,6 +133,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             &contracts,
             &registry,
             &validation,
+            &relationships,
             &mut diagnostics,
         );
     } else {
@@ -139,30 +143,8 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             "cannot read docs/registry/contracts.json",
         ));
     }
-    check_research_records(root, &mut diagnostics);
+    super::research_contracts::check(root, &mut diagnostics);
     diagnostics
-}
-
-fn schema_requirements(
-    root: &Path,
-    relative: &str,
-) -> Option<(BTreeSet<String>, BTreeSet<String>)> {
-    let schema = load(&root.join(relative), root, relative).ok()?;
-    let object = schema.as_object()?;
-    let required = object
-        .get("required")?
-        .as_array()?
-        .iter()
-        .filter_map(Value::as_str)
-        .map(str::to_owned)
-        .collect();
-    let properties = object
-        .get("properties")?
-        .as_object()?
-        .keys()
-        .cloned()
-        .collect();
-    Some((required, properties))
 }
 
 fn check_contracts(
@@ -171,6 +153,7 @@ fn check_contracts(
     contracts: &Value,
     registry: &Value,
     validation: &Value,
+    relationships: &Value,
     diagnostics: &mut Vec<Diagnostic>,
 ) {
     if contracts.get("schema").and_then(Value::as_str) != Some("quantrule.contract-records/v1") {
@@ -315,175 +298,10 @@ fn check_contracts(
         &all_claims,
         &mut covered_claims,
     );
+    check_contract_alignment(path, root, contracts, registry, relationships, diagnostics);
 }
 
-fn check_research_records(root: &Path, diagnostics: &mut Vec<Diagnostic>) {
-    let program_dir = root.join("config/research/PROGRAM-2026-12-17-01");
-    if !program_dir.is_dir() {
-        return;
-    }
-    let ledger_path = program_dir.join("experiment-ledger.json");
-    let ledger = load(&ledger_path, root, "experiment-ledger.json");
-    let mut cell_ids = BTreeSet::new();
-    if let Ok(ledger) = ledger {
-        if ledger.get("schema").and_then(Value::as_str) != Some("quantrule.experiment-ledger/v1") {
-            diagnostics.push(finding(
-                &ledger_path,
-                root,
-                "ledger schema must be quantrule.experiment-ledger/v1",
-            ));
-        }
-        if ledger
-            .get("search_space")
-            .and_then(Value::as_object)
-            .is_none()
-        {
-            diagnostics.push(finding(
-                &ledger_path,
-                root,
-                "ledger must record search_space",
-            ));
-        }
-        let entries = ledger.get("entries").and_then(Value::as_array);
-        if entries.is_none_or(Vec::is_empty) {
-            diagnostics.push(finding(&ledger_path, root, "ledger must contain entries"));
-        } else if let Some(entries) = entries {
-            let mut seen = BTreeSet::new();
-            for (index, entry) in entries.iter().enumerate() {
-                let label = format!("ledger.entries[{index}]");
-                for field in [
-                    "schema",
-                    "experiment_id",
-                    "preregistered_at",
-                    "config_hash",
-                    "code_hash",
-                    "partition",
-                    "payload",
-                ] {
-                    if entry.get(field).is_none() {
-                        diagnostics.push(finding(
-                            &ledger_path,
-                            root,
-                            format!("{label} missing {field}"),
-                        ));
-                    }
-                }
-                if let Some(id) = entry.get("experiment_id").and_then(Value::as_str) {
-                    if !seen.insert(id.to_owned()) {
-                        diagnostics.push(finding(
-                            &ledger_path,
-                            root,
-                            format!("{label} repeats experiment_id {id}"),
-                        ));
-                    }
-                    if id.starts_with("EXP-PROGRAM-2026-12-17-01-") {
-                        cell_ids.insert(
-                            id.trim_start_matches("EXP-PROGRAM-2026-12-17-01-")
-                                .to_owned(),
-                        );
-                    }
-                }
-                if let Some(result_ref) = entry.get("result_ref").and_then(Value::as_str)
-                    && !root.join(result_ref).is_file()
-                {
-                    diagnostics.push(finding(
-                        &ledger_path,
-                        root,
-                        format!("{label} result_ref does not exist: {result_ref}"),
-                    ));
-                }
-            }
-        }
-    } else {
-        diagnostics.push(finding(
-            &ledger_path,
-            root,
-            "cannot read experiment-ledger.json",
-        ));
-    }
-    let Ok(entries) = fs::read_dir(&program_dir) else {
-        return;
-    };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
-            continue;
-        };
-        if !name.ends_with("-protocol.json") {
-            continue;
-        }
-        let Ok(protocol) = load(&path, root, name) else {
-            continue;
-        };
-        for field in [
-            "null_hypothesis",
-            "evaluation_population",
-            "minimum_evidence",
-            "budget",
-            "preregistered_at",
-        ] {
-            if protocol
-                .get(field)
-                .and_then(Value::as_str)
-                .is_none_or(|value| value.trim().is_empty())
-            {
-                diagnostics.push(finding(
-                    &path,
-                    root,
-                    format!("{name} missing charter field {field}"),
-                ));
-            }
-        }
-        if let Some(cells) = protocol.get("cells").and_then(Value::as_array) {
-            for cell in cells {
-                let premise = cell
-                    .get("premise_id")
-                    .and_then(Value::as_str)
-                    .unwrap_or("unknown");
-                for field in [
-                    "null_hypothesis",
-                    "expected_direction",
-                    "target_variable",
-                    "evaluation_population",
-                    "minimum_evidence",
-                    "budget",
-                ] {
-                    if cell
-                        .get(field)
-                        .and_then(Value::as_str)
-                        .is_none_or(|value| value.trim().is_empty())
-                    {
-                        diagnostics.push(finding(
-                            &path,
-                            root,
-                            format!("{name} {premise} missing cell field {field}"),
-                        ));
-                    }
-                }
-                if cell
-                    .get("minimum_meaningful_effect")
-                    .and_then(Value::as_f64)
-                    .is_none()
-                {
-                    diagnostics.push(finding(
-                        &path,
-                        root,
-                        format!("{name} {premise} missing minimum_meaningful_effect"),
-                    ));
-                }
-                if !cell_ids.is_empty() && !cell_ids.contains(premise) {
-                    diagnostics.push(finding(
-                        &path,
-                        root,
-                        format!("{name} {premise} has no experiment-ledger entry"),
-                    ));
-                }
-            }
-        }
-    }
-}
-
-fn load(path: &Path, root: &Path, label: &str) -> Result<Value, Diagnostic> {
+pub(super) fn load(path: &Path, root: &Path, label: &str) -> Result<Value, Diagnostic> {
     let text = fs::read_to_string(path).map_err(|_| {
         Diagnostic::path(
             "model-contracts",
@@ -819,6 +637,7 @@ fn check_relationships(
             ));
         }
     }
+    check_relationship_reciprocity(path, root, entries, diagnostics);
 }
 
 fn evidence_entry_error(value: &str, root: &Path) -> Option<String> {

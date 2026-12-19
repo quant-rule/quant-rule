@@ -20,7 +20,7 @@ const ROOT_KEYS: [&str; 6] = [
     "parameters",
     "codes",
 ];
-const INDICATOR_KEYS: [&str; 14] = [
+const INDICATOR_KEYS: [&str; 15] = [
     "id",
     "code",
     "name",
@@ -35,8 +35,9 @@ const INDICATOR_KEYS: [&str; 14] = [
     "events",
     "tests",
     "status",
+    "implementation_revision",
 ];
-const EVENT_KEYS: [&str; 15] = [
+const EVENT_KEYS: [&str; 16] = [
     "id",
     "code",
     "event_type",
@@ -52,6 +53,7 @@ const EVENT_KEYS: [&str; 15] = [
     "sources",
     "precedence",
     "scope",
+    "implementation_revision",
 ];
 const PARAMETER_KEYS: [&str; 11] = [
     "id",

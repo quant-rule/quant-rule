@@ -1,0 +1,78 @@
+{
+  "alpha": 0.05,
+  "baseline": "matched_non_event",
+  "campaign_verdict": "insufficient",
+  "claim_id": "CLM-0396",
+  "claim_type": "magnitude",
+  "clusters": 148,
+  "corrected_alpha": 0.0003333333333333334,
+  "cost_bps": 0.0,
+  "coverage": 0.005099439061703213,
+  "criteria": {
+    "calibration": null,
+    "min_effect": 0.1
+  },
+  "effect": -0.209099124926043,
+  "effect_lcb": -0.593189472120061,
+  "effect_lcb_corrected": -0.9122028964472646,
+  "effect_ratio": 0.95929616363981,
+  "effect_ucb": 0.17499122226797503,
+  "effect_ucb_corrected": 0.4940046465951786,
+  "expected_direction": "decrease",
+  "horizon_bars": 20,
+  "instruments": [
+    {
+      "mean": 4.611918245118966,
+      "n": 45,
+      "name": "BTCUSDT-2018",
+      "rank_ic": null
+    },
+    {
+      "mean": 5.275035285741308,
+      "n": 46,
+      "name": "BTCUSDT-2019",
+      "rank_ic": null
+    },
+    {
+      "mean": 4.82292813126546,
+      "n": 44,
+      "name": "BTCUSDT-2020",
+      "rank_ic": null
+    },
+    {
+      "mean": 4.728863365243889,
+      "n": 21,
+      "name": "EURUSD-2018",
+      "rank_ic": null
+    },
+    {
+      "mean": 5.43249480005098,
+      "n": 14,
+      "name": "EURUSD-2019",
+      "rank_ic": null
+    }
+  ],
+  "lcb_method": "cluster_contrast",
+  "limitations": [
+    "Magnitude and risk claims are evaluated on the recorded readings/events; no execution or P&L.",
+    "Rank and ratio metrics are descriptive; the calibration threshold is the pre-registered criterion.",
+    "A missing reading or a non-positive ATR yields no entry, not a fabricated zero."
+  ],
+  "metric": "range_atr",
+  "monotonicity": null,
+  "n": 170,
+  "partition": "model_dev",
+  "primary_cells": 150,
+  "random_p": 0.2223888055972014,
+  "rank_ic": null,
+  "rank_ic_lcb": null,
+  "rank_ic_lcb_corrected": null,
+  "schema": "quantrule.model-claim/v1",
+  "seed": 0,
+  "stability": null,
+  "target_claim": null,
+  "top_bottom_ratio": null,
+  "top_bottom_ratio_lcb": null,
+  "top_bottom_ratio_lcb_corrected": null,
+  "verdict": "insufficient"
+}

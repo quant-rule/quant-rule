@@ -40,3 +40,13 @@ approval authority for any wave protocol and for confirmation access.
 - `docs/config/2026-12-17/canonical-ohlcv.md`
 - `docs/config/2026-12-17/partition-allocation.md`
 - `docs/architecture/model-portfolio.md`
+
+## Addendum — 2026-12-19 full-search correction reconciliation
+
+The reviewed D1 procedure recorded the original 150-cell two-level Bonferroni
+alpha (`0.05/150`). Programme version 3 (migration
+`0041_programme_search_space_v3`) records the applied full recorded search
+ledger correction `0.05/884 = 0.00005656108597285068`; all recorded development
+outcomes remain fail/insufficient/stop, so the stricter correction cannot create
+a pass. This review remains a sequential same-agent record, not an independent
+Quant Validator review; no confirmation partition was accessed.

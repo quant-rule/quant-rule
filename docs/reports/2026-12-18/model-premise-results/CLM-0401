@@ -1,0 +1,78 @@
+{
+  "alpha": 0.05,
+  "baseline": "matched_non_event",
+  "campaign_verdict": "fail",
+  "claim_id": "CLM-0401",
+  "claim_type": "structure",
+  "clusters": 169,
+  "corrected_alpha": 0.0003333333333333334,
+  "cost_bps": 0.0,
+  "coverage": 0.006899241083480817,
+  "criteria": {
+    "calibration": null,
+    "min_effect": 0.1
+  },
+  "effect": -0.07943866517183462,
+  "effect_lcb": -0.49255404460024305,
+  "effect_lcb_corrected": -0.8356747525182605,
+  "effect_ratio": 0.9845362412254478,
+  "effect_ucb": 0.3336767142565738,
+  "effect_ucb_corrected": 0.6767974221745913,
+  "expected_direction": "increase",
+  "horizon_bars": 20,
+  "instruments": [
+    {
+      "mean": 5.1483698336473385,
+      "n": 60,
+      "name": "BTCUSDT-2018",
+      "rank_ic": null
+    },
+    {
+      "mean": 5.276876545019043,
+      "n": 65,
+      "name": "BTCUSDT-2019",
+      "rank_ic": null
+    },
+    {
+      "mean": 4.766688428697099,
+      "n": 55,
+      "name": "BTCUSDT-2020",
+      "rank_ic": null
+    },
+    {
+      "mean": 4.623426673294329,
+      "n": 29,
+      "name": "EURUSD-2018",
+      "rank_ic": null
+    },
+    {
+      "mean": 5.4815514571120785,
+      "n": 21,
+      "name": "EURUSD-2019",
+      "rank_ic": null
+    }
+  ],
+  "lcb_method": "cluster_contrast",
+  "limitations": [
+    "Magnitude and risk claims are evaluated on the recorded readings/events; no execution or P&L.",
+    "Rank and ratio metrics are descriptive; the calibration threshold is the pre-registered criterion.",
+    "A missing reading or a non-positive ATR yields no entry, not a fabricated zero."
+  ],
+  "metric": "path_reaction",
+  "monotonicity": null,
+  "n": 230,
+  "partition": "model_dev",
+  "primary_cells": 150,
+  "random_p": 0.6196901549225388,
+  "rank_ic": null,
+  "rank_ic_lcb": null,
+  "rank_ic_lcb_corrected": null,
+  "schema": "quantrule.model-claim/v1",
+  "seed": 0,
+  "stability": null,
+  "target_claim": null,
+  "top_bottom_ratio": null,
+  "top_bottom_ratio_lcb": null,
+  "top_bottom_ratio_lcb_corrected": null,
+  "verdict": "fail"
+}

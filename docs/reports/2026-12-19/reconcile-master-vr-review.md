@@ -65,3 +65,11 @@ None.
 ## 5. Verdict
 
 **Request changes.** Correct the `VR-25` premature `Pass`/unperformed-action wording (Major), and complete the reconciliation plan rows and AI transparency log before merge (Minor). The substantive reconciliation content, frozen-file boundary, `VR-07` accepted-risk record, dossier `draft` boundary, and stale header fixes otherwise verify cleanly.
+
+## Addendum — 2026-12-19 bounded fan-out clarification
+
+The code spot check above found no explicit fan-out semaphore in the reviewed
+tree at `2acc490a`. The subsequent merged gap-closure PR #1745 (`c18abf09`)
+added an explicit bounded semaphore (limit 4) and two-attempt per-model retry;
+the original verdict and evidence remain historical, and the current
+implementation is recorded in `docs/governance/2026-12-19/multi-model-gap-closure-2-decisions.md`.

@@ -29,13 +29,14 @@ decisions without rewriting the 2026-12-18 decision record.
    in-worker concurrent reference-only model-service `bundle_for_model` fan-out
    (`JoinSet`), deterministic sorted fan-in, required-model failure blocking, and
    whole-run lease/retry/cancellation/idempotency plus the queue reference-payload
-   guard. Separate per-model RabbitMQ stage jobs, per-model leases/retries, and
-   an explicit fan-out semaphore are not implemented. Residual risk: a slow or
-   failed model request occupies the worker run task until fan-out completes or
-   aborts, and a whole-run retry repeats the selected fan-out; the selected set
-   is bounded to the 15 executable domain lines. This interpretation and residual
-   risk are accepted; next action is none unless per-model queue isolation or
-   backpressure becomes a separate requirement.
+   guard. Separate per-model RabbitMQ stage jobs and per-model leases are not
+   implemented; the later gap-closure 2 addendum records the added bounded
+   fan-out semaphore (limit 4) and two-attempt per-model retry. Residual risk: a
+   slow or failed model request occupies the worker run task until fan-out
+   completes or aborts, and a whole-run retry repeats the selected fan-out; the
+   selected set is bounded to the 15 executable domain lines. This interpretation
+   and residual risk are accepted; next action is none unless per-model queue
+   isolation or backpressure becomes a separate requirement.
 3. **Verification limitations accepted as recorded.** The independent Quant
    Validator and code/security reviews are fresh-context subagent reviews, not
    external human audits or external model validation; the multi-host evidence
@@ -68,3 +69,16 @@ does not accept any claim or baseline, change `model:price-core@2026-12-13`,
 `MODEL-2026-12-15-01`, validation evidence, model/strategy behavior, confirmation
 partition access, production migration, deployment, or release tag. The Phase 7
 decision remains on frozen `price-core` with no migration or release.
+
+
+## 4. Gap-closure 2 addendum (2026-12-19)
+
+The 2026-12-19 gap-closure 2 implementation added the explicit bounded fan-out
+semaphore (limit 4) and two-attempt per-model retry in the backtest worker, and
+reconciled programme version 3 to the full recorded search ledger alpha
+`0.05/884 = 0.00005656108597285068`. The earlier residual-risk wording in this
+addendum about no explicit semaphore/per-model retry is superseded for that
+implementation; separate per-model RabbitMQ stage jobs and per-model leases
+remain outside the accepted bounded 15-model design. No claim/baseline
+acceptance, confirmation access, production migration, or release tag for the
+multi-model programme is created by this correction.

@@ -1,0 +1,84 @@
+{
+  "alpha": 0.05,
+  "baseline": "matched_non_event",
+  "campaign_verdict": "insufficient",
+  "claim_id": "CLM-0328",
+  "claim_type": "risk",
+  "clusters": 30,
+  "corrected_alpha": 0.0003333333333333334,
+  "cost_bps": 0.0,
+  "coverage": 0.0010498845127036025,
+  "criteria": {
+    "calibration": {
+      "target_coverage": 0.001
+    },
+    "min_effect": 0.05
+  },
+  "effect": -0.3488514316806621,
+  "effect_lcb": -1.1200399645822094,
+  "effect_lcb_corrected": -1.760565029791728,
+  "effect_ratio": 0.8745688586479513,
+  "effect_ucb": 0.4223371012208852,
+  "effect_ucb_corrected": 1.0628621664304037,
+  "expected_direction": "decrease",
+  "horizon_bars": 20,
+  "instruments": [
+    {
+      "mean": 1.477855839837033,
+      "n": 9,
+      "name": "BTCUSDT-2018",
+      "rank_ic": null
+    },
+    {
+      "mean": 2.3253805000738446,
+      "n": 8,
+      "name": "BTCUSDT-2019",
+      "rank_ic": null
+    },
+    {
+      "mean": 1.6869995798581872,
+      "n": 3,
+      "name": "BTCUSDT-2020",
+      "rank_ic": null
+    },
+    {
+      "mean": 4.463453898892815,
+      "n": 6,
+      "name": "EURUSD-2018",
+      "rank_ic": null
+    },
+    {
+      "mean": 2.376376058263716,
+      "n": 9,
+      "name": "EURUSD-2019",
+      "rank_ic": null
+    }
+  ],
+  "lcb_method": "cluster_contrast",
+  "limitations": [
+    "Magnitude and risk claims are evaluated on the recorded readings/events; no execution or P&L.",
+    "Rank and ratio metrics are descriptive; the calibration threshold is the pre-registered criterion.",
+    "A missing reading or a non-positive ATR yields no entry, not a fabricated zero."
+  ],
+  "metric": "drawdown_atr",
+  "monotonicity": null,
+  "n": 35,
+  "partition": "model_dev",
+  "primary_cells": 150,
+  "random_p": 0.16841579210394803,
+  "rank_ic": null,
+  "rank_ic_lcb": null,
+  "rank_ic_lcb_corrected": null,
+  "schema": "quantrule.model-claim/v1",
+  "seed": 0,
+  "stability": {
+    "bundles": 0,
+    "positive_rank_ic_bundles": 0,
+    "positive_share": null
+  },
+  "target_claim": null,
+  "top_bottom_ratio": null,
+  "top_bottom_ratio_lcb": null,
+  "top_bottom_ratio_lcb_corrected": null,
+  "verdict": "insufficient"
+}

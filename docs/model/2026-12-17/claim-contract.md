@@ -5,7 +5,7 @@
 - Approval: Human, 2026-12-19 (UTC), gap-closure decision record [`multi-model-gap-closure-decisions.md`](../../governance/2026-12-19/multi-model-gap-closure-decisions.md) (D2/D7/D8)
 - Claim type: ADR (Architecture Decision) / contract
 - Related: [`model-portfolio.md`](../../architecture/model-portfolio.md), [`multi-model-contracts.md`](multi-model-contracts.md), [`model-research-governance.md`](../../governance/2026-12-17/model-research-governance.md)
-- Schemas: `docs/registry/{indicator,event,claim,evidence,model-portfolio,computation-identity}.schema.json`; active contract records: `docs/registry/contracts.json` (86 indicator, 174 event, 447 claim contracts)
+- Schemas: `docs/registry/{indicator,event,claim,evidence,model-portfolio,computation-identity}.schema.json`; active contract records: `docs/registry/contracts.json` (86 indicator, 174 event, 447 claim contracts), synchronized with `indicators.json`, `validation.json`, and `claim-relationships.json`
 
 ## 1. Four distinct contracts
 
@@ -51,6 +51,14 @@ The single mixed classification is replaced by four distinct fields:
 | `composition_policy` | Conditions under which a strategy may use the claims together |
 
 `distinct` means distinct construct definition, not statistical independence.
+
+Claim contract records mirror the relationship registry field-for-field
+(`related_claims`, `computation_dependencies`, `semantic_overlap`,
+`evidence_dependence`, and `permitted_composition.policy`); the governance
+checker fails closed on drift. The 191 historical legacy `price-core` claim
+contracts are explicitly exempt from modern pre-registration completeness
+(`horizon: legacy` / `evaluation_population: legacy_price_core`) and remain
+ineligible for strategy selection.
 
 Every relationship record carries a structured `evidence_dependence` entry
 with `scope=<scope>;condition=<condition>;evidence=<repo-relative-evidence-path>`.

@@ -251,20 +251,19 @@ pub(crate) fn registry_token(run_config: &RunConfig) -> String {
 fn prefix(
     data_version: &Digest,
     config_hash: &Digest,
-    image_digest: Option<&Digest>,
+    _image_digest: Option<&Digest>,
     ladder: &[String],
     registry_token: &str,
 ) -> String {
-    let image = image_digest.map_or_else(
-        || "no-image".to_owned(),
-        |digest| digest.as_hex().to_owned(),
-    );
+    // image/version identity remains in artifact provenance, but the selective
+    // reuse key is the model's dependency-definition and implementation
+    // revision token. A rebuilt image with an unchanged model dependency
+    // closure must not invalidate unrelated models.
     format!(
-        "model/{}/{}/{}/{}/{}/bundle",
+        "model/{}/{}/{}/{}/bundle",
         data_version.as_hex(),
         config_hash.as_hex(),
         registry_token,
-        image,
         ladder.join("-")
     )
 }
@@ -564,7 +563,7 @@ mod tests {
     }
 
     #[test]
-    fn the_image_identity_is_part_of_the_bundle_key() {
+    fn the_image_identity_is_provenance_only_for_selective_reuse() {
         let data = Digest::sha256(b"data");
         let config = Digest::sha256(b"config");
         let ladder = ["1m".to_owned()];
@@ -574,9 +573,8 @@ mod tests {
         let second = prefix(&data, &config, Some(&second_image), &ladder, "registry-a");
         let none = prefix(&data, &config, None, &ladder, "registry-a");
 
-        assert_ne!(first, second);
-        assert!(first.contains(first_image.as_hex()));
-        assert!(none.contains("/no-image/"));
+        assert_eq!(first, second);
+        assert_eq!(first, none);
         let other_registry = prefix(&data, &config, Some(&first_image), &ladder, "registry-b");
         assert_ne!(first, other_registry);
         assert!(other_registry.contains("registry-b"));

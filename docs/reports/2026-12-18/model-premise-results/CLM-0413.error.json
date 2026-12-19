@@ -1,0 +1,7 @@
+{
+  "claim_id": "CLM-0413",
+  "wave": "path",
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "error: the interaction claim has no evaluable in/out state entries (in=0, out=3200)"
+}

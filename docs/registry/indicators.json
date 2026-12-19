@@ -34,9 +34,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "rsi",
@@ -70,9 +72,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "atr",
@@ -100,9 +104,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "rvol",
@@ -140,9 +146,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "macd",
@@ -179,9 +187,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "pivots",
@@ -223,9 +233,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "context",
@@ -260,9 +272,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "progression",
@@ -299,9 +313,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "adx",
@@ -341,7 +357,8 @@
         "edge_cases",
         "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "dmi",
@@ -374,9 +391,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "vwap",
@@ -421,9 +440,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "volume_profile",
@@ -473,9 +494,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "volume_climax",
@@ -514,9 +537,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "absorption",
@@ -554,9 +579,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "volume_oscillator",
@@ -583,9 +610,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "obv",
@@ -620,9 +649,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "cmf",
@@ -659,9 +690,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "mfi",
@@ -696,9 +729,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "ad_line",
@@ -731,9 +766,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "atr_term",
@@ -770,9 +807,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "range_expansion",
@@ -801,9 +840,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "mar",
@@ -833,9 +874,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "keltner",
@@ -870,9 +913,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "donchian",
@@ -906,9 +951,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "swing_structure",
@@ -940,9 +987,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level_strength",
@@ -975,9 +1024,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "aroon",
@@ -1008,9 +1059,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "bos_choch",
@@ -1042,9 +1095,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "candle_anatomy",
@@ -1083,9 +1138,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "candle_pattern",
@@ -1124,9 +1181,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "gap",
@@ -1159,9 +1218,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "path_efficiency",
@@ -1188,9 +1249,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "direction_changes",
@@ -1217,9 +1280,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "bars_since_extreme",
@@ -1249,9 +1314,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "drawdown_atr",
@@ -1281,9 +1348,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "range_position",
@@ -1312,9 +1381,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "relative_strength",
@@ -1344,9 +1415,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "lead_lag",
@@ -1377,9 +1450,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "breadth",
@@ -1408,9 +1483,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "co_movement",
@@ -1437,9 +1514,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "dispersion",
@@ -1466,9 +1545,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "session",
@@ -1506,9 +1587,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "opening_range",
@@ -1545,9 +1628,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "overnight_intraday",
@@ -1578,9 +1663,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "session_range",
@@ -1610,9 +1697,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "calendar_bucket",
@@ -1637,9 +1726,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "pivot_sequence",
@@ -1672,9 +1763,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "fibonacci",
@@ -1715,9 +1808,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "horizontal_band",
@@ -1755,9 +1850,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "momentum",
@@ -1794,7 +1891,8 @@
         "edge_cases",
         "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "volatility_asymmetry",
@@ -1828,7 +1926,8 @@
         "edge_cases",
         "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "downside_risk",
@@ -1864,7 +1963,8 @@
         "edge_cases",
         "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "supertrend",
@@ -1895,9 +1995,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "ichimoku",
@@ -1932,9 +2034,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "bollinger_bands",
@@ -1965,9 +2069,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "chaikin_volatility",
@@ -1994,9 +2100,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "stochastic",
@@ -2027,9 +2135,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "cci",
@@ -2059,9 +2169,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "tsi",
@@ -2089,9 +2201,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "historical_extreme_range_ratio",
@@ -2117,9 +2231,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "adverse_close_streak",
@@ -2142,9 +2258,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "anchored_vwap",
@@ -2175,9 +2293,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "rvol_time_of_day",
@@ -2203,9 +2323,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "high_activity_limited_progress",
@@ -2246,9 +2368,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "force_index",
@@ -2276,9 +2400,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "chaikin_oscillator",
@@ -2307,9 +2433,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "close_location_volume_pressure",
@@ -2337,9 +2465,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "price_impact_proxy",
@@ -2366,9 +2496,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "volume_per_range",
@@ -2393,9 +2525,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "confirmed_pivot_rejection",
@@ -2427,9 +2561,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "chart_pattern",
@@ -2461,9 +2597,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "equal_highs_lows",
@@ -2494,9 +2632,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "measured_move_targets",
@@ -2529,9 +2669,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "run_length",
@@ -2554,9 +2696,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "pullback_depth",
@@ -2583,9 +2727,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "bar_overlap_ratio",
@@ -2609,9 +2755,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "range_compression_ratio",
@@ -2637,9 +2785,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "choppiness_index",
@@ -2666,9 +2816,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "relative_strength_slope",
@@ -2693,9 +2845,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "leadership_rotation",
@@ -2722,9 +2876,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "cross_asset_spread",
@@ -2749,9 +2905,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "time_of_day_baseline",
@@ -2779,9 +2937,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "session_opening_gap",
@@ -2805,9 +2965,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "session_overlap",
@@ -2831,9 +2993,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "opening_range_extension",
@@ -2864,9 +3028,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "calendar_seasonality_baseline",
@@ -2894,9 +3060,11 @@
         "golden",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     }
   ],
   "events": [
@@ -2908,7 +3076,7 @@
       "source": 1,
       "indicator": "pivots",
       "role": "signal",
-      "claim": "A bar range intersects a confirmed or dynamic level; the touch is followed by a path reaction — the target is reached before the stop — more often than a matched barrier baseline.",
+      "claim": "A bar range intersects a confirmed or dynamic level; the touch is followed by a path reaction \u2014 the target is reached before the stop \u2014 more often than a matched barrier baseline.",
       "parameters": [
         "model.level.references",
         "model.level.test_atr"
@@ -2916,7 +3084,8 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
       "sources": [
@@ -2926,7 +3095,9 @@
         7,
         8
       ],
-      "formula": "Low <= level + test_atr * ATR and High >= level - test_atr * ATR, where level is the current-bar referenced EMA or confirmed pivot price; evaluated after break and cross"
+      "formula": "Low <= level + test_atr * ATR and High >= level - test_atr * ATR, where level is the current-bar referenced EMA or confirmed pivot price; evaluated after break and cross",
+      "precedence": [],
+      "implementation_revision": "1"
     },
     {
       "id": "level.cross",
@@ -2936,7 +3107,7 @@
       "source": 1,
       "indicator": "pivots",
       "role": "signal",
-      "claim": "A close crosses a level; the cross is followed by a path continuation — the target is reached before the stop — more often than a matched barrier baseline.",
+      "claim": "A close crosses a level; the cross is followed by a path continuation \u2014 the target is reached before the stop \u2014 more often than a matched barrier baseline.",
       "parameters": [
         "model.level.references",
         "model.level.test_atr"
@@ -2944,7 +3115,8 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
       "sources": [
@@ -2954,7 +3126,11 @@
         7,
         8
       ],
-      "formula": "(C[t-1] < L[t] and C[t] > L[t]) or (C[t-1] > L[t] and C[t] < L[t]), where L[t] is the current-bar reference; a dynamic EMA level is not lagged"
+      "formula": "(C[t-1] < L[t] and C[t] > L[t]) or (C[t-1] > L[t] and C[t] < L[t]), where L[t] is the current-bar reference; a dynamic EMA level is not lagged",
+      "precedence": [
+        "level.test"
+      ],
+      "implementation_revision": "1"
     },
     {
       "id": "level.break",
@@ -2964,7 +3140,7 @@
       "source": 1,
       "indicator": "pivots",
       "role": "signal",
-      "claim": "A close crosses a level and finishes beyond it; the break is followed by a path continuation — the continuation target is reached before the reversal stop — more often than a matched barrier baseline.",
+      "claim": "A close crosses a level and finishes beyond it; the break is followed by a path continuation \u2014 the continuation target is reached before the reversal stop \u2014 more often than a matched barrier baseline.",
       "parameters": [
         "model.level.references",
         "model.level.break_atr"
@@ -2972,7 +3148,8 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
       "sources": [
@@ -2982,7 +3159,12 @@
         7,
         8
       ],
-      "formula": "(C[t-1] < L[t] and C[t] > L[t] and C[t] >= L[t] + break_atr * ATR) or (C[t-1] > L[t] and C[t] < L[t] and C[t] <= L[t] - break_atr * ATR); break takes precedence over cross and test"
+      "formula": "(C[t-1] < L[t] and C[t] > L[t] and C[t] >= L[t] + break_atr * ATR) or (C[t-1] > L[t] and C[t] < L[t] and C[t] <= L[t] - break_atr * ATR); break takes precedence over cross and test",
+      "precedence": [
+        "level.cross",
+        "level.test"
+      ],
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.rsi_regular_bullish",
@@ -3000,10 +3182,12 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
-      "formula": "L[t] < L[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p±w, w = model.divergence.window"
+      "formula": "L[t] < L[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p\u00b1w, w = model.divergence.window",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.rsi_regular_bearish",
@@ -3021,10 +3205,12 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
-      "formula": "H[t] > H[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p±w, w = model.divergence.window"
+      "formula": "H[t] > H[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p\u00b1w, w = model.divergence.window",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.rsi_hidden_bullish",
@@ -3042,10 +3228,12 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
-      "formula": "L[t] > L[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p±w, w = model.divergence.window"
+      "formula": "L[t] > L[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p\u00b1w, w = model.divergence.window",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.rsi_hidden_bearish",
@@ -3063,10 +3251,12 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
-      "formula": "H[t] < H[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p±w, w = model.divergence.window"
+      "formula": "H[t] < H[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p\u00b1w, w = model.divergence.window",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.rsi_threshold",
@@ -3083,10 +3273,12 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
-      "formula": "cross_up(RSI, 30), cross_up(RSI, 50), cross_up(RSI, 70), or the mirror down"
+      "formula": "cross_up(RSI, 30), cross_up(RSI, 50), cross_up(RSI, 70), or the mirror down",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.ema_pair_cross",
@@ -3103,7 +3295,8 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
       "sources": [
@@ -3111,7 +3304,8 @@
         2,
         3
       ],
-      "formula": "cross_up(EMA_fast, EMA_slow) or cross_down(EMA_fast, EMA_slow) for a configured pair"
+      "formula": "cross_up(EMA_fast, EMA_slow) or cross_down(EMA_fast, EMA_slow) for a configured pair",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.ema_stack_change",
@@ -3128,10 +3322,12 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
-      "formula": "the three-state ema_stack (fast>mid>slow, fast<mid<slow, or mixed) changes"
+      "formula": "the three-state ema_stack (fast>mid>slow, fast<mid<slow, or mixed) changes",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.rsi_zone_change",
@@ -3146,10 +3342,12 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
-      "formula": "zone(RSI) changes, where zone = -1 if RSI < 30, 0 if 30 <= RSI <= 70, +1 if RSI > 70"
+      "formula": "zone(RSI) changes, where zone = -1 if RSI < 30, 0 if 30 <= RSI <= 70, +1 if RSI > 70",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.macd_line_signal_cross",
@@ -3169,14 +3367,16 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
       "sources": [
         13,
         14
       ],
-      "formula": "cross_up(MACD_line, MACD_signal) or cross_down(MACD_line, MACD_signal)"
+      "formula": "cross_up(MACD_line, MACD_signal) or cross_down(MACD_line, MACD_signal)",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.macd_histogram_slope_flip",
@@ -3196,10 +3396,12 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
-      "formula": "sign(hist[t] - hist[t-1]) != sign(hist[t-1] - hist[t-2])"
+      "formula": "sign(hist[t] - hist[t-1]) != sign(hist[t-1] - hist[t-2])",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.macd_zero_cross",
@@ -3219,10 +3421,12 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
-      "formula": "cross_up(MACD_line, 0) or cross_down(MACD_line, 0)"
+      "formula": "cross_up(MACD_line, 0) or cross_down(MACD_line, 0)",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.di_cross",
@@ -3246,10 +3450,12 @@
         "causality",
         "determinism",
         "edge_cases",
-        "event"
+        "event",
+        "property"
       ],
       "status": "active",
-      "formula": "cross_up(DI_plus, DI_minus) or cross_down(DI_plus, DI_minus)"
+      "formula": "cross_up(DI_plus, DI_minus) or cross_down(DI_plus, DI_minus)",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.trend_continuation",
@@ -3273,10 +3479,12 @@
         "causality",
         "determinism",
         "edge_cases",
-        "event"
+        "event",
+        "property"
       ],
       "status": "active",
-      "formula": "ADX >= threshold and ADX[t] > ADX[t-slope] and DI side == EMA stack == MACD state == d"
+      "formula": "ADX >= threshold and ADX[t] > ADX[t-slope] and DI side == EMA stack == MACD state == d",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.compression_breakout",
@@ -3300,10 +3508,12 @@
         "event",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
       "status": "active",
-      "formula": "the previous N bars carry context_code=2 (coiling: ATR14 < SMA20(ATR14) and RVOL20 < 1); the trigger bar closes beyond that window's High/Low by break_atr*ATR with RVOL20 >= rvol_min; the trigger bar's own context code is not required"
+      "formula": "the previous N bars carry context_code=2 (coiling: ATR14 < SMA20(ATR14) and RVOL20 < 1); the trigger bar closes beyond that window's High/Low by break_atr*ATR with RVOL20 >= rvol_min; the trigger bar's own context code is not required",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.compression_range",
@@ -3325,10 +3535,12 @@
         "event",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
       "status": "active",
-      "formula": "the previous N bars carry context_code=2 (coiling: ATR14 < SMA20(ATR14) and RVOL20 < 1); the event publishes at the last coiling bar"
+      "formula": "the previous N bars carry context_code=2 (coiling: ATR14 < SMA20(ATR14) and RVOL20 < 1); the event publishes at the last coiling bar",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.compression_range_onset",
@@ -3350,10 +3562,12 @@
         "event",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
       "status": "active",
-      "formula": "the last bar of the first completed coiling window after a non-coiling bar"
+      "formula": "the last bar of the first completed coiling window after a non-coiling bar",
+      "implementation_revision": "1"
     },
     {
       "id": "level.vwap_test",
@@ -3369,9 +3583,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.vwap_cross",
@@ -3387,9 +3603,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.vwap_break",
@@ -3405,9 +3623,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.vwap_regular_bullish",
@@ -3423,9 +3643,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.vwap_regular_bearish",
@@ -3441,9 +3663,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.vwap_hidden_bullish",
@@ -3459,9 +3683,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.vwap_hidden_bearish",
@@ -3477,9 +3703,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.vwap_reclaim",
@@ -3495,9 +3723,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.vwap_rejection",
@@ -3513,9 +3743,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.vwap_slope",
@@ -3531,9 +3763,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.profile_poc_test",
@@ -3549,9 +3783,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.profile_vah_test",
@@ -3567,9 +3803,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.profile_val_test",
@@ -3585,9 +3823,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.profile_va_break",
@@ -3603,9 +3843,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.profile_va_reentry",
@@ -3621,9 +3863,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.profile_poc_bullish",
@@ -3639,9 +3883,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.profile_poc_bearish",
@@ -3657,9 +3903,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.profile_va_breakout",
@@ -3675,9 +3923,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.profile_poc_cross",
@@ -3693,9 +3943,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.profile_skew",
@@ -3711,9 +3963,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.profile_concentration",
@@ -3729,9 +3983,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.rvol_bullish",
@@ -3747,9 +4003,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.rvol_bearish",
@@ -3765,9 +4023,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.rvol_expansion",
@@ -3783,9 +4043,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.rvol_contraction",
@@ -3801,9 +4063,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.rvol_ratio",
@@ -3819,9 +4083,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.climax_bullish",
@@ -3837,9 +4103,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.climax_bearish",
@@ -3855,9 +4123,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.climax_reversal",
@@ -3873,9 +4143,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.climax_continuation",
@@ -3891,9 +4163,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.absorption_test",
@@ -3909,9 +4183,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.absorption_break",
@@ -3927,9 +4203,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.absorption_rejection",
@@ -3945,9 +4223,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.volume_oscillator_cross",
@@ -3963,9 +4243,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.obv_regular_bullish",
@@ -3981,9 +4263,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.obv_regular_bearish",
@@ -3999,9 +4283,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.obv_hidden_bullish",
@@ -4017,9 +4303,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.obv_hidden_bearish",
@@ -4035,9 +4323,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.obv_cross",
@@ -4053,9 +4343,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.obv_slope",
@@ -4071,9 +4363,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.cmf_regular_bullish",
@@ -4089,9 +4383,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.cmf_regular_bearish",
@@ -4107,9 +4403,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.cmf_hidden_bullish",
@@ -4125,9 +4423,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.cmf_hidden_bearish",
@@ -4143,9 +4443,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.cmf_cross",
@@ -4161,9 +4463,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.cmf_threshold",
@@ -4179,9 +4483,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.mfi_regular_bullish",
@@ -4197,9 +4503,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.mfi_regular_bearish",
@@ -4215,9 +4523,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.mfi_hidden_bullish",
@@ -4233,9 +4543,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.mfi_hidden_bearish",
@@ -4251,9 +4563,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.mfi_threshold",
@@ -4269,9 +4583,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.mfi_zone",
@@ -4287,9 +4603,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.ad_regular_bullish",
@@ -4305,9 +4623,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.ad_regular_bearish",
@@ -4323,9 +4643,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.ad_cross",
@@ -4341,9 +4663,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.keltner_test",
@@ -4359,9 +4683,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.keltner_break",
@@ -4379,7 +4705,8 @@
         "causality",
         "determinism"
       ],
-      "status": "retired"
+      "status": "retired",
+      "implementation_revision": "1"
     },
     {
       "id": "level.donchian_test",
@@ -4395,9 +4722,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.donchian_break",
@@ -4415,7 +4744,8 @@
         "causality",
         "determinism"
       ],
-      "status": "retired"
+      "status": "retired",
+      "implementation_revision": "1"
     },
     {
       "id": "level.structure_break",
@@ -4433,7 +4763,8 @@
         "causality",
         "determinism"
       ],
-      "status": "retired"
+      "status": "retired",
+      "implementation_revision": "1"
     },
     {
       "id": "level.strength_test",
@@ -4449,9 +4780,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.wick_test",
@@ -4467,9 +4800,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.gap_fill",
@@ -4485,9 +4820,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.gap_test",
@@ -4503,9 +4840,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.atr_bullish",
@@ -4521,9 +4860,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.atr_bearish",
@@ -4539,9 +4880,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.rs_regular_bullish",
@@ -4558,9 +4901,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.rs_regular_bearish",
@@ -4577,9 +4922,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.lead_lag_bullish",
@@ -4596,9 +4943,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.lead_lag_bearish",
@@ -4615,9 +4964,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.breadth_regular_bullish",
@@ -4634,9 +4985,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "divergence.breadth_regular_bearish",
@@ -4653,9 +5006,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.atr_compression",
@@ -4671,9 +5026,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.atr_expansion",
@@ -4689,9 +5046,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.atr_regime",
@@ -4707,9 +5066,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.range_expansion",
@@ -4725,9 +5086,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.range_contraction",
@@ -4743,9 +5106,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.mar_regime",
@@ -4761,9 +5126,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.keltner_breakout",
@@ -4779,9 +5146,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.keltner_position",
@@ -4797,9 +5166,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.donchian_breakout",
@@ -4815,9 +5186,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.donchian_position",
@@ -4833,9 +5206,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.structure_change",
@@ -4851,9 +5226,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.strength_change",
@@ -4869,9 +5246,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.aroon_cross",
@@ -4887,9 +5266,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.aroon_osc",
@@ -4905,9 +5286,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.candle_momentum",
@@ -4923,9 +5306,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.candle_rejection",
@@ -4941,9 +5326,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.candle_doji",
@@ -4959,9 +5346,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.candle_marubozu",
@@ -4977,9 +5366,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.pattern_engulfing",
@@ -4995,9 +5386,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.pattern_inside",
@@ -5013,9 +5406,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.pattern_outside",
@@ -5031,9 +5426,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.pattern_hammer",
@@ -5049,9 +5446,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.pattern_star",
@@ -5067,9 +5466,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.pattern_three_soldiers",
@@ -5085,9 +5486,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.pattern_three_crows",
@@ -5103,9 +5506,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.gap_continuation",
@@ -5121,9 +5526,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.gap_fade",
@@ -5139,9 +5546,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.path_efficiency",
@@ -5157,9 +5566,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.direction_changes",
@@ -5175,9 +5586,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.extreme_new",
@@ -5193,9 +5606,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.extreme_stale",
@@ -5213,9 +5628,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.drawdown_threshold",
@@ -5231,9 +5648,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.drawdown_recovery",
@@ -5249,9 +5668,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.range_position",
@@ -5267,9 +5688,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.relative_strength_cross",
@@ -5286,9 +5709,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.lead_lag_cross",
@@ -5305,9 +5730,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.breadth_cross",
@@ -5324,9 +5751,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.co_movement_cross",
@@ -5343,9 +5772,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.dispersion_cross",
@@ -5362,9 +5793,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.session_open",
@@ -5381,9 +5814,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.session_close",
@@ -5400,9 +5835,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.opening_range_breakout",
@@ -5420,9 +5857,11 @@
         "determinism",
         "edge_cases",
         "event",
-        "golden"
+        "golden",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.opening_range_fade",
@@ -5440,9 +5879,11 @@
         "determinism",
         "edge_cases",
         "event",
-        "golden"
+        "golden",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.overnight_continuation",
@@ -5459,9 +5900,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.overnight_fade",
@@ -5478,9 +5921,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.session_range_expansion",
@@ -5497,9 +5942,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.session_range_contraction",
@@ -5516,9 +5963,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.bos",
@@ -5534,9 +5983,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.choch",
@@ -5552,9 +6003,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.session_vwap_test",
@@ -5571,9 +6024,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.opening_range_test",
@@ -5590,9 +6045,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.opening_range_break",
@@ -5610,7 +6067,8 @@
         "causality",
         "determinism"
       ],
-      "status": "retired"
+      "status": "retired",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.opening_range_sweep",
@@ -5630,9 +6088,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.opening_range_sweep_control",
@@ -5652,9 +6112,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.breakout_retest_hold",
@@ -5678,10 +6140,12 @@
         "event",
         "causality",
         "determinism",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
       "status": "active",
-      "formula": "breakout at b0; within 4 bars the bar range touches the boundary within 0.2*ATR and closes beyond it in the breakout direction; a close through the boundary against the breakout before the hold invalidates the break"
+      "formula": "breakout at b0; within 4 bars the bar range touches the boundary within 0.2*ATR and closes beyond it in the breakout direction; a close through the boundary against the breakout before the hold invalidates the break",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.lower_high_sequence",
@@ -5700,12 +6164,14 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
       "sources": [
         55
-      ]
+      ],
+      "implementation_revision": "1"
     },
     {
       "id": "signal.lower_low_sequence",
@@ -5724,12 +6190,14 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
       "sources": [
         55
-      ]
+      ],
+      "implementation_revision": "1"
     },
     {
       "id": "level.fib_test",
@@ -5747,12 +6215,14 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
       "sources": [
         56
-      ]
+      ],
+      "implementation_revision": "1"
     },
     {
       "id": "level.band_test",
@@ -5772,12 +6242,14 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
       "status": "active",
       "sources": [
         57
-      ]
+      ],
+      "implementation_revision": "1"
     },
     {
       "id": "signal.momentum_zero_cross",
@@ -5797,9 +6269,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.momentum_threshold",
@@ -5819,9 +6293,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.momentum_slope_flip",
@@ -5841,9 +6317,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.volatility_asymmetry_high",
@@ -5863,9 +6341,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.volatility_asymmetry_low",
@@ -5885,9 +6365,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.risk_expansion",
@@ -5907,9 +6389,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.risk_contraction",
@@ -5929,9 +6413,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.risk_regime_change",
@@ -5952,9 +6438,11 @@
         "causality",
         "determinism",
         "golden",
-        "edge_cases"
+        "edge_cases",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.bollinger_breakout",
@@ -5973,9 +6461,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.ichimoku_cloud_break",
@@ -5996,9 +6486,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.supertrend_flip",
@@ -6016,9 +6508,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.stochastic_cross",
@@ -6037,9 +6531,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.cci_threshold",
@@ -6058,9 +6554,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.tsi_cross",
@@ -6079,9 +6577,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.anchored_vwap_reclaim",
@@ -6099,9 +6599,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.high_activity_limited_progress",
@@ -6120,9 +6622,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.high_activity_resolution_break",
@@ -6141,9 +6645,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.high_activity_resolution_rejection",
@@ -6162,9 +6668,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.high_activity_limited_progress_test",
@@ -6182,9 +6690,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.force_index_cross",
@@ -6202,9 +6712,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.confirmed_pivot_rejection_high",
@@ -6222,9 +6734,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.confirmed_pivot_rejection_low",
@@ -6242,9 +6756,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.chart_pattern_breakout",
@@ -6262,9 +6778,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.equal_highs_lows_test",
@@ -6282,9 +6800,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.measured_move_target_hit",
@@ -6302,9 +6822,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "level.measured_move_target_test",
@@ -6322,9 +6844,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.leadership_rotation",
@@ -6342,9 +6866,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     },
     {
       "id": "signal.opening_range_extension",
@@ -6363,9 +6889,11 @@
       "tests": [
         "event",
         "causality",
-        "determinism"
+        "determinism",
+        "property"
       ],
-      "status": "active"
+      "status": "active",
+      "implementation_revision": "1"
     }
   ],
   "parameters": [
@@ -6876,7 +7404,7 @@
       "path": "defaults.adx.threshold",
       "type": "number",
       "default": 25,
-      "min": 0.000001,
+      "min": 1e-06,
       "unit": "none",
       "configurable": true,
       "affects": [

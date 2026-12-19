@@ -14,11 +14,12 @@ const TOOLS: [&str; 3] = [
     "qr-governance check --checker validation",
     "qr-governance check --checker event-emitters",
 ];
-const CLASSES: [&str; 11] = [
+const CLASSES: [&str; 12] = [
     "formula",
     "causality",
     "determinism",
     "golden",
+    "property",
     "edge",
     "availability",
     "no_double_count",
@@ -28,10 +29,11 @@ const CLASSES: [&str; 11] = [
     "emitter",
 ];
 const SCOPES: [&str; 5] = ["row", "family", "regression", "tool", "n/a"];
-const REQUIRED: [&str; 6] = [
+const REQUIRED: [&str; 7] = [
     "causality",
     "determinism",
     "golden",
+    "property",
     "edge",
     "availability",
     "math",

@@ -52,10 +52,13 @@ events; "absorption" remains a labelled hypothesis only.
 - Cohort and bundle identity: frozen in each wave protocol before outcomes;
   current `trend`/`volatility` vertical slice uses existing canonical OHLCV
   inputs only.
-- Campaign correction: two-level equal Bonferroni over the 15 ten-cell model
-  families — per-model alpha `0.05/15 = 0.003333...`, per-premise alpha
-  `0.05/150 = 0.000333...`; this is the declared hierarchical rule for the
-  150 primary cells. Exploratory cells receive no confirmatory credit.
+- Campaign correction (version 3 reconciliation): hierarchical FWER Bonferroni
+  over the full recorded search ledger of 884 opportunities — per-model family
+  alpha `0.05/15 = 0.003333...` and applied per-premise/full-search alpha
+  `0.05/884 = 0.000056561...`. Historical protocol evaluations used the
+  original 150-cell alpha `0.05/150 = 0.000333...`; no development pass existed,
+  so the stricter correction cannot create one. Exploratory cells receive no
+  confirmatory credit.
 - Data budget: `model_dev` cohort BTCUSDT 2018–2020 and EURUSD 2018–2019 at
   1h (five instrument-years); validation and confirmation remain closed.
 - Iteration cap and stop rule: one evaluator pass per cell; no retune or
@@ -349,3 +352,16 @@ closed as `no_eligible_baseline/no_edge`. Phase 7 decision: remain on frozen
 migration or release. Evidence:
 `docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md` and
 `docs/reports/2026-12-18/strategy-research-closure.md`.
+
+
+## Amendment 3 — 2026-12-19 full-search correction and charter completion
+
+Programme version 3 (migration `0041_programme_search_space_v3`) records the
+full recorded search ledger alpha `0.05/884 = 0.00005656108597285068` across
+all 15 protocols, `claims.json`, and the result summary. The 21 pre-outcome
+blocker cells now carry concrete null hypotheses, target variables, and
+declared directions; their retired dispositions are preserved. Raw claim
+results and evaluation manifests are committed under
+`docs/reports/2026-12-18/model-premise-results/` and the experiment ledger
+references those repository-relative evidence files. No claim was accepted,
+no baseline changed, and no confirmation partition was accessed.

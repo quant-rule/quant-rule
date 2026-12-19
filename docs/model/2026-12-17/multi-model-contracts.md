@@ -151,6 +151,11 @@ production migration from `price-core` occurs.
 
 ## 6. Verification
 
+- Every active indicator and event carries `implementation_revision`, included
+  in the dependency fingerprint and selective cache identity; complete
+  computation identity remains in provenance. Related/overlap claim
+  relationships are synchronized into `contracts.json`; legacy `price-core`
+  claims are historical exceptions and ineligible for strategy selection.
 - `crates/quantrule-model/build.rs` generates model ownership/dependency tables
   from `docs/registry/indicators.json`.
 - `crates/quantrule-model/src/portfolio.rs` tests 15 candidate lines, ownership

@@ -1,0 +1,78 @@
+{
+  "alpha": 0.05,
+  "baseline": "unconditional",
+  "campaign_verdict": "fail",
+  "claim_id": "CLM-0323",
+  "claim_type": "magnitude",
+  "clusters": 1872,
+  "corrected_alpha": 0.0003333333333333334,
+  "cost_bps": 0.0,
+  "coverage": 0.9994000659927408,
+  "criteria": {
+    "calibration": null,
+    "min_effect": 0.05
+  },
+  "effect": -0.11392175295758333,
+  "effect_lcb": -0.2362772334529612,
+  "effect_lcb_corrected": -0.33790186709238423,
+  "effect_ratio": 0.9555057438904829,
+  "effect_ucb": 0.00843372753779452,
+  "effect_ucb_corrected": 0.11005836117721754,
+  "expected_direction": "increase",
+  "horizon_bars": 20,
+  "instruments": [
+    {
+      "mean": 2.4770940844953624,
+      "n": 8471,
+      "name": "BTCUSDT-2018",
+      "rank_ic": -0.06711620685875677
+    },
+    {
+      "mean": 2.501730568173791,
+      "n": 8569,
+      "name": "BTCUSDT-2019",
+      "rank_ic": 0.02792033058629506
+    },
+    {
+      "mean": 2.436647993103465,
+      "n": 8561,
+      "name": "BTCUSDT-2020",
+      "rank_ic": 0.04007291224663159
+    },
+    {
+      "mean": 2.6446602181443084,
+      "n": 4131,
+      "name": "EURUSD-2018",
+      "rank_ic": -0.1428222357479015
+    },
+    {
+      "mean": 2.5662791316890727,
+      "n": 3585,
+      "name": "EURUSD-2019",
+      "rank_ic": -0.15635060161558378
+    }
+  ],
+  "lcb_method": "cluster_contrast",
+  "limitations": [
+    "Magnitude and risk claims are evaluated on the recorded readings/events; no execution or P&L.",
+    "Rank and ratio metrics are descriptive; the calibration threshold is the pre-registered criterion.",
+    "A missing reading or a non-positive ATR yields no entry, not a fabricated zero."
+  ],
+  "metric": "abs_return_atr",
+  "monotonicity": null,
+  "n": 33317,
+  "partition": "model_dev",
+  "primary_cells": 150,
+  "random_p": null,
+  "rank_ic": -0.036298492125534,
+  "rank_ic_lcb": null,
+  "rank_ic_lcb_corrected": null,
+  "schema": "quantrule.model-claim/v1",
+  "seed": 0,
+  "stability": null,
+  "target_claim": null,
+  "top_bottom_ratio": 0.8900720469086219,
+  "top_bottom_ratio_lcb": null,
+  "top_bottom_ratio_lcb_corrected": null,
+  "verdict": "fail"
+}

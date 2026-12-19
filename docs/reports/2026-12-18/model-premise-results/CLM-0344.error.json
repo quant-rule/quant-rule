@@ -1,0 +1,7 @@
+{
+  "claim_id": "CLM-0344",
+  "wave": "participation",
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "error: /home/zantgo/quant-rule-data/tmp/model-premise-2026-12-18/eval-all/BTCUSDT-2018/prediction.csv: no prediction rows"
+}

@@ -319,6 +319,12 @@
           "name": "programme-search-space",
           "file": "crates/quantrule-evidence-service/migrations/0040_programme_search_space.sql",
           "checksum": "0d500374ef8b58e5"
+        },
+        {
+          "version": 41,
+          "name": "programme-search-space-v3",
+          "file": "crates/quantrule-evidence-service/migrations/0041_programme_search_space_v3.sql",
+          "checksum": "76e5e83f60bfae59"
         }
       ]
     },

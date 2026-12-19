@@ -62,8 +62,9 @@ from the same file by `qr-governance labels generate`; `qr-governance check
 | `outputs` | Published readings and states |
 | `availability` | First valid bar and any confirmation delay |
 | `events` | Event IDs the indicator can produce |
-| `tests` | Required test classes |
+| `tests` | Required test classes; active indicators and events declare `property` in addition to their golden/causality/determinism/edge evidence |
 | `status` | `active`, `planned`, `retired`, or `experimental` |
+| `implementation_revision` | Model implementation revision included in the dependency fingerprint; update when the indicator implementation changes without altering its formula contract |
 
 ### 3.2 Event
 
@@ -81,7 +82,7 @@ from the same file by `qr-governance labels generate`; `qr-governance check
 | `formula` | The exact arithmetic condition that emits the event; required and non-empty |
 | `parameters` | Parameter IDs that shape the event |
 | `precedence` | Events it suppresses on the same bar, if any |
-| `tests` | Required test classes |
+| `tests` | Required test classes; active indicators and events declare `property` in addition to their golden/causality/determinism/edge evidence |
 | `status` | `active`, `planned`, `retired`, or `experimental` |
 
 `code` is the runtime identity. Several events may share a type, subtype, and
@@ -205,7 +206,13 @@ are rejected and final WP5 closure scopes are recorded in
 `docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md`.
 The contract is [`model-portfolio.md`](../architecture/model-portfolio.md); the
 generated catalog is in `crates/quantrule-model/src/portfolio.rs` and its build
-generator.
+generator. Active registry events also carry `implementation_revision`; claim
+contract records in `contracts.json` are synchronized with
+`claim-relationships.json` and checked field-for-field by the governance
+checker. Historical legacy `price-core` claim records are explicitly exempt
+from the modern charter completeness rule and remain ineligible for strategy
+selection. `verification.json` requires the `property` class for every active
+indicator and event, citing the deterministic `domain_properties` tests.
 
 ## 5. CI checks
 
