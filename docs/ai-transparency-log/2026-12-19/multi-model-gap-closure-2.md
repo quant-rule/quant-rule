@@ -35,7 +35,7 @@
   tests, cache invalidation/reuse tests, model-service selective-key tests,
   all-15 real domain-model worker test, concurrent scale-invariance test, and
   strategy composition-policy test. Verification is sequential same-agent, not
-  independent external review; W5 dossier/release records follow the snapshot.
+  independent external review.
 - Learning: The 15-model worker test initially failed because the fixture
   strategy/execution timeframe had to align at `5m`; fixing the fixture (not the
   engine) made the real coupled path pass. The verification-test failure
@@ -45,7 +45,27 @@
   annotating them with the reconciled version 3 full-search alpha is the
   truthful approach rather than rewriting raw result files, and no recorded
   pass existed that could flip to pass under the stricter correction. The
-  prior `ASSESS-2026-12-18-01` dossier remains frozen; a new dossier snapshot
-  will record this correction. The pre-existing accepted-boundary residual risk
-  remains only separate per-model RabbitMQ jobs/leases, since the explicit
-  fan-out semaphore and two-attempt retry are implemented and tested.
+  prior `ASSESS-2026-12-18-01` dossier remains frozen; the new draft
+  `ASSESS-2026-12-19-01` records 268 files from snapshot
+  `7ee90d22b1efa671b18e7c5d08d521b58346290d` across five parts (5.7M Markdown /
+  49M PDF) with no external send or diagnosis. The pre-existing accepted-boundary
+  residual risk remains only separate per-model RabbitMQ jobs/leases, since the
+  explicit fan-out semaphore and two-attempt retry are implemented and tested.
+
+## Addendum — 2026-12-19 snapshot, dossier, and release status
+
+- Snapshot commit `7ee90d22b1efa671b18e7c5d08d521b58346290d` contains the
+  corrected contracts, programme version 3 records, committed result evidence,
+  cache/checker changes, tests, and reconciled living records.
+- `qr-governance assessment build --manifest
+  docs/assessments/2026-12-19/dossier/ASSESS-2026-12-19-01.manifest.json`
+  resolved 268 files from that snapshot and built the draft Markdown/PDF;
+  `docs/assessments/README.md` and the 2026-12-19 diagnosis README record the
+  draft boundary and preserve `ASSESS-2026-12-18-01` unchanged.
+- Release status recorded: `v2.2.1` remains the released image and current
+  release record; this follow-up is under `CHANGELOG.md` `[Unreleased]` with no
+  new tag, image, deployment, or production migration. No claim or baseline was
+  accepted and no confirmation or validation partition was accessed.
+- Final checks after dossier/records updates: `qr-governance check --all` and
+  `tools/gate.sh` full run recorded in the plan verification table; sequential
+  same-agent verification only.

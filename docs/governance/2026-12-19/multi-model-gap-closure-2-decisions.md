@@ -60,3 +60,26 @@
 This record approves record corrections and contract/test implementation, not
 a trading edge, claim acceptance, baseline change, confirmation access,
 production migration, or external expert diagnosis.
+
+
+## Release, assessment, and verification status
+
+- Verification: `qr-governance check --all`, `cargo fmt --all -- --check`,
+  `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test
+  --workspace --all-targets`, `RUSTDOCFLAGS="-D warnings" cargo doc --workspace
+  --no-deps`, and `tools/gate.sh` passed full with the worktree-local target
+  (335 web tests; svelte-check 0 errors/0 warnings). Verification was a
+  sequential same-agent pass, not independent external review.
+- Assessment snapshot: the implementation and records were frozen at commit
+  `7ee90d22b1efa671b18e7c5d08d521b58346290d`. Draft assessment
+  `ASSESS-2026-12-19-01` (`docs/assessments/2026-12-19/dossier/`) includes 268
+  files across five ordered parts and was built by `qr-governance assessment
+  build` into Markdown and PDF; its status remains `draft` with no external
+  expert send or diagnosis. The prior frozen dossier `ASSESS-2026-12-18-01` is
+  preserved unchanged as history.
+- Release status: `v2.2.1` remains the released image and current release
+  record; this gap-closure follow-up is unreleased repository evidence and
+  creates no new tag, image, deployment, or production migration. The
+  correction remains recorded under `CHANGELOG.md` `[Unreleased]` for a future
+  human release decision. No claim or baseline was accepted and no
+  confirmation or validation partition was accessed.

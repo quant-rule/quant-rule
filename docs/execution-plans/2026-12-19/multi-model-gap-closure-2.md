@@ -1,7 +1,7 @@
 # Multi-Model Gap Closure 2 — Execution Plan
 
 - Date: 2026-12-19 (UTC)
-- Status: In Progress
+- Status: Verified
 - Approved: Human, 2026-12-19 (UTC), instruction `APROVE PROCEED WITH FLL IMPLEMENTATION DO NOT STOP UNTIL COMPLETION`
 - Claim type: ADR (Architecture Decision) / requirements remediation
 - Workflow: Audit Workflow + Model Change + Model Research + Requirements & Design + Expert Assessment
@@ -88,7 +88,7 @@ production migration is authorized.
 | MG2-08 | W3 | Real multi-model orchestration and scale/failure tests pass | worker/model-service/app tests | Pass | Pass: all-15 real domain models fan-out/sorted selection test, concurrent scale-invariance test, failure/bounded fan-out/retry tests, and strategy composition-policy test pass; full `cargo test --workspace --all-targets` passes | Pass | Sequential same-agent verifier | 2026-12-19 | Not independent |
 | MG2-09 | W4 | Property evidence covers every active indicator/event | `cargo test -p quantrule-model --test domain_properties`; verification build; governance check | Pass | Pass: four deterministic property tests pass; verification builder emits `property` evidence for all 86 active indicators and 174 active events; regenerated `docs/registry/verification.json` and indicator verification matrix pass | Pass | Sequential same-agent verifier | 2026-12-19 | Not independent |
 | MG2-10 | W4 | Docs and records have no stale contradictions | governance check; doc review | Pass | Pass: architecture/model/config/registry/governance/report/workflow docs reconciled for full-search alpha, implementation revision, selective cache identity, raw evidence, and bounded fan-out; historical screening/review records carry dated addenda; doc-length and link checks pass | Pass | Sequential same-agent verifier | 2026-12-19 | Not independent |
-| MG2-11 | W5 | Full gate and dossier/release records pass | commands/logs/checks; assessment build/check | Pass | Gate passed full (`gate passed: full with CARGO_TARGET_DIR=.../target/gate`); W5 dossier/release records update follows this snapshot | Pending | Sequential same-agent verifier | 2026-12-19 | Snapshot commit pending |
+| MG2-11 | W5 | Full gate and dossier/release records pass | `tools/gate.sh`; `qr-governance assessment build`; `qr-governance check --all`; assessment/release records | Pass | Pass: commit `7ee90d22` frozen; draft `ASSESS-2026-12-19-01` built from 268 files (5.7M Markdown / 49M PDF); `ASSESS-2026-12-18-01` preserved; release status recorded (v2.2.1 current, no new tag/deployment/migration); governance check passes | Pass | Sequential same-agent verifier | 2026-12-19 | Sequential same-agent, not independent; dossier draft, no expert send/diagnosis |
 | MG2-12 | W1-W5 | price-core/baseline frozen; no claim/baseline acceptance/confirmation access | diff and registry review | Pass | Pass: `docs/registry/validation.json`, `MODEL-2026-12-15-01`, and `price-core` paths untouched; no claim accepted, baseline changed, confirmation/validation partition accessed, production migration, or release tag created | Pass | Sequential same-agent verifier | 2026-12-19 | Diff review |
 
 ## 7. Risks and recovery
