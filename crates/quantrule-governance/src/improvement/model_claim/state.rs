@@ -44,7 +44,7 @@ pub(super) fn validate_state_filter(filter: StateFilter<'_>) -> Result<(), Strin
         }
         return Ok(());
     }
-    if state_all && claim_kind == "event" {
+    if state_all && claim_kind == "event" && claim_type != "context" {
         return Err(format!(
             "claim {claim_id} state_all is not supported on an event claim"
         ));

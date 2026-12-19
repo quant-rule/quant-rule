@@ -56,9 +56,11 @@ findings G1–G8 and the ledger/verification omissions while keeping
   `docs/reports/2026-12-19/multi-model-final-closure-re-review.md` and
   remediated in this package (claim-type state-filter validation and CLI/
   model-prediction draw tests, ledger prior-cell/legacy negative fixtures,
-  verification-record accuracy). A final re-review is pending before the
-  dossier snapshot. Verification remains sequential-agent plus fresh-context
-  AI audit, not external human review.
+  verification-record accuracy). A final fresh-context review then returned
+  one Major dossier-wording finding and three Minor findings, remediated in
+  this package; its record will be added before the dossier snapshot.
+  Verification remains sequential-agent plus fresh-context AI audit, not
+  external human review.
 - No claim/baseline acceptance, confirmation partition access, production
   migration, deployment, or release tag was created.
 

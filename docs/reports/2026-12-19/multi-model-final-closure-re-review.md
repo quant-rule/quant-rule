@@ -46,5 +46,7 @@
 
 ## 5. Status
 
-The five re-review findings are remediated in this work package; a final
-fresh-context re-review is recorded after the final gate and evidence refresh.
+The five re-review findings are remediated in this work package. A final
+fresh-context review then returned one Major dossier-wording finding and three
+Minor findings, remediated in this package; the final review record will be
+added before the dossier snapshot.

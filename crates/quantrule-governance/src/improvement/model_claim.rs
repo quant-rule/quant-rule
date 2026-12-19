@@ -341,6 +341,7 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
                 .ok_or_else(|| format!("claim {} state_max must be a number", args.claim_id))?,
         ),
     };
+    let state_all_present = claim.get("state_all").is_some();
     let state_all = claim
         .get("state_all")
         .cloned()
@@ -354,7 +355,7 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
         state_values: state_values.as_deref(),
         state_min,
         state_max,
-        state_all: state_all.is_some(),
+        state_all: state_all_present,
     })?;
     Ok(Claim {
         id: args.claim_id.clone(),

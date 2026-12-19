@@ -10,11 +10,17 @@ fn a_context_claim_evaluates_cross_column_and_opposed_state_clauses() {
             {"id":"signal.ema_pair_cross","kind":"event","claim_type":"direction","metric":"barrier_net","horizon_bars":20,"baseline":"matched_barrier","target_atr":1.0,"stop_atr":1.0},
             {"id":"cross_match","kind":"indicator","claim_type":"context","metric":"lift_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"signal.ema_pair_cross","min_effect":0.01,"state_all":[{"column":"poc_distance_atr","match_column":"adx_regime"}]},
             {"id":"opposed_prediction","kind":"indicator","claim_type":"context","metric":"lift_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"signal.ema_pair_cross","min_effect":0.01,"state_all":[{"column":"poc_distance_atr","oppose_prediction":true}]},
-            {"id":"opposed_column","kind":"indicator","claim_type":"context","metric":"lift_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"signal.ema_pair_cross","min_effect":0.01,"state_all":[{"column":"poc_distance_atr","oppose_column":"adx_regime"}]}
+            {"id":"opposed_column","kind":"indicator","claim_type":"context","metric":"lift_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"signal.ema_pair_cross","min_effect":0.01,"state_all":[{"column":"poc_distance_atr","oppose_column":"adx_regime"}]},
+            {"id":"context_event_state_all","kind":"event","claim_type":"context","metric":"lift_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"signal.ema_pair_cross","min_effect":0.01,"state_all":[{"column":"adx_regime","values":[1]}]}
         ]}"#,
     )
     .expect("claims");
-    for id in ["cross_match", "opposed_prediction", "opposed_column"] {
+    for id in [
+        "cross_match",
+        "opposed_prediction",
+        "opposed_column",
+        "context_event_state_all",
+    ] {
         let out = root.join(id);
         run(&args_with_claims(&root, id, &out, &claims)).expect("context claim");
         let claim = store::read_json(&out.join("claim.json")).expect("claim");
@@ -471,7 +477,8 @@ fn direct_evaluator_state_filters_fail_closed_and_preserve_valid_filters() {
             {"id":"indicator_risk_state_column","kind":"indicator","claim_type":"risk","metric":"realized_range_atr","horizon_bars":20,"baseline":"unconditional","source_column":"momentum_atr","state_column":"adx_regime","state_values":[1]},
             {"id":"structure_state_column","kind":"event","claim_type":"structure","metric":"path_reaction","horizon_bars":20,"baseline":"matched_non_event","state_column":"adx_regime","state_values":[1]},
             {"id":"direction_state_values","kind":"event","claim_type":"direction","metric":"barrier_net","horizon_bars":20,"baseline":"matched_barrier","target_atr":1.0,"stop_atr":1.0,"state_column":"adx_regime","state_values":[1]},
-            {"id":"context_missing_state","kind":"indicator","claim_type":"context","metric":"interaction_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"signal.ema_pair_cross"}
+            {"id":"context_missing_state","kind":"indicator","claim_type":"context","metric":"interaction_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"signal.ema_pair_cross"},
+            {"id":"null_state_all","kind":"indicator","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"unconditional","source_column":"momentum_atr","min_effect":0.1,"state_all":null}
         ]}"#,
     )
     .expect("claims");
@@ -513,6 +520,10 @@ fn direct_evaluator_state_filters_fail_closed_and_preserve_valid_filters() {
             "state fields are not supported on this claim type",
         ),
         ("context_missing_state", "needs state_column or state_all"),
+        (
+            "null_state_all",
+            "state fields are not supported on this claim type",
+        ),
     ] {
         let out = root.join(id);
         let error = run(&args_with_claims(&root, id, &out, &claims))

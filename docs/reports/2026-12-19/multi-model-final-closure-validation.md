@@ -81,8 +81,9 @@ code fixes from both fresh-context reviews.
   A-01–A-09, remediated in `3c589d8d`; the fresh-context re-review at
   `3c589d8d` returned findings M1, M2, N1–N3, recorded in
   [`multi-model-final-closure-re-review.md`](multi-model-final-closure-re-review.md)
-  and remediated in this package. A final fresh-context re-review will be
-  recorded before the dossier snapshot.
+  and remediated in this package. A final fresh-context review then returned
+  one Major dossier-wording finding and three Minor findings, remediated in
+  this package; its record will be added before the dossier snapshot.
 
 ## 5. Residual boundaries
 
