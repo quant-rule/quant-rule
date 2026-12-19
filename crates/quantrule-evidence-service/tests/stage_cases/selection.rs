@@ -218,6 +218,83 @@ async fn one_missing_required_model_artifact_blocks_the_strategy_stage() {
 }
 
 #[tokio::test]
+async fn a_single_model_strategy_stage_requires_an_accepted_baseline() {
+    let harness = harness();
+    add_config(
+        &harness,
+        "cfg_trend",
+        b"trend",
+        model_config("model:trend@2026-12-17"),
+    );
+    add_config(
+        &harness,
+        "cfg_strategy_single_unknown",
+        b"strategy-single-unknown",
+        v12_strategy_config(
+            &["model:trend@2026-12-17"],
+            &[("model:trend@2026-12-17", "MODEL-TREND-UNKNOWN-99")],
+        ),
+    );
+    let (_, trend) =
+        completed_stage_with(&harness, "cfg_trend", &[("readings.csv", b"trend\n")]).await;
+    let before = harness.queue.messages().len();
+    let body = serde_json::json!({
+        "kind": "strategy",
+        "config_id": "cfg_strategy_single_unknown",
+        "input": {
+            "kind": "model_artifact",
+            "model_artifact_id": trend.artifact_id,
+        },
+    });
+    let response = submit(Arc::clone(&harness.state), "default", "strategy", &body).await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    let envelope = error_envelope(response).await;
+    assert_eq!(envelope.error.code, ErrorCode::StageInvalid);
+    assert!(
+        envelope.error.message.contains("model-baseline-unknown"),
+        "{}",
+        envelope.error.message
+    );
+    assert_eq!(harness.queue.messages().len(), before);
+}
+
+#[tokio::test]
+async fn a_single_model_strategy_stage_accepts_an_accepted_baseline() {
+    let harness = harness();
+    seed_baselines(&harness, &["MODEL-TREND-TEST-01"]).await;
+    add_config(
+        &harness,
+        "cfg_trend",
+        b"trend",
+        model_config("model:trend@2026-12-17"),
+    );
+    add_config(
+        &harness,
+        "cfg_strategy_single",
+        b"strategy-single",
+        v12_strategy_config(
+            &["model:trend@2026-12-17"],
+            &[("model:trend@2026-12-17", "MODEL-TREND-TEST-01")],
+        ),
+    );
+    let (_, trend) =
+        completed_stage_with(&harness, "cfg_trend", &[("readings.csv", b"trend\n")]).await;
+    let body = serde_json::json!({
+        "kind": "strategy",
+        "config_id": "cfg_strategy_single",
+        "input": {
+            "kind": "model_artifact",
+            "model_artifact_id": trend.artifact_id,
+        },
+    });
+    let response = submit(Arc::clone(&harness.state), "default", "strategy", &body).await;
+    assert_eq!(response.status(), StatusCode::ACCEPTED);
+    let created: StageSubmitResponse = json(response).await;
+    assert!(created.created);
+    assert_eq!(created.state, quantrule_api::StageState::Queued);
+}
+
+#[tokio::test]
 async fn selected_artifacts_must_match_the_strategy_models_list() {
     let harness = harness();
     seed_baselines(&harness, &["MODEL-TREND-TEST-01"]).await;

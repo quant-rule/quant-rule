@@ -454,4 +454,39 @@ mod typed_claim_tests {
         );
         fs::remove_dir_all(&root).expect("cleanup");
     }
+
+    #[test]
+    fn a_legacy_context_state_gate_requires_a_typed_non_empty_condition() {
+        for (state_fields, expected) in [
+            (
+                r#""state_column":"atr""#,
+                "needs state_values or a state bound",
+            ),
+            (
+                r#""state_column":"atr","state_values":[]"#,
+                "state_values must be a non-empty numeric list",
+            ),
+            (
+                r#""state_column":"atr","state_values":[1],"state_min":"1""#,
+                "state_min must be a number",
+            ),
+            (
+                r#""state_column":"atr","state_min":"1""#,
+                "state_min must be a number",
+            ),
+        ] {
+            let claim = format!(
+                r#"{{"id":"atr","kind":"indicator","claim_type":"context","construct_tests":["claim_construct"],"construct_status":"covered","primary_outcome":"participation","predictive_status":"pending","metric":"lift_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"CLM-0001",{state_fields},"min_effect":0.01}}"#
+            );
+            let root = fixture(&claim);
+            let diagnostics = check(&root);
+            assert!(
+                diagnostics
+                    .iter()
+                    .any(|diagnostic| diagnostic.message.contains(expected)),
+                "expected {expected:?} in {diagnostics:?}"
+            );
+            fs::remove_dir_all(&root).expect("cleanup");
+        }
+    }
 }

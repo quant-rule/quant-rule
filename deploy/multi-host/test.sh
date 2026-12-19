@@ -158,6 +158,8 @@ EOF
 QR_BIND=0.0.0.0:$gateway_port
 QR_INTERNAL_ONLY=0
 QR_MIGRATE=0
+QR_AUTH_MODE=token
+QR_BEARER_TOKEN_FILE=/run/secrets/bearer_token
 QR_STATIC_DIR=/srv/static
 QR_DATA_URL=http://172.31.238.11:18081
 QR_MODEL_URL=http://172.31.238.12:18082
@@ -213,7 +215,7 @@ wait_exec() {
 wait_http() {
   local name=$1 url=$2
   for _ in $(seq 1 60); do
-    if docker exec "$prefix-$name" curl -fsS "$url" >/dev/null 2>&1; then
+    if docker exec "$prefix-$name" qr-gateway --healthcheck "$url" '"state":"healthy"' >/dev/null 2>&1; then
       return 0
     fi
     sleep 1
@@ -228,6 +230,7 @@ printf 'amqp://quantrule:%s@172.31.238.22:5672/%%2f\n' "$queue_password" \
   > "$work/secrets/queue_url"
 printf 'quantrule\n' > "$work/secrets/object_store_access_key"
 printf '%s\n' "$object_password" > "$work/secrets/object_store_secret_key"
+printf '%s\n' 'multi-host-test-bearer-token-0123456789abcdef' > "$work/secrets/bearer_token"
 chmod 600 "$work/secrets/"*
 
 for name in data model evidence simulation backtest gateway; do
@@ -310,27 +313,31 @@ for _ in $(seq 1 60); do
   fi
   sleep 1
 done
-curl -fsS "http://127.0.0.1:$gateway_port/ready" >/dev/null ||
+if ! curl -fsS "http://127.0.0.1:$gateway_port/ready" >/dev/null; then
+  docker logs "$prefix-gateway" >&2 || true
   fail 'the gateway did not become ready'
+fi
 
 published=$(docker ps --filter "name=$prefix" --format '{{.Names}} {{.Ports}}' | grep -v "^$prefix-gateway " | grep -c -- '->' || true)
 [ "$published" -eq 0 ] || fail 'a non-gateway service published a host port'
 for spec in "gateway 172.31.238.10 18080" "data 172.31.238.11 18081" "model 172.31.238.12 18082" "evidence 172.31.238.14 18083" "simulation 172.31.238.15 18084"; do
   set -- $spec
   name=$1; ip=$2; port=$3
-  reported=$(docker exec "$prefix-$name" curl -fsS "http://$ip:$port/version" |
+  reported=$(docker exec "$prefix-$name" qr-gateway --healthcheck "http://$ip:$port/version" --print |
     sed -n 's/.*"image_digest"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
   [ "$reported" = "$digest" ] || fail "$name digest $reported != $digest"
 done
 
 echo 'multi-host test: first verification (one worker)'
-first=$(tools/verify.sh --api-url "http://127.0.0.1:$gateway_port/api/v1" |
+first=$(QUANTRULE_TOKEN_FILE="$work/secrets/bearer_token" \
+  tools/verify.sh --api-url "http://127.0.0.1:$gateway_port/api/v1" |
   grep -o 'sha256:[0-9a-f]\{64\}' | tail -1)
 [ -n "$first" ] || fail 'the first verification printed no digest'
 
 echo 'multi-host test: second verification (two workers)'
 run_service backtest-2 172.31.238.16 qr-backtest
-second=$(tools/verify.sh --api-url "http://127.0.0.1:$gateway_port/api/v1" |
+second=$(QUANTRULE_TOKEN_FILE="$work/secrets/bearer_token" \
+  tools/verify.sh --api-url "http://127.0.0.1:$gateway_port/api/v1" |
   grep -o 'sha256:[0-9a-f]\{64\}' | tail -1)
 [ "$first" = "$second" ] || fail "digest changed with two workers: $first != $second"
 

@@ -274,10 +274,72 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
             args.claim_id
         ));
     }
-    let values = claim
-        .get("state_values")
-        .and_then(Value::as_array)
-        .map(|values| values.iter().filter_map(Value::as_i64).collect::<Vec<_>>());
+    let state_column = match claim.get("state_column") {
+        None => None,
+        Some(value) => Some(
+            value
+                .as_str()
+                .map(str::trim)
+                .filter(|column| !column.is_empty())
+                .ok_or_else(|| {
+                    format!(
+                        "claim {} state_column must be a non-empty reading name",
+                        args.claim_id
+                    )
+                })?
+                .to_owned(),
+        ),
+    };
+    let state_values = match claim.get("state_values") {
+        None => None,
+        Some(value) => {
+            let values = value.as_array().ok_or_else(|| {
+                format!(
+                    "claim {} state_values must be a non-empty integer list",
+                    args.claim_id
+                )
+            })?;
+            if values.is_empty() {
+                return Err(format!(
+                    "claim {} state_values must be a non-empty integer list",
+                    args.claim_id
+                ));
+            }
+            let mut parsed = Vec::with_capacity(values.len());
+            for value in values {
+                let number = value
+                    .as_i64()
+                    .or_else(|| {
+                        value
+                            .as_f64()
+                            .filter(|v| v.fract() == 0.0)
+                            .map(|v| v as i64)
+                    })
+                    .ok_or_else(|| {
+                        format!(
+                            "claim {} state_values must be a non-empty integer list",
+                            args.claim_id
+                        )
+                    })?;
+                parsed.push(number);
+            }
+            Some(parsed)
+        }
+    };
+    let state_min = match claim.get("state_min") {
+        None => None,
+        Some(_) => Some(
+            number("state_min")
+                .ok_or_else(|| format!("claim {} state_min must be a number", args.claim_id))?,
+        ),
+    };
+    let state_max = match claim.get("state_max") {
+        None => None,
+        Some(_) => Some(
+            number("state_max")
+                .ok_or_else(|| format!("claim {} state_max must be a number", args.claim_id))?,
+        ),
+    };
     Ok(Claim {
         id: args.claim_id.clone(),
         subject: text("subject").unwrap_or_else(|| args.claim_id.clone()),
@@ -290,14 +352,14 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
         baseline: text("baseline"),
         source_column: text("source_column"),
         target_claim: text("target_claim"),
-        state_column: text("state_column"),
+        state_column,
         state_all: claim
             .get("state_all")
             .cloned()
             .filter(|value| !value.is_null()),
-        state_values: values,
-        state_min: number("state_min"),
-        state_max: number("state_max"),
+        state_values,
+        state_min,
+        state_max,
         min_effect: number("min_effect"),
         calibration: claim.get("calibration").cloned(),
         expected_direction: text("expected_direction").unwrap_or_else(|| "increase".to_owned()),

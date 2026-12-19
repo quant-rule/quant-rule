@@ -30,6 +30,7 @@ COPY crates ./crates
 # script; the image cannot build without it.
 COPY docs/registry/indicators.json ./docs/registry/indicators.json
 COPY docs/registry/validation.json ./docs/registry/validation.json
+COPY docs/registry/claim-relationships.json ./docs/registry/claim-relationships.json
 # The evidence service embeds the programme record at compile time. The build
 # context must carry contracts/ or the image compile fails after a clean build.
 COPY contracts ./contracts

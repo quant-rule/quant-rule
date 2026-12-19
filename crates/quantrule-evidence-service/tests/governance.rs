@@ -593,7 +593,14 @@ fn probe_config(
     quantrule_service_api::ConfigBundle {
         config_id: config_id.to_owned(),
         references: Vec::new(),
-        files: BTreeMap::from([("run.json".to_owned(), run), ("data.json".to_owned(), data)]),
+        files: BTreeMap::from([
+            ("run.json".to_owned(), run),
+            (
+                "strategy.json".to_owned(),
+                r#"{"schema":"quantrule.strategy/v1"}"#.to_owned(),
+            ),
+            ("data.json".to_owned(), data),
+        ]),
         valid: true,
         message: None,
         config_hash: Some(quantrule_api::Digest::sha256(config_id.as_bytes())),

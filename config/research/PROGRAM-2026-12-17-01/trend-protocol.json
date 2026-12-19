@@ -43,7 +43,11 @@
       "metric": "barrier_net",
       "target_atr": 1.0,
       "stop_atr": 1.0,
-      "hypothesis": "ema_stack sign predicts barrier_net in the same direction"
+      "hypothesis": "ema_stack sign predicts barrier_net in the same direction",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "TR-02",
@@ -51,7 +55,11 @@
       "claim_type": "magnitude",
       "metric": "abs_return_atr",
       "min_effect": 0.05,
-      "hypothesis": "signal.ema_pair_cross raises forward abs_return_atr versus matched non-event bars"
+      "hypothesis": "signal.ema_pair_cross raises forward abs_return_atr versus matched non-event bars",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "TR-03",
@@ -59,7 +67,11 @@
       "claim_type": "magnitude",
       "metric": "range_atr",
       "min_effect": 0.1,
-      "hypothesis": "signal.macd_line_signal_cross raises forward range_atr versus non-event bars"
+      "hypothesis": "signal.macd_line_signal_cross raises forward range_atr versus non-event bars",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "TR-04",
@@ -67,7 +79,11 @@
       "claim_type": "context",
       "metric": "lift_delta",
       "min_effect": 0.01,
-      "hypothesis": "macd_state aligned with signal.macd_zero_cross improves continuation lift"
+      "hypothesis": "macd_state aligned with signal.macd_zero_cross improves continuation lift",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "TR-05",
@@ -75,7 +91,11 @@
       "claim_type": "context",
       "metric": "lift_delta",
       "min_effect": 0.01,
-      "hypothesis": "adx_regime=1 and adx_slope>0 increases signal.di_cross directional lift"
+      "hypothesis": "adx_regime=1 and adx_slope>0 increases signal.di_cross directional lift",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "TR-06",
@@ -83,7 +103,11 @@
       "claim_type": "context",
       "metric": "lift_delta",
       "min_effect": 0.01,
-      "hypothesis": "ema_stack and di_state agreement increases signal.trend_continuation directional lift"
+      "hypothesis": "ema_stack and di_state agreement increases signal.trend_continuation directional lift",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "TR-07",
@@ -91,7 +115,11 @@
       "claim_type": "magnitude",
       "metric": "range_atr",
       "min_effect": 0.1,
-      "hypothesis": "signal.di_cross raises forward range_atr versus non-event bars"
+      "hypothesis": "signal.di_cross raises forward range_atr versus non-event bars",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "TR-08",
@@ -99,7 +127,11 @@
       "claim_type": "context",
       "metric": "lift_delta",
       "min_effect": 0.01,
-      "hypothesis": "adx_regime=1 increases signal.ema_stack_change directional continuation lift relative to adx_regime=0"
+      "hypothesis": "adx_regime=1 increases signal.ema_stack_change directional continuation lift relative to adx_regime=0",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "TR-09",
@@ -108,7 +140,11 @@
       "metric": "barrier_net",
       "target_atr": 1.0,
       "stop_atr": 1.0,
-      "hypothesis": "supertrend flip predicts barrier_net in the flip direction"
+      "hypothesis": "supertrend flip predicts barrier_net in the flip direction",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     },
     {
       "premise_id": "TR-10",
@@ -117,7 +153,11 @@
       "metric": "barrier_net",
       "target_atr": 1.0,
       "stop_atr": 1.0,
-      "hypothesis": "ichimoku cloud break predicts barrier_net in the break direction"
+      "hypothesis": "ichimoku cloud break predicts barrier_net in the break direction",
+      "status": "evaluated",
+      "verdict": "fail",
+      "outcome": "fail",
+      "final_disposition": "human_approved_closed"
     }
   ],
   "instrument_years": {
@@ -133,6 +173,13 @@
   },
   "cohort": "BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h (model_dev)",
   "outcome_evidence": "docs/reports/2026-12-18/model-premise-trend-wave.md",
+  "outcome_summary": {
+    "pass": 0,
+    "fail": 10,
+    "inconclusive": 0,
+    "error": 0,
+    "retired_pre_outcome_blocker": 0
+  },
   "final_status": "closed",
   "final_closure": "docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md",
   "final_decisions": "docs/governance/2026-12-18/final-closure-decisions.md",

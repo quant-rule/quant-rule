@@ -206,7 +206,7 @@ pub fn panel_provenance(
                     .unwrap_or_else(|| config.data.universe_version.clone()),
                 "session_calendar": declared
                     .and_then(|metadata| metadata.session_calendar.clone())
-                    .unwrap_or_else(|| format!("{:?}", config.data.session)),
+                    .unwrap_or_else(|| config.data.session.canonical_token()),
                 "metadata_source": if declared.is_some() {
                     "panel.metadata"
                 } else {

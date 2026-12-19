@@ -257,6 +257,136 @@ fn interaction_magnitude_event_target_matches_event_direction() {
 }
 
 #[test]
+fn malformed_legacy_and_state_all_gates_are_rejected() {
+    let root = fixture();
+    let claims = root.join("claims.json");
+    fs::write(
+        &claims,
+        r#"{"schema":"quantrule.validation/v2","version":"test","claims":[
+            {"id":"signal.compression_breakout","kind":"event","claim_type":"direction","metric":"barrier_net","horizon_bars":20,"baseline":"matched_barrier","target_atr":1.0,"stop_atr":1.0},
+            {"id":"legacy_no_condition","kind":"indicator","claim_type":"context","metric":"interaction_delta","horizon_bars":20,"min_effect":0.0,"baseline":"target_claim","target_claim":"signal.compression_breakout","state_column":"adx_regime"},
+            {"id":"state_all_no_mode","kind":"indicator","claim_type":"context","metric":"interaction_delta","horizon_bars":20,"min_effect":0.0,"baseline":"target_claim","target_claim":"signal.compression_breakout","state_all":[{"column":"adx_regime"}]},
+            {"id":"state_all_bad_bound","kind":"indicator","claim_type":"context","metric":"interaction_delta","horizon_bars":20,"min_effect":0.0,"baseline":"target_claim","target_claim":"signal.compression_breakout","state_all":[{"column":"adx_regime","values":[1],"min":"1"}]},
+            {"id":"state_all_bad_values","kind":"indicator","claim_type":"context","metric":"interaction_delta","horizon_bars":20,"min_effect":0.0,"baseline":"target_claim","target_claim":"signal.compression_breakout","state_all":[{"column":"adx_regime","values":[]}]}
+        ]}"#,
+    )
+    .expect("claims");
+    for (id, expected) in [
+        ("legacy_no_condition", "needs state_values or a state bound"),
+        ("state_all_no_mode", "choose exactly one"),
+        ("state_all_bad_bound", "min must be a number"),
+        ("state_all_bad_values", "non-empty numeric list"),
+    ] {
+        let out = root.join(id);
+        let error = run(&args_with_claims(&root, id, &out, &claims))
+            .expect_err("malformed gate must be rejected");
+        assert!(error.contains(expected), "{id}: {error}");
+    }
+}
+
+#[test]
+fn missing_confidence_bounds_and_controls_fail_closed() {
+    let entries: Vec<Entry> = (0..200)
+        .map(|index| Entry {
+            bundle: 0,
+            bar: index,
+            value: 1.0,
+            outcome: 1.0,
+        })
+        .collect();
+    let claim = Claim {
+        id: "magnitude".to_owned(),
+        subject: "ema".to_owned(),
+        kind: "indicator".to_owned(),
+        claim_type: "magnitude".to_owned(),
+        metric: "range_atr".to_owned(),
+        horizon: 20,
+        target_atr: None,
+        stop_atr: None,
+        baseline: Some("unconditional".to_owned()),
+        source_column: Some("range_expansion".to_owned()),
+        target_claim: None,
+        state_column: None,
+        state_all: None,
+        state_values: None,
+        state_min: None,
+        state_max: None,
+        min_effect: Some(0.1),
+        calibration: None,
+        expected_direction: "increase".to_owned(),
+    };
+    let missing_bounds = stats::Effect {
+        value: Some(0.2),
+        lcb: None,
+        ucb: None,
+        ratio: None,
+        rank_ic: None,
+        rank_ic_lcb: None,
+        top_bottom_ratio: None,
+        top_bottom_ratio_lcb: None,
+        monotonicity: None,
+        coverage: Some(0.5),
+        random_p: Some(0.0001),
+        lcb_method: Some("cluster_contrast"),
+    };
+    assert_eq!(
+        verdict_for(&claim, &entries, &missing_bounds),
+        json!("fail")
+    );
+    let bounded = stats::Effect {
+        lcb: Some(0.05),
+        ucb: Some(0.35),
+        random_p: None,
+        ..missing_bounds
+    };
+    assert_eq!(verdict_for(&claim, &entries, &bounded), json!("pass"));
+    assert_eq!(
+        verdict_for_campaign(
+            &claim,
+            &entries,
+            &bounded,
+            Some(0.02),
+            Some(0.4),
+            None,
+            None,
+            0.001
+        ),
+        json!("fail")
+    );
+    let controlled = stats::Effect {
+        random_p: Some(0.0005),
+        ..bounded
+    };
+    assert_eq!(
+        verdict_for_campaign(
+            &claim,
+            &entries,
+            &controlled,
+            Some(0.02),
+            Some(0.4),
+            None,
+            None,
+            0.001
+        ),
+        json!("pass")
+    );
+    let decrease = Claim {
+        expected_direction: "decrease".to_owned(),
+        ..claim
+    };
+    let missing_upper = stats::Effect {
+        value: Some(-0.2),
+        lcb: Some(-0.35),
+        ucb: None,
+        ..controlled
+    };
+    assert_eq!(
+        verdict_for(&decrease, &entries, &missing_upper),
+        json!("fail")
+    );
+}
+
+#[test]
 fn event_verdicts_require_a_present_random_control() {
     let entries: Vec<Entry> = (0..200)
         .map(|index| Entry {

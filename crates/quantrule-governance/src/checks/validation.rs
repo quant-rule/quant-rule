@@ -637,48 +637,14 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                     &validation_path,
                     root,
                 );
-                let has_state_column = claim
-                    .get("state_column")
-                    .and_then(Value::as_str)
-                    .is_some_and(|column| !column.trim().is_empty());
-                let has_state_all = claim.get("state_all").is_some();
-                if !has_state_column && !has_state_all {
-                    diagnostics.push(Diagnostic::path(
-                        "validation",
-                        &validation_path,
-                        root,
-                        format!("{label} needs state_column or state_all"),
-                    ));
-                }
-                if has_state_column && has_state_all {
-                    diagnostics.push(Diagnostic::path(
-                        "validation",
-                        &validation_path,
-                        root,
-                        format!("{label} must not mix state_column with state_all"),
-                    ));
-                }
-                if has_state_all {
-                    if claim.get("state_values").is_some()
-                        || claim.get("state_min").is_some()
-                        || claim.get("state_max").is_some()
-                    {
-                        diagnostics.push(Diagnostic::path(
-                            "validation",
-                            &validation_path,
-                            root,
-                            format!("{label} must not mix state_all with state_values or bounds"),
-                        ));
-                    }
-                    check_state_all(
-                        claim,
-                        &label,
-                        &validation_path,
-                        root,
-                        &reading_columns,
-                        &mut diagnostics,
-                    );
-                }
+                check_context_state(
+                    claim,
+                    &label,
+                    &validation_path,
+                    root,
+                    &reading_columns,
+                    &mut diagnostics,
+                );
                 require_positive(
                     &mut diagnostics,
                     claim,
@@ -703,47 +669,6 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                         &validation_path,
                         root,
                         format!("{label}.target_claim is not a registered claim: {target}"),
-                    ));
-                }
-                if let Some(column) = claim.get("state_column").and_then(Value::as_str)
-                    && !reading_columns.contains(column)
-                {
-                    diagnostics.push(Diagnostic::path(
-                        "validation",
-                        &validation_path,
-                        root,
-                        format!("{label}.state_column is not a registered reading: {column}"),
-                    ));
-                }
-                let values = claim.get("state_values").and_then(Value::as_array);
-                let has_bound = claim.get("state_min").and_then(Value::as_f64).is_some()
-                    || claim.get("state_max").and_then(Value::as_f64).is_some();
-                if values.is_some_and(Vec::is_empty) && !has_bound && !has_state_all {
-                    diagnostics.push(Diagnostic::path(
-                        "validation",
-                        &validation_path,
-                        root,
-                        format!("{label} needs a non-empty state_values or a state bound"),
-                    ));
-                }
-                if values.is_some() && has_bound {
-                    diagnostics.push(Diagnostic::path(
-                        "validation",
-                        &validation_path,
-                        root,
-                        format!("{label} must not mix state_values with state_min/state_max"),
-                    ));
-                }
-                if let (Some(minimum), Some(maximum)) = (
-                    claim.get("state_min").and_then(Value::as_f64),
-                    claim.get("state_max").and_then(Value::as_f64),
-                ) && minimum > maximum
-                {
-                    diagnostics.push(Diagnostic::path(
-                        "validation",
-                        &validation_path,
-                        root,
-                        format!("{label}.state_min must not exceed state_max"),
                     ));
                 }
             }
@@ -933,12 +858,13 @@ fn entry_roles(registry: &Value, key: &str) -> BTreeMap<String, String> {
         .collect()
 }
 
+mod context_state;
 mod event_state;
 mod state_all;
 mod state_keys;
 
+use context_state::check_context_state;
 use event_state::check_event_state_filter;
-use state_all::check_state_all;
 use state_keys::reject_state_fields;
 
 fn output_columns(registry: &Value) -> BTreeSet<String> {

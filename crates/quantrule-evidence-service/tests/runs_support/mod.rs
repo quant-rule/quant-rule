@@ -7,7 +7,8 @@
 use crate::common::body_bytes;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
-use quantrule_api::{Digest, PROFILE_HEADER, RunSummary};
+use quantrule_api::{BaselineRecord, Digest, ImprovementTier, PROFILE_HEADER, RunSummary};
+use quantrule_evidence_service::research::{ImprovementStore, MemoryImprovementStore};
 use quantrule_evidence_service::runs::MemoryRuns;
 use quantrule_evidence_service::{EvidenceServices, EvidenceState, router};
 use quantrule_runtime::adapters::{Backend, BoxFuture, Queue, QueueError};
@@ -131,14 +132,57 @@ pub async fn harness_without_queue() -> Arc<EvidenceState> {
     ))
 }
 
+fn strategy_bundle(
+    config_id: &str,
+    hash_seed: &[u8],
+    run: &serde_json::Value,
+    strategy: String,
+) -> ConfigBundle {
+    ConfigBundle {
+        config_id: config_id.to_owned(),
+        references: Vec::new(),
+        files: BTreeMap::from([
+            ("run.json".to_owned(), run.to_string()),
+            ("strategy.json".to_owned(), strategy),
+        ]),
+        valid: true,
+        message: None,
+        config_hash: Some(digest(hash_seed)),
+    }
+}
+
 pub async fn harness_with_image(image_digest: Option<Digest>) -> (Arc<EvidenceState>, MemoryQueue) {
     let queue = MemoryQueue::default();
     let data = MemoryDataClient::default();
+    let improvements = Arc::new(MemoryImprovementStore::default());
     let default = quantrule_api::ProfileId::parse("default").expect("default");
     let alpha = quantrule_api::ProfileId::parse("alpha").expect("alpha");
     for profile in [&default, &alpha] {
         for version in [digest(b"candles-a"), digest(b"candles-b")] {
             data.add_dataset(profile, dataset(&version));
+        }
+        for (baseline_id, model_version) in [
+            ("MODEL-TREND-TEST-01", "model:trend@2026-12-17"),
+            ("MODEL-VOL-TEST-01", "model:volatility@2026-12-17"),
+        ] {
+            improvements
+                .add_baseline(
+                    profile.clone(),
+                    BaselineRecord {
+                        model_version: Some(model_version.to_owned()),
+                        baseline_id: baseline_id.to_owned(),
+                        tier: ImprovementTier::Model,
+                        run_id: None,
+                        improvement_id: Some("MODEL-2026-12-17-01".to_owned()),
+                        accepted_by: "Human".to_owned(),
+                        accepted_on: "2026-12-17".to_owned(),
+                        scope: "run submission test baseline".to_owned(),
+                        supersedes: None,
+                        created_at: "2026-12-17T00:00:00Z".to_owned(),
+                    },
+                )
+                .await
+                .expect("baseline");
         }
         data.add_config(
             profile,
@@ -149,6 +193,14 @@ pub async fn harness_with_image(image_digest: Option<Digest>) -> (Arc<EvidenceSt
             bundle("cfg_changed", b"changed", "model:price-core@2026-12-12"),
         );
         data.add_config(profile, v3_bundle());
+        let multi_strategy = serde_json::json!({
+            "schema": "quantrule.strategy/v12",
+            "models": ["model:trend@2026-12-17", "model:volatility@2026-12-17"],
+            "model_baselines": {
+                "model:trend@2026-12-17": "MODEL-TREND-TEST-01",
+                "model:volatility@2026-12-17": "MODEL-VOL-TEST-01"
+            }
+        });
         let multi_run = serde_json::json!({
             "schema": "quantrule.run/v4",
             "model_id": "model:trend@2026-12-17",
@@ -157,20 +209,12 @@ pub async fn harness_with_image(image_digest: Option<Digest>) -> (Arc<EvidenceSt
         });
         data.add_config(
             profile,
-            ConfigBundle {
-                config_id: "cfg_multi".to_owned(),
-                references: Vec::new(),
-                files: BTreeMap::from([
-                    ("run.json".to_owned(), multi_run.to_string()),
-                    (
-                        "strategy.json".to_owned(),
-                        r#"{"schema":"quantrule.strategy/v1"}"#.to_owned(),
-                    ),
-                ]),
-                valid: true,
-                message: None,
-                config_hash: Some(digest(b"multi")),
-            },
+            strategy_bundle(
+                "cfg_multi",
+                b"multi",
+                &multi_run,
+                multi_strategy.to_string(),
+            ),
         );
         let bad_multi = serde_json::json!({
             "schema": "quantrule.run/v4",
@@ -180,20 +224,125 @@ pub async fn harness_with_image(image_digest: Option<Digest>) -> (Arc<EvidenceSt
         });
         data.add_config(
             profile,
+            strategy_bundle(
+                "cfg_multi_bad",
+                b"multi-bad",
+                &bad_multi,
+                multi_strategy.to_string(),
+            ),
+        );
+        let legacy_multi = serde_json::json!({
+            "schema": "quantrule.run/v4",
+            "model_id": "model:trend@2026-12-17",
+            "models": ["model:volatility@2026-12-17", "model:trend@2026-12-17"],
+            "strategy": "strategy.json",
+        });
+        data.add_config(
+            profile,
+            strategy_bundle(
+                "cfg_multi_legacy",
+                b"multi-legacy",
+                &legacy_multi,
+                r#"{"schema":"quantrule.strategy/v1"}"#.to_owned(),
+            ),
+        );
+        let missing_strategy = serde_json::json!({
+            "schema": "quantrule.run/v4",
+            "model_id": "model:trend@2026-12-17",
+            "models": ["model:volatility@2026-12-17", "model:trend@2026-12-17"],
+            "strategy": "missing.json",
+        });
+        data.add_config(
+            profile,
             ConfigBundle {
-                config_id: "cfg_multi_bad".to_owned(),
+                config_id: "cfg_multi_missing_strategy".to_owned(),
                 references: Vec::new(),
-                files: BTreeMap::from([
-                    ("run.json".to_owned(), bad_multi.to_string()),
-                    (
-                        "strategy.json".to_owned(),
-                        r#"{"schema":"quantrule.strategy/v1"}"#.to_owned(),
-                    ),
-                ]),
+                files: BTreeMap::from([("run.json".to_owned(), missing_strategy.to_string())]),
                 valid: true,
                 message: None,
-                config_hash: Some(digest(b"multi-bad")),
+                config_hash: Some(digest(b"multi-missing-strategy")),
             },
+        );
+        let single_run = serde_json::json!({
+            "schema": "quantrule.run/v4",
+            "model_id": "model:trend@2026-12-17",
+            "strategy": "strategy.json",
+        });
+        data.add_config(
+            profile,
+            strategy_bundle(
+                "cfg_v12_single_valid",
+                b"v12-single-valid",
+                &single_run,
+                serde_json::json!({
+                    "schema": "quantrule.strategy/v12",
+                    "models": ["model:trend@2026-12-17"],
+                    "model_baselines": {"model:trend@2026-12-17": "MODEL-TREND-TEST-01"}
+                })
+                .to_string(),
+            ),
+        );
+        data.add_config(
+            profile,
+            strategy_bundle(
+                "cfg_v12_single_unknown",
+                b"v12-single-unknown",
+                &single_run,
+                serde_json::json!({
+                    "schema": "quantrule.strategy/v12",
+                    "models": ["model:trend@2026-12-17"],
+                    "model_baselines": {"model:trend@2026-12-17": "MODEL-TREND-UNKNOWN-99"}
+                })
+                .to_string(),
+            ),
+        );
+        data.add_config(
+            profile,
+            strategy_bundle(
+                "cfg_multi_missing_baseline",
+                b"multi-missing-baseline",
+                &multi_run,
+                serde_json::json!({
+                    "schema": "quantrule.strategy/v12",
+                    "models": ["model:trend@2026-12-17", "model:volatility@2026-12-17"],
+                    "model_baselines": {"model:trend@2026-12-17": "MODEL-TREND-TEST-01"}
+                })
+                .to_string(),
+            ),
+        );
+        data.add_config(
+            profile,
+            strategy_bundle(
+                "cfg_multi_unknown_baseline",
+                b"multi-unknown-baseline",
+                &multi_run,
+                serde_json::json!({
+                    "schema": "quantrule.strategy/v12",
+                    "models": ["model:trend@2026-12-17", "model:volatility@2026-12-17"],
+                    "model_baselines": {
+                        "model:trend@2026-12-17": "MODEL-TREND-TEST-01",
+                        "model:volatility@2026-12-17": "MODEL-VOL-UNKNOWN-99"
+                    }
+                })
+                .to_string(),
+            ),
+        );
+        data.add_config(
+            profile,
+            strategy_bundle(
+                "cfg_multi_mismatched_baseline",
+                b"multi-mismatched-baseline",
+                &multi_run,
+                serde_json::json!({
+                    "schema": "quantrule.strategy/v12",
+                    "models": ["model:trend@2026-12-17", "model:volatility@2026-12-17"],
+                    "model_baselines": {
+                        "model:trend@2026-12-17": "MODEL-TREND-TEST-01",
+                        "model:volatility@2026-12-17": "MODEL-TREND-TEST-01"
+                    }
+                })
+                .to_string(),
+            ),
         );
         data.add_config(
             profile,
@@ -217,6 +366,7 @@ pub async fn harness_with_image(image_digest: Option<Digest>) -> (Arc<EvidenceSt
         HealthRegistry::new(),
         EvidenceServices {
             data: Some(Arc::new(data)),
+            improvements: Some(improvements.clone() as Arc<dyn ImprovementStore>),
             runs: Some(runs.clone()),
             outbox: Some(runs.clone()),
             releases: Some(runs),

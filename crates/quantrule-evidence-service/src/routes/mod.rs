@@ -17,6 +17,7 @@ mod research;
 pub mod runs;
 pub mod stage_internal;
 pub mod stages;
+pub(crate) mod strategy_selection;
 
 use std::sync::Arc;
 

@@ -155,7 +155,7 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
     } else if claim.expected_direction == "decrease" {
         json!(
             if effect.is_some_and(|value| value <= -claim.min_effect.unwrap_or(0.0))
-                && ucb.is_none_or(|value| value < 0.0)
+                && ucb.is_some_and(|value| value < 0.0)
             {
                 "pass"
             } else {
@@ -163,7 +163,7 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
             }
         )
     } else if effect.is_some_and(|value| value >= claim.min_effect.unwrap_or(0.0))
-        && lcb.is_none_or(|value| value > 0.0)
+        && lcb.is_some_and(|value| value > 0.0)
     {
         json!("pass")
     } else {
@@ -174,7 +174,7 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
     } else if claim.expected_direction == "decrease" {
         json!(
             if effect.is_some_and(|value| value <= -claim.min_effect.unwrap_or(0.0))
-                && ucb_corrected.is_none_or(|value| value < 0.0)
+                && ucb_corrected.is_some_and(|value| value < 0.0)
             {
                 "pass"
             } else {
@@ -182,7 +182,7 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
             }
         )
     } else if effect.is_some_and(|value| value >= claim.min_effect.unwrap_or(0.0))
-        && lcb_corrected.is_none_or(|value| value > 0.0)
+        && lcb_corrected.is_some_and(|value| value > 0.0)
     {
         json!("pass")
     } else {
@@ -249,61 +249,47 @@ fn claim_state_clauses(claim: &Claim) -> Result<Vec<GateClause>, String> {
             .as_array()
             .filter(|clauses| !clauses.is_empty())
             .ok_or_else(|| format!("context claim {} has invalid state_all", claim.id))?;
-        let mut parsed = Vec::with_capacity(clauses.len());
-        for raw in clauses {
-            let object = raw.as_object().ok_or_else(|| {
-                format!(
-                    "context claim {} state_all clause is not an object",
-                    claim.id
-                )
-            })?;
-            let column = object
-                .get("column")
-                .and_then(Value::as_str)
-                .filter(|column| !column.trim().is_empty())
-                .ok_or_else(|| {
-                    format!("context claim {} state_all clause has no column", claim.id)
-                })?
-                .to_owned();
-            let bool_value = |key: &str| object.get(key).and_then(Value::as_bool).unwrap_or(false);
-            let column_value = |key: &str| {
-                object
-                    .get(key)
-                    .and_then(Value::as_str)
-                    .filter(|value| !value.trim().is_empty())
-                    .map(str::to_owned)
-            };
-            let values = object.get("values").map(|values| {
-                values
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .filter_map(Value::as_f64)
-                    .collect::<Vec<_>>()
-            });
-            parsed.push(GateClause {
-                column,
-                values,
-                min_value: object.get("min").and_then(Value::as_f64),
-                max_value: object.get("max").and_then(Value::as_f64),
-                min_exclusive: bool_value("min_exclusive"),
-                max_exclusive: bool_value("max_exclusive"),
-                match_prediction: bool_value("match_prediction"),
-                oppose_prediction: bool_value("oppose_prediction"),
-                match_column: column_value("match_column"),
-                oppose_column: column_value("oppose_column"),
-            });
-        }
-        return Ok(parsed);
+        return clauses
+            .iter()
+            .map(|raw| parse_state_all_clause(claim, raw))
+            .collect();
     }
-    let column = claim.state_column.clone().ok_or_else(|| {
-        format!(
-            "context claim {} has no state_column or state_all",
+    let column = claim
+        .state_column
+        .as_deref()
+        .map(str::trim)
+        .filter(|column| !column.is_empty())
+        .ok_or_else(|| {
+            format!(
+                "context claim {} has no state_column or state_all",
+                claim.id
+            )
+        })?;
+    let has_values = claim.state_values.is_some();
+    let has_min = claim.state_min.is_some();
+    let has_max = claim.state_max.is_some();
+    if has_values && (has_min || has_max) {
+        return Err(format!(
+            "context claim {} must not mix state_values with state_min/state_max",
             claim.id
-        )
-    })?;
+        ));
+    }
+    if !has_values && !has_min && !has_max {
+        return Err(format!(
+            "context claim {} needs state_values or a state bound",
+            claim.id
+        ));
+    }
+    if let (Some(minimum), Some(maximum)) = (claim.state_min, claim.state_max)
+        && minimum > maximum
+    {
+        return Err(format!(
+            "context claim {} state_min must not exceed state_max",
+            claim.id
+        ));
+    }
     Ok(vec![GateClause {
-        column,
+        column: column.to_owned(),
         values: claim
             .state_values
             .as_ref()
@@ -317,6 +303,178 @@ fn claim_state_clauses(claim: &Claim) -> Result<Vec<GateClause>, String> {
         match_column: None,
         oppose_column: None,
     }])
+}
+
+fn parse_state_all_clause(claim: &Claim, raw: &Value) -> Result<GateClause, String> {
+    let object = raw.as_object().ok_or_else(|| {
+        format!(
+            "context claim {} state_all clause is not an object",
+            claim.id
+        )
+    })?;
+    for key in object.keys() {
+        if ![
+            "column",
+            "values",
+            "min",
+            "max",
+            "min_exclusive",
+            "max_exclusive",
+            "match_prediction",
+            "oppose_prediction",
+            "match_column",
+            "oppose_column",
+        ]
+        .contains(&key.as_str())
+        {
+            return Err(format!(
+                "context claim {} state_all clause has unknown field {key}",
+                claim.id
+            ));
+        }
+    }
+    let column = object
+        .get("column")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|column| !column.is_empty())
+        .ok_or_else(|| format!("context claim {} state_all clause has no column", claim.id))?
+        .to_owned();
+    let boolean = |key: &str| -> Result<bool, String> {
+        match object.get(key) {
+            None => Ok(false),
+            Some(Value::Bool(value)) => Ok(*value),
+            Some(_) => Err(format!(
+                "context claim {} state_all clause {key} must be a boolean",
+                claim.id
+            )),
+        }
+    };
+    let match_prediction = boolean("match_prediction")?;
+    let oppose_prediction = boolean("oppose_prediction")?;
+    let column_value = |key: &str| -> Result<Option<String>, String> {
+        match object.get(key) {
+            None => Ok(None),
+            Some(value) => value
+                .as_str()
+                .map(str::trim)
+                .filter(|text| !text.is_empty())
+                .map(str::to_owned)
+                .map(Some)
+                .ok_or_else(|| {
+                    format!(
+                        "context claim {} state_all clause {key} must be a non-empty reading name",
+                        claim.id
+                    )
+                }),
+        }
+    };
+    let match_column = column_value("match_column")?;
+    let oppose_column = column_value("oppose_column")?;
+    let values = match object.get("values") {
+        None => None,
+        Some(value) => {
+            let values = value.as_array().ok_or_else(|| {
+                format!(
+                    "context claim {} state_all clause values must be a non-empty numeric list",
+                    claim.id
+                )
+            })?;
+            if values.is_empty() {
+                return Err(format!(
+                    "context claim {} state_all clause values must be a non-empty numeric list",
+                    claim.id
+                ));
+            }
+            let mut parsed = Vec::with_capacity(values.len());
+            for value in values {
+                let number = value
+                    .as_f64()
+                    .or_else(|| value.as_i64().map(|value| value as f64))
+                    .ok_or_else(|| {
+                        format!(
+                            "context claim {} state_all clause values must be a non-empty numeric list",
+                            claim.id
+                        )
+                    })?;
+                parsed.push(number);
+            }
+            Some(parsed)
+        }
+    };
+    let minimum_value = match object.get("min") {
+        None => None,
+        Some(value) => Some(value.as_f64().ok_or_else(|| {
+            format!(
+                "context claim {} state_all clause min must be a number",
+                claim.id
+            )
+        })?),
+    };
+    let maximum_value = match object.get("max") {
+        None => None,
+        Some(value) => Some(value.as_f64().ok_or_else(|| {
+            format!(
+                "context claim {} state_all clause max must be a number",
+                claim.id
+            )
+        })?),
+    };
+    let exclusive = |key: &str, has_bound: bool| -> Result<bool, String> {
+        match object.get(key) {
+            None => Ok(false),
+            Some(Value::Bool(value)) if has_bound => Ok(*value),
+            Some(Value::Bool(_)) => Err(format!(
+                "context claim {} state_all clause {key} requires a matching bound",
+                claim.id
+            )),
+            Some(_) => Err(format!(
+                "context claim {} state_all clause {key} must be a boolean",
+                claim.id
+            )),
+        }
+    };
+    let min_exclusive = exclusive("min_exclusive", minimum_value.is_some())?;
+    let max_exclusive = exclusive("max_exclusive", maximum_value.is_some())?;
+    if values.is_some() && (minimum_value.is_some() || maximum_value.is_some()) {
+        return Err(format!(
+            "context claim {} state_all clause must not mix values with min/max",
+            claim.id
+        ));
+    }
+    let has_value_condition =
+        values.is_some() || minimum_value.is_some() || maximum_value.is_some();
+    let modes = usize::from(match_prediction)
+        + usize::from(oppose_prediction)
+        + usize::from(match_column.is_some())
+        + usize::from(oppose_column.is_some())
+        + usize::from(has_value_condition);
+    if modes != 1 {
+        return Err(format!(
+            "context claim {} state_all clause must choose exactly one of match_prediction, oppose_prediction, match_column, oppose_column, values, or bounds",
+            claim.id
+        ));
+    }
+    if let (Some(minimum), Some(maximum)) = (minimum_value, maximum_value)
+        && minimum > maximum
+    {
+        return Err(format!(
+            "context claim {} state_all clause min must not exceed max",
+            claim.id
+        ));
+    }
+    Ok(GateClause {
+        column,
+        values,
+        min_value: minimum_value,
+        max_value: maximum_value,
+        min_exclusive,
+        max_exclusive,
+        match_prediction,
+        oppose_prediction,
+        match_column,
+        oppose_column,
+    })
 }
 
 fn state_matches(
@@ -359,23 +517,28 @@ fn state_matches(
                     value.signum() == other.signum()
                 };
         }
-        clause.values.as_ref().is_none_or(|values| {
+        let has_condition =
+            clause.values.is_some() || clause.min_value.is_some() || clause.max_value.is_some();
+        let values_ok = clause.values.as_ref().is_none_or(|values| {
             values
                 .iter()
                 .any(|candidate| (value - candidate).abs() < 1e-12)
-        }) && clause.min_value.is_none_or(|minimum| {
+        });
+        let min_ok = clause.min_value.is_none_or(|minimum| {
             if clause.min_exclusive {
                 value > minimum
             } else {
                 value >= minimum
             }
-        }) && clause.max_value.is_none_or(|maximum| {
+        });
+        let max_ok = clause.max_value.is_none_or(|maximum| {
             if clause.max_exclusive {
                 value < maximum
             } else {
                 value <= maximum
             }
-        })
+        });
+        has_condition && values_ok && min_ok && max_ok
     })
 }
 

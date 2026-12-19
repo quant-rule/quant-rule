@@ -55,6 +55,25 @@ const RELATIONSHIP_KEYS: [&str; 10] = [
 const RELATIONSHIP_ALLOWED_EXTRA: [&str; 1] = ["source_indicators"];
 const DEPENDENCY_CLASSES: [&str; 4] = ["shared", "overlapping", "complementary", "distinct"];
 const COMPOSITION_POLICIES: [&str; 2] = ["allowed", "explicit_evidence_required"];
+const EVIDENCE_PARTITIONS: [&str; 7] = [
+    "model_dev",
+    "model_validation",
+    "model_confirmation",
+    "strategy_dev",
+    "strategy_validation",
+    "portfolio_dev",
+    "portfolio_holdout",
+];
+const EVIDENCE_CONDITIONS: [&str; 8] = [
+    "no_accepted_evidence_programme_closure_retired_or_untested",
+    "development_screen_retired_no_edge",
+    "development_screen_mechanical_outcome_retired_or_inconclusive",
+    "human_approved_retired_claim_mismatch",
+    "human_approved_retired_overlapping_evidence",
+    "human_approved_retired_evaluator_stop",
+    "accepted_baseline_model_validation",
+    "superseded_claim_no_accepted_evidence",
+];
 const RUNTIME_ONLY_FORBIDDEN: [&str; 8] = [
     "grade",
     "trust_grade",
@@ -672,6 +691,24 @@ fn evidence_entry_error(value: &str, root: &Path) -> Option<String> {
             return Some(format!("missing field {required:?}"));
         }
     }
+    let mut scopes = BTreeSet::new();
+    for partition in fields["scope"].split('+') {
+        if partition.is_empty()
+            || !EVIDENCE_PARTITIONS.contains(&partition)
+            || !scopes.insert(partition)
+        {
+            return Some(format!(
+                "scope {:?} must be unique declared partitions joined by '+'",
+                fields["scope"]
+            ));
+        }
+    }
+    if !EVIDENCE_CONDITIONS.contains(&fields["condition"]) {
+        return Some(format!(
+            "condition {:?} is not a documented evidence disposition",
+            fields["condition"]
+        ));
+    }
     let evidence = fields["evidence"];
     let path = Path::new(evidence);
     if path.is_absolute()
@@ -687,7 +724,19 @@ fn evidence_entry_error(value: &str, root: &Path) -> Option<String> {
     {
         return Some("must be a repo-relative path inside docs/ without traversal".to_owned());
     }
-    if !root.join(path).is_file() {
+    let Ok(root) = root.canonicalize() else {
+        return Some("the repository root cannot be resolved".to_owned());
+    };
+    let Ok(docs) = root.join("docs").canonicalize() else {
+        return Some("the repository docs/ root cannot be resolved".to_owned());
+    };
+    let Ok(resolved) = root.join(path).canonicalize() else {
+        return Some(format!("evidence path does not exist: {evidence}"));
+    };
+    if !resolved.starts_with(&docs) {
+        return Some("must resolve inside docs/ without a symlink escape".to_owned());
+    }
+    if !resolved.is_file() {
         return Some(format!("evidence path does not exist: {evidence}"));
     }
     None
@@ -722,7 +771,7 @@ mod tests {
             .canonicalize()
             .expect("workspace root");
         assert!(super::evidence_entry_error(
-            "scope=model_dev;condition=development_screen;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md",
+            "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/model-premise-remaining-waves.md",
             &root
         )
         .is_none());
@@ -731,7 +780,7 @@ mod tests {
                 .is_some_and(|message| message.contains("pending"))
         );
         assert!(super::evidence_entry_error(
-            "scope=model_dev;condition=development_screen;evidence=docs/reports/2026-12-18/missing.md",
+            "scope=model_dev;condition=development_screen_mechanical_outcome_retired_or_inconclusive;evidence=docs/reports/2026-12-18/missing.md",
             &root
         )
         .is_some_and(|message| message.contains("does not exist")));
@@ -744,17 +793,47 @@ mod tests {
         );
         assert!(
             super::evidence_entry_error(
-                "scope=model_dev;condition=test;evidence=/etc/passwd",
+                "scope=model_dev;condition=accepted_baseline_model_validation;evidence=/etc/passwd",
                 &root
             )
             .is_some_and(|message| message.contains("repo-relative"))
         );
         assert!(
             super::evidence_entry_error(
-                "scope=model_dev;condition=test;evidence=docs/../Cargo.toml",
+                "scope=model_dev;condition=accepted_baseline_model_validation;evidence=docs/../Cargo.toml",
                 &root
             )
             .is_some_and(|message| message.contains("repo-relative"))
         );
+        assert!(super::evidence_entry_error(
+            "scope=unknown;condition=accepted_baseline_model_validation;evidence=docs/reports/2026-12-15/model-hundred-premise-validation.md",
+            &root
+        )
+        .is_some_and(|message| message.contains("scope")));
+        assert!(super::evidence_entry_error(
+            "scope=model_dev;condition=unknown_condition;evidence=docs/reports/2026-12-15/model-hundred-premise-validation.md",
+            &root
+        )
+        .is_some_and(|message| message.contains("condition")));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn evidence_paths_cannot_escape_docs_through_a_symlink() {
+        use std::os::unix::fs::symlink;
+
+        let root =
+            std::env::temp_dir().join(format!("qr-model-contracts-symlink-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("docs")).expect("docs dir");
+        std::fs::write(root.join("outside.md"), "outside").expect("outside file");
+        symlink(root.join("outside.md"), root.join("docs/link.md")).expect("symlink");
+        let error = super::evidence_entry_error(
+            "scope=model_dev;condition=accepted_baseline_model_validation;evidence=docs/link.md",
+            &root,
+        )
+        .expect("symlink escape rejected");
+        assert!(error.contains("inside docs/"), "{error}");
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

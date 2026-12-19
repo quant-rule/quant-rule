@@ -30,6 +30,56 @@ fn output_dir(name: &str) -> PathBuf {
 }
 
 #[test]
+fn a_v2_panel_session_calendar_uses_the_canonical_utc_24x7_token() {
+    let config = fixture("config-run/run.json");
+    let state = fixture("state_m1.csv");
+    let template = fs::read_to_string(fixture("config-run/spec-v2.json"))
+        .expect("the v2 panel spec fixture is readable");
+    let mut spec: serde_json::Value =
+        serde_json::from_str(&template).expect("the spec fixture is JSON");
+    spec["panel"]["sources"]["BTC"] = serde_json::json!(state.display().to_string());
+    spec["panel"]["metadata"] = serde_json::json!({
+        "BTC": {"session_calendar": "utc-24x7"}
+    });
+
+    let out = output_dir("panel-session-calendar");
+    let spec_path = out.join("spec-v2-panel-session.json");
+    fs::write(&spec_path, serde_json::to_string(&spec).expect("spec JSON"))
+        .expect("the spec is written");
+    AppService::run_model_report(&ModelReportRequest {
+        config: &config,
+        spec: Some(&spec_path),
+        out: Some(&out),
+    })
+    .expect("the canonical panel session calendar matches the default run calendar");
+    let provenance = fs::read_to_string(out.join("model").join("provenance.json"))
+        .expect("provenance is readable");
+    assert!(
+        provenance.contains("\"session_calendar\":\"utc-24x7\""),
+        "provenance did not record the canonical token: {provenance}"
+    );
+
+    spec["panel"]["metadata"]["BTC"]["session_calendar"] =
+        serde_json::json!("utc-weekly:open=Sunday-22:00;close=Friday-21:00;holidays=none");
+    let bad_out = output_dir("panel-session-calendar-mismatch");
+    let bad_spec = bad_out.join("spec-v2-panel-session.json");
+    fs::write(&bad_spec, serde_json::to_string(&spec).expect("spec JSON"))
+        .expect("the mismatched spec is written");
+    let error = match AppService::run_model_report(&ModelReportRequest {
+        config: &config,
+        spec: Some(&bad_spec),
+        out: Some(&bad_out),
+    }) {
+        Ok(_) => panic!("a conflicting panel session calendar is accepted"),
+        Err(error) => error,
+    };
+    assert!(
+        error.to_string().contains("declares session calendar"),
+        "{error}"
+    );
+}
+
+#[test]
 fn two_model_specs_with_disjoint_active_events_stay_disjoint() {
     let config = fixture("config-run/run.json");
     let mut codes = Vec::new();

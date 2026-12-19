@@ -81,6 +81,7 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- WP6 verification closes the remaining evidence gates: every `quantrule.strategy/v12` run/stage selection requires accepted model baselines for single- and multi-model runs, legacy strategy plus `run.json.models` and missing/malformed strategy files fail closed, `TradingCalendar` metadata uses canonical `utc-24x7`/`utc-weekly:...` tokens, context state gates and missing-bounds/control claim verdicts fail closed, and claim-relationship evidence scopes validate documented partitions/conditions and symlink-contained `docs/` paths. Fresh-context subagent reviews, a fresh Composed project (queue, 17 Postgres targets, quorum, v4/v5 parity), and the local multi-host tier passed on image `sha256:8b90…`; report `docs/reports/2026-12-19/wp6-verification.md`.
 - `PROGRAM-2026-12-17-01` WP5 final closure records the 37 remaining blocked/unresolved premises as human-approved retired outcomes without new evidence (21 pre-outcome, 12 claim-mismatch/overlap, 4 evaluator stop), publishes the final closure and formal `no_eligible_baseline/no_edge` strategy closure, records Phase 7 as no production migration/release with `price-core` frozen, and normalizes all 447 claim-relationship `evidence_dependence` entries to structured `scope=...;condition=...;evidence=...` references enforced by the model-contracts checker.
 - `PROGRAM-2026-12-17-01` trend wave executed once on `model_dev` using closed `trend` + `volatility` evaluation bundles; all ten primary cells and four support target claims failed the frozen screen and are retired (`docs/reports/2026-12-18/model-premise-trend-wave.md`); no claim accepted, no baseline changed, no confirmation access.
 - The RVOL characterization evaluator remediation is merged in PR #1702 (`9492e944`); `AUD-2026-12-16-01..09` are `Verified`, the v2 evaluator is separate, and the v1 evaluator remains historical for reproduction. The historical 26-cell evidence and accepted baseline are unchanged; no claim or protocol run was added.
@@ -176,6 +177,7 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- The server image build context copies `docs/registry/claim-relationships.json` so a clean image build succeeds; the change-scope gate classifies all compiled registry JSON inputs as full-gate; the Postgres research ledger's `baselines()` query selects `model_version`; and the local multi-host harness probes services with `qr-gateway --healthcheck` and uses token mode instead of nonexistent `curl`/open off-loopback binding.
 - The model-service config staging directory uses the shared private-directory helper, creates files with owner-only mode, refuses a pre-created path, and rejects a bundle file name that escapes the staging directory.
 - The qualification reader accepts the current model-result v5 and legacy v4 schemas; the strategy source record and the engine-artifacts contract use model provenance v2.
 - The current-baseline query ignores pre-reset seeded rows; the historical baselines and invalidation tombstones remain readable through the list commands, and migration 0035 records the reset tombstone `RESET-2026-12-12`.

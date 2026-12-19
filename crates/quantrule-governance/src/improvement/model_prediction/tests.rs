@@ -334,6 +334,76 @@ fn an_opposed_prediction_clause_requires_the_opposite_sign() {
 }
 
 #[test]
+fn load_state_gate_rejects_malformed_clauses() {
+    let root = std::env::temp_dir().join(format!(
+        "qr-model-prediction-state-gate-{}",
+        std::process::id()
+    ));
+    let _ = fs::remove_dir_all(&root);
+    fs::create_dir_all(&root).expect("state gate root");
+    let valid = root.join("valid.json");
+    fs::write(
+        &valid,
+        r#"{"schema":"quantrule.model-state-gate/v1","all":[{"column":"adx_regime","values":[1]}]}"#,
+    )
+    .expect("valid gate");
+    assert!(load_state_gate(valid.to_str().expect("path")).is_ok());
+    for (index, (body, expected)) in [
+        (
+            r#"{"schema":"quantrule.model-state-gate/v1","all":[{"column":"adx_regime","values":[1],"min":"1"}]}"#,
+            "min must be a number",
+        ),
+        (
+            r#"{"schema":"quantrule.model-state-gate/v1","all":[{"column":"adx_regime"}]}"#,
+            "choose exactly one",
+        ),
+        (
+            r#"{"schema":"quantrule.model-state-gate/v1","all":[{"column":"adx_regime","values":[]}]}"#,
+            "non-empty integer list",
+        ),
+        (
+            r#"{"schema":"quantrule.model-state-gate/v1","all":[{"column":"adx_regime","values":["x"]}]}"#,
+            "non-empty integer list",
+        ),
+        (
+            r#"{"schema":"quantrule.model-state-gate/v1","all":[{"column":"adx_regime","min":1,"min_exclusive":"yes"}]}"#,
+            "must be a boolean",
+        ),
+        (
+            r#"{"schema":"quantrule.model-state-gate/v1","all":[{"column":"adx_regime","values":[1],"min_exclusive":false}]}"#,
+            "requires min",
+        ),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let path = root.join(format!("gate-{index}.json"));
+        fs::write(&path, body).expect("gate fixture");
+        let error = match load_state_gate(path.to_str().expect("path")) {
+            Ok(_) => panic!("malformed state gate accepted: {body}"),
+            Err(error) => error,
+        };
+        assert!(error.contains(expected), "{error}");
+    }
+    let empty = StateClause {
+        column: "adx_regime".to_owned(),
+        values: None,
+        min_value: None,
+        max_value: None,
+        min_exclusive: false,
+        max_exclusive: false,
+        match_prediction: false,
+        oppose_prediction: false,
+        match_column: None,
+        oppose_column: None,
+    };
+    let mut fields = BTreeMap::new();
+    fields.insert("adx_regime".to_owned(), "1".to_owned());
+    assert!(!state_clause_matches(&empty, &fields, 0));
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
 fn cross_column_clauses_compare_reading_signs() {
     let gate = StateGate {
         clauses: vec![StateClause {
