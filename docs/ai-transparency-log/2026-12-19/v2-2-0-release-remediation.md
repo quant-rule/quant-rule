@@ -22,6 +22,14 @@ change to frozen `model:price-core@2026-12-13` / `MODEL-2026-12-15-01`.
 - `qr-governance check --all`: `governance check ok`.
 - `tools/gate.sh`: gate passed full with worktree-local target (fmt, clippy, workspace tests, rustdoc, 335 web tests).
 
+## Post-release note
+
+PR #1742 merged at `ab99dc4b` and tag `v2.2.0` was pushed, but release workflow
+run `50442057754` failed the strict CVE gate on false Debian package
+attributions (`perl-base`/`libsqlite3-0`); the immutable tag is retained and
+withdrawn, and superseding release `v2.2.1` closed the gate without weakening
+it (see `v2-2-1-release-cve-gate.md`).
+
 ## Learning
 
 The read-only re-review found real code/contract defects and stale living-document

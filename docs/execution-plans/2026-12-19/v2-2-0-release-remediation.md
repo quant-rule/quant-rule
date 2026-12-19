@@ -1,7 +1,7 @@
 # v2.2.0 Release Remediation — Execution Plan
 
 - Date: 2026-12-19 (UTC)
-- Status: In Progress
+- Status: Superseded (remediation verified; v2.2.0 withdrawn by release CVE gate and superseded by v2.2.1)
 - Approved: Human instruction `aprove proceed` (2026-12-19 UTC), approving the remediation findings and v2.2.0 release checklist
 - Claim type: Behaviour Claim / release remediation
 - Workflow: Audit remediation + Model Change + Release & Operations + Execution Plan
@@ -54,4 +54,4 @@ claim/baseline/confirmation state.
 | R-07 | Release decision and version | Human decision addendum recorded; all version markers and generated artifacts at 2.2.0 | `qr-governance check --all`; `check --checker version`/`current-release` | Pass | Decision addendum recorded; Cargo/web/contract/generated hashes and living markers at 2.2.0; model-service oracle hash updated; `check --all` ok | Pass | Sequential same-agent verifier | 2026-12-19 | Not independent |
 | R-08 | Release records | Changelog 2.2.0, release note, index/map, policy checks | `qr-governance release note --tag v2.2.0`; `check --all` | Pass | Changelog `## [2.2.0] - 2026-12-19`, prepared release note, index/map, and current-release statements verified | Pass | Sequential same-agent verifier | 2026-12-19 | Release workflow pending tag |
 | R-09 | Full gate | fmt, clippy, workspace tests, rustdoc, web tests, governance, gate | `tools/gate.sh`; `qr-governance check --all` | Pass | `tools/gate.sh` passed full with worktree-local target after one verification-manifest regeneration fix; 335 web tests passed; governance ok | Pass | Sequential same-agent verifier | 2026-12-19 | Not independent |
-| R-10 | Release tag | PR merged, green CI, annotated `v2.2.0` tag, release workflow evidence recorded, cleanup | GitHub PR/CI/release; `git worktree list` | Complete | Pending | Pending | Sequential same-agent verifier | 2026-12-19 | |
+| R-10 | Release tag | PR merged, green CI, annotated `v2.2.0` tag, release workflow evidence recorded, cleanup | GitHub PR/CI/release; `git worktree list` | Complete | PR #1742 merged at `ab99dc4b`; main CI `50441353919` green; annotated tag `v2.2.0` pushed; release run `50442057754` failed the strict CVE gate on false package attributions; v2.2.0 withdrawn and superseded by v2.2.1 | Fail | Sequential same-agent verifier | 2026-12-19 | Release evidence closed in v2.2.1 |
