@@ -10,7 +10,7 @@
 
 ## 1. Purpose and boundary
 
-Execute each frozen wave protocol once on the `model_dev` cohort after the trend wave, using deterministic composed evaluation bundles whose manifests and raw claim results are committed under `docs/reports/2026-12-18/model-premise-results/` (historical evaluation used the 150-cell alpha; version 3 reconciles the full recorded search ledger `0.05/884 = 0.00005656108597285068`), with seed 0, 20-bar horizon, 0 bps costs, and 2,000 random/shuffle draws. No `model_validation`, `model_confirmation`, strategy, or portfolio partition was accessed; no claim was accepted, no baseline changed, and `model:price-core@2026-12-13` / `MODEL-2026-12-15-01` remain frozen. Sequential same-agent verification is not independent Quant Validator review.
+Execute each frozen wave protocol once on the `model_dev` cohort after the trend wave, using deterministic composed evaluation bundles whose manifests and raw claim results are committed under `docs/reports/2026-12-18/model-premise-results/` (historical evaluation used the 150-cell alpha; programme version 4 supersedes the version 3 884-opportunity envelope with the final 887-opportunity envelope and alpha `0.05/887 = 0.000056369785794813985`), with seed 0, 20-bar horizon, 0 bps costs, and 2,000 random/shuffle draws. No `model_validation`, `model_confirmation`, strategy, or portfolio partition was accessed; no claim was accepted, no baseline changed, and `model:price-core@2026-12-13` / `MODEL-2026-12-15-01` remain frozen. Sequential same-agent verification is not independent Quant Validator review.
 
 ## 2. Method and evaluator notes
 

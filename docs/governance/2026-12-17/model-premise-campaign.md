@@ -57,7 +57,7 @@ events; "absorption" remains a labelled hypothesis only.
   alpha `0.05/15 = 0.003333...` and applied per-premise/full-search alpha
   `0.05/887 = 0.000056369785794813985`. Historical protocol evaluations used
   the original 150-cell alpha `0.05/150 = 0.000333...`; versions 2 and 3
-  recorded smaller envelopes before the final lexical resolution. No
+  recorded smaller envelopes before the final search-space resolution. No
   development pass existed, so the stricter correction cannot create one.
   Exploratory cells receive no confirmatory credit.
 - Data budget: `model_dev` cohort BTCUSDT 2018–2020 and EURUSD 2018–2019 at
