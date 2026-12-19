@@ -1,7 +1,8 @@
 # Reconcile Master Plan VR Records — Execution Plan
 
 - Date: 2026-12-19 (UTC)
-- Status: In Progress
+- Status: Verified
+- Post-merge: PR #1740 merged at `884e9a7d48b3d047d1b20035b89fb61e343ac046`; task worktree/branch cleaned; `VR-25` and `RC-07` moved to `Pass` in the post-merge records update
 - Approved: Human instruction `aprove proceed` (2026-12-19 UTC), approving the four-item reconciliation checklist recorded in the final-closure follow-up
 - Claim type: ADR (Architecture Decision)
 - Workflow: Execution Plan + Recordkeeping + Expert Assessment
@@ -106,7 +107,17 @@ Excluded:
 | RC-04 | RC4 record hygiene | Stale plan statuses reconciled; prior-record addendum links present; changelog updated | plan headers; diff review; changelog | Consistent | `research-condition-gates.md` and `wp5-remaining-waves.md` headers set `Verified` with all rows `Pass`; dated addenda added to final-dossier plan/AI log; `CHANGELOG.md` `[Unreleased]`/`Changed` updated | Pass | Sequential same-agent verifier | 2026-12-19 | No behavior change |
 | RC-05 | RC5 fresh-context review | Fresh-context subagent reviews reconciliation; report recorded; findings addressed | reports `docs/reports/2026-12-19/reconcile-master-vr-review.md`, `docs/reports/2026-12-19/reconcile-master-vr-re-review.md` | Approve/no blocking finding | Initial fresh-context review returned Request changes (Major premature `VR-25 Pass`, Minor plan/AI placeholders); both remediated (`VR-25` now `Pending`, plan/AI completed); fresh-context re-review returned Approve, confirming pre-merge records are truthful and post-merge `VR-25`/`RC-07` `Pass` updates remain honestly pending | Pass | Fresh-context subagent | 2026-12-19 | Not external human audit |
 | RC-06 | RC6 gates | `cargo fmt --all -- --check`, `qr-governance check --all`, `git diff --check`, full `tools/gate.sh` pass | commands observed | Pass | `cargo fmt --all -- --check`, `qr-governance check --all`, `check --checker assessments`, and `git diff --check` passed; full `tools/gate.sh` passed with worktree-local target (335 web tests) | Pass | Sequential same-agent verifier | 2026-12-19 | Worktree-local target |
-| RC-07 | RC6 PR/merge/cleanup | PR checks green, merged, worktree and local/remote branch removed, main clean | PR CI; `git worktree list`; `qr-governance worktree check` | Complete | Pending merge, worktree/branch cleanup, and post-merge records update that moves `VR-25` and this row to `Pass` | Pending | Sequential same-agent verifier | 2026-12-19 | Cleanup after merge; plan stays `In Progress` |
+| RC-07 | RC6 PR/merge/cleanup | PR checks green, merged, worktree and local/remote branch removed, main clean | PR CI; `git worktree list`; `qr-governance worktree check` | Complete | PR #1740 checks (`plan_and_check`, `sync`, `Gate`) passed; merged at `884e9a7d48b3d047d1b20035b89fb61e343ac046`; `quant-rule--reconcile-master-vr` worktree and `docs/reconcile-master-vr` local/remote branch removed with `qr-governance worktree check` clean; post-merge records update moves master `VR-25` and this row to `Pass` | Pass | Sequential same-agent verifier | 2026-12-19 | Post-merge records update |
+
+## Post-merge records update (2026-12-19)
+
+PR #1740 passed CI (`plan_and_check`, `sync`, `Gate`) and merged at
+`884e9a7d48b3d047d1b20035b89fb61e343ac046`. The
+`quant-rule--reconcile-master-vr` worktree and `docs/reconcile-master-vr`
+local/remote branch were removed after `qr-governance worktree check` reported
+clean; master `VR-25` and `RC-07` are updated to `Pass`. This post-merge records
+update changes only plan/AI-log/master-plan status text and no code, config,
+registry, dossier snapshot, claim, baseline, release, or migration state.
 
 ## Risks and recovery
 
