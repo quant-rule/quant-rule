@@ -61,7 +61,10 @@ findings G1–G8 and the ledger/verification omissions while keeping
   fresh-context review at `47b35cb2` returned **Approve** (no
   Critical/Major/Minor), recorded in
   `docs/reports/2026-12-19/multi-model-final-closure-final-review.md`.
-  Verification remains sequential-agent plus fresh-context AI audit, not
+  The refreshed dossier `ASSESS-2026-12-19-02` was built and verified from
+  snapshot `d3232ea0` with status `draft`; external expert send/diagnosis
+  remains a human gate.
+- Verification remains sequential-agent plus fresh-context AI audit, not
   external human review.
 - No claim/baseline acceptance, confirmation partition access, production
   migration, deployment, or release tag was created.

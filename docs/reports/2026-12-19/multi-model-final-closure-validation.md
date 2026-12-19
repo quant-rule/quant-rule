@@ -2,7 +2,8 @@
 
 - Date: 2026-12-19 (UTC)
 - Status: Implementation and verification complete; final fresh-context review
-  approved at `47b35cb2`; dossier snapshot and merge/cleanup gates remain
+  approved at `47b35cb2`; dossier built and verified from snapshot `d3232ea0`;
+  merge/cleanup gates remain
 - Plan: [`multi-model-final-closure.md`](../../execution-plans/2026-12-19/multi-model-final-closure.md)
 - Decision record: [`multi-model-final-closure-decisions.md`](../../governance/2026-12-19/multi-model-final-closure-decisions.md)
 - Claim type: Behaviour Claim / verification record
@@ -74,8 +75,10 @@ code fixes from the fresh-context reviews.
 - `model:price-core@2026-12-13` and `MODEL-2026-12-15-01` remain unchanged;
   production migration is not approved; confirmation/validation partitions
   remain closed.
-- The refreshed expert dossier will be built from the final snapshot and
-  remains a human send/diagnosis gate.
+- The refreshed expert dossier `ASSESS-2026-12-19-02` was built from snapshot
+  `d3232ea0` (313 included files, status `draft`); briefing/Markdown/PDF hashes
+  match the manifest build metadata, `check --checker assessments` and
+  `check --all` pass, and external send/diagnosis remains a human gate.
 - The initial fresh-context review at commit `5da4ee1a` returned findings
   A-01–A-09, remediated in `3c589d8d`; the fresh-context re-review at
   `3c589d8d` returned findings M1, M2, N1–N3, recorded in
