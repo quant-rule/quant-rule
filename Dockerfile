@@ -77,8 +77,13 @@ LABEL org.opencontainers.image.title="quantrule-server" \
 # The base digest pins the image identity, but Debian publishes security fixes
 # for the installed base packages after that digest is cut. Refresh them here so
 # the CVE gate sees the fixed libssl and OpenSSL provider, not the stale ones.
+# The runtime uses no Perl and does not link libsqlite3: Debian attributes the
+# Module::Load and SQLite CLI-only advisories to perl-base/libsqlite3-0 even
+# though the affected modules/executables are absent (grype#4043, grype#3884).
+# Purge those unused base packages so the Critical/High CVE gate stays strict.
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
+    && dpkg --purge --force-all perl-base liblastlog2-2 libsqlite3-0 \
     && rm -rf /var/lib/apt/lists/*
 
 # The health probe is the gateway binary's `--healthcheck` mode and the private

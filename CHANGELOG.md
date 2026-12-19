@@ -13,10 +13,21 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v2.2.0`. See
+> and records the version it was prepared as. The current tag is `v2.2.1`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
+
+## [2.2.1] - 2026-12-19
+
+### Security
+
+- Close the release CVE gate without weakening or allowlisting Critical findings: the runtime image purges unused `perl-base` and `libsqlite3-0`/`liblastlog2-2` packages that Debian/Grype falsely attributed the absent `Module::Load` and SQLite CLI-only `.recover` advisories to; the runtime uses no Perl and no service binary links SQLite.
+- `v2.2.0` is withdrawn because its release workflow failed the CVE gate (2 Critical, 3 violations); `v2.2.1` supersedes it with the same product behavior and the runtime package purge.
+
+### Changed
+
+- The workspace, web package, client contract, generated contract hash, and model-service version-string oracle advance to `2.2.1`; `model:price-core@2026-12-13` and `MODEL-2026-12-15-01` remain frozen.
 
 ## [2.2.0] - 2026-12-19
 
