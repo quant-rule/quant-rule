@@ -1,7 +1,7 @@
 # New OHLCV Construct Contracts and §ADR (D3, D4)
 
 - Date: 2026-12-17 (UTC)
-- Status: Current construct contract (pre-implementation decisions D3/D4)
+- Status: Current construct contract (D3/D4 decisions recorded and implemented)
 - Claim type: model contract
 - Related: [`claim-contract.md`](claim-contract.md), [`canonical-ohlcv.md`](../../config/2026-12-17/canonical-ohlcv.md)
 
@@ -72,8 +72,11 @@ market impact, order-book liquidity, or a fitted coefficient.
   reference window 20 eligible historical same-slot observations, minimum 10,
   rolling (not expanding), prior completed bars only, missing/holiday sessions
   skipped without substitution, earliest availability after 10 eligible prior
-  observations. Deterministic calculation does not imply statistical
-  independence from the historical sample selection.
+  observations. `rvol_time_of_day` uses UTC time-of-day slots
+  (`timestamp mod 86400` over completed bars); `time_of_day_baseline` and
+  `calendar_seasonality_baseline` use the configured session timezone clock.
+  Deterministic calculation does not imply statistical independence from the
+  historical sample selection.
 - `equal_highs_lows`, `measured_move_targets`, `chart_pattern`: structural
   confirmations use confirmed pivots only; `available_at` is the confirmation
   bar, never a displayed or retrospective chart coordinate. A

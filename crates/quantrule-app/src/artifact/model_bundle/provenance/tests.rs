@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use quantrule_api::Digest;
 use serde_json::Value;
 
-use super::config_files;
+use super::{config_files, resolve_spec_path};
 use crate::artifact::model_bundle::model_bundle_from;
 use crate::config::RunConfig;
 use crate::pipeline;
@@ -299,4 +299,32 @@ fn a_v4_strategy_content_change_keeps_the_model_bundle_identity() {
     assert_eq!(first, second);
     assert_eq!(first.get("provenance.json"), second.get("provenance.json"));
     assert_eq!(set_digest(&first), set_digest(&second));
+}
+
+#[test]
+fn panel_source_paths_must_stay_inside_the_spec_directory() {
+    let spec = Path::new("/tmp/example/spec/model.json");
+    let resolved = resolve_spec_path(spec, "btc.csv").expect("relative path");
+    assert_eq!(resolved, PathBuf::from("/tmp/example/spec/btc.csv"));
+    for source in [
+        "",
+        "   ",
+        "/etc/passwd",
+        "../btc.csv",
+        "sub/../btc.csv",
+        "./btc.csv",
+        "sub/btc.csv",
+    ] {
+        if source == "sub/btc.csv" {
+            assert!(
+                resolve_spec_path(spec, source).is_ok(),
+                "nested relative path"
+            );
+        } else {
+            assert!(
+                resolve_spec_path(spec, source).is_err(),
+                "unsafe source accepted: {source}"
+            );
+        }
+    }
 }

@@ -29,17 +29,38 @@ findings G1–G8 and the ledger/verification omissions while keeping
   `governance check --all` (pass), targeted `cargo test` suites (model
   portfolio/properties, governance model contracts, artifact slices,
   orchestration, strategy v12, probe execution), and JSON/ledger reconciliation.
-- Final implementation verification is recorded in the execution plan and
-  updated here after the gate runs.
+- Implementation completed: evaluator state-filter hardening and deterministic
+  non-event permutation controls; canonical session provenance; panel path
+  confinement; close_location formula and baseline-timezone contracts; V-table,
+  stale-status and record reconciliation; programme version 4 and migration
+  0042 (129 prior cells, 887 opportunities, alpha 0.05/887); 279-row
+  `experiment-ledger-v2.json`; and governance checker hardening with negative
+  coverage for search-space decomposition and ledger shape.
+- Final implementation verification is recorded in
+  `docs/reports/2026-12-19/multi-model-final-closure-validation.md`: full
+  `tools/gate.sh` passed (fmt, clippy, workspace tests, rustdoc, governance,
+  335 browser tests), governance check passed, clean image build passed,
+  Composed and local multi-host tiers passed with the same v4 canonical digest
+  `sha256:553498932b69f59812a329ab2116c8d5303aa00f005887098ec74b887c02abd5`,
+  live migration 0042 applied on a fresh stack, and the previous image
+  rollback smoke returned healthy.
+- A fresh-context read-only audit was run against the final changes; its
+  result is recorded with this closure package. Verification remains
+  sequential-agent plus fresh-context AI audit, not external human review.
+- No claim/baseline acceptance, confirmation partition access, production
+  migration, deployment, or release tag was created.
 
 ## 4. Learning and rejected alternatives
 
 - Rejected changing `price-core` or fabricating a claim/baseline to make the
   portfolio appear production-ready; the programme is genuinely no-edge.
-- Chose a conservative 885-opportunity reconciliation (including
-  `PROGRAM-2026-12-14-01-CELL-03`) over an undocumented exclusion, because the
+- Chose a conservative 887-opportunity reconciliation (including all three
+  `PROGRAM-2026-12-14-01` cells: `CELL-01`, `CELL-02`, and `CELL-03`, plus the
+  10 + 90 + 26 prior cells) over an undocumented exclusion, because the
   programme rule requires the correction never to understate the recorded
-  search space.
+  search space. The original 126-cell decomposition omitted the whole
+  `PROGRAM-2026-12-14-01` programme; the corrected decomposition is 129 prior
+  cells and 887 total opportunities.
 - Chose explicit UTC-vs-session timezone contract semantics over a model-value
   change for `rvol_time_of_day`, because the historical programme is closed and
   changing an indicator value would require a new implementation revision and

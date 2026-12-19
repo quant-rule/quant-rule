@@ -182,8 +182,11 @@ architecture change beyond the approved scope.
 
 - `MG-05` / `V19` / `V29`: version 2 recorded the 884-opportunity search space
   but the protocols/evaluator used the 150-cell alpha. Programme version 3
-  (migration `0041_programme_search_space_v3`) records and applies the
-  full-search alpha `0.05/884 = 0.00005656108597285068`; protocols, claims,
+  (migration `0041_programme_search_space_v3`) recorded the applied
+  full-search alpha `0.05/884 = 0.00005656108597285068`; programme version 4
+  (migration `0042_programme_search_space_v4`) supersedes that count with the
+  complete 887-opportunity envelope `0.05/887 = 0.000056369785794813985`
+  including all three `PROGRAM-2026-12-14-01` cells. Protocols, claims,
   reports, and the governance checker now agree. All recorded development
   verdicts remain fail/insufficient/stop.
 - `V03` / `V15` / `V25` / `V30`: `contracts.json` now matches

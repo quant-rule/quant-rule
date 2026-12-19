@@ -124,6 +124,10 @@ publishes nothing.
 
 ## 6. Strategy selection
 
+Public submission rejects a legacy strategy combined with `run.json.models`;
+accepted-baseline ledger membership is enforced by the evidence-service
+submission gate because that service owns the baseline ledger.
+
 `quantrule.strategy/v12` adds a non-empty `models` list of executable model
 identities and a `model_baselines` map giving the exact baseline reference for
 each selected model. Each registered claim referenced by the strategy must have:

@@ -544,7 +544,7 @@ fn domain_model_bundle(
         },
         "adjustment_policy": config.data.adjustment_policy,
         "universe_version": config.data.universe_version,
-        "session": format!("{:?}", config.data.session),
+        "session": config.data.session.canonical_token(),
     });
     let portfolio_metadata = json!({
         "schema": portfolio::MODEL_PORTFOLIO_SCHEMA,
@@ -730,7 +730,7 @@ fn cross_asset_model_bundle(
             "forward_fill": false,
             "source_identity": "panel_provenance"
         },
-        "session": format!("{:?}", config.data.session),
+        "session": config.data.session.canonical_token(),
     });
     let portfolio_metadata = json!({
         "schema": portfolio::MODEL_PORTFOLIO_SCHEMA,

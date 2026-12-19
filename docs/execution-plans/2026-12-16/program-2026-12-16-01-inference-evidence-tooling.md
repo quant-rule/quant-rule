@@ -1,6 +1,7 @@
 # Inference and Evidence Tooling for RVOL Characterization
 
 - Status: In Progress (pure metrics/inference module, CLI, bundle extractor, and proposed 26-cell protocol implemented; human protocol approval and golden fixtures pending)
+- Historical status note (2026-12-19): retained as a historical implementation record; its remaining pending rows are not active gaps of the 2026-12-19 multi-model final closure. See `docs/governance/2026-12-19/status-reconciliation.md`.
 - Date: 2026-12-16 (UTC)
 - Issue: none assigned; descriptive branch slug `feat/rvol-inference-evidence`
 - Claim type: Behaviour Claim

@@ -49,8 +49,8 @@ The 21 pre-outcome blockers below are retired under the frozen stop rule; no cla
 The preregistration manifest `config/research/PROGRAM-2026-12-17-01/program.json`
 retains `preregistration_status: preregistered_pending_development_no_outcome_access`
 as frozen history and records the reconciled closure status in `status`
-(`closed_all_premises_resolved_no_accepted_claim`) at programme version 3
-(migration `0041_programme_search_space_v3`). The programme closure status is
+(`closed_all_premises_resolved_no_accepted_claim`) at programme version 4
+(migration `0042_programme_search_space_v4`). The programme closure status is
 also recorded in `claims.json`, all 15 protocols, the human decision record,
 and this report.
 
@@ -73,3 +73,20 @@ A retired human-approved outcome is a closed programme result, not a claim accep
   `cell-results.json`.
 - No claim was accepted, no baseline changed, and no confirmation partition was
   accessed.
+
+## 5. Version 4 final search-space reconciliation
+
+- Programme version 4 (migration `0042_programme_search_space_v4`) supersedes
+  the version 3 accounting: the full recorded search ledger is **887
+  opportunities** — 150 primary cells, 147 remaining-wave registered claims
+  (including 28 support claims), 14 trend registered claims, 129 prior campaign
+  cells (3 + 10 + 90 + 26, including all three
+  `PROGRAM-2026-12-14-01` cells), and 447 legacy validation records. The
+  full-search alpha is `0.05/887 = 0.000056369785794813985`.
+- `experiment-ledger-v2.json` contains 279 individual experiment entries
+  (150 current cells + 129 prior cells), preserving `experiment-ledger.json` as
+  frozen version 3 history. The 447 legacy records are bound by SHA-256 to
+  `docs/registry/validation.json`.
+- All 150 dispositions, the 147 registered claims, and the 14 trend claims are
+  unchanged; no historical result file was rewritten and no claim or baseline
+  was accepted.

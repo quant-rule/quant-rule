@@ -170,7 +170,8 @@ fn run_spec_report(
                 .collect();
             let run = SpecRun::compute(&parsed.spec, model, &panel)
                 .map_err(|error| ModelReportError::Spec(error.to_string()))?;
-            let panel_sources = panel_provenance(spec_path, &parsed, config);
+            let panel_sources =
+                panel_provenance(spec_path, &parsed, config).map_err(ModelReportError::Spec)?;
             model_bundle_with_spec(
                 config,
                 out,
@@ -243,7 +244,7 @@ fn load_panel_series(
                 .panel_sources
                 .get(name)
                 .ok_or_else(|| spec_error(format!("the panel source {name} is not declared")))?;
-            let path = resolve_spec_path(spec_path, source);
+            let path = resolve_spec_path(spec_path, source).map_err(spec_error)?;
             let set =
                 pipeline::load_set_with_limit(&path, config.data.bounds, config.data.max_candles)
                     .map_err(|error| pipeline_error(config, PipelineError::Source(error)))?;

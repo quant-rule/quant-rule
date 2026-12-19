@@ -140,8 +140,12 @@ No confirmation data has been opened.
 
 The pre-outcome screening paragraph above records the campaign correction as
 the original 150-cell two-level Bonferroni alpha (`0.05/150`). Programme version
-3 (migration `0041_programme_search_space_v3`) reconciles the applied
-programme-wide correction to the full recorded search ledger
-`0.05/884 = 0.00005656108597285068`; the 150 hypotheses, outcome evidence, and
-retired dispositions are unchanged, and no development pass existed under the
-historical alpha. See `docs/governance/2026-12-19/multi-model-gap-closure-2-decisions.md`.
+3 (migration `0041_programme_search_space_v3`) recorded the 884-opportunity
+envelope at `0.05/884 = 0.00005656108597285068`; programme version 4
+(migration `0042_programme_search_space_v4`) supersedes that accounting because
+`PROGRAM-2026-12-14-01` has three cells (`CELL-01`..`CELL-03`). The final
+envelope is 887 opportunities (150 primary + 147 registered + 14 trend + 129
+prior + 447 legacy), alpha `0.05/887 = 0.000056369785794813985`; the 150
+hypotheses, outcome evidence, and retired dispositions are unchanged, and no
+development pass existed under any historical alpha. See
+`docs/governance/2026-12-19/multi-model-final-closure-decisions.md`.

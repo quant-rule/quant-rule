@@ -4,7 +4,7 @@
 //! provenance record. It hashes panel sources but does not write the bundle.
 
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use quantrule_model::spec::v2::{ModelSpecV2, PredictionKind, SpecRun};
 use quantrule_model::spec::{ModelSpec, SpecEvaluation};
@@ -175,12 +175,16 @@ fn session_zone_label(zone: quantrule_model::sessions::SessionZone) -> &'static 
 }
 
 /// Builds the panel-source provenance for a v2 spec run.
-#[must_use]
+///
+/// # Errors
+///
+/// Returns a message when a declared panel source path escapes the spec
+/// directory.
 pub fn panel_provenance(
     spec_path: &Path,
     parsed: &crate::config::spec::v2::ParsedModelSpecV2,
     config: &RunConfig,
-) -> Vec<Value> {
+) -> Result<Vec<Value>, String> {
     let data_version = &config.data.data_version;
     parsed
         .spec
@@ -216,45 +220,57 @@ pub fn panel_provenance(
                 "forward_fill": false,
             });
             if name == &parsed.spec.instrument {
-                json!({
+                Ok(json!({
                     "instrument": name,
                     "role": "evaluated_instrument",
                     "source": "run-config",
                     "data_version": data_version,
                     "content_hash": null,
                     "canonical": canonical,
-                })
+                }))
             } else {
                 let source = parsed.panel_sources.get(name).map_or("", String::as_str);
-                let path = resolve_spec_path(spec_path, source);
+                let path = resolve_spec_path(spec_path, source)?;
                 let hash = fs::read(&path)
                     .map(|bytes| quantrule_api::Digest::sha256(&bytes).to_string())
                     .unwrap_or_default();
-                json!({
+                Ok(json!({
                     "instrument": name,
                     "role": "panel",
                     "path": source,
                     "data_version": format!("content:{hash}"),
                     "content_hash": hash,
                     "canonical": canonical,
-                })
+                }))
             }
         })
         .collect()
 }
 
 /// Resolves a panel source path against the spec file's directory.
-#[must_use]
-pub fn resolve_spec_path(spec_path: &Path, source: &str) -> PathBuf {
-    let path = PathBuf::from(source);
-    if path.is_absolute() {
-        path
-    } else {
-        spec_path
-            .parent()
-            .unwrap_or_else(|| Path::new("."))
-            .join(path)
+///
+/// # Errors
+///
+/// Returns a message when the source is empty, absolute, or uses a parent,
+/// current, or root component that could escape the spec directory.
+pub fn resolve_spec_path(spec_path: &Path, source: &str) -> Result<PathBuf, String> {
+    if source.trim().is_empty() {
+        return Err("a panel source path is empty".to_owned());
     }
+    let path = Path::new(source);
+    if path.is_absolute()
+        || !path
+            .components()
+            .all(|component| matches!(component, Component::Normal(_)))
+    {
+        return Err(format!(
+            "a panel source path must stay inside the spec directory: {source}"
+        ));
+    }
+    Ok(spec_path
+        .parent()
+        .unwrap_or_else(|| Path::new("."))
+        .join(path))
 }
 
 pub(crate) fn config_files(config: &RunConfig) -> Vec<String> {

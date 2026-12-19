@@ -6,6 +6,7 @@
 //! so both schemas resolve an event ID to the same numeric code and role.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Component, Path};
 
 use quantrule_model::input::{EventSettings, MarketStateConfig};
 use quantrule_model::readings::{PivotScale, ReadingsConfig};
@@ -434,6 +435,15 @@ fn parse_panel(
         if path.trim().is_empty() {
             return Err(SpecParseError::new("a panel source path is empty"));
         }
+        if Path::new(path).is_absolute()
+            || !Path::new(path)
+                .components()
+                .all(|component| matches!(component, Component::Normal(_)))
+        {
+            return Err(SpecParseError::new(
+                "a panel source path must stay inside the spec directory",
+            ));
+        }
         paths.insert(name.clone(), path.to_string());
     }
     if leader != instrument && !paths.contains_key(&leader) {
@@ -634,9 +644,9 @@ mod tests {
       "panel": {
         "leader": "BTC",
         "sources": {
-          "BTC": "../btc.csv",
-          "SP500": "../sp500.csv",
-          "EURUSD": "../eurusd.csv"
+          "BTC": "btc.csv",
+          "SP500": "sp500.csv",
+          "EURUSD": "eurusd.csv"
         },
         "metadata": {
           "BTC": {
@@ -750,8 +760,8 @@ mod tests {
     #[test]
     fn a_v2_fixture_rejects_the_evaluated_instrument_in_panel_sources() {
         let document = FIXTURE.replace(
-            "\"BTC\": \"../btc.csv\"",
-            "\"BTC\": \"../btc.csv\",\n          \"XAU\": \"../xau.csv\"",
+            "\"BTC\": \"btc.csv\"",
+            "\"BTC\": \"btc.csv\",\n          \"XAU\": \"xau.csv\"",
         );
         let error = parse_model_spec_v2(&document).expect_err("the evaluated source");
         assert!(
@@ -759,6 +769,20 @@ mod tests {
                 .to_string()
                 .contains("must not repeat the evaluated instrument")
         );
+    }
+
+    #[test]
+    fn a_v2_fixture_rejects_parent_or_absolute_panel_source_paths() {
+        for path in ["../btc.csv", "/etc/passwd", "sub/../btc.csv", "./btc.csv"] {
+            let document = FIXTURE.replace("\"BTC\": \"btc.csv\"", &format!("\"BTC\": \"{path}\""));
+            let error = parse_model_spec_v2(&document).expect_err("unsafe panel source path");
+            assert!(
+                error
+                    .to_string()
+                    .contains("must stay inside the spec directory"),
+                "{path}: {error}"
+            );
+        }
     }
 }
 

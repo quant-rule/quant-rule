@@ -10,13 +10,14 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 
 use crate::report::Diagnostic;
 
 use super::model_contracts::load;
+mod ledger;
 
 const PROGRAMME_ID: &str = "PROGRAM-2026-12-17-01";
-const PROGRAMME_PREFIX: &str = "EXP-PROGRAM-2026-12-17-01-";
 const EPSILON: f64 = 1e-15;
 
 pub(super) fn check(root: &Path, diagnostics: &mut Vec<Diagnostic>) {
@@ -26,11 +27,15 @@ pub(super) fn check(root: &Path, diagnostics: &mut Vec<Diagnostic>) {
     }
     let program_path = program_dir.join("program.json");
     let claims_path = program_dir.join("claims.json");
-    let ledger_path = program_dir.join("experiment-ledger.json");
     let Ok(program) = load(&program_path, root, "program.json") else {
         diagnostics.push(finding(&program_path, root, "cannot read program.json"));
         return;
     };
+    let ledger_rel = program
+        .get("experiment_ledger")
+        .and_then(Value::as_str)
+        .unwrap_or("config/research/PROGRAM-2026-12-17-01/experiment-ledger-v2.json");
+    let ledger_path = root.join(ledger_rel);
     let Ok(claims) = load(&claims_path, root, "claims.json") else {
         diagnostics.push(finding(&claims_path, root, "cannot read claims.json"));
         return;
@@ -99,7 +104,7 @@ pub(super) fn check(root: &Path, diagnostics: &mut Vec<Diagnostic>) {
         ));
     }
     check_claims_inventory(&claims_path, root, &claims, &cell_charters, diagnostics);
-    check_ledger(
+    ledger::check(
         &ledger_path,
         root,
         &program,
@@ -149,11 +154,11 @@ fn check_program(
         ));
     }
     let version = program.get("version").and_then(Value::as_u64).unwrap_or(0);
-    if version < 3 {
+    if version < 4 {
         diagnostics.push(finding(
             program_path,
             root,
-            "program.json must record programme version >= 3",
+            "program.json must record programme version >= 4",
         ));
     }
     let status = program.get("status").and_then(Value::as_str).unwrap_or("");
@@ -227,6 +232,119 @@ fn check_program(
             claims_path,
             root,
             "claims.json recorded_opportunities disagrees with program.json",
+        ));
+    }
+    let Some(space) = program.get("search_space").and_then(Value::as_object) else {
+        diagnostics.push(finding(
+            program_path,
+            root,
+            "program.json must declare the search_space decomposition",
+        ));
+        return;
+    };
+    let Some(total) = search_space_total(space) else {
+        diagnostics.push(finding(
+            program_path,
+            root,
+            "program.json search_space components are missing or invalid",
+        ));
+        return;
+    };
+    let Some(declared_total) = space
+        .get("total_recorded_opportunities")
+        .and_then(Value::as_u64)
+    else {
+        diagnostics.push(finding(
+            program_path,
+            root,
+            "program.json search_space.total_recorded_opportunities is missing",
+        ));
+        return;
+    };
+    if total != declared_total {
+        diagnostics.push(finding(
+            program_path,
+            root,
+            format!("program.json search_space components sum to {total}, not {declared_total}"),
+        ));
+    }
+    if program_opps != Some(declared_total) {
+        diagnostics.push(finding(
+            program_path,
+            root,
+            "program.json correction.search_space_opportunities disagrees with search_space.total_recorded_opportunities",
+        ));
+    }
+    let support = space
+        .get("remaining_wave_support_claims")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    let registered = space
+        .get("remaining_wave_registered_claims")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    if support > registered {
+        diagnostics.push(finding(
+            program_path,
+            root,
+            "program.json search_space support claims exceed registered claims",
+        ));
+    }
+    if let Some(programmes) = space
+        .get("prior_campaign_programmes")
+        .and_then(Value::as_object)
+    {
+        let sum: u64 = programmes.values().filter_map(Value::as_u64).sum();
+        let prior = space
+            .get("prior_campaign_cells")
+            .and_then(Value::as_u64)
+            .unwrap_or(0);
+        if sum != prior {
+            diagnostics.push(finding(
+                program_path,
+                root,
+                format!("program.json prior campaign programme counts sum to {sum}, not {prior}"),
+            ));
+        }
+    } else {
+        diagnostics.push(finding(
+            program_path,
+            root,
+            "program.json search_space.prior_campaign_programmes is missing",
+        ));
+    }
+    if let Some(manifest) = program
+        .get("legacy_validation_manifest")
+        .and_then(Value::as_object)
+    {
+        let manifest_path = manifest.get("path").and_then(Value::as_str).unwrap_or("");
+        let manifest_hash = manifest.get("sha256").and_then(Value::as_str).unwrap_or("");
+        match fs::read(root.join(manifest_path)) {
+            Ok(bytes) => {
+                let digest = format!("sha256:{}", hex_digest(&bytes));
+                if manifest_hash != digest {
+                    diagnostics.push(finding(
+                        program_path,
+                        root,
+                        format!(
+                            "program.json legacy_validation_manifest.sha256 disagrees with {manifest_path}"
+                        ),
+                    ));
+                }
+            }
+            Err(_) => diagnostics.push(finding(
+                program_path,
+                root,
+                format!(
+                    "program.json legacy_validation_manifest path is unreadable: {manifest_path}"
+                ),
+            )),
+        }
+    } else {
+        diagnostics.push(finding(
+            program_path,
+            root,
+            "program.json must declare legacy_validation_manifest with path and sha256",
         ));
     }
 }
@@ -459,219 +577,6 @@ fn check_claims_inventory(
     }
 }
 
-fn check_ledger(
-    path: &Path,
-    root: &Path,
-    program: &Value,
-    cell_charters: &BTreeMap<String, Value>,
-    cell_hashes: &BTreeMap<String, (String, String)>,
-    diagnostics: &mut Vec<Diagnostic>,
-) {
-    let Ok(ledger) = load(path, root, "experiment-ledger.json") else {
-        diagnostics.push(finding(path, root, "cannot read experiment-ledger.json"));
-        return;
-    };
-    if ledger.get("schema").and_then(Value::as_str) != Some("quantrule.experiment-ledger/v1") {
-        diagnostics.push(finding(
-            path,
-            root,
-            "ledger schema must be quantrule.experiment-ledger/v1",
-        ));
-    }
-    let expected_code_hash = program
-        .get("experiment_ledger_contract")
-        .and_then(Value::as_object)
-        .and_then(|object| object.get("code_hash"))
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    if !is_sha256_token(expected_code_hash) {
-        diagnostics.push(finding(
-            path,
-            root,
-            "program.json must declare experiment_ledger_contract.code_hash",
-        ));
-    }
-    let Some(entries) = ledger.get("entries").and_then(Value::as_array) else {
-        diagnostics.push(finding(path, root, "ledger must contain entries"));
-        return;
-    };
-    if entries.is_empty() {
-        diagnostics.push(finding(path, root, "ledger entries must not be empty"));
-        return;
-    }
-    let mut seen_ids = BTreeSet::new();
-    let mut ledger_cells = BTreeSet::new();
-    let mut previous_time: Option<String> = None;
-    for (index, entry) in entries.iter().enumerate() {
-        let label = format!("ledger.entries[{index}]");
-        for field in [
-            "schema",
-            "experiment_id",
-            "preregistered_at",
-            "config_hash",
-            "code_hash",
-            "partition",
-            "payload",
-        ] {
-            let present = entry
-                .get(field)
-                .is_some_and(|value| !value.is_null() && value.as_str() != Some(""));
-            if !present {
-                diagnostics.push(finding(path, root, format!("{label} missing {field}")));
-            }
-        }
-        let timestamp = entry
-            .get("preregistered_at")
-            .and_then(Value::as_str)
-            .unwrap_or("");
-        if !valid_timestamp(timestamp) {
-            diagnostics.push(finding(
-                path,
-                root,
-                format!("{label} preregistered_at is not YYYY-MM-DDTHH:MM:SSZ"),
-            ));
-        } else if let Some(previous) = &previous_time
-            && timestamp < previous.as_str()
-        {
-            diagnostics.push(finding(
-                path,
-                root,
-                format!("{label} is out of chronological order"),
-            ));
-        }
-        if valid_timestamp(timestamp) {
-            previous_time = Some(timestamp.to_owned());
-        }
-        let id = entry
-            .get("experiment_id")
-            .and_then(Value::as_str)
-            .unwrap_or("");
-        if !id.is_empty() && !seen_ids.insert(id.to_owned()) {
-            diagnostics.push(finding(
-                path,
-                root,
-                format!("{label} repeats experiment_id {id}"),
-            ));
-        }
-        if let Some(amendment) = entry.get("amendment_of").and_then(Value::as_str)
-            && !seen_ids.contains(amendment)
-        {
-            diagnostics.push(finding(
-                path,
-                root,
-                format!("{label} amendment_of names an unknown or later entry {amendment}"),
-            ));
-        }
-        let config_hash = entry
-            .get("config_hash")
-            .and_then(Value::as_str)
-            .unwrap_or("");
-        let code_hash = entry.get("code_hash").and_then(Value::as_str).unwrap_or("");
-        if !is_sha256_token(config_hash) {
-            diagnostics.push(finding(
-                path,
-                root,
-                format!("{label} config_hash is not a sha256 token"),
-            ));
-        }
-        if !is_sha256_token(code_hash) {
-            diagnostics.push(finding(
-                path,
-                root,
-                format!("{label} code_hash is not a sha256 token"),
-            ));
-        }
-        if is_sha256_token(expected_code_hash) && code_hash != expected_code_hash {
-            diagnostics.push(finding(
-                path,
-                root,
-                format!("{label} code_hash disagrees with program experiment_ledger_contract"),
-            ));
-        }
-        if let Some(result_ref) = entry.get("result_ref").and_then(Value::as_str) {
-            if root.join(result_ref).is_file() {
-                // resolved
-            } else {
-                diagnostics.push(finding(
-                    path,
-                    root,
-                    format!("{label} result_ref does not exist: {result_ref}"),
-                ));
-            }
-        } else {
-            diagnostics.push(finding(path, root, format!("{label} has no result_ref")));
-        }
-        let payload = entry.get("payload").and_then(Value::as_object);
-        if payload.is_none() {
-            diagnostics.push(finding(
-                path,
-                root,
-                format!("{label} payload must be an object"),
-            ));
-        }
-        if let Some(cell_id) = id.strip_prefix(PROGRAMME_PREFIX) {
-            ledger_cells.insert(cell_id.to_owned());
-            if !cell_charters.contains_key(cell_id) {
-                diagnostics.push(finding(
-                    path,
-                    root,
-                    format!("{label} names unknown programme premise {cell_id}"),
-                ));
-            }
-            if let Some(hashes) = cell_hashes.get(cell_id) {
-                if config_hash != hashes.0 {
-                    diagnostics.push(finding(
-                        path,
-                        root,
-                        format!("{label} config_hash disagrees with protocol {cell_id}"),
-                    ));
-                }
-                if code_hash != hashes.1 {
-                    diagnostics.push(finding(
-                        path,
-                        root,
-                        format!("{label} code_hash disagrees with protocol {cell_id}"),
-                    ));
-                }
-            }
-            if let (Some(payload), Some(charter)) = (payload, cell_charters.get(cell_id)) {
-                for field in [
-                    "premise_id",
-                    "target_variable",
-                    "null_hypothesis",
-                    "expected_direction",
-                    "minimum_meaningful_effect",
-                ] {
-                    if field == "premise_id" {
-                        if payload.get("premise_id").and_then(Value::as_str) != Some(cell_id) {
-                            diagnostics.push(finding(
-                                path,
-                                root,
-                                format!("{label} payload.premise_id must equal {cell_id}"),
-                            ));
-                        }
-                    } else if payload.get(field) != charter.get(field) {
-                        diagnostics.push(finding(
-                            path,
-                            root,
-                            format!("{label} payload.{field} disagrees with protocol {cell_id}"),
-                        ));
-                    }
-                }
-            }
-        }
-    }
-    for premise in cell_charters.keys() {
-        if !ledger_cells.contains(premise) {
-            diagnostics.push(finding(
-                path,
-                root,
-                format!("ledger has no entry for programme premise {premise}"),
-            ));
-        }
-    }
-}
-
 fn check_cell_results(
     root: &Path,
     program_dir: &Path,
@@ -790,6 +695,25 @@ fn check_cell_results(
     let _ = program_dir;
 }
 
+fn search_space_total(space: &serde_json::Map<String, Value>) -> Option<u64> {
+    let primary = space.get("primary_cells")?.as_u64()?;
+    let registered = space.get("remaining_wave_registered_claims")?.as_u64()?;
+    let trend = space.get("trend_registered_claims")?.as_u64()?;
+    let prior = space.get("prior_campaign_cells")?.as_u64()?;
+    let legacy = space.get("legacy_validation_records")?.as_u64()?;
+    Some(primary + registered + trend + prior + legacy)
+}
+
+fn hex_digest(bytes: &[u8]) -> String {
+    use std::fmt::Write as _;
+    let digest = Sha256::digest(bytes);
+    let mut out = String::with_capacity(digest.len() * 2);
+    for byte in digest {
+        let _ = write!(out, "{byte:02x}");
+    }
+    out
+}
+
 fn valid_timestamp(value: &str) -> bool {
     let bytes = value.as_bytes();
     bytes.len() == 20
@@ -816,7 +740,8 @@ fn finding(path: &Path, root: &Path, message: impl Into<String>) -> Diagnostic {
 
 #[cfg(test)]
 mod tests {
-    use super::{is_sha256_token, valid_timestamp};
+    use super::{hex_digest, is_sha256_token, search_space_total, valid_timestamp};
+    use serde_json::json;
 
     #[test]
     fn ledger_timestamp_and_hash_tokens_are_strict() {
@@ -826,5 +751,39 @@ mod tests {
         assert!(is_sha256_token(&format!("sha256:{}", "a".repeat(64))));
         assert!(!is_sha256_token("sha256:abc"));
         assert!(!is_sha256_token("fnv1a64:abc"));
+    }
+
+    #[test]
+    fn search_space_total_counts_the_conservative_envelope() {
+        let space = json!({
+            "primary_cells": 150,
+            "remaining_wave_registered_claims": 147,
+            "remaining_wave_support_claims": 28,
+            "trend_registered_claims": 14,
+            "prior_campaign_cells": 129,
+            "prior_campaign_programmes": {
+                "PROGRAM-2026-12-14-01": 3,
+                "PROGRAM-2026-12-15-01": 10,
+                "PROGRAM-2026-12-15-02": 90,
+                "PROGRAM-2026-12-16-01": 26
+            },
+            "legacy_validation_records": 447,
+            "total_recorded_opportunities": 887
+        });
+        let total = search_space_total(space.as_object().expect("object"));
+        assert_eq!(total, Some(887));
+        let mut incomplete = space.clone();
+        incomplete
+            .as_object_mut()
+            .expect("object")
+            .remove("prior_campaign_cells");
+        assert_eq!(
+            search_space_total(incomplete.as_object().expect("object")),
+            None
+        );
+        assert_eq!(
+            hex_digest(b"abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
     }
 }

@@ -45,8 +45,11 @@ approval authority for any wave protocol and for confirmation access.
 
 The reviewed D1 procedure recorded the original 150-cell two-level Bonferroni
 alpha (`0.05/150`). Programme version 3 (migration
-`0041_programme_search_space_v3`) records the applied full recorded search
-ledger correction `0.05/884 = 0.00005656108597285068`; all recorded development
-outcomes remain fail/insufficient/stop, so the stricter correction cannot create
-a pass. This review remains a sequential same-agent record, not an independent
-Quant Validator review; no confirmation partition was accessed.
+`0041_programme_search_space_v3`) recorded the 884-opportunity envelope at
+`0.05/884 = 0.00005656108597285068`; programme version 4 (migration
+`0042_programme_search_space_v4`) reconciles the complete recorded search
+ledger to 887 opportunities and alpha `0.05/887 = 0.000056369785794813985`,
+including all three prior `PROGRAM-2026-12-14-01` cells. All recorded
+development outcomes remain fail/insufficient/stop, so the stricter correction
+cannot create a pass. This review remains a sequential same-agent record, not
+an independent Quant Validator review; no confirmation partition was accessed.

@@ -71,6 +71,12 @@ once in the shared registry/library.
 
 ## 3. Strategy v12 validation
 
+Public submission paths reject a legacy strategy combined with
+`run.json.models`; the app/worker config loader retains the legacy fixture
+shape for direct synthetic harnesses, while accepted-baseline ledger membership
+is enforced by the evidence-service submission gate because that service owns
+the baseline ledger.
+
 `quantrule.strategy/v12` validates each referenced claim's exact model identity,
 exact model baseline reference when declared, accepted A/B status, owner model,
 availability and timeframe compatibility, rule compatibility, and the explicit

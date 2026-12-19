@@ -35,14 +35,15 @@ fn a_v2_panel_session_calendar_uses_the_canonical_utc_24x7_token() {
     let state = fixture("state_m1.csv");
     let template = fs::read_to_string(fixture("config-run/spec-v2.json"))
         .expect("the v2 panel spec fixture is readable");
+    let out = output_dir("panel-session-calendar");
+    fs::copy(&state, out.join("state_m1.csv")).expect("the panel state fixture is copied");
     let mut spec: serde_json::Value =
         serde_json::from_str(&template).expect("the spec fixture is JSON");
-    spec["panel"]["sources"]["BTC"] = serde_json::json!(state.display().to_string());
+    spec["panel"]["sources"]["BTC"] = serde_json::json!("state_m1.csv");
     spec["panel"]["metadata"] = serde_json::json!({
         "BTC": {"session_calendar": "utc-24x7"}
     });
 
-    let out = output_dir("panel-session-calendar");
     let spec_path = out.join("spec-v2-panel-session.json");
     fs::write(&spec_path, serde_json::to_string(&spec).expect("spec JSON"))
         .expect("the spec is written");

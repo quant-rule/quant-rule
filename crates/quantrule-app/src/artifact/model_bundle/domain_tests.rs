@@ -549,6 +549,10 @@ fn supplied_data_and_build_identity_reach_artifact_provenance() {
         provenance["config"]["model_portfolio"]["canonical_input"]["data_identity"],
         "sha256:catalog-digest"
     );
+    assert_eq!(
+        provenance["config"]["model_portfolio"]["canonical_input"]["session"],
+        config.data.session.canonical_token()
+    );
 }
 
 #[test]

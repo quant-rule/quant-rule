@@ -60,7 +60,7 @@ pub(super) struct Args {
 #[derive(Clone)]
 pub(super) struct StateClause {
     column: String,
-    values: Option<Vec<i64>>,
+    values: Option<Vec<f64>>,
     min_value: Option<f64>,
     max_value: Option<f64>,
     min_exclusive: bool,

@@ -17,8 +17,8 @@ use crate::research::stats::inverse_normal_cdf;
 use interaction::evaluate_interaction;
 use outcomes::{READING_METRICS, outcome_for};
 use stats::{
-    Effect, cluster_count, contrast_se, mean, quintile_monotonicity, random_p, risk_lcbs, spearman,
-    top_bottom_ratio,
+    Effect, cluster_count, contrast_se, mean, non_event_random_p, quintile_monotonicity, random_p,
+    risk_lcbs, spearman, top_bottom_ratio,
 };
 
 const SCHEMA: &str = "quantrule.model-claim/v1";
@@ -57,7 +57,7 @@ struct Claim {
     target_claim: Option<String>,
     state_column: Option<String>,
     state_all: Option<Value>,
-    state_values: Option<Vec<i64>>,
+    state_values: Option<Vec<f64>>,
     state_min: Option<f64>,
     state_max: Option<f64>,
     min_effect: Option<f64>,
@@ -72,6 +72,9 @@ impl Claim {
             .as_deref()
             .map(str::trim)
             .filter(|column| !column.is_empty())?;
+        if self.state_values.is_none() && self.state_min.is_none() && self.state_max.is_none() {
+            return None;
+        }
         Some(EventStateFilter {
             column,
             values: self.state_values.as_deref(),
@@ -84,7 +87,7 @@ impl Claim {
 #[derive(Clone, Copy)]
 struct EventStateFilter<'a> {
     column: &'a str,
-    values: Option<&'a [i64]>,
+    values: Option<&'a [f64]>,
     min: Option<f64>,
     max: Option<f64>,
 }
@@ -295,29 +298,24 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
         Some(value) => {
             let values = value.as_array().ok_or_else(|| {
                 format!(
-                    "claim {} state_values must be a non-empty integer list",
+                    "claim {} state_values must be a non-empty numeric list",
                     args.claim_id
                 )
             })?;
             if values.is_empty() {
                 return Err(format!(
-                    "claim {} state_values must be a non-empty integer list",
+                    "claim {} state_values must be a non-empty numeric list",
                     args.claim_id
                 ));
             }
             let mut parsed = Vec::with_capacity(values.len());
             for value in values {
                 let number = value
-                    .as_i64()
-                    .or_else(|| {
-                        value
-                            .as_f64()
-                            .filter(|v| v.fract() == 0.0)
-                            .map(|v| v as i64)
-                    })
+                    .as_f64()
+                    .filter(|value| value.is_finite())
                     .ok_or_else(|| {
                         format!(
-                            "claim {} state_values must be a non-empty integer list",
+                            "claim {} state_values must be a non-empty numeric list",
                             args.claim_id
                         )
                     })?;
@@ -330,6 +328,7 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
         None => None,
         Some(_) => Some(
             number("state_min")
+                .filter(|value| value.is_finite())
                 .ok_or_else(|| format!("claim {} state_min must be a number", args.claim_id))?,
         ),
     };
@@ -337,9 +336,22 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
         None => None,
         Some(_) => Some(
             number("state_max")
+                .filter(|value| value.is_finite())
                 .ok_or_else(|| format!("claim {} state_max must be a number", args.claim_id))?,
         ),
     };
+    let state_all = claim
+        .get("state_all")
+        .cloned()
+        .filter(|value| !value.is_null());
+    validate_state_filter(
+        &args.claim_id,
+        state_column.as_deref(),
+        state_values.as_deref(),
+        state_min,
+        state_max,
+        state_all.is_some(),
+    )?;
     Ok(Claim {
         id: args.claim_id.clone(),
         subject: text("subject").unwrap_or_else(|| args.claim_id.clone()),
@@ -353,10 +365,7 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
         source_column: text("source_column"),
         target_claim: text("target_claim"),
         state_column,
-        state_all: claim
-            .get("state_all")
-            .cloned()
-            .filter(|value| !value.is_null()),
+        state_all,
         state_values,
         state_min,
         state_max,
@@ -764,6 +773,9 @@ fn event_entries(bundle: usize, query: &EventQuery<'_>) -> Result<Vec<Entry>, St
 }
 
 fn event_state_matches(fields: &BTreeMap<String, String>, state: EventStateFilter<'_>) -> bool {
+    if state.values.is_none() && state.min.is_none() && state.max.is_none() {
+        return false;
+    }
     let Some(value) = fields
         .get(state.column)
         .and_then(|value| value.parse::<f64>().ok())
@@ -774,7 +786,7 @@ fn event_state_matches(fields: &BTreeMap<String, String>, state: EventStateFilte
     state.values.is_none_or(|values| {
         values
             .iter()
-            .any(|candidate| (value - *candidate as f64).abs() < 1e-12)
+            .any(|candidate| (value - *candidate).abs() < 1e-12)
     }) && state.min.is_none_or(|minimum| value >= minimum)
         && state.max.is_none_or(|maximum| value <= maximum)
 }
@@ -866,6 +878,13 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
         let (rank_ic_lcb, top_bottom_ratio_lcb) =
             risk_lcbs(entries, claim.horizon, seed, draws, 0.025);
         let monotonicity = quintile_monotonicity(entries);
+        let random_p = non_event_random_p(
+            entries,
+            seed,
+            draws,
+            claim.expected_direction == "decrease",
+            true,
+        );
         return Effect {
             value: rank_ic,
             lcb: rank_ic_lcb,
@@ -877,7 +896,7 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
             top_bottom_ratio_lcb,
             monotonicity,
             coverage,
-            random_p: None,
+            random_p,
             lcb_method: Some("cluster_bootstrap"),
         };
     }
@@ -906,6 +925,13 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
         .zip(contrast_se(&high_refs, &low_refs, claim.horizon))
         .map(|(value, se)| (Some(value - 1.96 * se), Some(value + 1.96 * se)))
         .unwrap_or((None, None));
+    let random_p = non_event_random_p(
+        entries,
+        seed,
+        draws,
+        claim.expected_direction == "decrease",
+        false,
+    );
     Effect {
         value: difference,
         lcb,
@@ -917,7 +943,7 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
         top_bottom_ratio_lcb: None,
         monotonicity: None,
         coverage,
-        random_p: None,
+        random_p,
         lcb_method: Some("cluster_contrast"),
     }
 }
@@ -962,9 +988,11 @@ mod direction;
 mod interaction;
 mod outcomes;
 mod output;
+mod state;
 mod stats;
 mod verdict;
 
+use state::validate_state_filter;
 use verdict::{corrected_contrast_bounds, risk_stability, verdict_for, verdict_for_campaign};
 
 #[cfg(test)]

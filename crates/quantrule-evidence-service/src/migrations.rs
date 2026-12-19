@@ -185,6 +185,11 @@ pub fn available() -> Vec<Migration> {
             name: "programme-search-space-v3",
             sql: include_str!("../migrations/0041_programme_search_space_v3.sql"),
         },
+        Migration {
+            version: 42,
+            name: "programme-search-space-v4",
+            sql: include_str!("../migrations/0042_programme_search_space_v4.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -229,7 +234,7 @@ mod tests {
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
             vec![
                 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-                31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41
+                31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42
             ]
         );
     }
@@ -255,7 +260,7 @@ mod tests {
             versions,
             vec![
                 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-                30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41
+                30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42
             ]
         );
     }
@@ -297,6 +302,21 @@ mod tests {
         assert!(migration.sql.contains("PROGRAM-2026-12-17-01"));
         assert!(migration.sql.contains("884"));
         assert!(migration.sql.contains("0.00005656108597285068"));
+    }
+
+    #[test]
+    fn the_programme_v4_migration_is_registered() {
+        let available = available();
+        let migration = available
+            .iter()
+            .find(|migration| migration.version == 42)
+            .expect("migration 42");
+        assert_eq!(migration.name, "programme-search-space-v4");
+        assert!(migration.sql.contains("PROGRAM-2026-12-17-01"));
+        assert!(migration.sql.contains("887"));
+        assert!(migration.sql.contains("129"));
+        assert!(migration.sql.contains("0.000056369785794813985"));
+        assert!(migration.sql.contains("version\":4"));
     }
 
     #[test]

@@ -567,14 +567,24 @@ fn column_condition(
 ) -> Result<(BTreeMap<i64, i64>, usize), String> {
     let spec = spec.as_object().cloned().unwrap_or_default();
     let column = spec.get("column").and_then(Value::as_str).unwrap_or("");
-    let values: Option<Vec<i64>> = spec
-        .get("values")
-        .and_then(Value::as_array)
-        .map(|values| values.iter().filter_map(Value::as_i64).collect());
+    let values: Option<Vec<f64>> = spec.get("values").and_then(Value::as_array).map(|values| {
+        values
+            .iter()
+            .filter_map(Value::as_f64)
+            .filter(|value| value.is_finite())
+            .collect()
+    });
+    if spec.get("values").is_some()
+        && values
+            .as_ref()
+            .is_none_or(|values| values.len() != spec["values"].as_array().map_or(0, Vec::len))
+    {
+        return Err("column values must be a non-empty numeric list".to_owned());
+    }
     if let Some(values) = &values
         && values.is_empty()
     {
-        return Err("column values must be a non-empty integer list".to_owned());
+        return Err("column values must be a non-empty numeric list".to_owned());
     }
     let minimum = spec.get("min").and_then(Value::as_f64);
     let maximum = spec.get("max").and_then(Value::as_f64);
@@ -584,8 +594,12 @@ fn column_condition(
     let mut matches = 0;
     for (bar, row) in readings {
         if let Some(values) = &values {
-            let value = optional_int(row.get(column));
-            if !value.is_some_and(|value| values.contains(&value)) {
+            let value = optional_number(row.get(column));
+            if !value.is_some_and(|value| {
+                values
+                    .iter()
+                    .any(|candidate| (value - *candidate).abs() < 1e-12)
+            }) {
                 continue;
             }
         } else {

@@ -2306,7 +2306,7 @@
       "taxonomy": "participation",
       "role": "context",
       "claim": "Relative volume versus a causal same-time-of-day baseline describes abnormal activity; it is context, not a direction alone.",
-      "formula": "volume / mean(volume of prior same time-of-day bars, window 20, min 10 eligible)",
+      "formula": "volume / mean(volume of prior same UTC time-of-day bars, window 20, min 10 eligible, rolling, missing slots skipped)",
       "inputs": [
         "volume"
       ],
@@ -2918,7 +2918,7 @@
       "taxonomy": "session",
       "role": "context",
       "claim": "High time-of-day baseline range conditions opening-range breakout outcomes.",
-      "formula": "mean range/ATR over up to 20 prior same-time-of-day slots; min 10 eligible; rolling; missing sessions skipped",
+      "formula": "mean range/ATR over up to 20 prior same session-timezone time-of-day slots; min 10 eligible; rolling; missing sessions skipped",
       "inputs": [
         "high",
         "low",
@@ -3041,7 +3041,7 @@
       "taxonomy": "calendar",
       "role": "context",
       "claim": "Calendar seasonality baseline context conditions target claims; high evidence burden and context only.",
-      "formula": "mean range/ATR over up to 20 prior same calendar-bucket bars; min 10 eligible; rolling; missing sessions skipped",
+      "formula": "mean range/ATR over up to 20 prior same session-timezone calendar-bucket bars; min 10 eligible; rolling; missing sessions skipped",
       "inputs": [
         "high",
         "low",

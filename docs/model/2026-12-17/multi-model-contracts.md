@@ -67,7 +67,8 @@ timestamp/availability fields; it adds no data source and no ingestion change.
   earliest availability. Deterministic calculation does not imply statistical
   independence from historical sample selection.
 - `close_location_volume_pressure` measures signed close-location × volume /
-  total volume, not order-flow imbalance. `high_activity_limited_progress` is an
+  `mean(volume, 5)` (the causal five-bar relative-volume baseline), not
+  order-flow imbalance. `high_activity_limited_progress` is an
   observation pattern with a separate later resolution event; “absorption” is a
   labelled hypothesis. `confirmed_pivot_rejection` is an observed pivot
   rejection; “liquidity sweep” is a hypothesis. No claim asserts order-book

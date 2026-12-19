@@ -90,7 +90,7 @@ fn a_state_clause_requires_a_published_value() {
     let gate = StateGate {
         clauses: vec![StateClause {
             column: "adx_regime".to_owned(),
-            values: Some(vec![1]),
+            values: Some(vec![1.0]),
             min_value: None,
             max_value: None,
             min_exclusive: false,
@@ -359,11 +359,11 @@ fn load_state_gate_rejects_malformed_clauses() {
         ),
         (
             r#"{"schema":"quantrule.model-state-gate/v1","all":[{"column":"adx_regime","values":[]}]}"#,
-            "non-empty integer list",
+            "non-empty numeric list",
         ),
         (
             r#"{"schema":"quantrule.model-state-gate/v1","all":[{"column":"adx_regime","values":["x"]}]}"#,
-            "non-empty integer list",
+            "non-empty numeric list",
         ),
         (
             r#"{"schema":"quantrule.model-state-gate/v1","all":[{"column":"adx_regime","min":1,"min_exclusive":"yes"}]}"#,

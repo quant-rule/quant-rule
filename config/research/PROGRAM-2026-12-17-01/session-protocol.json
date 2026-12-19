@@ -14,16 +14,16 @@
   "primary_cells": 10,
   "alpha": 0.05,
   "model_family_alpha": 0.0033333333333333335,
-  "corrected_alpha": 5.656108597285068e-05,
+  "corrected_alpha": 0.000056369785794813985,
   "correction": {
     "method": "hierarchical FWER Bonferroni over the full recorded search ledger",
     "model_families": 15,
     "premises_per_family": 10,
     "programme_premises": 150,
-    "recorded_opportunities": 884,
+    "recorded_opportunities": 887,
     "per_model_alpha": 0.0033333333333333335,
-    "per_premise_alpha": 5.656108597285068e-05,
-    "full_search_alpha": 5.656108597285068e-05
+    "per_premise_alpha": 0.000056369785794813985,
+    "full_search_alpha": 0.000056369785794813985
   },
   "instruments": [
     "BTCUSDT",
@@ -291,7 +291,7 @@
   "budget": "one evaluator pass per cell; 10 primary cells; no retune or variant after a result",
   "preregistered_at": "2026-12-18T00:00:00Z",
   "experiment_ledger": {
-    "ledger": "config/research/PROGRAM-2026-12-17-01/experiment-ledger.json",
+    "ledger": "config/research/PROGRAM-2026-12-17-01/experiment-ledger-v2.json",
     "config_hash": "sha256:1ba3dcf3afcd4729d4e9b2c4616826ad7364c1cba64731b5da42ae6167ba8832",
     "code_hash": "sha256:1a9595a6000283fb214657c344f8be0190993ec12827c66cdfdda21185a21bc0"
   }

@@ -451,3 +451,116 @@ fn event_verdicts_require_a_present_random_control() {
         json!("fail")
     );
 }
+
+#[test]
+fn direct_evaluator_state_filters_fail_closed_and_preserve_valid_filters() {
+    let root = fixture();
+    let claims = root.join("claims.json");
+    fs::write(
+        &claims,
+        r#"{"schema":"quantrule.validation/v2","version":"test","claims":[
+            {"id":"signal.ema_pair_cross","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"state_column":"poc_distance_atr"},
+            {"id":"mixed_state","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"state_column":"poc_distance_atr","state_values":[0.2],"state_min":0.0},
+            {"id":"inverted_bounds","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"state_column":"poc_distance_atr","state_min":1.0,"state_max":0.0},
+            {"id":"empty_values","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"state_column":"poc_distance_atr","state_values":[]},
+            {"id":"string_values","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"state_column":"poc_distance_atr","state_values":["x"]},
+            {"id":"values_without_column","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"state_values":[0.2]}
+        ]}"#,
+    )
+    .expect("claims");
+    for (id, expected) in [
+        (
+            "signal.ema_pair_cross",
+            "needs state_values or a state bound",
+        ),
+        (
+            "mixed_state",
+            "must not mix state_values with state_min/state_max",
+        ),
+        ("inverted_bounds", "state_min must not exceed state_max"),
+        ("empty_values", "non-empty numeric list"),
+        ("string_values", "non-empty numeric list"),
+        ("values_without_column", "require state_column"),
+    ] {
+        let out = root.join(id);
+        let error = run(&args_with_claims(&root, id, &out, &claims))
+            .expect_err("malformed state filter must be rejected");
+        assert!(error.contains(expected), "{id}: {error}");
+    }
+    let valid_claims = root.join("valid-claims.json");
+    fs::write(
+        &valid_claims,
+        r#"{"schema":"quantrule.validation/v2","version":"test","claims":[
+            {"id":"signal.ema_pair_cross","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"state_column":"poc_distance_atr","state_values":[0.2]}
+        ]}"#,
+    )
+    .expect("valid claims");
+    let out = root.join("valid_float_values_out");
+    run(&args_with_claims(
+        &root,
+        "signal.ema_pair_cross",
+        &out,
+        &valid_claims,
+    ))
+    .expect("valid numeric state filter must evaluate");
+}
+
+#[test]
+fn non_event_campaign_control_is_deterministic_and_available_for_magnitude_and_risk() {
+    let entries: Vec<Entry> = (0..200)
+        .map(|index| Entry {
+            bundle: 0,
+            bar: index,
+            value: index as f64,
+            outcome: index as f64 * 0.1,
+        })
+        .collect();
+    let magnitude = Claim {
+        id: "magnitude".to_owned(),
+        subject: "ema".to_owned(),
+        kind: "indicator".to_owned(),
+        claim_type: "magnitude".to_owned(),
+        metric: "range_atr".to_owned(),
+        horizon: 20,
+        target_atr: None,
+        stop_atr: None,
+        baseline: Some("unconditional".to_owned()),
+        source_column: Some("range_expansion".to_owned()),
+        target_claim: None,
+        state_column: None,
+        state_all: None,
+        state_values: None,
+        state_min: None,
+        state_max: None,
+        min_effect: Some(0.1),
+        calibration: None,
+        expected_direction: "increase".to_owned(),
+    };
+    let first = effect_for(&magnitude, &entries, &entries, 0, 100);
+    let second = effect_for(&magnitude, &entries, &entries, 0, 100);
+    assert_eq!(first.random_p, second.random_p);
+    let p_value = first.random_p.expect("non-event magnitude control p-value");
+    assert!(p_value <= 0.05, "perfect monotone control p={p_value}");
+    assert_eq!(
+        verdict_for_campaign(
+            &magnitude, &entries, &first, first.lcb, first.ucb, None, None, 0.05
+        ),
+        json!("pass")
+    );
+
+    let risk = Claim {
+        claim_type: "risk".to_owned(),
+        metric: "realized_range_atr".to_owned(),
+        calibration: Some(json!({"target_coverage": 0.5})),
+        ..magnitude.clone()
+    };
+    let risk_effect = effect_for(&risk, &entries, &entries, 0, 100);
+    let risk_p = risk_effect
+        .random_p
+        .expect("non-event risk control p-value");
+    assert!(risk_p <= 0.05, "perfect monotone risk control p={risk_p}");
+    assert_eq!(
+        risk_effect.random_p,
+        effect_for(&risk, &entries, &entries, 0, 100).random_p
+    );
+}

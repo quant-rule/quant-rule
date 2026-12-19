@@ -362,9 +362,13 @@ All 150 premises have final dispositions. The 37 blocked/unresolved remaining ce
 
 ## 7. Version 3 reconciliation and committed evidence
 
-Programme version 3 (migration `0041_programme_search_space_v3`) records the
-full recorded search ledger correction `0.05/884 = 0.00005656108597285068`
-across all 15 protocols, `claims.json`, and the programme decision records.
+Programme version 3 (migration `0041_programme_search_space_v3`) recorded the
+884-opportunity envelope at `0.05/884 = 0.00005656108597285068`.
+Programme version 4 (migration `0042_programme_search_space_v4`) supersedes
+that accounting with the complete 887-opportunity envelope
+(`0.05/887 = 0.000056369785794813985`, including all three prior
+`PROGRAM-2026-12-14-01` cells) across all 15 protocols, `claims.json`, and the
+programme decision records.
 The historical raw claim results under
 `docs/reports/2026-12-18/model-premise-results/` were generated with the
 original 150-cell alpha; all 147 remaining-wave registered claims have

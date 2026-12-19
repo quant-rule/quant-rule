@@ -290,10 +290,7 @@ fn claim_state_clauses(claim: &Claim) -> Result<Vec<GateClause>, String> {
     }
     Ok(vec![GateClause {
         column: column.to_owned(),
-        values: claim
-            .state_values
-            .as_ref()
-            .map(|values| values.iter().map(|value| *value as f64).collect()),
+        values: claim.state_values.clone(),
         min_value: claim.state_min,
         max_value: claim.state_max,
         min_exclusive: false,
