@@ -45,4 +45,14 @@ Excluded:
 | FD-03 | Dossier Markdown/PDF | `ASSESS-2026-12-18-01.md` and `.pdf` exist non-empty; assessments checker passes | `qr-governance assessment build --manifest docs/assessments/2026-12-18/dossier/ASSESS-2026-12-18-01.manifest.json`; `qr-governance check --checker assessments` | Pass | Built 12M Markdown / 95M PDF from 816 included files; build record hashes and page count recorded; `check --checker assessments` and `check --all` passed | Pass | Sequential same-agent verifier | 2026-12-19 | Not sent; no external diagnosis claimed |
 | FD-04 | No-gap audit | Fresh-context subagent audits final tree, dossier, master plan, and closure evidence; report recorded; findings resolved | report `docs/reports/2026-12-19/final-no-gap-audit.md` | Approve/no gaps | Fresh-context subagent audit returned Approve with no Critical/Major findings; minor row/bookkeeping findings reconciled in this record; not external human audit | Pass | Fresh-context subagent | 2026-12-19 | Not external human audit |
 | FD-05 | Master plan and records | Baseline `f4fe2c96` and final snapshot recorded; `VR-01`..`VR-25` complete; assessments index/changelog/AI log updated | master plan review; checkers | Pass | Master plan baseline/snapshot/WP6-V1/VR rows, `docs/assessments/README.md`, CHANGELOG, and AI log updated; governance checks pass | Pass | Sequential same-agent verifier | 2026-12-19 | No new claim/baseline/release claim |
-| FD-06 | Gate, merge, cleanup | fmt/governance/full gate/CI pass; PR merged; worktree and local/remote branch removed | `cargo fmt --all -- --check`, `tools/gate.sh`, CI, `git worktree list`, `qr-governance worktree check` | Pass | `cargo fmt --all -- --check`, `check --all`, and full `tools/gate.sh` passed with worktree-local target; PR CI/merge/cleanup follow this verified closure row | Pass | Sequential same-agent verifier | 2026-12-19 | Not independent |
+| FD-06 | Gate, merge, cleanup | fmt/governance/full gate/CI pass; PR merged; worktree and local/remote branch removed | `cargo fmt --all -- --check`, `tools/gate.sh`, CI, `git worktree list`, `qr-governance worktree check` | Pass | `cargo fmt --all -- --check`, `check --all`, and full `tools/gate.sh` passed with worktree-local target; PR #1739 CI/merge/cleanup completed | Pass | Sequential same-agent verifier | 2026-12-19 | Not independent |
+
+## Addendum — 2026-12-19 VR reconciliation
+
+The `Final closure reconciliation — VR-01..VR-25` table merged with this package
+was a reconstruction with different row meanings from the approved master plan
+text. It is superseded by the authoritative checklist and human decision
+addendum recorded in `docs/execution-plans/2026-12-19/reconcile-master-vr.md`
+and `docs/governance/2026-12-19/final-closure-decision-addendum.md`. FD-03,
+FD-04, and FD-06 evidence remains valid; the dossier stays `draft` with human
+review/acceptance recorded and no expert send/diagnosis.
