@@ -3,6 +3,7 @@
 //! The module turns the run configuration and the selected spec into the
 //! provenance record. It hashes panel sources but does not write the bundle.
 
+use std::ffi::OsString;
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 
@@ -252,7 +253,8 @@ pub fn panel_provenance(
 /// # Errors
 ///
 /// Returns a message when the source is empty, absolute, or uses a parent,
-/// current, or root component that could escape the spec directory.
+/// current, or root component, or when the resolved target (including a
+/// symlink) escapes the spec directory.
 pub fn resolve_spec_path(spec_path: &Path, source: &str) -> Result<PathBuf, String> {
     if source.trim().is_empty() {
         return Err("a panel source path is empty".to_owned());
@@ -267,10 +269,42 @@ pub fn resolve_spec_path(spec_path: &Path, source: &str) -> Result<PathBuf, Stri
             "a panel source path must stay inside the spec directory: {source}"
         ));
     }
-    Ok(spec_path
-        .parent()
-        .unwrap_or_else(|| Path::new("."))
-        .join(path))
+    let base = spec_path.parent().unwrap_or_else(|| Path::new("."));
+    let base_canonical =
+        fs::canonicalize(base).map_err(|_| "a panel spec directory is not readable".to_owned())?;
+    let joined = base.join(path);
+    let resolved = canonicalize_with_missing_tail(&joined)
+        .map_err(|_| "a panel source path cannot be resolved".to_owned())?;
+    if !resolved.starts_with(&base_canonical) {
+        return Err(format!(
+            "a panel source path must stay inside the spec directory: {source}"
+        ));
+    }
+    Ok(resolved)
+}
+
+fn canonicalize_with_missing_tail(path: &Path) -> std::io::Result<PathBuf> {
+    let mut suffix: Vec<OsString> = Vec::new();
+    let mut probe = path.to_path_buf();
+    loop {
+        match fs::canonicalize(&probe) {
+            Ok(mut resolved) => {
+                for part in suffix.iter().rev() {
+                    resolved.push(part);
+                }
+                return Ok(resolved);
+            }
+            Err(error) => {
+                let Some(name) = probe.file_name().map(ToOwned::to_owned) else {
+                    return Err(error);
+                };
+                suffix.push(name);
+                if !probe.pop() {
+                    return Err(error);
+                }
+            }
+        }
+    }
 }
 
 pub(crate) fn config_files(config: &RunConfig) -> Vec<String> {

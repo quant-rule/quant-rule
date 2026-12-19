@@ -1,8 +1,8 @@
 # Multi-Model Final Closure — Verification Record
 
 - Date: 2026-12-19 (UTC)
-- Status: Verification complete on the final closure tree; dossier snapshot and
-  merge/cleanup gates remain
+- Status: Implementation verification passed; fresh-context audit
+  remediation and re-review, dossier snapshot, and merge/cleanup gates remain
 - Plan: [`multi-model-final-closure.md`](../../execution-plans/2026-12-19/multi-model-final-closure.md)
 - Decision record: [`multi-model-final-closure-decisions.md`](../../governance/2026-12-19/multi-model-final-closure-decisions.md)
 - Claim type: Behaviour Claim / verification record
@@ -20,15 +20,15 @@ frozen.
 
 | Item | Change | Verification |
 |---|---|---|
-| G1 | Direct evaluator rejects missing state conditions, empty/non-numeric values, mixed values and bounds, and inverted bounds; numeric state types aligned across claim/prediction/condition parsers | `cargo test -p quantrule-governance --lib` — 406 passed; targeted `improvement::model_claim` — 38 passed |
-| G2 | Deterministic seeded permutation controls populated for non-event magnitude/context/risk claims | `non_event_campaign_control_is_deterministic_and_available_for_magnitude_and_risk` passed with perfect monotone magnitude/risk controls and repeat determinism |
+| G1 | Direct evaluator rejects missing state conditions, empty/non-numeric values, mixed values and bounds, inverted bounds, event `state_all`, and mixed `state_column`/`state_all`; numeric state types aligned across claim/prediction/condition parsers | `cargo test -p quantrule-governance --lib` — 411 passed; targeted `improvement::model_claim` negative tests cover event `state_all` and mixed state-column/state_all |
+| G2 | Deterministic seeded permutation controls populated for non-event magnitude/risk claims; `control_draws` raises draws so the plus-one p-value floor can reach the corrected alpha | `non_event_campaign_control_is_deterministic_and_available_for_magnitude_and_risk` plus `non_event_campaign_control_reaches_the_full_search_alpha` passed: at `0.05/887` with 2,000 requested draws the effective draw floor resolves pass/fail magnitude controls and a risk control; historical raw result files unchanged |
 | G3 | Domain and cross-asset provenance use `TradingCalendar::canonical_token()` | `artifact::model_bundle` tests — 36 passed; canonical session assertion added; price-core fixture test passed |
-| G4 | Panel source paths restricted to normal relative components inside the spec directory; absolute/`..`/current-dir/symlink-escape paths rejected; test fixture uses a copied relative file | `config::spec::v2` tests — 11 passed; `provenance` tests — 5 passed; `report_spec_isolation` — 2 passed |
+| G4 | Panel source paths restricted to normal relative components inside the spec directory; canonical resolution rejects absolute, parent-traversing, current-dir, and symlink-escaping paths; shell fixture uses a confined path | `config` tests — 140 passed; `artifact::model_bundle` — 36 passed including symlink-escape unit test; `report_spec_isolation` — 3 passed including real symlink escape; public-submission selection rejection remains |
 | G5 | `close_location_volume_pressure` docs synchronized to `mean(volume, 5)`; construct status current | `qr-governance check --all` passed; registry/contracts synchronized |
 | G6 | `V01–V40` traceability exists at `multi-model-gap-closure.md:135`; master VR/decision addendum cross-linked and reconciled | `qr-governance check --all` passed; document review |
 | G7 | v2.2.1 plan set `Verified`; 2026-12-16 historical plans noted; stale later-wave/prerequisiteness text removed; status-reconciliation record added | `qr-governance check --all` passed; status scan recorded in `docs/governance/2026-12-19/status-reconciliation.md` |
 | G8 | `rvol_time_of_day` documented/tested as UTC time-of-day slots; `time_of_day_baseline` and `calendar_seasonality_baseline` as session-timezone baselines | New UTC-slot and London DST tests passed; `per_row_extended_indicators` 67 passed |
-| D-FIX-1/2 | Programme version 4 migration 0042; 129 prior cells (3 + 10 + 90 + 26), 887 opportunities, alpha `0.05/887 = 0.000056369785794813985`; ledger v2 with 279 entries; 447 legacy records bound by SHA-256; v1 ledger frozen | Evidence-service migration tests 22 passed; `migration_contract` 5 passed; governance tests 406 passed; live Postgres migration 0042 applied |
+| D-FIX-1/2 | Programme version 4 migration 0042; 129 prior cells (3 + 10 + 90 + 26), 887 opportunities, alpha `0.05/887 = 0.000056369785794813985`; ledger v2 with 279 entries; 447 legacy records bound by SHA-256; v1 ledger frozen; prior cell IDs validated against prior programme/claims records | Evidence-service migration tests 22 passed; `migration_contract` 5 passed; governance tests 411 passed (including ledger negative tests for wrong count, duplicate/unknown prefix, missing legacy ledger, hash mismatch); live Postgres migration 0042 applied |
 
 ## 3. Gate and build evidence
 
@@ -70,6 +70,10 @@ frozen.
   remain closed.
 - The refreshed expert dossier is built separately from this record and
   remains a human send/diagnosis gate.
+- The fresh-context review at commit `5da4ee1a` returned findings; remediation
+  is recorded in
+  [`multi-model-final-closure-review.md`](multi-model-final-closure-review.md)
+  and a fresh re-review is recorded before the dossier snapshot.
 
 ## 5. Residual boundaries
 

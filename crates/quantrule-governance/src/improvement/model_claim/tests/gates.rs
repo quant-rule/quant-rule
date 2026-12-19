@@ -464,7 +464,9 @@ fn direct_evaluator_state_filters_fail_closed_and_preserve_valid_filters() {
             {"id":"inverted_bounds","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"state_column":"poc_distance_atr","state_min":1.0,"state_max":0.0},
             {"id":"empty_values","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"state_column":"poc_distance_atr","state_values":[]},
             {"id":"string_values","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"state_column":"poc_distance_atr","state_values":["x"]},
-            {"id":"values_without_column","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"state_values":[0.2]}
+            {"id":"values_without_column","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"state_values":[0.2]},
+            {"id":"event_state_all","kind":"event","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"state_all":[{"column":"adx_regime","values":[1]}]},
+            {"id":"mixed_column_and_state_all","kind":"indicator","claim_type":"context","metric":"interaction_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"signal.ema_pair_cross","state_column":"adx_regime","state_all":[{"column":"adx_regime","values":[1]}]}
         ]}"#,
     )
     .expect("claims");
@@ -481,6 +483,14 @@ fn direct_evaluator_state_filters_fail_closed_and_preserve_valid_filters() {
         ("empty_values", "non-empty numeric list"),
         ("string_values", "non-empty numeric list"),
         ("values_without_column", "require state_column"),
+        (
+            "event_state_all",
+            "state_all is not supported on an event claim",
+        ),
+        (
+            "mixed_column_and_state_all",
+            "must not mix state_column with state_all",
+        ),
     ] {
         let out = root.join(id);
         let error = run(&args_with_claims(&root, id, &out, &claims))
@@ -563,4 +573,96 @@ fn non_event_campaign_control_is_deterministic_and_available_for_magnitude_and_r
         risk_effect.random_p,
         effect_for(&risk, &entries, &entries, 0, 100).random_p
     );
+}
+
+#[test]
+fn non_event_campaign_control_reaches_the_full_search_alpha() {
+    let entries: Vec<Entry> = (0..200)
+        .map(|index| Entry {
+            bundle: 0,
+            bar: index,
+            value: index as f64,
+            outcome: index as f64 * 0.1,
+        })
+        .collect();
+    let magnitude = Claim {
+        id: "magnitude".to_owned(),
+        subject: "ema".to_owned(),
+        kind: "indicator".to_owned(),
+        claim_type: "magnitude".to_owned(),
+        metric: "range_atr".to_owned(),
+        horizon: 20,
+        target_atr: None,
+        stop_atr: None,
+        baseline: Some("unconditional".to_owned()),
+        source_column: Some("range_expansion".to_owned()),
+        target_claim: None,
+        state_column: None,
+        state_all: None,
+        state_values: None,
+        state_min: None,
+        state_max: None,
+        min_effect: Some(0.1),
+        calibration: None,
+        expected_direction: "increase".to_owned(),
+    };
+    let alpha = 0.05 / 887.0;
+    let draws = crate::research::eval::control_draws(2_000, alpha);
+    assert!(draws >= 17_739, "draws={draws}");
+    assert!(1.0 / (draws as f64 + 1.0) <= alpha);
+    let z = crate::research::stats::inverse_normal_cdf(1.0 - alpha / 2.0);
+
+    let pass_effect = effect_for(&magnitude, &entries, &entries, 0, draws);
+    let pass_p = pass_effect.random_p.expect("full-search magnitude p-value");
+    assert!(pass_p <= alpha, "p={pass_p} alpha={alpha}");
+    let (pass_lcb, pass_ucb) = corrected_contrast_bounds(&pass_effect, z);
+    assert_eq!(
+        verdict_for_campaign(
+            &magnitude,
+            &entries,
+            &pass_effect,
+            pass_lcb,
+            pass_ucb,
+            None,
+            None,
+            alpha
+        ),
+        json!("pass")
+    );
+
+    let reversed: Vec<Entry> = (0..200)
+        .map(|index| Entry {
+            bundle: 0,
+            bar: index,
+            value: index as f64,
+            outcome: (199 - index) as f64 * 0.1,
+        })
+        .collect();
+    let fail_effect = effect_for(&magnitude, &reversed, &reversed, 0, draws);
+    let fail_p = fail_effect.random_p.expect("full-search magnitude p-value");
+    assert!(fail_p > alpha, "p={fail_p} alpha={alpha}");
+    let (fail_lcb, fail_ucb) = corrected_contrast_bounds(&fail_effect, z);
+    assert_eq!(
+        verdict_for_campaign(
+            &magnitude,
+            &reversed,
+            &fail_effect,
+            fail_lcb,
+            fail_ucb,
+            None,
+            None,
+            alpha
+        ),
+        json!("fail")
+    );
+
+    let risk = Claim {
+        claim_type: "risk".to_owned(),
+        metric: "realized_range_atr".to_owned(),
+        calibration: Some(json!({"target_coverage": 0.5})),
+        ..magnitude
+    };
+    let risk_effect = effect_for(&risk, &entries, &entries, 0, draws);
+    let risk_p = risk_effect.random_p.expect("full-search risk p-value");
+    assert!(risk_p <= alpha, "risk p={risk_p} alpha={alpha}");
 }

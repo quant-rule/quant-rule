@@ -33,7 +33,11 @@
   `docs/governance/2026-12-19/multi-model-final-closure-decisions.md`.
 - `docs/model/2026-12-17/trend-research-wave.md` no longer states that later
   waves are pending; all fifteen waves are recorded closed with no accepted
-  claim or baseline.
+  claim or baseline. `docs/architecture/model-portfolio.md`,
+  `docs/model/2026-12-17/multi-model-contracts.md`, and
+  `docs/improvement/programmes.md` state the same closed/no-accepted-claim
+  disposition; the 2026-12-17 execution plans carry dated historical
+  qualifiers for their pending-era statements.
 - The `V01–V40` traceability table exists at
   `docs/execution-plans/2026-12-19/multi-model-gap-closure.md:135`; the master
   closure checklist remains `VR-01..VR-25` and is linked from

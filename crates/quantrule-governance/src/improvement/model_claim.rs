@@ -12,7 +12,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 
-use super::{feasibility, model_eval, model_prediction, store};
+use super::{feasibility, model_prediction, store};
+use crate::research::eval;
 use crate::research::stats::inverse_normal_cdf;
 use interaction::evaluate_interaction;
 use outcomes::{READING_METRICS, outcome_for};
@@ -344,8 +345,10 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
         .get("state_all")
         .cloned()
         .filter(|value| !value.is_null());
+    let kind = text("kind").unwrap_or_default();
     validate_state_filter(
         &args.claim_id,
+        &kind,
         state_column.as_deref(),
         state_values.as_deref(),
         state_min,
@@ -355,7 +358,7 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
     Ok(Claim {
         id: args.claim_id.clone(),
         subject: text("subject").unwrap_or_else(|| args.claim_id.clone()),
-        kind: text("kind").unwrap_or_default(),
+        kind,
         claim_type,
         metric: text("metric").unwrap_or_default(),
         horizon: horizon as i64,
@@ -465,10 +468,11 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
         .iter()
         .flat_map(|bundle| bundle.all_entries.clone())
         .collect();
-    let effect = effect_for(claim, &entries, &all_entries, args.seed, args.random_draws);
-    let verdict = verdict_for(claim, &entries, &effect);
     let alpha = 0.05;
     let corrected_alpha = alpha / args.primary_cells as f64;
+    let random_draws = eval::control_draws(args.random_draws, corrected_alpha);
+    let effect = effect_for(claim, &entries, &all_entries, args.seed, random_draws);
+    let verdict = verdict_for(claim, &entries, &effect);
     let z_corrected = inverse_normal_cdf(1.0 - corrected_alpha / 2.0);
     let (effect_lcb_corrected, effect_ucb_corrected) =
         corrected_contrast_bounds(&effect, z_corrected);
@@ -478,7 +482,7 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
                 &entries,
                 claim.horizon,
                 args.seed,
-                args.random_draws,
+                random_draws,
                 corrected_alpha / 2.0,
             )
         } else {
@@ -494,7 +498,7 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
         top_bottom_ratio_lcb_corrected,
         corrected_alpha,
     );
-    Ok(json!({
+    let mut document = json!({
         "schema": SCHEMA,
         "claim_id": claim.id,
         "claim_type": claim.claim_type,
@@ -549,82 +553,28 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
             "Rank and ratio metrics are descriptive; the calibration threshold is the pre-registered criterion.",
             "A missing reading or a non-positive ATR yields no entry, not a fabricated zero."
         ]
-    }))
+    });
+    if let Some(object) = document.as_object_mut() {
+        object.insert("random_draws".to_owned(), json!(random_draws));
+        object.insert(
+            "random_draws_requested".to_owned(),
+            json!(args.random_draws),
+        );
+        if random_draws != args.random_draws
+            && let Some(limitations) = object.get_mut("limitations").and_then(Value::as_array_mut)
+        {
+            limitations.push(json!(
+                "Permutation draws were raised to the minimum resolution required by the corrected alpha."
+            ));
+        }
+    }
+    Ok(document)
 }
 
 struct BundleData {
     name: String,
     entries: Vec<Entry>,
     all_entries: Vec<Entry>,
-}
-
-fn read_readings(path: &Path, timeframe: Option<i64>) -> Result<Vec<Row>, String> {
-    let (header, rows) = read_csv(&path.join("readings.csv"))?;
-    let index = |name: &str| header.iter().position(|field| field == name);
-    let (Some(tf), Some(bar), Some(close), Some(high), Some(low)) = (
-        index("timeframe_secs"),
-        index("bar"),
-        index("close"),
-        index("high"),
-        index("low"),
-    ) else {
-        return Err(format!(
-            "{}: readings header is missing required columns",
-            path.display()
-        ));
-    };
-    let Some(timestamp) = index("timestamp") else {
-        return Err(format!(
-            "{}: readings header is missing required timestamp column",
-            path.display()
-        ));
-    };
-    let atr = index("atr");
-    let mut values = Vec::new();
-    for row in rows {
-        let (Ok(timeframe_value), Ok(bar_value), Ok(close_value), Ok(high_value), Ok(low_value)) = (
-            row.get(tf).map_or("", String::as_str).parse::<i64>(),
-            row.get(bar).map_or("", String::as_str).parse::<i64>(),
-            row.get(close).map_or("", String::as_str).parse::<f64>(),
-            row.get(high).map_or("", String::as_str).parse::<f64>(),
-            row.get(low).map_or("", String::as_str).parse::<f64>(),
-        ) else {
-            continue;
-        };
-        if timeframe.is_some_and(|timeframe| timeframe != timeframe_value) {
-            continue;
-        }
-        let mut fields = BTreeMap::new();
-        for (index, column) in header.iter().enumerate() {
-            if let Some(value) = row.get(index) {
-                fields.insert(column.clone(), value.clone());
-            }
-        }
-        values.push(Row {
-            bar: bar_value,
-            timestamp: row.get(timestamp).and_then(|value| value.parse().ok()),
-            timeframe_secs: timeframe_value,
-            close: close_value,
-            high: high_value,
-            low: low_value,
-            atr: atr
-                .and_then(|index| row.get(index))
-                .and_then(|value| value.parse().ok())
-                .filter(|value: &f64| value.is_finite() && *value > 0.0),
-            values: fields,
-        });
-    }
-    let timeframe_secs = timeframe
-        .or_else(|| values.first().map(|row| row.timeframe_secs))
-        .unwrap_or(0);
-    let shape: Vec<(i64, Option<i64>)> =
-        values.iter().map(|row| (row.bar, row.timestamp)).collect();
-    model_eval::validate_series(
-        &format!("{}/readings.csv", path.display()),
-        timeframe_secs,
-        &shape,
-    )?;
-    Ok(values)
 }
 
 fn indicator_entries(
@@ -961,37 +911,17 @@ fn event_code(registry: &Path, id: &str) -> Result<u64, String> {
         .ok_or_else(|| format!("event {id} is not registered"))
 }
 
-fn read_csv(path: &Path) -> Result<(Vec<String>, Vec<Vec<String>>), String> {
-    let text = fs::read_to_string(path)
-        .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
-    let mut lines = text.lines();
-    let header = lines
-        .next()
-        .unwrap_or("")
-        .split(',')
-        .map(|value| value.trim().trim_matches('"').to_owned())
-        .collect();
-    Ok((
-        header,
-        lines
-            .map(|line| {
-                line.split(',')
-                    .map(|value| value.trim().trim_matches('"').to_owned())
-                    .collect()
-            })
-            .collect(),
-    ))
-}
-
 mod claim_loader;
 mod direction;
 mod interaction;
 mod outcomes;
 mod output;
+mod readers;
 mod state;
 mod stats;
 mod verdict;
 
+use readers::{read_csv, read_readings};
 use state::validate_state_filter;
 use verdict::{corrected_contrast_bounds, risk_stability, verdict_for, verdict_for_campaign};
 

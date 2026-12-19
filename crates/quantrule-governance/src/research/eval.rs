@@ -79,6 +79,39 @@ pub fn cluster_stats(entries: &[(usize, i64, bool)], horizon: i64) -> ClusterSta
     }
 }
 
+/// Minimum permutation draws needed for the plus-one Monte Carlo p-value
+/// `(1 + extreme) / (draws + 1)` to reach `alpha`.
+///
+/// Returns `None` when `alpha` is not a positive finite probability.
+#[must_use]
+pub fn minimum_control_draws(alpha: f64) -> Option<usize> {
+    if !alpha.is_finite() || alpha <= 0.0 {
+        return None;
+    }
+    if alpha >= 1.0 {
+        return Some(0);
+    }
+    let target = (1.0 / alpha).ceil();
+    if target > usize::MAX as f64 {
+        return Some(usize::MAX);
+    }
+    let mut draws = (target as usize).saturating_sub(1);
+    while draws < usize::MAX && 1.0 / (draws as f64 + 1.0) > alpha {
+        draws += 1;
+    }
+    Some(draws)
+}
+
+/// Raise a positive requested draw count to the resolution required by
+/// `alpha`; zero keeps controls disabled.
+#[must_use]
+pub fn control_draws(requested: usize, alpha: f64) -> usize {
+    if requested == 0 {
+        return 0;
+    }
+    minimum_control_draws(alpha).map_or(requested, |minimum| requested.max(minimum))
+}
+
 /// One-sided control p-value.
 #[must_use]
 pub fn control_p(observed: f64, draws: &[Option<f64>]) -> Option<f64> {
@@ -147,6 +180,18 @@ mod tests {
         let draws = vec![Some(0.1), None, Some(0.5), Some(0.9)];
         assert_eq!(percentile(&draws, 0.5), Some(0.5));
         assert_eq!(control_p(0.5, &draws), Some(3.0 / 4.0));
+    }
+
+    #[test]
+    fn control_draws_reach_the_corrected_alpha_resolution() {
+        let alpha = 0.05 / 887.0;
+        let draws = control_draws(2_000, alpha);
+        assert!(draws >= 17_739, "draws={draws}");
+        assert!(1.0 / (draws as f64 + 1.0) <= alpha);
+        assert_eq!(control_draws(0, alpha), 0);
+        assert_eq!(minimum_control_draws(0.0), None);
+        assert_eq!(minimum_control_draws(f64::NAN), None);
+        assert_eq!(minimum_control_draws(1.0), Some(0));
     }
 
     #[test]

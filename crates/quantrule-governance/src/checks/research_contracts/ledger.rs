@@ -4,9 +4,10 @@
 //! history can grow without exceeding the source file-size limit.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
 use std::path::Path;
 
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::report::Diagnostic;
 
@@ -21,6 +22,8 @@ const PRIOR_PREFIXES: [(&str, &str, usize); 4] = [
     ("EXP-PROGRAM-2026-12-16-01-", "PROGRAM-2026-12-16-01", 26),
 ];
 const EXPECTED_LEDGER_ENTRIES: usize = 279;
+
+type PriorCells = BTreeMap<&'static str, BTreeMap<String, Value>>;
 
 pub(super) fn check(
     path: &Path,
@@ -85,6 +88,8 @@ pub(super) fn check(
         ));
     }
     let mut prior_counts: BTreeMap<&str, usize> = BTreeMap::new();
+    let prior = prior_cells(root, diagnostics);
+    let mut seen_prior: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut current_count = 0_usize;
     let mut seen_ids = BTreeSet::new();
     let mut ledger_cells = BTreeSet::new();
@@ -247,20 +252,22 @@ pub(super) fn check(
                     }
                 }
             }
-        } else if let Some((_, programme, _)) = PRIOR_PREFIXES
+        } else if let Some((prefix, programme, _)) = PRIOR_PREFIXES
             .iter()
             .find(|(prefix, _, _)| id.starts_with(prefix))
         {
             *prior_counts.entry(*programme).or_insert(0) += 1;
-            if let Some(payload) = payload
-                && payload.get("programme").and_then(Value::as_str) != Some(*programme)
-            {
-                diagnostics.push(finding(
-                    path,
-                    root,
-                    format!("{label} payload.programme must equal {programme}"),
-                ));
-            }
+            check_prior_entry(
+                path,
+                root,
+                programme,
+                prefix,
+                id,
+                payload,
+                &prior,
+                &mut seen_prior,
+                diagnostics,
+            );
         } else {
             diagnostics.push(finding(
                 path,
@@ -279,6 +286,18 @@ pub(super) fn check(
                     "ledger must contain {expected} {programme} entries, found {found} (prefix {prefix})"
                 ),
             ));
+        }
+        if let Some(expected_cells) = prior.get(programme) {
+            let seen = seen_prior.get(programme).cloned().unwrap_or_default();
+            for cell_id in expected_cells.keys() {
+                if !seen.contains(cell_id) {
+                    diagnostics.push(finding(
+                        path,
+                        root,
+                        format!("ledger has no entry for prior {programme} cell {cell_id}"),
+                    ));
+                }
+            }
         }
     }
     if current_count != 150 {
@@ -321,5 +340,467 @@ pub(super) fn check(
                 format!("ledger has no entry for programme premise {premise}"),
             ));
         }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn check_prior_entry(
+    path: &Path,
+    root: &Path,
+    programme: &str,
+    prefix: &str,
+    id: &str,
+    payload: Option<&serde_json::Map<String, Value>>,
+    prior: &PriorCells,
+    seen_prior: &mut BTreeMap<String, BTreeSet<String>>,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    let suffix = id.strip_prefix(prefix).unwrap_or("");
+    if suffix.trim().is_empty() {
+        diagnostics.push(finding(
+            path,
+            root,
+            format!("prior entry {id} has no cell suffix after {prefix}"),
+        ));
+        return;
+    }
+    seen_prior
+        .entry(programme.to_owned())
+        .or_default()
+        .insert(suffix.to_owned());
+    let Some(payload) = payload else {
+        return;
+    };
+    if payload.get("programme").and_then(Value::as_str) != Some(programme) {
+        diagnostics.push(finding(
+            path,
+            root,
+            format!("prior entry {id} payload.programme must equal {programme}"),
+        ));
+    }
+    if payload
+        .get("status")
+        .and_then(Value::as_str)
+        .is_none_or(|status| status.trim().is_empty())
+    {
+        diagnostics.push(finding(
+            path,
+            root,
+            format!("prior entry {id} is missing payload.status"),
+        ));
+    }
+    let Some(expected) = prior.get(programme).and_then(|cells| cells.get(suffix)) else {
+        if prior.contains_key(programme) {
+            diagnostics.push(finding(
+                path,
+                root,
+                format!("prior entry {id} names unknown {programme} cell {suffix}"),
+            ));
+        }
+        return;
+    };
+    match programme {
+        "PROGRAM-2026-12-14-01" => {
+            if let Some(cell_id) = payload.get("cell_id").and_then(Value::as_str)
+                && cell_id != suffix
+            {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("prior entry {id} payload.cell_id must equal {suffix}"),
+                ));
+            }
+            if let Some(config) = payload.get("config").and_then(Value::as_str)
+                && !root.join(config).is_file()
+            {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("prior entry {id} payload.config does not exist: {config}"),
+                ));
+            }
+        }
+        "PROGRAM-2026-12-15-01" | "PROGRAM-2026-12-15-02" => {
+            if payload.get("cell_id").and_then(Value::as_str) != Some(suffix) {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("prior entry {id} payload.cell_id must equal {suffix}"),
+                ));
+            }
+            if payload.get("subject").and_then(Value::as_str)
+                != expected.get("claim_id").and_then(Value::as_str)
+            {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("prior entry {id} payload.subject disagrees with {programme} claims"),
+                ));
+            }
+        }
+        "PROGRAM-2026-12-16-01" => {
+            if payload.get("cell_id").and_then(Value::as_str) != Some(suffix) {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("prior entry {id} payload.cell_id must equal {suffix}"),
+                ));
+            }
+            if payload.get("claim_id") != expected.get("claim_id") {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("prior entry {id} payload.claim_id disagrees with {programme} claims"),
+                ));
+            }
+            if payload.get("metric") != expected.get("metric") {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("prior entry {id} payload.metric disagrees with {programme} claims"),
+                ));
+            }
+        }
+        _ => {}
+    }
+}
+
+fn prior_cells(root: &Path, diagnostics: &mut Vec<Diagnostic>) -> PriorCells {
+    let base = root.join("config/research");
+    let mut all: PriorCells = BTreeMap::new();
+
+    let programme = "PROGRAM-2026-12-14-01";
+    let cells_dir = base.join(programme).join("cells");
+    let mut cells = BTreeMap::new();
+    match fs::read_dir(&cells_dir) {
+        Ok(entries) => {
+            let mut names: Vec<String> = entries
+                .flatten()
+                .filter(|entry| entry.path().is_dir())
+                .filter_map(|entry| entry.file_name().into_string().ok())
+                .collect();
+            names.sort();
+            for name in names {
+                cells.insert(name, json!({}));
+            }
+        }
+        Err(_) => diagnostics.push(finding(
+            &cells_dir,
+            root,
+            format!("cannot read prior {programme} cell records"),
+        )),
+    }
+    if cells.len() != 3 {
+        diagnostics.push(finding(
+            &cells_dir,
+            root,
+            format!(
+                "prior {programme} must declare 3 cells, found {}",
+                cells.len()
+            ),
+        ));
+    }
+    all.insert(programme, cells);
+
+    for (programme, expected_count) in [
+        ("PROGRAM-2026-12-15-01", 10_usize),
+        ("PROGRAM-2026-12-15-02", 90_usize),
+    ] {
+        let program_path = base.join(programme).join("program.json");
+        let claims_path = base.join(programme).join("claims.json");
+        let mut cells = BTreeMap::new();
+        match (
+            load(&program_path, root, "prior program.json"),
+            load(&claims_path, root, "prior claims.json"),
+        ) {
+            (Ok(program), Ok(claims)) => {
+                let claim_ids: BTreeSet<String> = claims
+                    .get("claims")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|claim| claim.get("id").and_then(Value::as_str))
+                    .map(str::to_owned)
+                    .collect();
+                for cell in program
+                    .get("cells")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                {
+                    let Some(cell_id) = cell.get("cell_id").and_then(Value::as_str) else {
+                        continue;
+                    };
+                    let Some(claim_id) = cell.get("claim_id").and_then(Value::as_str) else {
+                        continue;
+                    };
+                    if !claim_ids.contains(claim_id) {
+                        diagnostics.push(finding(
+                            &program_path,
+                            root,
+                            format!(
+                                "prior {programme} cell {cell_id} names claim {claim_id} absent from claims.json"
+                            ),
+                        ));
+                    }
+                    cells.insert(cell_id.to_owned(), json!({ "claim_id": claim_id }));
+                }
+            }
+            _ => diagnostics.push(finding(
+                &program_path,
+                root,
+                format!("cannot read prior programme records for {programme}"),
+            )),
+        }
+        if cells.len() != expected_count {
+            diagnostics.push(finding(
+                &program_path,
+                root,
+                format!(
+                    "prior {programme} must declare {expected_count} cells, found {}",
+                    cells.len()
+                ),
+            ));
+        }
+        all.insert(programme, cells);
+    }
+
+    let programme = "PROGRAM-2026-12-16-01";
+    let protocol_path = base.join(programme).join("protocol.json");
+    let claims_path = base.join(programme).join("claims.json");
+    let mut cells = BTreeMap::new();
+    match (
+        load(&protocol_path, root, "prior protocol.json"),
+        load(&claims_path, root, "prior claims.json"),
+    ) {
+        (Ok(protocol), Ok(claims)) => {
+            let claims_by_id: BTreeMap<String, (Option<String>, Option<String>)> = claims
+                .get("claims")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(|claim| {
+                    let claim_id = claim.get("claim_id").and_then(Value::as_str)?;
+                    Some((
+                        claim_id.to_owned(),
+                        (
+                            claim
+                                .get("cell_id")
+                                .and_then(Value::as_str)
+                                .map(str::to_owned),
+                            claim
+                                .get("metric")
+                                .and_then(Value::as_str)
+                                .map(str::to_owned),
+                        ),
+                    ))
+                })
+                .collect();
+            for cell in protocol
+                .get("cells")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+            {
+                let Some(cell_id) = cell.get("cell_id").and_then(Value::as_str) else {
+                    continue;
+                };
+                let Some(claim_id) = cell.get("claim_id").and_then(Value::as_str) else {
+                    continue;
+                };
+                let Some((claim_cell, metric)) = claims_by_id.get(claim_id) else {
+                    diagnostics.push(finding(
+                        &protocol_path,
+                        root,
+                        format!(
+                            "prior {programme} cell {cell_id} names claim {claim_id} absent from claims.json"
+                        ),
+                    ));
+                    continue;
+                };
+                if claim_cell.as_deref() != Some(cell_id) {
+                    diagnostics.push(finding(
+                        &protocol_path,
+                        root,
+                        format!(
+                            "prior {programme} cell {cell_id} disagrees with claims.json cell for {claim_id}"
+                        ),
+                    ));
+                }
+                cells.insert(
+                    cell_id.to_owned(),
+                    json!({ "claim_id": claim_id, "metric": metric }),
+                );
+            }
+        }
+        _ => diagnostics.push(finding(
+            &protocol_path,
+            root,
+            format!("cannot read prior programme records for {programme}"),
+        )),
+    }
+    if cells.len() != 26 {
+        diagnostics.push(finding(
+            &protocol_path,
+            root,
+            format!(
+                "prior {programme} must declare 26 cells, found {}",
+                cells.len()
+            ),
+        ));
+    }
+    all.insert(programme, cells);
+
+    all
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    use super::*;
+
+    fn temp_root(name: &str) -> std::path::PathBuf {
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let root = std::env::temp_dir().join(format!(
+            "qr-ledger-check-{name}-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("config/research/PROGRAM-2026-12-17-01"))
+            .expect("ledger fixture directory");
+        fs::write(root.join("result.json"), "{}").expect("result fixture");
+        root
+    }
+
+    fn hash(byte: char) -> String {
+        format!("sha256:{}", byte.to_string().repeat(64))
+    }
+
+    fn entry(id: &str, config_hash: &str, code_hash: &str) -> Value {
+        json!({
+            "schema": "quantrule.experiment-ledger-entry/v1",
+            "experiment_id": id,
+            "preregistered_at": "2026-12-18T00:00:00Z",
+            "config_hash": config_hash,
+            "code_hash": code_hash,
+            "partition": "model_dev",
+            "result_ref": "result.json",
+            "payload": { "premise_id": "P-01" }
+        })
+    }
+
+    fn ledger(entries: Vec<Value>) -> Value {
+        json!({
+            "schema": "quantrule.experiment-ledger/v1",
+            "version": 4,
+            "ledger_version": 2,
+            "entries_count": entries.len(),
+            "entries": entries,
+        })
+    }
+
+    fn run_check(
+        root: &std::path::Path,
+        ledger: &Value,
+        program: &Value,
+        charters: &BTreeMap<String, Value>,
+        hashes: &BTreeMap<String, (String, String)>,
+    ) -> Vec<String> {
+        let path = root.join("config/research/PROGRAM-2026-12-17-01/experiment-ledger-v2.json");
+        fs::write(&path, serde_json::to_string(ledger).expect("ledger JSON"))
+            .expect("ledger write");
+        let mut diagnostics = Vec::new();
+        check(&path, root, program, charters, hashes, &mut diagnostics);
+        diagnostics
+            .into_iter()
+            .map(|diagnostic| diagnostic.message)
+            .collect()
+    }
+
+    fn program() -> Value {
+        json!({ "experiment_ledger_contract": { "code_hash": hash('a') } })
+    }
+
+    #[test]
+    fn rejects_wrong_entry_count_and_missing_legacy_ledger() {
+        let root = temp_root("count");
+        let messages = run_check(
+            &root,
+            &ledger(Vec::new()),
+            &program(),
+            &BTreeMap::new(),
+            &BTreeMap::new(),
+        );
+        assert!(
+            messages
+                .iter()
+                .any(|message| message.contains("ledger must contain 279 entries, found 0"))
+        );
+        assert!(messages.iter().any(|message| {
+            message.contains("superseded experiment-ledger.json history must remain readable")
+        }));
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn rejects_duplicate_and_unknown_experiment_prefixes() {
+        let root = temp_root("prefix");
+        let messages = run_check(
+            &root,
+            &ledger(vec![
+                entry("EXP-UNKNOWN-01", &hash('b'), &hash('a')),
+                entry("EXP-UNKNOWN-01", &hash('b'), &hash('a')),
+                entry("EXP-PROGRAM-2026-12-17-01-P-01", &hash('b'), &hash('a')),
+            ]),
+            &program(),
+            &BTreeMap::new(),
+            &BTreeMap::new(),
+        );
+        assert!(
+            messages
+                .iter()
+                .any(|message| message.contains("unknown programme prefix"))
+        );
+        assert!(
+            messages
+                .iter()
+                .any(|message| message.contains("repeats experiment_id EXP-UNKNOWN-01"))
+        );
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn rejects_a_protocol_config_hash_mismatch() {
+        let root = temp_root("hash");
+        let mut charters = BTreeMap::new();
+        charters.insert(
+            "P-01".to_owned(),
+            json!({
+                "premise_id": "P-01",
+                "target_variable": "range_atr",
+                "null_hypothesis": "no effect",
+                "expected_direction": "increase",
+                "minimum_meaningful_effect": 0.1,
+            }),
+        );
+        let mut hashes = BTreeMap::new();
+        hashes.insert("P-01".to_owned(), (hash('1'), hash('a')));
+        let mut item = entry("EXP-PROGRAM-2026-12-17-01-P-01", &hash('2'), &hash('a'));
+        item["payload"] = json!({
+            "premise_id": "P-01",
+            "target_variable": "range_atr",
+            "null_hypothesis": "no effect",
+            "expected_direction": "increase",
+            "minimum_meaningful_effect": 0.1,
+        });
+        let messages = run_check(&root, &ledger(vec![item]), &program(), &charters, &hashes);
+        assert!(
+            messages
+                .iter()
+                .any(|message| message.contains("config_hash disagrees with protocol P-01"))
+        );
+        let _ = fs::remove_dir_all(root);
     }
 }

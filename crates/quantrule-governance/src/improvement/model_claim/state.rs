@@ -6,6 +6,7 @@
 
 pub(super) fn validate_state_filter(
     claim_id: &str,
+    claim_kind: &str,
     state_column: Option<&str>,
     state_values: Option<&[f64]>,
     state_min: Option<f64>,
@@ -16,6 +17,16 @@ pub(super) fn validate_state_filter(
     let min_present = state_min.is_some();
     let max_present = state_max.is_some();
     let has_condition = values_present || min_present || max_present;
+    if state_all && claim_kind == "event" {
+        return Err(format!(
+            "claim {claim_id} state_all is not supported on an event claim"
+        ));
+    }
+    if state_all && state_column.is_some() {
+        return Err(format!(
+            "claim {claim_id} must not mix state_column with state_all"
+        ));
+    }
     if state_all && has_condition {
         return Err(format!(
             "claim {claim_id} must not mix state_all with state_values or state_min/state_max"

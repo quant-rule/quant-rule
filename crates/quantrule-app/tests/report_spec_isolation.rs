@@ -30,6 +30,40 @@ fn output_dir(name: &str) -> PathBuf {
 }
 
 #[test]
+fn a_v2_panel_symlink_escaping_the_spec_directory_is_rejected() {
+    let config = fixture("config-run/run.json");
+    let state = fixture("state_m1.csv");
+    let template = fs::read_to_string(fixture("config-run/spec-v2.json"))
+        .expect("the v2 panel spec fixture is readable");
+    let out = output_dir("panel-symlink-escape");
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&state, out.join("state_m1.csv")).expect("panel symlink");
+    #[cfg(not(unix))]
+    fs::copy(&state, out.join("state_m1.csv")).expect("panel copy");
+    let mut spec: serde_json::Value =
+        serde_json::from_str(&template).expect("the spec fixture is JSON");
+    spec["panel"]["sources"]["BTC"] = serde_json::json!("state_m1.csv");
+    spec["panel"]["metadata"] = serde_json::json!({
+        "BTC": {"session_calendar": "utc-24x7"}
+    });
+    let spec_path = out.join("spec-v2-panel-symlink.json");
+    fs::write(&spec_path, serde_json::to_string(&spec).expect("spec JSON"))
+        .expect("the spec is written");
+    let error = match AppService::run_model_report(&ModelReportRequest {
+        config: &config,
+        spec: Some(&spec_path),
+        out: Some(&out),
+    }) {
+        Ok(_) => panic!("a symlink outside the spec directory was accepted"),
+        Err(error) => error,
+    };
+    assert!(
+        error.to_string().contains("stay inside the spec directory"),
+        "{error}"
+    );
+}
+
+#[test]
 fn a_v2_panel_session_calendar_uses_the_canonical_utc_24x7_token() {
     let config = fixture("config-run/run.json");
     let state = fixture("state_m1.csv");

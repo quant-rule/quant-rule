@@ -146,9 +146,9 @@ replication/stability, reproducibility, validator record, and human acceptance.
 Numerical thresholds are metric- and construct-specific and frozen before
 outcomes. Grade A/B never implies statistical independence between models.
 
-Wave-one and wave-two indicators are implemented with pending validation claims;
-no claim or baseline is accepted, no confirmation data is opened, and no
-production migration from `price-core` occurs.
+Wave-one and wave-two indicators are implemented; their validation waves were
+evaluated and closed with no accepted claim. No confirmation data is opened,
+and no production migration from `price-core` occurs.
 
 ## 6. Verification
 

@@ -19,7 +19,7 @@ findings G1–G8 and the ledger/verification omissions while keeping
 - Confirmed the audit findings: direct evaluator state-filter behavior,
   non-event campaign control `None` paths, Debug session provenance, panel path
   resolution, document drift, `V01–V40`/VR contradiction, stale status text,
-  timezone ambiguity, and the 126-vs-127 prior-cell count.
+  timezone ambiguity, and the 126-vs-129 prior-cell count.
 - Wrote this plan and log before implementation as required by repository
   governance.
 
@@ -34,8 +34,11 @@ findings G1–G8 and the ledger/verification omissions while keeping
   confinement; close_location formula and baseline-timezone contracts; V-table,
   stale-status and record reconciliation; programme version 4 and migration
   0042 (129 prior cells, 887 opportunities, alpha 0.05/887); 279-row
-  `experiment-ledger-v2.json`; and governance checker hardening with negative
-  coverage for search-space decomposition and ledger shape.
+  `experiment-ledger-v2.json`; `control_draws` adaptive draw resolution for the
+  corrected alpha; and governance checker hardening with negative tests for
+  search-space decomposition, ledger entry count, duplicate/unknown prefixes,
+  missing legacy ledger, protocol hash mismatch, and prior programme-cell
+  reconciliation.
 - Final implementation verification is recorded in
   `docs/reports/2026-12-19/multi-model-final-closure-validation.md`: full
   `tools/gate.sh` passed (fmt, clippy, workspace tests, rustdoc, governance,
@@ -44,8 +47,10 @@ findings G1–G8 and the ledger/verification omissions while keeping
   `sha256:553498932b69f59812a329ab2116c8d5303aa00f005887098ec74b887c02abd5`,
   live migration 0042 applied on a fresh stack, and the previous image
   rollback smoke returned healthy.
-- A fresh-context read-only audit was run against the final changes; its
-  result is recorded with this closure package. Verification remains
+- A fresh-context read-only audit was run against commit `5da4ee1a`; its
+  findings and the repository remediations are recorded in
+  `docs/reports/2026-12-19/multi-model-final-closure-review.md`; a fresh
+  re-review is recorded before the dossier snapshot. Verification remains
   sequential-agent plus fresh-context AI audit, not external human review.
 - No claim/baseline acceptance, confirmation partition access, production
   migration, deployment, or release tag was created.
@@ -65,5 +70,10 @@ findings G1–G8 and the ledger/verification omissions while keeping
   change for `rvol_time_of_day`, because the historical programme is closed and
   changing an indicator value would require a new implementation revision and
   re-validation.
+- Chose an adaptive permutation-draw floor (`control_draws`) over lowering the
+  corrected alpha or using a parametric shortcut, because the plus-one
+  permutation p-value cannot be smaller than `1/(draws+1)` and the campaign
+  correction must remain testable at `0.05/887`; the effective draw count is
+  recorded beside the requested count.
 - Did not claim external expert review; the refreshed dossier remains a human
   send/diagnosis gate.

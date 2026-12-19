@@ -162,8 +162,8 @@ A runtime artifact may exist before a model baseline is accepted. Computation
 identity (artifact hash and manifest/provenance) is separate from evidence
 acceptance (claim/baseline registry). The wave-one trend/volatility additions
 (`supertrend`, `ichimoku`, `bollinger_bands` MAD envelope,
-`chaikin_volatility`) are implemented with pending claims; existing formulas
-are unchanged, the legacy `price-core` path disables the additive wave gate, no
-confirmation data is consumed, and no claims or baselines are accepted. The risk/claim contract
-remains deterministic; statistics belongs to evaluation and grading, not to
-runtime model output.
+`chaikin_volatility`) are implemented and closed with no accepted claim;
+existing formulas are unchanged, the legacy `price-core` path disables the
+additive wave gate, no confirmation data is consumed, and no claims or
+baselines are accepted. The risk/claim contract remains deterministic;
+statistics belongs to evaluation and grading, not to runtime model output.
