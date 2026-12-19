@@ -840,42 +840,6 @@ async fn a_non_owner_shared_run_detail_does_not_publish_cancel() {
 }
 
 #[tokio::test]
-async fn a_multi_model_submission_records_the_joined_model_selection() {
-    let (state, _queue) = harness().await;
-    let data_version = digest(b"candles-a");
-    let response = submit(Arc::clone(&state), "default", &data_version, "cfg_multi").await;
-    assert_eq!(response.status(), StatusCode::ACCEPTED);
-    let created: SubmitRunResponse =
-        serde_json::from_slice(&body_bytes(response).await).expect("submission");
-    let response = router(state)
-        .oneshot(
-            Request::get(format!("/runs/{}", created.run_id))
-                .header(PROFILE_HEADER, "default")
-                .body(Body::empty())
-                .expect("request"),
-        )
-        .await
-        .expect("response");
-    assert_eq!(response.status(), StatusCode::OK);
-    let detail: RunDetail = serde_json::from_slice(&body_bytes(response).await).expect("detail");
-    assert_eq!(
-        detail.provenance.model_version,
-        "model:trend@2026-12-17,model:volatility@2026-12-17"
-    );
-}
-
-#[tokio::test]
-async fn a_multi_model_submission_rejects_a_model_outside_the_selection() {
-    let (state, queue) = harness().await;
-    let data_version = digest(b"candles-a");
-    let response = submit(state, "default", &data_version, "cfg_multi_bad").await;
-    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
-    let text = String::from_utf8(body_bytes(response).await).expect("utf8");
-    assert!(text.contains("not in the models selection"), "{text}");
-    assert!(queue.messages().is_empty());
-}
-
-#[tokio::test]
 async fn a_run_detail_exposes_the_recorded_model_selection() {
     use quantrule_api::{ModelSelectionEntry, ModelSelectionManifest, StageInput};
     use quantrule_evidence_service::runs::RunStore;

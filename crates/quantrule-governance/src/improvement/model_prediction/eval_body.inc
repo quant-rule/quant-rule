@@ -22,8 +22,35 @@ pub(super) fn load_state_gate(path: &str) -> Result<StateGate, String> {
         let Some(raw) = raw.as_object() else {
             return Err(format!("state gate all[{index}] must be an object"));
         };
-        let Some(column) = raw.get("column").and_then(Value::as_str).filter(|column| !column.trim().is_empty()) else {
-            return Err(format!("state gate all[{index}].column must be a non-empty reading name"));
+        for key in raw.keys() {
+            if ![
+                "column",
+                "values",
+                "min",
+                "max",
+                "min_exclusive",
+                "max_exclusive",
+                "match_prediction",
+                "oppose_prediction",
+                "match_column",
+                "oppose_column",
+            ]
+            .contains(&key.as_str())
+            {
+                return Err(format!(
+                    "state gate all[{index}] has unknown field {key}"
+                ));
+            }
+        }
+        let Some(column) = raw
+            .get("column")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|column| !column.is_empty())
+        else {
+            return Err(format!(
+                "state gate all[{index}].column must be a non-empty reading name"
+            ));
         };
         if !seen.insert(column.to_owned()) {
             return Err(format!("state gate column {column:?} is repeated"));
@@ -42,7 +69,8 @@ pub(super) fn load_state_gate(path: &str) -> Result<StateGate, String> {
                 None => Ok(None),
                 Some(value) => value
                     .as_str()
-                    .filter(|text| !text.trim().is_empty())
+                    .map(str::trim)
+                    .filter(|text| !text.is_empty())
                     .map(str::to_owned)
                     .map(Some)
                     .ok_or_else(|| {
@@ -52,10 +80,49 @@ pub(super) fn load_state_gate(path: &str) -> Result<StateGate, String> {
         };
         let match_column = string_column("match_column")?;
         let oppose_column = string_column("oppose_column")?;
-        let values = raw.get("values");
-        let minimum = raw.get("min").and_then(Value::as_f64);
-        let maximum = raw.get("max").and_then(Value::as_f64);
-        let has_value_condition = values.is_some() || minimum.is_some() || maximum.is_some();
+        let min_present = raw.contains_key("min");
+        let max_present = raw.contains_key("max");
+        let minimum = match raw.get("min") {
+            None => None,
+            Some(value) => Some(value.as_f64().ok_or_else(|| {
+                format!("state gate all[{index}].min must be a number")
+            })?),
+        };
+        let maximum = match raw.get("max") {
+            None => None,
+            Some(value) => Some(value.as_f64().ok_or_else(|| {
+                format!("state gate all[{index}].max must be a number")
+            })?),
+        };
+        let values: Option<Vec<i64>> = match raw.get("values") {
+            Some(values) => {
+                let entries = values.as_array().ok_or_else(|| {
+                    format!("state gate all[{index}].values must be a non-empty integer list")
+                })?;
+                if entries.is_empty() {
+                    return Err(format!(
+                        "state gate all[{index}].values must be a non-empty integer list"
+                    ));
+                }
+                let mut parsed = Vec::with_capacity(entries.len());
+                for value in entries {
+                    let number = value.as_i64().ok_or_else(|| {
+                        format!(
+                            "state gate all[{index}].values must be a non-empty integer list"
+                        )
+                    })?;
+                    parsed.push(number);
+                }
+                Some(parsed)
+            }
+            None => None,
+        };
+        if values.is_some() && (min_present || max_present) {
+            return Err(format!(
+                "state gate all[{index}] must not mix values with min/max"
+            ));
+        }
+        let has_value_condition = values.is_some() || min_present || max_present;
         let modes = usize::from(match_prediction)
             + usize::from(oppose_prediction)
             + usize::from(match_column.is_some())
@@ -66,41 +133,45 @@ pub(super) fn load_state_gate(path: &str) -> Result<StateGate, String> {
                 "state gate all[{index}] must choose exactly one of match_prediction, oppose_prediction, match_column, oppose_column, values, or bounds"
             ));
         }
-        if has_value_condition && raw.get("min_exclusive").is_some() && minimum.is_none() {
-            return Err(format!(
-                "state gate all[{index}].min_exclusive requires min"
-            ));
-        }
-        if has_value_condition && raw.get("max_exclusive").is_some() && maximum.is_none() {
-            return Err(format!(
-                "state gate all[{index}].max_exclusive requires max"
-            ));
-        }
-        let values: Option<Vec<i64>> = match values {
-            Some(values) => {
-                let values: Vec<i64> = values
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .filter_map(Value::as_i64)
-                    .collect();
-                if values.is_empty() {
+        let min_exclusive = match raw.get("min_exclusive") {
+            None => false,
+            Some(Value::Bool(value)) => {
+                if !min_present {
                     return Err(format!(
-                        "state gate all[{index}].values must be a non-empty integer list"
+                        "state gate all[{index}].min_exclusive requires min"
                     ));
                 }
-                Some(values)
+                *value
             }
-            None => None,
+            Some(_) => {
+                return Err(format!(
+                    "state gate all[{index}].min_exclusive must be a boolean"
+                ));
+            }
         };
-        let min_exclusive = raw
-            .get("min_exclusive")
-            .and_then(Value::as_bool)
-            .unwrap_or(false);
-        let max_exclusive = raw
-            .get("max_exclusive")
-            .and_then(Value::as_bool)
-            .unwrap_or(false);
+        let max_exclusive = match raw.get("max_exclusive") {
+            None => false,
+            Some(Value::Bool(value)) => {
+                if !max_present {
+                    return Err(format!(
+                        "state gate all[{index}].max_exclusive requires max"
+                    ));
+                }
+                *value
+            }
+            Some(_) => {
+                return Err(format!(
+                    "state gate all[{index}].max_exclusive must be a boolean"
+                ));
+            }
+        };
+        if let (Some(minimum), Some(maximum)) = (minimum, maximum)
+            && minimum > maximum
+        {
+            return Err(format!(
+                "state gate all[{index}].min must not exceed max"
+            ));
+        }
         clauses.push(StateClause {
             column: column.to_owned(),
             values,
@@ -148,23 +219,28 @@ fn state_clause_matches(
                 value.signum() == other.signum()
             };
     }
-    clause.values.as_ref().is_none_or(|values| {
+    let has_condition =
+        clause.values.is_some() || clause.min_value.is_some() || clause.max_value.is_some();
+    let values_ok = clause.values.as_ref().is_none_or(|values| {
         values
             .iter()
             .any(|candidate| (value - *candidate as f64).abs() < 1e-12)
-    }) && clause.min_value.is_none_or(|minimum| {
+    });
+    let min_ok = clause.min_value.is_none_or(|minimum| {
         if clause.min_exclusive {
             value > minimum
         } else {
             value >= minimum
         }
-    }) && clause.max_value.is_none_or(|maximum| {
+    });
+    let max_ok = clause.max_value.is_none_or(|maximum| {
         if clause.max_exclusive {
             value < maximum
         } else {
             value <= maximum
         }
-    })
+    });
+    has_condition && values_ok && min_ok && max_ok
 }
 
 fn state_matches_for(row: &Row, gate: &StateGate, direction: i64) -> bool {

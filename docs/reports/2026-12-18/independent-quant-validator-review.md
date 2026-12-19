@@ -54,3 +54,29 @@ The frozen WP5 final-closure evidence passes the required independent checks: al
 The findings above are minor documentation/metadata consistency and checker-hardening items, not blocking defects in the closure records.
 
 **Verdict: Approve**
+
+## 5. 2026-12-19 Addendum (post-remediation snapshot)
+
+The findings and snapshot above are historical: the review ran before the WP5
+final-closure commit. The final state was committed as `51548554` and merged to
+`main` at `3b32595a`. In that state all five minor findings were remediated
+before merge (PR #1737); the original text above is retained as the review
+record. Final reconciled counts are:
+
+- `claim-relationships.json`: 447 entries parse as
+  `scope=...;condition=...;evidence=...`; 5 unique evidence files exist; scope
+  counts remain 445 `model_dev` and 2 `model_dev+model_validation`.
+- Condition counts: 294 `no_accepted_evidence_programme_closure_retired_or_untested`
+  (the earlier 296 included two entries later scoped to the trend report),
+  131 `development_screen_mechanical_outcome_retired_or_inconclusive`,
+  2 `development_screen_retired_no_edge` (`CLM-0237`, `CLM-0238`; evidence
+  `model-premise-trend-wave.md`), 10 `human_approved_retired_claim_mismatch`,
+  2 `human_approved_retired_overlapping_evidence`, 4
+  `human_approved_retired_evaluator_stop`, 2
+  `accepted_baseline_model_validation`, and 2
+  `superseded_claim_no_accepted_evidence`.
+- The WP5 final-readiness table reflects these remediated paths and statuses.
+  The trend protocol carries final closure metadata; its per-cell
+  `status`/`verdict`/`outcome`/`final_disposition` fields and `outcome_summary`
+  (10 fail) were completed consistently with the other 14 protocols on
+  2026-12-19.

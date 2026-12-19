@@ -45,7 +45,7 @@ pub(crate) async fn read_metrics_artifact(
 pub(crate) use self::lifecycle::{
     archive_run, cancel_run, erase_run, get_run, list_runs, parse_run_id,
 };
-pub(crate) use self::model::model_version;
+pub(crate) use self::model::{model_version, run_models};
 use self::references::{UnownedRunReferences, release_unowned_run};
 pub(crate) use self::submit::{submit_run, submit_validated_pipeline, validated_config};
 

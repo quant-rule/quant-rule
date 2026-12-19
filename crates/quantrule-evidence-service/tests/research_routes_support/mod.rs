@@ -95,16 +95,23 @@ fn config(id: &str, seed: &[u8], coupled: bool) -> ConfigBundle {
     } else {
         serde_json::json!({"model_id": "model:price-core@2026-12-12"}).to_string()
     };
+    let mut files = BTreeMap::from([
+        ("run.json".to_owned(), run_json),
+        (
+            "data.json".to_owned(),
+            r#"{"from":"2018-01-01","to":"2020-12-31"}"#.to_owned(),
+        ),
+    ]);
+    if coupled {
+        files.insert(
+            "strategy.json".to_owned(),
+            r#"{"schema":"quantrule.strategy/v1"}"#.to_owned(),
+        );
+    }
     ConfigBundle {
         config_id: id.to_owned(),
         references: Vec::new(),
-        files: BTreeMap::from([
-            ("run.json".to_owned(), run_json),
-            (
-                "data.json".to_owned(),
-                r#"{"from":"2018-01-01","to":"2020-12-31"}"#.to_owned(),
-            ),
-        ]),
+        files,
         valid: true,
         message: None,
         config_hash: Some(Digest::sha256(seed)),
@@ -121,6 +128,10 @@ pub fn config_with_window(id: &str, seed: &[u8], from: &str, to: &str) -> Config
         references: Vec::new(),
         files: BTreeMap::from([
             ("run.json".to_owned(), run_json),
+            (
+                "strategy.json".to_owned(),
+                r#"{"schema":"quantrule.strategy/v1"}"#.to_owned(),
+            ),
             (
                 "data.json".to_owned(),
                 serde_json::json!({"from": from, "to": to}).to_string(),

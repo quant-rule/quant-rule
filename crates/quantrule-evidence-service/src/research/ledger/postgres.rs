@@ -755,7 +755,7 @@ impl ImprovementStore for PgImprovementStore {
         let pool = self.pool.clone();
         Box::pin(async move {
             let rows: Vec<BaselineRow> = sqlx::query_as(
-                "SELECT baseline_id, tier, run_id, improvement_id, accepted_by,
+                "SELECT baseline_id, tier, model_version, run_id, improvement_id, accepted_by,
                         to_char(accepted_on, 'YYYY-MM-DD'), scope, supersedes,
                         to_char(created_at AT TIME ZONE 'UTC',
                                 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')

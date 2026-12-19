@@ -29,7 +29,7 @@
 | `available_at` | Earliest timestamp at which the completed candle is usable; never inferred from an undocumented convention |
 | `adjustment_policy` | `raw`, `split`, `back`, or continuous-contract treatment |
 | `source_version` | Immutable snapshot and revision provenance (catalog digest when available) |
-| `session_calendar` | Applicable trading calendar and timezone |
+| `session_calendar` | Applicable trading calendar and timezone; canonical tokens are `utc-24x7` and `utc-weekly:open=<weekday>-<HH:MM>;close=<weekday>-<HH:MM>;holidays=<dates\|none>` |
 
 A completed candle is never readable before `available_at`. If the source
 timestamp is an opening time, high/low/close/final volume are not available at

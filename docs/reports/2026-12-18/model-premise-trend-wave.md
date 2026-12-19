@@ -107,8 +107,10 @@ All ten primary trend cells and the four support target claims are recorded
 `retired` with `predictive_status: no_edge` under the human's 2026-12-18
 instruction. Each failed cell is retired and is not retried as a variant in
 this programme. The claim-relationship `evidence_dependence` scope references
-this report instead of the pending placeholder. No model baseline is accepted,
-the strategy tier remains closed, and no confirmation partition was accessed.
+this report for `CLM-0237`/`CLM-0238` and the programme final-closure report for
+the remaining trend claims (`CLM-0289`..`CLM-0300`). No model baseline is
+accepted, the strategy tier remains closed, and no confirmation partition was
+accessed.
 
 ## 6. Limitations
 

@@ -11,6 +11,19 @@
 
 use std::fmt;
 
+/// The canonical token for a 24×7 trading calendar.
+pub const UTC_24X7_TOKEN: &str = "utc-24x7";
+
+const WEEKDAY_NAMES: [&str; 7] = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+];
+
 /// The declared trading calendar of one instrument.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TradingCalendar {
@@ -107,6 +120,62 @@ impl TradingCalendar {
         matches!(self, Self::Always)
     }
 
+    /// Returns the stable canonical token for this calendar.
+    ///
+    /// A 24×7 calendar is `utc-24x7`. A weekly calendar is
+    /// `utc-weekly:open=<weekday>-<HH:MM>;close=<weekday>-<HH:MM>;holidays=<dates>`,
+    /// where holidays are comma-separated UTC dates or `none`. The token is
+    /// used for metadata comparison and provenance instead of Rust `Debug`
+    /// output, so an enum change cannot silently alter the recorded value.
+    #[must_use]
+    pub fn canonical_token(&self) -> String {
+        match self {
+            Self::Always => UTC_24X7_TOKEN.to_owned(),
+            Self::Weekly {
+                open_weekday,
+                open_minute,
+                close_weekday,
+                close_minute,
+                holidays,
+            } => {
+                let weekday = |day: u8| {
+                    WEEKDAY_NAMES
+                        .get(usize::from(day))
+                        .copied()
+                        .unwrap_or("Unknown")
+                };
+                let clock = |minute: u16| format!("{:02}:{:02}", minute / 60, minute % 60);
+                let holidays = if holidays.is_empty() {
+                    "none".to_owned()
+                } else {
+                    holidays
+                        .iter()
+                        .map(|day| {
+                            quantrule_data::format_utc_timestamp(day.saturating_mul(86_400))
+                                .chars()
+                                .take(10)
+                                .collect::<String>()
+                        })
+                        .collect::<Vec<_>>()
+                        .join(",")
+                };
+                format!(
+                    "utc-weekly:open={}-{};close={}-{};holidays={holidays}",
+                    weekday(*open_weekday),
+                    clock(*open_minute),
+                    weekday(*close_weekday),
+                    clock(*close_minute)
+                )
+            }
+        }
+    }
+
+    /// Whether a declared panel session-calendar token names this calendar.
+    #[must_use]
+    pub fn matches_token(&self, token: &str) -> bool {
+        token.trim() == self.canonical_token()
+    }
+
     /// Counts the bars expected in `[first_open_time, last_open_time]`.
     ///
     /// The count is inclusive of both endpoints and steps by
@@ -188,9 +257,15 @@ fn weekday(day: i64) -> u8 {
     u8::try_from((day + 4).rem_euclid(7)).unwrap_or(0)
 }
 
+impl fmt::Display for TradingCalendar {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(&self.canonical_token())
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{CalendarError, TradingCalendar};
+    use super::{CalendarError, TradingCalendar, UTC_24X7_TOKEN};
 
     fn weekly() -> TradingCalendar {
         TradingCalendar::weekly(0, 22 * 60, 5, 21 * 60, Vec::new()).expect("a valid calendar")
@@ -236,6 +311,26 @@ mod tests {
         assert_eq!(calendar.expected_bars(monday_0000, monday_0000, 3_600), 0);
         let tuesday_0000 = (holiday + 1) * 86_400;
         assert_eq!(calendar.expected_bars(tuesday_0000, tuesday_0000, 3_600), 1);
+    }
+
+    #[test]
+    fn canonical_tokens_are_stable_and_match_panel_metadata() {
+        let always = TradingCalendar::always();
+        assert_eq!(always.canonical_token(), UTC_24X7_TOKEN);
+        assert_eq!(always.canonical_token(), "utc-24x7");
+        assert!(always.matches_token("utc-24x7"));
+        assert!(always.matches_token(" utc-24x7 "));
+        assert!(!always.matches_token("Always"));
+
+        let weekly = TradingCalendar::weekly(0, 22 * 60, 5, 21 * 60, vec![1_704_672_000 / 86_400])
+            .expect("weekly");
+        assert_eq!(
+            weekly.canonical_token(),
+            "utc-weekly:open=Sunday-22:00;close=Friday-21:00;holidays=2024-01-08"
+        );
+        assert_eq!(weekly.to_string(), weekly.canonical_token());
+        assert!(weekly.matches_token(&weekly.canonical_token()));
+        assert!(!weekly.matches_token("utc-24x7"));
     }
 
     #[test]

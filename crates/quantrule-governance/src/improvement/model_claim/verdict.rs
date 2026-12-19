@@ -50,7 +50,7 @@ pub(super) fn event_directional_verdict(
     let minimum = claim.min_effect.unwrap_or(0.0);
     if claim.expected_direction == "decrease" {
         let effect_ok = effect.value.is_some_and(|value| value <= -minimum);
-        let bound_ok = ucb.is_none_or(|value| value < 0.0);
+        let bound_ok = ucb.is_some_and(|value| value < 0.0);
         json!(if effect_ok && bound_ok {
             "pass"
         } else {
@@ -58,7 +58,7 @@ pub(super) fn event_directional_verdict(
         })
     } else {
         let effect_ok = effect.value.is_some_and(|value| value >= minimum);
-        let bound_ok = lcb.is_none_or(|value| value > 0.0);
+        let bound_ok = lcb.is_some_and(|value| value > 0.0);
         json!(if effect_ok && bound_ok {
             "pass"
         } else {
@@ -132,15 +132,9 @@ pub(super) fn verdict_for_campaign(
     if entries.len() < 200 {
         return json!("insufficient");
     }
-    let controls_ok = if claim.kind == "event" {
-        effect
-            .random_p
-            .is_some_and(|p_value| p_value <= corrected_alpha)
-    } else {
-        effect
-            .random_p
-            .is_none_or(|p_value| p_value <= corrected_alpha)
-    };
+    let controls_ok = effect
+        .random_p
+        .is_some_and(|p_value| p_value <= corrected_alpha);
     if claim.claim_type == "risk" {
         if !controls_ok || !risk_coverage_ok(claim, effect) {
             return json!("fail");

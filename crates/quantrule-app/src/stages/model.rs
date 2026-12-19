@@ -220,11 +220,11 @@ fn load_panel_series(
                 )));
             }
             if let Some(calendar) = &metadata.session_calendar
-                && calendar != &format!("{:?}", config.data.session)
+                && !config.data.session.matches_token(calendar)
             {
                 return Err(spec_error(format!(
-                    "panel source {name} declares session calendar {calendar}, but the run uses {:?}",
-                    config.data.session
+                    "panel source {name} declares session calendar {calendar}, but the run uses {}",
+                    config.data.session.canonical_token()
                 )));
             }
         }

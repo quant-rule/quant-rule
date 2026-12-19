@@ -62,7 +62,7 @@ impl DataConfig {
     /// Returns a config error when the data declaration cannot form valid
     /// canonical metadata.
     pub fn canonical_metadata(&self) -> Result<quantrule_data::CanonicalMetadata, ConfigError> {
-        let session_calendar = format!("{:?}", self.session);
+        let session_calendar = self.session.canonical_token();
         quantrule_data::CanonicalMetadata::new(
             &self.instrument,
             &self.price_denomination,

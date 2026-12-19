@@ -221,7 +221,11 @@ fn classify(paths: &[String]) -> Plan {
 }
 
 /// Paths under `docs/` that are compiled into an engine.
-const BUILD_INPUTS: &[&str] = &["docs/registry/indicators.json"];
+const BUILD_INPUTS: &[&str] = &[
+    "docs/registry/indicators.json",
+    "docs/registry/validation.json",
+    "docs/registry/claim-relationships.json",
+];
 
 fn class_path(path: &str) -> Mode {
     let path = path.trim();
@@ -292,11 +296,17 @@ mod tests {
         assert_eq!(mode(&["README.md"]), Mode::Docs);
         assert_eq!(mode(&["tools/README.md"]), Mode::Docs);
         assert_eq!(mode(&["docs/port-parity/registry.json"]), Mode::Full);
-        assert_eq!(
-            mode(&["docs/registry/indicators.json"]),
-            Mode::Full,
-            "the compiled registry is an engine input"
-        );
+        for path in [
+            "docs/registry/indicators.json",
+            "docs/registry/validation.json",
+            "docs/registry/claim-relationships.json",
+        ] {
+            assert_eq!(
+                mode(&[path]),
+                Mode::Full,
+                "the compiled registry input is an engine build input: {path}"
+            );
+        }
         assert_eq!(
             mode(&["crates/quantrule-governance/src/gate.rs"]),
             Mode::Governance
