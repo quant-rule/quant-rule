@@ -20,12 +20,17 @@ pub(super) fn parse_v4(
     file: &str,
     object: &serde_json::Map<String, Value>,
 ) -> Result<MarketStateConfig, ConfigError> {
-    read::check_fields(
-        file,
-        ROOT,
-        object,
-        &["schema", "defaults", "timeframes", "structure"],
-    )?;
+    parse_v4_inner(file, object, &[])
+}
+
+pub(super) fn parse_v4_inner(
+    file: &str,
+    object: &serde_json::Map<String, Value>,
+    extra_root: &[&str],
+) -> Result<MarketStateConfig, ConfigError> {
+    let mut allowed = vec!["schema", "defaults", "timeframes", "structure"];
+    allowed.extend_from_slice(extra_root);
+    read::check_fields(file, ROOT, object, &allowed)?;
 
     let defaults_object = read::object(
         file,
@@ -796,14 +801,34 @@ pub fn effective_json(config: &MarketStateConfig) -> Value {
             }),
         );
     }
-    serde_json::json!({
+    let mut value = serde_json::json!({
         "schema": "quantrule.model/v4",
         "defaults": {},
         "structure": {
             "scale": match config.structure_scale { PivotScale::Minor => "minor", PivotScale::Major => "major" }
         },
         "timeframes": timeframes
-    })
+    });
+    if let Some(elpm) = config.elpm() {
+        value["schema"] = serde_json::json!("quantrule.model/v5");
+        let lookbacks: serde_json::Map<String, Value> = Timeframe::ALL
+            .iter()
+            .zip(elpm.lookbacks())
+            .map(|(timeframe, lookback)| (timeframe.code().to_owned(), serde_json::json!(lookback)))
+            .collect();
+        value["elpm"] = serde_json::json!({
+            "grid": {
+                "k_min": elpm.k_min(),
+                "k_max": elpm.k_max(),
+                "anchor": elpm.anchor(),
+                "multiplier": elpm.multiplier()
+            },
+            "price_scale": elpm.price_scale(),
+            "mass_scale": elpm.mass_scale(),
+            "lookback": lookbacks
+        });
+    }
+    value
 }
 
 #[cfg(test)]

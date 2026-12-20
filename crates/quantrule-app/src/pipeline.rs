@@ -175,7 +175,7 @@ pub fn model_run_from_set_with_ladder_scoped_cancellable(
     ModelRun::compute_scoped_with_cancel(&inputs.as_inputs(), config, scope, cancelled)
 }
 
-/// The bound computation scope for one model identity, when one of the fifteen
+/// The bound computation scope for one model identity, when one of the sixteen
 /// domain models owns the run. Legacy lines keep the full computation.
 #[must_use]
 pub fn model_scope_for_model_id(model_id: Option<&str>) -> Option<ComputeScope> {

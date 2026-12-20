@@ -106,6 +106,17 @@ pub(crate) enum Command {
         /// The configuration id.
         config_id: String,
     },
+    /// Read one ELPM diagnostic pressure report.
+    ModelElpm {
+        /// The dataset identity.
+        data_version: String,
+        /// The configuration id.
+        config_id: String,
+        /// The timeframe code.
+        timeframe: String,
+        /// The optional zero-based as-of bar.
+        bar: Option<usize>,
+    },
     /// Read the trader overview.
     Overview,
     /// Read the gateway's health report.

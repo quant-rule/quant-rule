@@ -34,7 +34,7 @@ const SCHEMAS: [(&str, &str); 6] = [
         "computation-identity/v1",
     ),
 ];
-pub(super) const TAXONOMY_TO_MODEL: [(&str, &str); 15] = [
+pub(super) const TAXONOMY_TO_MODEL: [(&str, &str); 16] = [
     ("trend", "trend"),
     ("momentum", "momentum"),
     ("volatility", "volatility"),
@@ -50,6 +50,7 @@ pub(super) const TAXONOMY_TO_MODEL: [(&str, &str); 15] = [
     ("cross_asset", "cross-asset"),
     ("session", "session"),
     ("calendar", "calendar"),
+    ("liquidation_pressure", "liquidation-pressure"),
 ];
 const RELATIONSHIP_KEYS: [&str; 9] = [
     "claim_id",

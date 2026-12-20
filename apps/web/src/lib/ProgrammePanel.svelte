@@ -5,6 +5,7 @@
   import ProgrammeBudget from "./ProgrammeBudget.svelte";
   import ProgrammeCells from "./ProgrammeCells.svelte";
   import ModelPortfolioPanel from "./ModelPortfolioPanel.svelte";
+  import ElpmReportPanel from "./ElpmReportPanel.svelte";
   import ProgrammeMethod from "./ProgrammeMethod.svelte";
   import ProgrammePartitions from "./ProgrammePartitions.svelte";
   import {
@@ -241,6 +242,7 @@
     </div>
   {/if}
   <ModelPortfolioPanel />
+  <ElpmReportPanel />
 </section>
 
 <style>

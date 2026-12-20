@@ -524,6 +524,11 @@ fn indicator_tests(family: &str) -> [Slot; 4] {
 }
 
 fn row_test(ident: &str) -> Option<Vec<String>> {
+    if ident == "anchored_price_activity" {
+        return Some(vec![
+            "elpm_activity_golden::anchored_price_activity_row_contract".to_owned(),
+        ]);
+    }
     if evidence::ROW_INDICATOR_CONTRACTS.contains(&ident) {
         return Some(vec![format!(
             "per_row_extended_indicators::{ident}_row_contract"

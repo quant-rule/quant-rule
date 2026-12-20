@@ -7,6 +7,7 @@
 //! event.
 
 use crate::calendar::TradingCalendar;
+use crate::elpm::{ElpmBarOutput, OUT_OF_RANGE_COUNT, READING_COUNT};
 use crate::events::{EventRecord, EventType};
 use crate::levels::ConfirmedLevel;
 use crate::progression::{ProgressionBar, ProgressionLeg};
@@ -20,6 +21,41 @@ pub struct FlatReport {
     /// One timeframe report per ladder member, ascending in seconds.
     pub timeframes: Vec<FlatTimeframe>,
 }
+
+/// The ELPM latest-bar summary carried by an ELPM model report.
+///
+/// It carries the fixed readings and accounting fields plus a reference to the
+/// separate distribution artifact, never the full sparse distribution inline.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FlatElpm {
+    /// The ELPM report variant schema token.
+    pub schema: &'static str,
+    /// The as-of bar index.
+    pub as_of_bar_index: usize,
+    /// The as-of bar timestamp.
+    pub as_of_timestamp: i64,
+    /// Whether the complete source window was evaluated.
+    pub available: bool,
+    /// Stable numeric unavailable reason code, or none when available.
+    pub unavailable_reason_code: Option<u8>,
+    /// Stable numeric destination coverage code, or none when unavailable.
+    pub distribution_coverage_code: Option<u8>,
+    /// Completed-bar reference close when available.
+    pub reference_close: Option<f64>,
+    /// First source-window bar index when available.
+    pub window_start_bar_index: Option<usize>,
+    /// Last source-window bar index when available.
+    pub window_end_bar_index: Option<usize>,
+    /// The 70 fixed band readings; null unavailable, never zero.
+    pub readings: [Option<u128>; READING_COUNT],
+    /// The 10 fixed out-of-range accounting fields.
+    pub out_of_range: [Option<u128>; OUT_OF_RANGE_COUNT],
+    /// Relative reference to the separate distribution artifact.
+    pub distribution_reference: &'static str,
+}
+
+/// The ELPM flat report schema token.
+pub const ELPM_REPORT_SCHEMA: &str = "quantrule.elpm-report/v1";
 
 /// One timeframe's flat report.
 #[derive(Debug, Clone, PartialEq)]
@@ -52,6 +88,8 @@ pub struct FlatTimeframe {
     pub events: FlatEventSeries,
     /// The latest progression leg at each scale.
     pub progression: Option<FlatProgression>,
+    /// The ELPM latest-bar summary for an ELPM-scoped run.
+    pub elpm: Option<FlatElpm>,
 }
 
 /// The latest flat snapshot.
@@ -309,6 +347,44 @@ pub struct FlatLeg {
 /// The maximum number of recent events kept in the JSON report.
 pub const RECENT_EVENT_LIMIT: usize = 200;
 
+impl FlatElpm {
+    /// Builds the latest-bar summary from one ELPM output.
+    fn from_output(bar_index: usize, timestamp: i64, output: &ElpmBarOutput) -> Self {
+        match output {
+            ElpmBarOutput::Unavailable(reason) => Self {
+                schema: ELPM_REPORT_SCHEMA,
+                as_of_bar_index: bar_index,
+                as_of_timestamp: timestamp,
+                available: false,
+                unavailable_reason_code: Some(reason.code()),
+                distribution_coverage_code: None,
+                reference_close: None,
+                window_start_bar_index: None,
+                window_end_bar_index: None,
+                readings: [None; READING_COUNT],
+                out_of_range: [None; OUT_OF_RANGE_COUNT],
+                distribution_reference: "distribution.ndjson",
+            },
+            ElpmBarOutput::Available(result) => Self {
+                schema: ELPM_REPORT_SCHEMA,
+                as_of_bar_index: bar_index,
+                as_of_timestamp: timestamp,
+                available: true,
+                unavailable_reason_code: None,
+                distribution_coverage_code: Some(result.pressure.coverage.code()),
+                reference_close: Some(result.reference_close),
+                window_start_bar_index: Some(result.window_start_bar_index),
+                window_end_bar_index: Some(result.window_end_bar_index),
+                readings: std::array::from_fn(|index| Some(result.pressure.readings[index])),
+                out_of_range: std::array::from_fn(|index| {
+                    Some(result.pressure.out_of_range[index])
+                }),
+                distribution_reference: "distribution.ndjson",
+            },
+        }
+    }
+}
+
 impl FlatReport {
     /// Projects a completed model run onto the flat report with a 24×7 calendar.
     #[must_use]
@@ -446,6 +522,12 @@ impl FlatTimeframe {
             .checked_sub(1)
             .and_then(|bar| timeframe.progression().get(bar))
             .map(FlatProgression::from);
+        let elpm = timeframe.elpm_outputs().and_then(|outputs| {
+            let bar = bars.checked_sub(1)?;
+            let output = outputs.get(bar)?;
+            let timestamp = timeframe.candle(bar)?.timestamp();
+            Some(FlatElpm::from_output(bar, timestamp, output))
+        });
         Self {
             timeframe_secs: timeframe.timeframe_secs(),
             bars,
@@ -461,6 +543,7 @@ impl FlatTimeframe {
             levels,
             events,
             progression,
+            elpm,
         }
     }
 
@@ -480,6 +563,7 @@ impl FlatTimeframe {
             levels: Vec::new(),
             events: FlatEventSeries::empty(),
             progression: None,
+            elpm: None,
         }
     }
 }

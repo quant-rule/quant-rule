@@ -6,7 +6,9 @@
 
 use quantrule_data::Candle;
 
+use crate::activity::ActivityOutput;
 use crate::context::{ContextBar, ContextSeries};
+use crate::elpm::ElpmBarOutput;
 use crate::events::EventRecord;
 use crate::events::extended::ExtendedEventSeries;
 use crate::input::{MarketStateConfig, TimeframeInput};
@@ -274,6 +276,8 @@ pub struct TimeframeModel {
     all_events: EventBatch,
     event_history: EventHistory,
     levels: Vec<ConfirmedLevel>,
+    anchored_price_activity: Option<Vec<ActivityOutput>>,
+    elpm: Option<Vec<ElpmBarOutput>>,
 }
 
 impl TimeframeModel {
@@ -539,6 +543,30 @@ impl TimeframeModel {
     #[must_use]
     pub fn levels(&self) -> &[ConfirmedLevel] {
         &self.levels
+    }
+
+    /// The optional typed sparse anchored price activity series.
+    ///
+    /// Present only when a bound ELPM scope ran with a validated v5 ELPM
+    /// configuration. The legacy full computation leaves it absent.
+    #[must_use]
+    pub fn anchored_price_activity(&self) -> Option<&[ActivityOutput]> {
+        self.anchored_price_activity.as_deref()
+    }
+
+    /// The optional per-bar ELPM pressure series.
+    ///
+    /// Present only when a bound ELPM scope ran with a validated v5 ELPM
+    /// configuration. The legacy full computation leaves it absent.
+    #[must_use]
+    pub fn elpm_outputs(&self) -> Option<&[ElpmBarOutput]> {
+        self.elpm.as_deref()
+    }
+
+    /// One bar's ELPM pressure output, when computed and in range.
+    #[must_use]
+    pub fn elpm_at(&self, bar: usize) -> Option<&ElpmBarOutput> {
+        self.elpm.as_ref()?.get(bar)
     }
 
     /// The last `count` complete model bars, oldest first.

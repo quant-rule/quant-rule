@@ -440,7 +440,7 @@ fn every_contract_option_is_accepted_by_the_parser() {
             }
         }
     }
-    assert_eq!(covered, 36, "the contract commands with options changed");
+    assert_eq!(covered, 37, "the contract commands with options changed");
 }
 
 fn placeholder(value_type: &str, values: &[&str], min: Option<i64>) -> String {

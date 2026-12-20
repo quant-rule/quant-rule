@@ -128,6 +128,14 @@ pub struct EventIdentity {
 
 include!(concat!(env!("OUT_DIR"), "/strategy_registry.rs"));
 
+/// Whether one candidate model line owns at least one accepted eligible claim.
+#[must_use]
+pub fn has_eligible_claim_for_model(line: &str) -> bool {
+    CLAIMS
+        .iter()
+        .any(|claim| claim.owner_model == line && claim.eligible)
+}
+
 /// Looks up one immutable claim by its stable identity.
 #[must_use]
 pub fn claim(claim_id: &str) -> Option<&'static ClaimMeta> {

@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.claim-relationships/v1",
-  "version": "2026-12-17.2",
+  "version": "2026-12-20.1",
   "entries": [
     {
       "claim_id": "CLM-0000",
@@ -9521,6 +9521,24 @@
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "calendar_seasonality_baseline"
+      ]
+    },
+    {
+      "claim_id": "CLM-0448",
+      "subject": "anchored_price_activity",
+      "model_owner": "liquidation-pressure",
+      "primitive_family": "liquidation_pressure",
+      "related_claims": [],
+      "computation_dependencies": [],
+      "semantic_overlap": [
+        "volume_profile"
+      ],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "anchored_price_activity"
       ]
     }
   ]

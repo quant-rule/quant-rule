@@ -20,7 +20,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > documentation surface. The release adds the 15-line deterministic domain-model
 > portfolio and research-governance closure; all multi-model claims are
 > unaccepted or retired, `price-core` remains frozen, and no production migration
-> is authorized. The current tree exposes the 103-command client surface.
+> is authorized. The current tree exposes the 104-command client surface.
 > The final boundary is research-only: the image is published by digest and
 > unsigned, HA evidence stops at `Simulated HA` on the single-host lab, the soak
 > is 48 hours, the supported deployment is single-host, and accounts mode
@@ -270,6 +270,7 @@ browser control for every command; the table below is the command index.
 | `programme` | Programme | Read the current research programme and charter context. |
 | `models` | Research | Read the model portfolio roster, claim grades, and accepted baselines. |
 | `model selection` | Research | Read one v12 strategy configuration’s model selection and baseline references. |
+| `model elpm` | Research | Read one ELPM diagnostic pressure report for a dataset, config, timeframe, and bar. |
 | `health` | Gateway | Read the gateway's health report. |
 | `dataset list` | Catalog | List the datasets in the active profile. |
 | `dataset show` | Catalog | Read one dataset record, including its stored object identity. |

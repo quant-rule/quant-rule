@@ -18,8 +18,8 @@
     "method": "hierarchical FWER Bonferroni over the full recorded search ledger",
     "search_space_opportunities": 887,
     "per_model_alpha": 0.0033333333333333335,
-    "per_premise_alpha": 0.000056369785794813985,
-    "full_search_alpha": 0.000056369785794813985,
+    "per_premise_alpha": 5.6369785794813985e-05,
+    "full_search_alpha": 5.6369785794813985e-05,
     "error_budget": 0.05,
     "consumed": 0
   },
@@ -61,6 +61,6 @@
   "legacy_experiment_ledger": "config/research/PROGRAM-2026-12-17-01/experiment-ledger.json",
   "legacy_validation_manifest": {
     "path": "docs/registry/validation.json",
-    "sha256": "sha256:9af891d46ca9d175ec46e5cae972032578856ffadb0205916898b40dbc32f2c1"
+    "sha256": "sha256:1004b47423af43838e75be823aa186946c80df4a3f5e5c04e0cbf7eadaaac77c"
   }
 }

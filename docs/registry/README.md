@@ -1,7 +1,7 @@
 # Indicator and Parameter Registry
 
 - Date: 2026-11-03 (UTC)
-- Updated: 2026-12-19 for the gap-closure contracts: 86 indicators, 174 active events, 447 validation claims and 447 claim-contract records, six contract schemas (indicator, event, claim, evidence, model-portfolio, computation-identity), and complete four-dimensional claim relationships; 2026-12-18 for the remaining 14 model-wave protocols and 147 registered typed protocol/support claims (`CLM-0301`..`CLM-0447`); 2026-12-17 for wave-two candidate-model indicators and 145 fixed/configurable parameters; 2026-12-16 for immutable validation-claim identities and history
+- Updated: 2026-12-20 for ELPM: registry `2026-12-20.1`, 87 indicators, 174 active events, 448 validation claims and 448 claim-contract records, 152 parameters, diagnostic claim `CLM-0448`, and the additive typed sparse indicator output contract; 2026-12-19 for the gap-closure contracts: 86 indicators, 174 active events, 447 validation claims and 447 claim-contract records, six contract schemas (indicator, event, claim, evidence, model-portfolio, computation-identity), and complete four-dimensional claim relationships; 2026-12-18 for the remaining 14 model-wave protocols and 147 registered typed protocol/support claims (`CLM-0301`..`CLM-0447`); 2026-12-17 for wave-two candidate-model indicators and 145 fixed/configurable parameters; 2026-12-16 for immutable validation-claim identities and history
 - Status: Current; populated 2026-11-03; CI check: `qr-governance check --checker registry`
 - Contract: [`docs/model/2026-12-17/multi-model-contracts.md`](../model/2026-12-17/multi-model-contracts.md) and [`docs/model/2026-12-17/claim-contract.md`](../model/2026-12-17/claim-contract.md)
 - ADR: [`docs/adr/2026-11-03/flat-indicator-event-model.md`](../adr/2026-11-03/flat-indicator-event-model.md)
@@ -53,7 +53,7 @@ from the same file by `qr-governance labels generate`; `qr-governance check
 | `id` | Stable snake_case identifier, e.g. `ema` |
 | `code` | Stable numeric indicator code |
 | `name` | Human name |
-| `taxonomy` | Reporting label: `trend`, `momentum`, `structure`, `progression`, `volatility`, `volume`, `participation`, `flow`, `price_action`, `path`, `cross_asset`, `session`, `calendar`, or `risk` |
+| `taxonomy` | Reporting label: `trend`, `momentum`, `structure`, `progression`, `volatility`, `volume`, `participation`, `flow`, `price_action`, `path`, `cross_asset`, `session`, `calendar`, `risk`, or `liquidation_pressure` |
 | `role` | `signal`, `context`, or `diagnostic` |
 | `claim` | One falsifiable sentence the validation harness tests |
 | `formula` | The exact formula or a reference to the contract section |
@@ -138,7 +138,7 @@ claims `CLM-0209`..`CLM-0234` registered on 2026-12-16 for
 `model:price-core@2026-12-16`, 7 wave-one claims `CLM-0235`..`CLM-0241`, 47
 wave-two construct claims `CLM-0242`..`CLM-0288`, 12 trend-wave premise/target
 claims `CLM-0289`..`CLM-0300` registered on 2026-12-17, and 147 remaining-wave
-protocol/support claims `CLM-0301`..`CLM-0447` registered on 2026-12-18. The
+protocol/support claims `CLM-0301`..`CLM-0447` registered on 2026-12-18, and diagnostic ELPM claim `CLM-0448` registered on 2026-12-20. The ELPM indicator `anchored_price_activity` carries an additive `output_contract` declaring `quantrule.indicator-typed-output/v1` sparse distribution semantics; existing scalar indicator contracts are unchanged. The `liquidation_pressure` taxonomy binds the diagnostic `liquidation-pressure` candidate line. The
 remaining-wave claims and closed programme dispositions are recorded in
 `docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md`; no pending,
 retired, legacy, or non-accepted claim is eligible until a human acceptance

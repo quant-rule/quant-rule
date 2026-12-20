@@ -330,6 +330,23 @@ impl RunConfig {
                 "$.model_id",
             ));
         }
+        let selects_elpm = self
+            .model_id
+            .as_deref()
+            .into_iter()
+            .chain(self.model_ids.iter().map(String::as_str))
+            .any(|model| {
+                Identity::parse(model).is_ok_and(|identity| {
+                    identity.kind() == IdentityKind::Model
+                        && identity.line() == "liquidation-pressure"
+                })
+            });
+        if selects_elpm && self.model.elpm().is_none() {
+            return Err(ConfigError::missing_field(
+                file_name(&self.paths.model),
+                "$.elpm",
+            ));
+        }
         super::selection::validate_model_selection(self)?;
         for (field, value, kind) in [
             ("model_id", self.model_id.as_deref(), IdentityKind::Model),

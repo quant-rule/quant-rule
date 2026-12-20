@@ -17,6 +17,7 @@
     "sha256": "sha256:fe70ed6c23be2efa8f23b79a9be789e1908bd705b9db9a07aeda66511126baa9"
   },
   "commands": [
+    "model elpm",
     "health",
     "dataset list",
     "dataset show",

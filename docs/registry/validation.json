@@ -20596,6 +20596,46 @@
           "note": "Human instruction 2026-12-18 (foix everything): frozen calendar CL-10 primary on model_dev; evidence docs/reports/2026-12-18/model-premise-remaining-waves.md. Frozen development screen failed; retired; no variant; not a pass."
         }
       ]
+    },
+    {
+      "claim_id": "CLM-0448",
+      "subject": "anchored_price_activity",
+      "kind": "indicator",
+      "definition": {
+        "construct_tests": [
+          "elpm_activity_golden::anchored_price_activity_row_contract"
+        ],
+        "construct_status": "covered",
+        "primary_outcome": "none",
+        "claim_type": "diagnostic",
+        "source_version": "docs/registry/indicators.json@2026-12-20.1",
+        "model_version": "model:liquidation-pressure@2026-12-20",
+        "units": "integer mass units",
+        "timeframes": [
+          "1m",
+          "5m",
+          "15m",
+          "1h"
+        ],
+        "preregistration": null,
+        "data_partitions": [],
+        "validation_results": [],
+        "notes": "ELPM diagnostic construct claim; descriptive only; not strategy-eligible; no accepted evidence or baseline."
+      },
+      "definition_sha256": "f6737bf7697749fb4721385343085d11371aa8a14810d1015598e3cc1f67b8fb",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-20",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "f6737bf7697749fb4721385343085d11371aa8a14810d1015598e3cc1f67b8fb",
+          "predictive_status": "not_applicable",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered by approved ELPM production integration plan D1-D3; diagnostic only; no accepted evidence or baseline."
+        }
+      ]
     }
   ]
 }

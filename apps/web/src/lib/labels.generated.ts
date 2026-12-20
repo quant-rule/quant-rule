@@ -454,4 +454,5 @@ export const INDICATORS: Readonly<Record<number, string>> = {
   84: "Session overlap",
   85: "Opening range extension",
   86: "Calendar seasonality baseline",
+  87: "Anchored price activity",
 };

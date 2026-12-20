@@ -1,9 +1,9 @@
 # Multi-Model Domain Contracts
 
 - Date: 2026-12-17 (UTC)
-- Status: Current for Phase 0/1 contracts and the 15 executable domain model artifacts (14 single-series plus the panel cross-asset line)
+- Status: Current for Phase 0/1 contracts and the 16 executable domain model artifacts (15 single-series including diagnostic ELPM, plus the panel cross-asset line)
 - Model portfolio contract: [`docs/architecture/model-portfolio.md`](../../architecture/model-portfolio.md)
-- Registry: [`docs/registry/indicators.json`](../../registry/indicators.json), version `2026-12-17.2`
+- Registry: [`docs/registry/indicators.json`](../../registry/indicators.json), version `2026-12-20.1`
 - Current legacy model: `model:price-core@2026-12-13` (frozen; accepted baseline `MODEL-2026-12-15-01` unchanged)
 - Claim type: Behaviour Claim / architecture contract
 
@@ -159,8 +159,8 @@ and no production migration from `price-core` occurs.
   claims are historical exceptions and ineligible for strategy selection.
 - `crates/quantrule-model/build.rs` generates model ownership/dependency tables
   from `docs/registry/indicators.json`.
-- `crates/quantrule-model/src/portfolio.rs` tests 15 candidate lines, ownership
-  completeness (86 indicators, 174 active events), dependency propagation, and
+- `crates/quantrule-model/src/portfolio.rs` tests 16 candidate lines, ownership
+  completeness (87 indicators, 174 active events), dependency propagation, and
   closed artifact slices.
 - `crates/quantrule-app/src/artifact/model_bundle/domain_tests.rs` tests every
   executable domain slice's isolation, provenance separation, determinism,

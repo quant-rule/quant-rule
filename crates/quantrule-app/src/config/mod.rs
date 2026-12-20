@@ -16,6 +16,7 @@ pub(crate) mod error;
 mod execution;
 mod model;
 mod model_v4;
+mod model_v5;
 pub use model_v4::effective_json;
 mod portfolio;
 mod qualification;

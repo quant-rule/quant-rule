@@ -144,6 +144,13 @@ fn validate_model_identity(model: &str) -> Result<(), String> {
             "selected model {model} is not an executable candidate domain model"
         ));
     }
+    if identity.line() == "liquidation-pressure"
+        && !quantrule_backtest::strategy::registry::has_eligible_claim_for_model(identity.line())
+    {
+        return Err(format!(
+            "selected model {model} is diagnostic-only: no accepted eligible claim"
+        ));
+    }
     Ok(())
 }
 
@@ -243,6 +250,10 @@ pub(super) fn parse_registered_models(
         if identity.kind() != IdentityKind::Model
             || quantrule_model::portfolio::candidate_model(identity.line()).is_none()
             || !quantrule_model::portfolio::is_executable_model(identity.line())
+            || (identity.line() == "liquidation-pressure"
+                && !quantrule_backtest::strategy::registry::has_eligible_claim_for_model(
+                    identity.line(),
+                ))
         {
             return Err(super::error::ConfigError::range(
                 file,

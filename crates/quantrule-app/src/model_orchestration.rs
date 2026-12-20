@@ -315,7 +315,7 @@ mod tests {
     }
 
     #[test]
-    fn all_fifteen_real_domain_models_plan_and_fold_deterministically() {
+    fn all_sixteen_real_domain_models_plan_and_fold_deterministically() {
         let lines = [
             "trend",
             "momentum",
@@ -332,18 +332,19 @@ mod tests {
             "cross-asset",
             "session",
             "calendar",
+            "liquidation-pressure",
         ];
         let batches = plan_for_models(&lines, 4).expect("all real models plan");
         assert_eq!(batches.len(), 4);
         let jobs: Vec<ModelJob> = batches.into_iter().flatten().collect();
-        assert_eq!(jobs.len(), 15);
+        assert_eq!(jobs.len(), 16);
         assert!(jobs.iter().all(|job| job.model_id.starts_with("model:")));
         let results: Vec<ModelJobResult> = jobs
             .iter()
             .map(|job| result(job, &format!("sha256:{}", job.model_id)))
             .collect();
         let published = fan_in(&jobs, &results).expect("all real models complete");
-        assert_eq!(published.lineage.len(), 15);
+        assert_eq!(published.lineage.len(), 16);
         let one = scale_invariant_digest(&jobs, &results).expect("digest");
         let five: Vec<ModelJob> = partition_jobs(&jobs, 5).into_iter().flatten().collect();
         assert_eq!(

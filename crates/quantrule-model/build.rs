@@ -12,7 +12,7 @@ use std::path::PathBuf;
 
 use serde_json::Value;
 
-const MODELS: [(&str, &str); 15] = [
+const MODELS: [(&str, &str); 16] = [
     ("trend", "trend"),
     ("momentum", "momentum"),
     ("volatility", "volatility"),
@@ -28,6 +28,7 @@ const MODELS: [(&str, &str); 15] = [
     ("cross-asset", "cross_asset"),
     ("session", "session"),
     ("calendar", "calendar"),
+    ("liquidation-pressure", "liquidation_pressure"),
 ];
 
 fn owner_for_taxonomy(taxonomy: &str) -> Option<&'static str> {

@@ -54,11 +54,11 @@ async fn roster_joins_models_claims_and_baselines() {
     let view: ModelPortfolioView =
         serde_json::from_slice(&body_bytes(response).await).expect("portfolio");
     assert_eq!(view.schema, "quantrule.model-portfolio-view/v1");
-    assert_eq!(view.models.len(), 15);
+    assert_eq!(view.models.len(), 16);
     assert_eq!(view.baselines.len(), 1);
     assert_eq!(view.baselines[0].baseline_id, "MODEL-TREND-TEST-01");
     let total_claims: u64 = view.models.iter().map(|model| model.total_claims).sum();
-    assert_eq!(total_claims, 447);
+    assert_eq!(total_claims, 448);
     let trend = view
         .models
         .iter()
@@ -83,6 +83,21 @@ async fn roster_joins_models_claims_and_baselines() {
             .iter()
             .any(|indicator| indicator == "cross_asset_spread")
     );
+    let elpm = view
+        .models
+        .iter()
+        .find(|model| model.line == "liquidation-pressure")
+        .expect("liquidation-pressure");
+    assert!(elpm.executable);
+    assert!(
+        elpm.indicators
+            .contains(&"anchored_price_activity".to_owned())
+    );
+    assert_eq!(elpm.total_claims, 1);
+    assert_eq!(elpm.eligible_claims, 0);
+    assert_eq!(elpm.claims[0].claim_id, "CLM-0448");
+    assert_eq!(elpm.claims[0].claim_type, "diagnostic");
+    assert!(!elpm.claims[0].eligible);
 }
 
 #[tokio::test]

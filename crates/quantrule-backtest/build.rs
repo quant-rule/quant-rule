@@ -66,6 +66,7 @@ fn owner_model_for_taxonomy(taxonomy: &str) -> Option<&'static str> {
         "cross_asset" => Some("cross-asset"),
         "session" => Some("session"),
         "calendar" => Some("calendar"),
+        "liquidation_pressure" => Some("liquidation-pressure"),
         _ => None,
     }
 }

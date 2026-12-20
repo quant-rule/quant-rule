@@ -1,7 +1,7 @@
 # Anchored Price Activity and Mass Conversion Contracts
 
 - Date: 2026-12-20 (UTC)
-- Status: Approved development contracts
+- Status: Current contracts
 - Claim type: indicator and numerical contracts
 - Parent model: [`elpm.md`](elpm.md)
 

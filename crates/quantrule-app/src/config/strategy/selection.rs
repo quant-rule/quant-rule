@@ -58,6 +58,18 @@ pub(super) fn parse_model_selection(
                 identity.line(),
             ));
         }
+        if identity.line() == "liquidation-pressure"
+            && !quantrule_backtest::strategy::registry::has_eligible_claim_for_model(
+                identity.line(),
+            )
+        {
+            return Err(ConfigError::range(
+                file,
+                &path,
+                "an accepted eligible claim for the selected model line",
+                "diagnostic-only",
+            ));
+        }
         if selected.iter().any(|existing| existing == text) {
             return Err(ConfigError::range(
                 file,

@@ -66,6 +66,25 @@
     },
     {
       "browser": {
+        "component": "ElpmReportPanel.svelte",
+        "control": "ELPM diagnostic report",
+        "section": "programme",
+        "test_id": "elpm-report"
+      },
+      "exceptions": [],
+      "name": "model elpm",
+      "options": [
+        "timeframe",
+        "bar"
+      ],
+      "output": "as-of bar, model/timeframe/grid metadata, reference close, availability, coverage, out-of-range accounting, and in-grid distribution rows",
+      "routes": [
+        "GET /model/elpm/report"
+      ],
+      "usage": "model elpm <data_version> <config_id> --timeframe <code> [--bar <integer>]"
+    },
+    {
+      "browser": {
         "component": "ConnectionPanel.svelte",
         "control": "Health report and service table",
         "section": "connection",

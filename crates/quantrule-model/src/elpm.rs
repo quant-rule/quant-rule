@@ -82,6 +82,17 @@ pub enum DistributionCoverage {
     Partial,
 }
 
+impl DistributionCoverage {
+    /// Returns the stable numeric code: 1 complete, 2 partial.
+    #[must_use]
+    pub const fn code(self) -> u8 {
+        match self {
+            Self::Complete => 1,
+            Self::Partial => 2,
+        }
+    }
+}
+
 /// One in-grid destination pressure record.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct PressureRecord {
@@ -338,6 +349,22 @@ pub enum ElpmUnavailableReason {
     ConservationMismatch,
 }
 
+impl ElpmUnavailableReason {
+    /// Returns the stable numeric unavailable-reason code.
+    #[must_use]
+    pub const fn code(self) -> u8 {
+        match self {
+            Self::WindowIncomplete => 1,
+            Self::VolumeUnavailable => 2,
+            Self::VolumeNotConvertible => 3,
+            Self::SourcePriceOutOfRange => 4,
+            Self::MassOverflow => 5,
+            Self::InvalidPressure => 6,
+            Self::ConservationMismatch => 7,
+        }
+    }
+}
+
 /// One available per-bar ELPM result.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ElpmBarResult {
@@ -404,18 +431,36 @@ impl ElpmSeriesConfig {
     #[must_use]
     pub fn compute_series(&self, bars: &[ActivityInput]) -> Vec<ElpmBarOutput> {
         let activity = self.activity.compute_series(bars);
+        self.compute_with_activity(bars, &activity)
+    }
+
+    /// Computes the complete model output series from a precomputed activity
+    /// series, so the published activity indicator and pressure reading share
+    /// one accumulation.
+    ///
+    /// A length mismatch fails closed as unavailable rather than indexing
+    /// outside either slice.
+    #[must_use]
+    pub fn compute_with_activity(
+        &self,
+        bars: &[ActivityInput],
+        activity: &[ActivityOutput],
+    ) -> Vec<ElpmBarOutput> {
         activity
-            .into_iter()
+            .iter()
             .enumerate()
             .map(|(index, source)| match source {
                 ActivityOutput::Unavailable(reason) => {
-                    ElpmBarOutput::Unavailable(map_activity_reason(reason))
+                    ElpmBarOutput::Unavailable(map_activity_reason(*reason))
                 }
                 ActivityOutput::Available(distribution) => {
-                    let close = bars[index].close;
+                    let Some(bar) = bars.get(index) else {
+                        return ElpmBarOutput::Unavailable(ElpmUnavailableReason::InvalidPressure);
+                    };
+                    let close = bar.close;
                     let source: Vec<SourceMass> = distribution
                         .records
-                        .into_iter()
+                        .iter()
                         .map(|record| SourceMass {
                             price_bin_index: record.price_bin_index,
                             mass_units: record.mass_units,

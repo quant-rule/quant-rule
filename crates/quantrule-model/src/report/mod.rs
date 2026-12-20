@@ -9,8 +9,9 @@
 mod flat;
 
 pub use flat::{
-    FlatContext, FlatEvent, FlatEventSeries, FlatLatest, FlatLeg, FlatLevel, FlatProgression,
-    FlatReadings, FlatReport, FlatSourceCount, FlatStates, FlatSubtypeCounts, FlatTimeframe,
+    ELPM_REPORT_SCHEMA, FlatContext, FlatElpm, FlatEvent, FlatEventSeries, FlatLatest, FlatLeg,
+    FlatLevel, FlatProgression, FlatReadings, FlatReport, FlatSourceCount, FlatStates,
+    FlatSubtypeCounts, FlatTimeframe,
 };
 
 /// The maximum number of recent events kept in the JSON report.

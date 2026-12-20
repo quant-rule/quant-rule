@@ -1,7 +1,7 @@
 # Estimated Liquidation Pressure Model — Development Contract
 
 - Date: 2026-12-20 (UTC)
-- Status: Current for development-only implementation
+- Status: Current; production diagnostic integration (no accepted claim or baseline)
 - Model: `ELPM` (16th candidate line; no production baseline)
 - Claim type: model contract
 - Research design: [`elpm-research-design.md`](elpm-research-design.md)
@@ -163,7 +163,7 @@ the first development version.
 
 ## 10. Development status
 
-The implementation is development-only. The production registry and strategy
-selection do not expose ELPM. Record B (`ELPM-CPR-001`) remains incomplete, and
-confirmatory data is not authorized. Only development artifacts and evidence
-needed to derive Record B may be produced.
+The implementation is production-registered as the 16th executable candidate
+line with diagnostic-only role. Strategy selection does not expose ELPM until a
+claim and baseline are accepted in separate records. Record B (`ELPM-CPR-001`)
+remains incomplete, and confirmatory data is not authorized.

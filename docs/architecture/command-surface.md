@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in the working tree; 103 commands generated from `contracts/client-surface.json`. The v1.9.3 tag shipped 92 commands. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, research-artifact, accounts, and simulation slices were added later.
+- Status: Current in the working tree; 104 commands generated from `contracts/client-surface.json`. The v1.9.3 tag shipped 92 commands. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, research-artifact, accounts, and simulation slices were added later.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -75,6 +75,7 @@ enforces the distinction.
 | `programme` | Implemented | — | programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, iterations_used, and profile-scoped links |
 | `models` | Implemented | — | registry version, models with indicators, owned events, computation inputs, claim grades, eligible claims, and accepted baselines |
 | `model selection` | Implemented | `config_id` | strategy id, selection digest, selected model identities, baseline references, referenced claims, and claim grades |
+| `model elpm` | Implemented | `data_version`, `config_id`, `--timeframe <text>`; optional `--bar <integer>` | as-of bar, model/timeframe/grid metadata, reference close, availability, coverage, out-of-range accounting, and in-grid distribution rows |
 | `health` | Implemented | — | api version, aggregate state, queue depth, worker count, image digest, and one line per service |
 | `dataset list` | Implemented | — | one line per dataset: data_version, name, candles, first_bar, last_bar, bytes |
 | `dataset show` | Implemented | `data_version` | data_version, name, coverage, bytes, object_key, sha256, quality, created_at |

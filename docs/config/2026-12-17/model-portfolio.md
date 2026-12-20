@@ -1,7 +1,7 @@
 # Multi-Model Artifact and Strategy Configuration Contract
 
 - Date: 2026-12-17 (UTC)
-- Status: Current for the 15 executable domain model artifacts (14 single-series plus the panel cross-asset line)
+- Status: Current for the 16 executable domain model artifacts (15 single-series plus the panel cross-asset line; `liquidation-pressure` is diagnostic only)
 - Architecture: [`model-portfolio.md`](../../architecture/model-portfolio.md)
 - Approval: Human, 2026-12-19 (UTC), gap-closure decision record [`multi-model-gap-closure-decisions.md`](../../governance/2026-12-19/multi-model-gap-closure-decisions.md)
 - Model contract: [`multi-model-contracts.md`](../../model/2026-12-17/multi-model-contracts.md)
@@ -12,7 +12,8 @@
 A domain artifact's `model_id` is `model:<candidate-line>@<YYYY-MM-DD>`.
 Executable lines today are `trend`, `momentum`, `volatility`, `risk`, `volume`,
 `participation`, `flow`, `liquidity`, `price-action`, `structure`,
-`progression`, `path`, `cross-asset`, `session`, and `calendar`. `cross-asset`
+`progression`, `path`, `cross-asset`, `session`, `calendar`, and diagnostic
+`liquidation-pressure` (ELPM). `cross-asset`
 requires a point-in-time `quantrule.model-spec/v2` panel run; it never
 forward-fills a missing panel observation and fails closed when the evaluated
 instrument or panel is absent. Any other model identity (including
@@ -24,7 +25,8 @@ The artifact is a content-addressed `model/` directory with:
 |---|---|
 | `readings.csv` | Base OHLCV identity columns plus only the model's bound reading/state columns and the row's canonical `available_at`; domain-only `progress`, `leg_direction`, `progression_lifecycle_code`, and London session columns are available to the models that bind them |
 | `events.csv` | Header plus only rows whose `event_code` is owned by the model |
-| `provenance.json` | `quantrule.provenance/v2` with top-level `active_events` and `config.model_portfolio` metadata |
+| `provenance.json` | `quantrule.provenance/v2` with top-level `active_events` and `config.model_portfolio` metadata; ELPM adds `config.elpm` grid/scales/lookback metadata |
+| `distribution.ndjson` | ELPM only: separate canonical sparse in-grid distribution; the fixed 80 mass-output columns remain in `readings.csv` |
 
 `config.model_portfolio` carries schema `quantrule.model-portfolio/v1`, model
 line, area, `manifest_hash`, `cache_key`, `indicator_bindings`, `owned_events`,
@@ -137,3 +139,17 @@ image/runtime identity remain complete provenance fields. Related/overlap claim
 relationships are mirrored in `contracts.json` and require explicit
 `claim_compositions` pairs. Event contracts include precedence for level events
 where the engine enforces it.
+
+## 4. ELPM configuration and diagnostics
+
+`quantrule.model/v5` keeps the v4 model fields and adds an optional `elpm`
+block with the immutable global grid (`k_min`, `k_max`, `anchor`,
+`multiplier`), `price_scale`, `mass_scale`, and per-timeframe `lookback` for
+`1m`, `5m`, `15m`, `1h`, and `4h`. A v4 config remains readable and never
+computes ELPM; selecting `model:liquidation-pressure@<date>` without an `elpm`
+block is a configuration error. The ELPM line is diagnostic only: its
+`anchored_price_activity` indicator and `CLM-0448` claim cannot enter strategy
+v12 without an accepted eligible claim and baseline, and no such acceptance
+exists. The `model elpm` shell command and browser Programme panel consume the
+shared `/model/elpm/report` response; neither client recomputes grid lookup,
+leverage transforms, allocation, or aggregation.

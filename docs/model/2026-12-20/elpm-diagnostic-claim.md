@@ -1,11 +1,11 @@
 # ELPM Diagnostic Claim Definition
 
 - Date: 2026-12-20 (UTC)
-- Status: Proposed for registry registration
+- Status: Registered diagnostic claim (CLM-0448); not accepted
 - Claim type: diagnostic construct claim
 - Owner model: `liquidation-pressure`
 - Subject indicator: `anchored_price_activity`
-- Registry claim ID: to be assigned (`CLM-0448` proposed; registry authority assigns)
+- Registry claim ID: `CLM-0448`
 - Model contract: [`elpm.md`](elpm.md)
 
 ## 1. Claim

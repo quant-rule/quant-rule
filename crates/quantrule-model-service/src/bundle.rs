@@ -598,12 +598,13 @@ mod tests {
             "cross-asset",
             "session",
             "calendar",
+            "liquidation-pressure",
         ];
         let fingerprints: std::collections::BTreeSet<&str> = lines
             .iter()
             .filter_map(|line| quantrule_model::model_dependency_fingerprint(line))
             .collect();
-        assert_eq!(fingerprints.len(), 15);
+        assert_eq!(fingerprints.len(), 16);
     }
 
     #[test]

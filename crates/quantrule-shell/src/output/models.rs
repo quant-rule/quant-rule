@@ -2,7 +2,7 @@
 
 use std::io::{self, Write};
 
-use quantrule_api::{ModelPortfolioView, ModelSelectionView};
+use quantrule_api::{ElpmReportView, ModelPortfolioView, ModelSelectionView};
 
 pub(crate) fn models(writer: &mut dyn Write, view: &ModelPortfolioView) -> io::Result<()> {
     writeln!(writer, "schema: {}", view.schema)?;
@@ -72,5 +72,87 @@ pub(crate) fn model_selection(writer: &mut dyn Write, view: &ModelSelectionView)
             model.claim_ids.join(",")
         )?;
     }
+    Ok(())
+}
+
+/// Print the shared ELPM report response deterministically.
+pub(crate) fn elpm_report(writer: &mut dyn Write, view: &ElpmReportView) -> io::Result<()> {
+    writeln!(writer, "schema: {}", view.schema)?;
+    writeln!(writer, "model_version: {}", view.model_version)?;
+    writeln!(writer, "data_version: {}", view.data_version)?;
+    writeln!(
+        writer,
+        "timeframe: {} ({}s)",
+        view.timeframe, view.timeframe_secs
+    )?;
+    writeln!(
+        writer,
+        "as_of: bar={} timestamp={}",
+        view.as_of_bar_index, view.as_of_timestamp
+    )?;
+    writeln!(
+        writer,
+        "availability: {} unavailable_reason_code={} coverage={} reference_close={} window={}..{} lookback={}",
+        if view.available {
+            "available"
+        } else {
+            "unavailable"
+        },
+        view.unavailable_reason_code
+            .map_or_else(|| "none".to_owned(), |code| code.to_string()),
+        match view.distribution_coverage_code {
+            Some(1) => "complete",
+            Some(2) => "partial",
+            Some(_) => "unknown",
+            None => "none",
+        },
+        view.reference_close
+            .map_or_else(|| "none".to_owned(), |value| value.to_string()),
+        view.window_start_bar_index
+            .map_or_else(|| "none".to_owned(), |value| value.to_string()),
+        view.window_end_bar_index
+            .map_or_else(|| "none".to_owned(), |value| value.to_string()),
+        view.lookback
+    )?;
+    writeln!(
+        writer,
+        "grid: k_min={} k_max={} anchor={} multiplier={} price_scale={} mass_scale={} boundaries={} bins={} hash={}",
+        view.grid.k_min,
+        view.grid.k_max,
+        view.grid.anchor,
+        view.grid.multiplier,
+        view.grid.price_scale,
+        view.grid.mass_scale,
+        view.grid.boundary_count,
+        view.grid.bin_count,
+        view.grid.grid_hash
+    )?;
+    writeln!(writer, "readings: {}", view.readings.len())?;
+    for field in &view.readings {
+        writeln!(
+            writer,
+            "  {}={}",
+            field.name,
+            field.mass_units.as_deref().unwrap_or("none")
+        )?;
+    }
+    writeln!(writer, "out_of_range: {}", view.out_of_range.len())?;
+    for field in &view.out_of_range {
+        writeln!(
+            writer,
+            "  {}={}",
+            field.name,
+            field.mass_units.as_deref().unwrap_or("none")
+        )?;
+    }
+    writeln!(writer, "distribution: {}", view.distribution.len())?;
+    for row in &view.distribution {
+        writeln!(
+            writer,
+            "  side_code={} leverage={} price_bin_index={} pressure_mass_units={}",
+            row.side_code, row.leverage_scenario_id, row.price_bin_index, row.pressure_mass_units
+        )?;
+    }
+    writeln!(writer, "distribution_schema: {}", view.distribution_schema)?;
     Ok(())
 }

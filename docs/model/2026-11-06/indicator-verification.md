@@ -94,6 +94,7 @@
 | 84 | `session_overlap` | 84 | — | 0/0/0 | ✅ | per_row_extended_indicators::session_overlap_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 85 | `opening_range_extension` | 85 | — | 0/0/1 | ✅ | per_row_extended_indicators::opening_range_extension_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 86 | `calendar_seasonality_baseline` | 86 | — | 0/0/0 | ✅ | per_row_extended_indicators::calendar_seasonality_baseline_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 87 | `anchored_price_activity` | 87 | 11 Liquidation pressure | 0/0/0 | ✅ | elpm_activity_golden::anchored_price_activity_row_contract | not_applicable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 
 ## Area totals
 
@@ -110,4 +111,5 @@
 | 8 Path and duration | 5 | 0 | 0 | 7 | 7 |
 | 9 Cross-asset | 5 | 0 | 6 | 5 | 11 |
 | 10 Calendar and session | 5 | 2 | 0 | 10 | 12 |
-| **Total** | **86** | **27** | **36** | **111** | **174** |
+| 11 Liquidation pressure | 1 | 0 | 0 | 0 | 0 |
+| **Total** | **87** | **27** | **36** | **111** | **174** |

@@ -20,6 +20,7 @@ pub mod catalog;
 pub mod client_contract_hash;
 pub mod criteria;
 pub mod digest;
+pub mod elpm;
 pub mod error;
 pub mod health;
 pub mod history;
@@ -71,6 +72,10 @@ pub use catalog::{
 };
 pub use criteria::CriteriaResult;
 pub use digest::{Digest, DigestError, model_input_hash};
+pub use elpm::{
+    ELPM_REPORT_VIEW_SCHEMA, ElpmDistributionRecord, ElpmGridMetadata, ElpmMassField,
+    ElpmReportView,
+};
 pub use error::{ApiError, ErrorCode, ErrorEnvelope};
 pub use health::{HealthReport, ServiceHealth, ServiceState, VersionInfo};
 pub use history::EraseReceipt;
