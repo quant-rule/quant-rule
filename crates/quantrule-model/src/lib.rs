@@ -17,14 +17,20 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+pub mod activity;
 pub mod calendar;
 pub mod context;
+pub mod elpm;
+pub mod elpm_artifact;
 pub mod events;
+pub mod grid;
 pub mod input;
 pub mod kernel;
 pub mod levels;
+pub mod mass;
 pub mod panel;
 pub mod portfolio;
+pub mod price;
 pub mod progression;
 pub mod readings;
 pub mod report;

@@ -5,6 +5,7 @@
 //! stays numeric; this module only reads and validates identity fields.
 
 pub mod backtest;
+pub mod elpm;
 pub mod labels;
 pub mod model_bundle;
 pub mod provenance;
