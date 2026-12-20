@@ -4,7 +4,7 @@
 - Status: Template
 - Run ID: `SIM-NN`
 - Model: `model:price-core@2026-12-13`
-- Registry: `2026-12-13.1`
+- Registry: `2026-12-17.2`
 - Partition: `strategy_dev` 2018–2022
 - Label window: 2018-01-01..2019-12-31
 - Check window: 2020-01-01..2022-12-31

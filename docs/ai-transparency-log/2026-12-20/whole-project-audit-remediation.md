@@ -4,7 +4,7 @@
 - Tool: OpenCode coding agent (DeepSeek V4.1 Flash)
 - Work item: `docs/execution-plans/2026-12-20/whole-project-audit-remediation.md`
 - Baseline: `44083428` (`440834289d5aed4d890526162e9e85be5251e27b`)
-- Status: Approved; implementation in progress
+- Status: In Progress
 
 ## 2026-12-20 — Whole-project audit and remediation planning
 
@@ -32,3 +32,31 @@
   repository execution-plan gate requires human approval of the Proposed plan
   (and all Git operations remain separately gated). No implementation or test
   result is claimed as verified beyond the baseline checks above.
+
+## 2026-12-20 — WP1 (#1749) implementation
+
+- **Intent and boundary:** Implement the approved WP1 remediation for
+  `AUD-2026-12-20-01` and `AUD-2026-12-20-02` in worktree
+  `quant-rule--1749-simulation-model-identity` on branch
+  `fix/1749-simulation-model-identity`: align simulation entry constants,
+  fixtures, tests, workflow/template, and README link to the current
+  `model:price-core@2026-12-13` / `2026-12-17.2` contract. No model, strategy,
+  execution, or portfolio behavior was changed; no historical dated contract
+  was rewritten.
+- **Verification and evidence:** Focused simulation tests passed (35 unit,
+  5 memory concurrency, 2 health, 17 simulation, 1 actions, 7 chart/meta,
+  5 exit-lab, and 6 identity tests; 8 Postgres concurrency tests remained
+  ignored as requiring `QR_TEST_DATABASE_URL`). The identity suite includes
+  `a_legacy_identity_is_refused` and `the_run_detail_names_the_bundle_identity`
+  covering the current identity. The worktree full gate passed:
+  `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --
+  -D warnings`, workspace tests with no failures, rustdoc with warnings denied,
+  governance `check --all` (`governance check ok`), and Bun web checks
+  (svelte-check 0 errors/warnings; 335 tests passed, 0 failed; production build).
+- **Learning and rejected suggestions:** The stale fixtures were the reason the
+  old identity tests passed; updated the test data itself to the current values
+  and added an explicit legacy rejection test instead of only changing the
+  constants. Kept `quantrule-model-service`/`quantrule-app` test example strings
+  out of scope because they are arbitrary fixture values rather than the
+  simulation entry contract; no dependency was added to import the model
+  registry in simulation-service.
