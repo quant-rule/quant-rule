@@ -4,7 +4,7 @@
 - Tool: OpenCode coding agent (DeepSeek V4.1 Flash)
 - Work item: `docs/execution-plans/2026-12-20/whole-project-audit-remediation.md`
 - Baseline: `44083428` (`440834289d5aed4d890526162e9e85be5251e27b`)
-- Status: In Progress
+- Status: In Review
 
 ## 2026-12-20 — Whole-project audit and remediation planning
 
@@ -63,5 +63,13 @@
 - **Delivery record:** Commit `9c7d8ef1` recorded the approved plan, audit, and
   log; commit `04e6442f` contains the WP1 fix; branch
   `fix/1749-simulation-model-identity` was pushed and PR #1752 was opened with
-  `Closes #1749`. PR checks and human review/merge remain pending; no finding is
-  claimed `Fixed` or `Verified` until merge and independent verification.
+  `Closes #1749`. PR checks are green and issue #1749 is In Review; human
+  review/merge and independent verification remain pending.
+- **Remediation PR set:** WP2 PR #1753 (`AUD-03`, Option B explicit
+  `ClaimUnregistered` error plus stateful-lookup regression test) and WP3
+  PR #1754 (`AUD-04`, explicit lock-poison handling across the three library
+  test-double crates) are open with green CI and issues #1750/#1751 In Review;
+  their separate issue AI logs record the observed verification. The plan is
+  In Review at commit `dc7b6858` plus this record update; no finding is claimed
+  `Fixed` or `Verified` before merge and independent verification, and cleanup
+  awaits human acceptance.
