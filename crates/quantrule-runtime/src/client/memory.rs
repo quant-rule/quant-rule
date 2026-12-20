@@ -28,14 +28,17 @@ impl MemoryClient {
     pub fn respond(&self, service: Service, path: impl Into<String>, response: ServiceResponse) {
         self.responses
             .lock()
-            .expect("the response lock")
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .insert((service, path.into()), response);
     }
 
     /// The calls this client has seen, in order.
     #[must_use]
     pub fn calls(&self) -> Vec<(Service, ServiceRequest)> {
-        self.calls.lock().expect("the call lock").clone()
+        self.calls
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
     }
 }
 
@@ -50,11 +53,16 @@ impl ServiceClient for MemoryClient {
         Box::pin(async move {
             calls
                 .lock()
-                .expect("the call lock")
+                .map_err(|_| ClientError::InvalidResponse {
+                    service,
+                    message: "the memory call lock is poisoned".to_owned(),
+                })?
                 .push((service, request.clone()));
+            let responses = responses.lock().map_err(|_| ClientError::InvalidResponse {
+                service,
+                message: "the memory response lock is poisoned".to_owned(),
+            })?;
             responses
-                .lock()
-                .expect("the response lock")
                 .get(&(service, request.path))
                 .cloned()
                 .ok_or(ClientError::Unconfigured { service })

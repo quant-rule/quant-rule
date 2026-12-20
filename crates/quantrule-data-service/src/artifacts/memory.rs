@@ -44,7 +44,7 @@ impl MemoryArtifacts {
     pub fn retention_events(&self, profile: ProfileId) -> Vec<(Digest, u64)> {
         self.inner
             .lock()
-            .expect("the artifact lock")
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .events
             .iter()
             .filter(|event| event.profile_id == profile.as_str())

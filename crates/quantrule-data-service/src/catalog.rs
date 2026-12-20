@@ -235,7 +235,7 @@ impl MemoryCatalog {
     pub fn retention_events(&self, profile: ProfileId) -> Vec<(String, &'static str, u64)> {
         self.inner
             .lock()
-            .expect("the catalog lock")
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .events
             .iter()
             .filter(|event| event.profile_id == profile.as_str())
@@ -251,7 +251,7 @@ impl MemoryCatalog {
     pub fn retention_event_keys(&self, profile: ProfileId) -> Vec<Option<Vec<String>>> {
         self.inner
             .lock()
-            .expect("the catalog lock")
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .events
             .iter()
             .filter(|event| event.profile_id == profile.as_str())

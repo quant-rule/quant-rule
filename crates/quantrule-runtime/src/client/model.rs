@@ -129,7 +129,7 @@ impl MemoryModel {
         );
         self.bundles
             .lock()
-            .expect("the bundle lock")
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .entry(key)
             .or_default()
             .push(manifest);
@@ -138,7 +138,10 @@ impl MemoryModel {
     /// How many bundle requests this fake has answered.
     #[must_use]
     pub fn calls(&self) -> usize {
-        *self.calls.lock().expect("the call lock")
+        *self
+            .calls
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 }
 
@@ -153,7 +156,10 @@ impl ModelClient for MemoryModel {
         let bundles = std::sync::Arc::clone(&self.bundles);
         let calls = std::sync::Arc::clone(&self.calls);
         Box::pin(async move {
-            *calls.lock().expect("the call lock") += 1;
+            *calls.lock().map_err(|_| ClientError::InvalidResponse {
+                service: Service::Model,
+                message: "the model call lock is poisoned".to_owned(),
+            })? += 1;
             let guard = bundles.lock().map_err(|_| ClientError::InvalidResponse {
                 service: Service::Model,
                 message: "the model lock is poisoned".to_owned(),

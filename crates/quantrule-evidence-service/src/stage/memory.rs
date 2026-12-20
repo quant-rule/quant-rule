@@ -86,7 +86,10 @@ impl MemoryStages {
     /// This is the fast fake's equivalent of a worker dying: the term stays on
     /// the record, and the next claim records a new one.
     pub fn expire_lease(&self, stage_run_id: &str) {
-        let mut state = self.inner.lock().expect("the stage lock");
+        let mut state = self
+            .inner
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         state.leases.remove(stage_run_id);
     }
 }

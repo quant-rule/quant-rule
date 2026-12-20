@@ -452,7 +452,10 @@ impl MemoryEvidence {
     /// The term remains on the record; only the time-based lease is removed,
     /// so the next claim records a new term.
     pub fn expire_lease(&self, run_id: &str) {
-        let mut state = self.inner.lock().expect("the evidence lock");
+        let mut state = self
+            .inner
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         state.leases.remove(run_id);
         if let Some(record) = state.runs.get_mut(run_id) {
             record.lease_expires_at = None;
@@ -476,7 +479,7 @@ impl MemoryEvidence {
     pub fn stage_reference_ids(&self, profile: &ProfileId, artifact_id: &Digest) -> Vec<String> {
         self.inner
             .lock()
-            .expect("the evidence lock")
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .stage_references
             .get(&(profile.as_str().to_owned(), artifact_id.to_string()))
             .map(|ids| ids.iter().cloned().collect())
@@ -503,7 +506,12 @@ impl EvidenceClient for MemoryEvidence {
             match record.status {
                 RunState::Queued => {
                     state.start_lease(&run_id, &holder);
-                    let record = state.runs.get(&run_id).cloned().expect("the run");
+                    let record = state.runs.get(&run_id).cloned().ok_or_else(|| {
+                        ClientError::InvalidResponse {
+                            service: Service::Evidence,
+                            message: "the evidence run disappeared during claim".to_owned(),
+                        }
+                    })?;
                     Ok(RunClaimOutcome::Claimed(record))
                 }
                 RunState::Running => {
@@ -521,7 +529,12 @@ impl EvidenceClient for MemoryEvidence {
                         return Ok(RunClaimOutcome::Exhausted(record));
                     }
                     state.start_lease(&run_id, &holder);
-                    let record = state.runs.get(&run_id).cloned().expect("the run");
+                    let record = state.runs.get(&run_id).cloned().ok_or_else(|| {
+                        ClientError::InvalidResponse {
+                            service: Service::Evidence,
+                            message: "the evidence run disappeared during claim".to_owned(),
+                        }
+                    })?;
                     Ok(RunClaimOutcome::Claimed(record))
                 }
                 _ => Ok(RunClaimOutcome::Terminal(record)),
