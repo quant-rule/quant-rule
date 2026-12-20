@@ -779,3 +779,42 @@ mod tests {
         assert!(started.elapsed() >= crate::client::REQUEST_TIMEOUT);
     }
 }
+
+#[cfg(test)]
+mod poison_tests {
+    use super::*;
+
+    #[test]
+    fn a_poisoned_evidence_lock_recovers_for_infallible_reads() {
+        let evidence = MemoryEvidence::default();
+        let inner = std::sync::Arc::clone(&evidence.inner);
+        let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            let _guard = inner.lock().expect("lock for poison");
+            panic!("poison the evidence lock");
+        }));
+        assert!(poisoned.is_err());
+        evidence.expire_lease("missing");
+        let profile = ProfileId::parse("default").expect("profile");
+        assert!(
+            evidence
+                .stage_reference_ids(&profile, &Digest::sha256(b"artifact"))
+                .is_empty()
+        );
+    }
+
+    #[tokio::test]
+    async fn a_poisoned_evidence_lock_returns_a_typed_claim_error() {
+        let evidence = MemoryEvidence::default();
+        let inner = std::sync::Arc::clone(&evidence.inner);
+        let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            let _guard = inner.lock().expect("lock for poison");
+            panic!("poison the evidence lock");
+        }));
+        assert!(poisoned.is_err());
+        let error = evidence
+            .claim("run".to_owned(), "holder".to_owned(), None)
+            .await
+            .expect_err("a poisoned evidence lock must fail closed");
+        assert!(matches!(error, ClientError::InvalidResponse { .. }));
+    }
+}

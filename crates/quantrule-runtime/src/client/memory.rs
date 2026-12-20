@@ -69,3 +69,30 @@ impl ServiceClient for MemoryClient {
         })
     }
 }
+
+#[cfg(test)]
+mod poison_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_poisoned_memory_client_lock_returns_a_typed_error_and_recovers() {
+        let client = MemoryClient::new();
+        let responses = std::sync::Arc::clone(&client.responses);
+        let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            let _guard = responses.lock().expect("lock for poison");
+            panic!("poison the memory response lock");
+        }));
+        assert!(poisoned.is_err());
+        let error = client
+            .send(Service::Data, ServiceRequest::get("/x"))
+            .await
+            .expect_err("a poisoned response lock must fail closed");
+        assert!(matches!(error, ClientError::InvalidResponse { .. }));
+        client.respond(
+            Service::Data,
+            "/x",
+            ServiceResponse::json(200, b"{}".to_vec()),
+        );
+        assert_eq!(client.calls().len(), 1);
+    }
+}

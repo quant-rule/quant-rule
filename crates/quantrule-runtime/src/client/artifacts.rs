@@ -258,3 +258,21 @@ mod tests {
         handle.abort();
     }
 }
+
+#[cfg(test)]
+mod poison_tests {
+    use super::*;
+
+    #[test]
+    fn a_poisoned_artifact_lock_recovers_for_infallible_reads() {
+        let artifacts = MemoryArtifacts::default();
+        let rows = std::sync::Arc::clone(&artifacts.rows);
+        let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            let _guard = rows.lock().expect("lock for poison");
+            panic!("poison the artifact lock");
+        }));
+        assert!(poisoned.is_err());
+        let profile = ProfileId::parse("default").expect("profile");
+        assert!(artifacts.records(&profile, ArtifactKind::Signal).is_empty());
+    }
+}

@@ -915,3 +915,20 @@ fn artifact_hashes_of(record: &StageRecord) -> Vec<Digest> {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod poison_tests {
+    use super::*;
+
+    #[test]
+    fn a_poisoned_stage_store_lock_recovers_for_expire_lease() {
+        let stages = MemoryStages::default();
+        let inner = std::sync::Arc::clone(&stages.inner);
+        let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            let _guard = inner.lock().expect("lock for poison");
+            panic!("poison the stage store lock");
+        }));
+        assert!(poisoned.is_err());
+        stages.expire_lease("missing");
+    }
+}
