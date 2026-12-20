@@ -516,6 +516,9 @@ function install(fixture: ApiFixture): Seen[] {
     if (path === "/simulation/runs/sim-1/decision" && method === "POST") {
       return respond({ decision: "test", note: "the parity note" });
     }
+    if (path === "/model/elpm/report") {
+      return respond({});
+    }
     if (path === "/profiles") {
       return respond(fixture.responses.profiles);
     }
@@ -889,7 +892,7 @@ describe("client parity", () => {
     await eraseHistory("run", API.run_id, API.run_id);
 
     expect(currentProfile()).toBe("parity");
-    expect(GENERATED_COMMANDS.length).toBe(103);
+    expect(GENERATED_COMMANDS.length).toBe(104);
     expect(seen.map((request) => request.path)).toEqual(
       expect.arrayContaining([
         "/catalog/datasets",

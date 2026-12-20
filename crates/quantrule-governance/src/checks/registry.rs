@@ -11,6 +11,7 @@ use crate::report::Diagnostic;
 mod defaults;
 mod markdown;
 mod model_codes;
+mod output_contract;
 
 const ROOT_KEYS: [&str; 6] = [
     "schema",
@@ -20,7 +21,7 @@ const ROOT_KEYS: [&str; 6] = [
     "parameters",
     "codes",
 ];
-const INDICATOR_KEYS: [&str; 15] = [
+const INDICATOR_KEYS: [&str; 16] = [
     "id",
     "code",
     "name",
@@ -36,6 +37,7 @@ const INDICATOR_KEYS: [&str; 15] = [
     "tests",
     "status",
     "implementation_revision",
+    "output_contract",
 ];
 const EVENT_KEYS: [&str; 16] = [
     "id",
@@ -83,7 +85,7 @@ const CODE_KEYS: [&str; 11] = [
 ];
 const ROLES: [&str; 3] = ["signal", "context", "diagnostic"];
 const STATUSES: [&str; 4] = ["active", "planned", "retired", "experimental"];
-const TAXONOMIES: [&str; 15] = [
+const TAXONOMIES: [&str; 16] = [
     "trend",
     "momentum",
     "structure",
@@ -99,6 +101,7 @@ const TAXONOMIES: [&str; 15] = [
     "calendar",
     "risk",
     "liquidity",
+    "liquidation_pressure",
 ];
 const AFFECTS: [&str; 5] = ["model", "policy", "execution", "portfolio", "benchmark"];
 const PARAMETER_TYPES: [&str; 9] = [
@@ -216,10 +219,19 @@ fn validate(root: &Path, path: &Path, registry: &Value, diagnostics: &mut Vec<Di
             root,
             &label,
             indicator,
-            &INDICATOR_KEYS,
+            &required_keys(&INDICATOR_KEYS, &["output_contract"]),
             &INDICATOR_KEYS,
             diagnostics,
         );
+        if let Some(contract) = indicator.get("output_contract") {
+            output_contract::check(
+                path,
+                root,
+                &format!("{label}.output_contract"),
+                contract,
+                diagnostics,
+            );
+        }
         match indicator.get("id").and_then(Value::as_str) {
             Some(ident) if !ident.is_empty() => {
                 if !indicator_ids.insert(ident.to_owned()) {
@@ -683,7 +695,10 @@ fn check_schema_file(root: &Path, diagnostics: &mut Vec<Diagnostic>) {
         return;
     };
     for (name, expected) in [
-        ("indicator", required_keys(&INDICATOR_KEYS, &[])),
+        (
+            "indicator",
+            required_keys(&INDICATOR_KEYS, &["output_contract"]),
+        ),
         (
             "event",
             required_keys(&EVENT_KEYS, &["sources", "precedence", "scope"]),

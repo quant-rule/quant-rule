@@ -8,6 +8,8 @@
 use std::fmt::Write;
 use std::path::{Path, PathBuf};
 
+use quantrule_api::Digest;
+use quantrule_data::Timeframe;
 use quantrule_model::activity::ActivityInput;
 use quantrule_model::elpm::{
     BAND_COUNT, ElpmBar, ElpmSeriesConfig, ElpmUnavailableReason, SCENARIO_COUNT, Side,
@@ -15,9 +17,18 @@ use quantrule_model::elpm::{
 use quantrule_model::elpm_artifact::{
     ElpmArtifactRow, ElpmDistributionRow, out_of_range_field_names, pressure_field_names,
 };
+use quantrule_model::input::ElpmSettings;
+use quantrule_model::run::ModelRun;
+use serde_json::{Value, json};
 
 /// Schema token for the development-only ELPM artifact files.
 pub const ELPM_DEVELOPMENT_SCHEMA: &str = "quantrule.elpm-development/v1";
+/// Schema token for the production ELPM fixed reading CSV.
+pub const ELPM_ARTIFACT_SCHEMA: &str = "quantrule.elpm-artifact/v1";
+/// Schema token for the production sparse distribution stream.
+pub const ELPM_DISTRIBUTION_SCHEMA: &str = "quantrule.elpm-distribution/v1";
+/// Schema token for the ELPM configuration provenance block.
+pub const ELPM_CONFIG_SCHEMA: &str = "quantrule.elpm-config/v1";
 
 /// A serialization failure from an invalid typed record.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -211,6 +222,294 @@ pub fn development_pressure_cutoff(
         sample_count,
         cutoff: shares[rank - 1],
     })
+}
+
+/// The fixed production ELPM readings header.
+///
+/// It carries the base OHLCV identity, the ELPM availability/coverage metadata,
+/// the 70 fixed pressure readings, the 10 out-of-range accounting fields, and
+/// the canonical availability timestamp. The separate sparse distribution is
+/// never inlined.
+#[must_use]
+pub fn production_readings_header() -> String {
+    let mut header = vec![
+        "timeframe_secs",
+        "bar",
+        "timestamp",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "availability",
+        "unavailable_reason",
+        "distribution_coverage",
+        "reference_close",
+        "window_start_bar_index",
+        "window_end_bar_index",
+    ]
+    .into_iter()
+    .map(str::to_owned)
+    .collect::<Vec<_>>();
+    header.extend(pressure_field_names());
+    header.extend(out_of_range_field_names());
+    header.push("available_at".to_owned());
+    header.join(",")
+}
+
+/// Renders the production ELPM fixed per-bar readings CSV.
+///
+/// # Errors
+///
+/// Returns a message when a ladder timeframe is absent from the run, the ELPM
+/// series was not computed, or a distribution row is invalid.
+pub fn production_readings_csv(
+    run: &ModelRun,
+    ladder: &[u64],
+    timestamp_convention: &str,
+) -> Result<String, String> {
+    let mut csv = production_readings_header();
+    csv.push('\n');
+    let mut ordered = ladder.to_vec();
+    ordered.sort_unstable();
+    ordered.dedup();
+    for timeframe_secs in ordered {
+        let timeframe = run
+            .timeframe(timeframe_secs)
+            .ok_or_else(|| format!("the model run has no {timeframe_secs}s timeframe"))?;
+        let outputs = timeframe
+            .elpm_outputs()
+            .ok_or_else(|| "the model line liquidation-pressure did not compute ELPM".to_owned())?;
+        if outputs.len() != timeframe.len() {
+            return Err("the ELPM output length does not match the timeframe bars".to_owned());
+        }
+        for bar in 0..timeframe.len() {
+            let candle = timeframe
+                .candle(bar)
+                .ok_or_else(|| format!("the {timeframe_secs}s timeframe has no bar {bar}"))?;
+            let output = outputs
+                .get(bar)
+                .ok_or_else(|| format!("the {timeframe_secs}s timeframe has no ELPM bar {bar}"))?;
+            let row = ElpmArtifactRow::from_output(bar, candle.timestamp(), output);
+            let mut cells = vec![
+                timeframe_secs.to_string(),
+                bar.to_string(),
+                candle.timestamp().to_string(),
+                candle.open().to_string(),
+                candle.high().to_string(),
+                candle.low().to_string(),
+                candle.close().to_string(),
+                optional_number(candle.volume()),
+                if row.available {
+                    "available".to_owned()
+                } else {
+                    "unavailable".to_owned()
+                },
+                row.unavailable_reason
+                    .map(reason_code)
+                    .unwrap_or_default()
+                    .to_owned(),
+                row.distribution_coverage
+                    .map(|coverage| match coverage {
+                        quantrule_model::elpm::DistributionCoverage::Complete => "complete",
+                        quantrule_model::elpm::DistributionCoverage::Partial => "partial",
+                    })
+                    .unwrap_or_default()
+                    .to_owned(),
+                optional_number(row.reference_close),
+                optional_number(row.window_start_bar_index),
+                optional_number(row.window_end_bar_index),
+            ];
+            cells.extend(row.readings.iter().map(|value| optional_number(*value)));
+            cells.extend(row.out_of_range.iter().map(|value| optional_number(*value)));
+            let available_at = if timestamp_convention == "close" {
+                candle.timestamp()
+            } else {
+                candle
+                    .timestamp()
+                    .saturating_add(i64::try_from(timeframe_secs).unwrap_or(i64::MAX))
+            };
+            cells.push(available_at.to_string());
+            csv.push_str(&cells.join(","));
+            csv.push('\n');
+        }
+    }
+    Ok(csv)
+}
+
+/// One production sparse distribution record before serialization.
+struct ProductionDistributionRow {
+    timeframe_secs: u64,
+    bar_index: usize,
+    side: Side,
+    scenario_index: usize,
+    price_bin_index: i32,
+    pressure_mass_units: u128,
+}
+
+/// Renders the production ELPM sparse in-grid distribution NDJSON.
+///
+/// Records are ordered by timeframe, bar, side (long then short), leverage
+/// scenario, and signed bin index. Keys are unique and zero-mass records are
+/// rejected rather than written.
+///
+/// # Errors
+///
+/// Returns a message when the ELPM series is absent, a scenario index is
+/// invalid, or a duplicate key or zero mass is found.
+pub fn production_distribution_ndjson(run: &ModelRun, ladder: &[u64]) -> Result<String, String> {
+    let mut ordered = ladder.to_vec();
+    ordered.sort_unstable();
+    ordered.dedup();
+    let mut rows = Vec::new();
+    for timeframe_secs in ordered {
+        let timeframe = run
+            .timeframe(timeframe_secs)
+            .ok_or_else(|| format!("the model run has no {timeframe_secs}s timeframe"))?;
+        let outputs = timeframe
+            .elpm_outputs()
+            .ok_or_else(|| "the model line liquidation-pressure did not compute ELPM".to_owned())?;
+        if outputs.len() != timeframe.len() {
+            return Err("the ELPM output length does not match the timeframe bars".to_owned());
+        }
+        for (bar_index, output) in outputs.iter().enumerate() {
+            for record in quantrule_model::elpm_artifact::distribution_rows(bar_index, output) {
+                if record.scenario_index >= SCENARIO_COUNT {
+                    return Err(format!(
+                        "invalid leverage scenario index {}",
+                        record.scenario_index
+                    ));
+                }
+                if record.pressure_mass_units == 0 {
+                    return Err("a sparse distribution record has zero mass".to_owned());
+                }
+                rows.push(ProductionDistributionRow {
+                    timeframe_secs,
+                    bar_index,
+                    side: record.side,
+                    scenario_index: record.scenario_index,
+                    price_bin_index: record.price_bin_index,
+                    pressure_mass_units: record.pressure_mass_units,
+                });
+            }
+        }
+    }
+    rows.sort_by_key(|row| {
+        (
+            row.timeframe_secs,
+            row.bar_index,
+            row.side.index(),
+            row.scenario_index,
+            row.price_bin_index,
+        )
+    });
+    let mut previous: Option<(u64, usize, Side, usize, i32)> = None;
+    let mut output = String::new();
+    for row in rows {
+        let key = (
+            row.timeframe_secs,
+            row.bar_index,
+            row.side,
+            row.scenario_index,
+            row.price_bin_index,
+        );
+        if previous == Some(key) {
+            return Err("the sparse distribution repeats a bar/side/scenario/bin key".to_owned());
+        }
+        previous = Some(key);
+        let leverage = scenario_label(row.scenario_index)
+            .map_err(|_| "invalid leverage scenario index".to_owned())?;
+        let side = match row.side {
+            Side::Long => "long",
+            Side::Short => "short",
+        };
+        writeln!(
+            output,
+            "{{\"timeframe_secs\":{},\"bar_index\":{},\"side\":\"{}\",\"leverage_scenario_id\":\"{}\",\"price_bin_index\":{},\"pressure_mass_units\":{}}}",
+            row.timeframe_secs,
+            row.bar_index,
+            side,
+            leverage,
+            row.price_bin_index,
+            row.pressure_mass_units
+        )
+        .map_err(|_| "cannot render the sparse distribution".to_owned())?;
+    }
+    Ok(output)
+}
+
+/// The canonical grid identity hash and its provenance metadata.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ElpmGridIdentity {
+    /// Stable SHA-256 over the quantized boundaries, representatives, and
+    /// parameters.
+    pub hash: Digest,
+    /// Provenance metadata for the ELPM configuration block.
+    pub metadata: Value,
+}
+
+/// Builds the canonical grid identity and the configuration provenance block.
+///
+/// # Errors
+///
+/// Returns a message when the grid cannot be built or serialized.
+pub fn grid_identity(settings: ElpmSettings) -> Result<ElpmGridIdentity, String> {
+    let grid = settings
+        .grid()
+        .map_err(|error| format!("cannot build the ELPM grid: {error}"))?;
+    let boundaries = (settings.k_min()..=settings.k_max())
+        .map(|k| {
+            grid.boundary(k)
+                .map(|value| json!(value))
+                .ok_or_else(|| format!("the ELPM grid has no boundary at {k}"))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let representatives = (settings.k_min()..settings.k_max())
+        .map(|k| {
+            grid.representative(k)
+                .map(|value| json!(value))
+                .ok_or_else(|| format!("the ELPM grid has no representative at {k}"))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let canonical = json!({
+        "schema": ELPM_CONFIG_SCHEMA,
+        "grid": {
+            "k_min": settings.k_min(),
+            "k_max": settings.k_max(),
+            "anchor": settings.anchor(),
+            "multiplier": settings.multiplier(),
+            "price_scale": settings.price_scale(),
+            "boundaries": boundaries,
+            "representatives": representatives
+        }
+    });
+    let bytes = serde_json::to_vec(&canonical)
+        .map_err(|error| format!("cannot encode the ELPM grid identity: {error}"))?;
+    let hash = Digest::sha256(&bytes);
+    let lookback: serde_json::Map<String, Value> = Timeframe::ALL
+        .iter()
+        .zip(settings.lookbacks())
+        .map(|(timeframe, count)| (timeframe.code().to_owned(), json!(count)))
+        .collect();
+    let metadata = json!({
+        "schema": ELPM_CONFIG_SCHEMA,
+        "artifact_schema": ELPM_ARTIFACT_SCHEMA,
+        "distribution_schema": ELPM_DISTRIBUTION_SCHEMA,
+        "grid": {
+            "k_min": settings.k_min(),
+            "k_max": settings.k_max(),
+            "anchor": settings.anchor(),
+            "multiplier": settings.multiplier(),
+            "price_scale": settings.price_scale(),
+            "boundary_count": grid.boundary_count(),
+            "bin_count": grid.bin_count(),
+            "hash": hash.to_string()
+        },
+        "price_scale": settings.price_scale(),
+        "mass_scale": settings.mass_scale(),
+        "lookback": lookback
+    });
+    Ok(ElpmGridIdentity { hash, metadata })
 }
 
 /// Serializes fixed per-bar rows as deterministic CSV.

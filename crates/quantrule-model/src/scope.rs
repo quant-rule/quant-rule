@@ -33,7 +33,7 @@ impl ComputeScope {
 
     /// The bound closure for one candidate domain-model line.
     ///
-    /// Returns `None` when the line is not one of the fifteen candidate domain
+    /// Returns `None` when the line is not one of the sixteen candidate domain
     /// models, so legacy model lines keep the full computation.
     #[must_use]
     pub fn for_model(line: &str) -> Option<Self> {
@@ -60,6 +60,15 @@ impl ComputeScope {
     #[must_use]
     pub const fn is_full(&self) -> bool {
         self.full
+    }
+
+    /// Whether this bound scope computes the ELPM line or its indicator.
+    ///
+    /// The legacy full scope keeps its exact computation and never computes
+    /// ELPM, even when a v5 configuration carries ELPM settings.
+    #[must_use]
+    pub fn needs_elpm(&self) -> bool {
+        !self.full && self.needs_indicator("anchored_price_activity")
     }
 
     /// Whether an indicator is inside the bound closure.

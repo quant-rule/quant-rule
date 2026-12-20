@@ -64,7 +64,7 @@ Examples:
 | strategy `id` | strategy identity |
 | `model_version` in run, stage, simulation, report, model result, model object, and model bundle manifest | model identity |
 | `object_version` | package/serializer version (`CARGO_PKG_VERSION`) |
-| `registry_version` | registry date-dot version, `2026-12-17.2` |
+| `registry_version` | registry date-dot version, `2026-12-20.1` |
 | pack `name` | human label; not an identity |
 | pack `version` | human label; not the pack identity |
 

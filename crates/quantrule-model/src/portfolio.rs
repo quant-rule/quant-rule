@@ -27,7 +27,7 @@ pub struct DomainModelManifest {
     pub area: &'static str,
 }
 
-/// Returns all 15 candidate domain-model manifests in fixed order.
+/// Returns all 16 candidate domain-model manifests in fixed order.
 ///
 /// The list is a design inventory. Only [`is_executable_model`] lines have a
 /// vertical-slice artifact contract today; the others remain planned.
@@ -50,9 +50,9 @@ pub fn candidate_model(line: &str) -> Option<DomainModelManifest> {
 
 /// Candidate lines whose published outputs fit the single-series model run.
 ///
-/// Every candidate line is executable: fourteen over the single-series model
-/// run and `cross-asset` over a point-in-time `quantrule.model-spec/v2` panel
-/// run.
+/// Every candidate line is executable: fifteen over the single-series model
+/// run, `cross-asset` over a point-in-time `quantrule.model-spec/v2` panel run,
+/// and `liquidation-pressure` over the optional ELPM configuration.
 const EXECUTABLE_MODELS: &[&str] = &[
     "trend",
     "momentum",
@@ -69,6 +69,7 @@ const EXECUTABLE_MODELS: &[&str] = &[
     "cross-asset",
     "session",
     "calendar",
+    "liquidation-pressure",
 ];
 
 /// Whether the line has an executable domain artifact contract today.
@@ -227,6 +228,7 @@ pub fn artifact_reading_columns(line: &str) -> Option<&'static [&'static str]> {
         "cross-asset" => Some(CROSS_ASSET_COLUMNS),
         "session" => Some(SESSION_COLUMNS),
         "calendar" => Some(CALENDAR_COLUMNS),
+        "liquidation-pressure" => Some(LIQUIDATION_PRESSURE_COLUMNS),
         _ => None,
     }
 }
@@ -628,6 +630,104 @@ const SESSION_COLUMNS: &[&str] = &[
     "available_at",
 ];
 
+const LIQUIDATION_PRESSURE_COLUMNS: &[&str] = &[
+    "timeframe_secs",
+    "bar",
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "availability",
+    "unavailable_reason",
+    "distribution_coverage",
+    "reference_close",
+    "window_start_bar_index",
+    "window_end_bar_index",
+    "long_5x_band_a_mass",
+    "long_5x_band_b_mass",
+    "long_5x_band_c_mass",
+    "long_5x_band_d_mass",
+    "long_5x_band_e_mass",
+    "long_5x_band_f_mass",
+    "long_5x_band_g_mass",
+    "long_10x_band_a_mass",
+    "long_10x_band_b_mass",
+    "long_10x_band_c_mass",
+    "long_10x_band_d_mass",
+    "long_10x_band_e_mass",
+    "long_10x_band_f_mass",
+    "long_10x_band_g_mass",
+    "long_20x_band_a_mass",
+    "long_20x_band_b_mass",
+    "long_20x_band_c_mass",
+    "long_20x_band_d_mass",
+    "long_20x_band_e_mass",
+    "long_20x_band_f_mass",
+    "long_20x_band_g_mass",
+    "long_50x_band_a_mass",
+    "long_50x_band_b_mass",
+    "long_50x_band_c_mass",
+    "long_50x_band_d_mass",
+    "long_50x_band_e_mass",
+    "long_50x_band_f_mass",
+    "long_50x_band_g_mass",
+    "long_100x_band_a_mass",
+    "long_100x_band_b_mass",
+    "long_100x_band_c_mass",
+    "long_100x_band_d_mass",
+    "long_100x_band_e_mass",
+    "long_100x_band_f_mass",
+    "long_100x_band_g_mass",
+    "short_5x_band_a_mass",
+    "short_5x_band_b_mass",
+    "short_5x_band_c_mass",
+    "short_5x_band_d_mass",
+    "short_5x_band_e_mass",
+    "short_5x_band_f_mass",
+    "short_5x_band_g_mass",
+    "short_10x_band_a_mass",
+    "short_10x_band_b_mass",
+    "short_10x_band_c_mass",
+    "short_10x_band_d_mass",
+    "short_10x_band_e_mass",
+    "short_10x_band_f_mass",
+    "short_10x_band_g_mass",
+    "short_20x_band_a_mass",
+    "short_20x_band_b_mass",
+    "short_20x_band_c_mass",
+    "short_20x_band_d_mass",
+    "short_20x_band_e_mass",
+    "short_20x_band_f_mass",
+    "short_20x_band_g_mass",
+    "short_50x_band_a_mass",
+    "short_50x_band_b_mass",
+    "short_50x_band_c_mass",
+    "short_50x_band_d_mass",
+    "short_50x_band_e_mass",
+    "short_50x_band_f_mass",
+    "short_50x_band_g_mass",
+    "short_100x_band_a_mass",
+    "short_100x_band_b_mass",
+    "short_100x_band_c_mass",
+    "short_100x_band_d_mass",
+    "short_100x_band_e_mass",
+    "short_100x_band_f_mass",
+    "short_100x_band_g_mass",
+    "long_5x_out_of_range_mass",
+    "long_10x_out_of_range_mass",
+    "long_20x_out_of_range_mass",
+    "long_50x_out_of_range_mass",
+    "long_100x_out_of_range_mass",
+    "short_5x_out_of_range_mass",
+    "short_10x_out_of_range_mass",
+    "short_20x_out_of_range_mass",
+    "short_50x_out_of_range_mass",
+    "short_100x_out_of_range_mass",
+    "available_at",
+];
+
 const CALENDAR_COLUMNS: &[&str] = &[
     "timeframe_secs",
     "bar",
@@ -654,11 +754,11 @@ mod tests {
     };
 
     #[test]
-    fn the_candidate_portfolio_has_fifteen_unique_lines() {
+    fn the_candidate_portfolio_has_sixteen_unique_lines() {
         let models = candidate_models();
-        assert_eq!(models.len(), 15);
+        assert_eq!(models.len(), 16);
         let lines: BTreeSet<&str> = models.iter().map(|model| model.line).collect();
-        assert_eq!(lines.len(), 15);
+        assert_eq!(lines.len(), 16);
         for model in &models {
             assert!(!model.line.is_empty());
             assert!(!model.area.is_empty());
@@ -679,6 +779,7 @@ mod tests {
         assert!(is_executable_model("calendar"));
         assert!(is_executable_model("cross-asset"));
         assert!(is_executable_model("liquidity"));
+        assert!(is_executable_model("liquidation-pressure"));
     }
 
     #[test]
@@ -701,7 +802,7 @@ mod tests {
             }
             total_indicators += indicators.len();
         }
-        assert_eq!(total_indicators, 86);
+        assert_eq!(total_indicators, 87);
         let mut total_events = 0_usize;
         for model in candidate_models() {
             let events = artifact_event_codes(model.line);
@@ -779,6 +880,7 @@ mod tests {
             "cross-asset",
             "session",
             "calendar",
+            "liquidation-pressure",
         ] {
             let columns = artifact_reading_columns(line).unwrap_or_else(|| panic!("{line} slice"));
             let unique: BTreeSet<&str> = columns.iter().copied().collect();
@@ -851,5 +953,15 @@ mod tests {
         assert!(liquidity.contains(&"volume_per_range"));
         assert!(liquidity.contains(&"confirmed_pivot_rejection"));
         assert!(artifact_event_codes("liquidity").is_some());
+        let elpm = artifact_reading_columns("liquidation-pressure").expect("ELPM slice");
+        assert!(elpm.contains(&"long_5x_band_a_mass"));
+        assert!(elpm.contains(&"short_100x_out_of_range_mass"));
+        assert_eq!(
+            elpm.iter()
+                .filter(|column| column.ends_with("_mass"))
+                .count(),
+            80
+        );
+        assert!(artifact_event_codes("liquidation-pressure").is_some());
     }
 }

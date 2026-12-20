@@ -254,12 +254,97 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
         );
     }
 
+    if path == "/model/elpm/report" && request.method == "GET" {
+        let unavailable = request.query.get("bar").is_some_and(|bar| bar == "0");
+        let data_version = request
+            .query
+            .get("data_version")
+            .cloned()
+            .unwrap_or_else(data_version);
+        let timeframe = request
+            .query
+            .get("timeframe")
+            .cloned()
+            .unwrap_or_else(|| "5m".to_owned());
+        let mut readings = Vec::new();
+        for index in 0..70 {
+            let mass = if unavailable {
+                None
+            } else if index == 0 {
+                Some("0")
+            } else {
+                Some("500")
+            };
+            readings.push(json!({
+                "name": format!("reading_{index}"),
+                "mass_units": mass,
+            }));
+        }
+        let mut out_of_range = Vec::new();
+        for index in 0..10 {
+            let mass = if unavailable {
+                None
+            } else if index == 9 {
+                Some("25")
+            } else {
+                Some("0")
+            };
+            out_of_range.push(json!({
+                "name": format!("out_of_range_{index}"),
+                "mass_units": mass,
+            }));
+        }
+        let distribution = if unavailable {
+            Vec::new()
+        } else {
+            vec![json!({
+                "side_code": 1,
+                "leverage_scenario_id": "5x",
+                "price_bin_index": -3,
+                "pressure_mass_units": "5"
+            })]
+        };
+        return Response::json(
+            200,
+            &json!({
+                "schema": "quantrule.elpm-report/v1",
+                "model_version": "model:liquidation-pressure@2026-12-20",
+                "data_version": data_version,
+                "timeframe": timeframe,
+                "timeframe_secs": if timeframe == "1h" { 3600 } else { 300 },
+                "as_of_bar_index": 2,
+                "as_of_timestamp": 1704067500,
+                "available": !unavailable,
+                "unavailable_reason_code": if unavailable { Some(1) } else { None },
+                "distribution_coverage_code": if unavailable { None } else { Some(2) },
+                "reference_close": if unavailable { None } else { Some(100.0) },
+                "window_start_bar_index": if unavailable { None } else { Some(0) },
+                "window_end_bar_index": if unavailable { None } else { Some(2) },
+                "lookback": 3,
+                "grid": {
+                    "k_min": -10,
+                    "k_max": 10,
+                    "anchor": 100.0,
+                    "multiplier": 1.0025,
+                    "price_scale": 10000,
+                    "mass_scale": 100,
+                    "boundary_count": 21,
+                    "bin_count": 20,
+                    "grid_hash": digest('9'),
+                },
+                "readings": readings,
+                "out_of_range": out_of_range,
+                "distribution": distribution,
+                "distribution_schema": "quantrule.elpm-distribution/v1"
+            }),
+        );
+    }
     if path == "/models" && request.method == "GET" {
         return Response::json(
             200,
             &json!({
                 "schema": "quantrule.model-portfolio-view/v1",
-                "registry_version": "2026-12-17.2",
+                "registry_version": "2026-12-20.1",
                 "models": [{
                     "line": "trend",
                     "area": "trend",

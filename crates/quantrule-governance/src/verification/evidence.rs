@@ -87,6 +87,7 @@ pub const AREAS: &[(&str, &[&str])] = &[
             "calendar_bucket",
         ],
     ),
+    ("11 Liquidation pressure", &["anchored_price_activity"]),
 ];
 
 pub const ROW_INDICATOR_CONTRACTS: &[&str] = &[

@@ -6,7 +6,7 @@
 
 ## Goal
 
-Read the 15 candidate domain models with their claim grades, accepted
+Read the 16 candidate domain models with their claim grades, accepted
 baselines, and the model selection declared by a `quantrule.strategy/v12`
 configuration. Both clients show the same read model; neither computes a
 reading or an acceptance.
@@ -25,9 +25,17 @@ quantrule models
 quantrule model selection <config_id>
 ```
 
-3. In the browser, open **Research → Programme**. The Model portfolio section
-   shows the roster, claim grades, accepted baselines, and the selection form
-   with the same fields.
+3. Read one ELPM diagnostic report for a stored dataset, v5 config, timeframe,
+   and optional bar. The command is diagnostic only; no ELPM claim or baseline
+   is accepted and ELPM is not strategy-selectable.
+
+```bash
+quantrule model elpm <data_version> <config_id> --timeframe 1h
+```
+
+4. In the browser, open **Research → Programme**. The Model portfolio section
+   shows the roster, claim grades, accepted baselines, the selection form, and
+   the ELPM diagnostic report with the same fields.
 
 ## What it proves
 

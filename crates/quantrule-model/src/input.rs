@@ -6,7 +6,223 @@
 
 use quantrule_data::{Candle, Timeframe};
 
+use crate::activity::{ActivityConfig, ActivityConfigError};
+use crate::elpm::{ElpmConfig, ElpmError, ElpmSeriesConfig, ElpmSeriesConfigError};
+use crate::grid::{PriceGrid, PriceGridError};
+use crate::mass::MassScale;
+use crate::price::{PriceQuantizationError, PriceQuantizer};
 use crate::readings::{ExtendedConfig, PivotScale, ReadingsConfig};
+
+/// A validated per-timeframe ELPM configuration.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ElpmSettings {
+    k_min: i32,
+    k_max: i32,
+    anchor: f64,
+    multiplier: f64,
+    price_scale: u64,
+    mass_scale: u64,
+    lookbacks: [usize; Timeframe::ALL.len()],
+}
+
+/// Why an ELPM configuration is invalid.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ElpmSettingsError {
+    /// The signed grid index range is empty or inverted.
+    InvalidIndexRange,
+    /// The anchor or multiplier is invalid.
+    InvalidGridSpecification,
+    /// A registered scale is zero or the price scale cannot represent it.
+    InvalidScale,
+    /// A registered per-timeframe lookback is zero.
+    InvalidLookback,
+    /// The price grid could not be built.
+    Grid(PriceGridError),
+    /// The scalar transformations could not be built.
+    Pressure(ElpmError),
+    /// The activity configuration could not be built.
+    Activity(ActivityConfigError),
+    /// The activity and pressure configurations disagree.
+    Series(ElpmSeriesConfigError),
+    /// A price quantization parameter is invalid.
+    PriceScale(PriceQuantizationError),
+}
+
+impl std::fmt::Display for ElpmSettingsError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(match self {
+            Self::InvalidIndexRange => "ELPM grid k_min must be below k_max",
+            Self::InvalidGridSpecification => "ELPM anchor must be positive and multiplier above 1",
+            Self::InvalidScale => "ELPM price_scale and mass_scale must be positive",
+            Self::InvalidLookback => "ELPM lookback must be positive for every timeframe",
+            Self::Grid(error) => return error.fmt(formatter),
+            Self::Pressure(error) => return error.fmt(formatter),
+            Self::Activity(error) => return error.fmt(formatter),
+            Self::Series(error) => return error.fmt(formatter),
+            Self::PriceScale(error) => return error.fmt(formatter),
+        })
+    }
+}
+
+impl std::error::Error for ElpmSettingsError {}
+
+impl ElpmSettings {
+    /// Creates and validates the global ELPM grid, scales, and lookbacks.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ElpmSettingsError`] when a parameter is invalid, the grid is
+    /// not strictly increasing, a representative leaves its bin, or a
+    /// scenario destination cannot be built.
+    pub fn new(
+        k_min: i32,
+        k_max: i32,
+        anchor: f64,
+        multiplier: f64,
+        price_scale: u64,
+        mass_scale: u64,
+        lookbacks: [usize; Timeframe::ALL.len()],
+    ) -> Result<Self, ElpmSettingsError> {
+        if k_max <= k_min {
+            return Err(ElpmSettingsError::InvalidIndexRange);
+        }
+        if !anchor.is_finite() || anchor <= 0.0 || !multiplier.is_finite() || multiplier <= 1.0 {
+            return Err(ElpmSettingsError::InvalidGridSpecification);
+        }
+        if price_scale == 0 || mass_scale == 0 {
+            return Err(ElpmSettingsError::InvalidScale);
+        }
+        if lookbacks.contains(&0) {
+            return Err(ElpmSettingsError::InvalidLookback);
+        }
+        let settings = Self {
+            k_min,
+            k_max,
+            anchor,
+            multiplier,
+            price_scale,
+            mass_scale,
+            lookbacks,
+        };
+        let grid = settings.grid().map_err(ElpmSettingsError::Grid)?;
+        let quantizer = PriceQuantizer::new(price_scale).map_err(ElpmSettingsError::PriceScale)?;
+        let pressure = ElpmConfig::build(grid.clone(), |price| {
+            quantizer
+                .quantize(price)
+                .map_err(|_| ElpmError::InvalidDestinationPrice)
+        })
+        .map_err(ElpmSettingsError::Pressure)?;
+        for lookback in lookbacks {
+            let activity = ActivityConfig::new(
+                lookback,
+                grid.clone(),
+                MassScale::new(mass_scale).map_err(|_| ElpmSettingsError::InvalidScale)?,
+            )
+            .map_err(ElpmSettingsError::Activity)?;
+            ElpmSeriesConfig::new(activity, pressure.clone()).map_err(ElpmSettingsError::Series)?;
+        }
+        Ok(settings)
+    }
+
+    /// The lowest registered signed grid boundary index.
+    #[must_use]
+    pub const fn k_min(self) -> i32 {
+        self.k_min
+    }
+
+    /// The highest registered signed grid boundary index.
+    #[must_use]
+    pub const fn k_max(self) -> i32 {
+        self.k_max
+    }
+
+    /// The positive anchor at mathematical index zero.
+    #[must_use]
+    pub const fn anchor(self) -> f64 {
+        self.anchor
+    }
+
+    /// The multiplicative step above one.
+    #[must_use]
+    pub const fn multiplier(self) -> f64 {
+        self.multiplier
+    }
+
+    /// The registered number of price quanta per price unit.
+    #[must_use]
+    pub const fn price_scale(self) -> u64 {
+        self.price_scale
+    }
+
+    /// The registered number of integer mass units per volume unit.
+    #[must_use]
+    pub const fn mass_scale(self) -> u64 {
+        self.mass_scale
+    }
+
+    /// The per-timeframe lookbacks in [`Timeframe::ALL`] order.
+    #[must_use]
+    pub const fn lookbacks(self) -> [usize; Timeframe::ALL.len()] {
+        self.lookbacks
+    }
+
+    /// The lookback registered for one timeframe in seconds, when supported.
+    #[must_use]
+    pub fn lookback(self, timeframe_secs: u64) -> Option<usize> {
+        Timeframe::ALL
+            .iter()
+            .position(|timeframe| u64::from(timeframe.seconds()) == timeframe_secs)
+            .map(|index| self.lookbacks[index])
+    }
+
+    /// Builds the immutable quantized price grid.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`PriceGridError`] if the grid cannot be quantized.
+    pub fn grid(self) -> Result<PriceGrid, PriceGridError> {
+        let quantizer = PriceQuantizer::new(self.price_scale)
+            .map_err(|_| PriceGridError::InvalidSpecification)?;
+        PriceGrid::build_anchored(
+            self.k_min,
+            self.k_max,
+            self.anchor,
+            self.multiplier,
+            quantizer,
+        )
+    }
+
+    /// Builds the activity and pressure configuration for one timeframe.
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`ElpmSettingsError`] when the grid or quantizer cannot be
+    /// built or the timeframe has no registered lookback.
+    pub fn series_config_for(
+        self,
+        timeframe_secs: u64,
+    ) -> Result<Option<ElpmSeriesConfig>, ElpmSettingsError> {
+        let Some(lookback) = self.lookback(timeframe_secs) else {
+            return Ok(None);
+        };
+        let grid = self.grid().map_err(ElpmSettingsError::Grid)?;
+        let quantizer =
+            PriceQuantizer::new(self.price_scale).map_err(ElpmSettingsError::PriceScale)?;
+        let mass_scale =
+            MassScale::new(self.mass_scale).map_err(|_| ElpmSettingsError::InvalidScale)?;
+        let activity = ActivityConfig::new(lookback, grid.clone(), mass_scale)
+            .map_err(ElpmSettingsError::Activity)?;
+        let pressure = ElpmConfig::build(grid, |price| {
+            quantizer
+                .quantize(price)
+                .map_err(|_| ElpmError::InvalidDestinationPrice)
+        })
+        .map_err(ElpmSettingsError::Pressure)?;
+        ElpmSeriesConfig::new(activity, pressure)
+            .map(Some)
+            .map_err(ElpmSettingsError::Series)
+    }
+}
 
 /// Level-event settings.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -198,6 +414,7 @@ pub struct MarketStateConfig {
     overridden: [bool; Timeframe::ALL.len()],
     macd_enabled: [bool; Timeframe::ALL.len()],
     max_timeframe_secs: u64,
+    elpm: Option<ElpmSettings>,
 }
 
 impl MarketStateConfig {
@@ -213,6 +430,7 @@ impl MarketStateConfig {
             overridden: [false; Timeframe::ALL.len()],
             macd_enabled: [true; Timeframe::ALL.len()],
             max_timeframe_secs: 14_400,
+            elpm: None,
         }
     }
 
@@ -338,6 +556,24 @@ impl MarketStateConfig {
             .iter()
             .position(|timeframe| u64::from(timeframe.seconds()) == timeframe_secs)
             .is_some_and(|index| self.macd_enabled[index])
+    }
+
+    /// The optional validated ELPM configuration.
+    #[must_use]
+    pub const fn elpm(&self) -> Option<ElpmSettings> {
+        self.elpm
+    }
+
+    /// Sets or clears the optional validated ELPM configuration.
+    pub fn set_elpm(&mut self, elpm: Option<ElpmSettings>) {
+        self.elpm = elpm;
+    }
+
+    /// The registered ELPM lookback for one timeframe, when ELPM is configured.
+    #[must_use]
+    pub fn elpm_lookback_for(&self, timeframe_secs: u64) -> Option<usize> {
+        self.elpm
+            .and_then(|settings| settings.lookback(timeframe_secs))
     }
 
     /// The highest timeframe the model accepts.

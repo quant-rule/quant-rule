@@ -209,6 +209,112 @@
       "docs": "docs/manual/09-command-reference.md"
     },
     {
+      "id": "model.elpm",
+      "effect": "read",
+      "preview": "none",
+      "name": "model elpm",
+      "usage": "model elpm <data_version> <config_id> --timeframe <code> [--bar <integer>]",
+      "summary": "Read one ELPM diagnostic pressure report for a dataset, config, timeframe, and bar.",
+      "output": "as-of bar, model/timeframe/grid metadata, reference close, availability, coverage, out-of-range accounting, and in-grid distribution rows",
+      "notes": [
+        "The report is diagnostic: no ELPM claim or baseline is accepted and no strategy may read it.",
+        "The server reads the stored dataset and config; the shell and browser never recompute allocation, leverage transforms, grid lookup, or aggregation.",
+        "Unavailable bars carry null readings and accounting; partial coverage is explicit."
+      ],
+      "family": "Research",
+      "options": [
+        {
+          "name": "timeframe",
+          "kind": "value",
+          "type": "text",
+          "required": true,
+          "default": null,
+          "values": [],
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "bar",
+          "kind": "value",
+          "type": "integer",
+          "required": false,
+          "default": null,
+          "values": [],
+          "min": 0,
+          "max": null
+        }
+      ],
+      "positionals": [
+        {
+          "name": "data_version",
+          "type": "digest",
+          "required": true,
+          "values": [],
+          "lookup": "dataset"
+        },
+        {
+          "name": "config_id",
+          "type": "text",
+          "required": true,
+          "values": [],
+          "lookup": "config"
+        }
+      ],
+      "ops": [
+        {
+          "id": "elpm.report",
+          "method": "GET",
+          "path": "/model/elpm/report",
+          "query": [
+            {
+              "name": "data_version",
+              "source": "positional:data_version"
+            },
+            {
+              "name": "config_id",
+              "source": "positional:config_id"
+            },
+            {
+              "name": "timeframe",
+              "source": "option:timeframe"
+            },
+            {
+              "name": "bar",
+              "source": "option:bar"
+            }
+          ],
+          "body": [],
+          "local": [],
+          "path_bindings": [],
+          "when": [],
+          "select": null
+        }
+      ],
+      "response_kind": "object",
+      "response": "ElpmReportView",
+      "view": "ElpmReportView",
+      "actions": [],
+      "errors": [
+        "config.invalid",
+        "dataset.not_found",
+        "dataset.invalid",
+        "profile.not_found",
+        "service.unavailable"
+      ],
+      "browser": {
+        "section": "programme",
+        "control": "ELPM diagnostic report",
+        "component": "ElpmReportPanel.svelte",
+        "test_id": "elpm-report"
+      },
+      "related": [
+        "models",
+        "inspect events"
+      ],
+      "example": "quantrule model elpm <data_version> <config_id> --timeframe <tf>",
+      "docs": "docs/manual/09-command-reference.md"
+    },
+    {
       "id": "health",
       "effect": "read",
       "preview": "none",
@@ -18076,6 +18182,366 @@
           "view": null
         }
       ]
+    },
+    "ElpmGridMetadata": {
+      "name": "ElpmGridMetadata",
+      "fields": [
+        {
+          "name": "k_min",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "k_max",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "anchor",
+          "type": "number",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "multiplier",
+          "type": "number",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "price_scale",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "mass_scale",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "boundary_count",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "bin_count",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "grid_hash",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "ElpmMassField": {
+      "name": "ElpmMassField",
+      "fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "mass_units",
+          "type": "string",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "ElpmDistributionRecord": {
+      "name": "ElpmDistributionRecord",
+      "fields": [
+        {
+          "name": "side_code",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "leverage_scenario_id",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "price_bin_index",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "pressure_mass_units",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "ElpmReportView": {
+      "name": "ElpmReportView",
+      "fields": [
+        {
+          "name": "schema",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "model_version",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "data_version",
+          "type": "digest",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "timeframe",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "timeframe_secs",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "as_of_bar_index",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "as_of_timestamp",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "available",
+          "type": "boolean",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "unavailable_reason_code",
+          "type": "integer",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "distribution_coverage_code",
+          "type": "integer",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "reference_close",
+          "type": "number",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "window_start_bar_index",
+          "type": "integer",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "window_end_bar_index",
+          "type": "integer",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "lookback",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "grid",
+          "type": "object",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": "ElpmGridMetadata"
+        },
+        {
+          "name": "readings",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": "ElpmMassField",
+          "view": null
+        },
+        {
+          "name": "out_of_range",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": "ElpmMassField",
+          "view": null
+        },
+        {
+          "name": "distribution",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": "ElpmDistributionRecord",
+          "view": null
+        },
+        {
+          "name": "distribution_schema",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
     }
   },
   "errors": [
@@ -18881,7 +19347,8 @@
             "programme"
           ],
           "test_ids": [
-            "programme"
+            "programme",
+            "elpm-report"
           ],
           "error_state": "The stable error code and message are shown with a retry action."
         },

@@ -1,5 +1,5 @@
 {
-  "schema": "quantrule.model/v4",
+  "schema": "quantrule.model/v5",
   "defaults": {
     "ema": {
       "periods": [
@@ -104,5 +104,22 @@
   "structure": {
     "scale": "major"
   },
-  "timeframes": {}
+  "timeframes": {},
+  "elpm": {
+    "grid": {
+      "k_min": -100,
+      "k_max": 100,
+      "anchor": 1.0,
+      "multiplier": 1.0025
+    },
+    "price_scale": 10000,
+    "mass_scale": 100,
+    "lookback": {
+      "1m": 60,
+      "5m": 60,
+      "15m": 60,
+      "1h": 60,
+      "4h": 60
+    }
+  }
 }

@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2026-12-17.2",
+  "version": "2026-12-20.1",
   "indicators": [
     {
       "id": "ema",
@@ -3065,6 +3065,69 @@
       ],
       "status": "active",
       "implementation_revision": "1"
+    },
+    {
+      "id": "anchored_price_activity",
+      "code": 87,
+      "name": "Anchored price activity",
+      "taxonomy": "liquidation_pressure",
+      "role": "diagnostic",
+      "claim": "The anchored typical-price activity distribution allocates each eligible candle's converted integer mass to one immutable signed grid bin over a complete causal lookback.",
+      "formula": "TP(t)=(H(t)+L(t)+C(t))/3; mass(t)=RoundToNearestTiesToEven(exact_binary64(V(t))*S); A(t,k)=sum(mass(i)) over i in [t-N+1,t] whose TP(i) lies in [B(k),B(k+1)); B(k)=Q(anchor*multiplier^k); sparse positive records ordered by signed bin index; unavailable when any required bar is incomplete, volume is missing/unconvertible, or TP is outside the grid.",
+      "inputs": [
+        "high",
+        "low",
+        "close",
+        "volume"
+      ],
+      "parameters": [
+        "model.elpm.grid.k_min",
+        "model.elpm.grid.k_max",
+        "model.elpm.grid.anchor",
+        "model.elpm.grid.multiplier",
+        "model.elpm.price_scale",
+        "model.elpm.mass_scale",
+        "model.elpm.lookback"
+      ],
+      "outputs": [
+        "anchored_price_activity_distribution"
+      ],
+      "availability": "N complete bars; every required volume available and convertible; every required typical price inside the finite anchored grid",
+      "events": [],
+      "tests": [
+        "causality",
+        "determinism",
+        "golden",
+        "edge_cases",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "1",
+      "output_contract": {
+        "schema": "quantrule.indicator-typed-output/v1",
+        "kind": "sparse_distribution",
+        "records": [
+          "bar_index",
+          "window_start_bar_index",
+          "window_end_bar_index",
+          "grid_id",
+          "price_bin_index",
+          "mass_units",
+          "availability",
+          "unavailable_reason"
+        ],
+        "key": [
+          "bar_index",
+          "price_bin_index"
+        ],
+        "signed_bin_index": true,
+        "mass_unit": "u128_integer_mass_units",
+        "ordering": "bar_index_ascending_then_price_bin_index_signed_ascending",
+        "uniqueness": "unique_bar_and_signed_bin_index",
+        "zero_mass_records": "omitted",
+        "availability": "complete_registered_lookback_and_all_required_inputs_convertible_and_in_grid",
+        "grid_binding": "immutable_anchored_multiplicative_grid"
+      }
     }
   ],
   "events": [
@@ -8744,6 +8807,96 @@
       "default": 10,
       "unit": "records",
       "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.elpm.grid.k_min",
+      "path": "elpm.grid.k_min",
+      "type": "integer",
+      "default": -100,
+      "unit": "none",
+      "configurable": true,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.elpm.grid.k_max",
+      "path": "elpm.grid.k_max",
+      "type": "integer",
+      "default": 100,
+      "unit": "none",
+      "configurable": true,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.elpm.grid.anchor",
+      "path": "elpm.grid.anchor",
+      "type": "number",
+      "default": 1.0,
+      "unit": "none",
+      "configurable": true,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.elpm.grid.multiplier",
+      "path": "elpm.grid.multiplier",
+      "type": "number",
+      "default": 1.0025,
+      "unit": "none",
+      "configurable": true,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.elpm.price_scale",
+      "path": "elpm.price_scale",
+      "type": "integer",
+      "default": 10000,
+      "unit": "none",
+      "configurable": true,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.elpm.mass_scale",
+      "path": "elpm.mass_scale",
+      "type": "integer",
+      "default": 100,
+      "unit": "none",
+      "configurable": true,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.elpm.lookback",
+      "path": "elpm.lookback",
+      "type": "object",
+      "default": {
+        "1m": 60,
+        "5m": 60,
+        "15m": 60,
+        "1h": 60,
+        "4h": 60
+      },
+      "unit": "bars",
+      "configurable": true,
       "affects": [
         "model"
       ],

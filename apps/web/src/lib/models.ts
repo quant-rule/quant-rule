@@ -65,3 +65,67 @@ export async function fetchModels(): Promise<ModelPortfolioView> {
 export async function fetchModelSelection(configId: string): Promise<ModelSelectionView> {
   return call<ModelSelectionView>(`/models/selection/${encodeURIComponent(configId)}`);
 }
+
+export interface ElpmGridMetadata {
+  k_min: number;
+  k_max: number;
+  anchor: number;
+  multiplier: number;
+  price_scale: number;
+  mass_scale: number;
+  boundary_count: number;
+  bin_count: number;
+  grid_hash: string;
+}
+
+export interface ElpmMassField {
+  name: string;
+  mass_units: string | null;
+}
+
+export interface ElpmDistributionRecord {
+  side_code: number;
+  leverage_scenario_id: string;
+  price_bin_index: number;
+  pressure_mass_units: string;
+}
+
+export interface ElpmReportView {
+  schema: string;
+  model_version: string;
+  data_version: string;
+  timeframe: string;
+  timeframe_secs: number;
+  as_of_bar_index: number;
+  as_of_timestamp: number;
+  available: boolean;
+  unavailable_reason_code: number | null;
+  distribution_coverage_code: number | null;
+  reference_close: number | null;
+  window_start_bar_index: number | null;
+  window_end_bar_index: number | null;
+  lookback: number;
+  grid: ElpmGridMetadata;
+  readings: ElpmMassField[];
+  out_of_range: ElpmMassField[];
+  distribution: ElpmDistributionRecord[];
+  distribution_schema: string;
+}
+
+/** Read one ELPM diagnostic pressure report through the shared API. */
+export async function fetchElpmReport(
+  dataVersion: string,
+  configId: string,
+  timeframe: string,
+  bar: number | null = null,
+): Promise<ElpmReportView> {
+  const params = new URLSearchParams({
+    data_version: dataVersion,
+    config_id: configId,
+    timeframe,
+  });
+  if (bar !== null) {
+    params.set("bar", String(bar));
+  }
+  return call<ElpmReportView>(`/model/elpm/report?${params.toString()}`);
+}

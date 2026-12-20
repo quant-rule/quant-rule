@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:bd6ca8144ae19e1739185483f1ce53d7aab08748b54980bea5f1645661bae9ef";
+pub const CONTRACT_HASH: &str = "sha256:251bece7a0e301a29bbc3a0015d85db65969b0f8ca55d8dfdf9922240c71986b";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -438,6 +438,89 @@ pub const COMMANDS: &[CommandSpec] = &[
             component: "ModelPortfolioPanel.svelte",
             control: "Selected models and baselines",
             test_id: "model-selection",
+        },
+    },
+    CommandSpec {
+        id: "model.elpm",
+        name: "model elpm",
+        effect: "read",
+        preview: "none",
+        usage: "model elpm <data_version> <config_id> --timeframe <code> [--bar <integer>]",
+        summary: "Read one ELPM diagnostic pressure report for a dataset, config, timeframe, and bar.",
+        output: "as-of bar, model/timeframe/grid metadata, reference close, availability, coverage, out-of-range accounting, and in-grid distribution rows",
+        notes: &["The report is diagnostic: no ELPM claim or baseline is accepted and no strategy may read it.", "The server reads the stored dataset and config; the shell and browser never recompute allocation, leverage transforms, grid lookup, or aggregation.", "Unavailable bars carry null readings and accounting; partial coverage is explicit."],
+        family: "Research",
+        related: &["models", "inspect events"],
+        example: "quantrule model elpm <data_version> <config_id> --timeframe <tf>",
+        docs: "docs/manual/09-command-reference.md",
+        options: &[
+            OptionSpec {
+                name: "timeframe",
+                kind: "value",
+                value_type: "text",
+                required: true,
+                default: None,
+                values: &[],
+                min: None,
+                max: None,
+                lookup: None,
+            },
+            OptionSpec {
+                name: "bar",
+                kind: "value",
+                value_type: "integer",
+                required: false,
+                default: None,
+                values: &[],
+                min: Some(0),
+                max: None,
+                lookup: None,
+            },
+        ],
+        positionals: &[
+            PositionalSpec {
+                name: "data_version",
+                value_type: "digest",
+                required: true,
+                values: &[],
+                lookup: Some("dataset"),
+            },
+            PositionalSpec {
+                name: "config_id",
+                value_type: "text",
+                required: true,
+                values: &[],
+                lookup: Some("config"),
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "elpm.report",
+                method: "GET",
+                path: "/model/elpm/report",
+                query: &[
+                    BindingSpec { name: "data_version", source: "positional:data_version" },
+                    BindingSpec { name: "config_id", source: "positional:config_id" },
+                    BindingSpec { name: "timeframe", source: "option:timeframe" },
+                    BindingSpec { name: "bar", source: "option:bar" },
+                ],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "ElpmReportView",
+        view: "ElpmReportView",
+        actions: &[],
+        errors: &["config.invalid", "dataset.not_found", "dataset.invalid", "profile.not_found", "service.unavailable"],
+        browser: BrowserSpec {
+            section: "programme",
+            component: "ElpmReportPanel.svelte",
+            control: "ELPM diagnostic report",
+            test_id: "elpm-report",
         },
     },
     CommandSpec {
@@ -6712,6 +6795,7 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
         "programme" => &[],
         "models" => &[],
         "model selection" => &[],
+        "model elpm" => &["timeframe", "bar"],
         "health" => &[],
         "dataset list" => &[],
         "dataset show" => &[],
@@ -6824,6 +6908,7 @@ pub fn flag_names(name: &str) -> &'static [&'static str] {
         "programme" => &[],
         "models" => &[],
         "model selection" => &[],
+        "model elpm" => &[],
         "health" => &[],
         "dataset list" => &[],
         "dataset show" => &[],
@@ -7042,7 +7127,7 @@ pub const PANELS: &[PanelSpec] = &[
     PanelSpec { id: "analysis", group: "Results", title: "Analysis", purpose: "The derived evaluation of one run across trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness sections.", reading: "Each row names its source, status, unit, and reason when unavailable. Green is positive, red negative, orange cost, purple evaluation, yellow caution.", actions: "Filter by section, open a metric definition, compare runs, or export charts.", evidence: "Derived evaluation; not evidence. The canonical digest stays on the run record.", empty_state: "The run publishes no analysis.", error_state: "The stable error code and message are shown with a retry action.", related: &["run analysis"], test_ids: &["run-analysis"] },
     PanelSpec { id: "charts", group: "Results", title: "Charts", purpose: "Deterministic SVG export for equity, drawdown, returns, trades, exposure, risk, benchmark, costs, and regimes.", reading: "Each card names its source and colour role. The file is a paper chart; the app never computes chart numbers.", actions: "Download one SVG or the whole ZIP; the shell `run charts` writes the same folder plus a gallery.", evidence: "Presentation only; the source values are in the run artifacts and the analysis.", empty_state: "No charts are available.", error_state: "The stable error code and message are shown with a retry action.", related: &["run charts", "run status"], test_ids: &["run-charts"] },
     PanelSpec { id: "simulation", group: "Results", title: "Simulation", purpose: "Chart-first hindsight research: windows, marks, review, check, exit lab, and decision.", reading: "Human marks are judgment, not computation. A simulation run has no output digest and never feeds the signal path.", actions: "Create a simulation, mark a window, run the oracle or check, or record a decision.", evidence: "Research plane; hindsight by design.", empty_state: "No simulation runs.", error_state: "The stable error code and message are shown with a retry action.", related: &["simulation list", "simulation create"], test_ids: &["simulation"] },
-    PanelSpec { id: "programme", group: "Research", title: "Programme", purpose: "The human-owned programme record: premise, rationale, tier, frozen inputs, partitions, budget, cells, and holdout.", reading: "The protocol is approved before the first run and is not changed after seeing a result.", actions: "Read the record and follow its profile-scoped links.", evidence: "Programme record.", empty_state: "No programme record is configured.", error_state: "The stable error code and message are shown with a retry action.", related: &["programme"], test_ids: &["programme"] },
+    PanelSpec { id: "programme", group: "Research", title: "Programme", purpose: "The human-owned programme record: premise, rationale, tier, frozen inputs, partitions, budget, cells, and holdout.", reading: "The protocol is approved before the first run and is not changed after seeing a result.", actions: "Read the record and follow its profile-scoped links.", evidence: "Programme record.", empty_state: "No programme record is configured.", error_state: "The stable error code and message are shown with a retry action.", related: &["programme"], test_ids: &["programme", "elpm-report"] },
     PanelSpec { id: "research", group: "Research", title: "Research", purpose: "Pre-registration, validation, submission, comparison, decisions, baselines, and invalidations.", reading: "An accepted decision needs a canonical digest. A failed hypothesis is not re-pre-registered as a variant.", actions: "Create or validate a run, submit it, compare, decide, or open a baseline.", evidence: "Governed evidence.", empty_state: "No improvement runs.", error_state: "The stable error code and message are shown with a retry action.", related: &["research list", "research create", "research decide"], test_ids: &["research"] },
     PanelSpec { id: "connection", group: "System", title: "Connection", purpose: "Gateway state, product and API version, image digest, service health, and account mode.", reading: "Degraded keeps the stack reachable; down does not.", actions: "Refresh health or open the operations view.", evidence: "Operations.", empty_state: "The gateway cannot be reached.", error_state: "The stable error code and message are shown with a retry action.", related: &["health", "version"], test_ids: &["health-report"] },
     PanelSpec { id: "profile", group: "System", title: "Profile", purpose: "The signed-in user, active research profile, sessions, agent tokens, and result-email preferences in one hub.", reading: "A profile is an organisational scope; the user and session token are the security boundary. Single-user mode has no account rows.", actions: "Switch or create a research profile, create or revoke a session or agent token, set notification preferences, or sign out.", evidence: "Account state and preferences; no market measurement.", empty_state: "Signed out or single-user mode.", error_state: "The stable error code and message are shown with a retry action.", related: &["auth whoami", "profile list", "auth session list", "account show"], test_ids: &["profile-hub", "account-show"] },

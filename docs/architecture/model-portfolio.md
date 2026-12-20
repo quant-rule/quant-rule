@@ -1,7 +1,7 @@
 # Model Portfolio Contract
 
 - Date: 2026-12-17 (UTC)
-- Status: Current for Phase 0/1 contracts and the 15 executable domain model artifacts (14 single-series plus the panel cross-asset line)
+- Status: Current for Phase 0/1 contracts and the 16 executable domain model artifacts (15 single-series including diagnostic ELPM, plus the panel cross-asset line)
 - Approval: Human, 2026-12-17 (UTC), `APROVED PROCEED WITH THE FULL IMPLEMENTATION`
 - Scope: model portfolio governance, ownership, contract separation, dependency resolution
 - Claim type: ADR (Architecture Decision)
@@ -10,7 +10,7 @@
 
 ## 1. Purpose
 
-The model layer is a modular portfolio of deterministic domain models, not 15
+The model layer is a modular portfolio of deterministic domain models, not 16
 statistically independent experts and not one monolithic model. Each domain
 model owns one trading-area question, its event and claim ownership, artifact
 manifest, tests, evidence, and baseline. A strategy selects one or more accepted
@@ -65,7 +65,7 @@ and [`model-research-governance.md`](../governance/2026-12-17/model-research-gov
 
 ## 4. Candidate model inventory
 
-The 15 candidate lines are a design inventory, not a final claim that the areas
+The 16 candidate lines are a design inventory, not a final claim that the areas
 are statistically independent or complete. Fourteen single-series lines have
 executable artifact contracts over existing registry readings/events, and
 `cross-asset` has an executable panel artifact contract over a point-in-time
@@ -153,7 +153,7 @@ Related/overlapping claims have reciprocal `related_claims` in
 Event contracts record level-event precedence where enforced. Probes are
 research-only and never production-selectable; the stage path consumes frozen
 artifacts through a model-selection manifest. A single-timeframe ladder can
-combine all 15 domain lines (including cross-asset); mixed multi-timeframe
+combine all 16 domain lines (including cross-asset); mixed multi-timeframe
 selections must keep the same ladder across selected artifacts.
 
 ## 7. Evidence and runtime boundary

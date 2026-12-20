@@ -1,8 +1,9 @@
 //! `model.json`: the per-timeframe reading configuration.
 //!
-//! The current schema is `quantrule.model/v4`; its parser lives in
-//! [`super::model_v4`]. The v1, v2, and v3 schemas are retired: they fail with
-//! an explicit unsupported-schema error instead of being migrated silently.
+//! The current schema is `quantrule.model/v5`; its parser lives in
+//! [`super::model_v5`] and reuses the v4 parser. The v4 schema remains readable
+//! and disables ELPM. The v1, v2, and v3 schemas are retired: they fail with an
+//! explicit unsupported-schema error instead of being migrated silently.
 
 use quantrule_model::input::MarketStateConfig;
 use quantrule_model::readings::{PivotScale, ReadingsConfig};
@@ -10,6 +11,7 @@ use serde_json::Value;
 
 use super::error::ConfigError;
 use super::model_v4::parse_v4;
+use super::model_v5::parse_v5;
 use super::read::{self, ROOT};
 
 /// Parses `model.json`.
@@ -18,10 +20,11 @@ pub fn parse(value: &Value, file: &str) -> Result<MarketStateConfig, ConfigError
     let schema = read::string(file, "$.schema", read::field(file, ROOT, object, "schema")?)?;
     match schema {
         "quantrule.model/v4" => parse_v4(file, object),
+        "quantrule.model/v5" => parse_v5(file, object),
         _ => Err(ConfigError::unsupported(
             file,
             "$.schema",
-            "quantrule.model/v4",
+            "quantrule.model/v4 or quantrule.model/v5",
             schema,
         )),
     }

@@ -6,6 +6,7 @@ export type CommandId =
   | "programme"
   | "models"
   | "model.selection"
+  | "model.elpm"
   | "health"
   | "dataset.list"
   | "dataset.show"
@@ -430,6 +431,52 @@ export const COMMANDS: readonly CommandSpec[] = [
     actions: [],
     errors: ["config.invalid", "profile.not_found", "service.unavailable"],
     browser: { section: "programme", component: "ModelPortfolioPanel.svelte", control: "Selected models and baselines", test_id: "model-selection" },
+  },
+  {
+    id: "model.elpm",
+    name: "model elpm",
+    effect: "read",
+    preview: "none",
+    usage: "model elpm <data_version> <config_id> --timeframe <code> [--bar <integer>]",
+    summary: "Read one ELPM diagnostic pressure report for a dataset, config, timeframe, and bar.",
+    output: "as-of bar, model/timeframe/grid metadata, reference close, availability, coverage, out-of-range accounting, and in-grid distribution rows",
+    notes: ["The report is diagnostic: no ELPM claim or baseline is accepted and no strategy may read it.", "The server reads the stored dataset and config; the shell and browser never recompute allocation, leverage transforms, grid lookup, or aggregation.", "Unavailable bars carry null readings and accounting; partial coverage is explicit."],
+    family: "Research",
+    related: ["models", "inspect events"],
+    example: "quantrule model elpm <data_version> <config_id> --timeframe <tf>",
+    docs: "docs/manual/09-command-reference.md",
+    options: [
+            { name: "timeframe", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "bar", kind: "value", type: "integer", required: false, default: null, values: [], min: 0, max: null, lookup: null },
+    ],
+    positionals: [
+            { name: "data_version", type: "digest", required: true, values: [], lookup: "dataset" },
+            { name: "config_id", type: "text", required: true, values: [], lookup: "config" },
+    ],
+    ops: [
+            {
+        id: "elpm.report",
+        method: "GET",
+        path: "/model/elpm/report",
+        query: [
+      { name: "data_version", source: "positional:data_version" },
+      { name: "config_id", source: "positional:config_id" },
+      { name: "timeframe", source: "option:timeframe" },
+      { name: "bar", source: "option:bar" },
+    ],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "ElpmReportView",
+    view: "ElpmReportView",
+    actions: [],
+    errors: ["config.invalid", "dataset.not_found", "dataset.invalid", "profile.not_found", "service.unavailable"],
+    browser: { section: "programme", component: "ElpmReportPanel.svelte", control: "ELPM diagnostic report", test_id: "elpm-report" },
   },
   {
     id: "health",
@@ -4980,6 +5027,60 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "allowed_actions", type: "array", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
+  "ElpmDistributionRecord": {
+    name: "ElpmDistributionRecord",
+    fields: [
+      { name: "side_code", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "leverage_scenario_id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "price_bin_index", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "pressure_mass_units", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "ElpmGridMetadata": {
+    name: "ElpmGridMetadata",
+    fields: [
+      { name: "k_min", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "k_max", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "anchor", type: "number", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "multiplier", type: "number", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "price_scale", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "mass_scale", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "boundary_count", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "bin_count", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "grid_hash", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "ElpmMassField": {
+    name: "ElpmMassField",
+    fields: [
+      { name: "name", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "mass_units", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "ElpmReportView": {
+    name: "ElpmReportView",
+    fields: [
+      { name: "schema", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "model_version", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "data_version", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "timeframe", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "timeframe_secs", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "as_of_bar_index", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "as_of_timestamp", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "available", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "unavailable_reason_code", type: "integer", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "distribution_coverage_code", type: "integer", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "reference_close", type: "number", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "window_start_bar_index", type: "integer", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "window_end_bar_index", type: "integer", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "lookback", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "grid", type: "object", nullable: false, values: [], format: null, direction: null, item_view: null, view: "ElpmGridMetadata" },
+      { name: "readings", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ElpmMassField", view: null },
+      { name: "out_of_range", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ElpmMassField", view: null },
+      { name: "distribution", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ElpmDistributionRecord", view: null },
+      { name: "distribution_schema", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
   "EventRecord": {
     name: "EventRecord",
     fields: [
@@ -6501,7 +6602,7 @@ export const HELP_TOPICS: HelpTopics = {
       { id: "analysis", group: "Results", title: "Analysis", purpose: "The derived evaluation of one run across trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness sections.", reading: "Each row names its source, status, unit, and reason when unavailable. Green is positive, red negative, orange cost, purple evaluation, yellow caution.", actions: "Filter by section, open a metric definition, compare runs, or export charts.", evidence: "Derived evaluation; not evidence. The canonical digest stays on the run record.", empty_state: "The run publishes no analysis.", error_state: "The stable error code and message are shown with a retry action.", related: ["run analysis"], test_ids: ["run-analysis"] },
       { id: "charts", group: "Results", title: "Charts", purpose: "Deterministic SVG export for equity, drawdown, returns, trades, exposure, risk, benchmark, costs, and regimes.", reading: "Each card names its source and colour role. The file is a paper chart; the app never computes chart numbers.", actions: "Download one SVG or the whole ZIP; the shell `run charts` writes the same folder plus a gallery.", evidence: "Presentation only; the source values are in the run artifacts and the analysis.", empty_state: "No charts are available.", error_state: "The stable error code and message are shown with a retry action.", related: ["run charts", "run status"], test_ids: ["run-charts"] },
       { id: "simulation", group: "Results", title: "Simulation", purpose: "Chart-first hindsight research: windows, marks, review, check, exit lab, and decision.", reading: "Human marks are judgment, not computation. A simulation run has no output digest and never feeds the signal path.", actions: "Create a simulation, mark a window, run the oracle or check, or record a decision.", evidence: "Research plane; hindsight by design.", empty_state: "No simulation runs.", error_state: "The stable error code and message are shown with a retry action.", related: ["simulation list", "simulation create"], test_ids: ["simulation"] },
-      { id: "programme", group: "Research", title: "Programme", purpose: "The human-owned programme record: premise, rationale, tier, frozen inputs, partitions, budget, cells, and holdout.", reading: "The protocol is approved before the first run and is not changed after seeing a result.", actions: "Read the record and follow its profile-scoped links.", evidence: "Programme record.", empty_state: "No programme record is configured.", error_state: "The stable error code and message are shown with a retry action.", related: ["programme"], test_ids: ["programme"] },
+      { id: "programme", group: "Research", title: "Programme", purpose: "The human-owned programme record: premise, rationale, tier, frozen inputs, partitions, budget, cells, and holdout.", reading: "The protocol is approved before the first run and is not changed after seeing a result.", actions: "Read the record and follow its profile-scoped links.", evidence: "Programme record.", empty_state: "No programme record is configured.", error_state: "The stable error code and message are shown with a retry action.", related: ["programme"], test_ids: ["programme", "elpm-report"] },
       { id: "research", group: "Research", title: "Research", purpose: "Pre-registration, validation, submission, comparison, decisions, baselines, and invalidations.", reading: "An accepted decision needs a canonical digest. A failed hypothesis is not re-pre-registered as a variant.", actions: "Create or validate a run, submit it, compare, decide, or open a baseline.", evidence: "Governed evidence.", empty_state: "No improvement runs.", error_state: "The stable error code and message are shown with a retry action.", related: ["research list", "research create", "research decide"], test_ids: ["research"] },
       { id: "connection", group: "System", title: "Connection", purpose: "Gateway state, product and API version, image digest, service health, and account mode.", reading: "Degraded keeps the stack reachable; down does not.", actions: "Refresh health or open the operations view.", evidence: "Operations.", empty_state: "The gateway cannot be reached.", error_state: "The stable error code and message are shown with a retry action.", related: ["health", "version"], test_ids: ["health-report"] },
       { id: "profile", group: "System", title: "Profile", purpose: "The signed-in user, active research profile, sessions, agent tokens, and result-email preferences in one hub.", reading: "A profile is an organisational scope; the user and session token are the security boundary. Single-user mode has no account rows.", actions: "Switch or create a research profile, create or revoke a session or agent token, set notification preferences, or sign out.", evidence: "Account state and preferences; no market measurement.", empty_state: "Signed out or single-user mode.", error_state: "The stable error code and message are shown with a retry action.", related: ["auth whoami", "profile list", "auth session list", "account show"], test_ids: ["profile-hub", "account-show"] },
@@ -6704,7 +6805,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:bd6ca8144ae19e1739185483f1ce53d7aab08748b54980bea5f1645661bae9ef";
+export const CONTRACT_HASH = "sha256:251bece7a0e301a29bbc3a0015d85db65969b0f8ca55d8dfdf9922240c71986b";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

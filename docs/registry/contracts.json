@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.contract-records/v1",
-  "registry_version": "2026-12-17.2",
+  "registry_version": "2026-12-20.1",
   "validation_version": "quantrule.validation/v3",
   "indicators": [
     {
@@ -2349,6 +2349,39 @@
       "source_version": "docs/registry/indicators.json@2026-12-17.2",
       "owner": "shared_registry",
       "created_date": "2026-12-17"
+    },
+    {
+      "record_id": "anchored_price_activity",
+      "schema_version": "quantrule.indicator-contract/v1",
+      "code": 87,
+      "owner_library": "shared_registry",
+      "taxonomy": "liquidation_pressure",
+      "role": "diagnostic",
+      "formula": "TP(t)=(H(t)+L(t)+C(t))/3; mass(t)=RoundToNearestTiesToEven(exact_binary64(V(t))*S); A(t,k)=sum(mass(i)) over i in [t-N+1,t] whose TP(i) lies in [B(k),B(k+1)); B(k)=Q(anchor*multiplier^k); sparse positive records ordered by signed bin index; unavailable when any required bar is incomplete, volume is missing/unconvertible, or TP is outside the grid.",
+      "inputs": [
+        "high",
+        "low",
+        "close",
+        "volume"
+      ],
+      "parameters": [
+        "model.elpm.grid.k_min",
+        "model.elpm.grid.k_max",
+        "model.elpm.grid.anchor",
+        "model.elpm.grid.multiplier",
+        "model.elpm.price_scale",
+        "model.elpm.mass_scale",
+        "model.elpm.lookback"
+      ],
+      "units": "integer mass units",
+      "warmup": "N complete bars where N is the registered per-timeframe lookback",
+      "numerical_behavior": "Q uses exact integer quantization ties-to-even; mass conversion uses exact binary64*S ties-to-even; lookup uses comparisons only; null readings and unavailable reasons when the window is incomplete or inputs are not convertible/in grid.",
+      "dependencies": [],
+      "available_at": "N complete bars; every required volume available and convertible; every required typical price inside the finite anchored grid",
+      "edge_cases": "Empty or short series produces unavailable bars; missing volume is unavailable not zero; zero volume is an available empty distribution; source or destination prices outside the finite grid are handled by availability or out-of-range accounting.",
+      "source_version": "2026-12-20.1",
+      "owner": "shared_registry",
+      "created_date": "2026-12-20"
     }
   ],
   "events": [
@@ -2428,7 +2461,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 4,
       "owner_model": "momentum",
-      "trigger": "L[t] < L[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p±w, w = model.divergence.window",
+      "trigger": "L[t] < L[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p\u00b1w, w = model.divergence.window",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -2450,7 +2483,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 5,
       "owner_model": "momentum",
-      "trigger": "H[t] > H[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p±w, w = model.divergence.window",
+      "trigger": "H[t] > H[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p\u00b1w, w = model.divergence.window",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -2472,7 +2505,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 6,
       "owner_model": "momentum",
-      "trigger": "L[t] > L[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p±w, w = model.divergence.window",
+      "trigger": "L[t] > L[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p\u00b1w, w = model.divergence.window",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -2494,7 +2527,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 7,
       "owner_model": "momentum",
-      "trigger": "H[t] < H[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p±w, w = model.divergence.window",
+      "trigger": "H[t] < H[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p\u00b1w, w = model.divergence.window",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -27776,6 +27809,51 @@
       "owner": "calendar",
       "source_version": "docs/registry/indicators.json@2026-12-17.2",
       "created_date": "2026-12-17"
+    },
+    {
+      "claim_id": "CLM-0448",
+      "schema_version": "quantrule.claim-contract/v1",
+      "model_owner": "liquidation-pressure",
+      "claim_type": "diagnostic",
+      "target_variable": "anchored_price_activity_distribution",
+      "horizon": "not_applicable",
+      "units": "integer mass units",
+      "evaluation_population": "development_only_research_artifacts",
+      "available_at": "bar close of available_bar_index for events; reading available_at for indicators",
+      "event_time": "occurred_bar_index timestamp for events; bar timestamp for readings",
+      "causal_provenance": "source_version=docs/registry/indicators.json@2026-12-20.1; model_version=model:liquidation-pressure@2026-12-20",
+      "null_hypothesis": "none; the construct is descriptive",
+      "expected_direction": "none",
+      "minimum_meaningful_effect": 0.0,
+      "evaluation_metric": "deterministic_construct_and_invariant_verification",
+      "baseline": "none",
+      "correction_family": "none",
+      "validation_requirements": [
+        "construct_test:elpm_activity_golden::anchored_price_activity_row_contract"
+      ],
+      "source_bindings": [
+        "indicator:anchored_price_activity"
+      ],
+      "primitive_family": "liquidation_pressure",
+      "related_claims": [],
+      "computation_dependencies": [],
+      "semantic_overlap": [
+        "volume_profile"
+      ],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "permitted_composition": {
+        "policy": "explicit_evidence_required"
+      },
+      "source_indicators": [
+        "anchored_price_activity"
+      ],
+      "preregistration_reference": "ELPM-RD-001",
+      "record_id": "CLM-0448",
+      "owner": "liquidation-pressure",
+      "source_version": "docs/registry/indicators.json@2026-12-20.1",
+      "created_date": "2026-12-20"
     }
   ]
 }

@@ -8,8 +8,8 @@
 use std::io;
 
 use quantrule_model::report::{
-    FlatContext, FlatEvent, FlatEventSeries, FlatLeg, FlatLevel, FlatProgression, FlatReport,
-    FlatTimeframe,
+    FlatContext, FlatElpm, FlatEvent, FlatEventSeries, FlatLeg, FlatLevel, FlatProgression,
+    FlatReport, FlatTimeframe,
 };
 use serde_json::{Value, json};
 
@@ -85,7 +85,7 @@ fn report_value(report: &FlatReport) -> Value {
 }
 
 fn timeframe_value(timeframe: &FlatTimeframe) -> Value {
-    json!({
+    let mut value = json!({
         "timeframe_secs": timeframe.timeframe_secs,
         "bars": timeframe.bars,
         "expected_bars": timeframe.expected_bars,
@@ -100,6 +100,27 @@ fn timeframe_value(timeframe: &FlatTimeframe) -> Value {
         "levels": timeframe.levels.iter().map(level_value).collect::<Vec<_>>(),
         "events": event_series_value(&timeframe.events),
         "progression": timeframe.progression.as_ref().map(progression_value),
+    });
+    if let Some(elpm) = &timeframe.elpm {
+        value["elpm"] = elpm_value(elpm);
+    }
+    value
+}
+
+fn elpm_value(elpm: &FlatElpm) -> Value {
+    json!({
+        "schema": elpm.schema,
+        "as_of_bar_index": elpm.as_of_bar_index,
+        "as_of_timestamp": elpm.as_of_timestamp,
+        "available": elpm.available,
+        "unavailable_reason_code": elpm.unavailable_reason_code,
+        "distribution_coverage_code": elpm.distribution_coverage_code,
+        "reference_close": elpm.reference_close,
+        "window_start_bar_index": elpm.window_start_bar_index,
+        "window_end_bar_index": elpm.window_end_bar_index,
+        "readings": elpm.readings.iter().map(|value| value.map(|mass| mass.to_string())).collect::<Vec<_>>(),
+        "out_of_range": elpm.out_of_range.iter().map(|value| value.map(|mass| mass.to_string())).collect::<Vec<_>>(),
+        "distribution_reference": elpm.distribution_reference,
     })
 }
 

@@ -372,7 +372,7 @@ mod tests {
             "provenance": {
                 "data_version": "fixture",
                 "model_version": "model:price-core@2026-12-13",
-                "registry_version": "2026-12-17.2"
+                "registry_version": "2026-12-20.1"
             }
         }))
         .expect("encode")

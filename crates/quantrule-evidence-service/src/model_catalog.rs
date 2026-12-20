@@ -15,7 +15,7 @@ use serde_json::Value;
 const INDICATORS: &str = include_str!("../../../docs/registry/indicators.json");
 const VALIDATION: &str = include_str!("../../../docs/registry/validation.json");
 
-const MODELS: [(&str, &str); 15] = [
+const MODELS: [(&str, &str); 16] = [
     ("trend", "trend"),
     ("momentum", "momentum"),
     ("volatility", "volatility"),
@@ -31,6 +31,7 @@ const MODELS: [(&str, &str); 15] = [
     ("cross-asset", "cross_asset"),
     ("session", "session"),
     ("calendar", "calendar"),
+    ("liquidation-pressure", "liquidation_pressure"),
 ];
 
 fn owner_for_taxonomy(taxonomy: &str) -> Option<&'static str> {
@@ -50,6 +51,7 @@ fn owner_for_taxonomy(taxonomy: &str) -> Option<&'static str> {
         "cross_asset" => Some("cross-asset"),
         "session" => Some("session"),
         "calendar" => Some("calendar"),
+        "liquidation_pressure" => Some("liquidation-pressure"),
         _ => None,
     }
 }
@@ -331,9 +333,9 @@ mod tests {
     use super::catalog;
 
     #[test]
-    fn the_roster_covers_the_fifteen_candidate_lines_and_all_claims() {
+    fn the_roster_covers_the_sixteen_candidate_lines_and_all_claims() {
         let catalog = catalog().expect("embedded catalog");
-        assert_eq!(catalog.models.len(), 15);
+        assert_eq!(catalog.models.len(), 16);
         assert_eq!(
             catalog
                 .models
@@ -356,10 +358,11 @@ mod tests {
                 "cross-asset",
                 "session",
                 "calendar",
+                "liquidation-pressure",
             ]
         );
         let total_claims: usize = catalog.models.iter().map(|model| model.claims.len()).sum();
-        assert_eq!(total_claims, 447);
+        assert_eq!(total_claims, 448);
         let trend = catalog.model("trend").expect("trend");
         assert!(
             trend

@@ -7,6 +7,7 @@ use std::num::NonZeroU64;
 
 use quantrule_data::Candle;
 
+use crate::activity::{ActivityInput, ActivityOutput};
 use crate::context::ContextSeries;
 use crate::events::codes;
 use crate::events::compression::{
@@ -380,6 +381,29 @@ pub(super) fn compute(
 
     let open_times = input.candles.iter().map(Candle::timestamp).collect();
 
+    let (anchored_price_activity, elpm) = if scope.needs_elpm() {
+        match config.elpm() {
+            Some(settings) => {
+                let bars: Vec<ActivityInput> = input
+                    .candles
+                    .iter()
+                    .map(ActivityInput::from_candle)
+                    .collect();
+                match settings.series_config_for(input.timeframe_secs) {
+                    Ok(Some(series)) => {
+                        let activity: Vec<ActivityOutput> = series.activity().compute_series(&bars);
+                        let elpm = series.compute_with_activity(&bars, &activity);
+                        (Some(activity), Some(elpm))
+                    }
+                    Ok(None) | Err(_) => (None, None),
+                }
+            }
+            None => (None, None),
+        }
+    } else {
+        (None, None)
+    };
+
     Some(TimeframeModel {
         timeframe_secs: input.timeframe_secs,
         candles: input.candles.to_vec(),
@@ -400,5 +424,7 @@ pub(super) fn compute(
         all_events,
         event_history,
         levels,
+        anchored_price_activity,
+        elpm,
     })
 }

@@ -315,15 +315,51 @@ fn parse_options<'a>(
 fn parse_model(args: &[String]) -> Result<Command, ParseError> {
     let (name, rest) = args
         .split_first()
-        .ok_or_else(|| ParseError::Usage(usage("model selection")))?;
+        .ok_or_else(|| ParseError::Usage(crate::command::help::family_usage("model")))?;
     match name.as_str() {
         "selection" => {
             let line = usage("model selection");
             single(rest, line.as_str()).map(|config_id| Command::ModelSelection { config_id })
         }
-        _ => Err(ParseError::Usage(format!(
-            "model expects selection\n{}",
-            usage("model selection")
+        "elpm" => {
+            let line = usage("model elpm");
+            let usage = line.as_str();
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("model elpm"),
+                generated::flag_names("model elpm"),
+            )?;
+            options.expect_positionals(2, usage)?;
+            let data_version = options.positional(0, "data_version", usage)?.to_owned();
+            let config_id = options.positional(1, "config_id", usage)?.to_owned();
+            let timeframe = options.required("timeframe", usage)?.to_owned();
+            if timeframe.is_empty() {
+                return Err(ParseError::Usage(format!(
+                    "--timeframe must not be empty\n{usage}"
+                )));
+            }
+            let bar =
+                match options.value("bar") {
+                    Some(value) => {
+                        let parsed = value.parse::<u64>().map_err(|_| {
+                            ParseError::Usage(format!("--bar must be an integer\n{usage}"))
+                        })?;
+                        Some(usize::try_from(parsed).map_err(|_| {
+                            ParseError::Usage(format!("--bar is too large\n{usage}"))
+                        })?)
+                    }
+                    None => None,
+                };
+            Ok(Command::ModelElpm {
+                data_version,
+                config_id,
+                timeframe,
+                bar,
+            })
+        }
+        _ => Err(ParseError::Usage(crate::command::help::family_usage(
+            "model",
         ))),
     }
 }
