@@ -4,7 +4,7 @@
 - Tool: OpenCode coding agent (DeepSeek V4.1 Flash)
 - Work item: `docs/execution-plans/2026-12-20/whole-project-audit-remediation.md`
 - Baseline: `44083428` (`440834289d5aed4d890526162e9e85be5251e27b`)
-- Status: In Review
+- Status: Verified
 
 ## 2026-12-20 — Whole-project audit and remediation planning
 
@@ -68,8 +68,43 @@
 - **Remediation PR set:** WP2 PR #1753 (`AUD-03`, Option B explicit
   `ClaimUnregistered` error plus stateful-lookup regression test) and WP3
   PR #1754 (`AUD-04`, explicit lock-poison handling across the three library
-  test-double crates) are open with green CI and issues #1750/#1751 In Review;
-  their separate issue AI logs record the observed verification. The plan is
-  In Review at commit `dc7b6858` plus this record update; no finding is claimed
-  `Fixed` or `Verified` before merge and independent verification, and cleanup
-  awaits human acceptance.
+  test-double crates) were opened with green CI and issues #1750/#1751 In
+  Review; their separate issue AI logs record the observed verification.
+
+## 2026-12-20 — Closure, independent verification, and cleanup
+
+- **Intent and boundary:** Close the audit remediation records after all
+  work-package and follow-up PRs merged: update audit finding statuses/links and
+  verification addendum, mark the plan `Verified`, reconcile issue AI logs, and
+  remove task worktrees/branches without touching `Done` board items. No
+  production code, tests, model, strategy, or execution behavior changed in the
+  closure records.
+- **Verification and evidence:** PRs #1752 (`ae23de40`), #1753 (`5b81310d`),
+  #1754 (`c185f158`), and #1756 (`00ffbb17`) merged. Independent verification
+  marked `AUD-2026-12-20-01`–`03` `Verified`, returned `AUD-2026-12-20-04` for
+  a missing poison-lock regression guard, and after #1756 re-verified
+  `AUD-2026-12-20-04` `Verified`. Focused poison test run passed all 12 tests
+  (8 runtime, 2 data-service, 2 evidence-service); all 12 poison a mutex, and
+  verification confirmed 11/12 fail against the pre-#1754 `.expect()` baseline
+  while the supplemental `claim` typed-error test was already passing because
+  `MemoryEvidence::claim` mapped poison errors at baseline. PR #1756 and issue
+  #1755 bodies carry dated correction notes. Final merged-main gate on
+  `00ffbb17`: `tools/gate.sh` passed the full gate (exit 0; formatting,
+  workspace clippy with warnings denied, workspace tests, rustdoc with warnings
+  denied, governance `check --all`, Bun 335 passed/0 failed and production
+  build). `qr-governance worktree check` passed clean for #1749, #1750, #1751,
+  and #1755 after removing only gate-generated ignored directories;
+  `qr-governance worktree remove --remote origin --yes` removed all four task
+  worktrees and local/remote branches. Issues #1749/#1750/#1751/#1755 have
+  Start/Closed dates 2026-12-20; issues and PRs #1752/#1753/#1754/#1756 are
+  `Done` with `Behaviour Claim`, `Item type`, and `State: Closed` and remain on
+  the board (the four PR items carry Closed date 2026-12-20). Closure record
+  governance check passed (`governance check ok`).
+- **Learning and rejected suggestions:** Preserved the published audit's
+  baseline evidence and added a dated verification addendum correcting the
+  `AUD-04` wording that described all 39 baseline `.expect` sites as lock
+  expects (37 were `Mutex::lock()` and 2 were `Option::expect("the run")`).
+  Removed only verified gate-generated ignored directories before worktree
+  checks; did not alter or remove any `Done` board item. The Improvement
+  Verifier and closure reviewer are separate read-only agent passes, not human
+  acceptance.

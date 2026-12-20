@@ -3,7 +3,7 @@
 - Date: 2026-12-20 (UTC)
 - Tool: OpenCode coding agent (DeepSeek V4.1 Flash)
 - Work item: issue #1750 (`fix/1750-claim-lookup-panic`); parent plan `docs/execution-plans/2026-12-20/whole-project-audit-remediation.md` on branch `fix/1749-simulation-model-identity`
-- Status: In Progress
+- Status: Closed — PR #1753 merged; AUD-2026-12-20-03 Verified 2026-12-20
 
 ## 2026-12-20 — WP2 (#1750) implementation
 
@@ -33,3 +33,11 @@
   panic path and violate the library error contract. The new regression test
   uses an interior-mutable call counter to reproduce the inconsistent lookup
   without changing the public API.
+
+## 2026-12-20 — Verification and closure
+
+PR #1753 merged at `5b81310d`; independent verification marked
+`AUD-2026-12-20-03` `Verified`. Issue #1750 and PR #1753 are closed and board
+`Done` with `Behaviour Claim`; task worktree
+`quant-rule--1750-claim-lookup-panic` and local/remote branch
+`fix/1750-claim-lookup-panic` were removed after the cleanup check passed.
