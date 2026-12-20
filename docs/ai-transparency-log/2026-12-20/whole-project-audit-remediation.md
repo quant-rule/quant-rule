@@ -60,3 +60,8 @@
   out of scope because they are arbitrary fixture values rather than the
   simulation entry contract; no dependency was added to import the model
   registry in simulation-service.
+- **Delivery record:** Commit `9c7d8ef1` recorded the approved plan, audit, and
+  log; commit `04e6442f` contains the WP1 fix; branch
+  `fix/1749-simulation-model-identity` was pushed and PR #1752 was opened with
+  `Closes #1749`. PR checks and human review/merge remain pending; no finding is
+  claimed `Fixed` or `Verified` until merge and independent verification.
