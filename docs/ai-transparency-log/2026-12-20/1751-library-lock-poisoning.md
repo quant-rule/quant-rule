@@ -3,7 +3,7 @@
 - Date: 2026-12-20 (UTC)
 - Tool: OpenCode coding agent (DeepSeek V4.1 Flash)
 - Work item: issue #1751 (`fix/1751-library-lock-poisoning`); parent plan `docs/execution-plans/2026-12-20/whole-project-audit-remediation.md` on branch `fix/1749-simulation-model-identity`
-- Status: In Progress
+- Status: Closed — PR #1756 merged; AUD-2026-12-20-04 Verified 2026-12-20
 
 ## 2026-12-20 — WP3 (#1751) implementation
 
@@ -30,3 +30,15 @@
   stable to avoid expanding public API changes, and used error mapping for
   Result-returning trait methods. Non-test build scripts and binary-crate sites
   outside this finding's library scope were left unchanged.
+
+## 2026-12-20 — Verification and follow-up
+
+PR #1754 merged at `c185f158`. Initial independent verification returned
+`AUD-2026-12-20-04` for a missing poison-lock regression guard; follow-up issue
+#1755 / PR #1756 merged at `00ffbb17` added 12 poison-lock tests across the
+three crates (8 runtime, 2 data-service, 2 evidence-service). Independent
+re-verification marked `AUD-2026-12-20-04` `Verified`. The 39 baseline sites
+included 37 `Mutex::lock()` `.expect` calls and 2 `Option::expect("the run")`
+calls in `crates/quantrule-runtime/src/client/evidence.rs`; the closure audit
+addendum records that correction. Final merged-main full gate passed on
+`00ffbb17` (exit 0).

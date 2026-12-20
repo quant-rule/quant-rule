@@ -3,7 +3,7 @@
 - Date: 2026-12-20 (UTC)
 - Tool: OpenCode coding agent (DeepSeek V4.1 Flash)
 - Work item: issue #1755 (`fix/1755-poison-regression-tests`); follow-up to `AUD-2026-12-20-04` / #1751
-- Status: In Progress
+- Status: Closed — PR #1756 merged; AUD-2026-12-20-04 Verified 2026-12-20
 
 ## 2026-12-20 — AUD-04 poison-lock regression guard
 
@@ -31,3 +31,15 @@
   `.expect()` implementation panics and the test fails. Poison tests live in
   `#[cfg(test)] mod poison_tests` inside each owning module so they can poison
   private mutex fields without exposing test hooks in the public API.
+
+## 2026-12-20 — Verification addendum
+
+PR #1756 merged at `00ffbb17`. Independent re-verification confirmed all 12
+tests pass (8 runtime, 2 data-service, 2 evidence-service) and corrected the
+fail-before statement above: all 12 tests poison a mutex; 11 fail against the
+pre-PR-#1754 `.expect()` implementation, while the supplemental
+`a_poisoned_evidence_lock_returns_a_typed_claim_error` test
+(`crates/quantrule-runtime/src/client/evidence.rs`) was already passing at
+baseline because `MemoryEvidence::claim` mapped poison errors before #1754.
+`AUD-2026-12-20-04` was marked `Verified` after this re-verification. PR #1756
+and issue #1755 bodies carry dated correction notes for this nuance.
