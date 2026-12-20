@@ -83,20 +83,23 @@ pub struct MemoryPacks {
 impl MemoryPacks {
     /// Register one record and its canonical bytes for a profile.
     pub fn add_pack(&self, profile: &ProfileId, record: PackRecord, bytes: Vec<u8>) {
-        self.rows.lock().expect("the pack lock").insert(
-            (
-                profile.as_str().to_owned(),
-                record.summary.pack_id.to_string(),
-            ),
-            (record, bytes),
-        );
+        self.rows
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(
+                (
+                    profile.as_str().to_owned(),
+                    record.summary.pack_id.to_string(),
+                ),
+                (record, bytes),
+            );
     }
 
     /// Remove the bytes while keeping the record, to model a missing object.
     pub fn remove_bytes(&self, profile: &ProfileId, pack_id: &Digest) -> Option<Vec<u8>> {
         self.rows
             .lock()
-            .expect("the pack lock")
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .get_mut(&(profile.as_str().to_owned(), pack_id.to_string()))
             .map(|(_, bytes)| std::mem::take(bytes))
     }

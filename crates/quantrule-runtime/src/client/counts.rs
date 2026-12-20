@@ -126,7 +126,7 @@ impl MemoryCounts {
     pub fn set_runs(&self, profile: &ProfileId, count: u64) {
         self.runs
             .lock()
-            .expect("the run count lock")
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .insert(profile.as_str().to_owned(), count);
     }
 
@@ -134,13 +134,13 @@ impl MemoryCounts {
     pub fn set_simulations(&self, profile: &ProfileId, count: u64) {
         self.simulations
             .lock()
-            .expect("the simulation count lock")
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .insert(profile.as_str().to_owned(), count);
     }
 
     fn lookup(map: &std::sync::Mutex<BTreeMap<String, u64>>, profile: &ProfileId) -> u64 {
         map.lock()
-            .expect("the count lock")
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .get(profile.as_str())
             .copied()
             .unwrap_or(0)

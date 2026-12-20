@@ -92,7 +92,7 @@ impl MemoryArtifacts {
     pub fn records(&self, profile: &ProfileId, kind: ArtifactKind) -> Vec<ArtifactRecord> {
         self.rows
             .lock()
-            .expect("the artifact lock")
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .iter()
             .filter(|((owner, stored_kind, _), _)| {
                 owner == profile.as_str() && stored_kind == kind.code()
@@ -103,7 +103,10 @@ impl MemoryArtifacts {
 
     /// List one kind for a profile, ordered by id.
     fn rows_for(&self, profile: &ProfileId, kind: ArtifactKind) -> Vec<ArtifactRecord> {
-        let rows = self.rows.lock().expect("the artifact lock");
+        let rows = self
+            .rows
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut values: Vec<ArtifactRecord> = rows
             .iter()
             .filter(|((owner, stored_kind, _), _)| {

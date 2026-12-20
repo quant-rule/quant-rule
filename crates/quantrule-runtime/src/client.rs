@@ -564,6 +564,15 @@ type ArtifactReferenceMap = BTreeMap<(String, String, String), std::collections:
 
 type ContentBytes = std::sync::Arc<std::sync::Mutex<BTreeMap<(String, String), Vec<u8>>>>;
 
+/// Lock an in-memory test-double map, mapping poison to a client error so one
+/// panicked test cannot cascade into another.
+fn lock_data<T>(lock: &std::sync::Mutex<T>) -> Result<std::sync::MutexGuard<'_, T>, ClientError> {
+    lock.lock().map_err(|_| ClientError::InvalidResponse {
+        service: Service::Data,
+        message: "the data lock is poisoned".to_owned(),
+    })
+}
+
 /// An in-memory data client, for route and worker tests.
 #[derive(Debug, Clone, Default)]
 pub struct MemoryDataClient {
@@ -578,34 +587,43 @@ pub struct MemoryDataClient {
 impl MemoryDataClient {
     /// Add one config for a profile.
     pub fn add_config(&self, profile: &ProfileId, bundle: ConfigBundle) {
-        self.configs.lock().expect("the config map").insert(
-            (profile.as_str().to_owned(), bundle.config_id.clone()),
-            bundle,
-        );
+        self.configs
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(
+                (profile.as_str().to_owned(), bundle.config_id.clone()),
+                bundle,
+            );
     }
 
     /// Add one dataset for a profile.
     pub fn add_dataset(&self, profile: &ProfileId, object: DatasetObject) {
-        self.datasets.lock().expect("the dataset map").insert(
-            (profile.as_str().to_owned(), object.data_version.to_string()),
-            object,
-        );
+        self.datasets
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(
+                (profile.as_str().to_owned(), object.data_version.to_string()),
+                object,
+            );
     }
 
     /// Add one pack's canonical bytes for a profile.
     pub fn add_pack_bytes(&self, profile: &ProfileId, pack_id: &Digest, bytes: Vec<u8>) {
         self.packs
             .lock()
-            .expect("the pack map")
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .insert((profile.as_str().to_owned(), pack_id.to_string()), bytes);
     }
 
     /// Add one signal artifact's canonical bytes for a profile.
     pub fn add_signal_bytes(&self, profile: &ProfileId, artifact_id: &Digest, bytes: Vec<u8>) {
-        self.signals.lock().expect("the signal map").insert(
-            (profile.as_str().to_owned(), artifact_id.to_string()),
-            bytes,
-        );
+        self.signals
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(
+                (profile.as_str().to_owned(), artifact_id.to_string()),
+                bytes,
+            );
     }
 
     /// The reference ids registered for one dataset, in identity order.
@@ -613,7 +631,7 @@ impl MemoryDataClient {
     pub fn reference_ids(&self, profile: &ProfileId, data_version: &str) -> Vec<String> {
         self.references
             .lock()
-            .expect("the reference map")
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .get(&(profile.as_str().to_owned(), data_version.to_owned()))
             .map(|ids| ids.iter().cloned().collect())
             .unwrap_or_default()
@@ -629,7 +647,7 @@ impl MemoryDataClient {
     ) -> Vec<String> {
         self.artifact_references
             .lock()
-            .expect("the artifact reference map")
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .get(&(
                 profile.as_str().to_owned(),
                 kind.code().to_owned(),
@@ -648,9 +666,8 @@ impl DataClient for MemoryDataClient {
     ) -> BoxFuture<Result<Option<ConfigBundle>, ClientError>> {
         let configs = std::sync::Arc::clone(&self.configs);
         Box::pin(async move {
+            let configs = lock_data(&configs)?;
             Ok(configs
-                .lock()
-                .expect("the config map")
                 .get(&(profile.as_str().to_owned(), config_id))
                 .cloned())
         })
@@ -663,9 +680,8 @@ impl DataClient for MemoryDataClient {
     ) -> BoxFuture<Result<Option<DatasetObject>, ClientError>> {
         let datasets = std::sync::Arc::clone(&self.datasets);
         Box::pin(async move {
+            let datasets = lock_data(&datasets)?;
             Ok(datasets
-                .lock()
-                .expect("the dataset map")
                 .get(&(profile.as_str().to_owned(), data_version))
                 .cloned())
         })
@@ -677,9 +693,8 @@ impl DataClient for MemoryDataClient {
     ) -> BoxFuture<Result<Vec<DatasetSummary>, ClientError>> {
         let datasets = std::sync::Arc::clone(&self.datasets);
         Box::pin(async move {
+            let datasets = lock_data(&datasets)?;
             let mut rows: Vec<DatasetSummary> = datasets
-                .lock()
-                .expect("the dataset map")
                 .iter()
                 .filter(|((owner, _), _)| owner == profile.as_str())
                 .map(|(_, object)| DatasetSummary {
@@ -710,9 +725,8 @@ impl DataClient for MemoryDataClient {
     ) -> BoxFuture<Result<Option<Vec<u8>>, ClientError>> {
         let packs = std::sync::Arc::clone(&self.packs);
         Box::pin(async move {
+            let packs = lock_data(&packs)?;
             Ok(packs
-                .lock()
-                .expect("the pack map")
                 .get(&(profile.as_str().to_owned(), pack_id.to_string()))
                 .cloned())
         })
@@ -725,9 +739,8 @@ impl DataClient for MemoryDataClient {
     ) -> BoxFuture<Result<Option<Vec<u8>>, ClientError>> {
         let signals = std::sync::Arc::clone(&self.signals);
         Box::pin(async move {
+            let signals = lock_data(&signals)?;
             Ok(signals
-                .lock()
-                .expect("the signal map")
                 .get(&(profile.as_str().to_owned(), artifact_id.to_string()))
                 .cloned())
         })
@@ -736,9 +749,8 @@ impl DataClient for MemoryDataClient {
     fn dataset_count(&self, profile: ProfileId) -> BoxFuture<Result<u64, ClientError>> {
         let datasets = std::sync::Arc::clone(&self.datasets);
         Box::pin(async move {
+            let datasets = lock_data(&datasets)?;
             Ok(datasets
-                .lock()
-                .expect("the dataset map")
                 .keys()
                 .filter(|(owner, _)| owner.as_str() == profile.as_str())
                 .count() as u64)
@@ -754,7 +766,7 @@ impl DataClient for MemoryDataClient {
     ) -> BoxFuture<Result<DatasetReferenceCount, ClientError>> {
         let references = std::sync::Arc::clone(&self.references);
         Box::pin(async move {
-            let mut map = references.lock().expect("the reference map");
+            let mut map = lock_data(&references)?;
             let ids = map
                 .entry((profile.as_str().to_owned(), data_version.to_string()))
                 .or_default();
@@ -773,7 +785,7 @@ impl DataClient for MemoryDataClient {
     ) -> BoxFuture<Result<DatasetReferenceCount, ClientError>> {
         let references = std::sync::Arc::clone(&self.references);
         Box::pin(async move {
-            let mut map = references.lock().expect("the reference map");
+            let mut map = lock_data(&references)?;
             let key = (profile.as_str().to_owned(), data_version.to_string());
             let count = if let Some(ids) = map.get_mut(&key) {
                 ids.remove(&reference_id);
@@ -795,7 +807,7 @@ impl DataClient for MemoryDataClient {
     ) -> BoxFuture<Result<ArtifactReferenceCount, ClientError>> {
         let references = std::sync::Arc::clone(&self.artifact_references);
         Box::pin(async move {
-            let mut map = references.lock().expect("the artifact reference map");
+            let mut map = lock_data(&references)?;
             let ids = map
                 .entry((
                     profile.as_str().to_owned(),
@@ -819,7 +831,7 @@ impl DataClient for MemoryDataClient {
     ) -> BoxFuture<Result<ArtifactReferenceCount, ClientError>> {
         let references = std::sync::Arc::clone(&self.artifact_references);
         Box::pin(async move {
-            let mut map = references.lock().expect("the artifact reference map");
+            let mut map = lock_data(&references)?;
             let key = (
                 profile.as_str().to_owned(),
                 kind.code().to_owned(),
