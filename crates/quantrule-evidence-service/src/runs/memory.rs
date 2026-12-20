@@ -910,3 +910,20 @@ mod recreate_tests;
 mod shared_tests;
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod poison_tests {
+    use super::*;
+
+    #[test]
+    fn a_poisoned_run_store_lock_recovers_for_expire_lease() {
+        let runs = MemoryRuns::default();
+        let inner = std::sync::Arc::clone(&runs.inner);
+        let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            let _guard = inner.lock().expect("lock for poison");
+            panic!("poison the run store lock");
+        }));
+        assert!(poisoned.is_err());
+        runs.expire_lease("missing");
+    }
+}

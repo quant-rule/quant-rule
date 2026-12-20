@@ -926,3 +926,22 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+mod poison_tests {
+    use super::*;
+
+    #[test]
+    fn a_poisoned_catalog_lock_recovers_for_infallible_reads() {
+        let catalog = MemoryCatalog::default();
+        let inner = Arc::clone(&catalog.inner);
+        let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            let _guard = inner.lock().expect("lock for poison");
+            panic!("poison the catalog lock");
+        }));
+        assert!(poisoned.is_err());
+        let profile = ProfileId::parse("default").expect("profile");
+        assert!(catalog.retention_events(profile.clone()).is_empty());
+        assert!(catalog.retention_event_keys(profile).is_empty());
+    }
+}

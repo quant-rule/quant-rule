@@ -287,3 +287,32 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+mod poison_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_poisoned_model_lock_returns_a_typed_error_and_recovers() {
+        let model = MemoryModel::new();
+        let calls = std::sync::Arc::clone(&model.calls);
+        let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            let _guard = calls.lock().expect("lock for poison");
+            panic!("poison the model call lock");
+        }));
+        assert!(poisoned.is_err());
+        assert_eq!(model.calls(), 0);
+        let bundles = std::sync::Arc::clone(&model.bundles);
+        let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            let _guard = bundles.lock().expect("lock for poison");
+            panic!("poison the model bundle lock");
+        }));
+        assert!(poisoned.is_err());
+        let profile = ProfileId::parse("default").expect("profile");
+        let error = model
+            .bundle_for_model(profile, Digest::sha256(b"data"), "cfg".to_owned(), None)
+            .await
+            .expect_err("a poisoned model lock must fail closed");
+        assert!(matches!(error, ClientError::InvalidResponse { .. }));
+    }
+}

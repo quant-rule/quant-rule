@@ -415,3 +415,22 @@ mod tests {
         handle.abort();
     }
 }
+
+#[cfg(test)]
+mod poison_tests {
+    use super::*;
+
+    #[test]
+    fn a_poisoned_count_lock_recovers_for_updates_and_reads() {
+        let counts = MemoryCounts::default();
+        let runs = std::sync::Arc::clone(&counts.runs);
+        let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            let _guard = runs.lock().expect("lock for poison");
+            panic!("poison the count lock");
+        }));
+        assert!(poisoned.is_err());
+        let profile = ProfileId::parse("default").expect("profile");
+        counts.set_runs(&profile, 3);
+        assert_eq!(MemoryCounts::lookup(&counts.runs, &profile), 3);
+    }
+}

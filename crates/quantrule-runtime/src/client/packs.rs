@@ -226,3 +226,21 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+mod poison_tests {
+    use super::*;
+
+    #[test]
+    fn a_poisoned_pack_lock_recovers_for_infallible_reads() {
+        let packs = MemoryPacks::default();
+        let rows = std::sync::Arc::clone(&packs.rows);
+        let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            let _guard = rows.lock().expect("lock for poison");
+            panic!("poison the pack lock");
+        }));
+        assert!(poisoned.is_err());
+        let profile = ProfileId::parse("default").expect("profile");
+        assert_eq!(packs.remove_bytes(&profile, &Digest::sha256(b"pack")), None);
+    }
+}
