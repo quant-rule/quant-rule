@@ -1,0 +1,133 @@
+{
+  "schema": "quantrule.research-program/v1",
+  "program_id": "PROGRAM-2026-12-20-01",
+  "status": "closed_no_edge",
+  "premise": "Ten previously untested model readings/events carry forward range, movement, or direction information on the frozen model_dev cohort after the ELPM production integration.",
+  "economic_rationale": "Keltner structure, volatility asymmetry, ATR divergence, TSI momentum, market-structure change, fresh extremes, and VWAP slope describe distinct OHLCV mechanisms not covered by prior programme cells: band breaks/tests proxy volatility expansion, asymmetry events proxy one-sided pressure resolution, ATR divergence proxies fading volatility, and structure/extreme/VWAP events proxy positioning change. Each is a deterministic OHLCV construct with a single typed claim.",
+  "tier": "model",
+  "changed": "model",
+  "frozen": [
+    "strategy",
+    "portfolio"
+  ],
+  "frozen_other": [
+    "execution",
+    "analytics"
+  ],
+  "partition_dev": "model_dev",
+  "partition_validation": "model_validation",
+  "timeframe_secs": 3600,
+  "horizon_bars": 20,
+  "costs": {
+    "commission_bps": 0,
+    "slippage_bps": 0,
+    "funding": 0
+  },
+  "seed": 0,
+  "model_bundle_cohort": "five archived 15-line evaluation bundles: BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h",
+  "registry": "2026-12-20.1",
+  "correction": {
+    "method": "bonferroni",
+    "primary_cells": 10,
+    "program_family_alpha": 0.005,
+    "familywise_alpha": 0.05,
+    "cumulative_opportunities": 897,
+    "cumulative_alpha": 0.00005574136008918618,
+    "notes": "The evaluator is run with --primary-cells 897 (prior recorded ledger 887 plus this programme's 10 cells) so the campaign-corrected bounds and verdict use the full cumulative family; the programme itself has 10 primary cells."
+  },
+  "green_criteria": {
+    "min_entries": 200,
+    "min_clusters": 20,
+    "min_positive_instruments": 2,
+    "alpha": 0.05,
+    "notes": "Exploratory screen only: evaluator verdict and campaign verdict pass at the declared cumulative alpha, n >= 200, clusters >= 20, positive at least two instruments, and no claim acceptance or baseline."
+  },
+  "max_parallel": 1,
+  "iteration_cap": 1,
+  "validation_access": "none",
+  "retired": true,
+  "retirement_note": "Closed 2026-12-20 after one evaluator pass per cell on model_dev; no claim accepted, no baseline, no validation or confirmatory access.",
+  "claims_file": "config/research/PROGRAM-2026-12-20-01/claims.json",
+  "cells": [
+    {
+      "cell_id": "CELL-01",
+      "hypothesis": "signal.keltner_breakout raises forward range_atr versus non-event bars",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-20-01/cells/CELL-01",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "signal.keltner_breakout", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-02",
+      "hypothesis": "signal.keltner_position raises forward range_atr versus non-event bars",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-20-01/cells/CELL-02",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "signal.keltner_position", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-03",
+      "hypothesis": "level.keltner_test produces stronger path reaction than a matched non-event baseline",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-20-01/cells/CELL-03",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "level.keltner_test", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-04",
+      "hypothesis": "signal.volatility_asymmetry_high raises forward abs_return_atr versus non-event bars",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-20-01/cells/CELL-04",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "signal.volatility_asymmetry_high", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-05",
+      "hypothesis": "signal.volatility_asymmetry_low raises forward abs_return_atr versus non-event bars",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-20-01/cells/CELL-05",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "signal.volatility_asymmetry_low", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-06",
+      "hypothesis": "divergence.atr_bearish predicts a barrier path in its event direction",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-20-01/cells/CELL-06",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "divergence.atr_bearish", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-07",
+      "hypothesis": "signal.tsi_cross raises forward range_atr versus non-event bars",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-20-01/cells/CELL-07",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "signal.tsi_cross", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-08",
+      "hypothesis": "signal.structure_change raises forward range_atr versus non-event bars",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-20-01/cells/CELL-08",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "signal.structure_change", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-09",
+      "hypothesis": "signal.extreme_new raises forward range_atr versus non-event bars",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-20-01/cells/CELL-09",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "signal.extreme_new", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-10",
+      "hypothesis": "signal.vwap_slope raises forward range_atr versus non-event bars",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-20-01/cells/CELL-10",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "signal.vwap_slope", "--out", "{out}"],
+      "result_parser": "summary_json"
+    }
+  ]
+}

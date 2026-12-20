@@ -1,0 +1,118 @@
+{
+  "schema": "quantrule.validation/v2",
+  "version": "research-verification-2026-12-20",
+  "claims": [
+    {
+      "id": "signal.keltner_breakout",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "expected_direction": "increase",
+      "notes": "PROGRAM-2026-12-20-01 CELL-01: a Keltner breakout marks a volatility expansion; the event precedes a wider forward realized range than non-event bars."
+    },
+    {
+      "id": "signal.keltner_position",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "expected_direction": "increase",
+      "notes": "PROGRAM-2026-12-20-01 CELL-02: a move to a Keltner band edge marks a range expansion; the event precedes a wider forward realized range than non-event bars."
+    },
+    {
+      "id": "level.keltner_test",
+      "kind": "event",
+      "claim_type": "structure",
+      "metric": "path_reaction",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "expected_direction": "increase",
+      "notes": "PROGRAM-2026-12-20-01 CELL-03: a Keltner band test is followed by a stronger path reaction than a matched non-test baseline."
+    },
+    {
+      "id": "signal.volatility_asymmetry_high",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.05,
+      "expected_direction": "increase",
+      "notes": "PROGRAM-2026-12-20-01 CELL-04: a high upside-share asymmetry event precedes larger forward absolute movement than non-event bars."
+    },
+    {
+      "id": "signal.volatility_asymmetry_low",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.05,
+      "expected_direction": "increase",
+      "notes": "PROGRAM-2026-12-20-01 CELL-05: a low upside-share asymmetry event precedes larger forward absolute movement than non-event bars."
+    },
+    {
+      "id": "divergence.atr_bearish",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "min_effect": 0.05,
+      "expected_direction": "event_direction",
+      "notes": "PROGRAM-2026-12-20-01 CELL-06: a bearish ATR divergence predicts a barrier path in its event direction."
+    },
+    {
+      "id": "signal.tsi_cross",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "expected_direction": "increase",
+      "notes": "PROGRAM-2026-12-20-01 CELL-07: a TSI zero cross precedes a wider forward realized range than non-event bars."
+    },
+    {
+      "id": "signal.structure_change",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "expected_direction": "increase",
+      "notes": "PROGRAM-2026-12-20-01 CELL-08: a market-structure change precedes a wider forward realized range than non-event bars."
+    },
+    {
+      "id": "signal.extreme_new",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "expected_direction": "increase",
+      "notes": "PROGRAM-2026-12-20-01 CELL-09: a fresh confirmed extreme precedes a wider forward realized range than non-event bars."
+    },
+    {
+      "id": "signal.vwap_slope",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "expected_direction": "increase",
+      "notes": "PROGRAM-2026-12-20-01 CELL-10: a VWAP slope-change event precedes a wider forward realized range than non-event bars."
+    }
+  ]
+}
