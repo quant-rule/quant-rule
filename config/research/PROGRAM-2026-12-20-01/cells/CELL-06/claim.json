@@ -1,0 +1,13 @@
+{
+  "id": "divergence.atr_bearish",
+  "kind": "event",
+  "claim_type": "direction",
+  "metric": "barrier_net",
+  "horizon_bars": 20,
+  "target_atr": 1.0,
+  "stop_atr": 1.0,
+  "baseline": "matched_barrier",
+  "min_effect": 0.05,
+  "expected_direction": "event_direction",
+  "notes": "PROGRAM-2026-12-20-01 CELL-06: a bearish ATR divergence predicts a barrier path in its event direction."
+}

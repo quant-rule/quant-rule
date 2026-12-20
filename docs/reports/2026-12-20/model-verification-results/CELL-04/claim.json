@@ -1,0 +1,81 @@
+{
+  "alpha": 0.05,
+  "baseline": "matched_non_event",
+  "campaign_verdict": "fail",
+  "claim_id": "signal.volatility_asymmetry_high",
+  "claim_type": "magnitude",
+  "clusters": 678,
+  "corrected_alpha": 0.00005574136008918618,
+  "cost_bps": 0.0,
+  "coverage": 0.030626631070582236,
+  "criteria": {
+    "calibration": null,
+    "min_effect": 0.05
+  },
+  "effect": 0.24083500642893352,
+  "effect_lcb": 0.0023193391158841947,
+  "effect_lcb_corrected": -0.24960061940967265,
+  "effect_ratio": 1.0962025422433237,
+  "effect_ucb": 0.4793506737419828,
+  "effect_ucb_corrected": 0.7312706322675397,
+  "expected_direction": "increase",
+  "horizon_bars": 20,
+  "instruments": [
+    {
+      "mean": 2.5857136647637775,
+      "n": 258,
+      "name": "BTCUSDT-2018",
+      "rank_ic": null
+    },
+    {
+      "mean": 3.1595864995792513,
+      "n": 247,
+      "name": "BTCUSDT-2019",
+      "rank_ic": null
+    },
+    {
+      "mean": 2.7166390717334625,
+      "n": 284,
+      "name": "BTCUSDT-2020",
+      "rank_ic": null
+    },
+    {
+      "mean": 2.5332649158556095,
+      "n": 128,
+      "name": "EURUSD-2018",
+      "rank_ic": null
+    },
+    {
+      "mean": 2.486203120007145,
+      "n": 104,
+      "name": "EURUSD-2019",
+      "rank_ic": null
+    }
+  ],
+  "lcb_method": "cluster_contrast",
+  "limitations": [
+    "Magnitude and risk claims are evaluated on the recorded readings/events; no execution or P&L.",
+    "Rank and ratio metrics are descriptive; the calibration threshold is the pre-registered criterion.",
+    "A missing reading or a non-positive ATR yields no entry, not a fabricated zero.",
+    "Permutation draws were raised to the minimum resolution required by the corrected alpha."
+  ],
+  "metric": "abs_return_atr",
+  "monotonicity": null,
+  "n": 1021,
+  "partition": "model_dev",
+  "primary_cells": 897,
+  "random_draws": 17939,
+  "random_draws_requested": 2000,
+  "random_p": 0.005351170568561873,
+  "rank_ic": null,
+  "rank_ic_lcb": null,
+  "rank_ic_lcb_corrected": null,
+  "schema": "quantrule.model-claim/v1",
+  "seed": 0,
+  "stability": null,
+  "target_claim": null,
+  "top_bottom_ratio": null,
+  "top_bottom_ratio_lcb": null,
+  "top_bottom_ratio_lcb_corrected": null,
+  "verdict": "pass"
+}

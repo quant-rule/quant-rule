@@ -1,0 +1,11 @@
+{
+  "id": "level.keltner_test",
+  "kind": "event",
+  "claim_type": "structure",
+  "metric": "path_reaction",
+  "horizon_bars": 20,
+  "baseline": "matched_non_event",
+  "min_effect": 0.1,
+  "expected_direction": "increase",
+  "notes": "PROGRAM-2026-12-20-01 CELL-03: a Keltner band test is followed by a stronger path reaction than a matched non-test baseline."
+}

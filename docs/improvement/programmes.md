@@ -112,5 +112,19 @@ MAD, `chaikin_volatility`) are implemented; their validation waves were
 evaluated and closed with no accepted claim, consistent with the final closure
 above.
 
+The closed ten-premise verification campaign
+[`PROGRAM-2026-12-20-01`](../governance/2026-12-20/model-verification-ten-premise-campaign.md)
+evaluated ten previously untested typed event premises once on `model_dev` on
+2026-12-20 under the cumulative 897-opportunity Bonferroni correction
+(`alpha = 0.05/897`). All ten cells failed the pre-registered campaign screen
+and are retired: `CELL-04` (`signal.volatility_asymmetry_high` magnitude
+`abs_return_atr`) had a nominal 95% pass (`effect +0.2408 ATR`, LCB `+0.0023`)
+but failed the corrected bound (`-0.2496`) and control p (`0.00535`); all other
+cells failed the nominal evaluator verdict. No claim was accepted, no model
+baseline changed, no validation or confirmation partition was accessed, and
+ELPM remained diagnostic-only with Record B incomplete. The evidence is
+[`model-verification-premise-campaign.md`](../reports/2026-12-20/model-verification-premise-campaign.md)
+and `docs/reports/2026-12-20/model-verification-results/`.
+
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.

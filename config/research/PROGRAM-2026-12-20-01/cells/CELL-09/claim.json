@@ -1,0 +1,11 @@
+{
+  "id": "signal.extreme_new",
+  "kind": "event",
+  "claim_type": "magnitude",
+  "metric": "range_atr",
+  "horizon_bars": 20,
+  "baseline": "matched_non_event",
+  "min_effect": 0.1,
+  "expected_direction": "increase",
+  "notes": "PROGRAM-2026-12-20-01 CELL-09: a fresh confirmed extreme precedes a wider forward realized range than non-event bars."
+}
