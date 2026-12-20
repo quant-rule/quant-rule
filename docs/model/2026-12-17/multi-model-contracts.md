@@ -79,9 +79,11 @@ timestamp/availability fields; it adds no data source and no ingestion change.
 ## 4. Executable model bindings
 
 The build-generated catalog maps active registry entries to candidate lines by
-taxonomy. Fourteen single-series models publish closed slices; `liquidity` owns
-OHLCV proxy readings and events, and `cross-asset` publishes its closed slice
-from a point-in-time `quantrule.model-spec/v2` panel run with no forward fill.
+taxonomy. Fifteen single-series models publish closed slices, including
+diagnostic `liquidation-pressure` over the optional ELPM configuration;
+`liquidity` owns OHLCV proxy readings and events, and `cross-asset` publishes
+its closed slice from a point-in-time `quantrule.model-spec/v2` panel run with
+no forward fill.
 The wave-one
 `trend`/`volatility` additions are specified in
 [`trend-volatility-indicators.md`](trend-volatility-indicators.md); their
@@ -104,6 +106,7 @@ formulas, fixed parameters, events, and verification evidence are registered.
 | `session` | `session`, `opening_range`, `overnight_intraday`, `session_range`, `time_of_day_baseline`, `session_opening_gap`, `session_overlap`, `opening_range_extension` | `session_code`, `session_age`, `session_vwap`, `opening_range_high`, `opening_range_low`, `opening_range_atr`, `overnight_return`, `intraday_return`, `session_range_atr`, `time_of_day_baseline`, `session_opening_gap`, `session_overlap`, `opening_range_extension` |
 | `cross-asset` | `relative_strength`, `lead_lag`, `breadth`, `co_movement`, `dispersion`, `relative_strength_slope`, `leadership_rotation`, `cross_asset_spread` | `relative_strength`, `leader_return`, `lead_lag`, `breadth`, `co_movement`, `dispersion`, `relative_strength_slope`, `leadership_rotation`, `cross_asset_spread` |
 | `calendar` | `calendar_bucket`, `calendar_seasonality_baseline` | `calendar_bucket`, `calendar_seasonality_baseline` |
+| `liquidation-pressure` | `anchored_price_activity` | 70 fixed pressure band columns and 10 out-of-range accounting columns (80 mass-output columns); the sparse distribution is in separate `distribution.ndjson` |
 
 A domain artifact is computed through its bound `ComputeScope`: the run
 computes only the model line's owned indicators, their active-indicator input

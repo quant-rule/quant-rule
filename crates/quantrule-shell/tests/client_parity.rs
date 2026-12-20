@@ -278,6 +278,17 @@ fn shell_view(fixture: &Fixture) -> Value {
         ],
     );
     let lineage = command(fixture, &["run", "lineage", run_id]);
+    let model_elpm = command(
+        fixture,
+        &[
+            "model",
+            "elpm",
+            dataset_id,
+            config_id,
+            "--timeframe",
+            timeframe,
+        ],
+    );
 
     json!({
         "profile": PROFILE,
@@ -343,6 +354,7 @@ fn shell_view(fixture: &Fixture) -> Value {
             "sha256": fetched_signal["sha256"],
         },
         "lineage": lineage,
+        "model_elpm": model_elpm,
     })
 }
 
@@ -528,7 +540,7 @@ fn the_shell_view_matches_the_shared_client_parity_view() {
     }
 
     let requests = fixture.requests();
-    assert_eq!(requests.len(), 52, "one request per parity operation");
+    assert_eq!(requests.len(), 53, "one request per parity operation");
     let api = client_parity_api();
     let dataset_id = api["dataset_id"].as_str().expect("the fixture dataset id");
     let run_id = api["run_id"].as_str().expect("the fixture run id");
@@ -619,6 +631,7 @@ fn the_shell_view_matches_the_shared_client_parity_view() {
                 api["signal_id"].as_str().expect("signal id")
             ),
             format!("/runs/{run_id}/lineage"),
+            String::from("/model/elpm/report"),
         ]
     );
     let methods: Vec<&str> = requests
@@ -632,7 +645,7 @@ fn the_shell_view_matches_the_shared_client_parity_view() {
             "GET", "GET", "POST", "GET", "GET", "GET", "GET", "GET", "GET", "GET", "GET", "POST",
             "DELETE", "POST", "GET", "GET", "GET", "POST", "GET", "POST", "POST", "GET", "GET",
             "GET", "POST", "GET", "GET", "GET", "POST", "GET", "GET", "POST", "POST", "POST",
-            "GET", "POST", "GET", "GET", "GET", "GET",
+            "GET", "POST", "GET", "GET", "GET", "GET", "GET",
         ]
     );
     for request in &requests {

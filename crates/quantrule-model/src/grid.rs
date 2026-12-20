@@ -10,6 +10,13 @@ use std::fmt;
 
 use crate::price::PriceQuantizer;
 
+/// Maximum number of boundaries one anchored grid may allocate.
+///
+/// The bound keeps configuration validation ahead of allocation and iteration
+/// so an extreme signed index range returns an explicit error instead of
+/// exhausting memory or time.
+pub const MAX_GRID_BOUNDARIES: usize = 1_000_000;
+
 /// A finite ordered boundary table with quantized bin representatives.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PriceGrid {
@@ -24,6 +31,8 @@ pub struct PriceGrid {
 pub enum PriceGridError {
     /// The signed index range is empty or inverted.
     InvalidIndexRange,
+    /// The signed index range exceeds [`MAX_GRID_BOUNDARIES`].
+    TooManyBoundaries,
     /// The boundary or representative count does not match the index range.
     InvalidCount,
     /// A boundary or representative is not finite.
@@ -44,6 +53,7 @@ impl fmt::Display for PriceGridError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(match self {
             Self::InvalidIndexRange => "grid index range is invalid",
+            Self::TooManyBoundaries => "grid index range exceeds the maximum boundary count",
             Self::InvalidCount => "grid table count does not match the index range",
             Self::NonFinite => "grid value is not finite",
             Self::NotStrictlyIncreasing => "grid boundaries are not strictly increasing",
@@ -84,6 +94,9 @@ impl PriceGrid {
         }
         let boundary_count = usize::try_from(i64::from(k_max) - i64::from(k_min) + 1)
             .map_err(|_| PriceGridError::InvalidIndexRange)?;
+        if boundary_count > MAX_GRID_BOUNDARIES {
+            return Err(PriceGridError::TooManyBoundaries);
+        }
         let mut boundaries = vec![f64::NAN; boundary_count];
         let zero = quantizer
             .quantize(anchor)
@@ -147,6 +160,9 @@ impl PriceGrid {
         }
         let boundary_count = i64::from(k_max) - i64::from(k_min) + 1;
         let bin_count = i64::from(k_max) - i64::from(k_min);
+        if usize::try_from(boundary_count).is_ok_and(|count| count > MAX_GRID_BOUNDARIES) {
+            return Err(PriceGridError::TooManyBoundaries);
+        }
         if i64::try_from(boundaries.len()).ok() != Some(boundary_count)
             || i64::try_from(representatives.len()).ok() != Some(bin_count)
         {
@@ -388,6 +404,15 @@ mod tests {
         assert_eq!(
             PriceGrid::build_anchored(1, 1, 1.0, 1.0025, quantizer),
             Err(PriceGridError::InvalidIndexRange)
+        );
+    }
+
+    #[test]
+    fn anchored_builder_rejects_an_unbounded_index_range() {
+        let quantizer = PriceQuantizer::new(100).expect("scale");
+        assert_eq!(
+            PriceGrid::build_anchored(i32::MIN, i32::MAX, 1.0, 1.0025, quantizer),
+            Err(PriceGridError::TooManyBoundaries)
         );
     }
 }

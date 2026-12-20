@@ -201,6 +201,10 @@ mod tests {
             |value: &mut Value| value["elpm"]["price_scale"] = json!(0),
             |value: &mut Value| value["elpm"]["mass_scale"] = json!(0),
             |value: &mut Value| value["elpm"]["grid"]["k_min"] = json!(10),
+            |value: &mut Value| {
+                value["elpm"]["grid"]["k_min"] = json!(i32::MIN);
+                value["elpm"]["grid"]["k_max"] = json!(i32::MAX);
+            },
             |value: &mut Value| value["elpm"]["grid"]["anchor"] = json!(0.0),
             |value: &mut Value| value["elpm"]["grid"]["multiplier"] = json!(1.0),
             |value: &mut Value| value["elpm"]["lookback"]["5m"] = json!(0),

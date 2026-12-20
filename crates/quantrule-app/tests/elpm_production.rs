@@ -197,7 +197,8 @@ fn elpm_bundle_shape_provenance_determinism_and_cache_key() {
         assert!([60, 300, 900, 3600].contains(&timeframe_secs));
         assert!(
             value["pressure_mass_units"]
-                .as_u64()
+                .as_str()
+                .and_then(|mass| mass.parse::<u128>().ok())
                 .is_some_and(|mass| mass > 0)
         );
         let side = value["side"].as_str().expect("side").to_owned();
@@ -352,7 +353,7 @@ fn elpm_flat_report_variant_carries_summary_and_distribution_reference() {
     let report = FlatReport::compute_with_session(&model_run, &[300], &config.data.session);
     let timeframe = &report.timeframes[0];
     let elpm = timeframe.elpm.as_ref().expect("ELPM report variant");
-    assert_eq!(elpm.schema, "quantrule.elpm-report/v1");
+    assert_eq!(elpm.schema, "quantrule.elpm-flat-report/v1");
     assert_eq!(elpm.distribution_reference, "distribution.ndjson");
     assert!(elpm.available);
     assert_eq!(elpm.distribution_coverage_code, Some(2));
@@ -366,7 +367,7 @@ fn elpm_flat_report_variant_carries_summary_and_distribution_reference() {
     .expect("report JSON");
     let value: Value = serde_json::from_slice(&bytes).expect("JSON");
     let elpm_json = &value["flat_report"]["timeframes"][0]["elpm"];
-    assert_eq!(elpm_json["schema"], "quantrule.elpm-report/v1");
+    assert_eq!(elpm_json["schema"], "quantrule.elpm-flat-report/v1");
     assert_eq!(elpm_json["distribution_reference"], "distribution.ndjson");
     assert!(elpm_json["readings"].is_array());
     assert!(elpm_json.get("distribution").is_none());

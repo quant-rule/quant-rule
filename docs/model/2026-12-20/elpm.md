@@ -1,11 +1,12 @@
-# Estimated Liquidation Pressure Model — Development Contract
+# Estimated Liquidation Pressure Model — Production Contract
 
 - Date: 2026-12-20 (UTC)
 - Status: Current; production diagnostic integration (no accepted claim or baseline)
 - Model: `ELPM` (16th candidate line; no production baseline)
 - Claim type: model contract
 - Research design: [`elpm-research-design.md`](elpm-research-design.md)
-- Plan: [`elpm-development.md`](../../execution-plans/2026-12-20/elpm-development.md)
+- Plan: [`elpm-production-integration.md`](../../execution-plans/2026-12-20/elpm-production-integration.md)
+- Development plan: [`elpm-development.md`](../../execution-plans/2026-12-20/elpm-development.md)
 
 ## 1. Boundary
 
@@ -50,7 +51,8 @@ the first boundary. Registered boundaries are `B(k) = Q(A * r^k)` for the signed
 range `k_min..=k_max`, generated with deterministic quantization `Q` and frozen
 before evaluation. Bins are `[B(k), B(k+1))`; the supported domain is
 `[P_min, P_max)`. Storage positions are zero-based (`j = k - k_min`) and are not
-mathematical indices.
+mathematical indices. The signed span is limited to at most 1,000,000
+boundaries; a larger range is rejected before allocation.
 
 Runtime lookup compares a quantized price with frozen boundaries. No runtime
 logarithm is permitted. The representative of bin `k` is `Q((B(k)+B(k+1))/2)`
@@ -107,7 +109,8 @@ d_short = (P_dest - C) / C
 The full in-grid distribution is a separate typed sparse output, ordered by
 bar, side, scenario, then signed bin index. Its key is
 `(bar_index, side, leverage, price_bin_index)` and records are unique, positive,
-and duplicate-free.
+and duplicate-free. `pressure_mass_units` is serialized as a decimal string so
+exact `u128` mass units survive JSON transport.
 
 ## 7. Availability, coverage, and conservation
 
@@ -136,7 +139,10 @@ not a distance band.
 The heatmap is a reporting view over the typed distribution. Browser and shell
 must consume the same reporting output and must not recompute grid lookup,
 leverage transforms, aggregation, or band classification. Cross-timeframe
-combination is reporting-only and names its timeframe and grid sources.
+combination is reporting-only and names its timeframe and grid sources. The
+shared read API uses schema `quantrule.elpm-report/v1`; the model service flat
+report embeds the summary variant under schema `quantrule.elpm-flat-report/v1`
+with a `distribution.ndjson` reference and no inline distribution.
 
 All initial outputs are diagnostic. Only accepted claims belonging to selected
 model lines may enter strategy validation. No threshold-crossing event exists in

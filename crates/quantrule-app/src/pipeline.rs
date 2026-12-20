@@ -187,7 +187,7 @@ pub fn model_scope_for_model_id(model_id: Option<&str>) -> Option<ComputeScope> 
 }
 
 /// The bound computation scope for a configured model line, when one of the
-/// fifteen domain models owns the run. Legacy lines keep the full computation.
+/// sixteen domain models owns the run. Legacy lines keep the full computation.
 #[must_use]
 pub fn model_scope(config: &RunConfig) -> Option<ComputeScope> {
     model_scope_for_model_id(config.model_id.as_deref())

@@ -55,7 +55,12 @@ pub struct FlatElpm {
 }
 
 /// The ELPM flat report schema token.
-pub const ELPM_REPORT_SCHEMA: &str = "quantrule.elpm-report/v1";
+///
+/// It is distinct from the shared reporting API view schema
+/// (`quantrule.elpm-report/v1`) because the flat summary carries arrays of
+/// mass strings and a distribution artifact reference, while the reporting
+/// view carries named fields and the in-grid distribution rows.
+pub const ELPM_FLAT_REPORT_SCHEMA: &str = "quantrule.elpm-flat-report/v1";
 
 /// One timeframe's flat report.
 #[derive(Debug, Clone, PartialEq)]
@@ -352,7 +357,7 @@ impl FlatElpm {
     fn from_output(bar_index: usize, timestamp: i64, output: &ElpmBarOutput) -> Self {
         match output {
             ElpmBarOutput::Unavailable(reason) => Self {
-                schema: ELPM_REPORT_SCHEMA,
+                schema: ELPM_FLAT_REPORT_SCHEMA,
                 as_of_bar_index: bar_index,
                 as_of_timestamp: timestamp,
                 available: false,
@@ -366,7 +371,7 @@ impl FlatElpm {
                 distribution_reference: "distribution.ndjson",
             },
             ElpmBarOutput::Available(result) => Self {
-                schema: ELPM_REPORT_SCHEMA,
+                schema: ELPM_FLAT_REPORT_SCHEMA,
                 as_of_bar_index: bar_index,
                 as_of_timestamp: timestamp,
                 available: true,

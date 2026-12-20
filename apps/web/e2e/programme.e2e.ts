@@ -115,3 +115,101 @@ test("shows the published iteration count over the cap", async ({ page }) => {
   await expect(page.getByTestId("programme-iteration-count")).toHaveText("12 / 5");
   await expect(page.getByTestId("programme-over-cap")).toBeVisible();
 });
+
+test("renders the shared ELPM report and unavailable bars without recalculating", async ({
+  page,
+}) => {
+  const readings = Array.from({ length: 70 }, (_, index) => ({
+    name: `reading_${index}`,
+    mass_units: index === 0 ? "12345" : "0",
+  }));
+  const outOfRange = Array.from({ length: 10 }, (_, index) => ({
+    name: `out_of_range_${index}`,
+    mass_units: index === 9 ? "67" : "0",
+  }));
+  await installFixture(page, {
+    routes: async (path, route) => {
+      if (path === "/programme") {
+        await route.fulfill({ json: PROGRAMME });
+        return true;
+      }
+      if (path === "/model/elpm/report") {
+        const query = new URL(route.request().url()).searchParams;
+        const unavailable = query.get("bar") === "0";
+        await route.fulfill({
+          json: {
+            schema: "quantrule.elpm-report/v1",
+            model_version: "model:liquidation-pressure@2026-12-20",
+            data_version: query.get("data_version") ?? "",
+            timeframe: query.get("timeframe") ?? "5m",
+            timeframe_secs: 300,
+            as_of_bar_index: unavailable ? 0 : 2,
+            as_of_timestamp: 1704067500,
+            available: !unavailable,
+            unavailable_reason_code: unavailable ? 1 : null,
+            distribution_coverage_code: unavailable ? null : 2,
+            reference_close: unavailable ? null : 100.0,
+            window_start_bar_index: unavailable ? null : 0,
+            window_end_bar_index: unavailable ? null : 2,
+            lookback: 3,
+            grid: {
+              k_min: -10,
+              k_max: 10,
+              anchor: 100.0,
+              multiplier: 1.0025,
+              price_scale: 10000,
+              mass_scale: 100,
+              boundary_count: 21,
+              bin_count: 20,
+              grid_hash: `sha256:${"9".repeat(64)}`,
+            },
+            readings: unavailable
+              ? readings.map((field) => ({ ...field, mass_units: null }))
+              : readings,
+            out_of_range: unavailable
+              ? outOfRange.map((field) => ({ ...field, mass_units: null }))
+              : outOfRange,
+            distribution: unavailable
+              ? []
+              : [
+                  {
+                    side_code: 1,
+                    leverage_scenario_id: "5x",
+                    price_bin_index: -3,
+                    pressure_mass_units: "89",
+                  },
+                ],
+            distribution_schema: "quantrule.elpm-distribution/v1",
+          },
+        });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto("/");
+  await openScreen(page, "Programme");
+  const panel = page.getByTestId("elpm-report");
+  await expect(panel).toBeVisible();
+  await panel.getByLabel("Data version").fill("sha256:" + "c".repeat(64));
+  await panel.getByLabel("Config id").fill("cfg_elpm");
+  await panel.getByLabel("Timeframe").fill("5m");
+  await panel.getByRole("button", { name: "Read ELPM report" }).click();
+  await expect(panel).toContainText("available: yes");
+  await expect(panel).toContainText("coverage: partial");
+  await expect(panel).toContainText("out_of_range_9");
+  await expect(panel).toContainText("67");
+  await expect(panel).toContainText("12345");
+  await expect(panel).toContainText("long");
+  await expect(panel).toContainText("5x");
+  await expect(panel).toContainText("-3");
+  await expect(panel).toContainText("89");
+
+  await panel.getByLabel("Bar index").fill("0");
+  await panel.getByRole("button", { name: "Read ELPM report" }).click();
+  await expect(panel).toContainText("available: no");
+  await expect(panel.getByTestId("elpm-unavailable")).toContainText(
+    "No data for this bar",
+  );
+  await expect(panel).not.toContainText("In-grid distribution");
+});
