@@ -31,10 +31,11 @@ independent Quant Validator review.
 | ELPM scope isolation | `cargo test -q -p quantrule-model --test elpm_scope` | 3 passed: ELPM only in ELPM scope, legacy full path unchanged, existing line outputs identical with/without ELPM settings |
 | Application integration | `cargo test -q -p quantrule-app --test elpm_production` | 8 passed: v5 parse/serialization compatibility, selection gate, 80 mass columns, canonical distribution, provenance, cache sensitivity, no partial bundle, flat report variant, strategy v12 rejection |
 | Model service | `cargo test -q -p quantrule-model-service --test elpm` | 5 passed: public flat report variant, bundle manifest with distribution, canonical digest coverage, config cache key changes, shared report route available/unavailable semantics, v4 override refusal |
-| Shell | `cargo test -q -p quantrule-shell` | Passed; new `model elpm` command, deterministic available/unavailable text and JSON contract round-trip |
-| Browser | `cd apps/web && bun run check && bun test` | `svelte-check` 0 errors; 336 tests passed across 54 files, including ELPM client route and coverage checks |
+| Shell | `cargo test -q -p quantrule-shell` | Passed; `model elpm` command, deterministic available/unavailable text, JSON contract round-trip, and shared client parity view including `model_elpm` |
+| Browser | `cd apps/web && bun run check && bun test && bunx playwright test --project=chromium e2e/programme.e2e.ts` | `svelte-check` 0 errors; 336 tests passed across 54 files; Playwright programme suite 4 passed including ELPM partial and unavailable rendering |
+| Re-verification fixes | `cargo test -q -p quantrule-model grid`, `cargo test -q -p quantrule-app` ELPM tests, `cargo run -q -p quantrule-governance -- check --all` | Flat/view schema tokens distinct (`quantrule.elpm-flat-report/v1` vs `quantrule.elpm-report/v1`); grid span bounded before allocation; `distribution.ndjson` mass is a decimal string with `u128::MAX` regression test; governance check ok |
 | Clippy | `cargo clippy --workspace --all-targets -- -D warnings` | Passed with no warnings |
-| Full gate | `tools/gate.sh` | Passed; see plan PI-30 final gate evidence |
+| Full gate | `tools/gate.sh` | Passed after re-verification fixes: `gate passed: full` including fmt, clippy, workspace tests, rustdoc, governance, bun check/test/build |
 
 ## 3. Artifact and invariant reproduction
 
@@ -57,8 +58,13 @@ independent Quant Validator review.
   and complete computation identity; the bundle cache key changes on ELPM grid,
   mass-scale, and lookback changes, while unaffected model lines retain their
   dependency identity.
-- The model-service flat report variant carries the latest-bar ELPM summary and
-  a `distribution.ndjson` reference, never the inline distribution.
+- The model-service flat report variant carries the latest-bar ELPM summary
+  under schema `quantrule.elpm-flat-report/v1` and a `distribution.ndjson`
+  reference, never the inline distribution; the shared reporting API remains
+  `quantrule.elpm-report/v1`.
+- Distribution `pressure_mass_units` is serialized as a decimal string so exact
+  `u128` mass units survive JSON transport; the grid span is rejected above
+  `MAX_GRID_BOUNDARIES` before allocation.
 - Strategy v12 rejects `model:liquidation-pressure@2026-12-20` because its only
   claim (`CLM-0448`) is diagnostic and no accepted baseline exists.
 

@@ -145,7 +145,9 @@ where the engine enforces it.
 `quantrule.model/v5` keeps the v4 model fields and adds an optional `elpm`
 block with the immutable global grid (`k_min`, `k_max`, `anchor`,
 `multiplier`), `price_scale`, `mass_scale`, and per-timeframe `lookback` for
-`1m`, `5m`, `15m`, `1h`, and `4h`. A v4 config remains readable and never
+`1m`, `5m`, `15m`, `1h`, and `4h`. The grid span is bounded to at most
+1,000,000 boundaries; larger ranges are a configuration error. Distribution
+`pressure_mass_units` is a decimal string preserving exact `u128` mass. A v4 config remains readable and never
 computes ELPM; selecting `model:liquidation-pressure@<date>` without an `elpm`
 block is a configuration error. The ELPM line is diagnostic only: its
 `anchored_price_activity` indicator and `CLM-0448` claim cannot enter strategy

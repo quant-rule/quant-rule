@@ -68,3 +68,28 @@ fifteen model outputs or strategy selection.
   move the bundle cache key.
 - Existing model report serialization stays conditional so non-ELPM reports do
   not gain an `elpm: null` field and preserve their bytes.
+
+## Re-verification corrections
+
+A second read-only verification pass on 2026-12-20 found five gaps that the
+first pass had marked Pass: the flat and shared report schemas shared one token
+with incompatible shapes; two living model inventories and several count/command
+references were stale; browser parity had no rendered component test or ELPM
+parity fixture; an extreme grid range could allocate an unbounded table before
+validation; and distribution masses were raw JSON numbers instead of exact
+decimal strings. The human approved proceeding, and the fixes were applied on
+`fix/elpm-production-integration-gaps` with regression tests, updated docs,
+changelog, plan evidence, and this log. The pass remains sequential and is not
+independent review.
+
+Verification after the fixes:
+
+- `cargo run -q -p quantrule-governance -- check --all`: `governance check ok`.
+- `cargo test -q -p quantrule-model -p quantrule-app -p quantrule-model-service -p quantrule-shell`: passed, including the bounded-grid and
+  `u128::MAX` distribution-string regression tests and the shared shell/browser
+  ELPM parity fixture.
+- `cd apps/web && bun run check && bun test`: `svelte-check` 0 errors; 336 tests
+  passed across 54 files.
+- `cd apps/web && bunx playwright test --project=chromium e2e/programme.e2e.ts`:
+  4 passed, including rendered partial-coverage and unavailable ELPM states.
+- `tools/gate.sh`: `gate passed: full` with local `target/gate` after the fixes.

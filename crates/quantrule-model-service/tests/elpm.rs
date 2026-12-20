@@ -118,7 +118,7 @@ async fn the_public_model_object_is_the_elpm_flat_report_variant() {
     assert_eq!(Digest::sha256(&bytes), object.sha256);
     let value: serde_json::Value = serde_json::from_slice(&bytes).expect("report JSON");
     let elpm = &value["flat_report"]["timeframes"][0]["elpm"];
-    assert_eq!(elpm["schema"], "quantrule.elpm-report/v1");
+    assert_eq!(elpm["schema"], "quantrule.elpm-flat-report/v1");
     assert_eq!(elpm["distribution_reference"], "distribution.ndjson");
     assert_eq!(elpm["readings"].as_array().expect("readings").len(), 70);
     assert_eq!(

@@ -38,6 +38,7 @@ import {
   list as listHistory,
 } from "./history";
 import { inspectCandles, inspectEvents, inspectTimeframes, verifyRun } from "./inspect";
+import { fetchElpmReport } from "./models";
 import {
   downloadStageArtifact,
   explainDecision,
@@ -153,6 +154,7 @@ interface ApiFixture {
   research_id: string;
   pack_id: string;
   signal_id: string;
+  elpm_report: Record<string, unknown>;
   pack_artifact: {
     body: string;
     bytes: number;
@@ -516,8 +518,8 @@ function install(fixture: ApiFixture): Seen[] {
     if (path === "/simulation/runs/sim-1/decision" && method === "POST") {
       return respond({ decision: "test", note: "the parity note" });
     }
-    if (path === "/model/elpm/report") {
-      return respond({});
+    if (path === "/model/elpm/report" && method === "GET") {
+      return respond(fixture.elpm_report);
     }
     if (path === "/profiles") {
       return respond(fixture.responses.profiles);
@@ -711,6 +713,11 @@ async function browserView(fixture: ApiFixture): Promise<View> {
     sha256: await sha256Hex(signalBytes),
   };
   const lineage = await fetchRunLineage(fixture.run_id);
+  const modelElpm = await fetchElpmReport(
+    fixture.dataset_id,
+    fixture.config_id,
+    fixture.timeframe,
+  );
 
   return {
     profile: currentProfile(),
@@ -761,6 +768,7 @@ async function browserView(fixture: ApiFixture): Promise<View> {
     signal_created: signalCreated,
     signal_fetch: signalFetch,
     lineage,
+    model_elpm: modelElpm,
   };
 }
 
@@ -793,7 +801,7 @@ describe("client parity", () => {
     const view = await browserView(API);
 
     expect(difference(view, EXPECTED)).toBeNull();
-    expect(seen).toHaveLength(50);
+    expect(seen).toHaveLength(51);
     expect(seen.map((request) => request.path)).toEqual([
       "/health",
       "/catalog/datasets",
@@ -845,6 +853,7 @@ describe("client parity", () => {
       `/signals/${API.signal_id}`,
       `/signals/${API.signal_id}/bytes`,
       `/runs/${API.run_id}/lineage`,
+      "/model/elpm/report",
     ]);
     for (const request of seen) {
       expect(request.profile).toBe(API.profile);

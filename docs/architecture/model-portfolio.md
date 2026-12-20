@@ -36,7 +36,7 @@ The Model Portfolio Contract is a governance and composition layer, not a model:
 | Portfolio manifest | Provenance records model line, area, indicator bindings, owned events, and dependencies |
 
 Non-goals: fitted weights, forecasts, automatic aggregation of directional
-claims, a hidden sixteenth model, or a replacement strategy/execution layer.
+claims, a hidden extra model, or a replacement strategy/execution layer.
 
 ## 3. Ownership and contract separation
 
@@ -66,12 +66,12 @@ and [`model-research-governance.md`](../governance/2026-12-17/model-research-gov
 ## 4. Candidate model inventory
 
 The 16 candidate lines are a design inventory, not a final claim that the areas
-are statistically independent or complete. Fourteen single-series lines have
-executable artifact contracts over existing registry readings/events, and
+are statistically independent or complete. Fifteen single-series lines have
+executable artifact contracts over existing registry readings/events, including
+diagnostic `liquidation-pressure` over the optional ELPM configuration, and
 `cross-asset` has an executable panel artifact contract over a point-in-time
-`quantrule.model-spec/v2` panel run. The fixed list and ownership map are
-generated from `docs/registry/indicators.json` by
-`crates/quantrule-model/build.rs`.
+`quantrule.model-spec/v2` panel run. The fixed list and ownership map are generated from
+`docs/registry/indicators.json` by `crates/quantrule-model/build.rs`.
 
 | Line | Area | Slice status |
 |---|---|---|
@@ -90,6 +90,7 @@ generated from `docs/registry/indicators.json` by
 | `cross-asset` | cross_asset | Executable over a point-in-time panel run; no forward fill |
 | `session` | session | Executable |
 | `calendar` | calendar | Executable |
+| `liquidation-pressure` | liquidation_pressure | Executable; diagnostic only (ELPM, no accepted claim or baseline) |
 
 Boundary rules: trend (persistent structure/continuation) differs from momentum
 (rate/acceleration/exhaustion); price-action differs from structure; volume,

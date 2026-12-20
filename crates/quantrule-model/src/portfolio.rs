@@ -51,8 +51,9 @@ pub fn candidate_model(line: &str) -> Option<DomainModelManifest> {
 /// Candidate lines whose published outputs fit the single-series model run.
 ///
 /// Every candidate line is executable: fifteen over the single-series model
-/// run, `cross-asset` over a point-in-time `quantrule.model-spec/v2` panel run,
-/// and `liquidation-pressure` over the optional ELPM configuration.
+/// run (including diagnostic `liquidation-pressure` over the optional ELPM
+/// configuration) and `cross-asset` over a point-in-time
+/// `quantrule.model-spec/v2` panel run.
 const EXECUTABLE_MODELS: &[&str] = &[
     "trend",
     "momentum",

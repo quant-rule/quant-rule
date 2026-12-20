@@ -5,7 +5,7 @@
 - Approval: Human, 2026-12-19 (UTC), gap-closure decision record [`multi-model-gap-closure-decisions.md`](../../governance/2026-12-19/multi-model-gap-closure-decisions.md) (D2/D7/D8)
 - Claim type: ADR (Architecture Decision) / contract
 - Related: [`model-portfolio.md`](../../architecture/model-portfolio.md), [`multi-model-contracts.md`](multi-model-contracts.md), [`model-research-governance.md`](../../governance/2026-12-17/model-research-governance.md)
-- Schemas: `docs/registry/{indicator,event,claim,evidence,model-portfolio,computation-identity}.schema.json`; active contract records: `docs/registry/contracts.json` (86 indicator, 174 event, 447 claim contracts), synchronized with `indicators.json`, `validation.json`, and `claim-relationships.json`
+- Schemas: `docs/registry/{indicator,event,claim,evidence,model-portfolio,computation-identity}.schema.json`; active contract records: `docs/registry/contracts.json` (87 indicator, 174 event, 448 claim contracts), synchronized with `indicators.json`, `validation.json`, and `claim-relationships.json`
 
 ## 1. Four distinct contracts
 

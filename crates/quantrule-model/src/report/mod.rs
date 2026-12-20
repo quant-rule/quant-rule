@@ -9,8 +9,8 @@
 mod flat;
 
 pub use flat::{
-    ELPM_REPORT_SCHEMA, FlatContext, FlatElpm, FlatEvent, FlatEventSeries, FlatLatest, FlatLeg,
-    FlatLevel, FlatProgression, FlatReadings, FlatReport, FlatSourceCount, FlatStates,
+    ELPM_FLAT_REPORT_SCHEMA, FlatContext, FlatElpm, FlatEvent, FlatEventSeries, FlatLatest,
+    FlatLeg, FlatLevel, FlatProgression, FlatReadings, FlatReport, FlatSourceCount, FlatStates,
     FlatSubtypeCounts, FlatTimeframe,
 };
 

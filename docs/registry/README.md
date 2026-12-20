@@ -133,7 +133,7 @@ Every `signal` and `context` entry has a claim. A `diagnostic` entry has
 `validation.json` carries immutable claim records with append-only history.
 The current schema is `quantrule.validation/v3` (migrated from `v2` on
 2026-12-16; historical replaced claims remain as `superseded` records). The
-registry holds 447 records: 208 migration records, 26 RVOL characterization
+registry holds 448 records: 208 migration records, 26 RVOL characterization
 claims `CLM-0209`..`CLM-0234` registered on 2026-12-16 for
 `model:price-core@2026-12-16`, 7 wave-one claims `CLM-0235`..`CLM-0241`, 47
 wave-two construct claims `CLM-0242`..`CLM-0288`, 12 trend-wave premise/target

@@ -351,7 +351,8 @@ struct ProductionDistributionRow {
 ///
 /// Records are ordered by timeframe, bar, side (long then short), leverage
 /// scenario, and signed bin index. Keys are unique and zero-mass records are
-/// rejected rather than written.
+/// rejected rather than written. `pressure_mass_units` is a decimal string so
+/// exact `u128` mass units survive JSON transport.
 ///
 /// # Errors
 ///
@@ -425,7 +426,7 @@ pub fn production_distribution_ndjson(run: &ModelRun, ladder: &[u64]) -> Result<
         };
         writeln!(
             output,
-            "{{\"timeframe_secs\":{},\"bar_index\":{},\"side\":\"{}\",\"leverage_scenario_id\":\"{}\",\"price_bin_index\":{},\"pressure_mass_units\":{}}}",
+            "{{\"timeframe_secs\":{},\"bar_index\":{},\"side\":\"{}\",\"leverage_scenario_id\":\"{}\",\"price_bin_index\":{},\"pressure_mass_units\":\"{}\"}}",
             row.timeframe_secs,
             row.bar_index,
             side,
@@ -572,6 +573,7 @@ pub fn readings_csv(rows: &[ElpmArtifactRow]) -> String {
 ///
 /// The caller must pass rows in canonical order. One JSON object is written per
 /// record and every line, including the final one, ends with a newline.
+/// `pressure_mass_units` is a decimal string preserving exact `u128` mass units.
 ///
 /// # Errors
 ///
@@ -587,7 +589,7 @@ pub fn distribution_ndjson(rows: &[ElpmDistributionRow]) -> Result<String, ElpmA
         };
         writeln!(
             output,
-            "{{\"bar_index\":{},\"side\":\"{}\",\"leverage_scenario_id\":\"{}\",\"price_bin_index\":{},\"pressure_mass_units\":{}}}",
+            "{{\"bar_index\":{},\"side\":\"{}\",\"leverage_scenario_id\":\"{}\",\"price_bin_index\":{},\"pressure_mass_units\":\"{}\"}}",
             row.bar_index,
             side,
             leverage,
@@ -739,11 +741,11 @@ mod tests {
         assert_eq!(lines.len(), 2);
         assert_eq!(
             lines[0],
-            "{\"bar_index\":7,\"side\":\"long\",\"leverage_scenario_id\":\"5x\",\"price_bin_index\":-3,\"pressure_mass_units\":5}"
+            "{\"bar_index\":7,\"side\":\"long\",\"leverage_scenario_id\":\"5x\",\"price_bin_index\":-3,\"pressure_mass_units\":\"5\"}"
         );
         assert_eq!(
             lines[1],
-            "{\"bar_index\":7,\"side\":\"short\",\"leverage_scenario_id\":\"100x\",\"price_bin_index\":2,\"pressure_mass_units\":9}"
+            "{\"bar_index\":7,\"side\":\"short\",\"leverage_scenario_id\":\"100x\",\"price_bin_index\":2,\"pressure_mass_units\":\"9\"}"
         );
         assert_eq!(distribution_ndjson(&rows), Ok(text));
     }
@@ -789,6 +791,23 @@ mod tests {
         let json = distribution_ndjson(&distribution).expect("distribution");
         assert_eq!(json.lines().count(), distribution.len());
         assert!(distribution.iter().all(|row| row.bar_index == 0));
+    }
+
+    #[test]
+    fn distribution_ndjson_preserves_large_u128_mass_as_a_decimal_string() {
+        let row = ElpmDistributionRow {
+            bar_index: 1,
+            side: Side::Long,
+            scenario_index: 0,
+            price_bin_index: 0,
+            pressure_mass_units: u128::MAX,
+        };
+        let text = distribution_ndjson(&[row]).expect("json");
+        let value: serde_json::Value = serde_json::from_str(text.trim()).expect("record JSON");
+        assert_eq!(
+            value["pressure_mass_units"],
+            serde_json::Value::String(u128::MAX.to_string())
+        );
     }
 
     #[test]
