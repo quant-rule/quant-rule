@@ -114,6 +114,8 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- The simulation service now admits recorded model bundles for the current `model:price-core@2026-12-13` edition and registry `2026-12-17.2` while refusing legacy or foreign identities; the simulation workflow, run template, and README current-model contract link now match the current contract.
+- `ClaimCompositeConfig::new_with_lookup` now returns `ClaimUnregistered` when the claim lookup changes between validation and direction classification, instead of panicking.
 - In-memory runtime, data-service, and evidence-service test doubles now recover from poisoned locks or return typed errors instead of panicking with `.expect()` when a lock is poisoned, satisfying the library error contract.
 - `price_impact_proxy` now returns null on a zero-volume bar instead of dividing by zero, and returns `0.0` on a zero-range bar with positive volume as the D3 contract requires; new-domain and new-session readings are included in the shared edge/finiteness assertions and a mixed zero-volume/zero-range regression test is pinned.
 - Domain and cross-asset provenance now records `bar_start = timestamp - timeframe_secs`, `bar_end = timestamp`, and `available_at = timestamp` under the close timestamp convention (and `timestamp`, `timestamp + timeframe_secs`, `timestamp + timeframe_secs` under the open convention), matching `CanonicalMetadata::bar_bounds`; the canonical OHLCV contract and close-convention test were corrected.

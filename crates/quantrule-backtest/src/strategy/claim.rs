@@ -357,7 +357,7 @@ impl ClaimCompositeConfig {
                 return Err(StrategyConfigError::EventDuplicateCondition);
             }
             if let ClaimCondition::Event(event) = condition {
-                let meta = lookup(event.claim_id).expect("validated claim");
+                let meta = lookup(event.claim_id).ok_or(StrategyConfigError::ClaimUnregistered)?;
                 if meta.claim_type == "direction" {
                     direction_events += 1;
                     if event.direction != 0 {

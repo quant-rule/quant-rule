@@ -236,6 +236,28 @@ fn a_duplicate_claim_identity_is_rejected() {
 }
 
 #[test]
+fn an_inconsistent_lookup_returns_an_error_instead_of_panicking() {
+    use std::cell::Cell;
+
+    let calls = Cell::new(0_u8);
+    let lookup = |claim_id: &str| -> Option<&'static ClaimMeta> {
+        if claim_id != "CLM-0132" {
+            return meta(claim_id);
+        }
+        let next = calls.get() + 1;
+        calls.set(next);
+        (next == 1).then_some(&TEST_DIRECTION)
+    };
+    let error = ClaimCompositeConfig::new_with_lookup(1, 0, &[direction_condition()], &[], &lookup)
+        .expect_err("the second lookup is unregistered");
+    assert_eq!(
+        error,
+        crate::strategy::StrategyConfigError::ClaimUnregistered
+    );
+    assert_eq!(calls.get(), 2);
+}
+
+#[test]
 fn a_grade_c_or_d_claim_is_not_eligible() {
     let base = *meta("CLM-0132").expect("CLM-0132");
     let c = ClaimMeta {
