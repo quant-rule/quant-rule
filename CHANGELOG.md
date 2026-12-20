@@ -20,6 +20,7 @@ history is in Git and the pull requests.
 
 ### Added
 
+- Development-only ELPM core: exact binary64-to-integer mass conversion, deterministic decimal price quantization, finite signed anchored grid construction, causal anchored price activity, five-scenario long/short pressure aggregation with exact integer conservation, fixed 80-field artifact rows, and canonical CSV/NDJSON development outputs. ELPM remains outside the production model registry and no claim or baseline is accepted.
 - Multi-model gap closure: complete charter fields and experiment ledger for `PROGRAM-2026-12-17-01`, programme version 2 migration `0040_programme_search_space` covering the full recorded search space, trend and volatility research probes with enforced config content hashes, bounded fan-out/retry, model-portfolio and computation-identity schemas, and `quantrule_data::partition` purge/embargo helpers.
 
 ### Changed
