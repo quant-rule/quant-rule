@@ -1,6 +1,6 @@
 # 21. Metric Dictionary
 
-- Status: Current in v2.2.1
+- Status: Current in v2.3.0
 - Audience: researcher reading the Analysis tab or `run analysis`
 - Scope: the metric ids, units, and the formula or definition behind each row
 

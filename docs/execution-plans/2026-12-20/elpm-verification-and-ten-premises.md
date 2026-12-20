@@ -1,7 +1,7 @@
 # ELPM Verification and Ten-Premise Model Campaign — Execution Plan
 
 - Date: 2026-12-20 (UTC)
-- Status: Verified (sequential same-agent verification; human acceptance and merge pending)
+- Status: Verified (sequential same-agent verification; merged in PR #1758 on 2026-12-20)
 - Claim type: Behaviour Claim
 - Workflows: [Execution Plan](../../workflows/execution-plan.md), [Model Research](../../workflows/model-research.md), [Improvement Workflow](../../workflows/improvement-workflow.md)
 - Parent: [ELPM production integration](elpm-production-integration.md) (Verified); [ELPM development](elpm-development.md)

@@ -1,6 +1,6 @@
 # Web Client
 
-- Status: Current; product 2.2.1, current tag `v2.2.1`; approved 2026-11-12
+- Status: Current; product 2.3.0, current tag `v2.3.0`; approved 2026-11-12
 - Part of: [`README.md`](README.md)
 - Decision: [`ADR-2026-11-12-05`](../adr/2026-11-12/05-svelte-only-web-client.md)
 - Claim type: Behaviour Claim
