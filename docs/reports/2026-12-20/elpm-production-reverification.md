@@ -87,8 +87,16 @@ price scale `10000`, mass scale `100`, and 60-bar lookbacks. Grid hash:
   `target/gate`; `cargo fmt`, `cargo clippy --workspace --all-targets -- -D
   warnings`, workspace tests, rustdoc `-D warnings`, governance checkers, and
   browser checks/tests/build all passed.
-- No new code change was required; the worktree carries only research evidence,
-  charter, plan, AI log, programme-index, and changelog documentation changes.
+- PR `#1758` CI `web-e2e` exposed stale Playwright visual baselines from the
+  prior merged ELPM integration: Programme and Help pages had grown by the ELPM
+  report panel and command entry, failing `visual.e2e.ts` wide screenshots.
+  The four affected snapshots (`programme-wide`, `programme-narrow`,
+  `help-wide`, `help-narrow`) were regenerated; `bunx playwright test
+  --project=chromium e2e/visual.e2e.ts` then passed 18 tests, and the full gate
+  was rerun.
+- ELPM production code, model outputs, and accepted baseline remain unchanged;
+  the worktree also carries the four visual snapshot updates and research
+  evidence/charter/plan/AI log/programme-index/changelog documentation changes.
 
 Residual limitations are unchanged from the prior record: no independent
 review was available; Record B remains incomplete; and no live stack/network run

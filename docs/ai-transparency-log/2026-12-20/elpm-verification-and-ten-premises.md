@@ -78,3 +78,8 @@ make ELPM strategy-eligible.
 - The evaluator was invoked with `--primary-cells 897` (prior ledger 887 plus
   ten new cells) to compute cumulative-family corrected bounds and campaign
   verdicts; this is recorded explicitly in the charter and report.
+- PR #1758 CI `web-e2e` failed on stale visual baselines left by the prior
+  merged ELPM integration: the Programme screen had gained the ELPM report panel
+  and Help had gained the `model elpm` command. The four affected snapshots
+  (`programme-wide`, `programme-narrow`, `help-wide`, `help-narrow`) were
+  regenerated and `visual.e2e.ts` passed 18/18 locally; the full gate was rerun.

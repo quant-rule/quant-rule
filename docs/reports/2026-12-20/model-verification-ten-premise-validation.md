@@ -30,7 +30,7 @@ external human reviewer was available.
 | Campaign outputs | `docs/reports/2026-12-20/model-verification-results/CELL-01`..`CELL-10` and `cell-results.json` | ten raw `claim.json`/`claim.md` pairs; all ten `campaign_verdict: fail`; all `retired_no_edge`; `CELL-04` nominal `verdict: pass`, campaign `fail` |
 | Determinism | rerun `CELL-04` into a second directory; compare `claim.json`/`claim.md` | byte-identical; `claim.json` SHA-256 `035defe7bd50a52a1d001c1de2891a9217217c124b9f51892797dbccc5cae3b2` |
 | ELPM artifact | BTCUSDT-2018 production artifact rerun; compare four files | `readings.csv`, `events.csv`, `provenance.json`, `distribution.ndjson` byte-identical; readings SHA-256 `1c8b37638dfbd070cb2911a9999b268baad0e193f8806399584ce1bf4c9c6f87` |
-| Boundary | `git status --short`; no changes to `docs/improvement/baselines.md`, registry acceptance, or model code | only research/charter/report/log/changelog docs and `config/research/PROGRAM-2026-12-20-01/` added |
+| Boundary | `git status --short` and commit diff; no changes to `docs/improvement/baselines.md`, registry acceptance, or model code | research/charter/report/log/changelog docs, `config/research/PROGRAM-2026-12-20-01/`, and four refreshed Playwright visual baselines for the prior merged ELPM Programme/Help layout only |
 
 ## 3. Artifact and invariant verification
 

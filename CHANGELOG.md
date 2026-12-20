@@ -27,6 +27,7 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- Playwright visual baseline refresh for the ELPM production integration: updated the Programme and Help screenshots (`programme-{wide,narrow}`, `help-{wide,narrow}`) to the ELPM report panel and `model elpm` command layout; `visual.e2e.ts` passed 18 tests and PR #1758 CI `web-e2e` was corrected.
 - ELPM production integration re-verification: separated the flat report schema token (`quantrule.elpm-flat-report/v1`) from the shared reporting view (`quantrule.elpm-report/v1`), bounded ELPM grid spans before allocation, serialized `distribution.ndjson` `pressure_mass_units` as exact decimal strings, added rendered browser coverage tests and shared shell/browser ELPM parity fixture data, and reconciled stale 16-line inventory, registry-count, and 104-command documentation.
 
 ### Changed
