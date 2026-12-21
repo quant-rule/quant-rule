@@ -98,6 +98,7 @@ A remote accounts gateway needs no local Docker.
 |---|---|
 | Browser `unreachable` | Check the URL, token, and TLS |
 | CLI `QUANTRULE_API_URL` invalid | Use an absolute HTTP(S) URL ending at `/api/v1` |
+| CLI stored session invalid | Pass `--token`/`QUANTRULE_TOKEN`, or run `auth login`/`auth logout` to replace or clear it |
 | CLI has no default profile | Pass `--profile` or run `profile use` |
 | Port already in use | Stop the other stack; do not run two |
 | Stack created from a removed worktree | `make down && make up`; the named volumes are kept |

@@ -214,7 +214,11 @@ HTTPS gateway; unset keeps the default roots.
   It stores no result and no data.
 
 The gateway base comes from `QUANTRULE_API_URL`; the default is
-`http://127.0.0.1:8080/api/v1`.
+`http://127.0.0.1:8080/api/v1`. A relative, malformed, or non-HTTP(S) value is
+a usage error before any request. A malformed stored `session.json` is parsed
+only when no explicit or environment token is present; `auth login`,
+`auth verify`, `auth logout`, and `auth status` remain available to replace or
+clear it.
 
 ## 5. Discovery contract
 

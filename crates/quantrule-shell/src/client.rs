@@ -28,8 +28,43 @@ use crate::token::BearerToken;
 /// The environment variable naming a PEM CA bundle for a private deployment.
 pub(crate) const CA_CERT_ENV: &str = "QUANTRULE_CA_CERT";
 
+/// The environment variable naming the gateway base.
+pub(crate) const API_URL_ENV: &str = "QUANTRULE_API_URL";
+
 /// The gateway base used when `QUANTRULE_API_URL` is unset.
 pub(crate) const DEFAULT_API_URL: &str = "http://127.0.0.1:8080/api/v1";
+
+/// Validate and normalize a gateway base URL.
+///
+/// Request paths are joined directly onto the base, so a relative, malformed,
+/// or non-HTTP(S) value would otherwise surface as a retried transport failure.
+/// Trailing slashes are removed after validation.
+///
+/// # Errors
+///
+/// Returns [`RunError::Usage`] when the value is not an absolute `http` or
+/// `https` URL with a host.
+pub(crate) fn validate_base_url(value: &str) -> Result<String, RunError> {
+    let trimmed = value.trim();
+    let uri: ureq::http::Uri = trimmed.parse().map_err(|_| invalid_base_url())?;
+    match uri.scheme_str() {
+        Some("http") | Some("https") => {}
+        _ => return Err(invalid_base_url()),
+    }
+    if uri
+        .authority()
+        .is_none_or(|authority| authority.host().is_empty())
+    {
+        return Err(invalid_base_url());
+    }
+    Ok(trimmed.trim_end_matches('/').to_owned())
+}
+
+fn invalid_base_url() -> RunError {
+    RunError::Usage(format!(
+        "{API_URL_ENV} is invalid: use an absolute http:// or https:// URL"
+    ))
+}
 
 /// The longest one exchange may take, matching the agent default.
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
@@ -95,13 +130,15 @@ impl Client {
     ///
     /// # Errors
     ///
-    /// The agent construction is infallible; the result is kept so the caller
-    /// has one shape for every setup failure.
+    /// Returns [`RunError::Usage`] when the base URL is not an absolute
+    /// HTTP(S) URL, and the CA file failure when `QUANTRULE_CA_CERT` cannot be
+    /// read or parsed.
     pub(crate) fn new(
         base_url: String,
         profile: ProfileId,
         token: Option<BearerToken>,
     ) -> Result<Self, RunError> {
+        let base_url = validate_base_url(&base_url)?;
         let mut config = ureq::Agent::config_builder()
             .http_status_as_error(false)
             .timeout_global(Some(REQUEST_TIMEOUT));
@@ -116,7 +153,7 @@ impl Client {
         }
         Ok(Self {
             agent: ureq::Agent::new_with_config(config.build()),
-            base_url: base_url.trim_end_matches('/').to_owned(),
+            base_url,
             profile,
             token,
         })
@@ -534,7 +571,8 @@ fn checked(response: Response, path: &str) -> Result<Response, RunError> {
 mod tests {
     use std::sync::atomic::{AtomicU64, Ordering};
 
-    use super::{encode, load_ca};
+    use super::{encode, load_ca, validate_base_url};
+    use crate::error::RunError;
 
     static COUNTER: AtomicU64 = AtomicU64::new(0);
 
@@ -592,5 +630,36 @@ mod tests {
     #[test]
     fn a_space_and_a_slash_are_encoded() {
         assert_eq!(encode("a b/c"), "a%20b%2Fc");
+    }
+
+    #[test]
+    fn an_absolute_http_or_https_base_is_accepted_and_normalized() {
+        assert_eq!(
+            validate_base_url(" http://127.0.0.1:8080/api/v1/ ").expect("http base"),
+            "http://127.0.0.1:8080/api/v1"
+        );
+        assert_eq!(
+            validate_base_url("https://quantrule.dev/api/v1").expect("https base"),
+            "https://quantrule.dev/api/v1"
+        );
+    }
+
+    #[test]
+    fn a_relative_or_unsupported_base_url_is_a_usage_error() {
+        for value in [
+            "",
+            "not a url",
+            "ftp://example.com/api/v1",
+            "/api/v1",
+            "http://",
+            "localhost:8080/api/v1",
+        ] {
+            let error = validate_base_url(value).expect_err(value);
+            assert!(matches!(error, RunError::Usage(_)), "{value}: {error}");
+            assert!(
+                error.to_string().contains("QUANTRULE_API_URL is invalid"),
+                "{value}: {error}"
+            );
+        }
     }
 }

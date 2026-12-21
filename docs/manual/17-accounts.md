@@ -22,7 +22,9 @@ The CLI stores the session at `$QUANTRULE_HOME/session.json` with mode 600 on
 Unix; on Windows it inherits the user-profile ACL (a dedicated ACL is a
 follow-up). The
 browser stores only an HttpOnly cookie. `auth logout` revokes the session and
-removes the local file.
+removes the local file. A malformed or legacy `session.json` does not block
+`auth login`, `auth verify`, `auth logout`, or `auth status`; sign in again or
+log out to replace or clear it.
 
 ## 2. Profiles
 

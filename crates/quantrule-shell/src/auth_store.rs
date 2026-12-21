@@ -61,6 +61,21 @@ fn remove_file(path: &Path) -> Result<(), RunError> {
     }
 }
 
+/// Move one fresh private file into place, replacing any existing file.
+///
+/// Unix renames over the target atomically. Windows refuses to rename onto an
+/// existing file, so the old file is removed first; recovery from a corrupt
+/// session requires that overwrite to succeed there too.
+fn replace_file(temporary: &Path, target: &Path) -> std::io::Result<()> {
+    #[cfg(windows)]
+    match fs::remove_file(target) {
+        Ok(()) => {}
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        Err(error) => return Err(error),
+    }
+    fs::rename(temporary, target)
+}
+
 /// One stored CLI session.
 pub(crate) struct StoredSession {
     /// The opaque bearer token.
@@ -147,7 +162,7 @@ pub(crate) fn store(home: &Path, session: &StoredSession) -> Result<(), RunError
         let _ = fs::remove_file(&temporary);
         return Err(RunError::file(temporary.display(), error));
     }
-    if let Err(error) = fs::rename(&temporary, &target) {
+    if let Err(error) = replace_file(&temporary, &target) {
         let _ = fs::remove_file(&temporary);
         return Err(RunError::file(target.display(), error));
     }
@@ -180,7 +195,7 @@ pub(crate) fn store_pending_email(home: &Path, email: &str) -> Result<(), RunErr
         let _ = fs::remove_file(&temporary);
         return Err(RunError::file(temporary.display(), error));
     }
-    if let Err(error) = fs::rename(&temporary, &target) {
+    if let Err(error) = replace_file(&temporary, &target) {
         let _ = fs::remove_file(&temporary);
         return Err(RunError::file(target.display(), error));
     }
@@ -303,6 +318,20 @@ mod tests {
         fs::create_dir_all(&home).expect("dir");
         fs::write(home.join(SESSION_FILE), "{").expect("write");
         assert!(load(&home).is_err());
+        let _ = fs::remove_dir_all(&home);
+    }
+
+    #[test]
+    fn a_new_session_replaces_a_corrupt_file() {
+        let home = home("replace-corrupt");
+        let _ = fs::remove_dir_all(&home);
+        fs::create_dir_all(&home).expect("dir");
+        fs::write(home.join(SESSION_FILE), "{").expect("write");
+        store(&home, &session()).expect("store over the corrupt file");
+        assert_eq!(
+            load(&home).expect("load").expect("some").email,
+            "alice@quantrule.test"
+        );
         let _ = fs::remove_dir_all(&home);
     }
 }
