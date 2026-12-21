@@ -108,11 +108,11 @@ definition or implementation revision change propagates through
 `INDICATOR_INPUTS` to every dependent line; `affected_models_by_indicator_change`
 returns all affected lines and the selective cache reuses unrelated artifacts.
 `registry_version`, source/build identity, and runtime/image identity remain in
-complete provenance (`ComputationIdentity`), not in the selective cache key.
-The model-service bundle prefix uses the dependency+implementation fingerprint
-and omits the global image digest; artifact provenance still records the
-producing image identity. The model service supplies the catalog data digest as
-`data_version`; provenance records code/runtime image strings and the exact
+complete provenance (`ComputationIdentity`). The selective app cache key uses
+the dependency+implementation fingerprint; the model-service bundle prefix also
+includes the producing image identity because cached bundle bytes carry
+image-specific provenance. The model service supplies the catalog data digest
+as `data_version`; provenance records code/runtime image strings and the exact
 `canonical_input.data_identity` beside the config source label.
 
 Each executable artifact column set is a closed slice over shared bar identity.

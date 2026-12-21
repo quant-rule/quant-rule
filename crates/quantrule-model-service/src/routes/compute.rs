@@ -11,7 +11,7 @@ use quantrule_app::artifact::render_report::MODEL_OBJECT_VERSION;
 use quantrule_runtime::http::{ApiFailure, failure, request_profile};
 
 use super::inputs::{ModelInputs, load_inputs, parse_timeframes};
-use crate::model::series::series;
+use crate::model::series::series_with_convention;
 use crate::model::{ModelError, compute_sharded};
 use crate::state::ModelState;
 
@@ -42,10 +42,16 @@ pub(super) async fn compute_model(
         bytes,
     } = inputs;
     let limit = model.data.max_candles;
-    let set = tokio::task::spawn_blocking(move || series(&bytes, limit))
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
-        .map_err(|error| failure(ErrorCode::DatasetInvalid, error.to_string()))?;
+    let convention = config
+        .data
+        .canonical_metadata()
+        .map_err(|error| failure(ErrorCode::ConfigInvalid, error.to_string()))?
+        .timestamp_convention;
+    let set =
+        tokio::task::spawn_blocking(move || series_with_convention(&bytes, limit, convention))
+            .await
+            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+            .map_err(|error| failure(ErrorCode::DatasetInvalid, error.to_string()))?;
     let label = data_version.to_string();
     let computed = tokio::task::spawn_blocking(move || {
         compute_sharded(&set, &model, requested.as_deref(), &label)

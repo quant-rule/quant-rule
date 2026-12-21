@@ -8,6 +8,7 @@
    */
   import { errorText } from "./api";
   import { formatDecimal, formatTimestamp } from "./format";
+  import { ATR_BUCKETS, EMA_STACK_STATES, RSI_ZONES } from "./labels.generated";
   import {
     fetchMeta,
     type SimulationMeta,
@@ -53,8 +54,18 @@
       : formatDecimal(value);
   }
 
+  function codeLabel(
+    value: number | null | undefined,
+    table: Readonly<Record<number, string>>,
+  ): string {
+    if (value === null || value === undefined) {
+      return "—";
+    }
+    return table[value] ?? `unknown(${value})`;
+  }
+
   function cellText(cell: SimulationMetaCell): string {
-    return `${cell.side} · ${cell.ema_stack} · ${cell.atr_bucket} · n=${cell.n}`;
+    return `${cell.side} · ${codeLabel(cell.ema_stack, EMA_STACK_STATES)} · ${codeLabel(cell.atr_bucket, ATR_BUCKETS)} · n=${cell.n}`;
   }
 
   function statsText(stats: SimulationMetaStats): string {
@@ -154,9 +165,9 @@
                 <td class="mono">{number(row.return_50)}</td>
                 <td class="mono">{number(row.mfe_50)}</td>
                 <td class="mono">{number(row.mae_50)}</td>
-                <td>{row.ema_stack}</td>
-                <td>{row.rsi_zone}</td>
-                <td>{row.atr_bucket}</td>
+                <td>{codeLabel(row.ema_stack, EMA_STACK_STATES)}</td>
+                <td>{codeLabel(row.rsi_zone, RSI_ZONES)}</td>
+                <td>{codeLabel(row.atr_bucket, ATR_BUCKETS)}</td>
                 <td>
                   {#if row.chart_index !== null && row.chart_index !== undefined && row.window_bar !== null && row.window_bar !== undefined}
                     <button type="button" onclick={() => jump(row)} data-testid={`meta-jump-${index}`}>

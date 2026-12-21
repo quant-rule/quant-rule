@@ -2,7 +2,7 @@
 
 use std::fs;
 use std::io::Write;
-use std::path::Path;
+use std::path::{Component, Path, PathBuf};
 
 use quantrule_api::{
     AnnotateRunRequest, Digest, ReportEmailReceipt, RunAnalysis, RunAnnotation, RunAnnotations,
@@ -103,6 +103,7 @@ pub(super) fn run_charts(
     directory: &Path,
     profile: &str,
 ) -> Result<(), RunError> {
+    validate_chart_target(directory)?;
     let path = format!("/runs/{}/charts.zip", encode(run_id));
     let response = client.get(&path)?;
     // Extract beside the target and rename only after the index is written, so
@@ -112,8 +113,7 @@ pub(super) fn run_charts(
         .file_name()
         .and_then(std::ffi::OsStr::to_str)
         .unwrap_or("charts");
-    let staging = parent.join(format!(".{name}.charts-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&staging);
+    let staging = create_staging_directory(parent, name)?;
     let prepared = (|| -> Result<Vec<super::zip::Extracted>, RunError> {
         let mut files = super::zip::extract(&response.body, &staging)?;
         let index = chart_index(run_id, &files);
@@ -132,11 +132,11 @@ pub(super) fn run_charts(
             return Err(error);
         }
     };
-    if directory.is_dir() {
-        fs::remove_dir_all(directory)
-            .map_err(|error| RunError::file(directory.display(), error))?;
-    } else if directory.is_file() {
-        fs::remove_file(directory).map_err(|error| RunError::file(directory.display(), error))?;
+    if let Err(error) =
+        validate_chart_target(directory).and_then(|()| remove_empty_target(directory))
+    {
+        let _ = fs::remove_dir_all(&staging);
+        return Err(error);
     }
     fs::rename(&staging, directory).map_err(|error| {
         let _ = fs::remove_dir_all(&staging);
@@ -163,6 +163,103 @@ pub(super) fn run_charts(
             profile,
         )
     })
+}
+
+/// Refuse targets that could overwrite unrelated files or escape the working
+/// directory. A target may be absent or an empty directory.
+fn validate_chart_target(directory: &Path) -> Result<(), RunError> {
+    let mut has_name = false;
+    for component in directory.components() {
+        match component {
+            Component::Normal(_) => has_name = true,
+            Component::CurDir => {}
+            Component::ParentDir => {
+                return Err(RunError::Usage(format!(
+                    "chart directory {} must not contain '..'",
+                    directory.display()
+                )));
+            }
+            Component::RootDir | Component::Prefix(_) => {
+                return Err(RunError::Usage(format!(
+                    "chart directory {} must be a relative path",
+                    directory.display()
+                )));
+            }
+        }
+    }
+    if !has_name {
+        return Err(RunError::Usage(format!(
+            "chart directory {} must name a folder",
+            directory.display()
+        )));
+    }
+    match fs::symlink_metadata(directory) {
+        Ok(metadata) => {
+            if metadata.file_type().is_symlink() {
+                return Err(RunError::Usage(format!(
+                    "chart directory {} must not be a symbolic link",
+                    directory.display()
+                )));
+            }
+            if !metadata.is_dir() {
+                return Err(RunError::Usage(format!(
+                    "chart directory {} already exists and is not a directory",
+                    directory.display()
+                )));
+            }
+            let mut entries = fs::read_dir(directory)
+                .map_err(|error| RunError::file(directory.display(), error))?;
+            if entries.next().is_some() {
+                return Err(RunError::Usage(format!(
+                    "chart directory {} already exists and is not empty",
+                    directory.display()
+                )));
+            }
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        Err(error) => return Err(RunError::file(directory.display(), error)),
+    }
+    Ok(())
+}
+
+/// Create a fresh staging directory without deleting an older one.
+fn create_staging_directory(parent: &Path, name: &str) -> Result<PathBuf, RunError> {
+    if !parent.as_os_str().is_empty() {
+        fs::create_dir_all(parent).map_err(|error| RunError::file(parent.display(), error))?;
+    }
+    let pid = std::process::id();
+    for attempt in 0..100u32 {
+        let staging = if attempt == 0 {
+            parent.join(format!(".{name}.charts-{pid}"))
+        } else {
+            parent.join(format!(".{name}.charts-{pid}-{attempt}"))
+        };
+        match fs::create_dir(&staging) {
+            Ok(()) => return Ok(staging),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(RunError::file(staging.display(), error)),
+        }
+    }
+    Err(RunError::Usage(format!(
+        "cannot create a staging directory beside {}",
+        parent.display()
+    )))
+}
+
+/// Remove an empty target directory so the staging directory can be renamed
+/// into place. A non-empty target is refused by `validate_chart_target`.
+fn remove_empty_target(directory: &Path) -> Result<(), RunError> {
+    match fs::symlink_metadata(directory) {
+        Ok(metadata) if metadata.is_dir() => {
+            fs::remove_dir(directory).map_err(|error| RunError::file(directory.display(), error))
+        }
+        Ok(_) => Err(RunError::Usage(format!(
+            "chart directory {} already exists",
+            directory.display()
+        ))),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(RunError::file(directory.display(), error)),
+    }
 }
 
 pub(super) fn run_email(

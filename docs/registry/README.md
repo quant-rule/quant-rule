@@ -40,9 +40,10 @@ docs/registry/
 ```
 
 `indicators.json` is the source of truth. `indicators.md` is generated from it
-and is never edited by hand. `apps/web/src/lib/labels.generated.ts` is generated
-from the same file by `qr-governance labels generate`; `qr-governance check
---checker labels` fails the gate when the checked-in client table drifts.
+and is never edited by hand. `apps/web/src/lib/labels.generated.ts` and
+`crates/quantrule-shell/src/output/labels_generated.rs` are generated from the
+same file by `qr-governance labels generate`; `qr-governance check --checker
+labels` fails the gate when either checked-in client table drifts.
 
 ## 3. Entry types
 

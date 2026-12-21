@@ -71,14 +71,18 @@ impl PriceGrid {
     /// Builds a finite anchored multiplicative grid from a signed index range.
     ///
     /// The anchor has mathematical index zero and need not lie inside the
-    /// registered range. Boundaries are generated outward from the anchor with
-    /// one registered quantization per step, then checked for strict increase.
-    /// Representatives are the quantized arithmetic midpoints of each bin.
+    /// registered range. Each boundary is `Q(anchor * multiplier^k)` computed
+    /// directly from the anchor with deterministic binary64 multiplication or
+    /// division and one registered quantization; there is no recursive
+    /// quantization from a neighbouring boundary. Representatives are the
+    /// quantized arithmetic midpoints of each bin.
     ///
     /// # Errors
     ///
     /// Returns a [`PriceGridError`] for an invalid range, anchor, multiplier, or
-    /// quantization, or when quantization prevents a strictly increasing table.
+    /// quantization, when the span or anchor generation distance exceeds
+    /// [`MAX_GRID_BOUNDARIES`], or when quantization prevents a strictly
+    /// increasing table.
     pub fn build_anchored(
         k_min: i32,
         k_max: i32,
@@ -97,35 +101,29 @@ impl PriceGrid {
         if boundary_count > MAX_GRID_BOUNDARIES {
             return Err(PriceGridError::TooManyBoundaries);
         }
-        let mut boundaries = vec![f64::NAN; boundary_count];
-        let zero = quantizer
-            .quantize(anchor)
-            .map_err(|_| PriceGridError::Quantization)?;
-        let store = |index: i32, value: f64, boundaries: &mut Vec<f64>| {
-            if index >= k_min && index <= k_max {
-                let position = usize::try_from(i64::from(index) - i64::from(k_min))
-                    .map_err(|_| PriceGridError::InvalidIndexRange)?;
-                boundaries[position] = value;
-            }
-            Ok::<(), PriceGridError>(())
-        };
-        store(0, zero, &mut boundaries)?;
-
-        let mut previous = zero;
-        for index in 1..=k_max.max(0) {
-            let value = quantizer
-                .quantize(previous * multiplier)
-                .map_err(|_| PriceGridError::Quantization)?;
-            store(index, value, &mut boundaries)?;
-            previous = value;
+        // The direct formula still iterates every signed index; bound the
+        // distance from the anchor so a small span far from zero cannot make
+        // validation walk billions of steps.
+        let generation_distance = i64::from(k_min)
+            .unsigned_abs()
+            .max(i64::from(k_max).unsigned_abs());
+        let generation_limit = u64::try_from(MAX_GRID_BOUNDARIES).unwrap_or(u64::MAX);
+        if generation_distance > generation_limit {
+            return Err(PriceGridError::TooManyBoundaries);
         }
-        let mut next = zero;
-        for index in (k_min.min(0)..0).rev() {
-            let value = quantizer
-                .quantize(next / multiplier)
-                .map_err(|_| PriceGridError::Quantization)?;
-            store(index, value, &mut boundaries)?;
-            next = value;
+        let mut boundaries = Vec::with_capacity(boundary_count);
+        for index in k_min..=k_max {
+            let magnitude = index.unsigned_abs();
+            let raw = match index.cmp(&0) {
+                std::cmp::Ordering::Equal => anchor,
+                std::cmp::Ordering::Greater => anchor * positive_power(multiplier, magnitude),
+                std::cmp::Ordering::Less => anchor / positive_power(multiplier, magnitude),
+            };
+            boundaries.push(
+                quantizer
+                    .quantize(raw)
+                    .map_err(|_| PriceGridError::Quantization)?,
+            );
         }
 
         let mut representatives = Vec::with_capacity(boundary_count - 1);
@@ -284,6 +282,25 @@ impl PriceGrid {
     }
 }
 
+/// Deterministic binary64 integer power using only multiplication.
+///
+/// Exponentiation by squaring has a fixed operation order, so the same base and
+/// exponent yield the same bits on every conforming platform.
+fn positive_power(base: f64, mut exponent: u32) -> f64 {
+    let mut result = 1.0;
+    let mut factor = base;
+    while exponent > 0 {
+        if exponent & 1 == 1 {
+            result *= factor;
+        }
+        exponent >>= 1;
+        if exponent > 0 {
+            factor *= factor;
+        }
+    }
+    result
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -383,6 +400,41 @@ mod tests {
         assert_eq!(below.boundary(-3), Some(0.9925));
         assert_eq!(below.boundary(-1), Some(0.9975));
         assert_eq!(below.boundary(0), None);
+    }
+
+    #[test]
+    fn anchored_boundaries_follow_the_direct_contract_formula() {
+        let quantizer = PriceQuantizer::new(10_000).expect("scale");
+        let grid = PriceGrid::build_anchored(-6, 6, 1.0, 1.0025, quantizer).expect("grid");
+        assert_eq!(grid.boundary(5), Some(1.0126));
+        assert_eq!(grid.boundary(6), Some(1.0151));
+        assert_eq!(grid.boundary(-5), Some(0.9876));
+        assert_eq!(grid.boundary(-6), Some(0.9851));
+    }
+
+    #[test]
+    fn anchored_builder_rejects_a_small_span_far_from_the_anchor() {
+        let quantizer = PriceQuantizer::new(10_000).expect("scale");
+        assert_eq!(
+            PriceGrid::build_anchored(
+                2_000_000_000,
+                2_000_000_010,
+                100.0,
+                1.0000000000000002,
+                quantizer,
+            ),
+            Err(PriceGridError::TooManyBoundaries)
+        );
+        assert_eq!(
+            PriceGrid::build_anchored(
+                -2_000_000_010,
+                -2_000_000_000,
+                100.0,
+                1.0000000000000002,
+                quantizer,
+            ),
+            Err(PriceGridError::TooManyBoundaries)
+        );
     }
 
     #[test]

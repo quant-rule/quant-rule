@@ -19,7 +19,7 @@ use quantrule_runtime::http::{ApiFailure, failure, request_profile};
 use serde::Deserialize;
 
 use super::inputs::{ModelInputs, load_inputs};
-use crate::model::series::series;
+use crate::model::series::series_with_convention;
 use crate::state::ModelState;
 
 /// The query on the shared ELPM diagnostic report route.
@@ -110,10 +110,16 @@ pub(super) async fn elpm_report(
         .and_then(|value| usize::try_from(value).ok())
         .unwrap_or_default();
     let limit = model.data.max_candles;
-    let set = tokio::task::spawn_blocking(move || series(&bytes, limit))
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
-        .map_err(|error| failure(ErrorCode::DatasetInvalid, error.to_string()))?;
+    let convention = model
+        .data
+        .canonical_metadata()
+        .map_err(|error| failure(ErrorCode::ConfigInvalid, error.to_string()))?
+        .timestamp_convention;
+    let set =
+        tokio::task::spawn_blocking(move || series_with_convention(&bytes, limit, convention))
+            .await
+            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+            .map_err(|error| failure(ErrorCode::DatasetInvalid, error.to_string()))?;
     let scope = ComputeScope::for_model("liquidation-pressure").ok_or_else(|| {
         failure(
             ErrorCode::Internal,

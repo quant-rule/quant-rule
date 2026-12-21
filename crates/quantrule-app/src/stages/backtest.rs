@@ -15,7 +15,7 @@ use quantrule_backtest::execution::{
 };
 use quantrule_backtest::portfolio::{PortfolioLedger, PortfolioLedgerError};
 use quantrule_backtest::strategy::{Decision, EventStrategyInput};
-use quantrule_data::Candle;
+use quantrule_data::{Candle, TimestampConvention};
 use quantrule_model::timeframe::TimeframeModel;
 use serde_json::{Value, json};
 
@@ -233,10 +233,15 @@ pub fn run(request: &BacktestRequest<'_>) -> Result<BacktestOutcome, BacktestRun
         .ok_or(BacktestRunError::MissingTimeframe {
             timeframe_secs: execution,
         })?;
+    let timestamp_convention = config
+        .data
+        .canonical_timestamp_convention()
+        .map_err(BacktestRunError::Config)?;
     let feed = RunFeed {
         run: &model_run,
         timeframe,
         execution,
+        timestamp_convention,
     };
     run_stages(
         &config,
@@ -264,6 +269,9 @@ pub(super) trait BacktestFeed {
     /// The published bar index at a position.
     fn bar_index(&self, position: usize) -> Option<usize>;
 
+    /// The declared timestamp convention of the feed.
+    fn timestamp_convention(&self) -> TimestampConvention;
+
     /// The published ATR(14) at a position.
     fn atr(&self, position: usize) -> Option<f64>;
 
@@ -281,6 +289,7 @@ struct RunFeed<'a> {
     run: &'a quantrule_model::run::ModelRun,
     timeframe: &'a TimeframeModel,
     execution: u64,
+    timestamp_convention: TimestampConvention,
 }
 
 impl BacktestFeed for RunFeed<'_> {
@@ -294,6 +303,10 @@ impl BacktestFeed for RunFeed<'_> {
 
     fn bar_index(&self, position: usize) -> Option<usize> {
         (position < self.len()).then_some(position)
+    }
+
+    fn timestamp_convention(&self) -> TimestampConvention {
+        self.timestamp_convention
     }
 
     fn atr(&self, position: usize) -> Option<f64> {
@@ -318,10 +331,15 @@ impl BacktestFeed for RunFeed<'_> {
             let Some(context_timeframe) = self.run.timeframe(*timeframe_secs) else {
                 continue;
             };
-            let execution_close = candle.timestamp() + self.execution as i64;
+            let execution_interval = i64::try_from(self.execution).unwrap_or(i64::MAX);
+            let execution_close = self
+                .timestamp_convention
+                .bar_end(candle.timestamp(), execution_interval);
             let open_times = context_timeframe.open_times();
-            let context_position = open_times
-                .partition_point(|open| *open + *timeframe_secs as i64 <= execution_close);
+            let context_interval = i64::try_from(*timeframe_secs).unwrap_or(i64::MAX);
+            let context_position = open_times.partition_point(|open| {
+                self.timestamp_convention.bar_end(*open, context_interval) <= execution_close
+            });
             if context_position == 0 {
                 continue;
             }
@@ -401,6 +419,10 @@ impl BacktestFeed for BundleFeed<'_> {
         self.bars()?.get(position).map(|row| row.bar)
     }
 
+    fn timestamp_convention(&self) -> TimestampConvention {
+        self.bundle.timestamp_convention()
+    }
+
     fn atr(&self, position: usize) -> Option<f64> {
         self.bars()?.get(position).and_then(|row| row.atr)
     }
@@ -439,6 +461,8 @@ pub(super) fn run_stages(
 ) -> Result<BacktestOutcome, BacktestRunError> {
     let fill_timeframe = config.execution.fill_timeframe;
     let execution = u64::from(fill_timeframe.seconds());
+    let execution_interval = i64::try_from(execution).unwrap_or(i64::MAX);
+    let timestamp_convention = feed.timestamp_convention();
     let bars = feed.len();
     let window = strategy_config.event_window_bars();
     let context: Vec<u64> = strategy_config
@@ -472,8 +496,10 @@ pub(super) fn run_stages(
             && feed.candle(position - 1).is_some_and(|previous| {
                 candle.timestamp() - previous.timestamp() == execution as i64
             });
-        first_open_time.get_or_insert(candle.timestamp());
-        last_open_time = Some(candle.timestamp());
+        first_open_time
+            .get_or_insert(timestamp_convention.bar_start(candle.timestamp(), execution_interval));
+        last_open_time =
+            Some(timestamp_convention.bar_start(candle.timestamp(), execution_interval));
 
         ledger
             .apply_funding(bar, candle.timestamp(), candle.open(), candle.volume())
@@ -894,11 +920,59 @@ fn backtest_provenance_bytes(
 
 #[cfg(test)]
 mod tests {
+    use super::{BacktestFeed, RunFeed};
     use crate::fingerprint::fnv1a;
+    use quantrule_data::{Candle, TimestampConvention};
+    use quantrule_model::input::{MarketStateConfig, TimeframeInput};
+    use quantrule_model::run::ModelRun;
 
     #[test]
     fn the_provenance_fingerprint_is_stable() {
         assert_eq!(fnv1a(b"abc"), fnv1a(b"abc"));
         assert_ne!(fnv1a(b"abc"), fnv1a(b"abd"));
+    }
+
+    #[test]
+    fn close_convention_selects_the_context_bar_closed_at_the_execution_close() {
+        let execution = [
+            Candle::new(0, 1_704_067_500, 100.0, 101.0, 99.0, 100.0, Some(1.0))
+                .expect("execution candle"),
+            Candle::new(1, 1_704_067_800, 100.0, 101.0, 99.0, 100.0, Some(1.0))
+                .expect("execution candle"),
+        ];
+        let context = [
+            Candle::new(0, 1_704_067_200, 100.0, 101.0, 99.0, 100.0, Some(1.0))
+                .expect("context candle"),
+            Candle::new(1, 1_704_070_800, 100.0, 101.0, 99.0, 100.0, Some(1.0))
+                .expect("context candle"),
+        ];
+        let inputs = [
+            TimeframeInput {
+                timeframe_secs: 300,
+                candles: &execution,
+            },
+            TimeframeInput {
+                timeframe_secs: 3_600,
+                candles: &context,
+            },
+        ];
+        let run = ModelRun::compute(&inputs, &MarketStateConfig::default());
+        let timeframe = run.timeframe(300).expect("execution timeframe");
+        let feed = RunFeed {
+            run: &run,
+            timeframe,
+            execution: 300,
+            timestamp_convention: TimestampConvention::Close,
+        };
+        let input = feed
+            .input(0, 5, &[3_600], &[])
+            .expect("the input is built")
+            .expect("the execution bar exists");
+        let view = input
+            .timeframes
+            .iter()
+            .find(|view| view.timeframe_secs == 3_600)
+            .expect("the context view");
+        assert_eq!(view.bar_index, 0);
     }
 }

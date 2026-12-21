@@ -389,6 +389,52 @@ pub struct ExitLab {
     pub claim: String,
 }
 
+/// One structured reason a check criterion failed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SimulationCheckFailure {
+    /// The stable failure code.
+    pub code: SimulationCheckFailureCode,
+    /// The side whose set failed, absent for a whole-check failure.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub side: Option<String>,
+}
+
+/// The stable codes a check failure carries.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SimulationCheckFailureCode {
+    /// The check produced no side result.
+    NoSideResult,
+    /// A side had fewer than the minimum non-overlapping events.
+    TooFewEvents,
+    /// A side's filtered mean net is not positive.
+    MeanNetNotPositive,
+    /// A side's filtered hit rate is not above 50%.
+    HitRateNotAboveHalf,
+    /// A side's filtered mean net does not beat its control.
+    MeanNetNotAboveControl,
+    /// A side's filtered hit rate does not beat its control.
+    HitRateNotAboveControl,
+    /// A side's direction does not hold in enough half-years.
+    DirectionNotThreeHalfYears,
+}
+
+impl SimulationCheckFailureCode {
+    /// The wire token.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::NoSideResult => "no_side_result",
+            Self::TooFewEvents => "too_few_events",
+            Self::MeanNetNotPositive => "mean_net_not_positive",
+            Self::HitRateNotAboveHalf => "hit_rate_not_above_half",
+            Self::MeanNetNotAboveControl => "mean_net_not_above_control",
+            Self::HitRateNotAboveControl => "hit_rate_not_above_control",
+            Self::DirectionNotThreeHalfYears => "direction_not_three_half_years",
+        }
+    }
+}
+
 /// A half-year bucket in a meta evaluation.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SimulationMetaHalfYear {
@@ -440,10 +486,10 @@ pub struct SimulationMetaRow {
     pub mfe_50: f64,
     /// The worst excursion against, in ATR.
     pub mae_50: f64,
-    /// The EMA stack label.
-    pub ema_stack: String,
-    /// The RSI zone label.
-    pub rsi_zone: String,
+    /// The EMA stack code: `-1` bear, `0` mixed, `1` bull; absent when missing.
+    pub ema_stack: Option<i32>,
+    /// The RSI zone code: `-1` oversold, `0` middle, `1` overbought; absent when missing.
+    pub rsi_zone: Option<i32>,
     /// The RSI reading.
     pub rsi: Option<f64>,
     /// The ATR ratio.
@@ -458,8 +504,8 @@ pub struct SimulationMetaRow {
     pub lower_wick: Option<f64>,
     /// The body ratio.
     pub body_ratio: Option<f64>,
-    /// The two-level volatility state.
-    pub atr_bucket: String,
+    /// The ATR bucket code: `0` below 1.0, `1` at or above 1.0; absent when missing.
+    pub atr_bucket: Option<i32>,
 }
 
 /// One context cell in the meta evaluation.
@@ -467,10 +513,10 @@ pub struct SimulationMetaRow {
 pub struct SimulationMetaCell {
     /// The side.
     pub side: Side,
-    /// The EMA stack label.
-    pub ema_stack: String,
-    /// The ATR bucket label.
-    pub atr_bucket: String,
+    /// The EMA stack code: `-1` bear, `0` mixed, `1` bull; absent when missing.
+    pub ema_stack: Option<i32>,
+    /// The ATR bucket code: `0` below 1.0, `1` at or above 1.0; absent when missing.
+    pub atr_bucket: Option<i32>,
     /// Marks in the cell.
     pub n: u64,
     /// Mean signed forward result.

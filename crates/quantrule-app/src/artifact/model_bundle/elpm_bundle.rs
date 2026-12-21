@@ -76,17 +76,31 @@ pub(super) fn elpm_model_bundle(
     let bundle = out.join("model");
     render_report::ensure_available(&bundle).map_err(ModelBundleError::Bundle)?;
 
+    let convention = config
+        .data
+        .canonical_timestamp_convention()
+        .map_err(|error| io_error(error.to_string()))?;
     let first_open_time = ladder
         .iter()
-        .filter_map(|seconds| model_run.timeframe(*seconds))
-        .filter_map(|timeframe| timeframe.candles().first())
-        .map(|candle| candle.timestamp())
+        .filter_map(|seconds| {
+            let timeframe = model_run.timeframe(*seconds)?;
+            let candle = timeframe.candles().first()?;
+            Some(convention.bar_start(
+                candle.timestamp(),
+                i64::try_from(*seconds).unwrap_or(i64::MAX),
+            ))
+        })
         .min();
     let last_open_time = ladder
         .iter()
-        .filter_map(|seconds| model_run.timeframe(*seconds))
-        .filter_map(|timeframe| timeframe.candles().last())
-        .map(|candle| candle.timestamp())
+        .filter_map(|seconds| {
+            let timeframe = model_run.timeframe(*seconds)?;
+            let candle = timeframe.candles().last()?;
+            Some(convention.bar_start(
+                candle.timestamp(),
+                i64::try_from(*seconds).unwrap_or(i64::MAX),
+            ))
+        })
         .max();
     let names = vec![
         "distribution.ndjson".to_owned(),
@@ -183,6 +197,7 @@ pub(super) fn elpm_model_bundle(
         to: config.data.to.as_deref(),
         first_open_time,
         last_open_time,
+        timestamp_convention: &config.data.timestamp_convention,
         config_files: &files,
         config: config_value,
         spec: None,

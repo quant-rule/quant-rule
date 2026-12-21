@@ -399,7 +399,13 @@
         "target_bases",
         "lifecycles",
         "stages",
-        "unavailable_reasons"
+        "unavailable_reasons",
+        "elpm_unavailable_reasons",
+        "elpm_distribution_coverage",
+        "elpm_sides",
+        "ema_stack_states",
+        "rsi_zones",
+        "atr_buckets"
       ],
       "additionalProperties": false,
       "properties": {
@@ -435,6 +441,24 @@
         },
         "unavailable_reasons": {
           "$ref": "#/$defs/codeMap"
+        },
+        "elpm_unavailable_reasons": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "elpm_distribution_coverage": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "elpm_sides": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "ema_stack_states": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "rsi_zones": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "atr_buckets": {
+          "$ref": "#/$defs/codeMap"
         }
       }
     },
@@ -442,7 +466,7 @@
       "type": "object",
       "minProperties": 1,
       "patternProperties": {
-        "^[0-9]+$": {
+        "^-?[0-9]+$": {
           "type": "string",
           "minLength": 1
         }

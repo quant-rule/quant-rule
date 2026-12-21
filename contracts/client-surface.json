@@ -5146,6 +5146,7 @@
       "errors": [
         "simulation.not_found",
         "simulation.locked",
+        "simulation.mark_invalid",
         "service.unavailable"
       ],
       "browser": {
@@ -7161,6 +7162,7 @@
       "actions": [],
       "errors": [
         "simulation.not_found",
+        "simulation.mark_invalid",
         "service.unavailable"
       ],
       "browser": {
@@ -14426,7 +14428,7 @@
           "nullable": false,
           "values": [],
           "format": null,
-          "item_view": null,
+          "item_view": "SimulationCheckFailure",
           "view": null
         },
         {
@@ -14458,6 +14460,42 @@
           "values": [],
           "format": null,
           "item_view": "CheckSide",
+          "view": null
+        }
+      ]
+    },
+    "SimulationCheckFailure": {
+      "name": "SimulationCheckFailure",
+      "fields": [
+        {
+          "name": "code",
+          "type": "enum",
+          "nullable": false,
+          "values": [
+            "no_side_result",
+            "too_few_events",
+            "mean_net_not_positive",
+            "hit_rate_not_above_half",
+            "mean_net_not_above_control",
+            "hit_rate_not_above_control",
+            "direction_not_three_half_years"
+          ],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "side",
+          "type": "enum",
+          "nullable": true,
+          "values": [
+            "long",
+            "short"
+          ],
+          "format": null,
+          "direction": null,
+          "item_view": null,
           "view": null
         }
       ]
@@ -16338,8 +16376,8 @@
         },
         {
           "name": "ema_stack",
-          "type": "string",
-          "nullable": false,
+          "type": "integer",
+          "nullable": true,
           "values": [],
           "format": null,
           "direction": null,
@@ -16348,8 +16386,8 @@
         },
         {
           "name": "rsi_zone",
-          "type": "string",
-          "nullable": false,
+          "type": "integer",
+          "nullable": true,
           "values": [],
           "format": null,
           "direction": null,
@@ -16428,8 +16466,8 @@
         },
         {
           "name": "atr_bucket",
-          "type": "string",
-          "nullable": false,
+          "type": "integer",
+          "nullable": true,
           "values": [],
           "format": null,
           "direction": null,
@@ -16456,8 +16494,8 @@
         },
         {
           "name": "ema_stack",
-          "type": "string",
-          "nullable": false,
+          "type": "integer",
+          "nullable": true,
           "values": [],
           "format": null,
           "direction": null,
@@ -16466,8 +16504,8 @@
         },
         {
           "name": "atr_bucket",
-          "type": "string",
-          "nullable": false,
+          "type": "integer",
+          "nullable": true,
           "values": [],
           "format": null,
           "direction": null,

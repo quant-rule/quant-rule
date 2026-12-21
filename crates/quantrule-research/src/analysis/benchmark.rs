@@ -35,7 +35,7 @@ pub(super) fn aligned_strategy_returns(input: &AnalysisInput) -> Vec<f64> {
     returns
 }
 
-pub(super) fn aligned_benchmark(input: &AnalysisInput) -> Option<(Vec<f64>, f64)> {
+pub(super) fn aligned_benchmark(input: &AnalysisInput) -> Option<(Vec<i64>, Vec<f64>, f64)> {
     let (dates, closes) = aligned_benchmark_dates(input)?;
     if closes.len() < 2 || closes[0] <= 0.0 {
         return None;
@@ -46,7 +46,7 @@ pub(super) fn aligned_benchmark(input: &AnalysisInput) -> Option<(Vec<f64>, f64)
             returns.push(pair[1] / pair[0] - 1.0);
         }
     }
-    (dates.len() >= 2).then_some((returns, closes[closes.len() - 1] / closes[0] - 1.0))
+    (dates.len() >= 2).then_some((dates, returns, closes[closes.len() - 1] / closes[0] - 1.0))
 }
 
 pub(super) fn aligned_benchmark_dates(input: &AnalysisInput) -> Option<(Vec<i64>, Vec<f64>)> {

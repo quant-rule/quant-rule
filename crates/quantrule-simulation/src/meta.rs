@@ -28,6 +28,8 @@ use crate::marks::{Mark, MarkAction, MarkQuality, Side};
 pub const MIN_CELL: usize = 30;
 /// The forward horizon of the check, in bars.
 pub const CHECK_HORIZON: usize = 20;
+/// The largest forward horizon the meta stage will label, in bars.
+pub const MAX_META_HORIZON_BARS: usize = 10_000;
 /// The round-trip cost proxy, in basis points.
 pub const COST_BPS: f64 = 6.0;
 /// How far a mark may sit from a bar timestamp, in seconds.
@@ -38,12 +40,15 @@ pub const MAX_NEAREST_SECONDS: i64 = 450;
 pub enum MetaError {
     /// A bar carried a value that is not a finite number.
     NotFinite,
+    /// The configuration is outside the documented bounds or malformed.
+    InvalidSpec(&'static str),
 }
 
 impl std::fmt::Display for MetaError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::NotFinite => formatter.write_str("a meta input is not a finite number"),
+            Self::InvalidSpec(message) => formatter.write_str(message),
         }
     }
 }
@@ -83,10 +88,14 @@ pub struct Row {
     pub mfe_50: f64,
     /// The worst excursion against, in ATR.
     pub mae_50: f64,
-    /// The EMA stack at the entry.
+    /// The EMA stack at the entry, kept for the PORT-001 fixture projection.
     pub ema_stack: String,
-    /// The RSI zone at the entry.
+    /// The EMA stack code: `-1` bear, `0` mixed, `1` bull; absent when missing.
+    pub ema_stack_code: Option<i32>,
+    /// The RSI zone at the entry, kept for the PORT-001 fixture projection.
     pub rsi_zone: String,
+    /// The RSI zone code: `-1` oversold, `0` middle, `1` overbought; absent when missing.
+    pub rsi_zone_code: Option<i32>,
     /// The RSI reading.
     pub rsi: Option<f64>,
     /// The ATR ratio.
@@ -101,8 +110,10 @@ pub struct Row {
     pub lower_wick: Option<f64>,
     /// The body ratio.
     pub body_ratio: Option<f64>,
-    /// The two-level volatility state.
+    /// The two-level volatility state, kept for the PORT-001 fixture projection.
     pub atr_bucket: String,
+    /// The ATR bucket code: `0` below 1.0, `1` at or above 1.0; absent when missing.
+    pub atr_bucket_code: Option<i32>,
 }
 
 /// One context cell.
@@ -110,10 +121,14 @@ pub struct Row {
 pub struct Cell {
     /// The side.
     pub side: Side,
-    /// The EMA stack label.
+    /// The EMA stack label, kept for the PORT-001 fixture projection.
     pub ema_stack: String,
-    /// The ATR bucket label.
+    /// The EMA stack code: `-1` bear, `0` mixed, `1` bull; absent when missing.
+    pub ema_stack_code: Option<i32>,
+    /// The ATR bucket label, kept for the PORT-001 fixture projection.
     pub atr_bucket: String,
+    /// The ATR bucket code: `0` below 1.0, `1` at or above 1.0; absent when missing.
+    pub atr_bucket_code: Option<i32>,
     /// Marks in the cell.
     pub n: usize,
     /// Mean signed forward result.
@@ -217,6 +232,21 @@ impl Config {
             min_cell: MIN_CELL,
         }
     }
+
+    /// Reject a configuration that would walk an unbounded path.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`MetaError::InvalidSpec`] when the horizon is above the
+    /// documented maximum.
+    pub fn validate(&self) -> Result<(), MetaError> {
+        if self.horizon > MAX_META_HORIZON_BARS {
+            return Err(MetaError::InvalidSpec(
+                "horizon is above the documented maximum",
+            ));
+        }
+        Ok(())
+    }
 }
 
 /// Label every entry mark by its forward path and the context at the entry.
@@ -256,7 +286,9 @@ pub fn label_marks(bundle: &Bundle, marks: &[Mark], horizon: usize) -> (Vec<Row>
             mfe_50: path.mfe_50,
             mae_50: path.mae_50,
             ema_stack: stack_label(bar.ema_stack).to_owned(),
+            ema_stack_code: bar.ema_stack,
             rsi_zone: zone_label(bar.rsi_zone).to_owned(),
+            rsi_zone_code: bar.rsi_zone,
             rsi: bar.rsi,
             atr_ratio: bar.atr_ratio,
             adx: bar.adx,
@@ -265,6 +297,7 @@ pub fn label_marks(bundle: &Bundle, marks: &[Mark], horizon: usize) -> (Vec<Row>
             lower_wick: bar.lower_wick,
             body_ratio: bar.body_ratio,
             atr_bucket: atr_bucket(bar.atr_ratio).to_owned(),
+            atr_bucket_code: atr_bucket_code(bar.atr_ratio),
         });
     }
     (rows, unmatched)
@@ -304,12 +337,15 @@ pub fn nearest_bar(bars: &[Bar], moment: i64, max_distance: i64) -> Option<usize
 /// The forward path of an entry, or `None` when the horizon cannot be measured.
 #[must_use]
 pub fn forward_path(bars: &[Bar], index: usize, side: Side, horizon: usize) -> Option<ForwardPath> {
+    if horizon > MAX_META_HORIZON_BARS {
+        return None;
+    }
     let entry = bars.get(index)?;
     let atr = entry.atr?;
     if !atr.is_finite() || atr <= 0.0 {
         return None;
     }
-    let end = (index + horizon).min(bars.len().checked_sub(1)?);
+    let end = index.checked_add(horizon)?.min(bars.len().checked_sub(1)?);
     if end <= index {
         return None;
     }
@@ -344,6 +380,14 @@ pub fn atr_bucket(value: Option<f64>) -> &'static str {
     }
 }
 
+fn atr_bucket_code(value: Option<f64>) -> Option<i32> {
+    match value {
+        None => None,
+        Some(value) if value >= 1.0 => Some(1),
+        Some(_) => Some(0),
+    }
+}
+
 /// Group the labelled entries by side, EMA stack, and ATR bucket.
 #[must_use]
 pub fn cell_table(rows: &[Row]) -> Vec<Cell> {
@@ -366,7 +410,9 @@ pub fn cell_table(rows: &[Row]) -> Vec<Cell> {
             Some(Cell {
                 side: first.side,
                 ema_stack: stack,
+                ema_stack_code: first.ema_stack_code,
                 atr_bucket: bucket,
+                atr_bucket_code: first.atr_bucket_code,
                 n: group.len(),
                 mean_return: mean(&returns)?,
                 hit_rate: hit_rate(&returns)?,
@@ -436,7 +482,8 @@ fn check_rows(
         let Some(ratio) = bar.atr_ratio else {
             continue;
         };
-        if cell.ema_stack == stack_label(Some(stack)) && cell.atr_bucket == atr_bucket(Some(ratio))
+        if cell.ema_stack_code == Some(stack)
+            && cell.atr_bucket_code == atr_bucket_code(Some(ratio))
         {
             filtered.push(row);
         }
@@ -493,6 +540,7 @@ pub fn evaluate(bars: &[Bar], cell: &Cell, from: i64, to: i64) -> Result<Check, 
 ///
 /// Returns [`MetaError`] when a bar carries a non-finite number.
 pub fn build(bundle: &Bundle, marks: &[Mark], config: &Config) -> Result<MetaResult, MetaError> {
+    config.validate()?;
     validate_bars(&bundle.bars)?;
     let (all_rows, unmatched) = label_marks(bundle, marks, config.horizon);
     let rows: Vec<Row> = all_rows

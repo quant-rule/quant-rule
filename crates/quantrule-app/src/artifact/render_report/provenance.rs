@@ -29,6 +29,8 @@ pub struct Provenance<'a> {
     pub first_open_time: Option<i64>,
     /// The last actual chart bar's open time.
     pub last_open_time: Option<i64>,
+    /// The declared canonical timestamp convention.
+    pub timestamp_convention: &'a str,
     /// The config file names, as written.
     pub config_files: &'a [String],
     /// The resolved engine configuration values.
@@ -63,6 +65,7 @@ pub fn bytes(provenance: &Provenance<'_>) -> io::Result<Vec<u8>> {
             "first_open_time": provenance.first_open_time,
             "last_open_time": provenance.last_open_time,
         },
+        "timestamp_convention": provenance.timestamp_convention,
         "config_files": provenance.config_files,
         "config": provenance.config,
         "artifacts": provenance.artifacts,

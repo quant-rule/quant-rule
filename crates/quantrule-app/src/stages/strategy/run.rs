@@ -292,6 +292,8 @@ fn run_bundle(
         bundle.contains_timeframe(timeframe)
     })?;
     let execution = u64::from(config.execution_timeframe.seconds());
+    let execution_interval = i64::try_from(execution).unwrap_or(i64::MAX);
+    let timestamp_convention = bundle.timestamp_convention();
     let bars = bundle
         .bars(execution)
         .ok_or(StrategyRunError::MissingTimeframe {
@@ -339,8 +341,9 @@ fn run_bundle(
         let record = decision_record(&config, &input, position, decision, row.atr);
         counts.observe(decision);
         records.push(record);
-        first_open_time.get_or_insert(row.timestamp);
-        last_open_time = Some(row.timestamp);
+        first_open_time
+            .get_or_insert(timestamp_convention.bar_start(row.timestamp, execution_interval));
+        last_open_time = Some(timestamp_convention.bar_start(row.timestamp, execution_interval));
         match decision {
             Decision::Enter(entry) => {
                 // The coupled execution fills at the next open. The stage

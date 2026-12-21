@@ -5,6 +5,7 @@
 //! and a published series cannot disagree.
 
 use crate::bucket::Bucket;
+use crate::metadata::TimestampConvention;
 use crate::time::{TimestampError, is_supported_timestamp};
 use crate::timeframe_set::{check_m1_alignment, series_position};
 use crate::{Candle, CandleError, CandleValues, Timeframe, TimeframeError, WindowError};
@@ -28,16 +29,28 @@ pub struct LadderWriter {
     buckets: [Option<Bucket>; 4],
     last_timestamp: Option<i64>,
     finished: bool,
+    timestamp_convention: TimestampConvention,
 }
 
 impl LadderWriter {
-    /// Creates an empty writer.
+    /// Creates an empty writer with the legacy open timestamp convention.
     #[must_use]
     pub fn new() -> Self {
         Self {
             buckets: [None; 4],
             last_timestamp: None,
             finished: false,
+            timestamp_convention: TimestampConvention::Open,
+        }
+    }
+
+    /// Creates an empty writer for source rows with an explicit timestamp
+    /// convention.
+    #[must_use]
+    pub fn with_convention(convention: TimestampConvention) -> Self {
+        Self {
+            timestamp_convention: convention,
+            ..Self::new()
         }
     }
 
@@ -73,7 +86,8 @@ impl LadderWriter {
         emit(LadderEmission::Bar(Timeframe::M1, values));
 
         for (index, timeframe) in Timeframe::DERIVED.iter().enumerate() {
-            let bucket_start = timeframe.bucket_start(values.timestamp);
+            let source_bar_start = self.timestamp_convention.bar_start(values.timestamp, 60);
+            let bucket_start = timeframe.bucket_start(source_bar_start);
             let transition =
                 self.buckets[index].is_some_and(|bucket| bucket.start() != bucket_start);
             if transition && let Some(bucket) = self.buckets[index].take() {
@@ -85,7 +99,10 @@ impl LadderWriter {
                         TimeframeError::VolumeOverflow { bucket_start }
                     }
                 })?,
-                None => self.buckets[index] = Some(Bucket::new(*timeframe, values)),
+                None => {
+                    self.buckets[index] =
+                        Some(Bucket::new(*timeframe, values, self.timestamp_convention));
+                }
             }
         }
         Ok(())
@@ -154,8 +171,9 @@ impl LadderWriter {
         // mutates a bucket or emits a bar. A rejected row then leaves both the
         // writer and the LadderSummary exactly as they were.
         for (index, timeframe) in Timeframe::DERIVED.iter().enumerate() {
+            let source_bar_start = self.timestamp_convention.bar_start(values.timestamp, 60);
             if let Some(bucket) = self.buckets[index]
-                && bucket.start() == timeframe.bucket_start(values.timestamp)
+                && bucket.start() == timeframe.bucket_start(source_bar_start)
             {
                 let mut candidate = bucket;
                 candidate.push(values).map_err(|error| match error {
@@ -252,16 +270,30 @@ pub struct LadderSummary {
     writer: LadderWriter,
     series: [TimeframeCoverage; 5],
     last_timestamp: Option<i64>,
+    timestamp_convention: TimestampConvention,
 }
 
 impl LadderSummary {
-    /// Creates an empty summary.
+    /// Creates an empty summary with the legacy open timestamp convention.
     #[must_use]
     pub fn new() -> Self {
         Self {
             writer: LadderWriter::new(),
             series: Timeframe::ALL.map(TimeframeCoverage::new),
             last_timestamp: None,
+            timestamp_convention: TimestampConvention::Open,
+        }
+    }
+
+    /// Creates an empty summary for source rows with an explicit timestamp
+    /// convention.
+    #[must_use]
+    pub fn with_convention(convention: TimestampConvention) -> Self {
+        Self {
+            writer: LadderWriter::with_convention(convention),
+            series: Timeframe::ALL.map(TimeframeCoverage::new),
+            last_timestamp: None,
+            timestamp_convention: convention,
         }
     }
 
@@ -275,9 +307,11 @@ impl LadderSummary {
         // summary, record a gap, or leave a partial bucket behind.
         self.writer.validate(values)?;
         if let Some(previous) = self.last_timestamp {
+            let previous_start = self.timestamp_convention.bar_start(previous, 60);
+            let current_start = self.timestamp_convention.bar_start(values.timestamp, 60);
             for timeframe in Timeframe::ALL {
-                let previous_bucket = timeframe.bucket_start(previous);
-                let current_bucket = timeframe.bucket_start(values.timestamp);
+                let previous_bucket = timeframe.bucket_start(previous_start);
+                let current_bucket = timeframe.bucket_start(current_start);
                 if current_bucket > previous_bucket {
                     let step = i64::from(timeframe.seconds());
                     let missing = u64::try_from((current_bucket - previous_bucket) / step - 1)
@@ -426,6 +460,40 @@ mod tests {
         assert_eq!(summary.coverage(Timeframe::M15).bars, 0);
         assert_eq!(summary.coverage(Timeframe::H1).bars, 0);
         assert_eq!(summary.coverage(Timeframe::H4).bars, 0);
+    }
+
+    #[test]
+    fn a_close_convention_ladder_emits_close_timestamps() {
+        let mut writer = LadderWriter::with_convention(TimestampConvention::Close);
+        let mut emissions = Vec::new();
+        for offset in 1..=10_i64 {
+            writer
+                .push(values(offset), &mut |emission| emissions.push(emission))
+                .expect("candle");
+        }
+        writer.finish(&mut |emission| emissions.push(emission));
+        let m5: Vec<_> = emissions
+            .iter()
+            .filter_map(|emission| match emission {
+                LadderEmission::Bar(Timeframe::M5, values) => Some(values.timestamp),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(m5, vec![BASE + 5 * 60, BASE + 10 * 60]);
+        let mut summary = LadderSummary::with_convention(TimestampConvention::Close);
+        for offset in 1..=10_i64 {
+            summary.push(values(offset)).expect("candle");
+        }
+        summary.finish();
+        assert_eq!(summary.coverage(Timeframe::M5).bars, 2);
+        assert_eq!(
+            summary.coverage(Timeframe::M5).first_bar,
+            Some(BASE + 5 * 60)
+        );
+        assert_eq!(
+            summary.coverage(Timeframe::M5).last_bar,
+            Some(BASE + 10 * 60)
+        );
     }
 
     #[test]

@@ -15,8 +15,8 @@ use std::io::{self, BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 
 use quantrule_data::{
-    CandleError, CandleWindow, RawCandle, SourceCadence, TimeframeError, TimeframeSet, WindowError,
-    format_utc_timestamp, parse_utc_timestamp,
+    CandleError, CandleWindow, RawCandle, SourceCadence, TimeframeError, TimeframeSet,
+    TimestampConvention, WindowError, format_utc_timestamp, parse_utc_timestamp,
 };
 
 use crate::date::DateBounds;
@@ -413,6 +413,25 @@ pub fn load_timeframes_with_limit(
     limit: usize,
 ) -> Result<TimeframeSet, SourceError> {
     load_timeframe_set(path, TimeframeSet::with_limit(limit), Some(bounds))
+}
+
+/// Loads an M1 CSV into a bounded set with an explicit timestamp convention.
+///
+/// # Errors
+///
+/// Returns a [`SourceError`] for the same reasons as [`load_timeframes`], and
+/// when the input exceeds `limit`.
+pub fn load_timeframes_with_limit_and_convention(
+    path: &Path,
+    bounds: DateBounds,
+    limit: usize,
+    convention: TimestampConvention,
+) -> Result<TimeframeSet, SourceError> {
+    load_timeframe_set(
+        path,
+        TimeframeSet::with_limit_and_convention(limit, convention),
+        Some(bounds),
+    )
 }
 
 fn load_timeframe_set(

@@ -169,9 +169,9 @@ Rules:
 - Create refuses a bundle that is not `model:price-core@2026-12-13`/`2026-12-17.2` or leaves `strategy_dev` 2018–2022; the detail names data, model, registry, and partition.
 - `sim_id` is server-assigned; the client never supplies it.
 - `marked_time_utc` is assigned by the server; the client clock is untrusted.
-- `series` returns numbers and codes only. The client maps codes to words.
-- A mark is validated against the window's bar range and the event availability
-  bar; a duplicate identity is an upsert, and a mark after a decision is `simulation.locked`.
+- `series`/`meta`/`check` publish numeric codes and structured failure codes; clients map codes to words.
+- A mark is validated against the window's bar range and availability bar; duplicates upsert, and a decided run is `simulation.locked`.
+- `allowed_actions` offers `mark`/`unmark`/`oracle` only after selection (unmark needs a human mark); missing selection is `simulation.mark_invalid`.
 - `oracle` and `check` are synchronous and idempotent: the same inputs digest
   yields the same output. A decision is terminal: the first wins and a later one is `simulation.locked`.
 - No simulation endpoint can write into a run artifact or read a strategy.

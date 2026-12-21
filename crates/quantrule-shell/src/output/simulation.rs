@@ -5,6 +5,8 @@ use std::io::{self, Write};
 use quantrule_api::{SimulationStatus, SimulationSummary};
 use serde_json::Value;
 
+use super::labels_generated::{atr_bucket_label, ema_stack_label, rsi_zone_label};
+
 /// Render the simulation table.
 pub(crate) fn simulation_list(
     writer: &mut dyn Write,
@@ -256,13 +258,14 @@ pub(crate) fn simulation_check(writer: &mut dyn Write, value: &Value) -> io::Res
         field("positive_half_years")
     )?;
     writeln!(writer, "passed: {}", field("passed"))?;
+    let thresholds = value.get("thresholds");
     for failure in value
         .get("failures")
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
     {
-        writeln!(writer, "failure: {}", failure.as_str().unwrap_or("-"))?;
+        writeln!(writer, "failure: {}", failure_text(failure, thresholds))?;
     }
     for side in value
         .get("sides")
@@ -400,12 +403,12 @@ pub(crate) fn simulation_meta(writer: &mut dyn Write, value: &Value) -> io::Resu
             text(row.get("return_50")),
             text(row.get("mfe_50")),
             text(row.get("mae_50")),
-            text(row.get("ema_stack")),
-            text(row.get("rsi_zone")),
+            code_label(row.get("ema_stack"), ema_stack_label),
+            code_label(row.get("rsi_zone"), rsi_zone_label),
             text(row.get("rsi")),
             text(row.get("atr_ratio")),
             text(row.get("adx")),
-            text(row.get("atr_bucket"))
+            code_label(row.get("atr_bucket"), atr_bucket_label)
         )?;
     }
     for cell in value
@@ -418,8 +421,8 @@ pub(crate) fn simulation_meta(writer: &mut dyn Write, value: &Value) -> io::Resu
             writer,
             "cell side={} ema_stack={} atr_bucket={} n={} mean_return={} hit_rate={} mean_mfe={} mean_mae={}",
             text(cell.get("side")),
-            text(cell.get("ema_stack")),
-            text(cell.get("atr_bucket")),
+            code_label(cell.get("ema_stack"), ema_stack_label),
+            code_label(cell.get("atr_bucket"), atr_bucket_label),
             text(cell.get("n")),
             text(cell.get("mean_return")),
             text(cell.get("hit_rate")),
@@ -435,8 +438,8 @@ pub(crate) fn simulation_meta(writer: &mut dyn Write, value: &Value) -> io::Resu
             writer,
             "candidate: side={} ema_stack={} atr_bucket={} n={} mean_return={}",
             text(candidate.get("side")),
-            text(candidate.get("ema_stack")),
-            text(candidate.get("atr_bucket")),
+            code_label(candidate.get("ema_stack"), ema_stack_label),
+            code_label(candidate.get("atr_bucket"), atr_bucket_label),
             text(candidate.get("n")),
             text(candidate.get("mean_return"))
         )?,
@@ -467,6 +470,50 @@ fn text(value: Option<&Value>) -> String {
     }
 }
 
+fn code_label(value: Option<&Value>, label: fn(i32) -> &'static str) -> String {
+    match value {
+        None | Some(Value::Null) => String::from("—"),
+        Some(value) => value
+            .as_i64()
+            .and_then(|code| i32::try_from(code).ok())
+            .map_or_else(|| String::from("unknown"), |code| label(code).to_owned()),
+    }
+}
+
+fn failure_text(failure: &Value, thresholds: Option<&Value>) -> String {
+    let min_events = thresholds
+        .and_then(|value| value.get("min_events"))
+        .and_then(Value::as_u64)
+        .unwrap_or(30);
+    let min_half_years = thresholds
+        .and_then(|value| value.get("min_positive_half_years"))
+        .and_then(Value::as_u64)
+        .unwrap_or(3);
+    let code = failure.get("code").and_then(Value::as_str).unwrap_or("");
+    let message = match code {
+        "no_side_result" => String::from("the check produced no side result"),
+        "too_few_events" => {
+            format!("fewer than {min_events} non-overlapping events")
+        }
+        "mean_net_not_positive" => String::from("the filtered mean net is not positive"),
+        "hit_rate_not_above_half" => String::from("the filtered hit rate is not above 50%"),
+        "mean_net_not_above_control" => {
+            String::from("the filtered set does not beat the control mean")
+        }
+        "hit_rate_not_above_control" => {
+            String::from("the filtered set does not beat the control hit rate")
+        }
+        "direction_not_three_half_years" => {
+            format!("the direction does not hold in {min_half_years} half-years")
+        }
+        other => format!("unknown({other})"),
+    };
+    match failure.get("side").and_then(Value::as_str) {
+        Some(side) => format!("{side}: {message}"),
+        None => message,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -489,7 +536,7 @@ mod tests {
             "control_hit_rate": null,
             "positive_half_years": null,
             "passed": false,
-            "failures": ["long: fewer than 30 non-overlapping events"],
+            "failures": [{ "code": "too_few_events", "side": "long" }],
             "verdict": "underpowered",
             "sides": [
                 { "side": "long", "verdict": "underpowered", "filter": {} }
@@ -501,6 +548,10 @@ mod tests {
         assert!(text.contains("mean_net: none"), "{text}");
         assert!(text.contains("positive_half_years: none"), "{text}");
         assert!(text.contains("control_mode: \"event\""), "{text}");
+        assert!(
+            text.contains("failure: long: fewer than 30 non-overlapping events"),
+            "{text}"
+        );
     }
 
     #[test]
@@ -524,6 +575,15 @@ mod tests {
                 text.lines().any(|line| line.starts_with("side ")),
                 "a side verdict is missing: {text}"
             );
+            if payload["failures"]
+                .as_array()
+                .is_some_and(|failures| !failures.is_empty())
+            {
+                assert!(
+                    text.lines().any(|line| line.starts_with("failure: ")),
+                    "a structured failure was not mapped: {text}"
+                );
+            }
         }
     }
 }

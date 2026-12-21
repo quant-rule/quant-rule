@@ -4,7 +4,7 @@ use quantrule_app::artifact::render_report;
 use quantrule_app::pipeline::{
     model_run_from_set_with_ladder, model_run_from_set_with_ladder_scoped, model_scope_for_model_id,
 };
-use quantrule_data::{Timeframe, TimeframeSet};
+use quantrule_data::{Timeframe, TimeframeSet, TimestampConvention};
 use quantrule_model::report::{FlatReport, FlatTimeframe};
 
 use crate::model::ModelConfig;
@@ -63,7 +63,8 @@ pub fn compute_full(
     data_version: &str,
 ) -> Result<Computed, ModelError> {
     let ladder = resolve_ladder(config, requested)?;
-    let report = report_for(set, config, &ladder);
+    let convention = convention_for(config)?;
+    let report = report_for(set, config, &ladder, convention);
     render(&report, &ladder, config, data_version)
 }
 
@@ -79,9 +80,10 @@ pub fn compute_sharded(
     data_version: &str,
 ) -> Result<Computed, ModelError> {
     let ladder = resolve_ladder(config, requested)?;
+    let convention = convention_for(config)?;
     let shards = ladder
         .iter()
-        .map(|timeframe| report_for(set, config, &[*timeframe]));
+        .map(|timeframe| report_for(set, config, &[*timeframe], convention));
     let report = merge_reports(shards);
     render(&report, &ladder, config, data_version)
 }
@@ -126,7 +128,20 @@ fn resolve_ladder(
     Ok(ladder)
 }
 
-fn report_for(set: &TimeframeSet, config: &ModelConfig, ladder: &[Timeframe]) -> FlatReport {
+fn convention_for(config: &ModelConfig) -> Result<TimestampConvention, ModelError> {
+    config
+        .data
+        .canonical_metadata()
+        .map(|metadata| metadata.timestamp_convention)
+        .map_err(|error| ModelError::Config(error.to_string()))
+}
+
+fn report_for(
+    set: &TimeframeSet,
+    config: &ModelConfig,
+    ladder: &[Timeframe],
+    convention: TimestampConvention,
+) -> FlatReport {
     let run = match model_scope_for_model_id(config.model_id.as_deref()) {
         Some(scope) => model_run_from_set_with_ladder_scoped(set, ladder, &config.model, &scope),
         None => model_run_from_set_with_ladder(set, ladder, &config.model),
@@ -135,7 +150,12 @@ fn report_for(set: &TimeframeSet, config: &ModelConfig, ladder: &[Timeframe]) ->
         .iter()
         .map(|timeframe| u64::from(timeframe.seconds()))
         .collect();
-    FlatReport::compute_with_session(&run, &seconds, &config.data.session)
+    FlatReport::compute_with_session_and_convention(
+        &run,
+        &seconds,
+        &config.data.session,
+        convention,
+    )
 }
 
 fn render(
@@ -233,7 +253,10 @@ mod tests {
         ladder: &[Timeframe],
         shards: &[Vec<Timeframe>],
     ) -> Computed {
-        let reports = shards.iter().map(|shard| report_for(set, config, shard));
+        let convention = convention_for(config).expect("valid convention");
+        let reports = shards
+            .iter()
+            .map(|shard| report_for(set, config, shard, convention));
         let report = merge_reports(reports);
         render(&report, ladder, config, "sha256:test").expect("render")
     }
@@ -276,9 +299,10 @@ mod tests {
         let config = config();
         let set = fixture_set();
         let ladder = resolve_ladder(&config, None).expect("ladder");
+        let convention = convention_for(&config).expect("valid convention");
         let shards: Vec<FlatReport> = chunks(&ladder, 4)
             .iter()
-            .map(|shard| report_for(&set, &config, shard))
+            .map(|shard| report_for(&set, &config, shard, convention))
             .collect();
         let merged = render(
             &merge_reports(shards.clone()),

@@ -409,7 +409,7 @@ pub(super) fn add_risk_adjusted_metrics(
 
 pub(super) fn add_benchmark_metrics(builder: &mut Builder, input: &AnalysisInput, daily: &[f64]) {
     let aligned = aligned_benchmark(input);
-    let Some((benchmark_daily, benchmark_total)) = aligned else {
+    let Some((_dates, benchmark_daily, benchmark_total)) = aligned else {
         for (id, unit, direction) in [
             ("benchmark_return", "fraction", "higher"),
             ("excess_return", "fraction", "higher"),

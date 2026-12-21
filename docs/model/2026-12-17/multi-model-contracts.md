@@ -44,6 +44,9 @@ and no forward fill, with exact common closed-timestamp alignment and
 Lifecycle admission rather than silently aligned. Cross-asset alignment pins
 timestamp convention, availability, exchange calendars, missing observations,
 staleness, universe membership, and corporate-action/futures-roll treatment.
+Panel runs require exactly the declared `panel_instruments` set; `SpecRun::compute`
+rebuilds the panel in declared leader-first order and rejects missing or extra
+instruments, so caller order cannot change cross-asset readings or events.
 
 The executable path reads existing canonical candle data and preserves its
 timestamp/availability fields; it adds no data source and no ingestion change.
@@ -59,7 +62,9 @@ timestamp/availability fields; it adds no data source and no ingestion change.
 - Ichimoku spans (Senkou forward, Chikou backward) use calculation availability,
   never displayed chart coordinates.
 - Intrabar target/invalidation ambiguity returns unknown/ambiguous unless a
-  pre-registered conservative rule resolves it.
+  pre-registered conservative rule resolves it. The flat report and v1 spec
+  event projections consume `all_events()`, including promoted session events,
+  so their counts and conditions match `events.csv` and the strategy snapshot.
 - Historical/extreme risk indicators are named as historical constructs; they
   are never forward tail forecasts.
 - Time-of-day and calendar baselines specify reference window, eligible count,

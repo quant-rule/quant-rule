@@ -320,7 +320,7 @@ pub(super) fn add_return_metrics(
         .iter()
         .filter_map(|month| month.return_fraction)
         .collect();
-    let year_values: Vec<f64> = yearly_returns(&input.equity)
+    let year_values: Vec<f64> = yearly_returns(&input.equity, input.costs.initial_cash)
         .iter()
         .filter_map(|year| year.return_fraction)
         .collect();

@@ -49,10 +49,14 @@ The grid is finite and anchored multiplicative with nominal multiplier `1.0025`.
 Mathematical indices are signed; the anchor `1.0` has index zero and need not be
 the first boundary. Registered boundaries are `B(k) = Q(A * r^k)` for the signed
 range `k_min..=k_max`, generated with deterministic quantization `Q` and frozen
-before evaluation. Bins are `[B(k), B(k+1))`; the supported domain is
+before evaluation. Each boundary is computed directly from the anchor with
+deterministic binary64 multiplication for positive indices and one division for
+negative indices, followed by one quantization; it is never quantized from a
+neighbouring boundary. Bins are `[B(k), B(k+1))`; the supported domain is
 `[P_min, P_max)`. Storage positions are zero-based (`j = k - k_min`) and are not
 mathematical indices. The signed span is limited to at most 1,000,000
-boundaries; a larger range is rejected before allocation.
+boundaries, and the anchor generation distance `max(|k_min|, |k_max|)` is
+limited to 1,000,000 before allocation or iteration; a larger range is rejected.
 
 Runtime lookup compares a quantized price with frozen boundaries. No runtime
 logarithm is permitted. The representative of bin `k` is `Q((B(k)+B(k+1))/2)`
@@ -143,6 +147,12 @@ combination is reporting-only and names its timeframe and grid sources. The
 shared read API uses schema `quantrule.elpm-report/v1`; the model service flat
 report embeds the summary variant under schema `quantrule.elpm-flat-report/v1`
 with a `distribution.ndjson` reference and no inline distribution.
+
+ELPM publishes three distinct code spaces registered in
+`docs/registry/indicators.json`: `elpm_unavailable_reasons` (1–7),
+`elpm_distribution_coverage` (1 complete, 2 partial), and `elpm_sides` (1 long,
+2 short). Both clients map these codes through generated label tables; the
+shell human output and browser panel never hand-code ELPM labels.
 
 All initial outputs are diagnostic. Only accepted claims belonging to selected
 model lines may enter strategy validation. No threshold-crossing event exists in

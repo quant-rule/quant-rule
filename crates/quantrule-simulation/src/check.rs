@@ -670,9 +670,7 @@ pub fn build_from_rows(
     model_version: &str,
     registry_version: &str,
 ) -> Result<CheckRecord, CheckError> {
-    if config.sides.is_empty() {
-        return Err(CheckError::NoSides);
-    }
+    config.validate()?;
     let mut results = Vec::with_capacity(config.sides.len());
     for (side, filter) in &config.sides {
         results.push(check_side(
@@ -738,6 +736,7 @@ pub fn build(
     config: &CheckConfig,
     catalog: &Catalog,
 ) -> Result<CheckRecord, CheckError> {
+    config.validate()?;
     let rows = event_rows(
         bundle,
         config.event_code,

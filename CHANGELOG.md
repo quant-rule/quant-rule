@@ -18,6 +18,17 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Fixed
+
+- `run charts` refuses absolute, `.`, `..`, traversal, symlink, file, and non-empty directory targets before any gateway request, extracts through a fresh staging directory, and prints the run id in human output.
+- ELPM grid validation bounds the anchor generation distance `max(|k_min|, |k_max|)` before iteration, so a small span far from the anchor is rejected promptly, and registered boundaries follow the contracted direct `B(k) = Q(A * r^k)` formula instead of recursive quantization.
+- Model bundle cache keys now include the producing image identity, and cached artifacts are hash-verified and repaired on mismatch; ELPM unavailable-reason, distribution-coverage, and side code maps are registered in the indicator registry and generate both the shell and browser label tables.
+- Model spec panel computation now rebuilds the panel in declared order and rejects extra instruments; measured-move invalidation counts equality at the origin as an ambiguous touch; promoted session events feed flat-report and v1-spec projections; POC-cross uses strict crossings with the crossing direction.
+- Close-timestamp datasets aggregate M1 rows into higher-timeframe bars by interval start with close timestamps and availability, select strategy context bars by their close under the declared convention, and compute report, provenance, and session-coverage open times from `bar_start`; model bundles record `timestamp_convention` and refuse to merge mismatched conventions.
+- First monthly and yearly analytics returns now compare period-end equity with `initial_cash` instead of peak equity, and trade-to-regime attribution maps each entry day to the causal trailing-regime offset `i - REGIME_WINDOW`, skipping entries before the 20-day warmup.
+- Simulation UTC parsing validates calendar dates and unsigned clock fields, accepts documented offset-less forms as UTC, and exit/meta/check entry points refuse horizons above their documented maxima with checked arithmetic instead of panicking.
+- Simulation meta/check responses publish numeric EMA-stack, RSI-zone, and ATR-bucket codes and structured check failure codes mapped by both clients through generated label tables; draft runs advertise mark/unmark/oracle only after selection, and a missing selection returns `simulation.mark_invalid`.
+
 ### Changed
 
 - Whole-project refactor: split oversized modules along capability seams, made the artifact-column contract registry-checked, extended the file-size gate to non-generated browser source, moved SVG chart rendering out of the research analysis module, and removed the shell contract dead-code allowance and unused generated fields. No command, artifact, numeric, or browser behavior changed.

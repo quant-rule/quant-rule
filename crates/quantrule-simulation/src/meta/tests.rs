@@ -114,7 +114,11 @@ fn label_marks_labels_entries_and_skips_exits() {
     assert_eq!(unmatched, 0);
     assert_eq!(rows[0].quality, MarkQuality::Good);
     assert_eq!(rows[0].ema_stack, "bull");
+    assert_eq!(rows[0].ema_stack_code, Some(1));
+    assert_eq!(rows[0].rsi_zone, "middle");
+    assert_eq!(rows[0].rsi_zone_code, Some(0));
     assert_eq!(rows[0].atr_bucket, "ge1");
+    assert_eq!(rows[0].atr_bucket_code, Some(1));
 }
 
 #[test]
@@ -148,7 +152,9 @@ fn the_best_cell_obeys_the_minimum() {
         Cell {
             side: Side::Long,
             ema_stack: "bull".to_owned(),
+            ema_stack_code: Some(1),
             atr_bucket: "ge1".to_owned(),
+            atr_bucket_code: Some(1),
             n: 2,
             mean_return: 0.02,
             hit_rate: 1.0,
@@ -158,7 +164,9 @@ fn the_best_cell_obeys_the_minimum() {
         Cell {
             side: Side::Short,
             ema_stack: "bear".to_owned(),
+            ema_stack_code: Some(-1),
             atr_bucket: "lt1".to_owned(),
+            atr_bucket_code: Some(0),
             n: 3,
             mean_return: -0.01,
             hit_rate: 0.0,
@@ -176,7 +184,9 @@ fn the_check_filters_by_the_cell_context() {
     let cell = Cell {
         side: Side::Long,
         ema_stack: "bull".to_owned(),
+        ema_stack_code: Some(1),
         atr_bucket: "ge1".to_owned(),
+        atr_bucket_code: Some(1),
         n: 30,
         mean_return: 0.01,
         hit_rate: 0.6,
@@ -196,7 +206,9 @@ fn an_unmarked_check_set_is_underpowered() {
     let cell = Cell {
         side: Side::Long,
         ema_stack: "bear".to_owned(),
+        ema_stack_code: Some(-1),
         atr_bucket: "lt1".to_owned(),
+        atr_bucket_code: Some(0),
         n: 30,
         mean_return: 0.01,
         hit_rate: 0.6,
@@ -266,5 +278,28 @@ fn a_non_finite_bar_is_refused() {
     assert_eq!(
         build(&bundle(bars), &[], &config),
         Err(MetaError::NotFinite)
+    );
+}
+
+#[test]
+fn an_extreme_meta_horizon_is_refused_without_panicking() {
+    let bars = bars(80);
+    assert!(forward_path(&bars, 0, Side::Long, usize::MAX).is_none());
+    assert!(forward_path(&bars, 0, Side::Long, MAX_META_HORIZON_BARS + 1).is_none());
+    let marks = [mark("chart", &at(bars[10].timestamp), Side::Long)];
+    let (rows, unmatched) = label_marks(&bundle(bars.clone()), &marks, usize::MAX);
+    assert!(rows.is_empty());
+    assert_eq!(unmatched, 1);
+
+    let config = Config::new(0, i64::MAX, 0, i64::MAX, usize::MAX);
+    assert!(matches!(config.validate(), Err(MetaError::InvalidSpec(_))));
+    assert!(matches!(
+        build(&bundle(bars), &marks, &config),
+        Err(MetaError::InvalidSpec(_))
+    ));
+    assert!(
+        Config::new(0, i64::MAX, 0, i64::MAX, MAX_META_HORIZON_BARS)
+            .validate()
+            .is_ok()
     );
 }

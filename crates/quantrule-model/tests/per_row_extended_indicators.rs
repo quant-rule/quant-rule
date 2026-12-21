@@ -679,6 +679,64 @@ fn assert_domain_indicator(
 }
 
 #[test]
+#[ignore = "regenerates the domain readings fixture deliberately"]
+fn regenerate_domain_readings_fixture() {
+    const HEADER: &str = "bar,stochastic_k,stochastic_d,cci,tsi,historical_extreme_range_ratio,adverse_close_streak,anchored_vwap,rvol_time_of_day,high_activity_limited_progress_flag,high_activity_limited_progress_direction,force_index,chaikin_oscillator,close_location_volume_pressure,price_impact_proxy,volume_per_range,confirmed_pivot_rejection,chart_pattern_code,chart_pattern_direction,equal_highs_lows_flag,equal_highs_lows_level,measured_move_target,measured_move_target_state,run_length,pullback_depth,bar_overlap_ratio,range_compression_ratio,choppiness_index,time_of_day_baseline,session_opening_gap,session_overlap,opening_range_extension,calendar_seasonality_baseline";
+    let candles = load_candles();
+    let (extended, sessions) = compute_domain(&candles);
+    let optional = |value: Option<f64>| value.map(|value| value.to_string()).unwrap_or_default();
+    let mut csv = String::from(HEADER);
+    csv.push('\n');
+    for bar in 0..candles.len() {
+        let values = [
+            bar.to_string(),
+            optional(extended.stochastic_k.get(bar)),
+            optional(extended.stochastic_d.get(bar)),
+            optional(extended.cci.get(bar)),
+            optional(extended.tsi.get(bar)),
+            optional(extended.historical_extreme_range_ratio.get(bar)),
+            optional(extended.adverse_close_streak.get(bar)),
+            optional(extended.anchored_vwap.get(bar)),
+            optional(extended.rvol_time_of_day.get(bar)),
+            optional(extended.high_activity_limited_progress_flag.get(bar)),
+            optional(extended.high_activity_limited_progress_direction.get(bar)),
+            optional(extended.force_index.get(bar)),
+            optional(extended.chaikin_oscillator.get(bar)),
+            optional(extended.close_location_volume_pressure.get(bar)),
+            optional(extended.price_impact_proxy.get(bar)),
+            optional(extended.volume_per_range.get(bar)),
+            optional(extended.confirmed_pivot_rejection.get(bar)),
+            optional(extended.chart_pattern_code.get(bar)),
+            optional(extended.chart_pattern_direction.get(bar)),
+            optional(extended.equal_highs_lows_flag.get(bar)),
+            optional(extended.equal_highs_lows_level.get(bar)),
+            optional(extended.measured_move_target.get(bar)),
+            optional(extended.measured_move_target_state.get(bar)),
+            optional(extended.run_length.get(bar)),
+            optional(extended.pullback_depth.get(bar)),
+            optional(extended.bar_overlap_ratio.get(bar)),
+            optional(extended.range_compression_ratio.get(bar)),
+            optional(extended.choppiness_index.get(bar)),
+            optional(sessions.time_of_day_baseline.get(bar)),
+            optional(sessions.session_opening_gap.get(bar)),
+            optional(sessions.session_overlap.get(bar)),
+            optional(sessions.opening_range_extension.get(bar)),
+            optional(sessions.calendar_seasonality_baseline.get(bar)),
+        ];
+        csv.push_str(&values.join(","));
+        csv.push('\n');
+    }
+    std::fs::write(
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/extended_domain_readings_golden.csv"
+        ),
+        csv,
+    )
+    .expect("the domain readings fixture is writable");
+}
+
+#[test]
 fn stochastic_row_contract() {
     assert_domain_indicator("stochastic", |e, _| {
         vec![

@@ -337,8 +337,9 @@ pub fn utc_from_seconds(seconds: i64) -> String {
 ///
 /// The accepted forms are `YYYY-MM-DD`, `YYYY-MM-DDTHH:MM`,
 /// `YYYY-MM-DDTHH:MM:SS`, optionally followed by `Z` or a `+HH:MM` / `-HH:MM`
-/// offset, and the same with a space separator and fractional seconds. This is
-/// the subset the simulation configurations and marks use.
+/// offset (a missing offset is UTC), and the same with a space separator and
+/// fractional seconds. This is the subset the simulation configurations and
+/// marks use.
 ///
 /// # Errors
 ///
@@ -355,17 +356,12 @@ pub fn parse_utc(value: &str) -> Result<i64, TimestampError> {
         .ok_or(TimestampError)?
         .parse()
         .map_err(|_| TimestampError)?;
-    let month: u32 = parts
-        .next()
-        .ok_or(TimestampError)?
-        .parse()
-        .map_err(|_| TimestampError)?;
-    let day: u32 = parts
-        .next()
-        .ok_or(TimestampError)?
-        .parse()
-        .map_err(|_| TimestampError)?;
-    if parts.next().is_some() || !(1..=12).contains(&month) || !(1..=31).contains(&day) {
+    let month = parse_digits(parts.next().ok_or(TimestampError)?)?;
+    let day = parse_digits(parts.next().ok_or(TimestampError)?)?;
+    if parts.next().is_some() || !(1..=12).contains(&month) {
+        return Err(TimestampError);
+    }
+    if day == 0 || day > days_in_month(year, month) {
         return Err(TimestampError);
     }
     let mut seconds = days_from_civil(year, month, day)
@@ -374,31 +370,41 @@ pub fn parse_utc(value: &str) -> Result<i64, TimestampError> {
     if let Some(time) = time {
         let (clock, offset) = split_offset(time)?;
         let mut fields = clock.split(':');
-        let hour: i64 = fields
-            .next()
-            .ok_or(TimestampError)?
-            .parse()
-            .map_err(|_| TimestampError)?;
-        let minute: i64 = fields
-            .next()
-            .ok_or(TimestampError)?
-            .parse()
-            .map_err(|_| TimestampError)?;
-        let second: i64 = match fields.next() {
+        let hour = parse_digits(fields.next().ok_or(TimestampError)?)?;
+        let minute = parse_digits(fields.next().ok_or(TimestampError)?)?;
+        let second = match fields.next() {
             Some(value) => {
                 let whole = value.split('.').next().ok_or(TimestampError)?;
-                whole.parse().map_err(|_| TimestampError)?
+                parse_digits(whole)?
             }
             None => 0,
         };
         if fields.next().is_some() || hour > 23 || minute > 59 || second > 59 {
             return Err(TimestampError);
         }
+        let clock_seconds = i64::from(hour) * 3_600 + i64::from(minute) * 60 + i64::from(second);
         seconds = seconds
-            .checked_add(hour * 3_600 + minute * 60 + second - offset)
+            .checked_add(clock_seconds - offset)
             .ok_or(TimestampError)?;
     }
     Ok(seconds)
+}
+
+fn parse_digits(value: &str) -> Result<u32, TimestampError> {
+    if value.is_empty() || !value.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Err(TimestampError);
+    }
+    value.parse().map_err(|_| TimestampError)
+}
+
+fn days_in_month(year: i64, month: u32) -> u32 {
+    match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) => 29,
+        2 => 28,
+        _ => 0,
+    }
 }
 
 fn split_offset(time: &str) -> Result<(&str, i64), TimestampError> {
@@ -406,32 +412,27 @@ fn split_offset(time: &str) -> Result<(&str, i64), TimestampError> {
         return Ok((clock, 0));
     }
     let bytes = time.as_bytes();
-    let index = bytes
+    let Some(index) = bytes
         .iter()
         .rposition(|byte| *byte == b'+' || *byte == b'-')
-        .ok_or(TimestampError)?;
-    // The date-time separator is consumed by the split; a leading sign is not
-    // an offset, so require at least one clock character before it.
-    if index == 0 {
+    else {
         return Ok((time, 0));
+    };
+    if index == 0 {
+        return Err(TimestampError);
     }
     let (clock, offset) = time.split_at(index);
     let sign = if offset.starts_with('+') { 1 } else { -1 };
     let mut fields = offset[1..].split(':');
-    let hours: i64 = fields
-        .next()
-        .ok_or(TimestampError)?
-        .parse()
-        .map_err(|_| TimestampError)?;
-    let minutes: i64 = fields
-        .next()
-        .ok_or(TimestampError)?
-        .parse()
-        .map_err(|_| TimestampError)?;
+    let hours = parse_digits(fields.next().ok_or(TimestampError)?)?;
+    let minutes = parse_digits(fields.next().ok_or(TimestampError)?)?;
     if fields.next().is_some() || hours > 23 || minutes > 59 {
         return Err(TimestampError);
     }
-    Ok((clock, sign * (hours * 3_600 + minutes * 60)))
+    Ok((
+        clock,
+        sign * (i64::from(hours) * 3_600 + i64::from(minutes) * 60),
+    ))
 }
 
 /// Convert days since the Unix epoch to a civil date.
@@ -557,12 +558,46 @@ mod tests {
     fn an_offset_is_applied() {
         assert_eq!(parse_utc("2018-01-01T01:00:00+01:00"), Ok(1_514_764_800));
         assert_eq!(parse_utc("2017-12-31T23:00:00-01:00"), Ok(1_514_764_800));
+        assert_eq!(parse_utc("2018-01-01T00:00:00+00:00"), Ok(1_514_764_800));
+    }
+
+    #[test]
+    fn an_offset_less_time_is_utc() {
+        let midnight = 1_514_764_800;
+        assert_eq!(parse_utc("2018-01-01T01:00"), Ok(midnight + 3_600));
+        assert_eq!(parse_utc("2018-01-01T01:00:00"), Ok(midnight + 3_600));
+        assert_eq!(parse_utc("2018-01-01 01:00"), Ok(midnight + 3_600));
+        assert_eq!(parse_utc("2018-01-01T01:00:00.500"), Ok(midnight + 3_600));
+        assert_eq!(parse_utc("2018-01-01T01:00:00.500Z"), Ok(midnight + 3_600));
     }
 
     #[test]
     fn a_malformed_timestamp_is_refused() {
         assert_eq!(parse_utc("2018-13-01"), Err(TimestampError));
         assert_eq!(parse_utc("not a date"), Err(TimestampError));
+    }
+
+    #[test]
+    fn an_impossible_calendar_date_is_refused() {
+        for text in [
+            "2018-02-31",
+            "2019-02-29",
+            "2100-02-29",
+            "2018-04-31",
+            "2018-00-01",
+            "2018-01-00",
+            "2018-01-01T01:60:00",
+            "2018-01-01T24:00:00",
+            "2018-01-01T01:00:60",
+            "2018-01-01T-1:00:00",
+            "2018-01-01T01:-1:00",
+            "2018-01-01T01:00:-1",
+            "2018-01-01T01:00:00+01:-30",
+        ] {
+            assert_eq!(parse_utc(text), Err(TimestampError), "{text}");
+        }
+        assert_eq!(parse_utc("2020-02-29"), Ok(1_582_934_400));
+        assert_eq!(parse_utc("2000-02-29"), Ok(951_782_400));
     }
 
     #[test]

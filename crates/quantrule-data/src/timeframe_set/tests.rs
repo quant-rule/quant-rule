@@ -1,7 +1,7 @@
 use super::{PartialBucket, TimeframeError, TimeframeSet};
 use crate::{
     Candle, CandleValues, DEFAULT_WINDOW, EXTENDED_SERIES, MAX_SERIES, RawCandle, Timeframe,
-    WindowError,
+    TimestampConvention, WindowError,
 };
 
 const BASE: i64 = 1_735_689_600;
@@ -799,4 +799,112 @@ fn attached_metadata_publishes_explicit_candle_availability() {
         .candle_available_at(Timeframe::H1, 0)
         .expect("available");
     assert_eq!(h1 - first, 3600 - 60);
+}
+
+#[test]
+fn close_convention_buckets_by_interval_and_publishes_close_timestamps() {
+    let mut set = TimeframeSet::with_limit_and_convention(100, TimestampConvention::Close);
+    for offset in 1..=10_i64 {
+        let close = offset as f64;
+        set.push_values(values_with(
+            minute(offset),
+            close - 0.5,
+            close + 0.5,
+            close - 0.75,
+            close,
+            Some(1.0),
+        ))
+        .expect("candle");
+    }
+    set.finish().expect("finish");
+    let m5: Vec<_> = set.series(Timeframe::M5).iter().collect();
+    assert_eq!(m5.len(), 2);
+    assert_eq!(m5[0].timestamp(), minute(5));
+    assert_eq!(m5[0].open(), 0.5);
+    assert_eq!(m5[0].close(), 5.0);
+    assert_eq!(m5[1].timestamp(), minute(10));
+    assert_eq!(m5[1].close(), 10.0);
+    assert!(set.series(Timeframe::H1).is_empty());
+
+    let metadata = crate::CanonicalMetadata::new(
+        "BTCUSDT",
+        "USDT",
+        "BTC",
+        60,
+        "close",
+        "raw",
+        "sha256:data",
+        "utc-24x7",
+        "universe-1",
+    )
+    .expect("metadata");
+    set.attach_metadata(metadata);
+    assert_eq!(set.candle_available_at(Timeframe::M1, 0), Some(minute(1)));
+    assert_eq!(set.candle_available_at(Timeframe::M5, 0), Some(minute(5)));
+    assert_eq!(set.candle_available_at(Timeframe::M5, 1), Some(minute(10)));
+}
+
+#[test]
+fn close_convention_prefix_is_causal() {
+    let mut five = TimeframeSet::with_limit_and_convention(100, TimestampConvention::Close);
+    let mut ten = TimeframeSet::with_limit_and_convention(100, TimestampConvention::Close);
+    for offset in 1..=10_i64 {
+        let values = values_at(minute(offset));
+        ten.push_values(values).expect("candle");
+        if offset <= 5 {
+            five.push_values(values).expect("candle");
+        }
+    }
+    five.finish().expect("finish");
+    ten.finish().expect("finish");
+    assert_eq!(
+        five.series(Timeframe::M5).first(),
+        ten.series(Timeframe::M5).first()
+    );
+}
+
+#[test]
+fn close_convention_builds_a_complete_h1_bar_at_its_close() {
+    let mut set = TimeframeSet::with_limit_and_convention(100, TimestampConvention::Close);
+    for offset in 1..=59_i64 {
+        set.push_values(values_at(minute(offset))).expect("candle");
+    }
+    set.finish().expect("finish");
+    assert!(set.series(Timeframe::H1).is_empty());
+    let mut set = TimeframeSet::with_limit_and_convention(100, TimestampConvention::Close);
+    for offset in 1..=60_i64 {
+        set.push_values(values_at(minute(offset))).expect("candle");
+    }
+    set.finish().expect("finish");
+    let h1 = set.series(Timeframe::H1);
+    assert_eq!(h1.len(), 1);
+    let bar = h1.first().expect("the H1 bar");
+    assert_eq!(bar.timestamp(), minute(60));
+    let metadata = crate::CanonicalMetadata::new(
+        "BTCUSDT",
+        "USDT",
+        "BTC",
+        60,
+        "close",
+        "raw",
+        "sha256:data",
+        "utc-24x7",
+        "universe-1",
+    )
+    .expect("metadata");
+    set.attach_metadata(metadata);
+    assert_eq!(set.candle_available_at(Timeframe::H1, 0), Some(minute(60)));
+}
+
+#[test]
+fn close_convention_bucketing_is_deterministic() {
+    let build = || {
+        let mut set = TimeframeSet::with_limit_and_convention(100, TimestampConvention::Close);
+        for offset in 1..=60_i64 {
+            set.push_values(values_at(minute(offset))).expect("candle");
+        }
+        set.finish().expect("finish");
+        set
+    };
+    assert_eq!(build(), build());
 }

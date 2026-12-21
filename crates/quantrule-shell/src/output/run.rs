@@ -382,13 +382,14 @@ fn metric_role(metric: &quantrule_api::AnalysisMetric) -> super::layout::Role {
 /// Render one chart export result.
 pub(crate) fn run_charts(
     writer: &mut dyn Write,
-    _run_id: &str,
+    run_id: &str,
     directory: &str,
     files: &[(String, u64)],
     color: bool,
     _profile: &str,
 ) -> io::Result<()> {
     let paint = super::layout::Painter::new(color);
+    writeln!(writer, "run_id: {run_id}")?;
     paint.status(
         writer,
         "WRITTEN",

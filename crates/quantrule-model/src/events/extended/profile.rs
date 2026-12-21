@@ -153,9 +153,9 @@ pub(super) fn profile_events(
             extended.poc.get(bar - 1),
             candles.get(bar - 1).map(Candle::close),
         ) {
-            let crossed = (previous_close - previous_poc) * (close - poc) <= 0.0
-                && (previous_close - previous_poc) != (close - poc);
-            if crossed {
+            let crossed_up = previous_close <= previous_poc && close > poc;
+            let crossed_down = previous_close >= previous_poc && close < poc;
+            if crossed_up || crossed_down {
                 push(
                     events,
                     codes::SIGNAL_PROFILE_POC_CROSS,
@@ -164,7 +164,7 @@ pub(super) fn profile_events(
                     PROFILE_SOURCE_CODE,
                     timeframe,
                     bar,
-                    if close > poc { 1 } else { -1 },
+                    if crossed_up { 1 } else { -1 },
                     Some(close),
                     Some(poc),
                 );

@@ -130,12 +130,12 @@ pub use sha256::{Sha256, sha256, sha256_hex};
 pub use signal::{SIGNAL_REQUEST_SCHEMA, SIGNAL_RESPONSE_SCHEMA, SignalRequest, SignalResponse};
 pub use simulation::{
     CreateSimulationRequest, ExitLab, ExitLabRow, ExitLabWindow, Mark, MarkAction, MarkOrigin,
-    MarkQuality, Side, SimulationCounts, SimulationDecisionKind, SimulationDecisionView,
-    SimulationDetailView, SimulationEraseResponse, SimulationId, SimulationMeta,
-    SimulationMetaCell, SimulationMetaCheck, SimulationMetaHalfYear, SimulationMetaRow,
-    SimulationMetaStats, SimulationMetaWindow, SimulationReview, SimulationReviewCell,
-    SimulationReviewPair, SimulationReviewWindow, SimulationStatus, SimulationSummary,
-    SimulationSummaryView,
+    MarkQuality, Side, SimulationCheckFailure, SimulationCheckFailureCode, SimulationCounts,
+    SimulationDecisionKind, SimulationDecisionView, SimulationDetailView, SimulationEraseResponse,
+    SimulationId, SimulationMeta, SimulationMetaCell, SimulationMetaCheck, SimulationMetaHalfYear,
+    SimulationMetaRow, SimulationMetaStats, SimulationMetaWindow, SimulationReview,
+    SimulationReviewCell, SimulationReviewPair, SimulationReviewWindow, SimulationStatus,
+    SimulationSummary, SimulationSummaryView,
 };
 pub use stage::{
     MODEL_SELECTION_MANIFEST_SCHEMA, ModelSelectionEntry, ModelSelectionManifest, StageArtifact,

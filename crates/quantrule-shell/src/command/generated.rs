@@ -2231,7 +2231,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 lookup: None,
             },
         ],
-        errors: &["simulation.not_found", "simulation.locked", "service.unavailable"],
+        errors: &["simulation.not_found", "simulation.locked", "simulation.mark_invalid", "service.unavailable"],
         browser: BrowserSpec {
             section: "simulation",
             component: "SimulationRunDetail.svelte",
@@ -2935,7 +2935,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 lookup: None,
             },
         ],
-        errors: &["simulation.not_found", "service.unavailable"],
+        errors: &["simulation.not_found", "simulation.mark_invalid", "service.unavailable"],
         browser: BrowserSpec {
             section: "simulation",
             component: "SimulationChart.svelte",

@@ -160,6 +160,66 @@ fn an_unbounded_check_horizon_is_refused() {
 }
 
 #[test]
+fn check_build_entry_points_enforce_the_horizon_limits() {
+    let mut config = CheckConfig {
+        run_id: "SIM-T".to_owned(),
+        event_code: 149,
+        from: 0,
+        to: i64::MAX,
+        from_text: "2020-01-01".to_owned(),
+        to_text: "2022-12-31".to_owned(),
+        horizon_bars: usize::MAX,
+        confirmation_bars: 0,
+        cost_bps: 6.0,
+        control: Control::Event,
+        sides: BTreeMap::from([("long".to_owned(), SideFilter::default())]),
+    };
+    let bundle = Bundle::new(900, Vec::new(), Vec::new());
+    let catalog = Catalog::new();
+    assert!(matches!(
+        build(&bundle, &config, &catalog),
+        Err(CheckError::InvalidSpec(_))
+    ));
+    assert!(matches!(
+        build_from_rows(
+            &config,
+            Rows {
+                rows: &[],
+                control_rows: None,
+                candidate_count: 0,
+                data_version: "test",
+            },
+            &catalog,
+            "M1.3",
+            "2026-11-10.2",
+        ),
+        Err(CheckError::InvalidSpec(_))
+    ));
+
+    config.horizon_bars = 20;
+    config.confirmation_bars = MAX_CONFIRMATION_BARS + 1;
+    assert!(matches!(
+        build(&bundle, &config, &catalog),
+        Err(CheckError::InvalidSpec(_))
+    ));
+    assert!(matches!(
+        build_from_rows(
+            &config,
+            Rows {
+                rows: &[],
+                control_rows: None,
+                candidate_count: 0,
+                data_version: "test",
+            },
+            &catalog,
+            "M1.3",
+            "2026-11-10.2",
+        ),
+        Err(CheckError::InvalidSpec(_))
+    ));
+}
+
+#[test]
 fn the_filter_renders_like_the_reference() {
     let filter = SideFilter {
         direction_only: Some(true),

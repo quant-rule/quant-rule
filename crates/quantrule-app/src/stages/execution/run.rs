@@ -257,10 +257,15 @@ fn run_with(
         }
     }
 
-    let set = pipeline::load_set_with_limit(
+    let metadata = config
+        .data
+        .canonical_metadata()
+        .map_err(ExecutionRunError::Config)?;
+    let set = pipeline::load_set_with_limit_and_convention(
         &config.data.source.path,
         config.data.bounds,
         config.data.max_candles,
+        metadata.timestamp_convention,
     )
     .map_err(ExecutionRunError::Source)?;
     let candles: Vec<Candle> = set.series(fill_timeframe).iter().copied().collect();

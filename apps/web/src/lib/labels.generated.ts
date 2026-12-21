@@ -186,6 +186,43 @@ export const UNAVAILABLE_REASONS: Readonly<Record<number, string>> = {
   6: "origin unconfirmed",
 };
 
+export const ELPM_UNAVAILABLE_REASONS: Readonly<Record<number, string>> = {
+  1: "window incomplete",
+  2: "volume unavailable",
+  3: "volume not convertible",
+  4: "source price out of range",
+  5: "mass overflow",
+  6: "invalid pressure",
+  7: "conservation mismatch",
+};
+
+export const ELPM_DISTRIBUTION_COVERAGE: Readonly<Record<number, string>> = {
+  1: "complete",
+  2: "partial",
+};
+
+export const ELPM_SIDES: Readonly<Record<number, string>> = {
+  1: "long",
+  2: "short",
+};
+
+export const EMA_STACK_STATES: Readonly<Record<number, string>> = {
+  "-1": "bear",
+  0: "mixed",
+  1: "bull",
+};
+
+export const RSI_ZONES: Readonly<Record<number, string>> = {
+  "-1": "oversold",
+  0: "middle",
+  1: "overbought",
+};
+
+export const ATR_BUCKETS: Readonly<Record<number, string>> = {
+  0: "lt1",
+  1: "ge1",
+};
+
 export const EVENTS: Readonly<Record<number, string>> = {
   1: "level.test",
   2: "level.cross",

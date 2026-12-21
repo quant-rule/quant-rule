@@ -93,6 +93,16 @@ explicit metadata fields; missing fields on legacy inputs are recorded as the
 documented legacy convention, never silently treated as known exchange
 metadata.
 
+M1 rows are grouped into higher-timeframe buckets by `bar_start`, and a derived
+bar is published with the convention's canonical timestamp (`bar_start` under
+open, `bar_end` under close) and `available_at` from the same convention, so a
+derived bar is never available before its last M1 input closes. Strategy context
+alignment selects only bars whose `bar_end` is at or before the execution bar's
+`bar_end`. Flat report `first_open_time`, `last_open_time`, and
+`latest.open_time`, provenance actual-period times, and session coverage use
+`bar_start`. Model bundle provenance records `timestamp_convention`; merging
+bundles with different conventions fails closed.
+
 ## 5. Data splitting and allocation policy (D6 preparation)
 
 - Chronological splits use common boundaries across the entire panel, never

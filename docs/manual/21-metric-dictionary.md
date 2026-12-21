@@ -76,8 +76,11 @@ statistical or fitted field. The contract is
 Risk-free `0`, confidence `95%`, bootstrap `5000`, Monte Carlo `5000`, seed `0`,
 CAGR over calendar days, risk metrics annualized from observed return frequency,
 historical VaR/CVaR, benchmark close-to-close with no costs, regime rule trailing
-20-day return ±2% and median 20-day volatility. The response carries the actual
-period, observed annualization, benchmark basis, regime rule, and seed.
+20-day return ±2% and median 20-day volatility. The first UTC month and year
+return compare period-end equity with `initial_cash`; later periods compare with
+the prior period-end equity, and a trade's regime is the entry-day trailing
+regime with entries before the 20-day warmup excluded. The response carries the
+actual period, observed annualization, benchmark basis, regime rule, and seed.
 
 ## Explicitly unavailable
 

@@ -98,7 +98,7 @@ export const CHECK = {
   control_hit_rate: 0.51,
   positive_half_years: 4,
   passed: true,
-  failures: [] as string[],
+  failures: [] as Array<{ code: string; side?: "long" | "short" | null }>,
   verdict: "survives",
   thresholds: { min_events: 30, min_positive_half_years: 3 },
   sides: [
@@ -382,8 +382,8 @@ export async function installServer(
                 return_50: 0.0125,
                 mfe_50: 1.5,
                 mae_50: 0.5,
-                ema_stack: "bull",
-                rsi_zone: "middle",
+                ema_stack: 1,
+                rsi_zone: 0,
                 rsi: 55,
                 atr_ratio: 1,
                 adx: 22,
@@ -391,7 +391,7 @@ export async function installServer(
                 upper_wick: 0.2,
                 lower_wick: 0.1,
                 body_ratio: 0.7,
-                atr_bucket: "ge1",
+                atr_bucket: 1,
               }]
             : [],
           unmatched: 0,
