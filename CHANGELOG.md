@@ -24,6 +24,7 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- `tools/soak.sh` defaults to the 48-hour release gate and labels longer runs as non-goal samples, matching ADR-PC-001.
 - `deploy/v3/dr/scratch.sh` creates the scratch Compose env file before applying its mode, and `tools/restore.sh` runs `db-bootstrap` on a fresh target so restore after `make reset` has the four databases and roles.
 - The manager-quorum metric counts only Ready Swarm managers; remote copy scripts stage writes with `set -eu` and fail non-zero on a failed copy; and v2 queue URLs percent-encode the queue username and password.
 - `run charts` refuses absolute, `.`, `..`, traversal, symlink, file, and non-empty directory targets before any gateway request, extracts through a fresh staging directory, and prints the run id in human output.

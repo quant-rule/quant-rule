@@ -3,12 +3,13 @@
 #
 # Each cycle cycles the model/backtest worker count, submits one fixed v4
 # verification run, checks the canonical digest, and samples health, queue
-# depth, PostgreSQL connections, disk, and memory. The default is the 72-hour
-# release gate; a shorter duration is a sample, not the gate.
+# depth, PostgreSQL connections, disk, and memory. The default is the 48-hour
+# release gate; a shorter duration is a sample and a longer run is a non-goal
+# sample, not release evidence.
 #
 # Usage:
 #   tools/soak.sh --preview
-#   tools/soak.sh --duration 72h --cycles 1,2
+#   tools/soak.sh --duration 48h --cycles 1,2
 #   tools/soak.sh --duration 30m --interval 5m --cycles 1,2
 #
 # Environment:
@@ -27,7 +28,7 @@ cd "$root"
 
 api_url=${QUANTRULE_API_URL:-http://127.0.0.1:8080/api/v1}
 run_timeout=${QUANTRULE_TIMEOUT:-300}
-duration=72h
+duration=48h
 interval=30m
 cycles=1,2
 expected="sha256:a0372f02db7bc65460906eba3242943da8c56f26c46fde470726cee856bc4cea"
@@ -51,7 +52,7 @@ parse_duration() {
     *h) printf '%s' $(( ${value%h} * 3600 )) ;;
     *m) printf '%s' $(( ${value%m} * 60 )) ;;
     *s) printf '%s' "${value%s}" ;;
-    ''|*[!0-9]*) die "duration must be 72h, 30m, 45s, or whole seconds: $value" ;;
+    ''|*[!0-9]*) die "duration must be 48h, 30m, 45s, or whole seconds: $value" ;;
     *) printf '%s' "$value" ;;
   esac
 }
@@ -99,7 +100,7 @@ soak: cycles: alternate the configured worker counts with `make scale N=<n>`
 soak: each cycle: one fixed v4 run via tools/verify.sh --expected <digest>, then health, queue depth, PostgreSQL connections, disk, and memory samples
 soak: fail: unhealthy gateway, queue depth above zero after a run, digest mismatch, DB connections above baseline + 20, available memory below 256 MiB, or disk below 1 GiB
 soak: evidence: value-free JSON and per-cycle verification logs under the evidence directory
-soak: 72h is the release gate; a shorter --duration is a sample, not the gate
+soak: 48h is the release gate; a shorter --duration is a sample and a longer run is a non-goal sample, not the gate
 PREVIEW
 }
 
@@ -113,6 +114,11 @@ duration_s=$(parse_duration "$duration")
 interval_s=$(parse_duration "$interval")
 [ "$duration_s" -gt 0 ] || die "duration must be greater than zero"
 [ "$interval_s" -gt 0 ] || die "interval must be greater than zero"
+gate_s=$((48 * 3600))
+if [ "$duration_s" -gt "$gate_s" ]; then
+  printf 'soak: non-goal sample: %ss exceeds the 48h release gate; this run is not release evidence\n' \
+    "$duration_s" >&2
+fi
 case "$min_mem_mb" in ''|*[!0-9]*) die "SOAK_MIN_MEM_MB must be a whole number" ;; esac
 case "$min_disk_gb" in ''|*[!0-9]*) die "SOAK_MIN_DISK_GB must be a whole number" ;; esac
 case "$run_timeout" in ''|*[!0-9]*) die "QUANTRULE_TIMEOUT must be a whole number" ;; esac
