@@ -565,10 +565,11 @@ fn run_export_prints_markdown_and_csv_from_the_published_report() {
     let fixture = Fixture::start();
     let markdown = fixture.run(&["run", "export", &run_id(), "--format", "markdown"]);
     assert_success(&markdown);
-    let text = body(&markdown);
-    assert!(text.contains("# Run report"), "{text}");
-    assert!(text.contains("| total_return | 0.02 |"), "{text}");
-    assert!(text.contains("| 2026-12 | 0.02 |"), "{text}");
+    assert_eq!(
+        body(&markdown),
+        include_str!("../../../../tests/fixtures/report-export/report.md"),
+        "the shell Markdown report drifted from the shared fixture"
+    );
     assert_eq!(
         fixture.last_request().path,
         format!("/runs/{}/report", run_id())

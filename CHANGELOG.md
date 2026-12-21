@@ -33,6 +33,7 @@ history is in Git and the pull requests.
 - Evidence compare, trades, and programme-version routes map malformed query and path extractor rejections to the JSON `run.invalid` or `research.invalid` error envelope instead of returning Axum plain text.
 - Run submission now compares or inserts lineage atomically inside the Postgres transaction and validates memory lineage before mutating run state, so the same set is idempotent, an empty or different supplied set is refused, and a failed memory submission leaves no partial state.
 - `QUANTRULE_API_URL` must be an absolute `http`/`https` URL and is rejected as a usage error before any request; stored-session parsing is deferred until no explicit or environment token is present, and `auth login`, `auth verify`, `auth logout`, and `auth status` still work with a corrupt `session.json`, which a new sign-in or logout replaces or clears.
+- Shell and browser Markdown report exports use the generated view formats from one shared golden fixture; the browser gates app content and data calls on API or client-contract mismatch, renders session expiry as the server UTC instant, links help docs to repository documents, and uses inline expiry validation instead of inventing `token.invalid`.
 
 ### Changed
 

@@ -21,7 +21,7 @@ or actions.
 | Server action ownership | `allowed_actions` on the record views; `ActionButton`/`actionState`; service state-matrix tests in the evidence, data, and simulation services |
 | Cross-client values | The shared `tests/fixtures/client-parity/api.json`/`view.json`; both `clientParity.test.ts` and `client_parity.rs` build the same normalized view |
 | Browser journeys | `apps/web/e2e/` Chromium and Firefox |
-| Contract hash | `/version.client_contract`; `connection.ts` blocks the browser; `command/dispatch/version.rs` refuses the shell with `client.contract_mismatch` |
+| Contract hash | `/version.client_contract`; `connection.ts` blocks browser app content and data calls on `mismatch`/`contract_mismatch`; `command/dispatch/version.rs` refuses the shell with `client.contract_mismatch` |
 | Mutation | `crates/quantrule-governance/src/contract/tests.rs` rejects a fake command, option, field, route, error, action, binding, stale artifact, or waiver |
 
 ## Zero exceptions
@@ -36,5 +36,5 @@ fields.
 
 The shell checks the contract hash on `version`, not on every invocation. The
 release gate embeds the same hash in the shell and gateway and the browser
-blocks on mismatch. A stale shell that never calls `version` is a
-release-configuration risk, recorded rather than hidden.
+blocks app content and data calls on mismatch. A stale shell that never calls
+`version` is a release-configuration risk, recorded rather than hidden.

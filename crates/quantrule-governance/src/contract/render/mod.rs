@@ -196,6 +196,7 @@ pub fn generated_rust(value: &Value) -> Result<String, String> {
     out.push_str("/// One chart dictionary entry.\n#[derive(Debug, Clone, Copy)]\npub struct ChartSpec {\n    /// The chart id.\n    pub id: &'static str,\n    /// The human title.\n    pub title: &'static str,\n    /// The chart section.\n    pub section: &'static str,\n    /// The definition.\n    pub definition: &'static str,\n    /// How to read the chart.\n    pub how_to_read: &'static str,\n    /// The published source series.\n    pub source: &'static str,\n    /// The stable unavailable reason.\n    pub unavailable_reason: &'static str,\n    /// The semantic colour role.\n    pub color_role: &'static str,\n}\n\n");
     out.push_str("/// One semantic colour role.\n#[derive(Debug, Clone, Copy)]\npub struct ColorSpec {\n    /// The role token.\n    pub role: &'static str,\n    /// What the role means.\n    pub meaning: &'static str,\n    /// The palette name.\n    pub token: &'static str,\n    /// Where the role is used.\n    pub use_case: &'static str,\n    /// What the role must not mean.\n    pub avoid: &'static str,\n    /// The contrast requirement.\n    pub contrast: &'static str,\n}\n\n");
     out.push_str("/// One CLI layout rule.\n#[derive(Debug, Clone, Copy)]\npub struct LayoutSpec {\n    /// The layout element.\n    pub label: &'static str,\n    /// The rule or example.\n    pub value: &'static str,\n}\n\n");
+    out.push_str("/// One formatted view field.\n#[derive(Debug, Clone, Copy)]\npub struct FieldFormatSpec {\n    /// The view name.\n    pub view: &'static str,\n    /// The field name.\n    pub field: &'static str,\n    /// The contract presentation format.\n    pub format: &'static str,\n}\n\n");
     out.push_str("/// Every command, in the order the shell lists it.\n#[rustfmt::skip]\npub const COMMANDS: &[CommandSpec] = &[\n");
     for command in commands {
         let context = format!(
@@ -434,7 +435,28 @@ pub fn generated_rust(value: &Value) -> Result<String, String> {
             rust_string(text(entry, "value", "a layout entry")?)
         ));
     }
-    out.push_str("];\n");
+    out.push_str("];\n\n");
+
+    let views = object(value, "views", "the contract")?;
+    let view_names: BTreeSet<&String> = views.keys().collect();
+    out.push_str("/// The formatted view fields, in view and field order.\n#[rustfmt::skip]\npub const VIEW_FIELD_FORMATS: &[FieldFormatSpec] = &[\n");
+    for view_name in view_names {
+        let context = format!("the view {view_name:?}");
+        let view = &views[view_name];
+        for field in array(view, "fields", &context)? {
+            let Some(format) = field.get("format").and_then(Value::as_str) else {
+                continue;
+            };
+            out.push_str(&format!(
+                "    FieldFormatSpec {{ view: {}, field: {}, format: {} }},\n",
+                rust_string(view_name),
+                rust_string(text(field, "name", "a view field")?),
+                rust_string(format)
+            ));
+        }
+    }
+    out.push_str("];\n\n");
+    out.push_str("/// The presentation format of one formatted view field.\n#[must_use]\npub fn field_format(view: &str, field: &str) -> Option<&'static str> {\n    VIEW_FIELD_FORMATS\n        .iter()\n        .find(|spec| spec.view == view && spec.field == field)\n        .map(|spec| spec.format)\n}\n");
     Ok(out)
 }
 

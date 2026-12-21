@@ -2,7 +2,7 @@
   import PanelGuide from "./PanelGuide.svelte";
   import Tabs from "./Tabs.svelte";
   import { SECTIONS } from "./capabilities";
-  import { CHART_DOCS, COLOR_LEGEND, METRIC_DOCS, PANEL_GUIDES } from "./docs";
+  import { CHART_DOCS, COLOR_LEGEND, METRIC_DOCS, PANEL_GUIDES, docsHref } from "./docs";
   import {
     COMMANDS,
     HELP_TOPICS,
@@ -275,7 +275,13 @@
                     </td>
                     <td class="muted small">
                       {binding.control}
-                      <a class="block" href={item.docs}>docs</a>
+                      <a
+                        class="block"
+                        href={docsHref(item.docs)}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="Open the manual in the repository"
+                      >docs</a>
                     </td>
                   </tr>
                 {/each}

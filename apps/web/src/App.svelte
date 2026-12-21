@@ -29,6 +29,7 @@
   import { onUnauthorized, setToken } from "./lib/api";
   import { clearProfileScope } from "./lib/profileScope.svelte";
   import { connection, initialise } from "./lib/connection.svelte";
+  import { blocksData } from "./lib/connection";
   import { fetchOverview, type OverviewCounts } from "./lib/overview";
   import { guideFor } from "./lib/docs";
   import { load as loadProfiles, profiles, select as selectProfile } from "./lib/profiles.svelte";
@@ -55,6 +56,7 @@
     profiles().items.find((item) => item.profile_id === profiles().active),
   );
   const link = $derived(connection());
+  const contractBlocked = $derived(blocksData(link.state));
   const accounts = $derived(auth().status?.mode === "accounts");
   const unhealthy = $derived(
     (link.health !== null && link.health.state !== "healthy") ||
@@ -92,6 +94,10 @@
   }
 
   async function loadCounts(): Promise<void> {
+    const state = connection().state;
+    if (state === "unknown" || blocksData(state)) {
+      return;
+    }
     try {
       counts = (await fetchOverview()).counts;
     } catch {
@@ -115,22 +121,35 @@
     document.documentElement.dataset.theme = theme === "paper" ? "light" : "ink";
   });
   $effect(() => {
+    const state = link.state;
     const active = profiles().active;
-    if (active !== "" && active !== loadedProfile) {
-      loadedProfile = active;
-      void loadCounts();
+    if (
+      state === "unknown" ||
+      blocksData(state) ||
+      active === "" ||
+      active === loadedProfile
+    ) {
+      return;
     }
+    loadedProfile = active;
+    void loadCounts();
   });
   const fixture = __FIXTURE_HOST__
     ? new URLSearchParams(window.location.search).get("fixture")
     : null;
 
-  async function signedIn(): Promise<void> {
+  async function signedIn(refreshConnection = true): Promise<void> {
     const session = auth().session;
     if (session !== null) {
       await selectProfile(session.default_profile);
     }
-    await initialise();
+    if (refreshConnection) {
+      await initialise();
+    }
+    if (blocksData(connection().state)) {
+      authReady = true;
+      return;
+    }
     await loadProfiles();
     await loadCounts();
     authReady = true;
@@ -179,20 +198,29 @@
       clearProfileScope();
     });
     void (async () => {
+      await initialise();
+      if (blocksData(connection().state)) {
+        authReady = true;
+        return;
+      }
       const status = await loadStatus();
       if (status?.mode === "accounts") {
         // An account session is an HttpOnly cookie. A token left in storage by
         // an older deployment would take precedence and fail the bearer check.
         rememberToken(null);
         setToken(null);
+        await initialise();
+        if (blocksData(connection().state)) {
+          authReady = true;
+          return;
+        }
         if (await loadSession()) {
-          await signedIn();
+          await signedIn(false);
         } else {
           authReady = true;
         }
         return;
       }
-      await initialise();
       await loadProfiles();
       authReady = true;
     })();
@@ -208,6 +236,10 @@
 {:else if !authReady}
   <main class="boot" data-testid="auth-status" data-field="mode" data-value="loading">
     <div class="notice">Connecting to the gateway…</div>
+  </main>
+{:else if contractBlocked}
+  <main class="contract-gate" data-testid="contract-gate">
+    <ConnectionPanel />
   </main>
 {:else if authView.status?.mode === "accounts" && authView.session === null}
   <LoginPanel onSignedIn={() => void signedIn()} />
@@ -621,6 +653,11 @@
     min-height: 100vh;
     display: grid;
     place-items: center;
+    padding: 1.5rem;
+  }
+
+  .contract-gate {
+    min-height: 100vh;
     padding: 1.5rem;
   }
 

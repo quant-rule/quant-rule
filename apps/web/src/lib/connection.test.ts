@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { ApiError } from "./api";
-import { classify, classifyFailure, CONTRACT_MISMATCH, EXPECTED_API } from "./connection";
+import { classify, classifyFailure, blocksData, CONTRACT_MISMATCH, EXPECTED_API } from "./connection";
 import { CONTRACT_HASH } from "./generated/contract";
 import type { HealthReport, VersionInfo } from "./types";
 
@@ -74,6 +74,18 @@ describe("classify", () => {
       contracts: [],
     };
     expect(classify(older, health()).state).toBe("connected");
+  });
+});
+
+describe("blocksData", () => {
+  it("blocks both contract mismatch states and leaves other states open", () => {
+    expect(blocksData("mismatch")).toBe(true);
+    expect(blocksData("contract_mismatch")).toBe(true);
+    expect(blocksData("connected")).toBe(false);
+    expect(blocksData("degraded")).toBe(false);
+    expect(blocksData("unreachable")).toBe(false);
+    expect(blocksData("unauthorized")).toBe(false);
+    expect(blocksData("unknown")).toBe(false);
   });
 });
 

@@ -5,6 +5,7 @@ import {
   ApiError,
   call,
   fetchBytes,
+  setContractBlock,
   setProfile,
   setToken,
   uploadDataset,
@@ -28,6 +29,7 @@ const original = globalThis.fetch;
 afterEach(() => {
   globalThis.fetch = original;
   resetTransport();
+  setContractBlock(null);
   setProfile(DEFAULT_PROFILE);
   setToken(null);
 });
@@ -231,5 +233,32 @@ describe("connection state", () => {
     beginRetry(retryMessage(1, null));
     clearRetry();
     expect(get(transport)).toEqual({ reconnecting: false, lastError: null });
+  });
+
+  it("gates data routes while leaving version and health open", async () => {
+    const seen: string[] = [];
+    globalThis.fetch = (async (input: Parameters<typeof fetch>[0]) => {
+      seen.push(String(input));
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }) as typeof fetch;
+    setContractBlock("client.contract_mismatch: stale client");
+
+    await expect(call("/version")).resolves.toEqual({ ok: true });
+    await expect(call("/health")).resolves.toEqual({ ok: true });
+    await expect(call("/profiles")).rejects.toMatchObject({
+      code: "client.contract_mismatch",
+    });
+    expect(seen).toEqual(["/api/v1/version", "/api/v1/health"]);
+
+    setContractBlock(null);
+    await expect(call("/profiles")).resolves.toEqual({ ok: true });
+    expect(seen).toEqual([
+      "/api/v1/version",
+      "/api/v1/health",
+      "/api/v1/profiles",
+    ]);
   });
 });

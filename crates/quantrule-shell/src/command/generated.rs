@@ -190,6 +190,17 @@ pub struct LayoutSpec {
     pub value: &'static str,
 }
 
+/// One formatted view field.
+#[derive(Debug, Clone, Copy)]
+pub struct FieldFormatSpec {
+    /// The view name.
+    pub view: &'static str,
+    /// The field name.
+    pub field: &'static str,
+    /// The contract presentation format.
+    pub format: &'static str,
+}
+
 /// Every command, in the order the shell lists it.
 #[rustfmt::skip]
 pub const COMMANDS: &[CommandSpec] = &[
@@ -4025,3 +4036,121 @@ pub const LAYOUT: &[LayoutSpec] = &[
     LayoutSpec { label: "table-rules", value: "fixed-width, left labels, right numbers" },
     LayoutSpec { label: "flags", value: "--color, --plain, --json, --profile, --token, --section" },
 ];
+
+/// The formatted view fields, in view and field order.
+#[rustfmt::skip]
+pub const VIEW_FIELD_FORMATS: &[FieldFormatSpec] = &[
+    FieldFormatSpec { view: "AnalysisAssumptions", field: "risk_free_rate", format: "percent" },
+    FieldFormatSpec { view: "AnalysisAssumptions", field: "confidence", format: "percent" },
+    FieldFormatSpec { view: "AnalysisPeriod", field: "from", format: "rfc3339" },
+    FieldFormatSpec { view: "AnalysisPeriod", field: "to", format: "rfc3339" },
+    FieldFormatSpec { view: "AnalysisRegime", field: "return_fraction", format: "percent" },
+    FieldFormatSpec { view: "AnalysisRegime", field: "win_rate", format: "percent" },
+    FieldFormatSpec { view: "AnalysisYearReturn", field: "return_fraction", format: "percent" },
+    FieldFormatSpec { view: "ArtifactSummary", field: "created_at", format: "rfc3339" },
+    FieldFormatSpec { view: "BaselineRecord", field: "accepted_on", format: "date" },
+    FieldFormatSpec { view: "BaselineRecord", field: "created_at", format: "rfc3339" },
+    FieldFormatSpec { view: "CandleView", field: "time", format: "rfc3339" },
+    FieldFormatSpec { view: "CleanupReport", field: "completed_utc", format: "rfc3339" },
+    FieldFormatSpec { view: "ConfigDetail", field: "created_at", format: "rfc3339" },
+    FieldFormatSpec { view: "DatasetRecord", field: "created_at", format: "rfc3339" },
+    FieldFormatSpec { view: "DatasetSummary", field: "archived_at", format: "rfc3339" },
+    FieldFormatSpec { view: "ExitLabRow", field: "mean_return", format: "percent" },
+    FieldFormatSpec { view: "ExitLabRow", field: "hit_rate", format: "percent" },
+    FieldFormatSpec { view: "ExitLabWindow", field: "from", format: "date" },
+    FieldFormatSpec { view: "ExitLabWindow", field: "to", format: "date" },
+    FieldFormatSpec { view: "HistoryRow", field: "timestamp", format: "rfc3339" },
+    FieldFormatSpec { view: "HistoryRow", field: "archived_at", format: "rfc3339" },
+    FieldFormatSpec { view: "ImprovementManifest", field: "created_utc", format: "rfc3339" },
+    FieldFormatSpec { view: "ImprovementRunDetail", field: "created_at", format: "rfc3339" },
+    FieldFormatSpec { view: "ImprovementRunDetail", field: "submitted_at", format: "rfc3339" },
+    FieldFormatSpec { view: "ImprovementRunDetail", field: "decided_at", format: "rfc3339" },
+    FieldFormatSpec { view: "ImprovementRunSummary", field: "created_at", format: "rfc3339" },
+    FieldFormatSpec { view: "ImprovementRunSummary", field: "submitted_at", format: "rfc3339" },
+    FieldFormatSpec { view: "ImprovementRunSummary", field: "decided_at", format: "rfc3339" },
+    FieldFormatSpec { view: "ImprovementRunSummary", field: "archived_at", format: "rfc3339" },
+    FieldFormatSpec { view: "InvalidationRecord", field: "date", format: "date" },
+    FieldFormatSpec { view: "InvalidationRecord", field: "created_at", format: "rfc3339" },
+    FieldFormatSpec { view: "Mark", field: "marked_time_utc", format: "rfc3339" },
+    FieldFormatSpec { view: "MonthlyReturn", field: "return_fraction", format: "percent" },
+    FieldFormatSpec { view: "OverviewResearch", field: "submitted_at", format: "rfc3339" },
+    FieldFormatSpec { view: "OverviewRun", field: "submitted_at", format: "rfc3339" },
+    FieldFormatSpec { view: "OverviewRun", field: "total_return", format: "percent" },
+    FieldFormatSpec { view: "OverviewRun", field: "max_drawdown", format: "percent" },
+    FieldFormatSpec { view: "PackLifecycleEvent", field: "created_at", format: "rfc3339" },
+    FieldFormatSpec { view: "PackSummary", field: "created_at", format: "rfc3339" },
+    FieldFormatSpec { view: "PackSummary", field: "validated_at", format: "rfc3339" },
+    FieldFormatSpec { view: "PackSummary", field: "frozen_at", format: "rfc3339" },
+    FieldFormatSpec { view: "PackSummary", field: "retired_at", format: "rfc3339" },
+    FieldFormatSpec { view: "PackValidationRecord", field: "created_at", format: "rfc3339" },
+    FieldFormatSpec { view: "PartitionCoverage", field: "from", format: "date" },
+    FieldFormatSpec { view: "PartitionCoverage", field: "to", format: "date" },
+    FieldFormatSpec { view: "PartitionCoverage", field: "overlap_from", format: "rfc3339" },
+    FieldFormatSpec { view: "PartitionCoverage", field: "overlap_to", format: "rfc3339" },
+    FieldFormatSpec { view: "ProgrammePartition", field: "from", format: "date" },
+    FieldFormatSpec { view: "ProgrammePartition", field: "to", format: "date" },
+    FieldFormatSpec { view: "ReportEmail", field: "sent_at", format: "rfc3339" },
+    FieldFormatSpec { view: "ResearchValidation", field: "config_from", format: "date" },
+    FieldFormatSpec { view: "ResearchValidation", field: "config_to", format: "date" },
+    FieldFormatSpec { view: "ResearchValidation", field: "fee_rate", format: "percent" },
+    FieldFormatSpec { view: "ResearchValidation", field: "slippage_bps", format: "bps" },
+    FieldFormatSpec { view: "RunAnnotation", field: "created_at", format: "rfc3339" },
+    FieldFormatSpec { view: "RunEquityPoint", field: "date", format: "rfc3339" },
+    FieldFormatSpec { view: "RunEquityPoint", field: "cash", format: "currency" },
+    FieldFormatSpec { view: "RunEquityPoint", field: "position_value", format: "currency" },
+    FieldFormatSpec { view: "RunEquityPoint", field: "equity", format: "currency" },
+    FieldFormatSpec { view: "RunEquityPoint", field: "peak_equity", format: "currency" },
+    FieldFormatSpec { view: "RunEquityPoint", field: "drawdown", format: "percent" },
+    FieldFormatSpec { view: "RunLineage", field: "recorded_at", format: "rfc3339" },
+    FieldFormatSpec { view: "RunMetrics", field: "initial_cash", format: "currency" },
+    FieldFormatSpec { view: "RunMetrics", field: "final_equity", format: "currency" },
+    FieldFormatSpec { view: "RunMetrics", field: "total_return", format: "percent" },
+    FieldFormatSpec { view: "RunMetrics", field: "realized_pnl", format: "currency" },
+    FieldFormatSpec { view: "RunMetrics", field: "unrealized_pnl", format: "currency" },
+    FieldFormatSpec { view: "RunMetrics", field: "gross_pnl", format: "currency" },
+    FieldFormatSpec { view: "RunMetrics", field: "net_pnl", format: "currency" },
+    FieldFormatSpec { view: "RunMetrics", field: "execution_fees", format: "currency" },
+    FieldFormatSpec { view: "RunMetrics", field: "commission", format: "currency" },
+    FieldFormatSpec { view: "RunMetrics", field: "funding_paid", format: "currency" },
+    FieldFormatSpec { view: "RunMetrics", field: "funding_received", format: "currency" },
+    FieldFormatSpec { view: "RunMetrics", field: "max_drawdown", format: "percent" },
+    FieldFormatSpec { view: "RunMetrics", field: "win_rate", format: "percent" },
+    FieldFormatSpec { view: "RunMetrics", field: "average_trade", format: "currency" },
+    FieldFormatSpec { view: "RunMetrics", field: "exposure", format: "percent" },
+    FieldFormatSpec { view: "RunSummary", field: "submitted_at", format: "rfc3339" },
+    FieldFormatSpec { view: "RunSummary", field: "archived_at", format: "rfc3339" },
+    FieldFormatSpec { view: "RunTrade", field: "entry_time", format: "rfc3339" },
+    FieldFormatSpec { view: "RunTrade", field: "entry_price", format: "currency" },
+    FieldFormatSpec { view: "RunTrade", field: "exit_time", format: "rfc3339" },
+    FieldFormatSpec { view: "RunTrade", field: "exit_price", format: "currency" },
+    FieldFormatSpec { view: "RunTrade", field: "gross_pnl", format: "currency" },
+    FieldFormatSpec { view: "RunTrade", field: "execution_fees", format: "currency" },
+    FieldFormatSpec { view: "RunTrade", field: "commission", format: "currency" },
+    FieldFormatSpec { view: "RunTrade", field: "funding", format: "currency" },
+    FieldFormatSpec { view: "RunTrade", field: "net_pnl", format: "currency" },
+    FieldFormatSpec { view: "RunTrade", field: "return_fraction", format: "percent" },
+    FieldFormatSpec { view: "SessionSummary", field: "created_at", format: "rfc3339" },
+    FieldFormatSpec { view: "SessionSummary", field: "last_used_at", format: "rfc3339" },
+    FieldFormatSpec { view: "SessionSummary", field: "expires_at", format: "rfc3339" },
+    FieldFormatSpec { view: "SessionSummary", field: "revoked_at", format: "rfc3339" },
+    FieldFormatSpec { view: "SimulationCheck", field: "from", format: "date" },
+    FieldFormatSpec { view: "SimulationCheck", field: "to", format: "date" },
+    FieldFormatSpec { view: "SimulationDecision", field: "decided_at_utc", format: "rfc3339" },
+    FieldFormatSpec { view: "SimulationDetail", field: "created_at", format: "rfc3339" },
+    FieldFormatSpec { view: "SimulationMetaRow", field: "marked_time_utc", format: "rfc3339" },
+    FieldFormatSpec { view: "SimulationMetaWindow", field: "from", format: "rfc3339" },
+    FieldFormatSpec { view: "SimulationMetaWindow", field: "to", format: "rfc3339" },
+    FieldFormatSpec { view: "SimulationSummary", field: "archived_at", format: "rfc3339" },
+    FieldFormatSpec { view: "StageRunDetail", field: "submitted_at", format: "rfc3339" },
+    FieldFormatSpec { view: "StageRunSummary", field: "submitted_at", format: "rfc3339" },
+    FieldFormatSpec { view: "UserSummary", field: "email_verified_at", format: "rfc3339" },
+];
+
+/// The presentation format of one formatted view field.
+#[must_use]
+pub fn field_format(view: &str, field: &str) -> Option<&'static str> {
+    VIEW_FIELD_FORMATS
+        .iter()
+        .find(|spec| spec.view == view && spec.field == field)
+        .map(|spec| spec.format)
+}
