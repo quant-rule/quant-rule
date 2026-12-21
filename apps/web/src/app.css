@@ -40,7 +40,12 @@
   --focus: #8ab4ff;
   --scrim: rgba(4, 7, 12, 0.72);
 
-  /* Chart roles. A chart reads these through CSS, never through a literal. */
+  /* Chart roles. Charts are dark in both workstation themes so an exported
+   * chart and its on-screen rendering always read as the same instrument. */
+  --chart-surface: #0f0f0f;
+  --chart-text: #f2f2f0;
+  --chart-muted: #a3a3a0;
+  --chart-faint: #8a8a84;
   --chart-equity: #6ea8ff;
   --chart-drawdown: #ff6b6b;
   --chart-good: #3fb950;
@@ -52,8 +57,6 @@
   --chart-signal: #6ea8ff;
   --chart-grid: #2a2a2a;
   --chart-axis: #8a8a84;
-  --chart-surface: #0f0f0f;
-  --chart-paper: #f7f7f4;
   --chart-mark-fill: rgba(53, 208, 165, 0.45);
   --chart-mark-bad-fill: rgba(255, 107, 107, 0.45);
   --chart-crosshair-fill: rgba(22, 27, 34, 0.55);
@@ -129,23 +132,6 @@
   --evaluation: #6b2fb3;
   --focus: #1f4fd8;
   --scrim: rgba(16, 24, 38, 0.45);
-  --chart-equity: #1f4fd8;
-  --chart-drawdown: #b42318;
-  --chart-good: #0f7a3d;
-  --chart-bad: #b42318;
-  --chart-entry: #0b6b35;
-  --chart-exit: #9a5b00;
-  --chart-level: #8a5f00;
-  --chart-event: #6b2fb3;
-  --chart-signal: #1f4fd8;
-  --chart-grid: #d8d8d2;
-  --chart-axis: #5f5f5a;
-  --chart-surface: #ffffff;
-  --chart-paper: #f7f7f4;
-  --chart-mark-fill: rgba(15, 143, 115, 0.25);
-  --chart-mark-bad-fill: rgba(192, 57, 43, 0.25);
-  --chart-crosshair-fill: rgba(255, 255, 255, 0.85);
-  --chart-band: rgba(37, 99, 235, 0.07);
   --shadow-1: none;
   --shadow-2: none;
   --shadow-3: none;
@@ -248,6 +234,9 @@ label { display: grid; gap: var(--space-1); }
 
 fieldset { border: 1px solid var(--line); border-radius: var(--radius-2); padding: var(--space-3); }
 
+select, input, textarea { max-width: 100%; }
+.row > *, .stack > * { min-width: 0; }
+
 /* Tables. Every table sits in a scroll container so a wide record never
  * pushes the page sideways. */
 .table-scroll, .scroll { overflow-x: auto; max-width: 100%; min-width: 0; }
@@ -294,8 +283,8 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
 .stack.tight { gap: var(--space-2); }
 .stack.loose { gap: var(--space-5); }
 .grid { display: grid; gap: var(--space-4); }
-.grid.two { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
-.grid.three { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.grid.three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 .spacer { flex: 1 1 auto; }
 .muted { color: var(--muted); }
 .faint { color: var(--text-faint); }
@@ -328,6 +317,7 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
   padding: var(--space-4);
   display: grid;
   gap: var(--space-3);
+  min-width: 0;
 }
 
 .card.raised { box-shadow: var(--shadow-1); }

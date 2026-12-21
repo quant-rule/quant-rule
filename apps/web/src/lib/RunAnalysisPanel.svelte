@@ -3,7 +3,8 @@
   import { call, errorText } from "./api";
   import { optionValues } from "./contractOptions";
   import { METRIC_HEADLINE, metricDoc } from "./docs";
-  import { formatDecimal, formatInteger, formatPercent } from "./format";
+  import { formatInteger, formatPercent } from "./format";
+  import { formatMetric } from "./dashboard";
   import StatTile from "./StatTile.svelte";
   import type { AnalysisMetric, RunAnalysis } from "./types";
 
@@ -59,17 +60,7 @@
   }
 
   function value(metric: AnalysisMetric): string {
-    if (metric.value === null) return "—";
-    switch (metric.unit) {
-      case "fraction": return formatPercent(metric.value);
-      case "currency": return formatDecimal(metric.value, 2);
-      case "count": return formatInteger(metric.value);
-      case "days": return `${formatInteger(metric.value)}d`;
-      case "bars": return `${formatInteger(metric.value)} bars`;
-      case "bps": return `${formatDecimal(metric.value, 2)} bps`;
-      case "ratio": return formatDecimal(metric.value, 3);
-      default: return formatDecimal(metric.value, 3);
-    }
+    return formatMetric(metric);
   }
 
   function tone(metric: AnalysisMetric): "neutral" | "positive" | "negative" | "caution" | "info" | "cost" | "evaluation" {

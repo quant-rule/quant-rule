@@ -628,12 +628,13 @@
     background: var(--panel);
   }
 
-  .title-block { display: grid; gap: 0.15rem; min-width: 0; }
-  .breadcrumbs { display: flex; gap: 0.35rem; align-items: center; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; }
+  .title-block { display: grid; gap: 0.15rem; min-width: 0; flex: 1 1 16rem; }
+  .masthead-top > *, .topbar > * { min-width: 0; }
+  .breadcrumbs { display: flex; flex-wrap: wrap; gap: 0.2rem 0.35rem; align-items: center; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; }
   .breadcrumbs strong { color: var(--text); }
   .topbar h1 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; }
   .section-hint { color: var(--muted); font-size: 0.75rem; }
-  .topbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; }
+  .topbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; max-width: 100%; }
 
   .reconnect {
     display: flex;

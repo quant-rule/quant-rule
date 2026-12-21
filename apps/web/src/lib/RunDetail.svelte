@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { errorText } from "./api";
+  import { call, errorText } from "./api";
+  import { buildRunContext } from "./dashboard";
+  import RunContextStrip from "./RunContextStrip.svelte";
   import ActionButton from "./ActionButton.svelte";
   import { actionState } from "./actions";
   import { downloadArtifact, downloadName, saveArtifact } from "./artifacts";
@@ -24,6 +26,8 @@
   import StatusBadge from "./StatusBadge.svelte";
   import type {
     ArtifactRef,
+    ConfigDetail,
+    RunAnalysis,
     RunDetail,
     RunDigest,
   } from "./types";
@@ -61,6 +65,12 @@
   let saved = $state<string | null>(null);
   let rerunBusy = $state(false);
   let rerunError = $state<string | null>(null);
+  let contextAnalysis = $state<RunAnalysis | null>(null);
+  let contextConfig = $state<ConfigDetail | null>(null);
+  let contextLoading = $state(false);
+  let contextError = $state<string | null>(null);
+  let contextNonce = $state(0);
+  let contextGeneration = 0;
 
   const detailLabels: Labels = {
     run_id: "Run",
@@ -133,6 +143,62 @@
   const permalink = $derived(
     record === null ? "#/runs" : `#/runs/${encodeURIComponent(record.run_id)}`,
   );
+
+  const context = $derived(
+    buildRunContext({
+      runId: record?.run_id ?? "",
+      status: record?.status ?? "—",
+      configId: record?.config_id ?? "",
+      dataVersion: record?.provenance.data_version ?? "not published",
+      detail: record,
+      analysis: contextAnalysis,
+      config: contextConfig,
+    }),
+  );
+
+  function retryContext(): void {
+    contextNonce += 1;
+  }
+
+  // The strip lives above the tabs, so its optional analysis and config reads
+  // are owned here and persist across tab switches for the same run.
+  $effect(() => {
+    const id = record?.run_id ?? null;
+    const configId = record?.config_id ?? "";
+    contextNonce;
+    const at = ++contextGeneration;
+    contextAnalysis = null;
+    contextConfig = null;
+    contextError = null;
+    if (id === null || id === "") {
+      contextLoading = false;
+      return;
+    }
+    contextLoading = true;
+    const failures: string[] = [];
+    const analysisRead = call<RunAnalysis>(`/runs/${encodeURIComponent(id)}/analysis`)
+      .then((value) => {
+        if (at === contextGeneration) contextAnalysis = value;
+      })
+      .catch((failure) => {
+        failures.push(errorText(failure));
+      });
+    const configRead =
+      configId === ""
+        ? Promise.resolve()
+        : call<ConfigDetail>(`/catalog/configs/${encodeURIComponent(configId)}`)
+            .then((value) => {
+              if (at === contextGeneration) contextConfig = value;
+            })
+            .catch((failure) => {
+              failures.push(errorText(failure));
+            });
+    void Promise.all([analysisRead, configRead]).finally(() => {
+      if (at !== contextGeneration) return;
+      contextLoading = false;
+      contextError = failures.length > 0 ? [...new Set(failures)].join("; ") : null;
+    });
+  });
 
   // A null error or a null model artifact adds no fact to the primary view, so
   // the summary does not grow a "none" row for a run that has neither.
@@ -429,6 +495,12 @@
   {:else if !detail}
     <div class="notice">The run is unavailable.</div>
   {:else}
+    <RunContextStrip
+      {context}
+      loading={contextLoading}
+      error={contextError}
+      onRetry={retryContext}
+    />
     <div class="row" role="tablist" aria-label="Run views">
       {#each [["record", "Record"], ["report", "Report"], ["analysis", "Analysis"], ["charts", "Charts"], ["trades", "Trades"], ["equity", "Equity"], ["compare", "Compare"]] as [value, label] (value)}
         <button
@@ -714,7 +786,7 @@
 
   .summary {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
     gap: var(--space-3);
     align-items: start;
   }
@@ -746,7 +818,7 @@
 
   .lower {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
     gap: var(--space-4);
     align-items: start;
   }

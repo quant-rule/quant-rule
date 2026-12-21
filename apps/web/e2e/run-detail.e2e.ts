@@ -395,6 +395,20 @@ test("renders stages, provenance, artifacts, and copies the digest", async ({ pa
   ).toBe(DIGEST);
 });
 
+test("keeps the shared research context visible across every run tab", async ({ page }) => {
+  await openDetail(page, "succeeded");
+  const context = page.getByTestId("run-context");
+  await expect(context).toBeVisible();
+  await expect(context).toContainText("cfg_abc");
+  await expect(context).toContainText("M1.0");
+  for (const tab of ["Report", "Analysis", "Charts", "Trades", "Equity", "Compare", "Record"]) {
+    await page.getByRole("tab", { name: tab }).click();
+    await expect(context).toBeVisible();
+    await expect(context).toContainText("cfg_abc");
+    await expect(context).toContainText("M1.0");
+  }
+});
+
 test("keeps raw JSON behind a closed disclosure", async ({ page }) => {
   await openDetail(page, "succeeded");
   const raw = page.locator("details.raw-json").first();

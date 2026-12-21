@@ -108,6 +108,9 @@
 
 <style>
   .charts { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); align-items: start; }
-  .chart-card { gap: 0.5rem; }
-  .chart-card img { width: 100%; height: auto; border: 1px solid var(--line); background: var(--chart-paper); }
+  .chart-card { gap: 0.5rem; min-width: 0; overflow-x: auto; }
+  .chart-card img { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: var(--chart-surface); }
+  @media (max-width: 760px) {
+    .chart-card img { min-width: 32rem; }
+  }
 </style>

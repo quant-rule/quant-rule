@@ -245,7 +245,7 @@
 <style>
   h3, h4 { margin: 0; }
   .notice.error { border-left-color: var(--error); color: var(--error-text); }
-  .chart { display: grid; gap: 0.4rem; }
+  .chart { display: grid; gap: 0.4rem; overflow-x: auto; }
   svg {
     width: 100%;
     height: auto;
@@ -253,18 +253,21 @@
     border: 1px solid var(--line);
     border-radius: var(--radius-2);
   }
-  .chart-title { fill: var(--text); font-size: 16px; font-weight: 650; }
-  .axis-note { fill: var(--muted); font-size: 12px; }
-  .unit { fill: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+  @media (max-width: 760px) {
+    svg { min-width: 40rem; }
+  }
+  .chart-title { fill: var(--chart-text); font-size: 16px; font-weight: 650; }
+  .axis-note { fill: var(--chart-muted); font-size: 12px; }
+  .unit { fill: var(--chart-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
   .grid { stroke: var(--chart-grid); stroke-width: 1; }
   .grid.vertical { stroke-dasharray: 2 4; }
   .axis { stroke: var(--chart-axis); stroke-width: 1; }
   .tick { fill: var(--chart-axis); font-size: 11px; font-family: var(--mono); }
-  .footer { fill: var(--text-faint); font-size: 10px; }
+  .footer { fill: var(--chart-faint); font-size: 10px; }
   .equity { fill: none; stroke: var(--chart-equity); stroke-width: 2; }
   .drawdown { fill: none; stroke: var(--chart-drawdown); stroke-width: 1.5; }
-  .legend { color: var(--muted); font-size: 12px; }
-  .legend text { fill: var(--muted); }
+  .legend { color: var(--chart-muted); font-size: 12px; }
+  .legend text { fill: var(--chart-muted); }
   .swatch { stroke-width: 2; }
   .swatch.equity { stroke: var(--chart-equity); }
   .swatch.drawdown { stroke: var(--chart-drawdown); }

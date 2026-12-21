@@ -449,7 +449,7 @@ pub(super) fn run_fetch(
 /// One deterministic gallery for the extracted chart folder.
 fn chart_index(run_id: &str, files: &[super::zip::Extracted]) -> String {
     let mut html = String::from(
-        "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>QuantRule charts</title>         <style>body{background:#f7f7f4;color:#111;font:14px/1.5 ui-monospace,monospace;margin:2rem}         h1{font-size:1.1rem;text-transform:uppercase;letter-spacing:.08em;border-bottom:2px solid #111;padding-bottom:.5rem}         a{color:#1f4fd8;text-decoration:none}a:hover{text-decoration:underline}         li{margin:.35rem 0}small{color:#5f5f5a}</style>         <h1>QuantRule chart export</h1><p><small>run <span>",
+        "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>QuantRule charts</title>         <style>body{background:#0f0f0f;color:#f2f2f0;font:14px/1.5 ui-monospace,monospace;margin:2rem}         h1{font-size:1.1rem;text-transform:uppercase;letter-spacing:.08em;border-bottom:2px solid #f2f2f0;padding-bottom:.5rem}         a{color:#6ea8ff;text-decoration:none}a:hover{text-decoration:underline}         li{margin:.35rem 0}small{color:#a3a3a0}</style>         <h1>QuantRule chart export</h1><p><small>run <span>",
     );
     html.push_str(&escape_html(run_id));
     html.push_str("</span></small></p><ul>");

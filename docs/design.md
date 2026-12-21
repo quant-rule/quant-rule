@@ -50,10 +50,10 @@ One semantic token specification, owned by `apps/web/src/app.css`, maps the same
 | Borders, focus, selection | `--line`, `--line-strong`, `--focus`, `--accent`, `--accent-2` |
 | Status | `--ok`, `--warn`, `--error`, `--info` |
 | Metric movement and domain roles | `--positive`, `--negative`, `--caution`, `--cost`, `--evaluation` |
-| Charts | `--chart-equity`, `--chart-drawdown`, `--chart-good`, `--chart-bad`, `--chart-entry`, `--chart-exit`, `--chart-level`, `--chart-event`, `--chart-signal`, `--chart-grid`, `--chart-axis` |
+| Charts | `--chart-surface`, `--chart-text`, `--chart-muted`, `--chart-faint`, `--chart-equity`, `--chart-drawdown`, `--chart-good`, `--chart-bad`, `--chart-entry`, `--chart-exit`, `--chart-level`, `--chart-event`, `--chart-signal`, `--chart-grid`, `--chart-axis` |
 | Spacing, type, shape, motion | `--space-1` … `--space-8`, `--font-sans`, `--mono`, `--text-*`, `--leading-*`, `--radius-*` at `0px`, `--shadow-*` at `none`, `--motion-*`, `--ease` |
 
-Use semantic tokens, not raw values scattered through Svelte components or Rust renderers. The same role must mean the same thing in both interfaces. Colour is never the only signal: pair it with a label, sign, glyph, or status word. The CLI remains understandable without colour.
+Use semantic tokens, not raw values scattered through Svelte components or Rust renderers. The same role must mean the same thing in both interfaces. Colour is never the only signal: pair it with a label, sign, glyph, or status word. The CLI remains understandable without colour. Chart tokens are theme-invariant: every plot and standalone SVG export uses the dark chart surface and chart text roles in both Ink and Paper themes.
 
 The shared role vocabulary is `contracts/design-tokens.json`; values remain renderer-specific, and `check --checker design-tokens` fails when a role is missing from either renderer.
 
