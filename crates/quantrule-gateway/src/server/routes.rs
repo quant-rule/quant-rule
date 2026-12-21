@@ -100,6 +100,12 @@ pub fn router(state: Arc<AppState>) -> Router {
             Arc::clone(&state),
             crate::auth::middleware::authorize,
         ))
+        // The contract gate wraps authentication: a stale or header-less client
+        // is refused with its contract mismatch before a credential is read.
+        .layer(middleware::from_fn_with_state(
+            Arc::clone(&state),
+            crate::contract_gate::enforce,
+        ))
         // An authenticated response can carry an account, a profile scope, or a
         // run payload. A shared cache must never replay one to another reader.
         .layer(middleware::from_fn(no_store));

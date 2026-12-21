@@ -18894,6 +18894,12 @@
       "status": 404,
       "message": "the chart id is unknown",
       "hint": "use a chart id from the run chart manifest"
+    },
+    {
+      "code": "client.contract_mismatch",
+      "status": 409,
+      "message": "the client contract hash does not match the gateway contract",
+      "hint": "use the client built for this gateway contract; run version to compare both hashes"
     }
   ],
   "actions": [

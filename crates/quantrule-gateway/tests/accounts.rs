@@ -4,3 +4,4 @@
 //! gateway fixture and the request helpers.
 
 mod account_cases;
+mod common;

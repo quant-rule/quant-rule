@@ -81,6 +81,20 @@ test("a stale client contract gates app content and data calls", async ({ page }
   expect(dataCalls).toEqual([]);
 });
 
+test("sends the generated client contract header on data calls", async ({ page }) => {
+  await installFixture(page);
+  const seen: (string | undefined)[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/v1/")) {
+      seen.push(request.headers()["x-quantrule-client-contract"]);
+    }
+  });
+  await page.goto("/#/overview");
+  await expect(page.getByTestId("overview")).toBeVisible();
+  expect(seen.length).toBeGreaterThan(0);
+  expect(seen.every((value) => value === CONTRACT_HASH)).toBe(true);
+});
+
 test("shows a version mismatch instead of connected", async ({ page }) => {
   await installFixture(page, { version: { api: "quantrule.api/v2" } });
   await page.goto("/#/connection");

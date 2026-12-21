@@ -5,6 +5,9 @@
 
 use serde::{Deserialize, Serialize};
 
+/// The header carrying the generated client-contract hash on every API request.
+pub const CLIENT_CONTRACT_HEADER: &str = "X-QuantRule-Client-Contract";
+
 /// The header that selects a profile on every request.
 pub const PROFILE_HEADER: &str = "X-QuantRule-Profile";
 

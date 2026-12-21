@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "bun:test";
 import {
   ApiError,
   call,
+  CLIENT_CONTRACT_HEADER,
   currentProfile,
   currentToken,
   DEFAULT_PROFILE,
@@ -10,6 +11,7 @@ import {
   setToken,
   uploadDataset,
 } from "./api";
+import { CONTRACT_HASH } from "./generated/contract";
 
 const original = globalThis.fetch;
 const TOKEN = "qr_browser_token_0123456789abcdef";
@@ -76,6 +78,7 @@ describe("call", () => {
     await call("/version");
     const headers = new Headers(seen[0]?.init.headers);
     expect(headers.get("X-QuantRule-Profile")).toBe(DEFAULT_PROFILE);
+    expect(headers.get(CLIENT_CONTRACT_HEADER)).toBe(CONTRACT_HASH);
     expect(currentProfile()).toBe(DEFAULT_PROFILE);
 
     setProfile("alpha");
@@ -160,6 +163,7 @@ describe("uploadDataset", () => {
     const headers = new Headers(seen[0]?.init.headers);
     expect(headers.get("content-type")).toBe("text/csv");
     expect(headers.get("X-QuantRule-Profile")).toBe(DEFAULT_PROFILE);
+    expect(headers.get(CLIENT_CONTRACT_HEADER)).toBe(CONTRACT_HASH);
     expect(headers.get("authorization")).toBeNull();
     expect(seen[0]?.init.body).toBe(upload);
     expect(record.summary.candles).toBe(1);

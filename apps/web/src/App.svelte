@@ -675,6 +675,24 @@
   }
 
   @media (max-width: 500px) {
-    .screen-tabs button { padding: 0.5rem 0.65rem; }
+    .masthead-top { padding: 0.45rem 0.75rem; gap: 0.4rem; align-items: center; }
+    .brand { gap: 0.4rem; }
+    .brand .small { display: none; }
+    .mark { width: 28px; height: 28px; font-size: 0.85rem; }
+    .masthead-status { gap: 0.35rem; align-items: center; }
+    .gateway-status .small { display: none; }
+    .masthead-status > .ghost { display: none; }
+    .user-main { padding: 0.3rem; gap: 0.35rem; }
+    .avatar { width: 26px; height: 26px; font-size: 0.8rem; }
+    .user-copy small { display: none; }
+    .user-copy strong { max-width: 5.5rem; font-size: 0.72rem; }
+    .caret-button { padding: 0 0.35rem; }
+    .primary-tabs button { padding: 0.4rem 0.55rem; font-size: 0.66rem; }
+    .screen-tabs button { padding: 0.4rem 0.6rem; font-size: 0.75rem; }
+    .topbar { padding: 0.5rem 0.75rem; gap: 0.4rem; }
+    .breadcrumbs { font-size: 0.64rem; }
+    .section-hint { display: none; }
+    .topbar h1 { font-size: 0.95rem; }
+    .content { padding: 0.75rem; }
   }
 </style>

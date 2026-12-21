@@ -2,10 +2,11 @@
 
 use std::sync::Arc;
 
+use crate::common::router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use quantrule_api::AuthMode;
-use quantrule_gateway::server::{AppState, Services, router};
+use quantrule_gateway::server::{AppState, Services};
 use quantrule_runtime::{Config, HealthRegistry};
 use tower::ServiceExt;
 

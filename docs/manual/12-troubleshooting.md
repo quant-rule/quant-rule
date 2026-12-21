@@ -12,6 +12,7 @@ stale data. The token code is `auth.unauthorized`; there is no `token.invalid`.
 | Code | Cause | Client behavior | Next action |
 |---|---|---|---|
 | `auth.unauthorized` | Missing or wrong bearer token on a gated gateway | Shell prints the code; browser shows `token required` | Enter the token on Connection, or pass `--token` / `QUANTRULE_TOKEN` |
+| `client.contract_mismatch` | Client contract hash is missing or differs from the gateway contract | Gateway refuses the request before any handler; browser gates content and data calls; shell prints both hashes | Use the client built for this gateway contract; run `version` to compare hashes |
 | `profile.not_found` | Missing or unknown profile header | Shell refuses the call; browser clears profile rows | Create the profile or select an existing one |
 | `profile.invalid` | Profile name or id failed validation | The create form reports the code | Use lowercase letters, digits, and hyphens |
 | `account.invalid` | Account update body failed validation | The Account screen reports the code | Send only the three boolean notification preferences |
@@ -48,7 +49,7 @@ stale data. The token code is `auth.unauthorized`; there is no `token.invalid`.
 | `unreachable` | The gateway does not answer after the client retry budget | Check the URL, `make ps`, and the private network |
 | Reconnect banner | A GET is inside its bounded retry budget; a mutation is never retried | Wait; if it does not clear, read `/ready` and the logs |
 | `version mismatch` | The client and gateway API versions differ | Use a client built for the gateway version |
-| `contract mismatch` | The generated client contract hash differs from the gateway | Rebuild the browser client from the gateway commit or deploy the matching gateway image |
+| `contract mismatch` | The client contract hash differs from the gateway contract | Rebuild or reinstall the client for the gateway contract; run `version` to compare hashes |
 | `token required` | The gateway enforces a token and none was accepted | Enter the token on Connection |
 | `degraded` | A dependency is down but the gateway answers | Read the service table; stop before submitting |
 | Rows disappear after a profile switch | The scope was cleared, not a data loss | Re-read under the new profile |

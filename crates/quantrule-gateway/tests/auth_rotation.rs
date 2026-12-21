@@ -14,7 +14,8 @@ use std::time::Duration;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
-use quantrule_gateway::server::{AppState, Services, router};
+use common::router;
+use quantrule_gateway::server::{AppState, Services};
 use quantrule_gateway::token::TokenSource;
 use quantrule_runtime::config::{ConfigError, SecretFileReader};
 use quantrule_runtime::metrics::Metrics;

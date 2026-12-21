@@ -104,12 +104,8 @@
 <form class="option-form" onsubmit={submit}>
   {#key resetKey}
     {#each fields as field (field.name)}
-      <label class="field" class:flag={field.control === "boolean"}>
-        <span class="field-label">
-          {labels?.[field.name] ?? field.label}
-          {#if field.required}<span class="required" aria-hidden="true">*</span>{/if}
-        </span>
-        {#if field.lookup !== null}
+      {#if field.lookup !== null}
+        <div class="field">
           <RecordPicker
             lookup={field.lookup}
             name={field.name}
@@ -118,7 +114,15 @@
             required={field.required}
             onchange={(next) => set(field, next)}
           />
-        {:else if field.control === "enum"}
+          <small class="hint">{hint(field)}</small>
+        </div>
+      {:else}
+        <label class="field" class:flag={field.control === "boolean"}>
+          <span class="field-label">
+            {labels?.[field.name] ?? field.label}
+            {#if field.required}<span class="required" aria-hidden="true">*</span>{/if}
+          </span>
+          {#if field.control === "enum"}
           <select
             data-field={field.name}
             data-value={dataValue(field)}
@@ -179,8 +183,9 @@
             oninput={(event) => set(field, event.currentTarget.value)}
           />
         {/if}
-        <small class="hint">{hint(field)}</small>
-      </label>
+          <small class="hint">{hint(field)}</small>
+        </label>
+      {/if}
     {/each}
   {/key}
   {#if command.preview === "form"}

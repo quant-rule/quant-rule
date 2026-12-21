@@ -4,6 +4,8 @@
 //! in-memory account store. The mailer is scripted, so no socket and no live
 //! mailbox is needed.
 
+mod common;
+
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
@@ -14,6 +16,7 @@ use axum::extract::State;
 use axum::http::{Request, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use axum::{Json, Router};
+use common::router;
 use quantrule_api::{
     AuthMode, NotificationPreferences, PROFILE_HEADER, ProfileId, Registration, SessionKind,
 };
@@ -24,7 +27,7 @@ use quantrule_gateway::auth::token::{TokenFactory, hash_secret};
 use quantrule_gateway::auth::{AuthState, now_seconds, shifted};
 use quantrule_gateway::config::{AuthConfig, MailConfig};
 use quantrule_gateway::profile::{MemoryProfiles, ProfileRecord, ProfileStore};
-use quantrule_gateway::server::{AppState, Services, router};
+use quantrule_gateway::server::{AppState, Services};
 use quantrule_runtime::adapters::BoxFuture;
 use quantrule_runtime::client::{HttpServiceClient, Service};
 use quantrule_runtime::{Config, HealthRegistry};

@@ -158,6 +158,9 @@ pub enum ErrorCode {
     /// The path is not a route this surface serves.
     #[serde(rename = "route.not_found")]
     RouteNotFound,
+    /// The client was built against another generated client contract.
+    #[serde(rename = "client.contract_mismatch")]
+    ClientContractMismatch,
     /// Anything not classified above.
     #[serde(rename = "internal")]
     Internal,
@@ -217,6 +220,7 @@ impl ErrorCode {
             Self::SessionNotFound => "session.not_found",
             Self::TokenNotFound => "token.not_found",
             Self::RouteNotFound => "route.not_found",
+            Self::ClientContractMismatch => "client.contract_mismatch",
             Self::Internal => "internal",
         }
     }
@@ -266,7 +270,8 @@ impl ErrorCode {
             | Self::HistoryProtected
             | Self::HistoryState
             | Self::AuthModeDisabled
-            | Self::AuthConflict => 409,
+            | Self::AuthConflict
+            | Self::ClientContractMismatch => 409,
             Self::Unauthorized | Self::AuthRequired | Self::AuthInvalid => 401,
             Self::AuthRateLimited | Self::ReportRateLimited => 429,
             Self::UploadTooLarge => 413,
@@ -383,6 +388,7 @@ mod tests {
                 SessionNotFound,
                 TokenNotFound,
                 RouteNotFound,
+                ClientContractMismatch,
                 Internal,
             }
         };

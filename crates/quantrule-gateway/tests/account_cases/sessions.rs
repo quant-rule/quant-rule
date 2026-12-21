@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
+use crate::common::router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use quantrule_api::Registration;
-use quantrule_gateway::server::router;
 use tower::ServiceExt;
 
 use super::support::{fixture, fixture_with, post_with_origin, request_code, verify};

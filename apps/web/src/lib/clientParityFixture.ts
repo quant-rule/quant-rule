@@ -133,7 +133,11 @@ export interface ApiFixture {
 
 export interface Seen {
   path: string;
+  method: string;
+  query: string;
+  body: string | null;
   profile: string | null;
+  contract: string | null;
 }
 
 export function respond(value: unknown, status = 200): Response {
@@ -147,11 +151,20 @@ export function respond(value: unknown, status = 200): Response {
 export function install(fixture: ApiFixture): Seen[] {
   const seen: Seen[] = [];
   globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
-    const url = String(input);
-    const path = decodeURIComponent(url.split("?")[0]!.replace(/^\/api\/v1/, ""));
-    const method = init?.method ?? "GET";
+    const raw = String(input);
+    const [rawPath = "", ...rawQuery] = raw.split("?");
+    const path = decodeURIComponent(rawPath.replace(/^\/api\/v1/, ""));
+    const query = decodeURIComponent(rawQuery.join("?"));
+    const method = (init?.method ?? "GET").toUpperCase();
     const headers = new Headers(init?.headers);
-    seen.push({ path, profile: headers.get("X-QuantRule-Profile") });
+    seen.push({
+      path: path!,
+      method,
+      query,
+      body: typeof init?.body === "string" ? init.body : null,
+      profile: headers.get("X-QuantRule-Profile"),
+      contract: headers.get("X-QuantRule-Client-Contract"),
+    });
 
     if (path === "/stages/model/runs" && method === "POST") {
       return respond(fixture.responses.stage_submit, 202);

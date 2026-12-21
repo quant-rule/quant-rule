@@ -11,7 +11,8 @@ import { readFileSync } from "node:fs";
 
 import { ApiError, DEFAULT_PROFILE, call, callVoid, currentProfile, errorText, setProfile, uploadDataset } from "./api";
 import { downloadArtifact, sha256Hex } from "./artifacts";
-import { COMMANDS as GENERATED_COMMANDS } from "./generated/contract";
+import { COMMANDS as GENERATED_COMMANDS, CONTRACT_HASH } from "./generated/contract";
+import type { CommandSpec } from "./generated/contract";
 import { fetchRunLineage } from "./lineage";
 import {
   createPack,
@@ -424,6 +425,17 @@ describe("client parity", () => {
     ]);
     for (const request of seen) {
       expect(request.profile).toBe(API.profile);
+      expect(request.contract).toBe(CONTRACT_HASH);
+      expect(
+        CONTRACT.commands.some((command) =>
+          command.ops.some(
+            (op) =>
+              op.method === request.method &&
+              matchesRoute(request.path, op.path),
+          ),
+        ),
+        `${request.method} ${request.path} has no matching contract operation`,
+      ).toBe(true);
     }
   });
 
@@ -493,44 +505,119 @@ describe("client parity", () => {
       if (command.ops.length === 0) {
         expect(command.name).toBe("help");
       }
+      const positionalNames = new Set(command.positionals.map((item) => item.name));
+      const optionNames = new Set(command.options.map((item) => item.name));
+      for (const op of command.ops) {
+        if (op.method === "LOCAL") {
+          expect(op.local.length, `${command.name} local op`).toBeGreaterThan(0);
+          continue;
+        }
+        expect(["GET", "POST", "PUT", "PATCH", "DELETE"]).toContain(op.method);
+        expect(op.path.startsWith("/"), `${command.name} ${op.id}`).toBe(true);
+        const placeholders = [...op.path.matchAll(/\{([^}]+)\}/g)].map((match) => match[1]!);
+        const responseBindings = new Set(op.path_bindings.map((binding) => binding.name));
+        for (const name of placeholders) {
+          expect(
+            positionalNames.has(name) || optionNames.has(name) || responseBindings.has(name),
+            `${command.name} ${op.id} path parameter ${name} is undeclared`,
+          ).toBe(true);
+        }
+        for (const field of ["query", "body"] as const) {
+          for (const binding of op[field]) {
+            const [kind, name] = binding.source.split(":");
+            if (kind === "positional") {
+              expect(positionalNames.has(name!), `${command.name} ${field} source ${binding.source}`).toBe(true);
+            } else if (kind === "option") {
+              expect(optionNames.has(name!), `${command.name} ${field} source ${binding.source}`).toBe(true);
+            } else {
+              expect(["const", "derived"]).toContain(kind);
+            }
+          }
+        }
+      }
     }
   });
 
-  it("invokes every declared command route", async () => {
-    const seen: string[] = [];
-    globalThis.fetch = (async (input: Parameters<typeof fetch>[0]) => {
-      const url = String(input);
-      seen.push(decodeURIComponent(url.split("?")[0]!.replace(/^\/api\/v1/, "")));
+  it("invokes every declared command operation with its method, route, query, and body", async () => {
+    const seen: { method: string; path: string; query: string; body: string | null }[] = [];
+    globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+      const raw = String(input);
+      const [rawPath = "", ...rawQuery] = raw.split("?");
+      seen.push({
+        method: (init?.method ?? "GET").toUpperCase(),
+        path: decodeURIComponent(rawPath.replace(/^\/api\/v1/, "")),
+        query: decodeURIComponent(rawQuery.join("?")),
+        body: typeof init?.body === "string" ? init.body : null,
+      });
       return respond({});
     }) as typeof fetch;
     setProfile(DEFAULT_PROFILE);
 
     const ids: Record<string, string> = {
       run_id: API.run_id,
+      candidate_run_id: API.run_id,
+      baseline_run_id: API.run_id,
       config_id: API.config_id,
       data_version: API.dataset_id,
       pack_id: API.pack_id,
+      strategy_pack_id: API.pack_id,
+      model_artifact_id: API.strategy_model_artifact_id,
       signal_id: API.signal_id,
       stage_run_id: API.stage_id,
       mark_id: "mark-1",
       session_id: "session-cli",
       sim_id: "sim-1",
       improvement_id: "IMPROVEMENT-2026-01-01-01",
-      candidate_run_id: API.run_id,
       tier: "model",
       chart: "0",
       name: "parity",
     };
     const route = (path: string): string =>
       path.replace(/\{([^}]+)\}/g, (_, name: string) => ids[name] ?? "x");
+    const valueFor = (command: CommandSpec, source: string): string => {
+      const [kind, name = ""] = source.split(":");
+      if (kind === "option") {
+        const option = command.options.find((item) => item.name === name);
+        return option?.default ?? option?.values[0] ?? (option?.kind === "flag" ? "true" : ids[name] ?? "x");
+      }
+      if (kind === "positional") {
+        const positional = command.positionals.find((item) => item.name === name);
+        return ids[name] ?? positional?.values[0] ?? "x";
+      }
+      if (kind === "derived") return ids[name] ?? "x";
+      return name === "" ? "x" : name;
+    };
 
     for (const command of GENERATED_COMMANDS) {
-      const expected = command.ops.map((op) => route(op.path));
       for (const op of command.ops) {
-        await call<unknown>(route(op.path), { method: op.method });
-      }
-      for (const path of expected) {
-        expect(seen).toContain(path);
+        if (op.method === "LOCAL") continue;
+        const query = new URLSearchParams();
+        for (const binding of op.query) {
+          query.set(binding.name, valueFor(command, binding.source));
+        }
+        const queryText = query.toString();
+        const body =
+          op.body.length === 0
+            ? undefined
+            : JSON.stringify(
+                Object.fromEntries(
+                  op.body.map((binding) => [binding.name, valueFor(command, binding.source)]),
+                ),
+              );
+        const path = route(op.path);
+        await call<unknown>(`${path}${queryText === "" ? "" : `?${queryText}`}`, {
+          method: op.method,
+          ...(body === undefined ? {} : { body }),
+        });
+        expect(
+          seen,
+          `${command.name} ${op.id} did not send its declared operation`,
+        ).toContainEqual({
+          method: op.method,
+          path,
+          query: decodeURIComponent(queryText),
+          body: body ?? null,
+        });
       }
     }
   });

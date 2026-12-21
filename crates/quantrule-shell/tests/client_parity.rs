@@ -532,6 +532,22 @@ fn the_core_workflow_and_account_commands_are_exercised() {
 }
 
 #[test]
+fn every_shell_request_carries_the_client_contract_header() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["overview"]);
+    assert!(
+        output.status.success(),
+        "overview failed; stderr: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let request = fixture.last_request();
+    assert_eq!(
+        request.header("x-quantrule-client-contract"),
+        Some(quantrule_api::client_contract_hash::CLIENT_CONTRACT_HASH)
+    );
+}
+
+#[test]
 fn the_shell_view_matches_the_shared_client_parity_view() {
     let fixture = Fixture::start_parity();
     let view = shell_view(&fixture);
@@ -541,6 +557,22 @@ fn the_shell_view_matches_the_shared_client_parity_view() {
 
     let requests = fixture.requests();
     assert_eq!(requests.len(), 53, "one request per parity operation");
+    for request in &requests {
+        assert_eq!(
+            request.header("x-quantrule-client-contract"),
+            Some(quantrule_api::client_contract_hash::CLIENT_CONTRACT_HASH),
+            "{} {} lacks the client contract header",
+            request.method,
+            request.path
+        );
+        assert_eq!(
+            request.header("x-quantrule-profile"),
+            Some(PROFILE),
+            "{} {} lacks the profile header",
+            request.method,
+            request.path
+        );
+    }
     let api = client_parity_api();
     let dataset_id = api["dataset_id"].as_str().expect("the fixture dataset id");
     let run_id = api["run_id"].as_str().expect("the fixture run id");
