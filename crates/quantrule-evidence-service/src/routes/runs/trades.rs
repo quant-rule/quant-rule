@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use axum::Json;
+use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
 use axum::http::HeaderMap;
 use quantrule_api::{ErrorCode, RunState, RunTrade, RunTrades};
@@ -28,9 +29,11 @@ pub(crate) async fn get_run_trades(
     State(state): State<Arc<EvidenceState>>,
     headers: HeaderMap,
     Path(id): Path<String>,
-    Query(query): Query<TradesQuery>,
+    query: Result<Query<TradesQuery>, QueryRejection>,
 ) -> Result<Json<RunTrades>, ApiFailure> {
     let profile = request_profile(&headers)?;
+    let Query(query) =
+        query.map_err(|_| failure(ErrorCode::RunInvalid, "the query is not a trades filter"))?;
     let id = parse_run_id(&id)?;
     let limit = query.limit.unwrap_or(DEFAULT_LIMIT);
     if limit == 0 || limit > MAX_LIMIT {

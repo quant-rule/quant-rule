@@ -8,7 +8,7 @@
 use std::sync::Arc;
 
 use axum::Json;
-use axum::extract::rejection::{JsonRejection, QueryRejection};
+use axum::extract::rejection::{JsonRejection, PathRejection, QueryRejection};
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use quantrule_api::{
@@ -158,9 +158,11 @@ pub(crate) async fn list_programme_versions(
 pub(crate) async fn get_programme_version(
     State(state): State<Arc<EvidenceState>>,
     headers: HeaderMap,
-    Path((programme_id, version)): Path<(String, u32)>,
+    path: Result<Path<(String, u32)>, PathRejection>,
 ) -> Result<Json<ResearchProgrammeVersion>, ApiFailure> {
     let profile = request_profile(&headers)?;
+    let Path((programme_id, version)) =
+        path.map_err(|_| invalid("the programme version path is invalid"))?;
     store(&state)?
         .programme_version(profile, programme_id.clone(), version)
         .await

@@ -6,9 +6,9 @@ mod research_routes_support;
 use axum::http::{Method, StatusCode};
 use common::body_bytes;
 use quantrule_api::{
-    AcceptanceDecision, EVIDENCE_CONTRACT_SCHEMA, EXPERIMENT_LEDGER_SCHEMA, EvidenceContract,
-    ExperimentLedgerEntry, RESEARCH_PROBE_SCHEMA, RESEARCH_PROGRAMME_SCHEMA, ResearchProbeManifest,
-    ResearchProgrammeVersion, ValidatorDecision,
+    AcceptanceDecision, EVIDENCE_CONTRACT_SCHEMA, EXPERIMENT_LEDGER_SCHEMA, ErrorCode,
+    ErrorEnvelope, EvidenceContract, ExperimentLedgerEntry, RESEARCH_PROBE_SCHEMA,
+    RESEARCH_PROGRAMME_SCHEMA, ResearchProbeManifest, ResearchProgrammeVersion, ValidatorDecision,
 };
 use quantrule_research::ResearchProbe;
 use research_routes_support::harness;
@@ -213,6 +213,24 @@ async fn programme_versions_are_sequenced_immutable_and_idempotent() {
     )
     .await;
     assert_eq!(response.status(), StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn a_malformed_programme_version_path_returns_the_error_envelope() {
+    let harness = harness();
+    let response = research_routes_support::send(
+        harness.state.clone(),
+        "default",
+        Method::GET,
+        "/research/governance/programmes/PROGRAM-2026-12-17-01/versions/not-a-number",
+        None,
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    let envelope: ErrorEnvelope = serde_json::from_slice(&body_bytes(response).await)
+        .expect("the malformed path returns the JSON error envelope");
+    assert_eq!(envelope.error.code, ErrorCode::ResearchInvalid);
+    assert!(!envelope.error.message.is_empty());
 }
 
 #[tokio::test]

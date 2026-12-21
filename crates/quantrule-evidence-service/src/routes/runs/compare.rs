@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use axum::Json;
+use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
 use axum::http::HeaderMap;
 use quantrule_api::{ErrorCode, RunComparison, RunComparisonRow, RunMetrics, RunState};
@@ -27,9 +28,11 @@ pub(crate) async fn get_run_compare(
     State(state): State<Arc<EvidenceState>>,
     headers: HeaderMap,
     Path(id): Path<String>,
-    Query(query): Query<CompareQuery>,
+    query: Result<Query<CompareQuery>, QueryRejection>,
 ) -> Result<Json<RunComparison>, ApiFailure> {
     let profile = request_profile(&headers)?;
+    let Query(query) =
+        query.map_err(|_| failure(ErrorCode::RunInvalid, "the query is not a compare filter"))?;
     let candidate_id = parse_run_id(&id)?;
     let baseline_id = query
         .baseline
