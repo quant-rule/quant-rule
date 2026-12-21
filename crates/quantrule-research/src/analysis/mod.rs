@@ -8,23 +8,20 @@
 //! Statistics is confined to evaluation. Nothing in this module is reachable
 //! from the model, strategy, execution, or portfolio signal path.
 
-pub mod svg;
-
+mod benchmark;
+mod calendar;
 mod metrics_cost_statistics;
-mod metrics_helpers;
 mod metrics_risk;
 mod metrics_trade_return;
+mod statistics;
 
+use calendar::{daily_returns, monthly_returns, yearly_returns};
 use metrics_cost_statistics::{
     Statistics, add_cost_metrics, add_exposure_metrics, add_regime_metrics, add_statistics,
 };
-use metrics_helpers::*;
 use metrics_risk::{add_benchmark_metrics, add_risk_adjusted_metrics, add_risk_metrics};
 use metrics_trade_return::{add_return_metrics, add_trade_metrics};
-
-use std::collections::BTreeMap;
-
-use crate::rng::Pcg32;
+use statistics::monte_carlo;
 
 /// The risk-free rate used by the risk-adjusted measures.
 pub const RISK_FREE_RATE: f64 = 0.0;

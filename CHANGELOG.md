@@ -30,6 +30,10 @@ history is in Git and the pull requests.
 - Simulation meta/check responses publish numeric EMA-stack, RSI-zone, and ATR-bucket codes and structured check failure codes mapped by both clients through generated label tables; draft runs advertise mark/unmark/oracle only after selection, and a missing selection returns `simulation.mark_invalid`.
 - Evidence reconciliation marks are scoped by profile in an additive table while legacy global marks remain untouched for rollback and are ignored, and stage citations that cannot be registered receive a terminal skip mark so they no longer starve later bounded reconciliation batches.
 
+### Changed
+
+- Whole-project refactor: split oversized modules along capability seams, made the artifact-column contract registry-checked, extended the file-size gate to non-generated browser source, moved SVG chart rendering out of the research analysis module, and removed the shell contract dead-code allowance and unused generated fields. No command, artifact, numeric, or browser behavior changed.
+
 ## [2.3.0] - 2026-12-21
 
 ### Added

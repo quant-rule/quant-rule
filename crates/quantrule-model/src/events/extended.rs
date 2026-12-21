@@ -43,7 +43,6 @@ pub struct ExtendedEventConfig {
     structure_scale: PivotScale,
     high_activity_response_bars: usize,
     measured_move_test_atr: f64,
-    session_extension_atr: f64,
 }
 
 impl ExtendedEventConfig {
@@ -65,15 +64,7 @@ impl ExtendedEventConfig {
             structure_scale: PivotScale::Major,
             high_activity_response_bars: 3,
             measured_move_test_atr: 0.25,
-            session_extension_atr: 1.0,
         }
-    }
-
-    #[allow(dead_code)]
-    /// Frozen opening-range extension threshold.
-    #[must_use]
-    pub const fn session_extension_atr(self) -> f64 {
-        self.session_extension_atr
     }
 
     /// Frozen observation-to-resolution response window.

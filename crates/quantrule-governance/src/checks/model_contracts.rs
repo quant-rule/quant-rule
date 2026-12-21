@@ -17,6 +17,8 @@ use super::model_contract_alignment::{
 };
 use crate::report::Diagnostic;
 
+mod artifact_columns;
+
 const SCHEMAS: [(&str, &str); 6] = [
     (
         "docs/registry/indicator.schema.json",
@@ -118,6 +120,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     ) else {
         return diagnostics;
     };
+    artifact_columns::check(root, &registry_path, &registry, &mut diagnostics);
     check_relationships(
         root,
         &relationships_path,

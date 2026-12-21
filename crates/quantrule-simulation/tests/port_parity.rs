@@ -13,7 +13,6 @@
 const FIXTURE: &str = "docs/port-parity/PORT-001.golden.json";
 const DATASETS: &str = "docs/port-parity/PORT-001.datasets.json";
 
-#[path = "port_parity/support.rs"]
 mod support;
 
 use std::collections::BTreeSet;

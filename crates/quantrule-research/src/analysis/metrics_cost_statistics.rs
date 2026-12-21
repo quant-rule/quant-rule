@@ -1,6 +1,14 @@
 //! Cost, statistical, exposure, regime, and benchmark metric rows.
 
-use super::*;
+use std::collections::BTreeMap;
+
+use super::benchmark::{aligned_benchmark, aligned_strategy_returns};
+use super::calendar::daily_returns;
+use super::statistics::{
+    bootstrap, excess_kurtosis, lag1_autocorrelation, max, mean, mean_option, median, monte_carlo,
+    outlier_sensitivity, percentile, profit_factor, skewness, stdev,
+};
+use super::{AnalysisInput, Builder, REGIME_TREND, REGIME_WINDOW, RegimeRow, period};
 
 pub(super) fn add_cost_metrics(builder: &mut Builder, input: &AnalysisInput) {
     let costs = input.costs;

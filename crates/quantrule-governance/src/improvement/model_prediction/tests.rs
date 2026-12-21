@@ -1,5 +1,9 @@
 //! Primitive tests for the prediction evaluator.
 
+use super::eval::read_readings;
+use super::eval::{barrier_outcome, forward_outcome, state_clause_matches};
+use super::eval_metrics::{instrument_metrics, positive_instruments, regime_folds};
+use super::load_state_gate;
 use super::*;
 
 fn row_at(bar: i64, close: f64, high: f64, low: f64, atr: f64) -> Row {

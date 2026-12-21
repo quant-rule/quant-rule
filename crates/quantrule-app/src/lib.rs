@@ -30,15 +30,15 @@
 pub mod artifact;
 pub mod config;
 pub mod csv;
-pub mod dataset;
+mod dataset;
 pub mod date;
 pub mod error;
 pub mod export;
-pub mod fingerprint;
+mod fingerprint;
 pub mod model_orchestration;
 pub mod pack;
 pub mod pipeline;
 pub mod service;
 pub mod signal;
 pub mod stages;
-pub mod workspace;
+mod workspace;

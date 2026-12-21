@@ -9,7 +9,7 @@ use std::io::Write;
 
 use quantrule_api::{
     AccountView, AuthStatus, CreateTokenRequest, CreatedToken, LoginClient, LoginRequest,
-    SessionList, UpdateAccountRequest, UserSummary, VerifyLoginRequest, VerifyLoginResponse,
+    SessionList, UpdateAccountRequest, VerifyLoginRequest, VerifyLoginResponse,
 };
 use serde_json::json;
 
@@ -438,10 +438,4 @@ pub(super) fn account_notify(
             )
         },
     )
-}
-
-/// A user summary without the raw fields of the envelope around it.
-#[allow(dead_code)]
-fn _user_view(user: &UserSummary) -> serde_json::Value {
-    json!({"user_id": user.user_id, "email": user.email})
 }

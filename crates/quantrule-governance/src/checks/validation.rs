@@ -886,5 +886,4 @@ fn output_columns(registry: &Value) -> BTreeSet<String> {
 }
 
 #[cfg(test)]
-#[path = "validation_tests.rs"]
 mod validation_tests;

@@ -1,6 +1,5 @@
 //! Shared fixtures and fakes for the backtest worker tests.
 
-#[path = "../common/mod.rs"]
 pub mod common;
 
 use common::canonical;

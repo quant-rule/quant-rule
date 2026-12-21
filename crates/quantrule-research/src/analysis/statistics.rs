@@ -1,6 +1,7 @@
-//! Shared arithmetic, calendar, benchmark, and drawdown helpers.
+//! Statistical, drawdown, and exposure helpers for the derived analysis.
 
-use super::*;
+use super::{BOOTSTRAP_RESAMPLES, CONFIDENCE, EquityPoint, MONTE_CARLO_PATHS, SEED, Trade};
+use crate::rng::Pcg32;
 
 pub(super) fn streaks(trades: &[Trade]) -> (u64, u64) {
     let mut best_wins = 0;
@@ -22,216 +23,6 @@ pub(super) fn streaks(trades: &[Trade]) -> (u64, u64) {
         }
     }
     (best_wins, best_losses)
-}
-
-pub(super) fn monthly_returns(equity: &[EquityPoint], initial_cash: f64) -> Vec<MonthlyReturn> {
-    let Some(first) = equity.first() else {
-        return Vec::new();
-    };
-    let Some(last) = equity.last() else {
-        return Vec::new();
-    };
-    let (mut year, mut month) = month_of(first.date);
-    let (last_year, last_month) = month_of(last.date);
-    let mut previous = Some(initial_cash);
-    let mut index = 0;
-    let mut returns = Vec::new();
-    loop {
-        let mut month_last = None;
-        while let Some(point) = equity.get(index) {
-            if month_of(point.date) != (year, month) {
-                break;
-            }
-            month_last = Some(point);
-            index += 1;
-        }
-        let return_fraction = match (month_last, previous) {
-            (Some(point), Some(prior)) if prior > 0.0 => Some(point.equity / prior - 1.0),
-            _ => None,
-        };
-        returns.push(MonthlyReturn {
-            year,
-            month,
-            return_fraction,
-        });
-        if let Some(point) = month_last {
-            previous = Some(point.equity);
-        }
-        if (year, month) == (last_year, last_month) {
-            break;
-        }
-        (year, month) = next_month(year, month);
-    }
-    returns
-}
-
-pub(super) fn yearly_returns(equity: &[EquityPoint], initial_cash: f64) -> Vec<YearReturn> {
-    let Some(first) = equity.first() else {
-        return Vec::new();
-    };
-    let Some(last) = equity.last() else {
-        return Vec::new();
-    };
-    let (first_year, _) = month_of(first.date);
-    let (last_year, _) = month_of(last.date);
-    let mut previous = Some(initial_cash);
-    let mut index = 0;
-    let mut returns = Vec::new();
-    for year in first_year..=last_year {
-        let mut year_last = None;
-        while let Some(point) = equity.get(index) {
-            if month_of(point.date).0 != year {
-                break;
-            }
-            year_last = Some(point);
-            index += 1;
-        }
-        let return_fraction = match (year_last, previous) {
-            (Some(point), Some(prior)) if prior > 0.0 => Some(point.equity / prior - 1.0),
-            _ => None,
-        };
-        returns.push(YearReturn {
-            year,
-            return_fraction,
-        });
-        if let Some(point) = year_last {
-            previous = Some(point.equity);
-        }
-    }
-    returns
-}
-
-pub(super) fn daily_returns(equity: &[EquityPoint]) -> Vec<f64> {
-    equity
-        .windows(2)
-        .filter_map(|window| {
-            let prior = window[0].equity;
-            (prior > 0.0).then_some(window[1].equity / prior - 1.0)
-        })
-        .collect()
-}
-
-pub(super) fn aligned_strategy_returns(input: &AnalysisInput) -> Vec<f64> {
-    let Some((benchmark_dates, _)) = aligned_benchmark_dates(input) else {
-        return Vec::new();
-    };
-    let mut map: BTreeMap<i64, f64> = BTreeMap::new();
-    for point in &input.equity {
-        map.insert(point.date, point.equity);
-    }
-    let mut returns = Vec::new();
-    let mut previous = None;
-    for date in benchmark_dates {
-        if let Some(equity) = map.get(&date).copied().or_else(|| {
-            input
-                .equity
-                .iter()
-                .rev()
-                .find(|point| point.date <= date)
-                .map(|point| point.equity)
-        }) {
-            if let Some(prior) = previous
-                && prior > 0.0
-            {
-                returns.push(equity / prior - 1.0);
-            }
-            previous = Some(equity);
-        }
-    }
-    returns
-}
-
-pub(super) fn aligned_benchmark(input: &AnalysisInput) -> Option<(Vec<i64>, Vec<f64>, f64)> {
-    let (dates, closes) = aligned_benchmark_dates(input)?;
-    if closes.len() < 2 || closes[0] <= 0.0 {
-        return None;
-    }
-    let mut returns = Vec::new();
-    for pair in closes.windows(2) {
-        if pair[0] > 0.0 {
-            returns.push(pair[1] / pair[0] - 1.0);
-        }
-    }
-    (dates.len() >= 2).then_some((dates, returns, closes[closes.len() - 1] / closes[0] - 1.0))
-}
-
-pub(super) fn aligned_benchmark_dates(input: &AnalysisInput) -> Option<(Vec<i64>, Vec<f64>)> {
-    if input.candles.is_empty() || input.equity.is_empty() {
-        return None;
-    }
-    let mut closes: BTreeMap<i64, f64> = BTreeMap::new();
-    for candle in &input.candles {
-        if candle.close > 0.0 {
-            closes.insert(candle.time.div_euclid(86_400) * 86_400, candle.close);
-        }
-    }
-    let mut dates = Vec::new();
-    let mut values = Vec::new();
-    for point in &input.equity {
-        if let Some((_, close)) = closes.range(..=point.date).next_back() {
-            dates.push(point.date);
-            values.push(*close);
-        }
-    }
-    (dates.len() >= 2).then_some((dates, values))
-}
-
-pub(super) fn paired(strategy: &[f64], benchmark: &[f64]) -> Option<(Vec<f64>, Vec<f64>)> {
-    let len = strategy.len().min(benchmark.len());
-    (len >= 2).then(|| {
-        let strategy = strategy[strategy.len() - len..].to_vec();
-        let benchmark = benchmark[benchmark.len() - len..].to_vec();
-        (strategy, benchmark)
-    })
-}
-
-pub(super) fn regression(strategy: &[f64], benchmark: &[f64]) -> (Option<f64>, Option<f64>) {
-    let mean_s = mean(strategy);
-    let mean_b = mean(benchmark);
-    let (Some(mean_s), Some(mean_b)) = (mean_s, mean_b) else {
-        return (None, None);
-    };
-    let mut cov = 0.0;
-    let mut var = 0.0;
-    for (s, b) in strategy.iter().zip(benchmark) {
-        cov += (s - mean_s) * (b - mean_b);
-        var += (b - mean_b).powi(2);
-    }
-    if var == 0.0 {
-        return (None, None);
-    }
-    let beta = cov / var;
-    let alpha = mean_s - beta * mean_b;
-    (Some(beta), Some(alpha))
-}
-
-pub(super) fn correlation(left: &[f64], right: &[f64]) -> Option<f64> {
-    let mean_left = mean(left)?;
-    let mean_right = mean(right)?;
-    let mut cov = 0.0;
-    let mut var_left = 0.0;
-    let mut var_right = 0.0;
-    for (left, right) in left.iter().zip(right) {
-        cov += (left - mean_left) * (right - mean_right);
-        var_left += (left - mean_left).powi(2);
-        var_right += (right - mean_right).powi(2);
-    }
-    let denominator = (var_left * var_right).sqrt();
-    (denominator > 0.0).then_some(cov / denominator)
-}
-
-pub(super) fn capture(strategy: &[f64], benchmark: &[f64], upside: bool) -> Option<f64> {
-    let mut strategy_sum = 0.0;
-    let mut benchmark_sum = 0.0;
-    let mut count = 0;
-    for (strategy, benchmark) in strategy.iter().zip(benchmark) {
-        if (upside && *benchmark > 0.0) || (!upside && *benchmark < 0.0) {
-            strategy_sum += strategy;
-            benchmark_sum += benchmark;
-            count += 1;
-        }
-    }
-    (count > 0 && benchmark_sum != 0.0).then_some(strategy_sum / benchmark_sum)
 }
 
 pub(super) fn bootstrap(returns: &[f64]) -> (Option<f64>, Option<f64>, Option<f64>) {
@@ -505,33 +296,6 @@ pub(super) fn max(values: &[f64]) -> Option<f64> {
     values.iter().copied().reduce(f64::max)
 }
 
-pub(super) fn month_of(timestamp: i64) -> (i32, u8) {
-    let (year, month, _) = civil_from_days(timestamp.div_euclid(86_400));
-    (year, month as u8)
-}
-
-pub(super) fn next_month(year: i32, month: u8) -> (i32, u8) {
-    if month == 12 {
-        (year + 1, 1)
-    } else {
-        (year, month + 1)
-    }
-}
-
-fn civil_from_days(days: i64) -> (i32, u32, u32) {
-    let z = days + 719_468;
-    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
-    let doe = z - era * 146_097;
-    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
-    let y = yoe + era * 400;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 };
-    let year = if m <= 2 { y + 1 } else { y };
-    (year as i32, m as u32, d as u32)
-}
-
 pub(super) trait Finite {
     fn check_finite(self) -> Option<f64>;
 }
@@ -542,16 +306,17 @@ impl Finite for f64 {
     }
 }
 
-/// Weekly returns from the last published equity point of each UTC week.
-pub(super) fn weekly_returns(equity: &[EquityPoint]) -> Vec<f64> {
-    let mut weeks: BTreeMap<i64, f64> = BTreeMap::new();
-    for point in equity {
-        weeks.insert(point.date.div_euclid(604_800), point.equity);
+pub(super) fn correlation(left: &[f64], right: &[f64]) -> Option<f64> {
+    let mean_left = mean(left)?;
+    let mean_right = mean(right)?;
+    let mut cov = 0.0;
+    let mut var_left = 0.0;
+    let mut var_right = 0.0;
+    for (left, right) in left.iter().zip(right) {
+        cov += (left - mean_left) * (right - mean_right);
+        var_left += (left - mean_left).powi(2);
+        var_right += (right - mean_right).powi(2);
     }
-    weeks
-        .values()
-        .collect::<Vec<_>>()
-        .windows(2)
-        .filter_map(|window| (window[0] > &0.0).then_some(window[1] / window[0] - 1.0))
-        .collect()
+    let denominator = (var_left * var_right).sqrt();
+    (denominator > 0.0).then_some(cov / denominator)
 }

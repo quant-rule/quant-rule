@@ -128,7 +128,7 @@ fn the_portfolio_holdout_is_final_only() {
 
 #[test]
 fn partitions_match_the_declared_windows() {
-    let text = include_str!("../../../data/partitions.json");
+    let text = include_str!("../../../../data/partitions.json");
     let value: serde_json::Value = serde_json::from_str(text).expect("the partition file");
     let partitions = value["partitions"].as_object().expect("partitions");
     for (name, config) in partitions {

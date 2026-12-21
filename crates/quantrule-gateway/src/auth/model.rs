@@ -6,6 +6,17 @@
 
 use quantrule_api::{NotificationPreferences, SessionKind};
 
+/// Maximum short-code attempts before a login row is consumed.
+pub const MAX_LOGIN_ATTEMPTS: u32 = 5;
+/// Maximum result-email claim attempts per `(user, kind, subject)`.
+pub const MAX_EMAIL_ATTEMPTS: u32 = 5;
+
+/// Convert an attempt limit for a SQL integer parameter.
+#[must_use]
+pub fn attempt_limit_i32(limit: u32) -> i32 {
+    i32::try_from(limit).unwrap_or(i32::MAX)
+}
+
 /// One verified or pending user.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UserRecord {
@@ -89,7 +100,9 @@ impl LoginRecord {
     /// Whether the row can still be consumed.
     #[must_use]
     pub fn is_live(&self, now: &str) -> bool {
-        self.consumed_at.is_none() && self.expires_at.as_str() > now && self.attempts < 5
+        self.consumed_at.is_none()
+            && self.expires_at.as_str() > now
+            && self.attempts < MAX_LOGIN_ATTEMPTS
     }
 }
 

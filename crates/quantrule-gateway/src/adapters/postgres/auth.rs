@@ -8,7 +8,10 @@ use quantrule_api::{NotificationPreferences, SessionKind};
 use quantrule_runtime::adapters::BoxFuture;
 use sqlx::PgPool;
 
-use crate::auth::model::{LoginGrant, LoginRecord, SessionGrant, SessionRecord, UserRecord};
+use crate::auth::model::{
+    LoginGrant, LoginRecord, MAX_EMAIL_ATTEMPTS, MAX_LOGIN_ATTEMPTS, SessionGrant, SessionRecord,
+    UserRecord, attempt_limit_i32,
+};
 use crate::auth::store::{AuthStore, AuthStoreError, AuthSweep, LoginRequestOutcome};
 
 /// An account store backed by Postgres.
@@ -194,6 +197,7 @@ impl AuthStore for PgAuthStore {
         let now = now.to_owned();
         Box::pin(async move {
             let mut transaction = pool.begin().await.map_err(store_error)?;
+            let limit = attempt_limit_i32(MAX_LOGIN_ATTEMPTS);
             // A link token identifies one row. A short code is looked up under
             // the address the request named, and every wrong guess increments
             // that row; the fifth failure consumes it.
@@ -206,13 +210,14 @@ impl AuthStore for PgAuthStore {
                       WHERE email = $1
                         AND consumed_at IS NULL
                         AND expires_at > $2::timestamptz
-                        AND attempts < 5
+                        AND attempts < $3
                       ORDER BY created_at DESC
                       LIMIT 1
                       FOR UPDATE",
                 )
                 .bind(address)
                 .bind(&now)
+                .bind(limit)
                 .fetch_optional(&mut *transaction)
                 .await
                 .map_err(store_error)?;
@@ -222,7 +227,7 @@ impl AuthStore for PgAuthStore {
                 };
                 let attempts = attempts.saturating_add(1);
                 let matches = stored_hash == hash;
-                if matches && attempts <= 5 {
+                if matches && attempts <= limit {
                     sqlx::query(
                         "UPDATE gateway.login_tokens
                             SET consumed_at = $2::timestamptz, attempts = $3
@@ -244,13 +249,14 @@ impl AuthStore for PgAuthStore {
                 sqlx::query(
                     "UPDATE gateway.login_tokens
                         SET attempts = $2,
-                            consumed_at = CASE WHEN $2 >= 5 THEN $3::timestamptz
+                            consumed_at = CASE WHEN $2 >= $4 THEN $3::timestamptz
                                                ELSE consumed_at END
                       WHERE login_id = $1",
                 )
                 .bind(&login_id)
                 .bind(attempts)
                 .bind(&now)
+                .bind(limit)
                 .execute(&mut *transaction)
                 .await
                 .map_err(store_error)?;
@@ -278,11 +284,12 @@ impl AuthStore for PgAuthStore {
                       WHERE code_hash = $1
                         AND consumed_at IS NULL
                         AND expires_at > $2::timestamptz
-                        AND attempts < 5
+                        AND attempts < $3
                       FOR UPDATE",
                 )
                 .bind(hash)
                 .bind(&now)
+                .bind(limit)
                 .fetch_optional(&mut *transaction)
                 .await
                 .map_err(store_error)?
@@ -699,7 +706,7 @@ impl AuthStore for PgAuthStore {
                         email_id = EXCLUDED.email_id,
                         attempts = gateway.email_log.attempts + 1,
                         claimed_at = EXCLUDED.claimed_at
-                  WHERE gateway.email_log.attempts < 5
+                  WHERE gateway.email_log.attempts < $7
                     AND (gateway.email_log.status = 'failed'
                          OR (gateway.email_log.status = 'pending'
                              AND (gateway.email_log.claimed_at IS NULL
@@ -711,6 +718,7 @@ impl AuthStore for PgAuthStore {
             .bind(subject_id)
             .bind(now)
             .bind(stale_before)
+            .bind(attempt_limit_i32(MAX_EMAIL_ATTEMPTS))
             .execute(&pool)
             .await
             .map_err(store_error)?;
