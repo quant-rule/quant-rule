@@ -27,6 +27,7 @@ Observed commands and results (from the task worktree):
 - `cargo run --quiet -p quantrule-governance -- contract generate --write` — regenerated generated shell/browser contract, surface fixture, contract hash, README, command surface, and command reference; `contract check` reported `contract ok: 104 commands, 158 views, 49 errors` and `check --all` returned `governance check ok`.
 
 - `tools/gate.sh` — `gate passed: full` after fmt, workspace clippy/tests/doc, governance checkers, and Bun install/check/test/build (351 tests); the only build note is the pre-existing Vite chunk-size warning.
+- Git delivery: changes committed as `83c91a81`, pushed on `feat/frontend-workstation-remediation`, and opened as PR [#1809](https://github.com/quant-rule/quant-rule/pull/1809).
 
 Not yet observed or performed: independent reviewer pass; commit/push/PR/merge; board transitions; cleanup of the worktree/branch. Those remain behind the human authorization and acceptance gates. Browser e2e mocks the gateway; Rust route/unit tests verify real SVG bytes. No composed/multi-host/HA tier was run.
 

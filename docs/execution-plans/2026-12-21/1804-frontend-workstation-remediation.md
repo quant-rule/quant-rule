@@ -1,8 +1,9 @@
 # Frontend Workstation Remediation — 2026-12-21
 
 - Date: 2026-12-21 (UTC)
-- Status: In Progress (implemented locally; review/PR/merge/cleanup pending)
+- Status: In Review
 - Baseline: `main` at `59307c8c`
+- Pull request: [#1809](https://github.com/quant-rule/quant-rule/pull/1809)
 - Issue: [#1804](https://github.com/quant-rule/quant-rule/issues/1804); sub-issues [#1805](https://github.com/quant-rule/quant-rule/issues/1805), [#1806](https://github.com/quant-rule/quant-rule/issues/1806), [#1807](https://github.com/quant-rule/quant-rule/issues/1807), [#1808](https://github.com/quant-rule/quant-rule/issues/1808)
 - Claim type: `Behaviour Claim`
 - Workflow: Requirements & Design → Execution Plan → Verification → Recordkeeping
