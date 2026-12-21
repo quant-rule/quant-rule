@@ -195,6 +195,11 @@ pub fn available() -> Vec<Migration> {
             name: "profile-scoped-reconcile-marks",
             sql: include_str!("../migrations/0043_profile_scoped_reconcile_marks.sql"),
         },
+        Migration {
+            version: 44,
+            name: "seed-current-model-baseline",
+            sql: include_str!("../migrations/0044_seed_current_model_baseline.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -239,9 +244,21 @@ mod tests {
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
             vec![
                 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-                31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43
+                31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44
             ]
         );
+    }
+
+    #[test]
+    fn the_seed_current_model_baseline_migration_is_registered() {
+        let available = available();
+        let migration = available
+            .iter()
+            .find(|migration| migration.version == 44)
+            .expect("migration 44");
+        assert_eq!(migration.name, "seed-current-model-baseline");
+        assert!(migration.sql.contains("MODEL-2026-12-15-01"));
+        assert!(migration.sql.contains("model:price-core@2026-12-13"));
     }
 
     #[test]
@@ -265,7 +282,7 @@ mod tests {
             versions,
             vec![
                 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-                30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43
+                30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44
             ]
         );
     }

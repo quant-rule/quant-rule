@@ -1,5 +1,5 @@
 use super::*;
-use crate::bundle::Bar;
+use crate::bundle::{Bar, Event};
 
 fn event_bar(wick: f64) -> Bar {
     Bar {
@@ -114,6 +114,79 @@ fn the_direction_and_close_back_filters_apply() {
             ..SideFilter::default()
         }
     ));
+}
+
+#[test]
+fn the_confirmation_bar_is_the_last_bar_before_entry() {
+    let bars: Vec<Bar> = (0..8)
+        .map(|index| {
+            let close = match index {
+                2 => 99.0,
+                3 => 101.0,
+                _ => 100.0,
+            };
+            Bar::from_prices(
+                index as u64,
+                1_577_836_800 + index as i64 * 900,
+                100.0,
+                101.0,
+                98.0,
+                close,
+            )
+        })
+        .collect();
+    let event = Event {
+        event_index: 1,
+        code: 149,
+        type_code: 3,
+        subtype_code: 8,
+        source_code: 5,
+        occurred_bar: 1,
+        available_bar: 1,
+        direction: 1,
+        reference_code: None,
+        primary: None,
+        reference: Some(100.0),
+        completeness: None,
+    };
+    let bundle = Bundle::new(900, bars.clone(), vec![event]);
+    let rows = event_rows(&bundle, 149, 0, i64::MAX, 2, 2);
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].entry_index, 4);
+    assert_eq!(rows[0].confirmation_bar.map(|bar| bar.bar), Some(3));
+    let filter = SideFilter {
+        direction_only: Some(true),
+        close_back: Some(true),
+        ..SideFilter::default()
+    };
+    assert!(
+        !passes_filter(&rows[0], "long", &filter),
+        "the last bar before entry closed above the reference"
+    );
+
+    let passing_bars: Vec<Bar> = (0..8)
+        .map(|index| {
+            let close = match index {
+                2 => 101.0,
+                3 => 99.0,
+                _ => 100.0,
+            };
+            Bar::from_prices(
+                index as u64,
+                1_577_836_800 + index as i64 * 900,
+                100.0,
+                102.0,
+                97.0,
+                close,
+            )
+        })
+        .collect();
+    let passing_bundle = Bundle::new(900, passing_bars, vec![event]);
+    let rows = event_rows(&passing_bundle, 149, 0, i64::MAX, 2, 2);
+    assert!(
+        passes_filter(&rows[0], "long", &filter),
+        "the last bar before entry closed below the reference"
+    );
 }
 
 #[test]

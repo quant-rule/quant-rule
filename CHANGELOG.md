@@ -20,10 +20,14 @@ history is in Git and the pull requests.
 
 ### Security
 
+- `/auth/verify` now keys code attempts by normalized email and link-token attempts by token hash (10/min per key) with separate replica-global ceilings (the link ceiling is ten times the code ceiling) and the store's five-attempt code cap; expired limiter keys are pruned, so an unauthenticated invalid-link burst can no longer consume a shared `verify:unknown` bucket and lock out valid link sign-ins.
 - The derived Patroni image runs as the non-root `postgres` user with an explicit `/bin/sh -c` entrypoint, and the rendered unit executes its secret-export wrapper; `.dockerignore` and the build-context checker exclude multi-host rendered `env`, `secrets.env`, and `pki` paths.
 
 ### Fixed
 
+- Accepted model-tier research decisions now persist the linked run's exact single `model_version` (and refuse missing, multiple, or invalid identities) through both memory and Postgres ledgers; migration 44 seeds the accepted `MODEL-2026-12-15-01` baseline (`model:price-core@2026-12-13`, 2026-12-15) for fresh ledgers, and `baseline list/show` plus their command contracts expose `model_version`.
+- Analytics publish `order_count` as the derived `fill_count + rejection_count` with matching observations, and the metric dictionary/contract document `loss_count = count(net_pnl < 0)` so break-even trades are neither wins nor losses.
+- Simulation `event_rows` uses the last pre-entry bar for multi-bar confirmation (`close_back`), `best_cell` preserves documented table order on equal-mean ties, ELPM `compute_with_activity` fails closed with bars-aligned unavailable output on activity length mismatch, and bracket entry validates the triggered leg before OCO cancellation so a rejected trigger leaves the opposite leg live for its remaining validity window.
 - Living docs match the implemented surfaces: the browser README names the 104-command contract, the packs gap text is removed, the HTTP API lists `/models` and `/models/selection/{config_id}`, simulation docs name registry `2026-12-20.1`, and the multi-host runbook documents TLS port `5671`, four-database backup/restore, sanitized queue definitions, and queue rebuild; a `living-docs` governance check guards these literals.
 - The Python guard scans source, tooling, deploy, and CI files (documentation excluded, intentional guard checks allowlisted), and the file-size checker now covers shell sources under `deploy/` and `tools/`; the v3 HA ingress helpers moved to `deploy/v3/ingress-failover.sh` to keep `deploy/v3/test.sh` under 1,000 lines.
 - `tools/soak.sh` defaults to the 48-hour release gate and labels longer runs as non-goal samples, matching ADR-PC-001.

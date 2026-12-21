@@ -771,10 +771,13 @@ fn detail(manifest: &ImprovementManifest, created_at: String) -> ImprovementRunD
     }
 }
 
-/// The three accepted historical model baseline scopes.
+/// The seeded accepted model baseline rows.
+///
+/// Three pre-reset historical rows remain readable and the accepted
+/// `MODEL-2026-12-15-01` row is the current model baseline after the reset.
 #[must_use]
 pub fn seeded_baselines() -> Vec<BaselineRecord> {
-    [
+    let historical = [
         (
             "MODEL-2026-11-04-04..05",
             "1m, 4 ATR over 20 bars, BTCUSD/ETHUSD/XAUUSD; dev and validation pass",
@@ -803,6 +806,18 @@ pub fn seeded_baselines() -> Vec<BaselineRecord> {
         scope: scope.to_owned(),
         supersedes: supersedes.map(str::to_owned),
         created_at: "2026-11-04T00:00:00Z".to_owned(),
-    })
-    .collect()
+    });
+    let current = BaselineRecord {
+        model_version: Some("model:price-core@2026-12-13".to_owned()),
+        baseline_id: "MODEL-2026-12-15-01".to_owned(),
+        tier: ImprovementTier::Model,
+        run_id: Some("MODEL-2026-12-15-01".to_owned()),
+        improvement_id: None,
+        accepted_by: "Human".to_owned(),
+        accepted_on: "2026-12-15".to_owned(),
+        scope: "Magnitude claim set CELL-15 (rvol_fast -> abs_return_atr) and CELL-57 (signal.rvol_expansion -> range_atr); validation on model_validation 2021-2022, 1h, 20-bar horizon, 0 bps".to_owned(),
+        supersedes: Some("MODEL-2026-11-04-10..11".to_owned()),
+        created_at: "2026-12-15T00:00:00Z".to_owned(),
+    };
+    historical.chain(std::iter::once(current)).collect()
 }

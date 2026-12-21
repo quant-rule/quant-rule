@@ -96,7 +96,7 @@ process checks the research record has not recorded. Each carries a reason code.
 | `win_rate` | Win rate | wins / total_trades |
 | `loss_rate` | Loss rate | losses / total_trades |
 | `win_count` | Winning trades | count(net_pnl > 0) |
-| `loss_count` | Losing trades | count(net_pnl <= 0) |
+| `loss_count` | Losing trades | count(net_pnl < 0); zero-PnL trades are neither wins nor losses |
 | `average_win` | Average win | mean(net_pnl where net_pnl > 0) |
 | `average_loss` | Average loss | mean(net_pnl where net_pnl < 0) |
 | `average_risk_reward` | Average risk/reward | average_win / abs(average_loss) |
@@ -178,7 +178,7 @@ process checks the research record has not recorded. Each carries a reason code.
 | `gross_return` | Gross return | gross_pnl / initial_cash |
 | `net_return` | Net return after costs | net_pnl / initial_cash |
 | `fill_rate` | Fill rate | fill_count / (fill_count + rejection_count) |
-| `order_count` | Order count | fill_count |
+| `order_count` | Order count | fill_count + rejection_count |
 | `fill_count` | Fill count | count(fills) |
 | `rejection_count` | Rejection count | count(rejections) |
 | `cost_drag_bps` | Cost drag (bps) | net_costs / mean(equity) * 10000 |

@@ -50,7 +50,7 @@ async fn seeded(harness: &Harness) {
 }
 
 #[tokio::test]
-async fn the_seeded_model_chain_has_no_current_baseline_after_the_reset() {
+async fn the_seeded_model_chain_exposes_the_current_baseline_after_the_reset() {
     let harness = harness();
     seeded(&harness).await;
 
@@ -62,7 +62,15 @@ async fn the_seeded_model_chain_has_no_current_baseline_after_the_reset() {
         None,
     )
     .await;
-    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    assert_eq!(response.status(), StatusCode::OK);
+    let baseline: BaselineRecord =
+        serde_json::from_slice(&body_bytes(response).await).expect("baseline");
+    assert_eq!(baseline.baseline_id, "MODEL-2026-12-15-01");
+    assert_eq!(baseline.accepted_on, "2026-12-15");
+    assert_eq!(
+        baseline.model_version.as_deref(),
+        Some("model:price-core@2026-12-13")
+    );
 }
 
 #[tokio::test]
@@ -81,10 +89,16 @@ async fn the_seeded_model_chain_remains_readable_as_history() {
     assert_eq!(response.status(), StatusCode::OK);
     let rows: Vec<BaselineRecord> =
         serde_json::from_slice(&body_bytes(response).await).expect("baselines");
-    assert_eq!(rows.len(), 3);
-    assert_eq!(rows[0].baseline_id, "MODEL-2026-11-04-04..05");
-    assert_eq!(rows[2].baseline_id, "MODEL-2026-11-04-10..11");
-    assert!(rows.iter().all(|row| row.accepted_on == "2026-11-04"));
+    assert_eq!(rows.len(), 4);
+    assert_eq!(rows[0].baseline_id, "MODEL-2026-12-15-01");
+    assert_eq!(rows[1].baseline_id, "MODEL-2026-11-04-04..05");
+    assert_eq!(rows[3].baseline_id, "MODEL-2026-11-04-10..11");
+    assert_eq!(rows[0].accepted_on, "2026-12-15");
+    assert!(
+        rows.iter()
+            .skip(1)
+            .all(|row| row.accepted_on == "2026-11-04")
+    );
 }
 
 #[tokio::test]
@@ -200,7 +214,7 @@ async fn a_second_acceptance_supersedes_the_first() {
 }
 
 #[tokio::test]
-async fn compare_has_no_current_baseline_after_the_reset() {
+async fn compare_uses_the_seeded_current_baseline_without_a_pipeline_run() {
     let harness = harness();
     seeded(&harness).await;
     let detail = create(
@@ -226,5 +240,12 @@ async fn compare_has_no_current_baseline_after_the_reset() {
         None,
     )
     .await;
-    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    assert_eq!(response.status(), StatusCode::OK);
+    let comparison: ImprovementComparison =
+        serde_json::from_slice(&body_bytes(response).await).expect("comparison");
+    assert_eq!(
+        comparison.baseline_id.as_deref(),
+        Some("MODEL-2026-12-15-01")
+    );
+    assert!(comparison.note.is_some());
 }

@@ -108,6 +108,51 @@ fn the_trade_formulas_match_the_worked_example() {
     assert!((metric(&analysis, "profit_factor").value.unwrap() - 2.0).abs() < 1e-12);
 }
 
+#[test]
+fn a_break_even_trade_is_neither_a_win_nor_a_loss() {
+    let mut input = fixture();
+    input.trades.push(Trade {
+        net_pnl: 0.0,
+        return_fraction: Some(0.0),
+        entry_time: 1_700_691_200,
+        exit_time: 1_700_777_600,
+        hold_bars: 1,
+    });
+    let analysis = evaluate(&input);
+    assert_eq!(metric(&analysis, "win_count").value, Some(2.0));
+    assert_eq!(metric(&analysis, "loss_count").value, Some(2.0));
+    assert_close(
+        metric(&analysis, "win_rate").value.unwrap(),
+        2.0 / 5.0,
+        "win_rate",
+    );
+    assert_close(
+        metric(&analysis, "loss_rate").value.unwrap(),
+        2.0 / 5.0,
+        "loss_rate",
+    );
+}
+
+#[test]
+fn order_count_includes_rejections_and_fill_rate_uses_all_orders() {
+    let mut input = fixture();
+    input.costs.fill_count = Some(3);
+    input.costs.rejection_count = Some(2);
+    let analysis = evaluate(&input);
+    let orders = metric(&analysis, "order_count");
+    assert_close(orders.value.unwrap(), 5.0, "order_count");
+    assert_eq!(orders.source, "derived");
+    assert_eq!(orders.observations, Some(5));
+    let fills = metric(&analysis, "fill_count");
+    assert_close(fills.value.unwrap(), 3.0, "fill_count");
+    assert_eq!(fills.source, "published");
+    assert_close(
+        metric(&analysis, "fill_rate").value.unwrap(),
+        3.0 / 5.0,
+        "fill_rate",
+    );
+}
+
 fn assert_close(observed: f64, expected: f64, label: &str) {
     assert!(
         (observed - expected).abs() < 1e-9,

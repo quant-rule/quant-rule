@@ -139,6 +139,9 @@ struct PendingBracket {
     risk: Option<RiskBudget>,
     upper_order_id: u64,
     lower_order_id: u64,
+    /// Whether each leg is still live; a rejected trigger removes only that leg.
+    upper_live: bool,
+    lower_live: bool,
     submitted_bar: usize,
     submitted_time: i64,
     remaining_bars: u32,
@@ -562,6 +565,8 @@ impl ExecutionEngine {
                                 risk,
                                 upper_order_id,
                                 lower_order_id,
+                                upper_live: true,
+                                lower_live: true,
                                 submitted_bar: index,
                                 submitted_time: time,
                                 remaining_bars: intent.valid_for_bars,

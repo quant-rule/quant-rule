@@ -120,8 +120,8 @@ enforces the distinction.
 | `research show` | Implemented | `improvement_id` | state, decision, note, manifest, pipeline run, canonical digest, and timestamps |
 | `research compare` | Implemented | `improvement_id`; optional `--baseline <text>` | candidate and baseline ids and digests, metric rows, and an unavailability note |
 | `research decide` | Implemented | `improvement_id`, `--decision <enum>`, `--note <text>`; optional `--confirm-consequence` | the decided improvement detail |
-| `baseline list` | Implemented | — | one line per baseline: baseline_id, tier, run_id, improvement_id, accepted_by, accepted_on, scope, supersedes |
-| `baseline show` | Implemented | `tier` | the baseline row |
+| `baseline list` | Implemented | — | one line per baseline: baseline_id, tier, model_version, run_id, improvement_id, accepted_by, accepted_on, scope, supersedes |
+| `baseline show` | Implemented | `tier` | the baseline row, including model_version |
 | `invalidation list` | Implemented | — | one line per tombstone: invalidation_id, date, commit, removed, reason, superseded_by |
 | `inspect candles` | Implemented | `data_version` | data_version, name, candles, first_bar, last_bar, bytes |
 | `inspect timeframes` | Implemented | `data_version` | one line per timeframe: code, bars, partial_buckets, gaps, missing, first_bar, last_bar |

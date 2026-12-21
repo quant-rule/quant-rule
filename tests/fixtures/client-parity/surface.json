@@ -823,7 +823,7 @@
       "exceptions": [],
       "name": "baseline list",
       "options": [],
-      "output": "one line per baseline: baseline_id, tier, run_id, improvement_id, accepted_by, accepted_on, scope, supersedes",
+      "output": "one line per baseline: baseline_id, tier, model_version, run_id, improvement_id, accepted_by, accepted_on, scope, supersedes",
       "routes": [
         "GET /research/baselines"
       ],
@@ -839,7 +839,7 @@
       "exceptions": [],
       "name": "baseline show",
       "options": [],
-      "output": "the baseline row",
+      "output": "the baseline row, including model_version",
       "routes": [
         "GET /research/baselines/{tier}"
       ],

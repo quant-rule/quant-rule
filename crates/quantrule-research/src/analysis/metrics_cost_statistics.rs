@@ -194,12 +194,12 @@ pub(super) fn add_cost_metrics(builder: &mut Builder, input: &AnalysisInput) {
     builder.add(
         "order_count",
         "costs",
-        costs.fill_count.map(|count| count as f64),
+        order_count.map(|count| count as f64),
         "count",
         "neutral",
-        "published",
-        costs.fill_count.is_none().then_some("no_execution_summary"),
-        costs.fill_count,
+        "derived",
+        order_count.is_none().then_some("no_execution_summary"),
+        order_count,
     );
     builder.add(
         "fill_count",

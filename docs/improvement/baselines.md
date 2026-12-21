@@ -24,6 +24,9 @@ history and are not current evidence.
 
 The acceptance record is
 [`docs/reports/2026-12-15/model-baseline-acceptance.md`](../reports/2026-12-15/model-baseline-acceptance.md).
+The evidence service seeds `MODEL-2026-12-15-01` with its accepted date and
+exact model identity `model:price-core@2026-12-13` for the `default` profile,
+so a fresh ledger resolves the current baseline without manual repair.
 
 ## Historical seeded rows
 

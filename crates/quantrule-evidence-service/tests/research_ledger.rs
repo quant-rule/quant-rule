@@ -278,19 +278,22 @@ async fn the_postgres_ledger_conforms() {
         .baselines(profile("default"))
         .await
         .expect("baselines");
-    assert_eq!(baselines.len(), 3);
-    let seeded: Vec<(String, Option<String>)> = sqlx::query_as(
-        "SELECT baseline_id, supersedes FROM research.baselines
+    assert_eq!(baselines.len(), 4);
+    let seeded: Vec<(String, Option<String>, Option<String>)> = sqlx::query_as(
+        "SELECT baseline_id, supersedes, model_version FROM research.baselines
           WHERE profile_id = 'default' AND tier = 'model'
           ORDER BY accepted_on, created_at, baseline_id",
     )
     .fetch_all(database.pool())
     .await
     .expect("the seeded baseline chain");
-    assert_eq!(seeded.len(), 3);
+    assert_eq!(seeded.len(), 4);
     assert_eq!(seeded[0].1, None);
     assert_eq!(seeded[1].1.as_deref(), Some("MODEL-2026-11-04-04..05"));
     assert_eq!(seeded[2].1.as_deref(), Some("MODEL-2026-11-04-06..07"));
+    assert_eq!(seeded[3].0, "MODEL-2026-12-15-01");
+    assert_eq!(seeded[3].1.as_deref(), Some("MODEL-2026-11-04-10..11"));
+    assert_eq!(seeded[3].2.as_deref(), Some("model:price-core@2026-12-13"));
     let invalidations = store
         .invalidations(profile("default"))
         .await

@@ -337,6 +337,12 @@
           "name": "profile-scoped-reconcile-marks",
           "file": "crates/quantrule-evidence-service/migrations/0043_profile_scoped_reconcile_marks.sql",
           "checksum": "02349b1388f3fc01"
+        },
+        {
+          "version": 44,
+          "name": "seed-current-model-baseline",
+          "file": "crates/quantrule-evidence-service/migrations/0044_seed_current_model_baseline.sql",
+          "checksum": "975f3af6fb86f8de"
         }
       ]
     },

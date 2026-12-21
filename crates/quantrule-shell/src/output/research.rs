@@ -266,9 +266,10 @@ pub(crate) fn baseline_list(
     for row in rows {
         writeln!(
             writer,
-            "{} tier={} run={} improvement={} accepted_by={} accepted_on={} scope={} supersedes={}",
+            "{} tier={} model_version={} run={} improvement={} accepted_by={} accepted_on={} scope={} supersedes={}",
             row.baseline_id,
             row.tier.as_str(),
+            row.model_version.as_deref().unwrap_or("none"),
             row.run_id.as_deref().unwrap_or("none"),
             row.improvement_id.as_deref().unwrap_or("none"),
             row.accepted_by,
@@ -287,6 +288,11 @@ pub(crate) fn baseline_detail(
 ) -> io::Result<()> {
     writeln!(writer, "baseline_id: {}", row.baseline_id)?;
     writeln!(writer, "tier: {}", row.tier.as_str())?;
+    writeln!(
+        writer,
+        "model_version: {}",
+        row.model_version.as_deref().unwrap_or("none")
+    )?;
     writeln!(
         writer,
         "run_id: {}",

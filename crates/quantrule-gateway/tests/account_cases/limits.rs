@@ -14,8 +14,8 @@ use quantrule_gateway::server::{AppState, Services};
 use quantrule_runtime::{Config, HealthRegistry};
 
 use super::support::{
-    FailingMailer, FixedTokens, fixture, fixture_with, fixture_with_limit, post, request_code,
-    verify,
+    FailingMailer, FixedTokens, fixture, fixture_with, fixture_with_limit, post, post_with_origin,
+    request_code, request_link_token, verify,
 };
 
 #[tokio::test]
@@ -281,4 +281,54 @@ async fn verify_attempts_are_rate_limited_before_the_lookup() {
     }
     let (status, body) = verify(&fixture.state, "nobody@quantrule.test", "WRONG-10").await;
     assert_eq!(status, StatusCode::TOO_MANY_REQUESTS, "{body}");
+}
+
+#[tokio::test]
+async fn invalid_link_token_attempts_do_not_block_a_valid_link_sign_in() {
+    let fixture = fixture(None).await;
+    let link = request_link_token(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
+    for attempt in 0..60 {
+        let response = post_with_origin(
+            &fixture.state,
+            "/api/v1/auth/verify",
+            serde_json::json!({
+                "token": format!("qrl_wrong_{attempt}"),
+                "client": "browser",
+            }),
+            "http://localhost:8081",
+        )
+        .await;
+        assert_eq!(response.status(), StatusCode::UNAUTHORIZED, "{attempt}");
+    }
+    let response = post_with_origin(
+        &fixture.state,
+        "/api/v1/auth/verify",
+        serde_json::json!({"token": link, "client": "browser"}),
+        "http://localhost:8081",
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+}
+
+#[tokio::test]
+async fn a_single_invalid_link_token_is_capped_before_the_lookup() {
+    let fixture = fixture(None).await;
+    for attempt in 0..10 {
+        let response = post_with_origin(
+            &fixture.state,
+            "/api/v1/auth/verify",
+            serde_json::json!({"token": "qrl_same_wrong_token", "client": "browser"}),
+            "http://localhost:8081",
+        )
+        .await;
+        assert_eq!(response.status(), StatusCode::UNAUTHORIZED, "{attempt}");
+    }
+    let response = post_with_origin(
+        &fixture.state,
+        "/api/v1/auth/verify",
+        serde_json::json!({"token": "qrl_same_wrong_token", "client": "browser"}),
+        "http://localhost:8081",
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::TOO_MANY_REQUESTS);
 }

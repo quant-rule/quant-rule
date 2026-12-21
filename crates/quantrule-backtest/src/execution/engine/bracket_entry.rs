@@ -13,9 +13,16 @@ use crate::side::Side;
 
 use super::records::{filled_record, is_tradable, order_side};
 use super::{
-    ExecutionBatch, ExecutionError, FillReason, Order, OrderRecord, OrderSide, OrderState,
+    ExecutionBatch, ExecutionError, Fill, FillReason, Order, OrderRecord, OrderSide, OrderState,
     PendingBracket, Position, PositionState, RejectReason, Rejection, Trigger, bracket,
 };
+
+struct PreparedBracketFill {
+    order: Order,
+    fill: Fill,
+    position: Position,
+    guaranteed_stop: bool,
+}
 
 pub(super) fn bracket_entry_reject_reason(
     engine: &super::ExecutionEngine,
@@ -59,37 +66,26 @@ impl super::ExecutionEngine {
         let upper = bracket.intent.upper_price;
         let lower = bracket.intent.lower_price;
         let open = bar.open();
-        let intrabar_entry = open < upper && open > lower;
-        let (
-            side,
-            reference,
-            cancelled_side,
-            cancelled_trigger,
-            filled_order_id,
-            cancelled_order_id,
-        ) = if open >= upper {
-            (
-                Side::Long,
-                open,
-                OrderSide::Sell,
-                Trigger::Stop { price: lower },
-                bracket.upper_order_id,
-                bracket.lower_order_id,
-            )
-        } else if open <= lower {
-            (
-                Side::Short,
-                open,
-                OrderSide::Buy,
-                Trigger::Stop { price: upper },
-                bracket.lower_order_id,
-                bracket.upper_order_id,
-            )
-        } else {
-            let long_hit = bar.high() >= upper;
-            let short_hit = bar.low() <= lower;
-            match (long_hit, short_hit) {
-                (true, true) => {
+        let long_hit = bracket.upper_live && (open >= upper || bar.high() >= upper);
+        let short_hit = bracket.lower_live && (open <= lower || bar.low() <= lower);
+        let (side, reference) = match (long_hit, short_hit) {
+            (false, false) => {
+                bracket.remaining_bars -= 1;
+                if bracket.remaining_bars == 0 {
+                    self.reject_bracket(batch, bracket, index, time, RejectReason::BracketExpired);
+                } else {
+                    self.pending_bracket = Some(bracket);
+                }
+                return Ok(());
+            }
+            (true, false) => (Side::Long, if open >= upper { open } else { upper }),
+            (false, true) => (Side::Short, if open <= lower { open } else { lower }),
+            (true, true) => {
+                if open >= upper {
+                    (Side::Long, open)
+                } else if open <= lower {
+                    (Side::Short, open)
+                } else {
                     // OHLC cannot order two intrabar triggers from an open
                     // between them. Treating one as first would invent a
                     // path, so the bar is skipped rather than guessed.
@@ -102,53 +98,33 @@ impl super::ExecutionEngine {
                     );
                     return Ok(());
                 }
-                (true, false) => (
-                    Side::Long,
-                    upper,
-                    OrderSide::Sell,
-                    Trigger::Stop { price: lower },
-                    bracket.upper_order_id,
-                    bracket.lower_order_id,
-                ),
-                (false, true) => (
-                    Side::Short,
-                    lower,
-                    OrderSide::Buy,
-                    Trigger::Stop { price: upper },
-                    bracket.lower_order_id,
-                    bracket.upper_order_id,
-                ),
-                (false, false) => {
-                    bracket.remaining_bars -= 1;
-                    if bracket.remaining_bars == 0 {
-                        self.reject_bracket(
-                            batch,
-                            bracket,
-                            index,
-                            time,
-                            RejectReason::BracketExpired,
-                        );
-                    } else {
-                        self.pending_bracket = Some(bracket);
-                    }
-                    return Ok(());
-                }
             }
         };
 
-        self.reject_bracket_leg(
-            batch,
-            cancelled_order_id,
-            cancelled_side,
-            bracket.quantity,
-            cancelled_trigger,
-            bracket.submitted_bar,
-            bracket.submitted_time,
-            index,
-            time,
-            RejectReason::OcoCancelled,
-        );
-        let result = self.fill_bracket_leg(
+        let intrabar_entry = match side {
+            Side::Long => open < upper,
+            Side::Short => open > lower,
+        };
+        let (filled_order_id, cancelled) = match side {
+            Side::Long => (
+                bracket.upper_order_id,
+                bracket.lower_live.then_some((
+                    bracket.lower_order_id,
+                    OrderSide::Sell,
+                    Trigger::Stop { price: lower },
+                )),
+            ),
+            Side::Short => (
+                bracket.lower_order_id,
+                bracket.upper_live.then_some((
+                    bracket.upper_order_id,
+                    OrderSide::Buy,
+                    Trigger::Stop { price: upper },
+                )),
+            ),
+        };
+
+        let Some(prepared) = self.prepare_bracket_fill(
             bracket,
             side,
             reference,
@@ -156,17 +132,61 @@ impl super::ExecutionEngine {
             index,
             time,
             batch,
-        );
-        if self.position.is_open() {
-            self.entry_bracket_intrabar = intrabar_entry;
+        )?
+        else {
+            // The triggered leg is rejected without a fill. Its order is
+            // terminal, so remove it and keep the opposite leg live for the
+            // remaining validity window.
+            match side {
+                Side::Long => bracket.upper_live = false,
+                Side::Short => bracket.lower_live = false,
+            }
+            bracket.remaining_bars -= 1;
+            if !bracket.upper_live && !bracket.lower_live {
+                return Ok(());
+            }
+            if bracket.remaining_bars == 0 {
+                self.reject_bracket(batch, bracket, index, time, RejectReason::BracketExpired);
+            } else {
+                self.pending_bracket = Some(bracket);
+            }
+            return Ok(());
+        };
+
+        if let Some((cancelled_order_id, cancelled_side, cancelled_trigger)) = cancelled {
+            self.reject_bracket_leg(
+                batch,
+                cancelled_order_id,
+                cancelled_side,
+                bracket.quantity,
+                cancelled_trigger,
+                bracket.submitted_bar,
+                bracket.submitted_time,
+                index,
+                time,
+                RejectReason::OcoCancelled,
+            );
         }
-        result
+        self.position_guaranteed_stop = prepared.guaranteed_stop;
+        let fill_id = self.next_fill_id();
+        batch.orders.push(filled_record(
+            filled_order_id,
+            &prepared.order,
+            prepared.fill.quantity,
+            index,
+            time,
+            fill_id,
+        ));
+        batch.fills.push(prepared.fill);
+        self.position = PositionState::Open(prepared.position);
+        self.entry_bracket_intrabar = intrabar_entry;
+        Ok(())
     }
 
     // A fill is a flat record; the arguments are its fields and adding a
     // builder would not enforce a new invariant.
     #[allow(clippy::too_many_arguments)]
-    fn fill_bracket_leg(
+    fn prepare_bracket_fill(
         &mut self,
         bracket: PendingBracket,
         side: Side,
@@ -175,7 +195,7 @@ impl super::ExecutionEngine {
         index: usize,
         time: i64,
         batch: &mut ExecutionBatch,
-    ) -> Result<(), ExecutionError> {
+    ) -> Result<Option<PreparedBracketFill>, ExecutionError> {
         let order_side = order_side(side);
         let trigger_price = match side {
             Side::Long => bracket.intent.upper_price,
@@ -215,7 +235,7 @@ impl super::ExecutionEngine {
                     time,
                     RejectReason::RiskLimit,
                 );
-                return Ok(());
+                return Ok(None);
             }
             let notional = fill.price * fill.quantity;
             if notional > max_notional {
@@ -234,7 +254,7 @@ impl super::ExecutionEngine {
                             time,
                             RejectReason::RiskLimit,
                         );
-                        return Ok(());
+                        return Ok(None);
                     }
                     let steps = floored_steps(capped, step);
                     if steps < 1.0 {
@@ -250,7 +270,7 @@ impl super::ExecutionEngine {
                             time,
                             RejectReason::RiskLimit,
                         );
-                        return Ok(());
+                        return Ok(None);
                     }
                     capped = steps * step;
                 }
@@ -267,7 +287,7 @@ impl super::ExecutionEngine {
                         time,
                         RejectReason::RiskLimit,
                     );
-                    return Ok(());
+                    return Ok(None);
                 }
                 fill = self.fill(
                     order_side,
@@ -301,7 +321,7 @@ impl super::ExecutionEngine {
                     time,
                     reason,
                 );
-                return Ok(());
+                return Ok(None);
             }
         };
         if !bracket::is_valid(side, fill.price, stop_price, target_price) {
@@ -317,10 +337,10 @@ impl super::ExecutionEngine {
                 time,
                 RejectReason::InvalidBracket,
             );
-            return Ok(());
+            return Ok(None);
         }
 
-        if let Some(risk) = bracket.risk {
+        let guaranteed_stop = if let Some(risk) = bracket.risk {
             let Some(capped) = risk.quantity(fill.price, stop_price, bracket.quantity_step) else {
                 self.reject_bracket_leg(
                     batch,
@@ -334,7 +354,7 @@ impl super::ExecutionEngine {
                     time,
                     RejectReason::RiskLimit,
                 );
-                return Ok(());
+                return Ok(None);
             };
             if capped < fill.quantity {
                 fill = self.fill(
@@ -346,10 +366,10 @@ impl super::ExecutionEngine {
                     FillReason::Entry,
                 )?;
             }
-            self.position_guaranteed_stop = true;
+            true
         } else {
-            self.position_guaranteed_stop = false;
-        }
+            false
+        };
 
         let position = Position::new(
             side,
@@ -362,18 +382,12 @@ impl super::ExecutionEngine {
         )
         .map_err(ExecutionError::Position)?
         .with_entry_atr(bracket.atr14);
-        let fill_id = self.next_fill_id();
-        self.position = PositionState::Open(position);
-        batch.orders.push(filled_record(
-            order_id,
-            &order,
-            fill.quantity,
-            index,
-            time,
-            fill_id,
-        ));
-        batch.fills.push(fill);
-        Ok(())
+        Ok(Some(PreparedBracketFill {
+            order,
+            fill,
+            position,
+            guaranteed_stop,
+        }))
     }
 
     pub(super) fn reject_bracket_decision(
@@ -421,34 +435,38 @@ impl super::ExecutionEngine {
         time: i64,
         reason: RejectReason,
     ) {
-        self.reject_bracket_leg(
-            batch,
-            bracket.upper_order_id,
-            OrderSide::Buy,
-            bracket.quantity,
-            Trigger::Stop {
-                price: bracket.intent.upper_price,
-            },
-            bracket.submitted_bar,
-            bracket.submitted_time,
-            bar,
-            time,
-            reason,
-        );
-        self.reject_bracket_leg(
-            batch,
-            bracket.lower_order_id,
-            OrderSide::Sell,
-            bracket.quantity,
-            Trigger::Stop {
-                price: bracket.intent.lower_price,
-            },
-            bracket.submitted_bar,
-            bracket.submitted_time,
-            bar,
-            time,
-            reason,
-        );
+        if bracket.upper_live {
+            self.reject_bracket_leg(
+                batch,
+                bracket.upper_order_id,
+                OrderSide::Buy,
+                bracket.quantity,
+                Trigger::Stop {
+                    price: bracket.intent.upper_price,
+                },
+                bracket.submitted_bar,
+                bracket.submitted_time,
+                bar,
+                time,
+                reason,
+            );
+        }
+        if bracket.lower_live {
+            self.reject_bracket_leg(
+                batch,
+                bracket.lower_order_id,
+                OrderSide::Sell,
+                bracket.quantity,
+                Trigger::Stop {
+                    price: bracket.intent.lower_price,
+                },
+                bracket.submitted_bar,
+                bracket.submitted_time,
+                bar,
+                time,
+                reason,
+            );
+        }
     }
 
     // A bracket leg is a flat record; the arguments are its fields and adding
