@@ -67,7 +67,7 @@ test("the guide search filters panels and metrics from the generated tables", as
   await expect(page.getByTestId("help-colors")).toContainText("Contrast:");
 
   await page.getByRole("tab", { name: "Panels" }).click();
-  await page.getByTestId("help-guide-search").fill("distribution");
+  await page.getByTestId("help-guide-search").fill("research context");
   await expect(page.getByTestId("help-panels")).toContainText("Dashboard");
-  await expect(page.getByTestId("help-panels")).toContainText("trade and benchmark distributions");
+  await expect(page.getByTestId("help-panels")).toContainText("context-first view");
 });

@@ -258,12 +258,12 @@
   }
 
   .separator {
-    stroke: var(--line);
+    stroke: var(--chart-grid);
     stroke-width: 1;
   }
 
   .axis {
-    fill: var(--muted);
+    fill: var(--chart-muted);
     font-size: 10px;
     font-family: var(--mono);
   }
@@ -274,7 +274,7 @@
   }
 
   .panel-title {
-    fill: var(--muted);
+    fill: var(--chart-muted);
     font-size: 10px;
     font-family: var(--mono);
   }
@@ -326,17 +326,17 @@
 
   .panel-line {
     fill: none;
-    stroke: var(--accent-2);
+    stroke: var(--chart-signal);
     stroke-width: 1.4;
   }
 
   .panel-zero {
-    stroke: var(--line);
+    stroke: var(--chart-grid);
     stroke-width: 1;
   }
 
   .level line {
-    stroke: var(--muted);
+    stroke: var(--chart-axis);
     stroke-width: 1;
     stroke-dasharray: 4 4;
   }
@@ -347,34 +347,34 @@
   }
 
   .level.high line {
-    stroke: var(--accent-2);
+    stroke: var(--chart-signal);
   }
 
   .level.low line {
-    stroke: var(--accent);
+    stroke: var(--chart-text);
   }
 
   .event-marker {
-    fill: var(--muted);
+    fill: var(--chart-muted);
     cursor: pointer;
   }
 
   .event-marker:focus-visible,
   .mark:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--chart-signal);
     outline-offset: 2px;
   }
 
   .event-marker.bullish {
-    fill: var(--accent);
+    fill: var(--chart-signal);
   }
 
   .event-marker.bearish {
-    fill: var(--error);
+    fill: var(--chart-bad);
   }
 
   .event-marker.neutral {
-    fill: var(--muted);
+    fill: var(--chart-muted);
   }
 
   .mark {
@@ -382,15 +382,15 @@
   }
 
   .mark.good {
-    color: var(--ok);
+    color: var(--chart-good);
   }
 
   .mark.bad {
-    color: var(--error);
+    color: var(--chart-bad);
   }
 
   .mark.neutral {
-    color: var(--muted);
+    color: var(--chart-muted);
   }
 
   .mark path {
@@ -404,14 +404,14 @@
   }
 
   .mark-caption {
-    fill: var(--text);
+    fill: var(--chart-text);
     font-size: 8px;
     font-family: var(--mono);
     pointer-events: none;
   }
 
   .crosshair {
-    stroke: var(--muted);
+    stroke: var(--chart-muted);
     stroke-width: 1;
     stroke-dasharray: 2 3;
     pointer-events: none;
@@ -420,5 +420,9 @@
   .bar-highlight {
     fill: var(--chart-band);
     pointer-events: none;
+  }
+
+  @media (max-width: 760px) {
+    svg { min-width: 36rem; }
   }
 </style>

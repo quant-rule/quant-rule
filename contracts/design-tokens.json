@@ -8,6 +8,10 @@
     "status": ["--ok", "--warn", "--error", "--info"],
     "metric": ["--positive", "--negative", "--caution", "--cost", "--evaluation"],
     "charts": [
+      "--chart-surface",
+      "--chart-text",
+      "--chart-muted",
+      "--chart-faint",
       "--chart-equity",
       "--chart-drawdown",
       "--chart-good",

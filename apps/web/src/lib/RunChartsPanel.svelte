@@ -104,7 +104,7 @@
   <div class="row">
     <div class="stack tight">
       <h3>Chart export</h3>
-      <p class="muted small">Deterministic paper SVGs over the published run artifacts. Download one chart or the whole folder archive.</p>
+      <p class="muted small">Deterministic dark SVGs over the published run artifacts. Download one chart or the whole folder archive.</p>
     </div>
     <span class="spacer"></span>
     <span class="badge evaluation">presentation · not evidence</span>
@@ -167,8 +167,11 @@
 <style>
   select { min-width: 12rem; }
   .charts { grid-template-columns: repeat(auto-fit, minmax(28rem, 1fr)); align-items: start; }
-  .chart-card { gap: 0.6rem; }
-  .chart-card img { width: 100%; height: auto; border: 1px solid var(--line); background: var(--chart-paper); }
+  .chart-card { gap: 0.6rem; min-width: 0; overflow-x: auto; }
+  .chart-card img { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: var(--chart-surface); }
   .chart-card.unavailable { border-style: dashed; }
-  @media (max-width: 760px) { .charts { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .charts { grid-template-columns: 1fr; }
+    .chart-card img { min-width: 32rem; }
+  }
 </style>

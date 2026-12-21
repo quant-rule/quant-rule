@@ -19199,9 +19199,9 @@
           "id": "dashboard",
           "group": "Home",
           "title": "Dashboard",
-          "purpose": "The latest succeeded result as one page: headline metrics, equity, drawdown, trade and benchmark distributions, the published report, and the robustness checklist.",
-          "reading": "KPI tiles use the generated metric dictionary. A dash means the artifact cannot support the metric; the reason is shown in the Analysis tab.",
-          "actions": "Pick a result, open the full report, or inspect the analysis and chart tabs.",
+          "purpose": "A context-first view of the latest succeeded result: research context, paired performance and risk, twelve grouped metrics, evidence charts, monthly returns, robustness, and investigation links.",
+          "reading": "Context comes from published run, analysis, and configuration responses; missing fields say not published. Each metric row carries its value, source, unavailable reason, and accessible definition. A dash means the artifact cannot support the metric.",
+          "actions": "Pick a result, open a metric definition, open the full report, or investigate the analysis, charts, trades, equity, and comparison tabs.",
           "evidence": "Derived evaluation; not evidence.",
           "empty_state": "No succeeded result is available.",
           "related": [
@@ -19210,7 +19210,14 @@
             "run charts"
           ],
           "test_ids": [
-            "dashboard"
+            "dashboard",
+            "dashboard-run-picker",
+            "run-context",
+            "dashboard-kpis",
+            "dashboard-distributions",
+            "dashboard-risk-statistics",
+            "dashboard-monthly",
+            "dashboard-robustness"
           ],
           "error_state": "The stable error code and message are shown with a retry action."
         },
@@ -19359,7 +19366,7 @@
           "group": "Results",
           "title": "Charts",
           "purpose": "Deterministic SVG export for equity, drawdown, returns, trades, exposure, risk, benchmark, costs, and regimes.",
-          "reading": "Each card names its source and colour role. The file is a paper chart; the app never computes chart numbers.",
+          "reading": "Each card names its source and colour role. The file is a self-contained dark SVG; the app never computes chart numbers.",
           "actions": "Download one SVG or the whole ZIP; the shell `run charts` writes the same folder plus a gallery.",
           "evidence": "Presentation only; the source values are in the run artifacts and the analysis.",
           "empty_state": "No charts are available.",
@@ -19377,7 +19384,7 @@
           "group": "Results",
           "title": "Simulation",
           "purpose": "Chart-first hindsight research: windows, marks, review, check, exit lab, and decision.",
-          "reading": "Human marks are judgment, not computation. A simulation run has no output digest and never feeds the signal path.",
+          "reading": "Human marks are judgment, not computation. The chart offers Focus chart, a visible keyboard legend, and a bar readout; a simulation run has no output digest and never feeds the signal path.",
           "actions": "Create a simulation, mark a window, run the oracle or check, or record a decision.",
           "evidence": "Research plane; hindsight by design.",
           "empty_state": "No simulation runs.",

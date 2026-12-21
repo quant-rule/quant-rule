@@ -2,7 +2,7 @@
 //!
 //! The charts are presentation over the published run artifacts. The manifest
 //! names only chart ids and availability; the SVG route renders one canonical
-//! paper chart, and the ZIP route packages the same bytes with a fixed order and
+//! dark chart, and the ZIP route packages the same bytes with a fixed order and
 //! fixed timestamps.
 
 use std::collections::BTreeMap;

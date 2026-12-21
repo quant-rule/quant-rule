@@ -460,6 +460,7 @@
     border: 1px solid var(--line);
     border-radius: var(--radius-2);
     padding: 0.4rem 0.6rem;
-    min-width: 24rem;
+    width: min(24rem, 100%);
+    min-width: 0;
   }
 </style>

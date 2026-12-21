@@ -51,7 +51,7 @@ function report() {
   };
 }
 
-test("dashboard renders a published result and a derived analysis", async ({ page }) => {
+test("dashboard renders a published result and a derived analysis", async ({ page, browserName }) => {
   await installFixture(page, {
     routes: async (rawPath, route) => {
       const path = decodeURIComponent(rawPath);
@@ -60,6 +60,35 @@ test("dashboard renders a published result and a derived analysis", async ({ pag
         return true;
       }
       if (path === `/runs/${RUN}/analysis`) { await route.fulfill({ json: analysis() }); return true; }
+      if (path === `/runs/${RUN}`) {
+        await route.fulfill({ json: {
+          run_id: RUN,
+          status: "succeeded",
+          owner: "operator@quantrule.test",
+          config_id: "cfg_abc",
+          stages: [],
+          model_artifact_id: null,
+          provenance: { data_version: DIGEST, config_hash: DIGEST, model_version: "model:price-core@2026-12-13", image_digest: null },
+          artifacts: [],
+          digest: DIGEST,
+          error: null,
+        } });
+        return true;
+      }
+      if (path === "/catalog/configs/cfg_abc") {
+        await route.fulfill({ json: {
+          summary: { config_id: "cfg_abc", name: "btc-run.json", origin: "repository", valid: true, message: null, config_hash: DIGEST },
+          created_at: "2025-01-01T00:00:00Z",
+          run: { schema: "quantrule.run/v4" },
+          data: { instrument: "BTCUSDT" },
+          model: { schema: "quantrule.model/v4" },
+          execution: { fill_timeframe: "5m" },
+          portfolio: { policy_id: "single-position-conservative" },
+          strategy: { strategy_id: "strategy:trend@2025-01-01", execution_timeframe: "5m" },
+          references: [],
+        } });
+        return true;
+      }
       if (path === `/runs/${RUN}/report`) { await route.fulfill({ json: report() }); return true; }
       if (path === `/runs/${RUN}/equity`) {
         await route.fulfill({ json: { run_id: RUN, status: "succeeded", available: true, note: null, points: [
@@ -107,9 +136,87 @@ test("dashboard renders a published result and a derived analysis", async ({ pag
   await expect(page.getByTestId("dashboard-chart-trade_pnl")).toContainText("Trade net P&L");
   await expect(page.getByTestId("dashboard-chart-trade_return")).toContainText("Trade return");
   await expect(page.getByTestId("dashboard-chart-benchmark")).toContainText("Benchmark");
-  await expect(page.getByTestId("dashboard-risk-statistics")).toContainText("Max drawdown");
   await expect(page.getByTestId("dashboard-risk-statistics")).toContainText("Statistical reliability");
-  const firstKpi = page.getByTestId("dashboard-kpis").locator(".stat").first();
-  await expect(firstKpi).toHaveAttribute("title", /.+/);
-  await page.screenshot({ path: "test-results/dashboard-data-wide.png", fullPage: true });
+  await expect(page.getByTestId("dashboard-unavailable")).toHaveCount(0);
+
+  const context = page.getByTestId("run-context");
+  await expect(context).toContainText("2025-01-01 → 2025-12-31");
+  await expect(context).toContainText("BTCUSDT");
+  await expect(context).toContainText("5m");
+  await expect(context).toContainText("model:price-core@2026-12-13");
+  await expect(context).toContainText("strategy:trend@2025-01-01");
+  await expect(context).toContainText("142 closed trades");
+
+  for (const id of [
+    "total_return", "win_rate", "profit_factor", "average_risk_reward",
+    "expectancy", "max_drawdown", "sharpe_ratio", "sortino_ratio",
+    "calmar_ratio", "total_trades", "max_exposure_observed", "expectancy_return",
+  ]) {
+    await expect(page.getByTestId(`dashboard-metric-${id}`)).toBeVisible();
+  }
+  await expect(page.getByTestId("dashboard-metric-total_return")).toContainText("12.40%");
+  await expect(page.getByTestId("dashboard-metric-win_rate")).toContainText("54.80%");
+  await expect(page.getByTestId("dashboard-metric-profit_factor")).toContainText("1.82");
+  await expect(page.getByTestId("dashboard-metric-max_exposure_observed")).toContainText("unavailable");
+  await expect(page.getByTestId("dashboard-headline-total_return")).toContainText("12.40%");
+  await expect(page.getByTestId("dashboard-headline-max_drawdown")).toContainText("8.40%");
+
+  const definition = page.getByTestId("dashboard-metric-total_return").locator("details");
+  await definition.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(definition).toHaveAttribute("open", "");
+  await expect(definition).toContainText("Final equity divided by starting cash");
+
+  for (const tab of ["report", "analysis", "charts", "trades", "equity", "compare"]) {
+    await expect(page.getByTestId(`dashboard-action-${tab}`)).toBeVisible();
+  }
+
+  for (const width of [390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(100);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, `dashboard overflow at ${width}px`).toBeLessThanOrEqual(0);
+  }
+
+  for (const theme of ["dark", "light"]) {
+    await page.evaluate((next) => {
+      document.documentElement.dataset.theme = next;
+    }, theme);
+    const surface = await page.evaluate(
+      () => getComputedStyle(document.documentElement).getPropertyValue("--chart-surface").trim(),
+    );
+    expect(surface, `chart surface in ${theme} theme`).toBe("#0f0f0f");
+    const chartBackground = await page
+      .getByTestId("dashboard-chart-equity")
+      .locator("img")
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
+    expect(chartBackground).toBe("rgb(15, 15, 15)");
+  }
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = "dark";
+  });
+
+  if (browserName === "chromium") {
+    for (const theme of ["dark", "light"]) {
+      await page.evaluate((next) => {
+        document.documentElement.dataset.theme = next;
+      }, theme);
+      for (const width of [390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.waitForTimeout(80);
+        await expect(page).toHaveScreenshot(`dashboard-data-${theme}-${width}.png`, {
+          fullPage: true,
+          stylePath: "e2e/visual.css",
+          maxDiffPixelRatio: 0.01,
+        });
+      }
+    }
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = "dark";
+    });
+    await page.setViewportSize({ width: 1440, height: 1100 });
+    await page.screenshot({ path: "test-results/dashboard-data-wide.png", fullPage: true });
+  }
 });

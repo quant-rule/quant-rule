@@ -158,6 +158,22 @@ test("every control has an accessible name and every field a label", async ({ pa
   }
 });
 
+test("no screen pushes the page sideways at the four target widths", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "the layout measurement baseline runs in Chromium");
+  await emptyBackend(page);
+  for (const width of [390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [name, hash] of SECTIONS) {
+      await page.goto(`/${hash}`);
+      await page.waitForTimeout(50);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `${name} overflows at ${width}px`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
 test("the document declares its language and a title", async ({ page }) => {
   await emptyBackend(page);
   await page.goto("/#/overview");

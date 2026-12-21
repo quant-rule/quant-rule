@@ -11,7 +11,7 @@ client never computes an indicator, a fill, or a metric.
 | Panel | Purpose | How to read it | Evidence |
 |---|---|---|---|
 | Now | Active runs, recent results, pending decisions, baselines, freshest data | Counts are server read models; a result row opens its record | Read model |
-| Dashboard | Latest or chosen succeeded run: 12 KPIs, equity, trade distributions, benchmark, monthly returns, robustness | Green positive, red negative, yellow caution, purple evaluation; dash means unavailable | Derived evaluation, not evidence |
+| Dashboard | Latest or chosen succeeded run: research context, paired return/drawdown, four groups of 12 metrics, equity, monthly returns, distributions, benchmark, robustness | Green positive, red negative, yellow caution, purple evaluation; dash plus reason means unavailable; definitions open in place | Derived evaluation, not evidence |
 | Datasets | Dataset identity, coverage, quality, upload | `data_version` is content identity; quality rows explain skipped input | Data preparation |
 | Inspect | Candles, timeframe ladder, coverage, events | Read-only inspection; coverage is diagnostic | Diagnostic |
 | Configs | Configuration records, sections, diff, submit | Strategy is human-owned; model, execution, and portfolio are contracts | Configuration |
@@ -19,7 +19,7 @@ client never computes an indicator, a fill, or a metric.
 | Diagnostics | Model, strategy, and portfolio stage runs | Diagnostic stages never become evidence or a digest | Diagnostic |
 | Backtests | Run list and the record, report, analysis, charts, trades, equity, compare tabs | A succeeded run carries the canonical digest | Evidence |
 | Analysis | Trade, return, risk, risk-adjusted, benchmark, cost, statistics, exposure, regime, robustness | Each row names source, status, unit, and reason; derived values are not evidence | Derived evaluation |
-| Charts | Deterministic SVG gallery and ZIP export | Section filter, individual SVG, or Download all; paper charts only | Presentation |
+| Charts | Deterministic dark SVG gallery and ZIP export | Section filter, individual SVG, or Download all; exports are self-contained and dark in both themes | Presentation |
 | Simulation | Chart-first hindsight research | Human marks are judgment; the run has no output digest | Research plane |
 | Programme | Premise, budget, partitions, cells, holdout | The human approves the protocol before a run | Programme record |
 | Research | Pre-registration, comparison, decision, baselines | An accepted decision needs a canonical digest | Governed evidence |

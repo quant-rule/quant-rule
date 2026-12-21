@@ -46,6 +46,7 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- The browser research dashboard is context-first: a shared run context strip (also persistent across every run-record tab), paired total return and maximum drawdown, four groups covering all 12 headline metrics with accessible definitions and unavailable reasons, ordered evidence and robustness, investigation links, retry states, and shared formatting with Analysis. Chart plots and standalone exports now use one theme-invariant dark palette—including canonical run/simulation SVGs, interactive SVG export, and the shell gallery—while responsive layouts avoid page-level overflow at 390, 768, 1024, and 1440 px and the simulation chart exposes Focus chart, a visible shortcut legend, and a pointer-independent readout.
 - Whole-project refactor: split oversized modules along capability seams, made the artifact-column contract registry-checked, extended the file-size gate to non-generated browser source, moved SVG chart rendering out of the research analysis module, and removed the shell contract dead-code allowance and unused generated fields. No command, artifact, numeric, or browser behavior changed.
 
 ## [2.3.0] - 2026-12-21

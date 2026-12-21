@@ -38,6 +38,43 @@ const PANEL_HEIGHT: f64 = 104.0;
 /// The bottom axis baseline.
 const AXIS_BOTTOM: f64 = 752.0;
 
+/// Embedded dark chart palette. A downloaded simulation SVG must read as the
+/// same instrument without the application stylesheet, and matches app.css.
+const STYLE: &str = "\
+.background{fill:#0f0f0f}\
+.title{fill:#f2f2f0;font-family:monospace;font-size:16px;font-weight:700}\
+.legend{fill:#a3a3a0;font-family:monospace;font-size:11px}\
+.grid{stroke:#2a2a2a;stroke-width:1}\
+.plot-frame,.separator{stroke:#2a2a2a;stroke-width:1}\
+.context-band{fill:#191919}\
+.axis{fill:#a3a3a0;font-family:monospace;font-size:10px}\
+.tick{stroke:#8a8a84;stroke-width:1}\
+.panel{fill:#0f0f0f;stroke:#2a2a2a;stroke-width:1}\
+.panel-title{fill:#a3a3a0;font-family:monospace;font-size:10px}\
+.panel-line{fill:none;stroke:#6ea8ff;stroke-width:1.4}\
+.wick{stroke:#8a8a84;stroke-width:1}\
+.candle.marking.up .body{fill:#3fb950}\
+.candle.marking.down .body{fill:#ff6b6b}\
+.candle.context .body{fill:#2a2a2a}\
+.candle.context .wick{stroke:#2a2a2a}\
+.ema{fill:none;stroke-width:1.4}\
+.ema.fast{stroke:#e3b341}\
+.ema.mid{stroke:#6ea8ff}\
+.ema.slow{stroke:#c58af9}\
+.volume.marking{fill:#6ea8ff;opacity:0.35}\
+.volume.context{fill:#3d3d3d;opacity:0.25}\
+.level line{stroke:#8a8a84;stroke-width:1;stroke-dasharray:4 4}\
+.level.scale-2 line{stroke-width:1.4;stroke-dasharray:none}\
+.event circle{fill:#6ea8ff}\
+.mark path{fill:#a3a3a0}\
+.mark.good path{fill:#3fb950}\
+.mark.bad path{fill:#ff6b6b}\
+.mark.exit path{fill:#0f0f0f;stroke:#a3a3a0;stroke-width:1.5}\
+.mark.exit.good path{stroke:#3fb950}\
+.mark.exit.bad path{stroke:#ff6b6b}\
+.axis.context{fill:#8a8a84}\
+.empty{fill:#a3a3a0;font-family:monospace;font-size:14px}";
+
 /// One candle in the rendered slice.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Candle {
@@ -252,6 +289,7 @@ pub fn render(spec: &ChartSpec, data: &ChartData) -> String {
     );
     let _ = writeln!(out, "<title>{}</title>", escape(&title(spec)));
     let _ = writeln!(out, "<desc>{}</desc>", escape(&legend_text(spec, data)));
+    let _ = writeln!(out, "<style>{STYLE}</style>");
     let _ = writeln!(
         out,
         "<rect x=\"0\" y=\"0\" width=\"{WIDTH:.0}\" height=\"{HEIGHT:.0}\" class=\"background\"/>"
@@ -855,6 +893,16 @@ mod tests {
         reversed.levels.reverse();
         reversed.marks.reverse();
         assert_eq!(render(&spec(), &data()), render(&spec(), &reversed));
+    }
+
+    #[test]
+    fn the_canonical_svg_embeds_the_dark_style() {
+        let text = render(&spec(), &data());
+        assert!(text.contains("<style>"));
+        assert!(text.contains(".background{fill:#0f0f0f}"));
+        assert!(text.contains(".title{fill:#f2f2f0"));
+        assert!(text.contains(".axis{fill:#a3a3a0"));
+        assert!(!text.contains("#f7f7f4"));
     }
 
     #[test]

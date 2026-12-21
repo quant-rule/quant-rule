@@ -305,6 +305,8 @@
   .spark {
     width: 10rem;
     height: 2rem;
+    background: var(--chart-surface);
+    border: 1px solid var(--line);
   }
 
   .wide { grid-column: 1 / -1; }

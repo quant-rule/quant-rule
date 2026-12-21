@@ -169,6 +169,28 @@ test("maps pointer position at both window edges", async ({ page }) => {
   await expect(page.getByTestId("bar-readout")).toHaveText("Bar 6");
 });
 
+test("offers a visible focus action, shortcut legend, and pointer-independent readout", async ({ page }) => {
+  await installSimulation(page);
+  await openHarness(page);
+
+  await expect(page.getByTestId("chart-shortcuts")).toBeVisible();
+  await expect(page.getByTestId("chart-shortcuts")).toContainText("←/→ bar");
+  await expect(page.getByTestId("chart-readout")).toContainText("Select a bar or choose Focus chart");
+
+  await page.getByTestId("chart-focus").click();
+  await expect(page.getByTestId("chart-application")).toBeFocused();
+  await expect(page.getByTestId("bar-readout")).toHaveText("Bar 0");
+  await expect(page.getByTestId("chart-readout")).toContainText("close 101");
+  await expect(page.getByTestId("chart-application")).toHaveAttribute(
+    "aria-label",
+    /arrow keys/,
+  );
+
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByTestId("bar-readout")).toHaveText("Bar 1");
+  await expect(page.getByTestId("chart-readout")).toContainText("close 100");
+});
+
 test("captures a mark with a key, renders it, and undoes it", async ({ page }) => {
   const harness = await installSimulation(page);
   await openHarness(page);

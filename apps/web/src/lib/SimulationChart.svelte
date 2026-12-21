@@ -279,6 +279,26 @@
     frame?.focus();
   }
 
+  /** Select a readable starting bar and move keyboard focus to the plot. */
+  function focusChart(): void {
+    if (scene.barCount === 0) return;
+    if (activeBar === null && hoverBar === null) {
+      const firstMarkable = series.candles.findIndex((candle) => candle.markable);
+      activeBar = firstMarkable >= 0 ? firstMarkable : 0;
+    } else {
+      activeBar = hoverBar ?? activeBar;
+    }
+    hoverBar = null;
+    if (activeBar !== null) {
+      const windowBar = markableWindowBar(activeBar);
+      if (windowBar !== null) {
+        manualBar = windowBar;
+        manualChart = series.chart;
+      }
+    }
+    frame?.focus();
+  }
+
   function onPointerMove(event: PointerEvent): void {
     ensureKeyboardScope();
     hoverBar = barAt(event);
@@ -535,6 +555,9 @@
     <span class="badge" data-testid="sim-timeframe">TF {series.timeframe_secs}s</span>
     <span class="badge">{markingCount} marking · {series.context_bars} context</span>
     <span class="badge">{visibleMarks.length} {visibleMarks.length === 1 ? "mark" : "marks"}</span>
+    <button type="button" data-testid="chart-focus" onclick={focusChart} disabled={scene.barCount === 0}>
+      Focus chart
+    </button>
     <span class="muted small" aria-live="polite" data-testid="bar-readout">
       Bar {targetDisplayBar}
     </span>
@@ -551,9 +574,13 @@
           O {formatDecimal(targetCandle.open)} · H {formatDecimal(targetCandle.high)} · L {formatDecimal(targetCandle.low)}
         </span>
       {:else}
-        Point at a bar for price and time.
+        Select a bar or choose Focus chart for price and time.
       {/if}
     </span>
+    <p class="muted small chart-keys" data-testid="chart-shortcuts">
+      <strong>Chart keys:</strong> ←/→ bar · PgUp/PgDn 10 bars · Home/End · 1–8 mark · Z undo.
+      Narrow screens scroll the chart horizontally.
+    </p>
     <button
       data-testid="chart-export"
       onclick={exportChart}
@@ -775,7 +802,13 @@
     border: 1px solid var(--line);
     border-radius: var(--radius-2);
     background: var(--chart-surface);
-    overflow: hidden;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .chart-keys {
+    flex-basis: 100%;
+    margin: 0;
   }
 
   .series-fields {

@@ -302,6 +302,7 @@
   .chart {
     display: grid;
     gap: var(--space-2);
+    overflow-x: auto;
   }
 
   svg {
@@ -310,6 +311,10 @@
     background: var(--chart-surface);
     border: 1px solid var(--line);
     border-radius: var(--radius-3);
+  }
+
+  @media (max-width: 760px) {
+    svg { min-width: 36rem; }
   }
 
   .grid { stroke: var(--chart-grid); stroke-width: 1; }

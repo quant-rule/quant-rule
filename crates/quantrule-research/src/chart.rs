@@ -6,17 +6,19 @@
 
 use std::fmt::Write as _;
 
-const PAPER: &str = "#f7f7f4";
-const INK: &str = "#111111";
-const MUTED: &str = "#666666";
-const FAINT: &str = "#999999";
-const GRID: &str = "#d8d8d2";
-const BLUE: &str = "#1f4fd8";
-const YELLOW: &str = "#8a6d00";
-const GREEN: &str = "#0f7a3d";
-const RED: &str = "#c02626";
-const ORANGE: &str = "#c25700";
-const PURPLE: &str = "#6b2fb3";
+// Chart exports are dark in both workstation themes, matching app.css chart
+// roles so an exported SVG and the on-screen chart are the same instrument.
+const SURFACE: &str = "#0f0f0f";
+const INK: &str = "#f2f2f0";
+const MUTED: &str = "#a3a3a0";
+const FAINT: &str = "#8a8a84";
+const GRID: &str = "#2a2a2a";
+const BLUE: &str = "#6ea8ff";
+const YELLOW: &str = "#e3b341";
+const GREEN: &str = "#3fb950";
+const RED: &str = "#ff6b6b";
+const ORANGE: &str = "#ff9e64";
+const PURPLE: &str = "#c58af9";
 
 /// One rendered chart.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -30,7 +32,7 @@ fn header(title: &str, description: &str) -> String {
         "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 960 540\" role=\"img\" aria-labelledby=\"title desc\">\n\
          <title id=\"title\">{}</title>\n\
          <desc id=\"desc\">{}</desc>\n\
-         <rect width=\"960\" height=\"540\" fill=\"{PAPER}\"/>\n\
+         <rect width=\"960\" height=\"540\" fill=\"{SURFACE}\"/>\n\
          <text x=\"32\" y=\"40\" font-family=\"monospace\" font-size=\"20\" font-weight=\"700\" fill=\"{INK}\">{}</text>\n\
          <text x=\"32\" y=\"62\" font-family=\"monospace\" font-size=\"12\" fill=\"{MUTED}\">{}</text>\n",
         escape(title),
@@ -404,5 +406,21 @@ mod tests {
         );
         assert!(svg.text.contains("<rect"));
         assert!(empty("Costs", "no data", "run").text.contains("no data"));
+    }
+
+    #[test]
+    fn chart_exports_use_the_dark_palette() {
+        let svg = line(
+            "Equity",
+            "dark export",
+            &[(0.0, 1.0), (1.0, 2.0)],
+            super::BLUE,
+            "run",
+        );
+        assert!(svg.text.contains("fill=\"#0f0f0f\""));
+        assert!(svg.text.contains("fill=\"#f2f2f0\""));
+        assert!(svg.text.contains("stroke=\"#2a2a2a\""));
+        assert!(svg.text.contains("stroke=\"#6ea8ff\""));
+        assert!(!svg.text.contains("#f7f7f4"));
     }
 }
