@@ -11,7 +11,7 @@ use axum::http::{Request, StatusCode};
 use common::{body_bytes, profile};
 use quantrule_api::{
     Digest, ErrorCode, ErrorEnvelope, PROFILE_HEADER, PackKind, PackProvenance, PackState,
-    ReferenceKind, RunArtifactReference, RunId, RunLineage,
+    ProfileId, ReferenceKind, RunArtifactReference, RunId, RunLineage,
 };
 use quantrule_evidence_service::lineage::{MemoryLineage, PgLineage, RunLineageStore};
 use quantrule_evidence_service::migrations;
@@ -198,6 +198,65 @@ async fn a_runs_lineage_is_recorded_read_and_kept_immutable() {
     );
 }
 
+async fn submission_lineage_conforms(
+    store: &dyn RunStore,
+    lineage_store: &dyn RunLineageStore,
+    owner: ProfileId,
+    seed: &[u8],
+) {
+    let mut submission = run(seed);
+    let reference = strategy(b"pack");
+    submission.lineage = vec![reference.clone()];
+    let first = store
+        .submit(owner.clone(), submission.clone())
+        .await
+        .expect("the first submission");
+    assert!(first.created());
+    let recorded = lineage_store
+        .get(owner.clone(), submission.run_id.clone())
+        .await
+        .expect("the lineage read")
+        .expect("the recorded lineage");
+    assert_eq!(recorded.references, vec![reference.clone()]);
+
+    let repeated = store
+        .submit(owner.clone(), submission.clone())
+        .await
+        .expect("the repeated submission");
+    assert!(!repeated.created());
+
+    let mut different = submission.clone();
+    different.lineage = vec![strategy(b"other")];
+    let error = store
+        .submit(owner.clone(), different)
+        .await
+        .expect_err("a different lineage must conflict");
+    assert!(
+        error.to_string().contains("different reference set"),
+        "{error}"
+    );
+
+    let mut empty = submission.clone();
+    empty.lineage = Vec::new();
+    let error = store
+        .submit(owner.clone(), empty)
+        .await
+        .expect_err("an empty lineage must conflict with a recorded set");
+    assert!(
+        error.to_string().contains("different reference set"),
+        "{error}"
+    );
+    assert_eq!(
+        lineage_store
+            .get(owner, submission.run_id)
+            .await
+            .expect("the unchanged lineage")
+            .expect("the recorded lineage")
+            .references,
+        vec![reference]
+    );
+}
+
 #[tokio::test]
 async fn a_submission_writes_the_lineage_it_reads_back() {
     let runs = MemoryRuns::default();
@@ -360,6 +419,45 @@ async fn the_memory_lineage_store_conforms() {
             .expect("other"),
         None
     );
+}
+
+#[tokio::test]
+async fn the_memory_submission_enforces_lineage_immutability() {
+    let runs = MemoryRuns::default();
+    let lineage = runs.lineage();
+    submission_lineage_conforms(
+        &runs,
+        &lineage,
+        profile("submission-lineage"),
+        b"submission-lineage",
+    )
+    .await;
+}
+
+#[tokio::test]
+#[ignore = "needs QR_TEST_DATABASE_URL pointing at an empty, disposable Postgres"]
+async fn the_postgres_submission_enforces_lineage_immutability() {
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let url = std::env::var("QR_TEST_DATABASE_URL").expect(
+        "QR_TEST_DATABASE_URL must name an empty, disposable Postgres database; \
+         this test is ignored in the fast gate",
+    );
+    let database = PgDatabase::connect(&url).await.expect("the Postgres pool");
+    apply_postgres_migrations(database.pool(), "runs", &migrations::available())
+        .await
+        .expect("the evidence migrations");
+    let token = format!(
+        "{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    );
+    let owner = profile(&format!("submission-lineage-{token}"));
+    let seed = format!("submission-lineage-{token}");
+    let runs = quantrule_evidence_service::postgres::PgRunStore::new(database.pool().clone());
+    let lineage = PgLineage::new(database.pool().clone());
+    submission_lineage_conforms(&runs, &lineage, owner, seed.as_bytes()).await;
 }
 
 #[tokio::test]

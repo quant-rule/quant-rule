@@ -65,6 +65,47 @@ fn lineage_reference(seed: &[u8]) -> RunArtifactReference {
 }
 
 #[tokio::test]
+async fn a_lineage_conflict_leaves_the_submission_state_unchanged() {
+    let store = MemoryRuns::default();
+    let mut first = run(b"lineage-conflict");
+    let reference = lineage_reference(b"pack");
+    first.lineage = vec![reference.clone()];
+    store
+        .submit(profile("default"), first.clone())
+        .await
+        .expect("first");
+    let pending = store.pending(10).await.expect("pending");
+    assert_eq!(pending.len(), 1);
+    store
+        .published(pending[0].event_id)
+        .await
+        .expect("published");
+    assert!(store.pending(10).await.expect("pending").is_empty());
+
+    let mut conflicting = first.clone();
+    conflicting.lineage = vec![lineage_reference(b"other")];
+    let error = store
+        .submit(profile("default"), conflicting)
+        .await
+        .expect_err("a different lineage must conflict");
+    assert!(
+        error.to_string().contains("different reference set"),
+        "{error}"
+    );
+    assert!(
+        store.pending(10).await.expect("pending").is_empty(),
+        "a failed lineage submission rearmed the notification"
+    );
+    let lineage = store
+        .lineage()
+        .get(profile("default"), first.run_id.clone())
+        .await
+        .expect("read")
+        .expect("recorded");
+    assert_eq!(lineage.references, vec![reference]);
+}
+
+#[tokio::test]
 async fn a_submission_records_its_lineage() {
     let store = MemoryRuns::default();
     let mut submission = run(b"lineage");

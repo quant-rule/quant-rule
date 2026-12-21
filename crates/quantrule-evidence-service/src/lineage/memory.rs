@@ -17,6 +17,44 @@ pub struct MemoryLineage {
     inner: Arc<Mutex<BTreeMap<(String, String), RunLineage>>>,
 }
 
+impl MemoryLineage {
+    /// Validate a submission's lineage before the caller mutates visible run
+    /// state, then insert it when the run has no recorded set yet.
+    ///
+    /// The closure runs while the lineage lock is held, so a conflict returns
+    /// before any run, submission, or notification mutation.
+    pub(crate) fn validate_and_apply<T>(
+        &self,
+        profile: ProfileId,
+        run_id: RunId,
+        references: Vec<RunArtifactReference>,
+        recorded_at: String,
+        apply: impl FnOnce() -> T,
+    ) -> Result<T, LineageError> {
+        let references = normalize(references)?;
+        let key = (profile.as_str().to_owned(), run_id.to_string());
+        let mut lineage = self
+            .inner
+            .lock()
+            .map_err(|_| LineageError::Store("the lineage lock is poisoned".to_owned()))?;
+        if let Some(existing) = lineage.get(&key) {
+            if existing.references != references {
+                return Err(LineageError::Conflict);
+            }
+        } else if !references.is_empty() {
+            lineage.insert(
+                key,
+                RunLineage {
+                    run_id,
+                    references,
+                    recorded_at,
+                },
+            );
+        }
+        Ok(apply())
+    }
+}
+
 impl RunLineageStore for MemoryLineage {
     fn record(
         &self,

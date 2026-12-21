@@ -18,7 +18,7 @@ use quantrule_runtime::adapters::BoxFuture;
 use quantrule_service_api::RUN_LEASE_TTL_SECONDS;
 
 use crate::leader::MemoryLeaderLease;
-use crate::lineage::{MemoryLineage, RunLineageStore};
+use crate::lineage::MemoryLineage;
 use crate::outbox::{EnsureOutcome, OutboxError, OutboxNotification, ReconcileMode, RunOutbox};
 use crate::releases::{ReferenceReleaseLog, ReleaseLogError};
 
@@ -307,44 +307,40 @@ impl RunStore for MemoryRuns {
             let run_id = run.run_id.clone();
             let submitted_at = run.submitted_at.clone();
             let lineage = run.lineage.clone();
-            let outcome = {
-                let mut state = inner
-                    .lock()
-                    .map_err(|_| RunStoreError("the run lock is poisoned".to_owned()))?;
-                let key = run.run_id.to_string();
-                let profile_key = profile.as_str().to_owned();
-                let existing = state.runs.get(&key).cloned();
-                state
-                    .submissions
-                    .entry((profile_key, key.clone()))
-                    .or_insert(None);
-                let (record, created) = match existing {
-                    Some(record) => (record, false),
-                    None => {
-                        let record = RunRecord::queued(&run);
-                        state.runs.insert(key.clone(), record.clone());
-                        (record, true)
+            let mut state = inner
+                .lock()
+                .map_err(|_| RunStoreError("the run lock is poisoned".to_owned()))?;
+            let outcome = lineage_store
+                .validate_and_apply(profile_id, run_id, lineage, submitted_at, || {
+                    let key = run.run_id.to_string();
+                    let profile_key = profile.as_str().to_owned();
+                    let existing = state.runs.get(&key).cloned();
+                    state
+                        .submissions
+                        .entry((profile_key, key.clone()))
+                        .or_insert(None);
+                    let (record, created) = match existing {
+                        Some(record) => (record, false),
+                        None => {
+                            let record = RunRecord::queued(&run);
+                            state.runs.insert(key.clone(), record.clone());
+                            (record, true)
+                        }
+                    };
+                    if record.status == RunState::Queued {
+                        state.ensure_notification(&key, NotificationKind::Requested);
+                        // A repeat submission is the client's recovery signal: a queued
+                        // run whose publish was lost is republished. The worker treats
+                        // the repeat as a lookup, so the run still executes once.
+                        state.rearm_notification(&key, NotificationKind::Requested);
                     }
-                };
-                if record.status == RunState::Queued {
-                    state.ensure_notification(&key, NotificationKind::Requested);
-                    // A repeat submission is the client's recovery signal: a queued
-                    // run whose publish was lost is republished. The worker treats
-                    // the repeat as a lookup, so the run still executes once.
-                    state.rearm_notification(&key, NotificationKind::Requested);
-                }
-                if created {
-                    SubmitOutcome::Created(record)
-                } else {
-                    SubmitOutcome::Existing(record)
-                }
-            };
-            if !lineage.is_empty() {
-                lineage_store
-                    .record(profile_id, run_id, lineage, submitted_at)
-                    .await
-                    .map_err(|error| RunStoreError(error.to_string()))?;
-            }
+                    if created {
+                        SubmitOutcome::Created(record)
+                    } else {
+                        SubmitOutcome::Existing(record)
+                    }
+                })
+                .map_err(|error| RunStoreError(error.to_string()))?;
             Ok(outcome)
         })
     }

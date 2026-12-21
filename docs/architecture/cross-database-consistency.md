@@ -110,8 +110,9 @@ A run's research references live in `runs.run_lineage_references` in evidence.
 That is an evidence write, not a cross-database one: evidence does not read the
 catalog schema and does not join to it. Submission resolves every reference and
 writes the run row, its outbox intent and the lineage set in one transaction; a
-repeated set is idempotent and a different set is refused. The worker reads the
-set and resolves it once before the fold.
+repeated set is idempotent, an existing recorded set is compared, and an empty
+or different supplied set is refused. The worker reads the set and resolves it
+once before the fold.
 
 ## 4. Erase boundaries
 

@@ -31,6 +31,7 @@ history is in Git and the pull requests.
 - Evidence reconciliation marks are scoped by profile in an additive table while legacy global marks remain untouched for rollback and are ignored, and stage citations that cannot be registered receive a terminal skip mark so they no longer starve later bounded reconciliation batches.
 - Stage completion maps transient stage-store and object-store failures to `500 internal` and `503 service.unavailable` so the worker retries with its manifest retained, while definitive missing-manifest, mismatch, and artifact failures stay `stage.invalid`; stage summaries and details publish `cited` and omit `delete` for cited artifacts.
 - Evidence compare, trades, and programme-version routes map malformed query and path extractor rejections to the JSON `run.invalid` or `research.invalid` error envelope instead of returning Axum plain text.
+- Run submission now compares or inserts lineage atomically inside the Postgres transaction and validates memory lineage before mutating run state, so the same set is idempotent, an empty or different supplied set is refused, and a failed memory submission leaves no partial state.
 
 ### Changed
 
