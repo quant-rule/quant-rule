@@ -231,6 +231,176 @@ fn monthly_and_yearly_returns_are_published() {
 }
 
 #[test]
+fn first_monthly_and_yearly_returns_use_initial_cash() {
+    let mut input = fixture();
+    input.trades.clear();
+    input.candles.clear();
+    input.costs.initial_cash = 10_000.0;
+    input.equity = vec![
+        EquityPoint {
+            date: 1_704_067_200,
+            equity: 10_500.0,
+            peak_equity: 12_000.0,
+            drawdown: 0.125,
+            position_value: 0.0,
+        },
+        EquityPoint {
+            date: 1_706_659_200,
+            equity: 11_000.0,
+            peak_equity: 12_000.0,
+            drawdown: 1_000.0 / 12_000.0,
+            position_value: 0.0,
+        },
+        EquityPoint {
+            date: 1_706_745_600,
+            equity: 11_500.0,
+            peak_equity: 12_000.0,
+            drawdown: 500.0 / 12_000.0,
+            position_value: 0.0,
+        },
+        EquityPoint {
+            date: 1_709_164_800,
+            equity: 12_100.0,
+            peak_equity: 12_100.0,
+            drawdown: 0.0,
+            position_value: 0.0,
+        },
+    ];
+    let analysis = evaluate(&input);
+    assert_eq!(analysis.monthly_returns.len(), 2);
+    assert_close(
+        analysis.monthly_returns[0].return_fraction.unwrap(),
+        0.10,
+        "first month return",
+    );
+    assert_close(
+        analysis.monthly_returns[1].return_fraction.unwrap(),
+        0.10,
+        "second month return",
+    );
+    assert_eq!(analysis.yearly_returns.len(), 1);
+    assert_close(
+        analysis.yearly_returns[0].return_fraction.unwrap(),
+        0.21,
+        "first year return",
+    );
+    assert_close(
+        metric(&analysis, "best_month").value.unwrap(),
+        0.10,
+        "best_month",
+    );
+    assert_close(
+        metric(&analysis, "worst_month").value.unwrap(),
+        0.10,
+        "worst_month",
+    );
+    assert_close(
+        metric(&analysis, "best_year").value.unwrap(),
+        0.21,
+        "best_year",
+    );
+    assert_close(
+        metric(&analysis, "positive_month_share").value.unwrap(),
+        1.0,
+        "positive_month_share",
+    );
+
+    input.costs.initial_cash = 0.0;
+    let unavailable = evaluate(&input);
+    assert_eq!(unavailable.monthly_returns[0].return_fraction, None);
+    assert_close(
+        unavailable.monthly_returns[1].return_fraction.unwrap(),
+        0.10,
+        "second month return without initial cash",
+    );
+    assert_eq!(unavailable.yearly_returns[0].return_fraction, None);
+}
+
+#[test]
+fn trade_regime_attribution_uses_the_entry_day_regime_and_skips_warmup() {
+    const DAY: i64 = 86_400;
+    let base = 20_000 * DAY;
+    let closes: Vec<f64> = (0..70usize)
+        .map(|index| {
+            if index <= 20 {
+                100.0
+            } else if index <= 40 {
+                100.0 + (index - 20) as f64
+            } else {
+                120.0
+            }
+        })
+        .collect();
+    let input = AnalysisInput {
+        trades: vec![
+            Trade {
+                net_pnl: 100.0,
+                return_fraction: Some(0.01),
+                entry_time: base + 5 * DAY,
+                exit_time: base + 6 * DAY,
+                hold_bars: 1,
+            },
+            Trade {
+                net_pnl: 200.0,
+                return_fraction: Some(0.02),
+                entry_time: base + 25 * DAY,
+                exit_time: base + 26 * DAY,
+                hold_bars: 1,
+            },
+            Trade {
+                net_pnl: -100.0,
+                return_fraction: Some(-0.01),
+                entry_time: base + 60 * DAY,
+                exit_time: base + 61 * DAY,
+                hold_bars: 1,
+            },
+        ],
+        equity: (0..70usize)
+            .map(|index| EquityPoint {
+                date: base + index as i64 * DAY,
+                equity: 10_000.0,
+                peak_equity: 10_000.0,
+                drawdown: 0.0,
+                position_value: 0.0,
+            })
+            .collect(),
+        candles: (0..70usize)
+            .map(|index| Candle {
+                time: base + index as i64 * DAY,
+                close: closes[index],
+            })
+            .collect(),
+        costs: Costs {
+            initial_cash: 10_000.0,
+            ..Costs::default()
+        },
+    };
+    let analysis = evaluate(&input);
+    let row = |regime: &str| analysis.regimes.iter().find(|row| row.regime == regime);
+    let bull = row("bull").expect("bull regime row");
+    assert!(bull.days > 0);
+    assert_eq!(bull.trades, 1);
+    assert_eq!(bull.win_rate, Some(1.0));
+    let sideways = row("sideways").expect("sideways regime row");
+    assert!(sideways.days > 0);
+    assert_eq!(sideways.trades, 1);
+    assert_eq!(sideways.win_rate, Some(0.0));
+    assert!(row("bear").is_none());
+    let trend_trades: u64 = ["bull", "bear", "sideways"]
+        .iter()
+        .filter_map(|regime| row(regime))
+        .map(|row| row.trades)
+        .sum();
+    assert_eq!(trend_trades, 2);
+    let volatility_trades: u64 = ["high_volatility", "low_volatility"]
+        .iter()
+        .filter_map(|regime| row(regime))
+        .map(|row| row.trades)
+        .sum();
+    assert_eq!(volatility_trades, 2);
+}
+
+#[test]
 fn the_analysis_never_returns_a_non_finite_value() {
     let analysis = evaluate(&fixture());
     for metric in &analysis.metrics {

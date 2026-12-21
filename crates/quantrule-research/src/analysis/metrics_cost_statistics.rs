@@ -669,7 +669,7 @@ pub(super) fn add_regime_metrics(
         "requires_multi_instrument_runs",
     );
     let aligned = aligned_benchmark(input);
-    let Some((benchmark_daily, _)) = aligned else {
+    let Some((benchmark_dates, benchmark_daily, _)) = aligned else {
         for (id, direction) in [
             ("regime_bull_return", "higher"),
             ("regime_bear_return", "higher"),
@@ -747,33 +747,35 @@ pub(super) fn add_regime_metrics(
     }
     for trade in &input.trades {
         let day = trade.entry_time.div_euclid(86_400) * 86_400;
-        if let Some(index) = input.equity.iter().position(|point| point.date >= day) {
-            let strategy_index = index.saturating_sub(1);
-            let benchmark_index = REGIME_WINDOW + strategy_index;
-            if benchmark_index < series.len() {
-                let (trailing, volatility) = series[benchmark_index];
-                let regimes = if trailing > REGIME_TREND {
-                    vec!["bull"]
-                } else if trailing < -REGIME_TREND {
-                    vec!["bear"]
-                } else {
-                    vec!["sideways"]
-                };
-                for key in regimes {
-                    let entry = groups.entry(key).or_insert((0, 0.0, 0, 0));
-                    entry.2 += 1;
-                    entry.3 += u64::from(trade.net_pnl > 0.0);
-                }
-                let vol_regime = if volatility >= median_vol {
-                    "high_volatility"
-                } else {
-                    "low_volatility"
-                };
-                let entry = groups.entry(vol_regime).or_insert((0, 0.0, 0, 0));
-                entry.2 += 1;
-                entry.3 += u64::from(trade.net_pnl > 0.0);
-            }
+        let Some(index) = benchmark_dates.iter().position(|date| *date >= day) else {
+            continue;
+        };
+        let Some(offset) = index.checked_sub(REGIME_WINDOW) else {
+            continue;
+        };
+        let Some(&(trailing, volatility)) = series.get(offset) else {
+            continue;
+        };
+        let regimes = if trailing > REGIME_TREND {
+            vec!["bull"]
+        } else if trailing < -REGIME_TREND {
+            vec!["bear"]
+        } else {
+            vec!["sideways"]
+        };
+        for key in regimes {
+            let entry = groups.entry(key).or_insert((0, 0.0, 0, 0));
+            entry.2 += 1;
+            entry.3 += u64::from(trade.net_pnl > 0.0);
         }
+        let vol_regime = if volatility >= median_vol {
+            "high_volatility"
+        } else {
+            "low_volatility"
+        };
+        let entry = groups.entry(vol_regime).or_insert((0, 0.0, 0, 0));
+        entry.2 += 1;
+        entry.3 += u64::from(trade.net_pnl > 0.0);
     }
     let mut rows = Vec::new();
     for (regime, (days, return_sum, trades, wins)) in groups {

@@ -24,7 +24,7 @@ pub(super) fn streaks(trades: &[Trade]) -> (u64, u64) {
     (best_wins, best_losses)
 }
 
-pub(super) fn monthly_returns(equity: &[EquityPoint]) -> Vec<MonthlyReturn> {
+pub(super) fn monthly_returns(equity: &[EquityPoint], initial_cash: f64) -> Vec<MonthlyReturn> {
     let Some(first) = equity.first() else {
         return Vec::new();
     };
@@ -33,7 +33,7 @@ pub(super) fn monthly_returns(equity: &[EquityPoint]) -> Vec<MonthlyReturn> {
     };
     let (mut year, mut month) = month_of(first.date);
     let (last_year, last_month) = month_of(last.date);
-    let mut previous = None;
+    let mut previous = Some(initial_cash);
     let mut index = 0;
     let mut returns = Vec::new();
     loop {
@@ -47,7 +47,6 @@ pub(super) fn monthly_returns(equity: &[EquityPoint]) -> Vec<MonthlyReturn> {
         }
         let return_fraction = match (month_last, previous) {
             (Some(point), Some(prior)) if prior > 0.0 => Some(point.equity / prior - 1.0),
-            (Some(point), None) => Some(point.equity / point.peak_equity.max(point.equity) - 1.0),
             _ => None,
         };
         returns.push(MonthlyReturn {
@@ -66,7 +65,7 @@ pub(super) fn monthly_returns(equity: &[EquityPoint]) -> Vec<MonthlyReturn> {
     returns
 }
 
-pub(super) fn yearly_returns(equity: &[EquityPoint]) -> Vec<YearReturn> {
+pub(super) fn yearly_returns(equity: &[EquityPoint], initial_cash: f64) -> Vec<YearReturn> {
     let Some(first) = equity.first() else {
         return Vec::new();
     };
@@ -75,7 +74,7 @@ pub(super) fn yearly_returns(equity: &[EquityPoint]) -> Vec<YearReturn> {
     };
     let (first_year, _) = month_of(first.date);
     let (last_year, _) = month_of(last.date);
-    let mut previous = None;
+    let mut previous = Some(initial_cash);
     let mut index = 0;
     let mut returns = Vec::new();
     for year in first_year..=last_year {
@@ -89,7 +88,6 @@ pub(super) fn yearly_returns(equity: &[EquityPoint]) -> Vec<YearReturn> {
         }
         let return_fraction = match (year_last, previous) {
             (Some(point), Some(prior)) if prior > 0.0 => Some(point.equity / prior - 1.0),
-            (Some(point), None) => Some(point.equity / point.peak_equity.max(point.equity) - 1.0),
             _ => None,
         };
         returns.push(YearReturn {
@@ -143,7 +141,7 @@ pub(super) fn aligned_strategy_returns(input: &AnalysisInput) -> Vec<f64> {
     returns
 }
 
-pub(super) fn aligned_benchmark(input: &AnalysisInput) -> Option<(Vec<f64>, f64)> {
+pub(super) fn aligned_benchmark(input: &AnalysisInput) -> Option<(Vec<i64>, Vec<f64>, f64)> {
     let (dates, closes) = aligned_benchmark_dates(input)?;
     if closes.len() < 2 || closes[0] <= 0.0 {
         return None;
@@ -154,7 +152,7 @@ pub(super) fn aligned_benchmark(input: &AnalysisInput) -> Option<(Vec<f64>, f64)
             returns.push(pair[1] / pair[0] - 1.0);
         }
     }
-    (dates.len() >= 2).then_some((returns, closes[closes.len() - 1] / closes[0] - 1.0))
+    (dates.len() >= 2).then_some((dates, returns, closes[closes.len() - 1] / closes[0] - 1.0))
 }
 
 pub(super) fn aligned_benchmark_dates(input: &AnalysisInput) -> Option<(Vec<i64>, Vec<f64>)> {
