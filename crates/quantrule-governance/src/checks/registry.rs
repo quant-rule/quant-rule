@@ -70,7 +70,7 @@ const PARAMETER_KEYS: [&str; 11] = [
     "affects",
     "status",
 ];
-const CODE_KEYS: [&str; 11] = [
+const CODE_KEYS: [&str; 14] = [
     "event_types",
     "level_subtypes",
     "divergence_subtypes",
@@ -82,6 +82,9 @@ const CODE_KEYS: [&str; 11] = [
     "lifecycles",
     "stages",
     "unavailable_reasons",
+    "elpm_unavailable_reasons",
+    "elpm_distribution_coverage",
+    "elpm_sides",
 ];
 const ROLES: [&str; 3] = ["signal", "context", "diagnostic"];
 const STATUSES: [&str; 4] = ["active", "planned", "retired", "experimental"];
@@ -911,7 +914,7 @@ mod tests {
         fs::create_dir_all(root.join("crates/quantrule-model/src/events")).expect("tree");
         fs::write(
             root.join("docs/registry/indicators.json"),
-            r#"{"schema":"quantrule.registry/v1","version":"1","indicators":[],"events":[],"parameters":[],"codes":{"event_types":{},"level_subtypes":{},"divergence_subtypes":{},"signal_subtypes":{},"sources":{},"roles":{},"scales":{},"target_bases":{},"lifecycles":{},"stages":{},"unavailable_reasons":{}}}"#,
+            r#"{"schema":"quantrule.registry/v1","version":"1","indicators":[],"events":[],"parameters":[],"codes":{"event_types":{},"level_subtypes":{},"divergence_subtypes":{},"signal_subtypes":{},"sources":{},"roles":{},"scales":{},"target_bases":{},"lifecycles":{},"stages":{},"unavailable_reasons":{},"elpm_unavailable_reasons":{},"elpm_distribution_coverage":{},"elpm_sides":{}}}"#,
         )
         .expect("fixture");
         fs::write(

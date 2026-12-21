@@ -148,6 +148,12 @@ shared read API uses schema `quantrule.elpm-report/v1`; the model service flat
 report embeds the summary variant under schema `quantrule.elpm-flat-report/v1`
 with a `distribution.ndjson` reference and no inline distribution.
 
+ELPM publishes three distinct code spaces registered in
+`docs/registry/indicators.json`: `elpm_unavailable_reasons` (1–7),
+`elpm_distribution_coverage` (1 complete, 2 partial), and `elpm_sides` (1 long,
+2 short). Both clients map these codes through generated label tables; the
+shell human output and browser panel never hand-code ELPM labels.
+
 All initial outputs are diagnostic. Only accepted claims belonging to selected
 model lines may enter strategy validation. No threshold-crossing event exists in
 the first development version.

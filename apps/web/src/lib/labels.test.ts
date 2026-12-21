@@ -1,6 +1,9 @@
 import { describe, expect, it } from "bun:test";
 import {
   DIVERGENCE_SUBTYPES,
+  ELPM_DISTRIBUTION_COVERAGE,
+  ELPM_SIDES,
+  ELPM_UNAVAILABLE_REASONS,
   EVENTS,
   EVENT_TYPES,
   INDICATORS,
@@ -12,6 +15,9 @@ import {
 
 const tables = {
   DIVERGENCE_SUBTYPES,
+  ELPM_DISTRIBUTION_COVERAGE,
+  ELPM_SIDES,
+  ELPM_UNAVAILABLE_REASONS,
   EVENTS,
   EVENT_TYPES,
   INDICATORS,
@@ -45,5 +51,14 @@ describe("the generated label table", () => {
     expect(EVENTS[158]).toBe("signal.risk_regime_change");
     expect(INDICATORS[50]).toBe("Momentum");
     expect(INDICATORS[52]).toBe("Downside risk");
+  });
+
+  it("carries the ELPM reason, coverage, and side labels", () => {
+    expect(ELPM_UNAVAILABLE_REASONS[1]).toBe("window incomplete");
+    expect(ELPM_UNAVAILABLE_REASONS[7]).toBe("conservation mismatch");
+    expect(ELPM_DISTRIBUTION_COVERAGE[1]).toBe("complete");
+    expect(ELPM_DISTRIBUTION_COVERAGE[2]).toBe("partial");
+    expect(ELPM_SIDES[1]).toBe("long");
+    expect(ELPM_SIDES[2]).toBe("short");
   });
 });

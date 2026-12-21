@@ -252,24 +252,23 @@ pub(crate) fn registry_token(run_config: &RunConfig) -> String {
 /// The content-addressed key prefix for one model bundle.
 ///
 /// The image identity is part of the key because the bundle bytes include
-/// presentation words (for example `summary.txt`); a rebuilt image must not
-/// collide with a bundle written by an older one.
+/// presentation words (for example `summary.txt`) and provenance image
+/// identity; a rebuilt image must not reuse or collide with a bundle written by
+/// an older one.
 fn prefix(
     data_version: &Digest,
     config_hash: &Digest,
-    _image_digest: Option<&Digest>,
+    image_digest: Option<&Digest>,
     ladder: &[String],
     registry_token: &str,
 ) -> String {
-    // image/version identity remains in artifact provenance, but the selective
-    // reuse key is the model's dependency-definition and implementation
-    // revision token. A rebuilt image with an unchanged model dependency
-    // closure must not invalidate unrelated models.
+    let image = image_digest.map_or("no-image", Digest::as_hex);
     format!(
-        "model/{}/{}/{}/{}/bundle",
+        "model/{}/{}/{}/{}/{}/bundle",
         data_version.as_hex(),
         config_hash.as_hex(),
         registry_token,
+        image,
         ladder.join("-")
     )
 }
@@ -360,6 +359,13 @@ pub(crate) async fn cached_manifest(
         if !exists {
             return Ok(None);
         }
+        let (stored_bytes, stored_digest) = objects
+            .hash(&key)
+            .await
+            .map_err(|error| BundleError::Store(error.to_string()))?;
+        if stored_bytes != artifact.bytes || stored_digest != artifact.sha256 {
+            return Ok(None);
+        }
     }
     Ok(Some(manifest))
 }
@@ -399,9 +405,13 @@ pub(crate) async fn publish(
                 .await
                 .map_err(|error| BundleError::Store(error.to_string()))?;
             if stored_digest != digest || stored_bytes != bytes {
-                return Err(BundleError::Store(format!(
-                    "the stored artifact {key} does not match the computed bundle"
-                )));
+                // The key covers every input that determines the bytes, so a
+                // mismatch is a stale or corrupt object from an interrupted
+                // publish; replace it with the computed artifact.
+                objects
+                    .put_file(&key, &path)
+                    .await
+                    .map_err(|error| BundleError::Store(error.to_string()))?;
             }
         } else {
             objects
@@ -421,9 +431,10 @@ pub(crate) async fn publish(
                     .await
                     .map_err(|error| BundleError::Store(error.to_string()))?;
                 if stored_digest != digest || stored_bytes != bytes {
-                    return Err(BundleError::Store(format!(
-                        "the stored simulation bundle {simulation_key} does not match"
-                    )));
+                    objects
+                        .put_file(&simulation_key, &path)
+                        .await
+                        .map_err(|error| BundleError::Store(error.to_string()))?;
                 }
             } else {
                 objects
@@ -569,7 +580,7 @@ mod tests {
     }
 
     #[test]
-    fn the_image_identity_is_provenance_only_for_selective_reuse() {
+    fn image_identity_is_part_of_the_bundle_cache_key() {
         let data = Digest::sha256(b"data");
         let config = Digest::sha256(b"config");
         let ladder = ["1m".to_owned()];
@@ -579,8 +590,14 @@ mod tests {
         let second = prefix(&data, &config, Some(&second_image), &ladder, "registry-a");
         let none = prefix(&data, &config, None, &ladder, "registry-a");
 
-        assert_eq!(first, second);
-        assert_eq!(first, none);
+        assert_ne!(first, second);
+        assert_ne!(first, none);
+        assert_eq!(
+            first,
+            prefix(&data, &config, Some(&first_image), &ladder, "registry-a")
+        );
+        assert!(first.contains(first_image.as_hex()));
+        assert!(second.contains(second_image.as_hex()));
         let other_registry = prefix(&data, &config, Some(&first_image), &ladder, "registry-b");
         assert_ne!(first, other_registry);
         assert!(other_registry.contains("registry-b"));
@@ -727,5 +744,59 @@ mod tests {
             .expect("cache lookup")
             .is_none()
         );
+        store
+            .put(&format!("{prefix}/a.txt"), b"corrupt".to_vec())
+            .await
+            .expect("corrupt artifact");
+        assert!(
+            cached_manifest(
+                &store,
+                &key,
+                &data,
+                "cfg_1",
+                &config,
+                "model:price-core@2026-12-12",
+                &ladder,
+            )
+            .await
+            .expect("cache lookup")
+            .is_none()
+        );
+    }
+
+    #[tokio::test]
+    async fn publish_repairs_a_mismatched_stored_artifact() {
+        let staging = Staging::new().expect("the staging directory");
+        let root = staging.path().join("model");
+        std::fs::create_dir_all(&root).expect("staging directory");
+        std::fs::write(root.join("a.txt"), b"alpha").expect("a");
+        let built = BuiltBundle {
+            key_prefix: "bundle".to_owned(),
+            manifest_key: "bundle/manifest.json".to_owned(),
+            model_version: "model:price-core@2026-12-12".to_owned(),
+            ladder: vec!["1m".to_owned()],
+            artifacts: vec!["a.txt".to_owned()],
+            staging,
+        };
+        let store = MemoryObjects::default();
+        store
+            .put("bundle/a.txt", b"stale".to_vec())
+            .await
+            .expect("stale artifact");
+        let manifest = publish(
+            &store,
+            &built,
+            Digest::sha256(b"data"),
+            "cfg_1".to_owned(),
+            Digest::sha256(b"config"),
+            Arc::new(AtomicBool::new(false)),
+        )
+        .await
+        .expect("publish");
+        assert_eq!(
+            store.get("bundle/a.txt").await.expect("read"),
+            b"alpha".to_vec()
+        );
+        assert_eq!(manifest.artifacts[0].sha256, Digest::sha256(b"alpha"));
     }
 }

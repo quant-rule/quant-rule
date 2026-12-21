@@ -1,6 +1,7 @@
 //! Stable printed output.
 //!
-//! The shell prints numbers and codes, never a label the gateway did not send.
+//! The shell maps published numeric codes through the generated client label
+//! table and prints deterministic text; it never invents a measurement.
 //! Lists are sorted where the gateway's order is not part of the contract, so
 //! the same response prints the same bytes. `--json` prints the gateway value
 //! unchanged (canonical JSON) for the parity tests and for agents.
@@ -93,6 +94,7 @@ mod health;
 mod history;
 mod inspect;
 mod json;
+mod labels_generated;
 mod layout;
 mod models;
 mod operations;
@@ -142,3 +144,21 @@ pub(crate) use self::stage::{
 pub(crate) use self::verify::digest;
 pub(crate) use self::version::version;
 pub(crate) use self::watch::run_watch_lines;
+
+#[cfg(test)]
+mod tests {
+    use super::labels_generated::{
+        elpm_distribution_coverage_label, elpm_side_label, elpm_unavailable_reason_label,
+    };
+
+    #[test]
+    fn elpm_code_labels_cover_every_registered_code() {
+        assert_eq!(elpm_unavailable_reason_label(1), "window incomplete");
+        assert_eq!(elpm_unavailable_reason_label(7), "conservation mismatch");
+        assert_eq!(elpm_unavailable_reason_label(99), "unknown");
+        assert_eq!(elpm_distribution_coverage_label(1), "complete");
+        assert_eq!(elpm_distribution_coverage_label(2), "partial");
+        assert_eq!(elpm_side_label(1), "long");
+        assert_eq!(elpm_side_label(2), "short");
+    }
+}

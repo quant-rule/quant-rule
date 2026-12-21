@@ -399,7 +399,10 @@
         "target_bases",
         "lifecycles",
         "stages",
-        "unavailable_reasons"
+        "unavailable_reasons",
+        "elpm_unavailable_reasons",
+        "elpm_distribution_coverage",
+        "elpm_sides"
       ],
       "additionalProperties": false,
       "properties": {
@@ -434,6 +437,15 @@
           "$ref": "#/$defs/codeMap"
         },
         "unavailable_reasons": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "elpm_unavailable_reasons": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "elpm_distribution_coverage": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "elpm_sides": {
           "$ref": "#/$defs/codeMap"
         }
       }

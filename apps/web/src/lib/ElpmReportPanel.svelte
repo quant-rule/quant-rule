@@ -7,6 +7,11 @@
    * diagnostic only; no strategy selector exposes ELPM.
    */
   import { errorText } from "./api";
+  import {
+    ELPM_DISTRIBUTION_COVERAGE,
+    ELPM_SIDES,
+    ELPM_UNAVAILABLE_REASONS,
+  } from "./labels.generated";
   import { fetchElpmReport, type ElpmReportView } from "./models";
 
   let dataVersion = $state("");
@@ -47,15 +52,17 @@
   }
 
   function coverageLabel(code: number | null): string {
-    if (code === 1) return "complete";
-    if (code === 2) return "partial";
-    return "—";
+    if (code === null) return "—";
+    return ELPM_DISTRIBUTION_COVERAGE[code] ?? `coverage ${code}`;
   }
 
   function sideLabel(code: number): string {
-    if (code === 1) return "long";
-    if (code === 2) return "short";
-    return `side ${code}`;
+    return ELPM_SIDES[code] ?? `side ${code}`;
+  }
+
+  function reasonLabel(code: number | null): string {
+    if (code === null) return "—";
+    return ELPM_UNAVAILABLE_REASONS[code] ?? `reason ${code}`;
   }
 </script>
 
@@ -83,7 +90,7 @@
     </p>
     <p class="small">
       available: {report.available ? "yes" : "no"} · coverage: {coverageLabel(report.distribution_coverage_code)}
-      · reason: {report.unavailable_reason_code ?? "—"} · reference close: {report.reference_close ?? "—"}
+      · reason: {reasonLabel(report.unavailable_reason_code)} · reference close: {report.reference_close ?? "—"}
       · window: {report.window_start_bar_index ?? "—"}..{report.window_end_bar_index ?? "—"}
       · lookback: {report.lookback}
     </p>

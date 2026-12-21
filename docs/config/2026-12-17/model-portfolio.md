@@ -133,9 +133,10 @@ and run-selection schema changes are registered in migrations
 `0041_programme_search_space_v3`; the legacy `price-core` model path and its
 artifact bytes are unchanged. Every active registry indicator and event carries
 `implementation_revision`, included in the generated dependency fingerprint.
-The selective app cache key and model-service bundle prefix use the
-dependency/implementation fingerprint; global registry version and producing
-image/runtime identity remain complete provenance fields. Related/overlap claim
+The selective app cache key uses the dependency/implementation fingerprint;
+the model-service bundle prefix additionally includes the producing image
+identity because cached bundle bytes contain image-specific provenance. The
+global registry version remains a provenance field. Related/overlap claim
 relationships are mirrored in `contracts.json` and require explicit
 `claim_compositions` pairs. Event contracts include precedence for level events
 where the engine enforces it.

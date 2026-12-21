@@ -413,6 +413,38 @@ pub fn target_basis_label(code: u8) -> &'static str {
     }
 }
 
+/// Maps an ELPM unavailable-reason code to its word.
+pub fn elpm_unavailable_reason_label(code: u8) -> &'static str {
+    match code {
+        1 => "window incomplete",
+        2 => "volume unavailable",
+        3 => "volume not convertible",
+        4 => "source price out of range",
+        5 => "mass overflow",
+        6 => "invalid pressure",
+        7 => "conservation mismatch",
+        _ => "unknown",
+    }
+}
+
+/// Maps an ELPM distribution-coverage code to its word.
+pub fn elpm_distribution_coverage_label(code: u8) -> &'static str {
+    match code {
+        1 => "complete",
+        2 => "partial",
+        _ => "unknown",
+    }
+}
+
+/// Maps an ELPM distribution side code to its word.
+pub fn elpm_side_label(code: u8) -> &'static str {
+    match code {
+        1 => "long",
+        2 => "short",
+        _ => "unknown",
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{event_name, event_subtype_label, source_label, timeframe_label};
@@ -440,5 +472,18 @@ mod tests {
     fn the_signal_subtypes_are_labelled() {
         assert_eq!(event_subtype_label(3, 9), "compression range onset");
         assert_eq!(event_subtype_label(3, 23), "session");
+    }
+
+    #[test]
+    fn the_elpm_codes_are_labelled() {
+        assert_eq!(super::elpm_unavailable_reason_label(1), "window incomplete");
+        assert_eq!(
+            super::elpm_unavailable_reason_label(7),
+            "conservation mismatch"
+        );
+        assert_eq!(super::elpm_unavailable_reason_label(99), "unknown");
+        assert_eq!(super::elpm_distribution_coverage_label(2), "partial");
+        assert_eq!(super::elpm_side_label(1), "long");
+        assert_eq!(super::elpm_side_label(2), "short");
     }
 }

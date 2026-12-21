@@ -83,7 +83,7 @@ fn model_elpm_prints_the_shared_report_and_partial_coverage() {
         "{text}"
     );
     assert!(text.contains("timeframe: 5m (300s)"), "{text}");
-    assert!(text.contains("availability: available unavailable_reason_code=none coverage=partial reference_close=100 window=0..2 lookback=3"), "{text}");
+    assert!(text.contains("availability: available unavailable_reason=none coverage=partial reference_close=100 window=0..2 lookback=3"), "{text}");
     assert!(text.contains("grid: k_min=-10 k_max=10 anchor=100 multiplier=1.0025 price_scale=10000 mass_scale=100 boundaries=21 bins=20 hash=sha256:9999999999999999999999999999999999999999999999999999999999999999"), "{text}");
     assert!(text.contains("readings: 70"), "{text}");
     assert!(text.contains("reading_0=0"), "{text}");
@@ -91,7 +91,7 @@ fn model_elpm_prints_the_shared_report_and_partial_coverage() {
     assert!(text.contains("out_of_range_9=25"), "{text}");
     assert!(text.contains("distribution: 1"), "{text}");
     assert!(
-        text.contains("side_code=1 leverage=5x price_bin_index=-3 pressure_mass_units=5"),
+        text.contains("side=long leverage=5x price_bin_index=-3 pressure_mass_units=5"),
         "{text}"
     );
     let request = fixture.last_request();
@@ -124,7 +124,7 @@ fn model_elpm_prints_unavailable_bars_as_no_data_not_zero() {
     let text = body(&output);
     assert!(
         text.contains(
-            "availability: unavailable unavailable_reason_code=1 coverage=none reference_close=none"
+            "availability: unavailable unavailable_reason=window incomplete coverage=none reference_close=none"
         ),
         "{text}"
     );
