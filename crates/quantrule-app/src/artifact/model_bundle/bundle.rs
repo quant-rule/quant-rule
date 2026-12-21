@@ -207,7 +207,16 @@ fn model_bundle_with(
     render_report::ensure_available(&bundle).map_err(ModelBundleError::Bundle)?;
     std::fs::create_dir_all(&bundle).map_err(ModelBundleError::Output)?;
 
-    let report = FlatReport::compute_with_session(model_run, ladder, &config.data.session);
+    let convention = config
+        .data
+        .canonical_timestamp_convention()
+        .map_err(|error| ModelBundleError::Output(std::io::Error::other(error.to_string())))?;
+    let report = FlatReport::compute_with_session_and_convention(
+        model_run,
+        ladder,
+        &config.data.session,
+        convention,
+    );
     if report
         .timeframes
         .iter()
@@ -367,6 +376,7 @@ fn model_bundle_with(
         to: config.data.to.as_deref(),
         first_open_time,
         last_open_time,
+        timestamp_convention: &config.data.timestamp_convention,
         config_files: &files,
         config: json!({
             "model_id": config.model_id,
@@ -483,17 +493,31 @@ fn domain_model_bundle(
     write_bundle_file(&bundle, "readings.csv", readings.as_bytes())?;
     write_bundle_file(&bundle, "events.csv", owned_events.as_bytes())?;
 
+    let convention = config
+        .data
+        .canonical_timestamp_convention()
+        .map_err(|error| ModelBundleError::Output(std::io::Error::other(error.to_string())))?;
     let first_open_time = ladder
         .iter()
-        .filter_map(|seconds| model_run.timeframe(*seconds))
-        .filter_map(|timeframe| timeframe.candles().first())
-        .map(|candle| candle.timestamp())
+        .filter_map(|seconds| {
+            let timeframe = model_run.timeframe(*seconds)?;
+            let candle = timeframe.candles().first()?;
+            Some(convention.bar_start(
+                candle.timestamp(),
+                i64::try_from(*seconds).unwrap_or(i64::MAX),
+            ))
+        })
         .min();
     let last_open_time = ladder
         .iter()
-        .filter_map(|seconds| model_run.timeframe(*seconds))
-        .filter_map(|timeframe| timeframe.candles().last())
-        .map(|candle| candle.timestamp())
+        .filter_map(|seconds| {
+            let timeframe = model_run.timeframe(*seconds)?;
+            let candle = timeframe.candles().last()?;
+            Some(convention.bar_start(
+                candle.timestamp(),
+                i64::try_from(*seconds).unwrap_or(i64::MAX),
+            ))
+        })
         .max();
     let names = vec![
         "events.csv".to_owned(),
@@ -579,6 +603,7 @@ fn domain_model_bundle(
         to: config.data.to.as_deref(),
         first_open_time,
         last_open_time,
+        timestamp_convention: &config.data.timestamp_convention,
         config_files: &files,
         config: json!({
             "model_id": config.model_id,
@@ -675,12 +700,17 @@ fn cross_asset_model_bundle(
 
     let timeframe_secs = run.evaluation_timeframe_secs();
     let timeframe = run.base().timeframe(timeframe_secs);
+    let convention = config
+        .data
+        .canonical_timestamp_convention()
+        .map_err(|error| ModelBundleError::Output(std::io::Error::other(error.to_string())))?;
+    let interval = i64::try_from(timeframe_secs).unwrap_or(i64::MAX);
     let first_open_time = timeframe
         .and_then(|timeframe| timeframe.candles().first())
-        .map(|candle| candle.timestamp());
+        .map(|candle| convention.bar_start(candle.timestamp(), interval));
     let last_open_time = timeframe
         .and_then(|timeframe| timeframe.candles().last())
-        .map(|candle| candle.timestamp());
+        .map(|candle| convention.bar_start(candle.timestamp(), interval));
     let names = vec![
         "events.csv".to_owned(),
         "panel.csv".to_owned(),
@@ -776,6 +806,7 @@ fn cross_asset_model_bundle(
         to: config.data.to.as_deref(),
         first_open_time,
         last_open_time,
+        timestamp_convention: &config.data.timestamp_convention,
         config_files: &files,
         config: json!({
             "model_id": config.model_id,

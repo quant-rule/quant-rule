@@ -11,7 +11,7 @@
 use std::path::Path;
 
 use quantrule_api::{Identity, IdentityKind};
-use quantrule_data::{Candle, Timeframe, TimeframeSet};
+use quantrule_data::{Candle, Timeframe, TimeframeSet, TimestampConvention};
 use quantrule_model::input::{MarketStateConfig, TimeframeInput};
 use quantrule_model::run::{Cancelled, ModelRun};
 use quantrule_model::scope::ComputeScope;
@@ -128,6 +128,17 @@ pub fn load_set_with_limit(
     limit: usize,
 ) -> Result<TimeframeSet, SourceError> {
     csv::load_timeframes_with_limit(path, bounds, limit)
+}
+
+/// Loads a set bounded by a date range, a refusal limit, and an explicit
+/// timestamp convention.
+pub fn load_set_with_limit_and_convention(
+    path: &Path,
+    bounds: DateBounds,
+    limit: usize,
+    convention: TimestampConvention,
+) -> Result<TimeframeSet, SourceError> {
+    csv::load_timeframes_with_limit_and_convention(path, bounds, limit, convention)
 }
 
 /// Builds a model run from an already loaded set and an explicit configuration.
@@ -257,10 +268,12 @@ pub fn run_model_with_ladder(
         .data
         .canonical_metadata()
         .map_err(|error| PipelineError::Metadata(error.to_string()))?;
-    let mut set = load_set_with_limit(
+    let convention = metadata.timestamp_convention;
+    let mut set = load_set_with_limit_and_convention(
         &config.data.source.path,
         config.data.bounds,
         config.data.max_candles,
+        convention,
     )
     .map_err(PipelineError::Source)?;
     set.attach_metadata(metadata);

@@ -36,7 +36,7 @@ use quantrule_service_api::{ConfigBundle, ModelBundleManifest};
 use serde::Deserialize;
 
 use crate::bundle::{self, BundleError};
-use crate::model::series::series;
+use crate::model::series::{series, series_with_convention};
 use crate::model::{ModelConfig, ModelError, compute_sharded, load_run_config};
 use crate::state::ModelState;
 
@@ -302,10 +302,16 @@ async fn compute_model(
         bytes,
     } = inputs;
     let limit = model.data.max_candles;
-    let set = tokio::task::spawn_blocking(move || series(&bytes, limit))
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
-        .map_err(|error| failure(ErrorCode::DatasetInvalid, error.to_string()))?;
+    let convention = config
+        .data
+        .canonical_metadata()
+        .map_err(|error| failure(ErrorCode::ConfigInvalid, error.to_string()))?
+        .timestamp_convention;
+    let set =
+        tokio::task::spawn_blocking(move || series_with_convention(&bytes, limit, convention))
+            .await
+            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+            .map_err(|error| failure(ErrorCode::DatasetInvalid, error.to_string()))?;
     let label = data_version.to_string();
     let computed = tokio::task::spawn_blocking(move || {
         compute_sharded(&set, &model, requested.as_deref(), &label)
@@ -480,10 +486,16 @@ async fn elpm_report(
         .and_then(|value| usize::try_from(value).ok())
         .unwrap_or_default();
     let limit = model.data.max_candles;
-    let set = tokio::task::spawn_blocking(move || series(&bytes, limit))
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
-        .map_err(|error| failure(ErrorCode::DatasetInvalid, error.to_string()))?;
+    let convention = model
+        .data
+        .canonical_metadata()
+        .map_err(|error| failure(ErrorCode::ConfigInvalid, error.to_string()))?
+        .timestamp_convention;
+    let set =
+        tokio::task::spawn_blocking(move || series_with_convention(&bytes, limit, convention))
+            .await
+            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+            .map_err(|error| failure(ErrorCode::DatasetInvalid, error.to_string()))?;
     let scope = ComputeScope::for_model("liquidation-pressure").ok_or_else(|| {
         failure(
             ErrorCode::Internal,

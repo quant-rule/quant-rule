@@ -14,6 +14,7 @@ use crate::progression::{ProgressionBar, ProgressionLeg};
 use crate::readings::{PivotKind, PivotScale};
 use crate::run::ModelRun;
 use crate::timeframe::TimeframeModel;
+use quantrule_data::TimestampConvention;
 
 /// The flat report across the configured ladder.
 #[derive(Debug, Clone, PartialEq)]
@@ -404,6 +405,18 @@ impl FlatReport {
         ladder: &[u64],
         calendar: &TradingCalendar,
     ) -> Self {
+        Self::compute_with_session_and_convention(run, ladder, calendar, TimestampConvention::Open)
+    }
+
+    /// Projects a completed model run onto the flat report with a declared
+    /// calendar and timestamp convention.
+    #[must_use]
+    pub fn compute_with_session_and_convention(
+        run: &ModelRun,
+        ladder: &[u64],
+        calendar: &TradingCalendar,
+        convention: TimestampConvention,
+    ) -> Self {
         let mut ladder = ladder.to_vec();
         ladder.sort_unstable();
         ladder.dedup();
@@ -412,7 +425,7 @@ impl FlatReport {
             .map(|&timeframe_secs| {
                 run.timeframe(timeframe_secs).map_or_else(
                     || FlatTimeframe::absent(timeframe_secs),
-                    |timeframe| FlatTimeframe::compute(timeframe, calendar),
+                    |timeframe| FlatTimeframe::compute(timeframe, calendar, convention),
                 )
             })
             .collect();
@@ -421,12 +434,19 @@ impl FlatReport {
 }
 
 impl FlatTimeframe {
-    fn compute(timeframe: &TimeframeModel, calendar: &TradingCalendar) -> Self {
+    fn compute(
+        timeframe: &TimeframeModel,
+        calendar: &TradingCalendar,
+        convention: TimestampConvention,
+    ) -> Self {
         let bars = timeframe.len();
-        let first_open_time = timeframe.candle(0).map(|candle| candle.timestamp());
+        let interval = i64::try_from(timeframe.timeframe_secs()).unwrap_or(i64::MAX);
+        let first_open_time = timeframe
+            .candle(0)
+            .map(|candle| convention.bar_start(candle.timestamp(), interval));
         let last_open_time = timeframe
             .candle(bars.saturating_sub(1))
-            .map(|candle| candle.timestamp());
+            .map(|candle| convention.bar_start(candle.timestamp(), interval));
         let (expected_bars, missing_bars, coverage_share) = coverage(
             bars,
             first_open_time,
@@ -451,7 +471,7 @@ impl FlatTimeframe {
             let adx_state = timeframe.adx_state(bar);
             Some(FlatLatest {
                 bar_index: bar,
-                open_time: candle.timestamp(),
+                open_time: convention.bar_start(candle.timestamp(), interval),
                 readings: FlatReadings {
                     ema_fast: readings.ema20.get(bar),
                     ema_mid: readings.ema50.get(bar),
@@ -852,102 +872,4 @@ fn rsi_zone(rsi: f64) -> i8 {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{FlatEventSeries, FlatSourceCount, coverage, session_coverage};
-    use crate::calendar::TradingCalendar;
-    use crate::events::{EventRecord, EventType};
-
-    fn signal_event(subtype: u8) -> EventRecord {
-        EventRecord {
-            event_code: u16::from(subtype),
-            event_type: EventType::Signal,
-            event_subtype_code: subtype,
-            source_code: 5,
-            timeframe_secs: 300,
-            occurred_bar_index: usize::from(subtype),
-            available_bar_index: usize::from(subtype),
-            direction_code: 0,
-            reference_code: None,
-            primary_value: Some(1.0),
-            reference_value: None,
-        }
-    }
-
-    #[test]
-    fn known_v4_signal_subtypes_have_their_own_counts() {
-        let events: Vec<EventRecord> = [6_u8, 7, 8, 9, 24].into_iter().map(signal_event).collect();
-        let counts = FlatEventSeries::compute(&events, &[]);
-        assert_eq!(counts.total, 5);
-        assert_eq!(counts.extended_total, 0);
-        assert!(counts.extended_by_source.is_empty());
-        assert_eq!(counts.by_type, [0, 0, 5]);
-        assert_eq!(counts.by_subtype.signal[5], 1, "subtype 6");
-        assert_eq!(counts.by_subtype.signal[6], 1, "subtype 7");
-        assert_eq!(counts.by_subtype.signal[7], 1, "subtype 8");
-        assert_eq!(counts.by_subtype.signal[8], 1, "subtype 9");
-        assert_eq!(counts.by_subtype.signal[23], 1, "subtype 24");
-        assert_eq!(counts.by_subtype.other, 0);
-
-        let mut with_unknown = events;
-        with_unknown.push(signal_event(25));
-        let counts = FlatEventSeries::compute(&with_unknown, &[]);
-        assert_eq!(counts.by_subtype.other, 1);
-        assert_eq!(counts.by_subtype.signal[5], 1);
-    }
-
-    #[test]
-    fn extended_events_are_counted_separately() {
-        let core = vec![signal_event(1)];
-        let mut extended = signal_event(1);
-        extended.event_code = 151;
-        extended.source_code = 58;
-        let counts = FlatEventSeries::compute(&core, &[extended]);
-        assert_eq!(counts.total, 1);
-        assert_eq!(counts.extended_total, 1);
-        assert_eq!(counts.extended_by_type, [0, 0, 1]);
-        assert_eq!(
-            counts.extended_by_source,
-            [FlatSourceCount {
-                source_code: 58,
-                count: 1,
-            }]
-        );
-    }
-
-    #[test]
-    fn span_coverage_is_inclusive() {
-        assert_eq!(coverage(2, Some(0), Some(3_600), 3_600), (2, 0, Some(1.0)));
-        assert_eq!(coverage(1, Some(0), Some(3_600), 3_600), (2, 1, Some(0.5)));
-        assert_eq!(coverage(0, None, None, 3_600), (0, 0, None));
-    }
-
-    #[test]
-    fn session_coverage_excludes_closed_bars() {
-        let sunday_2200 = 1_704_664_800;
-        let monday_0000 = sunday_2200 + 2 * 3_600;
-        let calendar =
-            TradingCalendar::weekly(0, 22 * 60, 5, 21 * 60, Vec::new()).expect("a valid calendar");
-        assert_eq!(
-            session_coverage(3, Some(sunday_2200), Some(monday_0000), 3_600, &calendar),
-            (3, 0, Some(1.0))
-        );
-        assert_eq!(
-            session_coverage(2, Some(sunday_2200), Some(monday_0000), 3_600, &calendar),
-            (3, 1, Some(2.0 / 3.0))
-        );
-        let saturday = sunday_2200 + 5 * 86_400 + 14 * 3_600;
-        assert_eq!(
-            session_coverage(1, Some(saturday), Some(saturday), 3_600, &calendar),
-            (0, 0, None)
-        );
-    }
-
-    #[test]
-    fn a_24x7_session_matches_the_span() {
-        let calendar = TradingCalendar::always();
-        assert_eq!(
-            session_coverage(2, Some(0), Some(3_600), 3_600, &calendar),
-            (2, 0, Some(1.0))
-        );
-    }
-}
+mod tests;

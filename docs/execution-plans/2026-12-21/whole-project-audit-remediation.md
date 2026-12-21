@@ -53,7 +53,7 @@ Affected users are operators, agents, browser and shell users, researchers, and 
 
 | ID | Decision | Recommended option | Alternatives and consequence | Approval status |
 |---|---|---|---|---|
-| D1 | Close-timestamp convention handling | Propagate convention/metadata through data bucketing, availability, strategy alignment, reports, provenance, and calendar coverage | Reject close convention for derived ladders or normalize at ingestion; smaller code change but narrower support or hidden mutation | Pending |
+| D1 | Close-timestamp convention handling | Propagate convention/metadata through data bucketing, availability, strategy alignment, reports, provenance, and calendar coverage | Reject close convention for derived ladders or normalize at ingestion; smaller code change but narrower support or hidden mutation | Approved |
 | D2 | ELPM grid boundary formula | Implement contracted `B(k) = Q(A * r^k)` from the anchor with deterministic arithmetic and bound generation distance | Keep recursive quantization and amend contract/ADR; changes published model contract and needs explicit Quant/human decision | Pending |
 | D3 | ELPM code spaces | Register distinct ELPM code maps, generate shell/browser labels, and remove hand-coded labels | Keep raw codes or rename fields; either preserves drift risk or breaks client display | Pending |
 | D4 | Browser contract mismatch | Hard-gate app content and API calls on `mismatch`/`contract_mismatch` and show only the connection surface | Treat as warning and update conformance docs; stale clients keep issuing incompatible requests | Pending |
@@ -145,10 +145,10 @@ Parent issue: [#1761](https://github.com/quant-rule/quant-rule/issues/1761).
 
 | Finding | Severity | Proposed sub-issue | Issue / PR | Verification |
 |---|---|---|---|---|
-| AUD-2026-12-21-01 | Critical | REM-01 | See issue map | Close-convention M1 fixture; `cargo test -p quantrule-data` |
-| AUD-2026-12-21-02 | Critical | REM-12 | See issue map | Unsafe target and non-empty directory tests; `cargo test -p quantrule-shell` |
-| AUD-2026-12-21-03 | Major | REM-01 | See issue map | Close-convention strategy context fixture; `cargo test -p quantrule-app -p quantrule-backtest` |
-| AUD-2026-12-21-04 | Major | REM-01 | See issue map | Close-convention report/provenance/session fixture; `cargo test -p quantrule-model -p quantrule-app` |
+| AUD-2026-12-21-01 | Critical | REM-01 | #1762 | Close-convention M1 fixture; `cargo test -p quantrule-data` |
+| AUD-2026-12-21-02 | Critical | REM-12 | #1773 / PR #1782 | Unsafe target and non-empty directory tests; `cargo test -p quantrule-shell` |
+| AUD-2026-12-21-03 | Major | REM-01 | #1762 | Close-convention strategy context fixture; `cargo test -p quantrule-app -p quantrule-backtest` |
+| AUD-2026-12-21-04 | Major | REM-01 | #1762 | Close-convention report/provenance/session fixture; `cargo test -p quantrule-model -p quantrule-app` |
 | AUD-2026-12-21-05 | Major | REM-02 | See issue map | Small-span far-from-anchor rejection; `cargo test -p quantrule-model grid`; `cargo test -p quantrule-app model_v5` |
 | AUD-2026-12-21-06 | Major | REM-02 | See issue map | Boundary golden test at `k=5` and beyond; ELPM golden fixture; `cargo test -p quantrule-model` |
 | AUD-2026-12-21-07 | Major | REM-03 | See issue map | Two-image-digest cache key test; `cargo test -p quantrule-model-service` |
@@ -169,7 +169,7 @@ Parent issue: [#1761](https://github.com/quant-rule/quant-rule/issues/1761).
 | AUD-2026-12-21-22 | Minor | REM-20 | See issue map | Governance doc/route check and diff review |
 | AUD-2026-12-21-23 | Minor | REM-13 | See issue map | Invalid/unsupported API URL usage-error tests; `cargo test -p quantrule-shell` |
 | AUD-2026-12-21-24 | Minor | REM-14 | See issue map | Unknown-error-code conformance test; `bun test` and contract check |
-| AUD-2026-12-21-25 | Minor | REM-12 | See issue map | Printed `run_id` assertion in charts case; `cargo test -p quantrule-shell` |
+| AUD-2026-12-21-25 | Minor | REM-12 | #1773 / PR #1782 | Printed `run_id` assertion in charts case; `cargo test -p quantrule-shell` |
 | AUD-2026-12-21-26 | Major | REM-15 | See issue map | Image config `User`/`Entrypoint` and rendered-unit startup test; `cargo test -p quantrule-deploy` |
 | AUD-2026-12-21-27 | Major | REM-16 | See issue map | Manager/worker metric fixture and alert threshold; `cargo test -p quantrule-deploy`; shell test |
 | AUD-2026-12-21-28 | Major | REM-17 | See issue map | `dr_scratch_prepare` temp-root test; `bash -n deploy/v3/dr.sh deploy/v3/dr/scratch.sh` |
@@ -194,7 +194,7 @@ Parent issue: [#1761](https://github.com/quant-rule/quant-rule/issues/1761).
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V01 | WP-01 REM-01 close convention | Close-convention M5/H1 bars, availability, strategy context, report/provenance, and session coverage are correct with no future data | `cargo test -p quantrule-data -p quantrule-model -p quantrule-app -p quantrule-backtest`; Quant Validator record | Focused fixtures pass and causality/determinism evidence is recorded |  | Pending |  |  |  |
+| V01 | WP-01 REM-01 close convention | Close-convention M5/H1 bars, availability, strategy context, report/provenance, and session coverage are correct with no future data | `cargo test -p quantrule-data -p quantrule-model -p quantrule-app -p quantrule-backtest`; Quant Validator record | Focused fixtures pass and causality/determinism evidence is recorded | `cargo test -p quantrule-data -p quantrule-model -p quantrule-app -p quantrule-backtest` and related service tests passed; close-convention M5/H1 timestamp, close, availability, prefix causality, determinism, strategy context selection, report/provenance open times, and session coverage fixtures pass; `cargo clippy` and `tools/gate.sh` (`gate passed: full`) passed; sequential same-agent Quant Validator record at `docs/reports/2026-12-21/rem-01-close-timestamp-validation.md` | Pass | Sequential same-agent Quant Validator | 2026-12-21 | Postgres-only tests ignored without `QR_TEST_DATABASE_URL` |
 | V02 | WP-02 REM-02 ELPM grid | Unsafe far-anchor spans are rejected promptly; boundary formula matches the approved contract or ADR | `cargo test -p quantrule-model grid`; `cargo test -p quantrule-app model_v5`; Quant Validator record | Hang regression and boundary golden tests pass |  | Pending |  |  |  |
 | V03 | WP-03 REM-03 cache and ELPM codes | Image digest is part of cache identity; cached artifacts are safe; ELPM code maps are registered and generated | `cargo test -p quantrule-model-service -p quantrule-model`; `qr-governance check --all`; `bun test` | Distinct image keys, safe cache behavior, and generated label parity pass |  | Pending |  |  |  |
 | V04 | WP-04 REM-04 model spec/events | Panel order/set is deterministic; measured-move, POC-cross, and session-event projections match contracts | `cargo test -p quantrule-model -p quantrule-backtest`; Quant Validator record | Spec/event edge and golden tests pass |  | Pending |  |  |  |
@@ -205,7 +205,7 @@ Parent issue: [#1761](https://github.com/quant-rule/quant-rule/issues/1761).
 | V09 | WP-09 REM-09 stage retry/actions | Transient stage failures retry with manifest retained; protected stages do not advertise delete | `cargo test -p quantrule-evidence-service -p quantrule-backtest-service` | Failing-store and cited-stage tests pass |  | Pending |  |  |  |
 | V10 | WP-10 REM-10 evidence envelope | Malformed query/path requests return the JSON error envelope | `cargo test -p quantrule-evidence-service` | Envelope tests pass for compare, trades, and programme version |  | Pending |  |  |  |
 | V11 | WP-11 REM-11 lineage | Existing-run lineage conflicts are enforced and memory errors leave no partial state | `cargo test -p quantrule-evidence-service` | Store-conformance and rollback tests pass |  | Pending |  |  |  |
-| V12 | WP-12 REM-12 shell chart safety | Unsafe or populated chart targets are never deleted; human output includes run_id | `cargo test -p quantrule-shell` | Target safety and output tests pass | Implemented in worktree `fix/1773-shell-chart-extraction-safety`: `run charts` refuses absolute, `.`, `..`, traversal, symlink, file, and non-empty targets before any request, extracts through a fresh staging directory, and prints `run_id`; `cargo test -p quantrule-shell`, clippy, fmt, and `tools/gate.sh` passed; awaiting review/commit/PR | Pending |  |  |  |
+| V12 | WP-12 REM-12 shell chart safety | Unsafe or populated chart targets are never deleted; human output includes run_id | `cargo test -p quantrule-shell` | Target safety and output tests pass | Implemented in worktree `fix/1773-shell-chart-extraction-safety`: `run charts` refuses absolute, `.`, `..`, traversal, symlink, file, and non-empty targets before any request, extracts through a fresh staging directory, and prints `run_id`; `cargo test -p quantrule-shell`, clippy, fmt, and `tools/gate.sh` passed; merged via PR #1782 (merge commit `88648cb8`) | Pass | Engineering | 2026-12-21 | Worktree/branches cleaned; findings AUD-2026-12-21-02 and -25 set Fixed |
 | V13 | WP-13 REM-13 shell recovery | Corrupt session files do not block explicit tokens/auth login; invalid API URLs fail before transport | `cargo test -p quantrule-shell` | Recovery and URL-validation tests pass |  | Pending |  |  |  |
 | V14 | WP-14 REM-14 client parity | Export formatting, contract mismatch blocking, deterministic expiry, docs links, and error codes agree | `cd apps/web && bun test`; `bun run check`; `cargo test -p quantrule-shell`; relevant Playwright suite if available | Parity and conformance tests pass; unavailable tiers recorded |  | Pending |  |  |  |
 | V15 | WP-15 REM-15 deploy security | Patroni image is non-root with working entrypoint; build context excludes multi-host secrets | `cargo test -p quantrule-deploy -p quantrule-governance`; image config inspection | Static image/build-context checks pass |  | Pending |  |  |  |

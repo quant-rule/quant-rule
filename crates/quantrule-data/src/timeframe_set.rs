@@ -16,6 +16,7 @@
 use std::fmt;
 
 use crate::bucket::Bucket;
+use crate::metadata::TimestampConvention;
 use crate::{
     Candle, CandleError, CandleValues, CandleWindow, RawCandle, Timeframe, TimestampError,
     WindowError, format_utc_timestamp, is_supported_timestamp, parse_utc_timestamp,
@@ -224,6 +225,7 @@ pub struct TimeframeSet {
     buckets: [Option<Bucket>; 4],
     finished: bool,
     metadata: Option<crate::metadata::CanonicalMetadata>,
+    timestamp_convention: TimestampConvention,
 }
 
 impl TimeframeSet {
@@ -235,7 +237,16 @@ impl TimeframeSet {
             buckets: [None; 4],
             finished: false,
             metadata: None,
+            timestamp_convention: TimestampConvention::Open,
         }
+    }
+
+    /// Creates an empty trailing set with an explicit timestamp convention.
+    #[must_use]
+    pub fn with_convention(convention: TimestampConvention) -> Self {
+        let mut set = Self::new();
+        set.timestamp_convention = convention;
+        set
     }
 
     /// Creates an empty full-series set with the [`crate::MAX_SERIES`] cap.
@@ -271,6 +282,13 @@ impl TimeframeSet {
     /// allocation.
     #[must_use]
     pub fn with_limit(limit: usize) -> Self {
+        Self::with_limit_and_convention(limit, TimestampConvention::Open)
+    }
+
+    /// Creates an empty set with a fixed-retention window and an explicit
+    /// timestamp convention.
+    #[must_use]
+    pub fn with_limit_and_convention(limit: usize, convention: TimestampConvention) -> Self {
         Self {
             series: Timeframe::ALL.map(|timeframe| {
                 TimeframeSeries::with_window(timeframe, CandleWindow::with_limit(limit))
@@ -278,7 +296,14 @@ impl TimeframeSet {
             buckets: [None; 4],
             finished: false,
             metadata: None,
+            timestamp_convention: convention,
         }
+    }
+
+    /// The timestamp convention used to bucket the source rows.
+    #[must_use]
+    pub const fn timestamp_convention(&self) -> TimestampConvention {
+        self.timestamp_convention
     }
 
     /// Attaches the validated canonical metadata for this set and every series.
@@ -409,7 +434,8 @@ impl TimeframeSet {
         };
 
         for (index, timeframe) in Timeframe::DERIVED.iter().enumerate() {
-            let bucket_start = timeframe.bucket_start(values.timestamp);
+            let source_bar_start = self.timestamp_convention.bar_start(values.timestamp, 60);
+            let bucket_start = timeframe.bucket_start(source_bar_start);
             let transition =
                 self.buckets[index].is_some_and(|bucket| bucket.start() != bucket_start);
 
@@ -424,7 +450,8 @@ impl TimeframeSet {
                     }
                 })?,
                 None => {
-                    self.buckets[index] = Some(Bucket::new(*timeframe, values));
+                    self.buckets[index] =
+                        Some(Bucket::new(*timeframe, values, self.timestamp_convention));
                 }
             }
         }

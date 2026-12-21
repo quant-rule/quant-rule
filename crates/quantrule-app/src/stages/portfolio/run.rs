@@ -208,10 +208,15 @@ pub fn replay_resolved_with(
     }
 
     let fill_timeframe = config.execution.fill_timeframe;
-    let set = pipeline::load_set_with_limit(
+    let metadata = config
+        .data
+        .canonical_metadata()
+        .map_err(PortfolioRunError::Config)?;
+    let set = pipeline::load_set_with_limit_and_convention(
         &config.data.source.path,
         config.data.bounds,
         config.data.max_candles,
+        metadata.timestamp_convention,
     )
     .map_err(PortfolioRunError::Source)?;
     let candles: Vec<Candle> = set.series(fill_timeframe).iter().copied().collect();

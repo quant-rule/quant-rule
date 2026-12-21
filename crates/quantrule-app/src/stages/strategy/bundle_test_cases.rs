@@ -21,6 +21,7 @@ fn the_byte_constructor_equals_the_file_loader() {
     assert_eq!(loaded.period_to, from_files.period_to);
     assert_eq!(loaded.bars, from_files.bars);
     assert_eq!(loaded.events, from_files.events);
+    assert_eq!(loaded.timestamp_convention, from_files.timestamp_convention);
 }
 
 #[test]
@@ -148,6 +149,80 @@ fn merging_domain_bundles_fails_closed_on_disagreement() {
     .expect("right");
     let error = ModelBundle::merge(vec![left, right]).expect_err("different datasets");
     assert!(error.to_string().contains("different datasets"), "{error}");
+}
+
+#[test]
+fn close_convention_selects_the_context_bars_closed_at_the_execution_close() {
+    let root = fixture();
+    let events = std::fs::read(root.join("events.csv")).expect("events");
+    let mut provenance: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(root.join("provenance.json")).expect("provenance"))
+            .expect("provenance JSON");
+    provenance["timestamp_convention"] = serde_json::json!("close");
+    let provenance = serde_json::to_vec(&provenance).expect("provenance bytes");
+    let readings = "\
+timeframe_secs,bar,timestamp,open,high,low,close,volume,ema_stack,rsi_zone,macd_state,macd_histogram_state,adx_regime,adx_slope,di_state,progression_stage_code,progression_leg_direction,atr,rvol_regime,vol_regime,structure_state
+300,0,1704067500,100,101,99,100,10,0,0,0,0,0,0,0,,,1,,,
+900,0,1704067200,100,101,99,100,10,0,0,0,0,0,0,0,,,1,,,
+900,1,1704068100,100,101,99,100,10,0,0,0,0,0,0,0,,,1,,,
+3600,0,1704067200,100,101,99,100,10,0,0,0,0,0,0,0,,,1,,,
+3600,1,1704070800,100,101,99,100,10,0,0,0,0,0,0,0,,,1,,,
+";
+    let bundle = ModelBundle::from_files(&provenance, readings.as_bytes(), &events)
+        .expect("the close-convention bundle");
+    let input = bundle
+        .input(300, 0, 5, &[3600, 900])
+        .expect("the input is built");
+    let hour = input.timeframe(3600).expect("the hour context view");
+    assert_eq!(hour.bar_index, 0);
+    assert_eq!(hour.open_time, 1_704_067_200);
+    let quarter = input.timeframe(900).expect("the 15m context view");
+    assert_eq!(quarter.bar_index, 0);
+
+    let mut extended = readings.to_owned();
+    extended.push_str("300,1,1704067800,100,101,99,100,10,0,0,0,0,0,0,0,,,1,,,\n");
+    let extended_bundle = ModelBundle::from_files(&provenance, extended.as_bytes(), &events)
+        .expect("the extended close-convention bundle");
+    let extended_input = extended_bundle
+        .input(300, 0, 5, &[3600, 900])
+        .expect("the extended input is built");
+    assert_eq!(
+        extended_input
+            .timeframe(3600)
+            .expect("the hour context view")
+            .bar_index,
+        0
+    );
+    assert_eq!(
+        extended_input
+            .timeframe(900)
+            .expect("the 15m context view")
+            .bar_index,
+        0
+    );
+}
+
+#[test]
+fn merging_bundles_with_different_timestamp_conventions_fails_closed() {
+    let root = fixture();
+    let events = std::fs::read(root.join("events.csv")).expect("events");
+    let readings = std::fs::read(root.join("readings.csv")).expect("readings");
+    let open_provenance = std::fs::read(root.join("provenance.json")).expect("provenance");
+    let mut close_provenance: serde_json::Value =
+        serde_json::from_slice(&open_provenance).expect("provenance JSON");
+    close_provenance["timestamp_convention"] = serde_json::json!("close");
+    let left = ModelBundle::from_files(&open_provenance, &readings, &events).expect("left");
+    let right = ModelBundle::from_files(
+        &serde_json::to_vec(&close_provenance).expect("provenance bytes"),
+        &readings,
+        &events,
+    )
+    .expect("right");
+    let error = ModelBundle::merge(vec![left, right]).expect_err("mixed conventions must fail");
+    assert!(
+        error.to_string().contains("timestamp conventions"),
+        "{error}"
+    );
 }
 
 #[test]

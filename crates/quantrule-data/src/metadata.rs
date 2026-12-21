@@ -36,6 +36,33 @@ impl TimestampConvention {
             Self::Close => "close",
         }
     }
+
+    /// The start of a bar with this canonical timestamp and interval.
+    #[must_use]
+    pub fn bar_start(self, timestamp: i64, interval_secs: i64) -> i64 {
+        match self {
+            Self::Open => timestamp,
+            Self::Close => timestamp.saturating_sub(interval_secs),
+        }
+    }
+
+    /// The end (and availability time) of a bar with this canonical timestamp.
+    #[must_use]
+    pub fn bar_end(self, timestamp: i64, interval_secs: i64) -> i64 {
+        match self {
+            Self::Open => timestamp.saturating_add(interval_secs),
+            Self::Close => timestamp,
+        }
+    }
+
+    /// The canonical timestamp of a bar that starts at `bar_start`.
+    #[must_use]
+    pub fn bar_timestamp(self, bar_start: i64, interval_secs: i64) -> i64 {
+        match self {
+            Self::Open => bar_start,
+            Self::Close => bar_start.saturating_add(interval_secs),
+        }
+    }
 }
 
 /// The declared price-adjustment treatment.
@@ -191,16 +218,17 @@ impl CanonicalMetadata {
     #[must_use]
     pub fn bar_bounds(&self, timestamp: i64) -> (i64, i64) {
         let interval = i64::from(self.bar_interval_secs);
-        match self.timestamp_convention {
-            TimestampConvention::Open => (timestamp, timestamp.saturating_add(interval)),
-            TimestampConvention::Close => (timestamp.saturating_sub(interval), timestamp),
-        }
+        (
+            self.timestamp_convention.bar_start(timestamp, interval),
+            self.timestamp_convention.bar_end(timestamp, interval),
+        )
     }
 
     /// The earliest timestamp at which the completed candle is usable.
     #[must_use]
     pub fn available_at(&self, timestamp: i64) -> i64 {
-        self.bar_bounds(timestamp).1
+        self.timestamp_convention
+            .bar_end(timestamp, i64::from(self.bar_interval_secs))
     }
 
     /// Whether a consumer at `as_of` may read the bar at `timestamp`.

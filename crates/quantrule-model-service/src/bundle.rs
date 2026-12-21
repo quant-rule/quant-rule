@@ -25,7 +25,7 @@ use quantrule_runtime::temp::private_directory;
 use quantrule_service_api::{MODEL_BUNDLE_SCHEMA, ModelBundleManifest};
 
 use crate::model::ModelConfig;
-use crate::model::series::{SeriesError, series};
+use crate::model::series::{SeriesError, series_with_convention};
 
 /// The directory-segment registry version, so an artifact key names the model
 /// readings that produced it. This is not the model identity.
@@ -137,7 +137,13 @@ pub(crate) fn build(
     }
     let ladder_codes: Vec<String> = ladder.iter().map(|frame| frame.code().to_owned()).collect();
 
-    let set = series(content, model_config.data.max_candles).map_err(BundleError::Series)?;
+    let convention = model_config
+        .data
+        .canonical_metadata()
+        .map_err(|error| BundleError::Output(error.to_string()))?
+        .timestamp_convention;
+    let set = series_with_convention(content, model_config.data.max_candles, convention)
+        .map_err(BundleError::Series)?;
     let model = match pipeline::model_scope(run_config) {
         Some(scope) => pipeline::model_run_from_set_with_ladder_scoped_cancellable(
             &set,
