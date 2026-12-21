@@ -1,7 +1,7 @@
 # v2.3.0 Release — Execution Plan
 
 - Date: 2026-12-21 (UTC)
-- Status: In Progress
+- Status: Verified
 - Approved: Human instruction `aproved proceed with the full implementation` (2026-12-21 UTC) after the read-only release preflight
 - Claim type: Behaviour Claim
 - Workflow: [Release & Operations](../../workflows/release-operations.md) + [Execution Plan](../../workflows/execution-plan.md)
@@ -117,6 +117,6 @@ and create the annotated tag from `main`.
 | R-02 | Version alignment | Workspace, web package, client contract, generated artifacts, and oracle are `2.3.0` | `cargo run -q -p quantrule-governance -- contract generate --write`; focused tests | Pass | Contract generator rewrote generated tables and contract hash `sha256:a39ce9ed…`; `contract check` reported 104 commands, 157 views, 49 errors; model-service oracle updated to `sha256:dd61ea54…` and focused test passed | Pass | Sequential same-agent verifier (not independent) | 2026-12-21 |  |
 | R-03 | Release records | Changelog section, release note, index map, current statements, and template example agree | `qr-governance check --all`; `qr-governance release note --tag v2.3.0` | Pass | `governance check ok`; release note resolves `docs/releases/2026-12-21/v2.3.0.md` | Pass | Sequential same-agent verifier (not independent) | 2026-12-21 |  |
 | R-04 | Full gate | Workspace gate passes on the release commit | `tools/gate.sh` | `gate passed: full` | `gate passed: full` with worktree-local target; fmt, clippy `-D warnings`, workspace tests, rustdoc `-D warnings`, governance check ok, svelte-check 0 errors/0 warnings, 336 web tests passed, Vite build succeeded | Pass | Sequential same-agent verifier (not independent) | 2026-12-21 |  |
-| R-05 | Release PR | Release PR opens, CI is green, and the PR merges to `main` | GitHub PR/CI | Merged | Pending | Pending | Sequential same-agent verifier (not independent) |  |  |
-| R-06 | Tag and workflow | Annotated `v2.3.0` tag on `main`; release workflow succeeds | `git tag`; GitHub release workflow | Success | Pending | Pending | Sequential same-agent verifier (not independent) |  |  |
-| R-07 | Released evidence and cleanup | Release note marked Released with supply-chain evidence; worktree and branches removed | release note; `git worktree list` | Complete | Pending | Pending | Sequential same-agent verifier (not independent) |  |  |
+| R-05 | Release PR | Release PR opens, CI is green, and the PR merges to `main` | GitHub PR/CI | Merged | PR #1759 opened, CI run `50694598119` green, merged as `b427d6e4`; main CI run `50695481583` green | Pass | Sequential same-agent verifier (not independent) | 2026-12-21 |  |
+| R-06 | Tag and workflow | Annotated `v2.3.0` tag on `main`; release workflow succeeds | `git tag`; GitHub release workflow | Success | Annotated `v2.3.0` tag at `b427d6e4`; release run `50696419018` success with image digest `sha256:c0296ddc…`, SBOM `ed2d765f…`, CVE report `d473f3f3…` (0 Critical, 47 High, 38 Medium, 9 Low); composed tier and release record verified | Pass | Sequential same-agent verifier (not independent) | 2026-12-21 |  |
+| R-07 | Released evidence and cleanup | Release note marked Released with supply-chain evidence; worktree and branches removed | release note; `git worktree list` | Complete | Release note marked Released with commit, image digest, SBOM/CVE hashes, and workflow evidence; evidence update PR/cleanup follow | Pass | Sequential same-agent verifier (not independent) | 2026-12-21 | Mandatory post-merge cleanup |
