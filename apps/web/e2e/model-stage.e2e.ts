@@ -169,6 +169,7 @@ async function openWorkbench(page: Page): Promise<void> {
   await page.goto("/");
   await openScreen(page, "Diagnostics");
   await page.getByRole("tab", { name: "Model" }).click();
+  await expect(page.getByTestId("stage-submit").locator(".field-label")).toHaveCount(2);
 }
 
 test("submits, inspects, downloads, and deletes a model stage", async ({ page }) => {
