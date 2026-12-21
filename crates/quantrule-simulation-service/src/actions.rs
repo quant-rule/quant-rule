@@ -12,12 +12,23 @@
 use quantrule_api::{ActionId, SimulationStatus};
 
 /// The actions a simulation summary or detail allows.
+///
+/// A draft run has no selected windows, so marking and the oracle are not
+/// offered until selection; unmark is offered only when a human mark exists.
+/// The check and decision routes accept a run without a selection, so those
+/// remain available until a decision closes the run.
 #[must_use]
-pub(crate) fn simulation_actions(status: SimulationStatus) -> Vec<ActionId> {
+pub(crate) fn simulation_actions(
+    status: SimulationStatus,
+    has_selection: bool,
+    has_marks: bool,
+) -> Vec<ActionId> {
     let mut actions = Vec::new();
-    if status != SimulationStatus::Decided {
+    if status != SimulationStatus::Decided && has_selection {
         actions.push(ActionId::Mark);
-        actions.push(ActionId::Unmark);
+        if has_marks {
+            actions.push(ActionId::Unmark);
+        }
         actions.push(ActionId::Oracle);
     }
     actions.push(ActionId::Check);
@@ -37,20 +48,27 @@ mod tests {
 
     #[test]
     fn every_simulation_state_publishes_its_actions() {
+        assert_eq!(
+            tokens(simulation_actions(SimulationStatus::Draft, false, false)),
+            serde_json::json!(["check", "decide"])
+        );
+        assert_eq!(
+            tokens(simulation_actions(SimulationStatus::Marking, true, false)),
+            serde_json::json!(["mark", "oracle", "check", "decide"])
+        );
         for status in [
-            SimulationStatus::Draft,
             SimulationStatus::Marking,
             SimulationStatus::Reviewed,
             SimulationStatus::Checked,
         ] {
             assert_eq!(
-                tokens(simulation_actions(status)),
+                tokens(simulation_actions(status, true, true)),
                 serde_json::json!(["mark", "unmark", "oracle", "check", "decide"]),
                 "{status:?}"
             );
         }
         assert_eq!(
-            tokens(simulation_actions(SimulationStatus::Decided)),
+            tokens(simulation_actions(SimulationStatus::Decided, true, true)),
             serde_json::json!(["check"])
         );
     }

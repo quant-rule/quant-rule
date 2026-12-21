@@ -32,3 +32,32 @@ pub(crate) fn elpm_side_label(code: u8) -> &'static str {
         _ => "unknown",
     }
 }
+
+/// Maps the registered `ema_stack_states` code to its word.
+pub(crate) fn ema_stack_label(code: i32) -> &'static str {
+    match code {
+        -1 => "bear",
+        0 => "mixed",
+        1 => "bull",
+        _ => "unknown",
+    }
+}
+
+/// Maps the registered `rsi_zones` code to its word.
+pub(crate) fn rsi_zone_label(code: i32) -> &'static str {
+    match code {
+        -1 => "oversold",
+        0 => "middle",
+        1 => "overbought",
+        _ => "unknown",
+    }
+}
+
+/// Maps the registered `atr_buckets` code to its word.
+pub(crate) fn atr_bucket_label(code: i32) -> &'static str {
+    match code {
+        0 => "lt1",
+        1 => "ge1",
+        _ => "unknown",
+    }
+}

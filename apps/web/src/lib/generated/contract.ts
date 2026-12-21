@@ -2933,7 +2933,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     response: "Mark",
     view: "Mark",
     actions: ["oracle"],
-    errors: ["simulation.not_found", "simulation.locked", "service.unavailable"],
+    errors: ["simulation.not_found", "simulation.locked", "simulation.mark_invalid", "service.unavailable"],
     browser: { section: "simulation", component: "SimulationRunDetail.svelte", control: "Oracle result", test_id: "sim-oracle" },
   },
   {
@@ -4029,7 +4029,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     response: "SimulationSeries",
     view: "SimulationSeries",
     actions: [],
-    errors: ["simulation.not_found", "service.unavailable"],
+    errors: ["simulation.not_found", "simulation.mark_invalid", "service.unavailable"],
     browser: { section: "simulation", component: "SimulationChart.svelte", control: "Simulation chart series", test_id: "simulation-chart" },
   },
   {
@@ -5996,10 +5996,17 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "control_hit_rate", type: "number", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "positive_half_years", type: "integer", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "passed", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
-      { name: "failures", type: "array", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "failures", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "SimulationCheckFailure", view: null },
       { name: "verdict", type: "enum", nullable: false, values: ["underpowered", "survives", "no_pattern"], format: null, direction: null, item_view: null, view: null },
       { name: "thresholds", type: "object", nullable: false, values: [], format: null, direction: null, item_view: null, view: "CheckThresholds" },
       { name: "sides", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "CheckSide", view: null },
+    ],
+  },
+  "SimulationCheckFailure": {
+    name: "SimulationCheckFailure",
+    fields: [
+      { name: "code", type: "enum", nullable: false, values: ["no_side_result", "too_few_events", "mean_net_not_positive", "hit_rate_not_above_half", "mean_net_not_above_control", "hit_rate_not_above_control", "direction_not_three_half_years"], format: null, direction: null, item_view: null, view: null },
+      { name: "side", type: "enum", nullable: true, values: ["long", "short"], format: null, direction: null, item_view: null, view: null },
     ],
   },
   "SimulationCounts": {
@@ -6081,8 +6088,8 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
     name: "SimulationMetaCell",
     fields: [
       { name: "side", type: "enum", nullable: false, values: ["long", "short"], format: null, direction: null, item_view: null, view: null },
-      { name: "ema_stack", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
-      { name: "atr_bucket", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "ema_stack", type: "integer", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "atr_bucket", type: "integer", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "n", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "mean_return", type: "number", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "hit_rate", type: "number", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
@@ -6121,8 +6128,8 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "return_50", type: "number", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "mfe_50", type: "number", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "mae_50", type: "number", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
-      { name: "ema_stack", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
-      { name: "rsi_zone", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "ema_stack", type: "integer", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "rsi_zone", type: "integer", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "rsi", type: "number", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "atr_ratio", type: "number", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "adx", type: "number", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
@@ -6130,7 +6137,7 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "upper_wick", type: "number", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "lower_wick", type: "number", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "body_ratio", type: "number", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
-      { name: "atr_bucket", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "atr_bucket", type: "integer", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
   "SimulationMetaStats": {
@@ -6805,7 +6812,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:a39ce9edf6ddcf748ac992f551310277b334e9d043dcfb19dbe94c8dbb602876";
+export const CONTRACT_HASH = "sha256:4940ff5bdbe9587d5a76ff1226d8383cb5ae76d135490c30139763cd85d55bec";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

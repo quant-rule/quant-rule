@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:a39ce9edf6ddcf748ac992f551310277b334e9d043dcfb19dbe94c8dbb602876";
+pub const CONTRACT_HASH: &str = "sha256:4940ff5bdbe9587d5a76ff1226d8383cb5ae76d135490c30139763cd85d55bec";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -4242,7 +4242,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         response: "Mark",
         view: "Mark",
         actions: &["oracle"],
-        errors: &["simulation.not_found", "simulation.locked", "service.unavailable"],
+        errors: &["simulation.not_found", "simulation.locked", "simulation.mark_invalid", "service.unavailable"],
         browser: BrowserSpec {
             section: "simulation",
             component: "SimulationRunDetail.svelte",
@@ -5771,7 +5771,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         response: "SimulationSeries",
         view: "SimulationSeries",
         actions: &[],
-        errors: &["simulation.not_found", "service.unavailable"],
+        errors: &["simulation.not_found", "simulation.mark_invalid", "service.unavailable"],
         browser: BrowserSpec {
             section: "simulation",
             component: "SimulationChart.svelte",

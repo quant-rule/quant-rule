@@ -452,3 +452,6 @@
 - **elpm_unavailable_reasons**: 1 = window incomplete, 2 = volume unavailable, 3 = volume not convertible, 4 = source price out of range, 5 = mass overflow, 6 = invalid pressure, 7 = conservation mismatch
 - **elpm_distribution_coverage**: 1 = complete, 2 = partial
 - **elpm_sides**: 1 = long, 2 = short
+- **ema_stack_states**: -1 = bear, 0 = mixed, 1 = bull
+- **rsi_zones**: -1 = oversold, 0 = middle, 1 = overbought
+- **atr_buckets**: 0 = lt1, 1 = ge1

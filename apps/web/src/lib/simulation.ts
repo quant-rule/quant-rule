@@ -152,6 +152,59 @@ export interface SimulationThresholds {
   min_positive_half_years: number;
 }
 
+/** One structured reason a check criterion failed. */
+export type SimulationCheckFailureCode =
+  | "no_side_result"
+  | "too_few_events"
+  | "mean_net_not_positive"
+  | "hit_rate_not_above_half"
+  | "mean_net_not_above_control"
+  | "hit_rate_not_above_control"
+  | "direction_not_three_half_years";
+
+/** One structured check failure. */
+export interface SimulationCheckFailure {
+  code: SimulationCheckFailureCode;
+  side?: "long" | "short" | null;
+}
+
+/** Map one structured failure code to the client's human wording. */
+export function checkFailureText(
+  failure: SimulationCheckFailure,
+  thresholds?: SimulationThresholds | null,
+): string {
+  const minEvents = thresholds?.min_events ?? 30;
+  const minHalfYears = thresholds?.min_positive_half_years ?? 3;
+  let message: string;
+  switch (failure.code) {
+    case "no_side_result":
+      message = "the check produced no side result";
+      break;
+    case "too_few_events":
+      message = `fewer than ${minEvents} non-overlapping events`;
+      break;
+    case "mean_net_not_positive":
+      message = "the filtered mean net is not positive";
+      break;
+    case "hit_rate_not_above_half":
+      message = "the filtered hit rate is not above 50%";
+      break;
+    case "mean_net_not_above_control":
+      message = "the filtered set does not beat the control mean";
+      break;
+    case "hit_rate_not_above_control":
+      message = "the filtered set does not beat the control hit rate";
+      break;
+    case "direction_not_three_half_years":
+      message = `the direction does not hold in ${minHalfYears} half-years`;
+      break;
+    default:
+      message = `unknown(${String(failure.code)})`;
+      break;
+  }
+  return failure.side ? `${failure.side}: ${message}` : message;
+}
+
 /** The event study and its verdict; the field names match the check table. */
 export interface SimulationCheck {
   inputs_digest?: string;
@@ -169,7 +222,7 @@ export interface SimulationCheck {
   control_hit_rate: number | null;
   positive_half_years: number | null;
   passed: boolean;
-  failures: string[];
+  failures: SimulationCheckFailure[];
   /** The exact word the shell prints: `underpowered`, `no_pattern`, or `survives`. */
   verdict: SimulationVerdict;
   thresholds?: SimulationThresholds;
@@ -678,8 +731,8 @@ export interface SimulationMetaRow {
   return_50: number;
   mfe_50: number;
   mae_50: number;
-  ema_stack: string;
-  rsi_zone: string;
+  ema_stack: number | null;
+  rsi_zone: number | null;
   rsi: number | null;
   atr_ratio: number | null;
   adx: number | null;
@@ -687,14 +740,14 @@ export interface SimulationMetaRow {
   upper_wick: number | null;
   lower_wick: number | null;
   body_ratio: number | null;
-  atr_bucket: string;
+  atr_bucket: number | null;
 }
 
 /** One context cell. */
 export interface SimulationMetaCell {
   side: "long" | "short";
-  ema_stack: string;
-  atr_bucket: string;
+  ema_stack: number | null;
+  atr_bucket: number | null;
   n: number;
   mean_return: number;
   hit_rate: number;

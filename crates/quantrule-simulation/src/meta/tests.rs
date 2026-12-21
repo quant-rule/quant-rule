@@ -114,7 +114,11 @@ fn label_marks_labels_entries_and_skips_exits() {
     assert_eq!(unmatched, 0);
     assert_eq!(rows[0].quality, MarkQuality::Good);
     assert_eq!(rows[0].ema_stack, "bull");
+    assert_eq!(rows[0].ema_stack_code, Some(1));
+    assert_eq!(rows[0].rsi_zone, "middle");
+    assert_eq!(rows[0].rsi_zone_code, Some(0));
     assert_eq!(rows[0].atr_bucket, "ge1");
+    assert_eq!(rows[0].atr_bucket_code, Some(1));
 }
 
 #[test]
@@ -148,7 +152,9 @@ fn the_best_cell_obeys_the_minimum() {
         Cell {
             side: Side::Long,
             ema_stack: "bull".to_owned(),
+            ema_stack_code: Some(1),
             atr_bucket: "ge1".to_owned(),
+            atr_bucket_code: Some(1),
             n: 2,
             mean_return: 0.02,
             hit_rate: 1.0,
@@ -158,7 +164,9 @@ fn the_best_cell_obeys_the_minimum() {
         Cell {
             side: Side::Short,
             ema_stack: "bear".to_owned(),
+            ema_stack_code: Some(-1),
             atr_bucket: "lt1".to_owned(),
+            atr_bucket_code: Some(0),
             n: 3,
             mean_return: -0.01,
             hit_rate: 0.0,
@@ -176,7 +184,9 @@ fn the_check_filters_by_the_cell_context() {
     let cell = Cell {
         side: Side::Long,
         ema_stack: "bull".to_owned(),
+        ema_stack_code: Some(1),
         atr_bucket: "ge1".to_owned(),
+        atr_bucket_code: Some(1),
         n: 30,
         mean_return: 0.01,
         hit_rate: 0.6,
@@ -196,7 +206,9 @@ fn an_unmarked_check_set_is_underpowered() {
     let cell = Cell {
         side: Side::Long,
         ema_stack: "bear".to_owned(),
+        ema_stack_code: Some(-1),
         atr_bucket: "lt1".to_owned(),
+        atr_bucket_code: Some(0),
         n: 30,
         mean_return: 0.01,
         hit_rate: 0.6,

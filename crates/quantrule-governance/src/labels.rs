@@ -6,7 +6,7 @@ use std::process::ExitCode;
 
 use serde_json::Value;
 
-const CODE_MAPS: [(&str, &str); 14] = [
+const CODE_MAPS: [(&str, &str); 17] = [
     ("EVENT_TYPES", "event_types"),
     ("LEVEL_SUBTYPES", "level_subtypes"),
     ("DIVERGENCE_SUBTYPES", "divergence_subtypes"),
@@ -21,6 +21,9 @@ const CODE_MAPS: [(&str, &str); 14] = [
     ("ELPM_UNAVAILABLE_REASONS", "elpm_unavailable_reasons"),
     ("ELPM_DISTRIBUTION_COVERAGE", "elpm_distribution_coverage"),
     ("ELPM_SIDES", "elpm_sides"),
+    ("EMA_STACK_STATES", "ema_stack_states"),
+    ("RSI_ZONES", "rsi_zones"),
+    ("ATR_BUCKETS", "atr_buckets"),
 ];
 
 /// The generated shell label table, consumed by human shell output.
@@ -33,6 +36,12 @@ const SHELL_CODE_MAPS: [(&str, &str); 3] = [
         "elpm_distribution_coverage",
     ),
     ("elpm_side_label", "elpm_sides"),
+];
+
+const SHELL_SIGNED_CODE_MAPS: [(&str, &str); 3] = [
+    ("ema_stack_label", "ema_stack_states"),
+    ("rsi_zone_label", "rsi_zones"),
+    ("atr_bucket_label", "atr_buckets"),
 ];
 
 /// Run `qr-governance labels`.
@@ -239,6 +248,34 @@ pub(crate) fn render_shell(registry: &Value) -> Result<String, String> {
         }
         out.push_str("        _ => \"unknown\",\n    }\n}\n");
     }
+    for (function, key) in SHELL_SIGNED_CODE_MAPS {
+        let values = codes
+            .get(key)
+            .and_then(Value::as_object)
+            .ok_or_else(|| format!("the registry has no {key} code map"))?;
+        let mut labels = std::collections::BTreeMap::new();
+        for (raw_code, label) in values {
+            let code = raw_code
+                .parse::<i32>()
+                .map_err(|_| format!("{key} has a non-integer code {raw_code}"))?;
+            let label = label
+                .as_str()
+                .ok_or_else(|| format!("{key} code {raw_code} has no label"))?;
+            labels.insert(code, label.to_owned());
+        }
+        out.push('\n');
+        out.push_str(&format!(
+            "/// Maps the registered `{key}` code to its word.\n\
+             pub(crate) fn {function}(code: i32) -> &'static str {{\n    match code {{\n"
+        ));
+        for (code, label) in labels {
+            out.push_str(&format!(
+                "        {code} => {},\n",
+                serde_json::to_string(&label).map_err(|error| error.to_string())?
+            ));
+        }
+        out.push_str("        _ => \"unknown\",\n    }\n}\n");
+    }
     Ok(out)
 }
 
@@ -268,8 +305,13 @@ fn block(name: &str, labels: &std::collections::BTreeMap<i64, String>) -> String
         "export const {name}: Readonly<Record<number, string>> = {{"
     )];
     for (code, label) in labels {
+        let key = if *code < 0 {
+            format!("\"{code}\"")
+        } else {
+            code.to_string()
+        };
         lines.push(format!(
-            "  {code}: {},",
+            "  {key}: {},",
             serde_json::to_string(label).unwrap_or_default()
         ));
     }

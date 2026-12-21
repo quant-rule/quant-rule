@@ -38,7 +38,7 @@
       "verdict": "no_pattern",
       "passed": false,
       "failures": [
-        "long: mean net is not positive"
+        { "code": "mean_net_not_positive", "side": "long" }
       ],
       "thresholds": {
         "min_events": 30,
@@ -71,7 +71,7 @@
       "verdict": "underpowered",
       "passed": false,
       "failures": [
-        "too_few_events"
+        { "code": "too_few_events", "side": "long" }
       ],
       "thresholds": {
         "min_events": 30,

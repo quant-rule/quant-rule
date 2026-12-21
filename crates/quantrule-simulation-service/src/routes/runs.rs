@@ -382,7 +382,10 @@ pub(crate) async fn load_bundle(
 
 /// Build the summary view with the actions its state allows.
 fn summary_view(summary: SimulationSummary) -> SimulationSummaryView {
-    let allowed_actions = simulation_actions(summary.status);
+    let has_selection =
+        summary.windows > 0 || summary.status != quantrule_api::SimulationStatus::Draft;
+    let has_marks = summary.marks > 0;
+    let allowed_actions = simulation_actions(summary.status, has_selection, has_marks);
     SimulationSummaryView {
         simulation: summary,
         allowed_actions,
@@ -405,7 +408,9 @@ fn decision_view(decision: DecisionRecord) -> SimulationDecisionView {
 /// Build the detail view with the actions its state allows.
 fn detail_view(run: &RunRecord, timeframe_secs: Option<u64>) -> SimulationDetailView {
     let detail = run.detail();
-    let allowed_actions = simulation_actions(detail.status);
+    let has_selection = run.selection.is_some();
+    let has_marks = run.human_marks > 0;
+    let allowed_actions = simulation_actions(detail.status, has_selection, has_marks);
     SimulationDetailView {
         sim_id: SimulationId(detail.sim_id),
         premise: detail.premise,

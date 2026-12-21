@@ -8,7 +8,10 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use quantrule_api::{Digest, MarkAction, MarkOrigin, MarkQuality, Side, SimulationId};
+use quantrule_api::{
+    Digest, MarkAction, MarkOrigin, MarkQuality, Side, SimulationCheckFailure,
+    SimulationCheckFailureCode, SimulationId,
+};
 use quantrule_runtime::adapters::ObjectStore;
 use quantrule_simulation::check::{MIN_EVENTS, Thresholds};
 use quantrule_simulation::{
@@ -240,8 +243,8 @@ pub struct CheckView {
     pub positive_half_years: Option<usize>,
     /// The screen verdict.
     pub passed: bool,
-    /// The conditions that failed, in contract order.
-    pub failures: Vec<String>,
+    /// The conditions that failed, as structured codes, in contract order.
+    pub failures: Vec<SimulationCheckFailure>,
     /// The overall verdict word.
     pub verdict: String,
     /// The thresholds the screen used.
@@ -678,18 +681,27 @@ pub fn check_view(record: &CheckRecord, inputs_digest: &Digest) -> CheckView {
     let passed = record.verdict == CheckVerdict::Survives;
     let mut failures = Vec::new();
     if record.results.is_empty() {
-        failures.push("the check produced no side result".to_owned());
+        failures.push(SimulationCheckFailure {
+            code: SimulationCheckFailureCode::NoSideResult,
+            side: None,
+        });
     }
     for side in &record.results {
-        let prefix = format!("{}: ", side.side);
+        let side_name = Some(side.side.clone());
+        let mut fail = |code| {
+            failures.push(SimulationCheckFailure {
+                code,
+                side: side_name.clone(),
+            });
+        };
         if side.underpowered {
-            failures.push(format!("{prefix}fewer than 30 non-overlapping events"));
+            fail(SimulationCheckFailureCode::TooFewEvents);
         }
         if side.filtered.mean_net.is_none_or(|value| value <= 0.0) {
-            failures.push(format!("{prefix}the filtered mean net is not positive"));
+            fail(SimulationCheckFailureCode::MeanNetNotPositive);
         }
         if side.filtered.hit_rate.is_none_or(|value| value <= 0.5) {
-            failures.push(format!("{prefix}the filtered hit rate is not above 50%"));
+            fail(SimulationCheckFailureCode::HitRateNotAboveHalf);
         }
         if side
             .filtered
@@ -697,9 +709,7 @@ pub fn check_view(record: &CheckRecord, inputs_digest: &Digest) -> CheckView {
             .zip(side.control.mean_net)
             .is_none_or(|(filtered, control)| filtered <= control)
         {
-            failures.push(format!(
-                "{prefix}the filtered set does not beat the control mean"
-            ));
+            fail(SimulationCheckFailureCode::MeanNetNotAboveControl);
         }
         if side
             .filtered
@@ -707,18 +717,14 @@ pub fn check_view(record: &CheckRecord, inputs_digest: &Digest) -> CheckView {
             .zip(side.control.hit_rate)
             .is_none_or(|(filtered, control)| filtered <= control)
         {
-            failures.push(format!(
-                "{prefix}the filtered set does not beat the control hit rate"
-            ));
+            fail(SimulationCheckFailureCode::HitRateNotAboveControl);
         }
         if side
             .filtered
             .positive_half_years
             .is_none_or(|value| value < 3)
         {
-            failures.push(format!(
-                "{prefix}the direction does not hold in three half-years"
-            ));
+            fail(SimulationCheckFailureCode::DirectionNotThreeHalfYears);
         }
     }
     CheckView {
@@ -912,11 +918,10 @@ mod view_tests {
             &Digest::sha256(b"inputs"),
         );
         assert!(!view.passed);
-        assert!(
-            view.failures
-                .iter()
-                .any(|failure| failure.starts_with("short:"))
-        );
+        assert!(view.failures.iter().any(|failure| {
+            failure.side.as_deref() == Some("short")
+                && failure.code == SimulationCheckFailureCode::MeanNetNotPositive
+        }));
         assert_eq!(view.event_code, 149);
         assert_eq!(view.control_mode, "event");
         assert_eq!(view.cost_bps, 6.0);
