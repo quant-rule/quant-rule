@@ -178,6 +178,8 @@ pub enum SpecV2Error {
     InstrumentNotInPanel(String),
     /// A panel instrument has no candles.
     MissingPanelInstrument(String),
+    /// The panel supplies an instrument the spec does not declare.
+    UnexpectedPanelInstrument(String),
     /// The panel was passed without being declared.
     UnexpectedPanel,
     /// A panel was declared but has fewer than two instruments.
@@ -255,6 +257,9 @@ impl std::fmt::Display for SpecV2Error {
             }
             Self::MissingPanelInstrument(name) => {
                 write!(formatter, "the panel instrument {name} has no candles")
+            }
+            Self::UnexpectedPanelInstrument(name) => {
+                write!(formatter, "the panel supplies undeclared instrument {name}")
             }
             Self::UnexpectedPanel => write!(formatter, "a panel was passed without being declared"),
             Self::PanelTooSmall(count) => {
@@ -484,14 +489,18 @@ impl SpecRun {
     ///
     /// The caller must compute `run` with [`ModelSpecV2::readings`]; the spec
     /// does not rebuild the base model. The panel is empty when the spec
-    /// declares no panel. Session events are computed when the spec declares a
-    /// session. The prediction uses the base events, the session events, and the
-    /// evaluated instrument's panel events.
+    /// declares no panel. A declared panel must supply exactly the declared
+    /// instrument set; it is rebuilt in `panel_instruments` order, so caller
+    /// order cannot change the result and extra instruments fail closed.
+    /// Session events are computed when the spec declares a session. The
+    /// prediction uses the base events, the session events, and the evaluated
+    /// instrument's panel events.
     ///
     /// # Errors
     ///
     /// Returns a [`SpecV2Error`] when the spec is invalid, the evaluation
-    /// timeframe is absent, a panel instrument is missing, or a condition fails.
+    /// timeframe is absent, a panel instrument is missing or extra, or a
+    /// condition fails.
     pub fn compute(
         spec: &ModelSpecV2,
         run: ModelRun,
@@ -501,17 +510,28 @@ impl SpecRun {
         if spec.panel_instruments.is_empty() && !panel.is_empty() {
             return Err(SpecV2Error::UnexpectedPanel);
         }
-        if !spec.panel_instruments.is_empty() {
+        let ordered_panel: Vec<PanelInstrument<'_>> = if spec.panel_instruments.is_empty() {
+            Vec::new()
+        } else {
             if panel.len() < 2 {
                 return Err(SpecV2Error::PanelTooSmall(panel.len()));
             }
-            let names: BTreeSet<&str> = panel.iter().map(|instrument| instrument.name).collect();
-            for name in &spec.panel_instruments {
-                if !names.contains(name.as_str()) {
-                    return Err(SpecV2Error::MissingPanelInstrument(name.clone()));
-                }
+            let mut by_name: BTreeMap<&str, PanelInstrument<'_>> = BTreeMap::new();
+            for instrument in panel {
+                by_name.insert(instrument.name, *instrument);
             }
-        }
+            let mut ordered = Vec::with_capacity(spec.panel_instruments.len());
+            for name in &spec.panel_instruments {
+                let Some(instrument) = by_name.remove(name.as_str()) else {
+                    return Err(SpecV2Error::MissingPanelInstrument(name.clone()));
+                };
+                ordered.push(instrument);
+            }
+            if let Some((extra, _)) = by_name.into_iter().next() {
+                return Err(SpecV2Error::UnexpectedPanelInstrument(extra.to_owned()));
+            }
+            ordered
+        };
         let timeframe =
             run.timeframe(spec.evaluation_timeframe_secs)
                 .ok_or(SpecV2Error::MissingTimeframe(
@@ -537,7 +557,7 @@ impl SpecRun {
             None
         } else {
             Some(PanelReadings::compute(
-                panel,
+                &ordered_panel,
                 &PanelConfig {
                     max_staleness_secs: spec.panel_max_staleness_secs,
                     ..PanelConfig::DEFAULT
@@ -546,8 +566,11 @@ impl SpecRun {
         };
         let panel_events = match &panel_readings {
             Some(readings) => {
-                let series =
-                    PanelEventSeries::compute(panel, readings, spec.evaluation_timeframe_secs);
+                let series = PanelEventSeries::compute(
+                    &ordered_panel,
+                    readings,
+                    spec.evaluation_timeframe_secs,
+                );
                 series.events(&spec.instrument).to_vec()
             }
             None => Vec::new(),

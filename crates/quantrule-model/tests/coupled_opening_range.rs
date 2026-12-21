@@ -5,8 +5,11 @@
 //! spec path can still compute its own configurable session batch exactly once.
 
 use quantrule_data::Candle;
-use quantrule_model::events::codes;
+use quantrule_model::events::{EventType, codes};
 use quantrule_model::input::{MarketStateConfig, TimeframeInput};
+use quantrule_model::report::FlatReport;
+use quantrule_model::run::ModelRun;
+use quantrule_model::spec::{ModelSpec, SPEC_SCHEMA, SpecCondition, SpecEvent, SpecExpression};
 use quantrule_model::timeframe::TimeframeModel;
 
 const HOUR: i64 = 3_600;
@@ -70,6 +73,51 @@ fn the_coupled_model_publishes_the_opening_range_signal_once() {
             .iter()
             .any(|event| event.event_code == codes::SIGNAL_OPENING_RANGE_BREAKOUT),
         "the core batch stays free of the session batch"
+    );
+}
+
+#[test]
+fn promoted_session_events_reach_the_flat_report_and_v1_spec() {
+    let candles = series();
+    let run = ModelRun::compute(
+        &[TimeframeInput {
+            timeframe_secs: 3_600,
+            candles: &candles,
+        }],
+        &MarketStateConfig::default(),
+    );
+    let report = FlatReport::compute(&run, &[3_600]);
+    let timeframe = &report.timeframes[0];
+    assert!(
+        timeframe
+            .events
+            .extended_by_source
+            .iter()
+            .any(|source| source.source_code == 51 && source.count >= 1),
+        "the flat report must count the promoted opening-range event"
+    );
+    let spec = ModelSpec {
+        schema: SPEC_SCHEMA.to_string(),
+        id: "opening-range".to_string(),
+        ladder: vec![3_600],
+        evaluation_timeframe_secs: 3_600,
+        conditions: vec![SpecCondition {
+            id: "breakout".to_string(),
+            expression: SpecExpression::Event(SpecEvent {
+                event_code: codes::SIGNAL_OPENING_RANGE_BREAKOUT,
+                event_type: EventType::Signal,
+                subtype: 23,
+                source: 51,
+                timeframe_secs: 3_600,
+                direction: Some(1),
+                within_bars: 0,
+            }),
+        }],
+    };
+    let evaluation = spec.evaluate(&run).expect("the v1 spec evaluates");
+    assert!(
+        evaluation.conditions[0].true_count >= 1,
+        "the v1 spec must see the promoted opening-range event"
     );
 }
 

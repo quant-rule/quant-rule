@@ -448,6 +448,46 @@ fn conditions_see_the_panel_batch() {
 }
 
 #[test]
+fn panel_declaration_order_is_enforced_and_extra_instruments_are_rejected() {
+    let candles = candles(400);
+    let mut other = Vec::with_capacity(candles.len());
+    for (index, candle) in candles.iter().enumerate() {
+        let close = 50.0 + (index as f64 * 0.11).sin() * 4.0;
+        other.push(candle_with_close(index, candle.timestamp(), close));
+    }
+    let declared = [
+        PanelInstrument {
+            name: "XAU",
+            candles: &candles,
+        },
+        PanelInstrument {
+            name: "BTC",
+            candles: &other,
+        },
+    ];
+    let reversed = [declared[1], declared[0]];
+    let mut spec = spec();
+    spec.panel_instruments = vec!["XAU".to_string(), "BTC".to_string()];
+    let ordered = SpecRun::compute(&spec, run(&candles), &declared).expect("the declared panel");
+    let reordered = SpecRun::compute(&spec, run(&candles), &reversed).expect("the reordered panel");
+    assert_eq!(ordered.panel_events(), reordered.panel_events());
+    assert_eq!(ordered.panel_readings(), reordered.panel_readings());
+
+    let extra = [
+        declared[0],
+        declared[1],
+        PanelInstrument {
+            name: "ETH",
+            candles: &candles,
+        },
+    ];
+    assert_eq!(
+        SpecRun::compute(&spec, run(&candles), &extra),
+        Err(SpecV2Error::UnexpectedPanelInstrument("ETH".to_string()))
+    );
+}
+
+#[test]
 fn a_direction_prediction_votes_from_event_directions() {
     let candles = candles(400);
     let mut spec = spec();

@@ -533,16 +533,21 @@ impl FlatTimeframe {
             .iter()
             .map(|level| FlatLevel::from_level(level, latest_close, latest_atr))
             .collect();
-        // The core bins stay the v4 event domain; the extended sources (19+)
-        // are counted in their own block so `total` is never presented as the
-        // whole event set. DI, trend, and compression events stay in the core.
-        let core: Vec<EventRecord> = timeframe
-            .events()
+        // The core bins stay the v4 event domain (source < 19); the extended
+        // and promoted session sources are counted in their own block so the
+        // report counts the same published event set as `events.csv`.
+        let all_events = timeframe.all_events();
+        let core: Vec<EventRecord> = all_events
             .iter()
             .filter(|event| event.source_code < 19)
             .copied()
             .collect();
-        let events = FlatEventSeries::compute(&core, timeframe.extended_events().events());
+        let extended: Vec<EventRecord> = all_events
+            .iter()
+            .filter(|event| event.source_code >= 19)
+            .copied()
+            .collect();
+        let events = FlatEventSeries::compute(&core, &extended);
         let progression = bars
             .checked_sub(1)
             .and_then(|bar| timeframe.progression().get(bar))

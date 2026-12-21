@@ -581,9 +581,9 @@ pub(super) fn measured_move_state(direction: i8, candle: Candle, target: f64, or
         candle.low() <= target
     };
     let invalidated = if direction > 0 {
-        candle.low() < origin
+        candle.low() <= origin
     } else {
-        candle.high() > origin
+        candle.high() >= origin
     };
     match (target_hit, invalidated) {
         (true, true) => 2.0,
@@ -642,6 +642,15 @@ mod tests {
         // Down target at 90, origin 100: the bar touches both sides.
         assert_eq!(
             measured_move_state(-1, candle(101.0, 89.0), 90.0, 100.0),
+            2.0
+        );
+        // Equality at the invalidation origin is also a touch.
+        assert_eq!(
+            measured_move_state(1, candle(111.0, 100.0), 110.0, 100.0),
+            2.0
+        );
+        assert_eq!(
+            measured_move_state(-1, candle(100.0, 89.0), 90.0, 100.0),
             2.0
         );
     }

@@ -243,3 +243,40 @@ fn a_configured_gap_threshold_changes_the_event() {
         "a gap below the configured threshold is not a gap event"
     );
 }
+
+#[test]
+fn a_profile_poc_cross_is_strict_and_reports_the_crossing_direction() {
+    let case = |previous_close: f64, previous_poc: f64, close: f64, poc: f64| {
+        let candles = [
+            candle(
+                0,
+                previous_close,
+                previous_close,
+                previous_close,
+                previous_close,
+                10.0,
+            ),
+            candle(1, close, close, close, close, 10.0),
+        ];
+        let readings = Readings::compute(&candles);
+        let mut extended = ExtendedReadings::empty(2);
+        extended.poc = ReadingSeries::new(vec![Some(previous_poc), Some(poc)]);
+        let mut events = Vec::new();
+        profile_events(
+            &candles,
+            &readings,
+            &extended,
+            &event_config(),
+            1,
+            &mut events,
+        );
+        events
+            .iter()
+            .find(|event| event.event_code == codes::SIGNAL_PROFILE_POC_CROSS)
+            .map(|event| event.direction_code)
+    };
+    assert_eq!(case(99.0, 100.0, 101.0, 100.0), Some(1));
+    assert_eq!(case(101.0, 100.0, 99.0, 100.0), Some(-1));
+    assert_eq!(case(99.0, 100.0, 100.0, 100.0), None);
+    assert_eq!(case(101.0, 100.0, 100.0, 100.0), None);
+}

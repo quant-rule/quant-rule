@@ -31,6 +31,9 @@ market impact, order-book liquidity, or a fitted coefficient.
   Volume is conserved by assigning all volume to one bin; a zero-volume bar
   contributes nothing; missing volume makes the window unavailable. These
   rules are frozen and a change requires a new allocation contract.
+- `signal.profile_poc_cross` uses strict `cross_up(C, POC)` and
+  `cross_down(C, POC)` predicates; a close equal to POC emits nothing, and the
+  direction is the side crossed into.
 - `anchored_vwap` starts at the latest confirmed major pivot anchor and uses
   the same typical-price allocation from the anchor bar through the current
   bar; null until a confirmed anchor is available and the window has positive
@@ -81,8 +84,8 @@ market impact, order-book liquidity, or a fitted coefficient.
   confirmations use confirmed pivots only; `available_at` is the confirmation
   bar, never a displayed or retrospective chart coordinate. A
   `measured_move_target_state` of `2` is ambiguous: the bar touched both the
-  target and the invalidation origin, so OHLCV cannot order them and no hit
-  event is emitted.
+  target and the invalidation origin, including equality at the origin, so
+  OHLCV cannot order them and no hit event is emitted.
 
 ## 4. Narrow numerical ADRs
 
