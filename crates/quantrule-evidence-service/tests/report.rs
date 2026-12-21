@@ -6,7 +6,7 @@ mod runs_support;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use common::body_bytes;
-use quantrule_api::{Digest, PROFILE_HEADER, RunReport, RunState};
+use quantrule_api::{Digest, ErrorCode, ErrorEnvelope, PROFILE_HEADER, RunReport, RunState};
 use quantrule_evidence_service::router;
 use quantrule_evidence_service::runs::{MemoryRuns, RunStore};
 use quantrule_service_api::RunManifest;
@@ -240,6 +240,23 @@ async fn get_json(
         )
         .await
         .expect("response")
+}
+
+#[tokio::test]
+async fn malformed_compare_and_trades_queries_return_the_error_envelope() {
+    let state = state_with(MemoryRuns::default(), common::MemoryObjects::default());
+    let id = format!("sha256:{}", "0".repeat(64));
+    for path in [
+        format!("/runs/{id}/compare?baseline=%FF"),
+        format!("/runs/{id}/trades?limit=not-a-number"),
+    ] {
+        let response = get_json(Arc::clone(&state), &path).await;
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{path}");
+        let envelope: ErrorEnvelope = serde_json::from_slice(&body_bytes(response).await)
+            .unwrap_or_else(|error| panic!("{path} did not return the JSON envelope: {error}"));
+        assert_eq!(envelope.error.code, ErrorCode::RunInvalid, "{path}");
+        assert!(!envelope.error.message.is_empty(), "{path}");
+    }
 }
 
 #[tokio::test]

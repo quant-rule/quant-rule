@@ -19,7 +19,7 @@ The gateway is the only surface a client sees. The same routes also answer at `/
 | Metrics | `/metrics` is an internal listener, not a public API route |
 | Errors | One envelope, stable codes |
 
-The envelope is `{"v":"quantrule.api/v1","error":{"code":"run.not_found","message":"…"}}`.
+The envelope is `{"v":"quantrule.api/v1","error":{"code":"run.not_found","message":"…"}}`; malformed query and path extractors return the same envelope.
 ## 2. Endpoints
 
 | Method | Path | Request | Response |
