@@ -1,4 +1,4 @@
-//! The `guard` command: refuse Python in the product tree.
+//! The `guard` command: refuse Python in the repository tree.
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -57,7 +57,7 @@ pub fn run(args: &[String]) -> ExitCode {
 
 fn finish(report: &Report) -> ExitCode {
     if report.is_ok() {
-        println!("Python guard ok: the product tree carries no Python");
+        println!("Python guard ok: the repository carries no Python");
         ExitCode::SUCCESS
     } else {
         eprint!("{}", report.render());
