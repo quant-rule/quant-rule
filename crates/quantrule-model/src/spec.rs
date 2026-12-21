@@ -614,9 +614,8 @@ impl EventPredicates {
                 continue;
             };
             let mut bars: Vec<usize> = timeframe
-                .events()
+                .all_events()
                 .iter()
-                .chain(timeframe.extended_events().events())
                 .filter(|event| {
                     event.event_code == key.1
                         && key
@@ -625,8 +624,8 @@ impl EventPredicates {
                 })
                 .map(|event| event.available_bar_index)
                 .collect();
-            // The two batches are each sorted; merging them restores one
-            // ascending list for the window search.
+            // The merged batch is availability-ordered; sort to keep the window
+            // search independent of detector append order.
             bars.sort_unstable();
             available.insert(*key, bars);
         }
