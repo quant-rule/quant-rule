@@ -18,7 +18,7 @@ gate and in CI.
 | Assessment dossier builder | Reads a frozen assessment manifest, copies included files from the snapshot commit, and writes the self-contained Markdown and PDF dossier. | `qr-governance assessment build` |
 | Registry generator | Rewrites the generated registry Markdown from `indicators.json`. | `qr-governance registry --write` |
 | Label table | Checks or rewrites the generated client label table. | `qr-governance labels generate [--write]` |
-| Python guard | Refuses any `.py` file or interpreter reference in the repository tree. | `qr-governance guard python` |
+| Python guard | Refuses any `.py` file in the tree or interpreter reference in source, tooling, deploy, and CI files; documentation is excluded and intentional guard checks are allowlisted. | `qr-governance guard python` |
 | Structure report | Reports module size, public surface, and layout metrics. | `qr-governance structure --report` |
 | Secret files | Creates the local mode-700 secret directory and mode-600 files. | `tools/secrets.sh` |
 | Internal PKI | Creates the offline-root/intermediate/180-day-leaf bundle, SANs and service layouts. | `tools/pki.sh` |

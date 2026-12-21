@@ -151,15 +151,17 @@ fn the_ha_tier_defaults_to_the_lab_descriptor() {
 
 #[test]
 fn the_failover_helper_is_valid_bash() {
-    let output = Command::new("bash")
-        .args(["-n", repo("deploy/v3/failover.sh").to_str().expect("path")])
-        .output()
-        .expect("bash -n");
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
+    for script in ["deploy/v3/failover.sh", "deploy/v3/ingress-failover.sh"] {
+        let output = Command::new("bash")
+            .args(["-n", repo(script).to_str().expect("path")])
+            .output()
+            .expect("bash -n");
+        assert!(
+            output.status.success(),
+            "{script}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
 }
 
 #[test]
@@ -580,7 +582,8 @@ esac
 
 #[test]
 fn the_direct_edge_control_uses_the_public_address() {
-    let text = std::fs::read_to_string(repo("deploy/v3/test.sh")).expect("harness");
+    let text = std::fs::read_to_string(repo("deploy/v3/ingress-failover.sh"))
+        .expect("ingress failover helper");
     let start = text
         .find("negative_controls() {")
         .expect("negative controls");

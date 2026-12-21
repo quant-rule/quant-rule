@@ -1,11 +1,15 @@
-//! Fail when the product carries Python.
+//! Fail when the repository code, tooling, or CI carries Python.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::report::Diagnostic;
 
-const PRODUCT_ROOTS: [&str; 3] = ["crates", "apps", "docker"];
+const SOURCE_ROOTS: [&str; 6] = ["crates", "apps", "docker", "tools", "deploy", ".github"];
+const SOURCE_EXTENSIONS: [&str; 10] = [
+    "rs", "sh", "ts", "js", "svelte", "css", "yml", "yaml", "json", "toml",
+];
+const ROOT_FILES: [&str; 3] = ["Dockerfile", "Dockerfile.release", "Makefile"];
 const SKIP: [&str; 10] = [
     "node_modules",
     "target",
@@ -19,12 +23,14 @@ const SKIP: [&str; 10] = [
     ".git",
 ];
 const REFERENCES: [&str; 3] = [
-    "docker/README.md",
     "docker/check-no-python.sh",
     "apps/web/src/lib/labels.generated.ts",
+    ".github/workflows/release.yml",
 ];
 
-/// Check the product tree for `.py` files and interpreter references.
+/// Check the repository source, tooling, and CI trees for `.py` files and
+/// interpreter references. Documentation is excluded by extension; the three
+/// intentional image/guard checks are allowlisted.
 #[must_use]
 pub fn check(root: &Path) -> Vec<Diagnostic> {
     let mut diagnostics = Vec::new();
@@ -36,19 +42,23 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             "py-guard",
             &path,
             root,
-            "Python file in the product tree",
+            "Python file in the repository tree",
         ));
     }
-    let mut product_files = Vec::new();
-    for top in PRODUCT_ROOTS {
-        collect_files(&root.join(top), &mut product_files);
+    let mut source_files = Vec::new();
+    for top in SOURCE_ROOTS {
+        collect_files(&root.join(top), &mut source_files);
     }
-    let dockerfile = root.join("Dockerfile");
-    if dockerfile.is_file() {
-        product_files.push(dockerfile);
+    for name in ROOT_FILES {
+        let path = root.join(name);
+        if path.is_file() {
+            source_files.push(path);
+        }
     }
-    product_files.sort();
-    for path in product_files {
+    source_files.retain(|path| is_source(path));
+    source_files.sort();
+    source_files.dedup();
+    for path in source_files {
         let name = path
             .strip_prefix(root)
             .unwrap_or(&path)
@@ -107,6 +117,19 @@ fn collect_python(root: &Path, directory: &Path, found: &mut Vec<PathBuf>) {
             found.push(path);
         }
     }
+}
+
+fn is_source(path: &Path) -> bool {
+    if path
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| SOURCE_EXTENSIONS.contains(&extension))
+    {
+        return true;
+    }
+    path.file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| ROOT_FILES.contains(&name))
 }
 
 fn collect_files(directory: &Path, found: &mut Vec<PathBuf>) {
@@ -192,6 +215,85 @@ mod tests {
                 .iter()
                 .any(|d| d.message.contains("Python file"))
         );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_tooling_interpreter_reference_is_reported() {
+        let runtime = ["py", "thon"].concat();
+        let runtime3 = format!("{runtime}3");
+        let root =
+            std::env::temp_dir().join(format!("qr-py-guard-tools-ref-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("tools")).expect("tree");
+        std::fs::write(
+            root.join("tools/check.sh"),
+            format!("#!/bin/sh\n{runtime3} tools/check.py\n"),
+        )
+        .expect("fixture");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.path.ends_with("tools/check.sh") && d.message.contains(&runtime3)),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_ci_interpreter_reference_is_reported() {
+        let runtime = ["py", "thon"].concat();
+        let runtime3 = format!("{runtime}3");
+        let root = std::env::temp_dir().join(format!("qr-py-guard-ci-ref-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join(".github/workflows")).expect("tree");
+        std::fs::write(
+            root.join(".github/workflows/ci.yml"),
+            format!("run: {runtime3} check\n"),
+        )
+        .expect("fixture");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics.iter().any(|d| {
+                d.path.ends_with(".github/workflows/ci.yml") && d.message.contains(&runtime3)
+            }),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn documentation_and_allowlisted_guards_are_not_reported() {
+        let runtime = ["py", "thon"].concat();
+        let runtime3 = format!("{runtime}3");
+        let root = std::env::temp_dir().join(format!("qr-py-guard-allow-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs")).expect("docs tree");
+        fs::create_dir_all(root.join("tools")).expect("tools tree");
+        fs::create_dir_all(root.join(".github/workflows")).expect("ci tree");
+        fs::create_dir_all(root.join("docker")).expect("docker tree");
+        std::fs::write(
+            root.join("docs/guide.md"),
+            format!("{runtime3} tools/run.py\n"),
+        )
+        .expect("docs fixture");
+        std::fs::write(
+            root.join("tools/README.md"),
+            format!("qr-governance guard {runtime}\n"),
+        )
+        .expect("readme fixture");
+        std::fs::write(
+            root.join(".github/workflows/release.yml"),
+            format!("run: command -v {runtime3}\n"),
+        )
+        .expect("ci fixture");
+        std::fs::write(
+            root.join("docker/check-no-python.sh"),
+            format!("command -v {runtime3}\n"),
+        )
+        .expect("guard fixture");
+        assert!(check(&root).is_empty());
         fs::remove_dir_all(&root).expect("cleanup");
     }
 }
