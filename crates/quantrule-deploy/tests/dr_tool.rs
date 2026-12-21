@@ -99,6 +99,117 @@ fn a_live_scratch_drill_requires_confirm() {
 }
 
 #[test]
+fn scratch_prepare_writes_its_env_file_under_a_fresh_root() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let directory =
+        std::env::temp_dir().join(format!("qr-dr-scratch-prepare-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&directory);
+    let root = directory.join("root");
+    let render = directory.join("render");
+    for path in [
+        root.join("env"),
+        root.join("secrets"),
+        root.join("pgdata"),
+        root.join("work"),
+        render.join("secrets"),
+        render.join("pki/postgres"),
+        render.join("pki/rabbitmq"),
+        render.join("pki/minio/CAs"),
+    ] {
+        std::fs::create_dir_all(path).expect("tree");
+    }
+    for name in [
+        "gateway_database_url",
+        "data_database_url",
+        "evidence_database_url",
+        "simulation_database_url",
+        "gateway_owner_database_url",
+        "data_owner_database_url",
+        "evidence_owner_database_url",
+        "simulation_owner_database_url",
+        "queue_url",
+        "object_store_access_key",
+        "object_store_secret_key",
+        "gateway_token",
+        "minio_root_user",
+        "minio_root_password",
+        "postgres_superuser_password",
+    ] {
+        std::fs::write(
+            render.join("secrets").join(name),
+            format!("fixture-{name}\n"),
+        )
+        .expect("secret fixture");
+    }
+    for name in [
+        "pki/postgres/server.crt",
+        "pki/rabbitmq/server.crt",
+        "pki/minio/public.crt",
+        "pki/minio/CAs/ca.crt",
+        "pki/database-ca.crt",
+    ] {
+        std::fs::write(render.join(name), "cert\n").expect("cert fixture");
+    }
+    for name in [
+        "pki/postgres/server.key",
+        "pki/rabbitmq/server.key",
+        "pki/minio/private.key",
+    ] {
+        std::fs::write(render.join(name), "key\n").expect("key fixture");
+    }
+    std::fs::write(render.join("pgbackrest-infra-1.conf"), "conf\n").expect("pgbackrest fixture");
+    let script = r#"
+set -euo pipefail
+dr_die() { echo "die: $*" >&2; exit 2; }
+dr_unverified() { echo "unverified: $*" >&2; exit 1; }
+source "$1"
+DR_RENDER=$2
+DR_NODE=infra-1
+DR_SCRATCH_ROOT=$3
+DR_SCRATCH_SECRETS=$3/secrets
+DR_SCRATCH_PKI=$3/pki
+DR_DATABASE_CA=
+DR_SCRATCH_ENV=$3/env/compose.env
+DR_SCRATCH_PROJECT=quantrule-dr-test
+DR_SCRATCH_APP_IMAGE=quantrule-server:test@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+DR_PGDATA=$3/pgdata
+DR_SCRATCH_BUCKET=quantrule-dr-test
+DR_SCRATCH_PORT=18080
+DR_WORK=$3/work
+dr_scratch_prepare
+"#;
+    let output = Command::new("bash")
+        .arg("-c")
+        .arg(script)
+        .arg("scratch-prepare-test")
+        .arg(repo("deploy/v3/dr/scratch.sh"))
+        .arg(&render)
+        .arg(&root)
+        .output()
+        .expect("run dr_scratch_prepare");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let env_path = root.join("env/compose.env");
+    let env = std::fs::read_to_string(&env_path).expect("compose env");
+    assert!(
+        env.contains("COMPOSE_PROJECT_NAME=quantrule-dr-test"),
+        "{env}"
+    );
+    assert!(env.contains("QR_DR_PORT=18080"), "{env}");
+    let mode = std::fs::metadata(&env_path)
+        .expect("metadata")
+        .permissions()
+        .mode()
+        & 0o777;
+    assert_eq!(mode, 0o600);
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
 fn an_unknown_target_is_refused() {
     let output = Command::new(tool())
         .args(["--target", "production"])
