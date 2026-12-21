@@ -108,3 +108,47 @@ fn the_aggregate_groups_by_side_and_rule() {
     assert_eq!(table.len(), 5);
     assert!(table.iter().all(|row| row.n == 1 && row.set == "label"));
 }
+
+#[test]
+fn an_extreme_exit_horizon_is_refused_without_panicking() {
+    let mut config = config();
+    config.horizon_bars = usize::MAX;
+    assert!(matches!(config.validate(), Err(ExitError::InvalidSpec(_))));
+    assert!(simulate(&bundle(), 0, Side::Long, &config).is_none());
+    let entries = [Entry {
+        index: 0,
+        side: Side::Long,
+        source: EntrySource::Event,
+    }];
+    assert_eq!(non_overlapping(&entries, usize::MAX).len(), 1);
+    assert!(matches!(
+        build_with_entries(&bundle(), &config, None, &[]),
+        Err(ExitError::InvalidSpec(_))
+    ));
+    assert!(matches!(
+        build(&bundle(), &config, None),
+        Err(ExitError::InvalidSpec(_))
+    ));
+
+    config.horizon_bars = 0;
+    assert!(config.validate().is_err());
+    config.horizon_bars = MAX_EXIT_HORIZON_BARS + 1;
+    assert!(config.validate().is_err());
+}
+
+#[test]
+fn an_unusable_exit_bracket_is_refused() {
+    let base = config();
+    let mut invalid = base.clone();
+    invalid.target_atr = 0.0;
+    assert!(invalid.validate().is_err());
+    invalid = base.clone();
+    invalid.stop_atr = f64::NAN;
+    assert!(invalid.validate().is_err());
+    invalid = base.clone();
+    invalid.partial_atr = -1.0;
+    assert!(invalid.validate().is_err());
+    invalid = base;
+    invalid.cost_bps = -0.1;
+    assert!(invalid.validate().is_err());
+}

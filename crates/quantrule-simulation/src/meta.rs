@@ -28,6 +28,8 @@ use crate::marks::{Mark, MarkAction, MarkQuality, Side};
 pub const MIN_CELL: usize = 30;
 /// The forward horizon of the check, in bars.
 pub const CHECK_HORIZON: usize = 20;
+/// The largest forward horizon the meta stage will label, in bars.
+pub const MAX_META_HORIZON_BARS: usize = 10_000;
 /// The round-trip cost proxy, in basis points.
 pub const COST_BPS: f64 = 6.0;
 /// How far a mark may sit from a bar timestamp, in seconds.
@@ -38,12 +40,15 @@ pub const MAX_NEAREST_SECONDS: i64 = 450;
 pub enum MetaError {
     /// A bar carried a value that is not a finite number.
     NotFinite,
+    /// The configuration is outside the documented bounds or malformed.
+    InvalidSpec(&'static str),
 }
 
 impl std::fmt::Display for MetaError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::NotFinite => formatter.write_str("a meta input is not a finite number"),
+            Self::InvalidSpec(message) => formatter.write_str(message),
         }
     }
 }
@@ -217,6 +222,21 @@ impl Config {
             min_cell: MIN_CELL,
         }
     }
+
+    /// Reject a configuration that would walk an unbounded path.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`MetaError::InvalidSpec`] when the horizon is above the
+    /// documented maximum.
+    pub fn validate(&self) -> Result<(), MetaError> {
+        if self.horizon > MAX_META_HORIZON_BARS {
+            return Err(MetaError::InvalidSpec(
+                "horizon is above the documented maximum",
+            ));
+        }
+        Ok(())
+    }
 }
 
 /// Label every entry mark by its forward path and the context at the entry.
@@ -304,12 +324,15 @@ pub fn nearest_bar(bars: &[Bar], moment: i64, max_distance: i64) -> Option<usize
 /// The forward path of an entry, or `None` when the horizon cannot be measured.
 #[must_use]
 pub fn forward_path(bars: &[Bar], index: usize, side: Side, horizon: usize) -> Option<ForwardPath> {
+    if horizon > MAX_META_HORIZON_BARS {
+        return None;
+    }
     let entry = bars.get(index)?;
     let atr = entry.atr?;
     if !atr.is_finite() || atr <= 0.0 {
         return None;
     }
-    let end = (index + horizon).min(bars.len().checked_sub(1)?);
+    let end = index.checked_add(horizon)?.min(bars.len().checked_sub(1)?);
     if end <= index {
         return None;
     }
@@ -493,6 +516,7 @@ pub fn evaluate(bars: &[Bar], cell: &Cell, from: i64, to: i64) -> Result<Check, 
 ///
 /// Returns [`MetaError`] when a bar carries a non-finite number.
 pub fn build(bundle: &Bundle, marks: &[Mark], config: &Config) -> Result<MetaResult, MetaError> {
+    config.validate()?;
     validate_bars(&bundle.bars)?;
     let (all_rows, unmatched) = label_marks(bundle, marks, config.horizon);
     let rows: Vec<Row> = all_rows

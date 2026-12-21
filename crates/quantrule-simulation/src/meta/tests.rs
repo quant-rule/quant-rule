@@ -268,3 +268,26 @@ fn a_non_finite_bar_is_refused() {
         Err(MetaError::NotFinite)
     );
 }
+
+#[test]
+fn an_extreme_meta_horizon_is_refused_without_panicking() {
+    let bars = bars(80);
+    assert!(forward_path(&bars, 0, Side::Long, usize::MAX).is_none());
+    assert!(forward_path(&bars, 0, Side::Long, MAX_META_HORIZON_BARS + 1).is_none());
+    let marks = [mark("chart", &at(bars[10].timestamp), Side::Long)];
+    let (rows, unmatched) = label_marks(&bundle(bars.clone()), &marks, usize::MAX);
+    assert!(rows.is_empty());
+    assert_eq!(unmatched, 1);
+
+    let config = Config::new(0, i64::MAX, 0, i64::MAX, usize::MAX);
+    assert!(matches!(config.validate(), Err(MetaError::InvalidSpec(_))));
+    assert!(matches!(
+        build(&bundle(bars), &marks, &config),
+        Err(MetaError::InvalidSpec(_))
+    ));
+    assert!(
+        Config::new(0, i64::MAX, 0, i64::MAX, MAX_META_HORIZON_BARS)
+            .validate()
+            .is_ok()
+    );
+}

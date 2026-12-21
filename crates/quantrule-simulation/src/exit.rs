@@ -31,6 +31,8 @@ pub const RULES: [&str; 5] = [
     "time",
     "partial_1r",
 ];
+/// The largest forward horizon the exit lab will simulate, in bars.
+pub const MAX_EXIT_HORIZON_BARS: usize = 10_000;
 
 /// The fixed entry set and bracket parameters of one lab.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -66,6 +68,45 @@ pub struct ExitConfig {
     pub partial_atr: f64,
     /// The round-trip cost proxy, in basis points.
     pub cost_bps: f64,
+}
+
+impl ExitConfig {
+    /// Reject a configuration that would walk an unbounded path or use an
+    /// unusable bracket.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ExitError::InvalidSpec`] when the horizon is outside
+    /// `1..=MAX_EXIT_HORIZON_BARS`, an ATR bracket is not finite and positive,
+    /// or the cost proxy is not finite and non-negative.
+    pub fn validate(&self) -> Result<(), ExitError> {
+        if self.horizon_bars == 0 || self.horizon_bars > MAX_EXIT_HORIZON_BARS {
+            return Err(ExitError::InvalidSpec(
+                "horizon_bars must be between 1 and the documented maximum",
+            ));
+        }
+        if !self.target_atr.is_finite() || self.target_atr <= 0.0 {
+            return Err(ExitError::InvalidSpec(
+                "target_atr must be a finite positive number",
+            ));
+        }
+        if !self.stop_atr.is_finite() || self.stop_atr <= 0.0 {
+            return Err(ExitError::InvalidSpec(
+                "stop_atr must be a finite positive number",
+            ));
+        }
+        if !self.partial_atr.is_finite() || self.partial_atr <= 0.0 {
+            return Err(ExitError::InvalidSpec(
+                "partial_atr must be a finite positive number",
+            ));
+        }
+        if !self.cost_bps.is_finite() || self.cost_bps < 0.0 {
+            return Err(ExitError::InvalidSpec(
+                "cost_bps must be a finite non-negative number",
+            ));
+        }
+        Ok(())
+    }
 }
 
 /// Where one fixed entry came from.
@@ -179,11 +220,16 @@ pub struct ExitRecord {
 pub enum ExitError {
     /// The entry and stop prices are unusable.
     InvalidPrices,
+    /// The configuration is outside the documented bounds or malformed.
+    InvalidSpec(&'static str),
 }
 
 impl std::fmt::Display for ExitError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str("the entry and stop prices are unusable")
+        match self {
+            Self::InvalidPrices => formatter.write_str("the entry and stop prices are unusable"),
+            Self::InvalidSpec(message) => formatter.write_str(message),
+        }
     }
 }
 
@@ -253,7 +299,7 @@ pub fn non_overlapping(entries: &[Entry], horizon: usize) -> Vec<Entry> {
             continue;
         }
         selected.push(*entry);
-        last_by_side.insert(entry.side, entry.index + horizon);
+        last_by_side.insert(entry.side, entry.index.saturating_add(horizon));
     }
     selected
 }
@@ -299,6 +345,7 @@ pub fn simulate(
     side: Side,
     config: &ExitConfig,
 ) -> Option<BTreeMap<String, RuleResult>> {
+    config.validate().ok()?;
     let bar = bundle.bars.get(index)?;
     let atr = bar.atr?;
     if !atr.is_finite() || atr <= 0.0 {
@@ -310,7 +357,9 @@ pub fn simulate(
     let stop = config.stop_atr;
     let partial = config.partial_atr;
     let cost = config.cost_bps;
-    let end = (index + horizon).min(bundle.bars.len().checked_sub(1)?);
+    let end = index
+        .checked_add(horizon)?
+        .min(bundle.bars.len().checked_sub(1)?);
     if end <= index {
         return None;
     }
@@ -559,6 +608,7 @@ pub fn build_with_entries(
     marks: Option<&[Mark]>,
     check_entries: &[Entry],
 ) -> Result<ExitRecord, ExitError> {
+    config.validate()?;
     let label_entries = match marks {
         Some(marks) => entries_from_marks(bundle, marks, config.from, config.to),
         None => entries_from_events(bundle, config.event_code, config.from, config.to),
@@ -617,6 +667,7 @@ pub fn build(
     config: &ExitConfig,
     marks: Option<&[Mark]>,
 ) -> Result<ExitRecord, ExitError> {
+    config.validate()?;
     let entries = entries_from_events(
         bundle,
         config.event_code,
