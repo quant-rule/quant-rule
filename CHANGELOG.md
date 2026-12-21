@@ -21,6 +21,7 @@ history is in Git and the pull requests.
 ### Fixed
 
 - `run charts` refuses absolute, `.`, `..`, traversal, symlink, file, and non-empty directory targets before any gateway request, extracts through a fresh staging directory, and prints the run id in human output.
+- ELPM grid validation bounds the anchor generation distance `max(|k_min|, |k_max|)` before iteration, so a small span far from the anchor is rejected promptly, and registered boundaries follow the contracted direct `B(k) = Q(A * r^k)` formula instead of recursive quantization.
 - Close-timestamp datasets aggregate M1 rows into higher-timeframe bars by interval start with close timestamps and availability, select strategy context bars by their close under the declared convention, and compute report, provenance, and session-coverage open times from `bar_start`; model bundles record `timestamp_convention` and refuse to merge mismatched conventions.
 
 ## [2.3.0] - 2026-12-21
