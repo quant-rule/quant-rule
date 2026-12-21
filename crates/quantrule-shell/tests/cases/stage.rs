@@ -106,7 +106,7 @@ fn stage_list_and_show_print_the_diagnostic_record() {
     let text = body(&list);
     assert!(text.starts_with("stages: 1\n"));
     assert!(text.contains(&format!(
-        "{} kind=model state=succeeded config=cfg_abc submitted=2026-11-17T00:00:00Z artifact={}",
+        "{} kind=model state=succeeded config=cfg_abc submitted=2026-11-17T00:00:00Z artifact={} cited=false",
         stage_id(),
         digest('9')
     )));
@@ -130,6 +130,7 @@ fn stage_list_and_show_print_the_diagnostic_record() {
         "artifact events.csv:",
         "artifact report.json:",
         "evidence: false",
+        "cited: false",
     ] {
         assert!(text.contains(expected), "{expected} missing from {text}");
     }

@@ -5,13 +5,13 @@ use std::sync::Arc;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use quantrule_api::{
-    ArtifactRef, Digest, PROFILE_HEADER, StageArtifact, StageRunDetail, StageState,
-    StageSubmitResponse,
+    ArtifactRef, Digest, ErrorCode, ErrorEnvelope, PROFILE_HEADER, ProfileId, StageArtifact,
+    StageRunDetail, StageState, StageSubmitResponse,
 };
 use quantrule_evidence_service::router;
 use quantrule_evidence_service::stage::StageStore;
 use quantrule_runtime::adapters::ObjectStore;
-use quantrule_service_api::{StageComputed, StageManifest};
+use quantrule_service_api::{StageArtifactReferenceKind, StageComputed, StageManifest};
 use tower::ServiceExt;
 
 use super::support::{stage_json, stage_list};
@@ -281,13 +281,14 @@ async fn allowed_actions_follow_the_stage_state() {
         "a cancelled stage is still deletable"
     );
 
-    let (done, _artifact) = completed_stage(&harness, &[("model.json", b"{}")]).await;
+    let (done, artifact) = completed_stage(&harness, &[("model.json", b"{}")]).await;
     let detail = stage_json(Arc::clone(&harness.state), &done).await;
     assert_eq!(
         detail["allowed_actions"],
         serde_json::json!(["delete", "fetch"]),
         "a succeeded stage fetches its verified artifact"
     );
+    assert_eq!(detail["cited"], false);
     let rows = stage_list(Arc::clone(&harness.state)).await;
     let row = rows
         .iter()
@@ -295,6 +296,62 @@ async fn allowed_actions_follow_the_stage_state() {
         .expect("the completed stage row");
     assert_eq!(
         row["allowed_actions"],
+        serde_json::json!(["delete", "fetch"])
+    );
+    assert_eq!(row["cited"], false);
+
+    let owner = ProfileId::parse("default").expect("profile");
+    harness
+        .stages
+        .add_artifact_reference(
+            owner.clone(),
+            artifact.artifact_id.clone(),
+            "run:cited-stage".to_owned(),
+            StageArtifactReferenceKind::Run,
+        )
+        .await
+        .expect("cite the stage artifact");
+    let detail = stage_json(Arc::clone(&harness.state), &done).await;
+    assert_eq!(detail["cited"], true);
+    assert_eq!(
+        detail["allowed_actions"],
+        serde_json::json!(["fetch"]),
+        "a cited stage omits the protected delete action"
+    );
+    let rows = stage_list(Arc::clone(&harness.state)).await;
+    let row = rows
+        .iter()
+        .find(|row| row["stage_run_id"] == serde_json::json!(done))
+        .expect("the cited stage row");
+    assert_eq!(row["cited"], true);
+    assert_eq!(row["allowed_actions"], serde_json::json!(["fetch"]));
+
+    let response = router(Arc::clone(&harness.state))
+        .oneshot(
+            Request::delete(format!("/stages/runs/{done}"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::CONFLICT);
+    let envelope: ErrorEnvelope = json(response).await;
+    assert_eq!(envelope.error.code, ErrorCode::HistoryProtected);
+
+    harness
+        .stages
+        .release_artifact_reference(
+            owner,
+            artifact.artifact_id.clone(),
+            "run:cited-stage".to_owned(),
+        )
+        .await
+        .expect("release the citation");
+    let detail = stage_json(Arc::clone(&harness.state), &done).await;
+    assert_eq!(detail["cited"], false);
+    assert_eq!(
+        detail["allowed_actions"],
         serde_json::json!(["delete", "fetch"])
     );
 }

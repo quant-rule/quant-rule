@@ -545,6 +545,22 @@ async fn delete_and_references(store: &dyn StageStore, token: &str, created: &Cr
         .await
         .expect("the stage citation");
     assert!(
+        store
+            .artifact_cited(unique.artifact_id.clone())
+            .await
+            .expect("the citation lookup"),
+        "the cited artifact was not reported as cited"
+    );
+    let listed = store
+        .list(alpha.clone(), Some(StageKind::Model), None, 50)
+        .await
+        .expect("the cited stage list");
+    let cited_row = listed
+        .iter()
+        .find(|row| row.artifact_id.as_ref() == Some(&unique.artifact_id))
+        .expect("the cited stage summary");
+    assert!(cited_row.cited, "the stage summary omitted its citation");
+    assert!(
         matches!(
             store
                 .delete(alpha.clone(), fourth_id.clone())
@@ -562,6 +578,13 @@ async fn delete_and_references(store: &dyn StageStore, token: &str, created: &Cr
         )
         .await
         .expect("the citation release");
+    assert!(
+        !store
+            .artifact_cited(unique.artifact_id.clone())
+            .await
+            .expect("the released citation lookup"),
+        "the released artifact stayed cited"
+    );
     let StageDeleteOutcome::Deleted(deletion) = store
         .delete(alpha.clone(), fourth_id.clone())
         .await

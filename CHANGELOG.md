@@ -29,6 +29,7 @@ history is in Git and the pull requests.
 - Simulation UTC parsing validates calendar dates and unsigned clock fields, accepts documented offset-less forms as UTC, and exit/meta/check entry points refuse horizons above their documented maxima with checked arithmetic instead of panicking.
 - Simulation meta/check responses publish numeric EMA-stack, RSI-zone, and ATR-bucket codes and structured check failure codes mapped by both clients through generated label tables; draft runs advertise mark/unmark/oracle only after selection, and a missing selection returns `simulation.mark_invalid`.
 - Evidence reconciliation marks are scoped by profile in an additive table while legacy global marks remain untouched for rollback and are ignored, and stage citations that cannot be registered receive a terminal skip mark so they no longer starve later bounded reconciliation batches.
+- Stage completion maps transient stage-store and object-store failures to `500 internal` and `503 service.unavailable` so the worker retries with its manifest retained, while definitive missing-manifest, mismatch, and artifact failures stay `stage.invalid`; stage summaries and details publish `cited` and omit `delete` for cited artifacts.
 
 ## [2.3.0] - 2026-12-21
 

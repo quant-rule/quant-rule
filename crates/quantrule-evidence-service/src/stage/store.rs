@@ -242,6 +242,9 @@ pub trait StageStore: Send + Sync {
     /// Whether any remaining stage artifact references a hash.
     fn artifact_referenced(&self, sha256: Digest) -> BoxFuture<Result<bool, StageStoreError>>;
 
+    /// Whether a run or signal cites a stage artifact.
+    fn artifact_cited(&self, artifact_id: Digest) -> BoxFuture<Result<bool, StageStoreError>>;
+
     /// The next unmarked stage submissions' dataset references.
     fn submitted_datasets(
         &self,

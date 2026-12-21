@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:4940ff5bdbe9587d5a76ff1226d8383cb5ae76d135490c30139763cd85d55bec";
+pub const CONTRACT_HASH: &str = "sha256:ad68f82a31119a0b92d5d4cc135dc751fcb73e95874df1182f6f1c6f1b29a57d";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -2158,7 +2158,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         preview: "none",
         usage: "stage list [--kind model|strategy|portfolio] [--status <state>] [--limit <n>]",
         summary: "List diagnostic stage runs in the active profile.",
-        output: "one line per stage: stage_run_id, kind, state, config, submitted_at, artifact",
+        output: "one line per stage: stage_run_id, kind, state, config, submitted_at, artifact, cited",
         notes: &["Rows are newest first, then by stage_run_id."],
         family: "Stages",
         related: &["stage run model", "stage run strategy", "stage run portfolio", "stage explain", "stage show"],
@@ -2236,7 +2236,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         preview: "none",
         usage: "stage show <stage_run_id>",
         summary: "Read one diagnostic stage run and its artifact files.",
-        output: "identity, state, owner, config, input, provenance, attempts, error, artifact files",
+        output: "identity, state, owner, config, input, provenance, attempts, error, artifact files, cited",
         notes: &["A stage detail always carries evidence=false."],
         family: "Stages",
         related: &["stage run model", "stage run strategy", "stage run portfolio", "stage explain", "stage list"],

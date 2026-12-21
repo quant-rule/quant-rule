@@ -61,15 +61,18 @@ pub(crate) fn run_detail_actions(
 
 /// The actions a stage run allows, for both its summary and its detail.
 ///
-/// Deleting a diagnostic stage is always available; `fetch` needs the artifact
-/// the succeeded stage recorded.
+/// A cited artifact cannot be deleted, so `delete` is omitted rather than
+/// advertising a control the delete route refuses with `history.protected`.
+/// `fetch` needs the artifact the succeeded stage recorded.
 #[must_use]
-pub(crate) fn stage_actions(state: StageState, has_artifact: bool) -> Vec<ActionId> {
+pub(crate) fn stage_actions(state: StageState, has_artifact: bool, cited: bool) -> Vec<ActionId> {
     let mut actions = Vec::new();
     if state.is_cancellable() {
         actions.push(ActionId::Cancel);
     }
-    actions.push(ActionId::Delete);
+    if !cited {
+        actions.push(ActionId::Delete);
+    }
     if state == StageState::Succeeded && has_artifact {
         actions.push(ActionId::Fetch);
     }
@@ -196,21 +199,31 @@ mod tests {
             StageState::Cancelled,
         ] {
             for has_artifact in [false, true] {
-                let expected = match (state, has_artifact) {
-                    (StageState::Queued | StageState::Running, _) => {
-                        serde_json::json!(["cancel", "delete"])
-                    }
-                    (StageState::Succeeded, true) => serde_json::json!(["delete", "fetch"]),
-                    (StageState::Succeeded, false) => serde_json::json!(["delete"]),
-                    (StageState::Failed | StageState::Cancelled, _) => {
-                        serde_json::json!(["delete"])
-                    }
-                };
-                assert_eq!(
-                    tokens(stage_actions(state, has_artifact)),
-                    expected,
-                    "{state:?} artifact={has_artifact}"
-                );
+                for cited in [false, true] {
+                    let expected = match (state, has_artifact, cited) {
+                        (StageState::Queued | StageState::Running, _, false) => {
+                            serde_json::json!(["cancel", "delete"])
+                        }
+                        (StageState::Queued | StageState::Running, _, true) => {
+                            serde_json::json!(["cancel"])
+                        }
+                        (StageState::Succeeded, true, false) => {
+                            serde_json::json!(["delete", "fetch"])
+                        }
+                        (StageState::Succeeded, true, true) => serde_json::json!(["fetch"]),
+                        (StageState::Succeeded, false, false)
+                        | (StageState::Failed, _, false)
+                        | (StageState::Cancelled, _, false) => serde_json::json!(["delete"]),
+                        (StageState::Succeeded, false, true)
+                        | (StageState::Failed, _, true)
+                        | (StageState::Cancelled, _, true) => serde_json::json!([]),
+                    };
+                    assert_eq!(
+                        tokens(stage_actions(state, has_artifact, cited)),
+                        expected,
+                        "{state:?} artifact={has_artifact} cited={cited}"
+                    );
+                }
             }
         }
     }

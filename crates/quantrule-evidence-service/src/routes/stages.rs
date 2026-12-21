@@ -644,9 +644,13 @@ pub(crate) async fn list_stages(
     Ok(Json(
         summaries
             .into_iter()
-            .map(|summary| StageRunSummaryView {
-                allowed_actions: stage_actions(summary.state, summary.artifact_id.is_some()),
-                stage: summary,
+            .map(|summary| {
+                let allowed_actions =
+                    stage_actions(summary.state, summary.artifact_id.is_some(), summary.cited);
+                StageRunSummaryView {
+                    allowed_actions,
+                    stage: summary,
+                }
             })
             .collect(),
     ))
@@ -664,7 +668,10 @@ pub(crate) async fn get_stage(
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no stage store is configured"))?;
     match stages.get(profile, id.clone()).await {
-        Ok(Some(record)) => Ok(Json(stage_detail_view(record.detail()))),
+        Ok(Some(record)) => {
+            let detail = stage_detail_view(stages.as_ref(), record.detail()).await?;
+            Ok(Json(detail))
+        }
         Ok(None) => Err(failure(
             ErrorCode::StageNotFound,
             format!("stage {id} is unknown"),
@@ -673,13 +680,22 @@ pub(crate) async fn get_stage(
     }
 }
 
-/// Build the detail view with the actions its state allows.
-fn stage_detail_view(detail: StageRunDetail) -> StageRunDetailView {
-    let allowed_actions = stage_actions(detail.state, detail.artifact.is_some());
-    StageRunDetailView {
+/// Build the detail view with its citation state and allowed actions.
+async fn stage_detail_view(
+    stages: &dyn StageStore,
+    mut detail: StageRunDetail,
+) -> Result<StageRunDetailView, ApiFailure> {
+    if let Some(artifact) = detail.artifact.as_ref() {
+        detail.cited = stages
+            .artifact_cited(artifact.artifact_id.clone())
+            .await
+            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    }
+    let allowed_actions = stage_actions(detail.state, detail.artifact.is_some(), detail.cited);
+    Ok(StageRunDetailView {
         stage: detail,
         allowed_actions,
-    }
+    })
 }
 
 pub(crate) async fn get_stage_artifacts(
@@ -794,7 +810,7 @@ pub(crate) async fn cancel_stage(
             }
             Ok((
                 StatusCode::ACCEPTED,
-                Json(stage_detail_view(record.detail())),
+                Json(stage_detail_view(stages.as_ref(), record.detail()).await?),
             ))
         }
         Ok(StageCancelOutcome::Conflict(record)) => Err(failure(

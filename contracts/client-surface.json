@@ -2481,7 +2481,7 @@
       "name": "stage list",
       "usage": "stage list [--kind model|strategy|portfolio] [--status <state>] [--limit <n>]",
       "summary": "List diagnostic stage runs in the active profile.",
-      "output": "one line per stage: stage_run_id, kind, state, config, submitted_at, artifact",
+      "output": "one line per stage: stage_run_id, kind, state, config, submitted_at, artifact, cited",
       "notes": [
         "Rows are newest first, then by stage_run_id."
       ],
@@ -2587,7 +2587,7 @@
       "name": "stage show",
       "usage": "stage show <stage_run_id>",
       "summary": "Read one diagnostic stage run and its artifact files.",
-      "output": "identity, state, owner, config, input, provenance, attempts, error, artifact files",
+      "output": "identity, state, owner, config, input, provenance, attempts, error, artifact files, cited",
       "notes": [
         "A stage detail always carries evidence=false."
       ],
@@ -11265,6 +11265,15 @@
           "view": null
         },
         {
+          "name": "cited",
+          "type": "boolean",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
           "name": "evidence",
           "type": "boolean",
           "nullable": false,
@@ -11390,6 +11399,15 @@
         {
           "name": "attempts",
           "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "cited",
+          "type": "boolean",
           "nullable": false,
           "values": [],
           "format": null,

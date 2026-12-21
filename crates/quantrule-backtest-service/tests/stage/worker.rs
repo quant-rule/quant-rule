@@ -10,7 +10,7 @@ use quantrule_service_api::StageManifest;
 
 use crate::support::{
     CancelDuring, CancelStagedDuring, Failure, Fixture, Success, dispatch, expected_artifact,
-    manifest_key, output, services_with_manifest_failure,
+    manifest_key, output, services_with_computed_status, services_with_manifest_failure,
 };
 
 #[tokio::test]
@@ -363,6 +363,79 @@ async fn a_stale_attempt_cleanup_keeps_the_live_term_manifest() {
         fixture.queue.keys().is_empty(),
         "a stale attempt published a terminal event"
     );
+}
+
+#[tokio::test]
+async fn a_transient_stage_computed_failure_retries_and_keeps_the_manifest() {
+    for status in [500, 503] {
+        let fixture = Fixture::new(format!("computed-retry-{status}").as_bytes()).await;
+        let services = services_with_computed_status(&fixture, status);
+        let outcome = process_stage(
+            fixture.stage_run_id.clone(),
+            None,
+            false,
+            &services,
+            &dispatch(Arc::new(Success(output().files))),
+        )
+        .await
+        .expect("process");
+        assert_eq!(
+            outcome,
+            StageProcessOutcome::Retry {
+                delay: std::time::Duration::from_secs(5),
+                term: 1,
+            },
+            "a {status} stage completion was not retryable"
+        );
+        let record = fixture
+            .evidence
+            .get_stage(fixture.stage_run_id.clone())
+            .await
+            .expect("get")
+            .expect("record");
+        assert_eq!(record.state, StageState::Running);
+        assert!(
+            fixture
+                .objects
+                .exists(&manifest_key(&record))
+                .await
+                .expect("manifest"),
+            "a transient {status} failure removed the manifest"
+        );
+        assert!(fixture.queue.keys().is_empty());
+    }
+}
+
+#[tokio::test]
+async fn a_definitive_stage_computed_rejection_removes_the_manifest() {
+    let fixture = Fixture::new(b"computed-rejected").await;
+    let services = services_with_computed_status(&fixture, 400);
+    let outcome = process_stage(
+        fixture.stage_run_id.clone(),
+        None,
+        false,
+        &services,
+        &dispatch(Arc::new(Success(output().files))),
+    )
+    .await
+    .expect("process");
+    assert_eq!(outcome, StageProcessOutcome::Skipped);
+    let record = fixture
+        .evidence
+        .get_stage(fixture.stage_run_id.clone())
+        .await
+        .expect("get")
+        .expect("record");
+    assert_eq!(record.state, StageState::Running);
+    assert!(
+        !fixture
+            .objects
+            .exists(&manifest_key(&record))
+            .await
+            .expect("manifest"),
+        "a definitive rejection left the manifest visible"
+    );
+    assert!(fixture.queue.keys().is_empty());
 }
 
 #[tokio::test]

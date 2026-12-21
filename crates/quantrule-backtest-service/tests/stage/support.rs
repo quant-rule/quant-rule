@@ -12,7 +12,7 @@ use quantrule_backtest_service::stage::{
 };
 use quantrule_runtime::adapters::memory::MemoryObjects;
 use quantrule_runtime::adapters::{Backend, BoxFuture, ObjectStore, Queue, QueueError, StoreError};
-use quantrule_runtime::client::{MemoryStageClient, StageClient};
+use quantrule_runtime::client::{MemoryStageClient, Service, StageClient};
 use quantrule_service_api::{NewStageRun, StageManifest, StageRecord};
 
 #[allow(unused_imports)]
@@ -385,6 +385,90 @@ impl ObjectStore for StealOnManifest {
 
     fn delete(&self, key: &str) -> BoxFuture<Result<(), StoreError>> {
         self.inner.delete(key)
+    }
+}
+
+/// An evidence client whose stage completion answers one fixed HTTP status.
+#[derive(Clone)]
+pub struct ComputedStatus {
+    pub inner: MemoryStageClient,
+    pub status: u16,
+}
+
+impl StageClient for ComputedStatus {
+    fn claim_stage(
+        &self,
+        stage_run_id: String,
+        holder: String,
+        continuation: Option<u64>,
+        redelivered: bool,
+    ) -> BoxFuture<Result<StageClaimOutcome, ClientError>> {
+        self.inner
+            .claim_stage(stage_run_id, holder, continuation, redelivered)
+    }
+
+    fn heartbeat_stage(
+        &self,
+        stage_run_id: String,
+        holder: String,
+        term: u64,
+    ) -> BoxFuture<Result<quantrule_service_api::StageHeartbeatOutcome, ClientError>> {
+        self.inner.heartbeat_stage(stage_run_id, holder, term)
+    }
+
+    fn get_stage(
+        &self,
+        stage_run_id: String,
+    ) -> BoxFuture<Result<Option<StageRecord>, ClientError>> {
+        self.inner.get_stage(stage_run_id)
+    }
+
+    fn get_stage_by_artifact(
+        &self,
+        profile: ProfileId,
+        kind: StageKind,
+        artifact_id: Digest,
+    ) -> BoxFuture<Result<Option<StageRecord>, ClientError>> {
+        self.inner.get_stage_by_artifact(profile, kind, artifact_id)
+    }
+
+    fn stage_computed(
+        &self,
+        _stage_run_id: String,
+        _lease_term: u64,
+        _artifact: StageArtifact,
+    ) -> BoxFuture<Result<StageRecord, ClientError>> {
+        let status = self.status;
+        Box::pin(async move {
+            Err(ClientError::Status {
+                service: Service::Evidence,
+                status,
+                message: format!("the evidence service answered {status}"),
+            })
+        })
+    }
+
+    fn stage_failed(
+        &self,
+        stage_run_id: String,
+        lease_term: u64,
+        error: String,
+    ) -> BoxFuture<Result<StageRecord, ClientError>> {
+        self.inner.stage_failed(stage_run_id, lease_term, error)
+    }
+}
+
+/// The services whose stage completion answers one fixed HTTP status.
+pub fn services_with_computed_status(fixture: &Fixture, status: u16) -> StageWorkerServices {
+    StageWorkerServices {
+        evidence: Arc::new(ComputedStatus {
+            inner: fixture.evidence.clone(),
+            status,
+        }),
+        objects: Arc::clone(&fixture.services.objects),
+        queue: Arc::clone(&fixture.services.queue),
+        holder: "stage-worker-test".to_owned(),
+        image_digest: None,
     }
 }
 

@@ -54,6 +54,7 @@ pub fn stage_detail(state: &str) -> Value {
         "submitted_at": "2026-11-17T00:00:00Z",
         "error": if state == "failed" { json!("the model failed") } else { Value::Null },
         "attempts": 1,
+        "cited": false,
         "evidence": false,
     })
 }
@@ -123,6 +124,7 @@ pub fn strategy_stage_detail(state: &str) -> Value {
         "submitted_at": "2026-11-17T00:00:01Z",
         "error": Value::Null,
         "attempts": 1,
+        "cited": false,
         "evidence": false,
     })
 }
@@ -231,6 +233,7 @@ pub fn portfolio_stage_detail(state: &str) -> Value {
         "submitted_at": "2026-11-17T00:00:02Z",
         "error": Value::Null,
         "attempts": 1,
+        "cited": false,
         "evidence": false,
     })
 }
@@ -271,6 +274,7 @@ pub(super) fn stage_route(request: &super::Request, segments: &[&str]) -> Option
                 "config_id": "cfg_abc",
                 "submitted_at": "2026-11-17T00:00:00Z",
                 "artifact_id": digest('9'),
+                "cited": false,
                 "evidence": false,
             }]),
         )),
