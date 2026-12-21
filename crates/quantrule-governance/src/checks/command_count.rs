@@ -88,6 +88,13 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         expected,
         &mut diagnostics,
     );
+    prose_count(
+        root,
+        "apps/web/README.md",
+        "-command contract",
+        expected,
+        &mut diagnostics,
+    );
     diagnostics
 }
 
@@ -167,5 +174,49 @@ mod tests {
     #[test]
     fn a_missing_table_counts_zero() {
         assert_eq!(generated_rows("no table"), 0);
+    }
+
+    #[test]
+    fn a_hyphenated_prose_count_is_checked() {
+        let root = std::env::temp_dir().join(format!(
+            "qr-governance-command-count-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("apps/web")).expect("tree");
+        fs::write(
+            root.join("apps/web/README.md"),
+            "The 98-command contract and the command palette\n",
+        )
+        .expect("fixture");
+        let mut diagnostics = Vec::new();
+        prose_count(
+            &root,
+            "apps/web/README.md",
+            "-command contract",
+            104,
+            &mut diagnostics,
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("98-command contract")),
+            "{diagnostics:?}"
+        );
+        fs::write(
+            root.join("apps/web/README.md"),
+            "The 104-command contract and the command palette\n",
+        )
+        .expect("fixture");
+        let mut diagnostics = Vec::new();
+        prose_count(
+            &root,
+            "apps/web/README.md",
+            "-command contract",
+            104,
+            &mut diagnostics,
+        );
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+        fs::remove_dir_all(&root).expect("cleanup");
     }
 }

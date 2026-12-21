@@ -24,6 +24,7 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- Living docs match the implemented surfaces: the browser README names the 104-command contract, the packs gap text is removed, the HTTP API lists `/models` and `/models/selection/{config_id}`, simulation docs name registry `2026-12-20.1`, and the multi-host runbook documents TLS port `5671`, four-database backup/restore, sanitized queue definitions, and queue rebuild; a `living-docs` governance check guards these literals.
 - The Python guard scans source, tooling, deploy, and CI files (documentation excluded, intentional guard checks allowlisted), and the file-size checker now covers shell sources under `deploy/` and `tools/`; the v3 HA ingress helpers moved to `deploy/v3/ingress-failover.sh` to keep `deploy/v3/test.sh` under 1,000 lines.
 - `tools/soak.sh` defaults to the 48-hour release gate and labels longer runs as non-goal samples, matching ADR-PC-001.
 - `deploy/v3/dr/scratch.sh` creates the scratch Compose env file before applying its mode, and `tools/restore.sh` runs `db-bootstrap` on a fresh target so restore after `make reset` has the four databases and roles.
