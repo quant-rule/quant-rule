@@ -18,6 +18,10 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Fixed
+
+- `run charts` refuses absolute, `.`, `..`, traversal, symlink, file, and non-empty directory targets before any gateway request, extracts through a fresh staging directory, and prints the run id in human output.
+
 ## [2.3.0] - 2026-12-21
 
 ### Added

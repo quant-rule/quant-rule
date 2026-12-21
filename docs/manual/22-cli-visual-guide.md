@@ -69,7 +69,9 @@ has a word and a glyph.
 ## Chart ids
 
 The canonical export publishes 15 chart ids. The browser Charts tab and
-`run charts` write the same files from the same server renderer.
+`run charts` write the same files from the same server renderer. `run charts`
+writes into a new or empty relative directory; it refuses unsafe paths and
+existing non-empty targets, and prints the run id in human output.
 
 | Chart id | Section |
 |---|---|
