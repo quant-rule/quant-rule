@@ -567,6 +567,7 @@ export interface StageRunSummary {
   config_id: string;
   submitted_at: string;
   artifact_id: Digest | null;
+  cited: boolean;
   evidence: false;
   /** The server-owned actions this record allows. */
   allowed_actions?: string[];
@@ -585,6 +586,7 @@ export interface StageRunDetail {
   submitted_at: string;
   error: string | null;
   attempts: number;
+  cited: boolean;
   evidence: false;
 }
 

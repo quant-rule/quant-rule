@@ -574,7 +574,7 @@
         "status",
         "limit"
       ],
-      "output": "one line per stage: stage_run_id, kind, state, config, submitted_at, artifact",
+      "output": "one line per stage: stage_run_id, kind, state, config, submitted_at, artifact, cited",
       "routes": [
         "GET /stages/runs"
       ],
@@ -590,7 +590,7 @@
       "exceptions": [],
       "name": "stage show",
       "options": [],
-      "output": "identity, state, owner, config, input, provenance, attempts, error, artifact files",
+      "output": "identity, state, owner, config, input, provenance, attempts, error, artifact files, cited",
       "routes": [
         "GET /stages/runs/{stage_run_id}"
       ],

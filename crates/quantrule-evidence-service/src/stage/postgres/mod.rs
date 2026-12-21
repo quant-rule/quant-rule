@@ -379,6 +379,10 @@ impl StageStore for PgStageStore {
         self.pg_artifact_referenced(sha256)
     }
 
+    fn artifact_cited(&self, artifact_id: Digest) -> BoxFuture<Result<bool, StageStoreError>> {
+        self.pg_artifact_cited(artifact_id)
+    }
+
     fn submitted_datasets(
         &self,
         limit: usize,

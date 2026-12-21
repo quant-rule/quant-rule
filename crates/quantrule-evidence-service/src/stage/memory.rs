@@ -255,7 +255,11 @@ impl StageStore for MemoryStages {
             Ok(runs
                 .into_iter()
                 .take(limit)
-                .map(StageRecord::summary)
+                .map(|record| {
+                    let mut summary = record.summary();
+                    summary.cited = artifact_cited(&state, record);
+                    summary
+                })
                 .collect())
         })
     }
@@ -601,6 +605,17 @@ impl StageStore for MemoryStages {
                     .as_ref()
                     .is_some_and(|artifact| artifact.files.iter().any(|file| file.sha256 == sha256))
             }))
+        })
+    }
+
+    fn artifact_cited(&self, artifact_id: Digest) -> BoxFuture<Result<bool, StageStoreError>> {
+        let inner = Arc::clone(&self.inner);
+        Box::pin(async move {
+            let state = lock(&inner)?;
+            Ok(state
+                .artifact_references
+                .keys()
+                .any(|(_, stored, _)| stored == &artifact_id.to_string()))
         })
     }
 

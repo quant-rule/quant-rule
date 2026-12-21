@@ -29,6 +29,8 @@ pub enum StageVerifyError {
     Artifact(String),
     /// The stage store refused a statement.
     Store(String),
+    /// The object store failed transiently; a retry may succeed.
+    ObjectStore(String),
 }
 
 impl std::fmt::Display for StageVerifyError {
@@ -38,7 +40,8 @@ impl std::fmt::Display for StageVerifyError {
             | Self::Manifest(message)
             | Self::Mismatch(message)
             | Self::Artifact(message)
-            | Self::Store(message) => formatter.write_str(message),
+            | Self::Store(message)
+            | Self::ObjectStore(message) => formatter.write_str(message),
         }
     }
 }
@@ -75,7 +78,17 @@ pub async fn record_computed(
         // chunks and hash it, so evidence verifies the bytes without holding
         // the whole bundle in its heap.
         let (bytes, digest) = objects.hash(&key).await.map_err(|error| {
-            StageVerifyError::Artifact(format!("stage artifact {} is missing: {error}", file.name))
+            if error.is_missing() {
+                StageVerifyError::Artifact(format!(
+                    "stage artifact {} is missing: {error}",
+                    file.name
+                ))
+            } else {
+                StageVerifyError::ObjectStore(format!(
+                    "stage artifact {} could not be read: {error}",
+                    file.name
+                ))
+            }
         })?;
         if bytes != file.bytes || digest != file.sha256 {
             return Err(StageVerifyError::Artifact(format!(
@@ -110,7 +123,7 @@ async fn read_manifest(
                     )));
                 }
                 Err(fallback) => {
-                    return Err(StageVerifyError::Manifest(format!(
+                    return Err(StageVerifyError::ObjectStore(format!(
                         "stage {} manifest could not be read: {fallback}",
                         record.stage_run_id
                     )));
@@ -118,7 +131,7 @@ async fn read_manifest(
             }
         }
         Err(error) => {
-            return Err(StageVerifyError::Manifest(format!(
+            return Err(StageVerifyError::ObjectStore(format!(
                 "stage {} manifest could not be read: {error}",
                 record.stage_run_id
             )));
@@ -169,7 +182,7 @@ fn store_error(error: StageStoreError) -> StageVerifyError {
 
 impl From<StoreError> for StageVerifyError {
     fn from(error: StoreError) -> Self {
-        Self::Manifest(error.to_string())
+        Self::ObjectStore(error.to_string())
     }
 }
 
@@ -337,6 +350,130 @@ mod tests {
         .await
         .expect_err("changed blob");
         assert!(matches!(error, StageVerifyError::Artifact(_)), "{error}");
+    }
+
+    struct FlakyObjects {
+        inner: MemoryObjects,
+        fail_get: bool,
+        fail_hash: bool,
+    }
+
+    impl quantrule_runtime::adapters::ObjectStore for FlakyObjects {
+        fn backend(&self) -> quantrule_runtime::adapters::Backend {
+            quantrule_runtime::adapters::Backend::Filesystem
+        }
+
+        fn put(
+            &self,
+            key: &str,
+            bytes: Vec<u8>,
+        ) -> quantrule_runtime::adapters::BoxFuture<
+            Result<(), quantrule_runtime::adapters::StoreError>,
+        > {
+            self.inner.put(key, bytes)
+        }
+
+        fn get(
+            &self,
+            key: &str,
+        ) -> quantrule_runtime::adapters::BoxFuture<
+            Result<Vec<u8>, quantrule_runtime::adapters::StoreError>,
+        > {
+            if self.fail_get {
+                return Box::pin(async {
+                    Err(quantrule_runtime::adapters::StoreError(
+                        "object store unavailable".to_owned(),
+                    ))
+                });
+            }
+            self.inner.get(key)
+        }
+
+        fn hash(
+            &self,
+            key: &str,
+        ) -> quantrule_runtime::adapters::BoxFuture<
+            Result<(u64, Digest), quantrule_runtime::adapters::StoreError>,
+        > {
+            if self.fail_hash {
+                return Box::pin(async {
+                    Err(quantrule_runtime::adapters::StoreError(
+                        "object store unavailable".to_owned(),
+                    ))
+                });
+            }
+            self.inner.hash(key)
+        }
+
+        fn exists(
+            &self,
+            key: &str,
+        ) -> quantrule_runtime::adapters::BoxFuture<
+            Result<bool, quantrule_runtime::adapters::StoreError>,
+        > {
+            self.inner.exists(key)
+        }
+
+        fn delete(
+            &self,
+            key: &str,
+        ) -> quantrule_runtime::adapters::BoxFuture<
+            Result<(), quantrule_runtime::adapters::StoreError>,
+        > {
+            self.inner.delete(key)
+        }
+    }
+
+    #[tokio::test]
+    async fn a_transient_manifest_read_failure_is_retryable() {
+        let (stages, objects, record, artifact) = running_stage().await;
+        let flaky = FlakyObjects {
+            inner: objects,
+            fail_get: true,
+            fail_hash: false,
+        };
+        let error = record_computed(
+            &stages,
+            &flaky,
+            &record.stage_run_id.to_string(),
+            record.lease_term,
+            artifact,
+        )
+        .await
+        .expect_err("transient read");
+        assert!(matches!(error, StageVerifyError::ObjectStore(_)), "{error}");
+        let record = stages
+            .get_any(record.stage_run_id.to_string())
+            .await
+            .expect("get")
+            .expect("record");
+        assert_eq!(record.state, StageState::Running);
+    }
+
+    #[tokio::test]
+    async fn a_transient_blob_hash_failure_is_retryable() {
+        let (stages, objects, record, artifact) = running_stage().await;
+        let flaky = FlakyObjects {
+            inner: objects,
+            fail_get: false,
+            fail_hash: true,
+        };
+        let error = record_computed(
+            &stages,
+            &flaky,
+            &record.stage_run_id.to_string(),
+            record.lease_term,
+            artifact,
+        )
+        .await
+        .expect_err("transient hash");
+        assert!(matches!(error, StageVerifyError::ObjectStore(_)), "{error}");
+        let record = stages
+            .get_any(record.stage_run_id.to_string())
+            .await
+            .expect("get")
+            .expect("record");
+        assert_eq!(record.state, StageState::Running);
     }
 
     #[tokio::test]

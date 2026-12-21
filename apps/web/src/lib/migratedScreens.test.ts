@@ -73,6 +73,7 @@ describe("stage screens", () => {
       config_id: "cfg",
       submitted_at: "2026-12-01T00:00:00Z",
       artifact_id: null,
+      cited: false,
       evidence: false,
       allowed_actions: ["cancel", "delete"],
     };

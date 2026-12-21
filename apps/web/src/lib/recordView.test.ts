@@ -70,6 +70,7 @@ const STAGE = {
   submitted_at: "2026-11-13T00:00:00Z",
   error: null,
   attempts: 1,
+  cited: false,
   evidence: false,
   allowed_actions: ["fetch"],
 };

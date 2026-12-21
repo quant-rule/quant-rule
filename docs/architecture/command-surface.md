@@ -104,8 +104,8 @@ enforces the distinction.
 | `stage run strategy` | Implemented | `model_artifact_id`, `config_id` | stage_run_id, state, created |
 | `stage run portfolio` | Implemented | `decisions_artifact_id`, `config_id` | stage_run_id, state, created |
 | `stage explain` | Implemented | `stage_run_id`, `--bar <integer>` | decision, side, reason, position before/after, and the published evidence fields |
-| `stage list` | Implemented | `--kind <enum>`, `--status <enum>`, `--limit <integer>` | one line per stage: stage_run_id, kind, state, config, submitted_at, artifact |
-| `stage show` | Implemented | `stage_run_id` | identity, state, owner, config, input, provenance, attempts, error, artifact files |
+| `stage list` | Implemented | `--kind <enum>`, `--status <enum>`, `--limit <integer>` | one line per stage: stage_run_id, kind, state, config, submitted_at, artifact, cited |
+| `stage show` | Implemented | `stage_run_id` | identity, state, owner, config, input, provenance, attempts, error, artifact files, cited |
 | `stage events` | Implemented | `stage_run_id`, `--timeframe <text>` | the event table for the timeframe and one coverage line per report timeframe |
 | `stage fetch` | Implemented | `stage_run_id`, `directory` | the stage id, the target directory, and one line per artifact |
 | `stage cancel` | Implemented | `stage_run_id` | the stage detail after the transition |

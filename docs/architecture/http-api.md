@@ -62,7 +62,7 @@ it is diagnostic only and never evidence.
 | DELETE | `/stages/runs/{id}` | — | `204` after the artifact is removed |
 | GET | `/stages/runs/{id}/artifacts` | — | artifact files |
 | GET | `/stages/runs/{id}/artifacts/{*name}` | — | one verified artifact |
-| POST | `/stages/runs/{id}/cancel` | — | `202` or `409` |
+| POST | `/stages/runs/{id}/cancel` | — | `202` or `409`; summaries/details carry `cited` and `allowed_actions`, omitting `delete` when cited |
 
 `/health` names its process in `service`; `/ready` aggregates the configured
 upstream reports and returns `503` when one is unreachable or misidentified.

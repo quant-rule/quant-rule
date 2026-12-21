@@ -139,9 +139,9 @@ submit -> queued -> running -> succeeded
 A stage submission is content-addressed by kind, input, config hash, model
 version, and image digest. A duplicate submission returns the existing stage.
 A succeeded stage names its artifact; a failed stage names its error. A killed
-worker leaves no visible artifact and no `succeeded` stage. The strategy and
-portfolio executors stream each upstream bundle to a private staging directory.
-A stage artifact is profile-scoped and content-addressed.
+worker leaves no visible artifact and no `succeeded` stage. A transient store or
+object failure retries with the manifest retained; a definitive mismatch removes
+it. A cited artifact omits `delete` and refuses deletion with `history.protected`; executors stream upstream bundles to a private staging directory.
 
 ## 8. Status
 

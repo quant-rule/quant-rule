@@ -299,6 +299,7 @@
         "config_id": "cfg_abc",
         "submitted_at": "2026-11-17T00:00:00Z",
         "artifact_id": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "cited": false,
         "evidence": false
       },
       {
@@ -308,6 +309,7 @@
         "config_id": "cfg_abc",
         "submitted_at": "2026-11-17T00:00:01Z",
         "artifact_id": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+        "cited": false,
         "evidence": false
       },
       {
@@ -317,6 +319,7 @@
         "config_id": "cfg_abc",
         "submitted_at": "2026-11-17T00:00:02Z",
         "artifact_id": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "cited": false,
         "evidence": false
       }
     ],
@@ -354,6 +357,7 @@
       "submitted_at": "2026-11-17T00:00:00Z",
       "error": null,
       "attempts": 1,
+      "cited": false,
       "evidence": false
     },
     "stage_cancelled": {
@@ -376,6 +380,7 @@
       "submitted_at": "2026-11-17T00:00:00Z",
       "error": null,
       "attempts": 1,
+      "cited": false,
       "evidence": false
     },
     "stage_events": {
@@ -475,6 +480,7 @@
       "submitted_at": "2026-11-17T00:00:01Z",
       "error": null,
       "attempts": 1,
+      "cited": false,
       "evidence": false
     },
     "strategy_explain": {
@@ -577,6 +583,7 @@
       "submitted_at": "2026-11-17T00:00:02Z",
       "error": null,
       "attempts": 1,
+      "cited": false,
       "evidence": false
     },
     "research_create": {

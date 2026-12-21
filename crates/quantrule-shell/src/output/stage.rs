@@ -33,7 +33,7 @@ pub(crate) fn stage_list(writer: &mut dyn Write, stages: &[StageRunSummary]) -> 
     for stage in rows {
         writeln!(
             writer,
-            "{} kind={} state={} config={} submitted={} artifact={}",
+            "{} kind={} state={} config={} submitted={} artifact={} cited={}",
             stage.stage_run_id,
             stage.kind.as_str(),
             stage.state.as_str(),
@@ -42,7 +42,8 @@ pub(crate) fn stage_list(writer: &mut dyn Write, stages: &[StageRunSummary]) -> 
             stage
                 .artifact_id
                 .as_ref()
-                .map_or_else(|| String::from("none"), ToString::to_string)
+                .map_or_else(|| String::from("none"), ToString::to_string),
+            stage.cited
         )?;
     }
     Ok(())
@@ -88,7 +89,8 @@ pub(crate) fn stage_detail(writer: &mut dyn Write, detail: &StageRunDetail) -> i
             writeln!(writer, "artifacts: 0")?;
         }
     }
-    writeln!(writer, "evidence: {}", detail.evidence)
+    writeln!(writer, "evidence: {}", detail.evidence)?;
+    writeln!(writer, "cited: {}", detail.cited)
 }
 
 /// Render a downloaded stage artifact set.

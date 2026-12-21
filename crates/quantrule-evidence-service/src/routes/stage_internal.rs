@@ -21,7 +21,7 @@ use quantrule_service_api::{
 };
 
 use crate::routes::{ApiFailure, failure, request_profile};
-use crate::stage::record_computed;
+use crate::stage::{StageVerifyError, record_computed};
 use crate::state::EvidenceState;
 
 pub(crate) async fn get_stage(
@@ -162,7 +162,18 @@ pub(crate) async fn computed_stage(
     )
     .await
     .map(Json)
-    .map_err(|error| failure(ErrorCode::StageInvalid, error.to_string()))
+    .map_err(stage_verify_failure)
+}
+
+fn stage_verify_failure(error: StageVerifyError) -> ApiFailure {
+    match error {
+        StageVerifyError::Missing(message) => failure(ErrorCode::StageNotFound, message),
+        StageVerifyError::Manifest(message)
+        | StageVerifyError::Mismatch(message)
+        | StageVerifyError::Artifact(message) => failure(ErrorCode::StageInvalid, message),
+        StageVerifyError::Store(message) => failure(ErrorCode::Internal, message),
+        StageVerifyError::ObjectStore(message) => failure(ErrorCode::ServiceUnavailable, message),
+    }
 }
 
 pub(crate) async fn add_stage_artifact_reference(
@@ -267,4 +278,51 @@ pub(crate) async fn failed_stage(
         .await
         .map(Json)
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::stage::StageVerifyError;
+
+    #[test]
+    fn stage_verify_errors_map_to_definitive_and_retryable_envelopes() {
+        let cases = [
+            (
+                StageVerifyError::Missing("stage is unknown".to_owned()),
+                ErrorCode::StageNotFound,
+                404,
+            ),
+            (
+                StageVerifyError::Manifest("the manifest is missing".to_owned()),
+                ErrorCode::StageInvalid,
+                400,
+            ),
+            (
+                StageVerifyError::Mismatch("the manifest disagrees".to_owned()),
+                ErrorCode::StageInvalid,
+                400,
+            ),
+            (
+                StageVerifyError::Artifact("the blob changed".to_owned()),
+                ErrorCode::StageInvalid,
+                400,
+            ),
+            (
+                StageVerifyError::Store("the database is unavailable".to_owned()),
+                ErrorCode::Internal,
+                500,
+            ),
+            (
+                StageVerifyError::ObjectStore("the object store is unavailable".to_owned()),
+                ErrorCode::ServiceUnavailable,
+                503,
+            ),
+        ];
+        for (error, expected_code, expected_status) in cases {
+            let (status, Json(envelope)) = stage_verify_failure(error);
+            assert_eq!(status.as_u16(), expected_status);
+            assert_eq!(envelope.error.code, expected_code);
+        }
+    }
 }

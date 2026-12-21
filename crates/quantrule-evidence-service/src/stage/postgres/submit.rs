@@ -8,6 +8,8 @@ use super::super::store::{
 };
 use super::{PgStageStore, digest, kind, load_stage, state};
 
+type StageListRow = (String, String, String, String, String, Option<String>, bool);
+
 impl PgStageStore {
     pub(super) fn pg_create(
         &self,
@@ -136,26 +138,27 @@ impl PgStageStore {
             let limit = i64::try_from(limit).unwrap_or(i64::MAX);
             let kind_filter = kind_filter.map(|kind| kind.as_str().to_owned());
             let status = status.map(|status| status.as_str().to_owned());
-            let rows: Vec<(String, String, String, String, String, Option<String>)> =
-                sqlx::query_as(
-                    "SELECT r.stage_run_id, r.kind, r.status, r.config_id,
+            let rows: Vec<StageListRow> = sqlx::query_as(
+                "SELECT r.stage_run_id, r.kind, r.status, r.config_id,
                             to_char(r.submitted_at AT TIME ZONE 'UTC',
                                     'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'),
-                            r.artifact_id
+                            r.artifact_id,
+                            EXISTS(SELECT 1 FROM stage.artifact_references ref
+                                    WHERE ref.artifact_id = r.artifact_id)
                        FROM stage.runs r
                        JOIN stage.submissions s ON s.stage_run_id = r.stage_run_id
                       WHERE s.profile_id = $1
                         AND ($2::text IS NULL OR r.kind = $2)
                         AND ($3::text IS NULL OR r.status = $3)
                       ORDER BY r.submitted_at DESC, r.stage_run_id ASC LIMIT $4",
-                )
-                .bind(profile.as_str())
-                .bind(kind_filter)
-                .bind(status)
-                .bind(limit)
-                .fetch_all(&pool)
-                .await
-                .map_err(|error| StageStoreError(error.to_string()))?;
+            )
+            .bind(profile.as_str())
+            .bind(kind_filter)
+            .bind(status)
+            .bind(limit)
+            .fetch_all(&pool)
+            .await
+            .map_err(|error| StageStoreError(error.to_string()))?;
             rows.into_iter()
                 .map(
                     |(
@@ -165,6 +168,7 @@ impl PgStageStore {
                         config_id,
                         submitted_at,
                         artifact_id,
+                        cited,
                     )| {
                         Ok(StageRunSummary {
                             stage_run_id: quantrule_api::StageRunId(digest(&stage_run_id, "id")?),
@@ -175,6 +179,7 @@ impl PgStageStore {
                             artifact_id: artifact_id
                                 .map(|value| digest(&value, "artifact id"))
                                 .transpose()?,
+                            cited,
                             evidence: false,
                         })
                     },

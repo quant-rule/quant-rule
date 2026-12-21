@@ -7,6 +7,22 @@ use super::super::store::{StageDatasetReference, StageStoreError};
 use super::PgStageStore;
 
 impl PgStageStore {
+    pub(super) fn pg_artifact_cited(
+        &self,
+        artifact_id: Digest,
+    ) -> BoxFuture<Result<bool, StageStoreError>> {
+        let pool = self.pool.clone();
+        Box::pin(async move {
+            sqlx::query_scalar(
+                "SELECT EXISTS(SELECT 1 FROM stage.artifact_references WHERE artifact_id = $1)",
+            )
+            .bind(artifact_id.to_string())
+            .fetch_one(&pool)
+            .await
+            .map_err(|error| StageStoreError(error.to_string()))
+        })
+    }
+
     pub(super) fn pg_submitted_datasets(
         &self,
         limit: usize,

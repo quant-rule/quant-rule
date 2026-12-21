@@ -72,6 +72,7 @@
     config_id: "Config",
     submitted_at: "Submitted (UTC)",
     artifact_id: "Artifact",
+    cited: "Cited",
     evidence: "Evidence",
     allowed_actions: "Allowed actions",
   };
@@ -105,6 +106,7 @@
     submitted_at: "Submitted (UTC)",
     error: "Error",
     attempts: "Attempts",
+    cited: "Cited",
     evidence: "Evidence",
     allowed_actions: "Allowed actions",
   };

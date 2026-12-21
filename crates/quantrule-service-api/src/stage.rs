@@ -186,6 +186,7 @@ impl StageRecord {
                 .artifact
                 .as_ref()
                 .map(|artifact| artifact.artifact_id.clone()),
+            cited: false,
             evidence: false,
         }
     }
@@ -205,6 +206,7 @@ impl StageRecord {
             submitted_at: self.submitted_at.clone(),
             error: self.error.clone(),
             attempts: self.attempts,
+            cited: false,
             evidence: false,
         }
     }
