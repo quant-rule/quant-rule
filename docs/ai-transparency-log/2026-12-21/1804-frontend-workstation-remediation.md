@@ -29,7 +29,9 @@ Observed commands and results (from the task worktree):
 - `tools/gate.sh` — `gate passed: full` after fmt, workspace clippy/tests/doc, governance checkers, and Bun install/check/test/build (351 tests); the only build note is the pre-existing Vite chunk-size warning.
 - Git delivery: changes committed as `83c91a81`, pushed on `feat/frontend-workstation-remediation`, and opened as PR [#1809](https://github.com/quant-rule/quant-rule/pull/1809).
 
-Not yet observed or performed: independent reviewer pass; commit/push/PR/merge; board transitions; cleanup of the worktree/branch. Those remain behind the human authorization and acceptance gates. Browser e2e mocks the gateway; Rust route/unit tests verify real SVG bytes. No composed/multi-host/HA tier was run.
+- CI and closure: PR #1809 checks (`plan_and_check`, `rust`, `web`, `web-e2e`, `web-cross-browser`, `gate`) all passed; PR merged as merge commit `2206d7d8`. The generated-artifact cleanup was completed, `qr-governance worktree check` returned `status: clean`, and the task worktree plus local and remote branch were removed. Issues #1804–#1808 and PR #1809 are `Done`/`Closed` on the board with Closed date 2026-12-21; board history was retained. Cleanup evidence was recorded in a docs-only closure PR.
+
+Not performed: independent reviewer pass; the verification and review were sequential same-agent passes disclosed as not independent. The human approved proceeding through PR, merge, and cleanup. Browser e2e mocks the gateway; Rust route/unit tests verify real SVG bytes. No composed/multi-host/HA tier was run.
 
 ## Learning
 
