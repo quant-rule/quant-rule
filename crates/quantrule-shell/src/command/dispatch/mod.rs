@@ -67,10 +67,17 @@ fn execute_inner<W: Write>(invocation: Invocation, stdout: &mut W, stderr: &mut 
         Command::Help(topic) => run_help(topic, globals.json, stdout),
         Command::Completion { shell } => run_completion(shell, globals.json, stdout),
         Command::Quit => Ok(()),
-        _ => match Session::new(&globals) {
-            Ok(session) => run(&session, &globals, name, command, stdout),
-            Err(error) => Err(error),
-        },
+        _ => {
+            let session = if is_auth_recovery(&command) {
+                Session::for_auth_recovery(&globals)
+            } else {
+                Session::new(&globals)
+            };
+            match session {
+                Ok(session) => run(&session, &globals, name, command, stdout),
+                Err(error) => Err(error),
+            }
+        }
     };
     match result {
         Ok(()) => 0,
@@ -82,6 +89,18 @@ fn execute_inner<W: Write>(invocation: Invocation, stdout: &mut W, stderr: &mut 
             1
         }
     }
+}
+
+/// Account commands that must remain available when the stored session is
+/// malformed so the operator can replace or clear it through the CLI.
+fn is_auth_recovery(command: &Command) -> bool {
+    matches!(
+        command,
+        Command::AuthStatus
+            | Command::AuthLogin { .. }
+            | Command::AuthVerify { .. }
+            | Command::AuthLogout
+    )
 }
 
 fn run(

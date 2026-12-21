@@ -56,9 +56,9 @@ In `token` mode, the browser keeps the token in that origin's `localStorage`;
 the shell reads `--token`, `QUANTRULE_TOKEN` or `QUANTRULE_TOKEN_FILE` and
 stores it in no file. In `accounts` mode, the browser uses an HttpOnly session
 cookie; the shell stores `session.json` and `pending-login.json` under
-`QUANTRULE_HOME` (mode 600 on Unix) and sends the stored session when no
-explicit token is set. A rotated token is entered again; a short two-replica
-overlap accepts either token as a residual risk. Do not forward `:8080` to the public internet. Keep it on a private network, or
+`QUANTRULE_HOME` (mode 600 on Unix) and sends the stored session when no explicit
+token is set. A corrupt session file never blocks an explicit token or auth recovery;
+a rotated token is entered again; a short two-replica overlap accepts either token as a residual risk. Do not forward `:8080` to the public internet. Keep it on a private network, or
 terminate TLS at a reverse proxy in front of the gateway; the gateway itself
 serves plain HTTP. A reverse proxy that injects the token grants every visitor the same
 principal, so it is a private-network tool, not an account system.

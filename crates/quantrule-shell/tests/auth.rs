@@ -5,8 +5,19 @@ mod support;
 use std::fs;
 use support::Fixture;
 
+const TOKEN: &str = "qr_test_token_0123456789abcdef0123456789abcdef";
+
 fn text(output: &std::process::Output) -> String {
     String::from_utf8(output.stdout.clone()).expect("stdout is UTF-8")
+}
+
+fn stderr(output: &std::process::Output) -> String {
+    String::from_utf8_lossy(&output.stderr).into_owned()
+}
+
+fn corrupt_session(fixture: &Fixture) {
+    fs::create_dir_all(fixture.home()).expect("home directory");
+    fs::write(fixture.home().join("session.json"), "{").expect("corrupt session");
 }
 
 #[test]
@@ -226,5 +237,84 @@ fn auth_verify_sends_the_code_email_and_cli_client() {
             "email": "alice@quantrule.test",
             "client": "cli"
         })
+    );
+}
+
+#[test]
+fn a_corrupt_session_does_not_block_an_explicit_token() {
+    let fixture = Fixture::start();
+    corrupt_session(&fixture);
+    fixture.require_token(TOKEN);
+    let output = fixture.run(&["--token", TOKEN, "dataset", "list"]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    let expected = format!("Bearer {TOKEN}");
+    assert_eq!(
+        fixture.last_request().header("authorization"),
+        Some(expected.as_str())
+    );
+}
+
+#[test]
+fn a_corrupt_session_does_not_block_the_environment_token() {
+    let fixture = Fixture::start();
+    corrupt_session(&fixture);
+    fixture.require_token(TOKEN);
+    let output = fixture.run_with_env(&["dataset", "list"], "QUANTRULE_TOKEN", TOKEN);
+    assert!(output.status.success(), "{}", stderr(&output));
+    let expected = format!("Bearer {TOKEN}");
+    assert_eq!(
+        fixture.last_request().header("authorization"),
+        Some(expected.as_str())
+    );
+}
+
+#[test]
+fn a_corrupt_session_does_not_block_auth_status_login_verify_or_logout() {
+    let fixture = Fixture::start();
+    corrupt_session(&fixture);
+
+    let status = fixture.run(&["auth", "status"]);
+    assert!(status.status.success(), "{}", stderr(&status));
+    assert!(
+        text(&status).contains("mode: accounts"),
+        "{}",
+        text(&status)
+    );
+
+    let login = fixture.run(&["auth", "login", "alice@quantrule.test"]);
+    assert!(login.status.success(), "{}", stderr(&login));
+    assert!(text(&login).contains("requested: true"), "{}", text(&login));
+
+    let verify = fixture.run(&["auth", "verify", "ABCD-EFGH"]);
+    assert!(verify.status.success(), "{}", stderr(&verify));
+    assert!(
+        text(&verify).contains("signed in as alice@quantrule.test"),
+        "{}",
+        text(&verify)
+    );
+    let stored =
+        fs::read_to_string(fixture.home().join("session.json")).expect("the session is replaced");
+    assert!(stored.contains("qrs_fixture_session"), "{stored}");
+
+    corrupt_session(&fixture);
+    let logout = fixture.run(&["auth", "logout"]);
+    assert!(logout.status.success(), "{}", stderr(&logout));
+    assert!(!fixture.home().join("session.json").exists());
+}
+
+#[test]
+fn a_corrupt_session_without_a_token_reports_the_session_error() {
+    let fixture = Fixture::start();
+    corrupt_session(&fixture);
+    let output = fixture.run(&["health"]);
+    assert!(!output.status.success());
+    assert!(
+        stderr(&output).contains("stored session"),
+        "{}",
+        stderr(&output)
+    );
+    assert!(
+        fixture.requests().is_empty(),
+        "a malformed stored session reached the gateway"
     );
 }

@@ -99,6 +99,15 @@ pub(crate) fn store(home: &Path, profile: &ProfileId) -> Result<(), RunError> {
     let temporary = home.join(format!("{PROFILE_FILE}.tmp"));
     fs::write(&temporary, format!("{profile}\n"))
         .map_err(|error| RunError::file(temporary.display(), error))?;
+    #[cfg(windows)]
+    match fs::remove_file(&target) {
+        Ok(()) => {}
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        Err(error) => {
+            let _ = fs::remove_file(&temporary);
+            return Err(RunError::file(target.display(), error));
+        }
+    }
     fs::rename(&temporary, &target).map_err(|error| RunError::file(target.display(), error))
 }
 

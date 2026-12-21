@@ -14,14 +14,12 @@ use std::path::PathBuf;
 use quantrule_api::ProfileId;
 
 use crate::auth_store::{self, StoredSession};
-use crate::client::{Client, DEFAULT_API_URL};
+use crate::client::{API_URL_ENV, Client, DEFAULT_API_URL, validate_base_url};
 use crate::command::GlobalOptions;
 use crate::error::RunError;
 use crate::profile;
 use crate::token::{self, BearerToken};
 
-/// The environment variable that names the gateway base.
-pub(crate) const API_URL_ENV: &str = "QUANTRULE_API_URL";
 /// The environment variable that selects a profile.
 pub(crate) const PROFILE_ENV: &str = "QUANTRULE_PROFILE";
 /// The environment variable that names the shell's local state directory.
@@ -40,17 +38,43 @@ pub(crate) struct Session {
 impl Session {
     /// Resolve the gateway URL and the profile precedence.
     ///
+    /// The stored session is parsed only when neither `--token` nor an
+    /// environment token is present, so a malformed file cannot block an
+    /// explicit credential.
+    ///
     /// # Errors
     ///
-    /// Returns [`RunError::Usage`] when `--profile` is not a valid profile id,
-    /// or when `QUANTRULE_TOKEN` is not UTF-8 or not a valid token. Returns
-    /// [`RunError::Session`] when the stored session is malformed.
+    /// Returns [`RunError::Usage`] when `QUANTRULE_API_URL` is not an absolute
+    /// HTTP(S) URL, when `--profile` is not a valid profile id, or when
+    /// `QUANTRULE_TOKEN` is not UTF-8 or not a valid token. Returns
+    /// [`RunError::Session`] when no explicit or environment token is present
+    /// and the stored session is malformed.
     pub(crate) fn new(globals: &GlobalOptions) -> Result<Self, RunError> {
+        Self::resolve(globals, false)
+    }
+
+    /// Resolve a session for an account command that must remain usable when
+    /// the stored session file is malformed.
+    ///
+    /// `auth login`, `auth verify`, `auth logout`, and `auth status` use this
+    /// path so an operator can replace or clear a broken session file without
+    /// editing the shell's state directory by hand.
+    ///
+    /// # Errors
+    ///
+    /// Returns the same usage errors as [`Session::new`]; a malformed stored
+    /// session is treated as absent instead of failing.
+    pub(crate) fn for_auth_recovery(globals: &GlobalOptions) -> Result<Self, RunError> {
+        Self::resolve(globals, true)
+    }
+
+    fn resolve(globals: &GlobalOptions, tolerate_stored_error: bool) -> Result<Self, RunError> {
         let base_url = env::var(API_URL_ENV)
             .ok()
             .map(|value| value.trim().to_owned())
             .filter(|value| !value.is_empty())
             .unwrap_or_else(|| DEFAULT_API_URL.to_owned());
+        let base_url = validate_base_url(&base_url)?;
         let explicit = globals
             .profile
             .as_deref()
@@ -67,23 +91,22 @@ impl Session {
             })
             .transpose()?;
         let home = profile::home();
-        let stored = match home.as_deref() {
-            Some(home) => auth_store::load(home)?,
-            None => None,
-        };
         let environment_token = token::from_environment().map_err(RunError::Usage)?;
-        let token = match &globals.token {
-            Some(token) => Some(token.clone()),
-            None => match environment_token {
-                Some(token) => Some(token),
-                None => stored
-                    .as_ref()
-                    .map(|session| {
-                        BearerToken::parse(&session.token)
-                            .map_err(|reason| RunError::Session(format!("stored session {reason}")))
-                    })
-                    .transpose()?,
-            },
+        let explicit_or_environment = globals.token.clone().or(environment_token);
+        let stored = match (&explicit_or_environment, home.as_deref()) {
+            (Some(_), _) | (None, None) => None,
+            (None, Some(home)) if tolerate_stored_error => auth_store::load(home).ok().flatten(),
+            (None, Some(home)) => auth_store::load(home)?,
+        };
+        let token = match explicit_or_environment {
+            Some(token) => Some(token),
+            None => stored
+                .as_ref()
+                .map(|session| {
+                    BearerToken::parse(&session.token)
+                        .map_err(|reason| RunError::Session(format!("stored session {reason}")))
+                })
+                .transpose()?,
         };
         Ok(Self {
             base_url,
@@ -112,8 +135,16 @@ impl Session {
         {
             return Ok(profile);
         }
-        if let Some(session) = &self.stored
-            && let Ok(profile) = ProfileId::parse(&session.default_profile)
+        let stored_profile = match &self.stored {
+            Some(session) => Some(session.default_profile.clone()),
+            None => self
+                .home
+                .as_deref()
+                .and_then(|home| auth_store::load(home).ok().flatten())
+                .map(|session| session.default_profile),
+        };
+        if let Some(profile) = stored_profile
+            && let Ok(profile) = ProfileId::parse(&profile)
         {
             return Ok(profile);
         }
@@ -121,11 +152,22 @@ impl Session {
     }
 
     /// The stored CLI session token, when one is present and valid.
+    ///
+    /// The stored file is read on demand when the session was constructed with
+    /// an explicit or environment token, so `auth logout` still revokes the
+    /// stored session instead of the token that happened to be active. A
+    /// malformed file is ignored here; recovery commands clear or replace it.
     #[must_use]
     pub(crate) fn stored_token(&self) -> Option<BearerToken> {
-        self.stored
-            .as_ref()
-            .and_then(|session| BearerToken::parse(&session.token).ok())
+        let stored = match &self.stored {
+            Some(session) => Some(session.token.clone()),
+            None => self
+                .home
+                .as_deref()
+                .and_then(|home| auth_store::load(home).ok().flatten())
+                .map(|session| session.token),
+        };
+        stored.and_then(|token| BearerToken::parse(&token).ok())
     }
 
     /// The gateway base this session uses.

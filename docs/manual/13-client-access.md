@@ -76,7 +76,11 @@ The CLI has no installer. In accounts mode it stores a mode-600 session on Unix
 (Windows uses the user-profile ACL) and the
 default profile under `QUANTRULE_HOME`; in token mode the API URL and token come
 from the environment or flags. It never opens a local database and never runs a
-pipeline stage.
+pipeline stage. `QUANTRULE_API_URL` must be an absolute `http` or `https` URL; an
+invalid value is a usage error before any request. A malformed `session.json`
+does not block `--token`, `QUANTRULE_TOKEN`, `auth login`, `auth verify`,
+`auth logout`, or `auth status`, so the session can be replaced or cleared from
+the CLI.
 
 ## 5. Server runtime
 

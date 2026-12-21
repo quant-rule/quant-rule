@@ -32,6 +32,7 @@ history is in Git and the pull requests.
 - Stage completion maps transient stage-store and object-store failures to `500 internal` and `503 service.unavailable` so the worker retries with its manifest retained, while definitive missing-manifest, mismatch, and artifact failures stay `stage.invalid`; stage summaries and details publish `cited` and omit `delete` for cited artifacts.
 - Evidence compare, trades, and programme-version routes map malformed query and path extractor rejections to the JSON `run.invalid` or `research.invalid` error envelope instead of returning Axum plain text.
 - Run submission now compares or inserts lineage atomically inside the Postgres transaction and validates memory lineage before mutating run state, so the same set is idempotent, an empty or different supplied set is refused, and a failed memory submission leaves no partial state.
+- `QUANTRULE_API_URL` must be an absolute `http`/`https` URL and is rejected as a usage error before any request; stored-session parsing is deferred until no explicit or environment token is present, and `auth login`, `auth verify`, `auth logout`, and `auth status` still work with a corrupt `session.json`, which a new sign-in or logout replaces or clears.
 
 ### Changed
 

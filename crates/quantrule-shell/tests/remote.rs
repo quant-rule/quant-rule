@@ -73,6 +73,34 @@ fn a_trailing_slash_in_the_api_url_is_tolerated() {
 }
 
 #[test]
+fn an_invalid_or_unsupported_api_url_is_a_usage_error_before_transport() {
+    let fixture = Fixture::start();
+    for value in [
+        "not a url",
+        "ftp://example.com/api/v1",
+        "/api/v1",
+        "http://",
+        "localhost:8080/api/v1",
+    ] {
+        let output = run(&fixture, &["health"], &[("QUANTRULE_API_URL", value)]);
+        assert!(!output.status.success(), "{value}");
+        let printed = text(&output);
+        assert!(
+            printed.contains("QUANTRULE_API_URL is invalid"),
+            "{value}: {printed}"
+        );
+        assert!(
+            !printed.contains("cannot reach the gateway"),
+            "{value}: {printed}"
+        );
+        assert!(
+            fixture.requests().is_empty(),
+            "{value} contacted the gateway"
+        );
+    }
+}
+
+#[test]
 fn an_explicit_token_wins_over_the_environment() {
     let fixture = Fixture::start();
     let explicit = "qr_explicit_token_0123456789";
