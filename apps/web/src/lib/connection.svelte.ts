@@ -1,5 +1,6 @@
-import { call, errorText, setToken } from "./api";
+import { call, errorText, setContractBlock, setToken } from "./api";
 import {
+  blocksData,
   classify,
   classifyFailure,
   type ConnectionState,
@@ -59,6 +60,7 @@ export async function useToken(value: string): Promise<boolean> {
   await refresh();
   return (
     token !== null &&
+    !blocksData(current.state) &&
     current.state !== "unauthorized" &&
     current.state !== "unreachable" &&
     current.state !== "unknown"
@@ -103,14 +105,25 @@ export async function refresh(): Promise<void> {
       call<VersionInfo>("/version"),
       call<HealthReport>("/health"),
     ]);
+    const verdict = classify(version, health);
+    if (blocksData(verdict.state)) {
+      // A contract the client was not built against is not trusted data: block
+      // every data route before proving authorization or loading any screen.
+      clearProfileScope();
+      setContractBlock(verdict.error);
+      current = {
+        state: verdict.state,
+        version,
+        health,
+        error: verdict.error,
+        tokenStored: storedToken() !== null,
+      };
+      return;
+    }
+    setContractBlock(null);
     // The gateway leaves /version and /health open even when a token is
     // required, so only a gated route proves the bearer token was accepted.
     await provesAuthorization();
-    const verdict = classify(version, health);
-    if (verdict.state === "mismatch" || verdict.state === "contract_mismatch") {
-      // A contract the client was not built against is not trusted data.
-      clearProfileScope();
-    }
     current = {
       state: verdict.state,
       version,
@@ -120,6 +133,7 @@ export async function refresh(): Promise<void> {
     };
   } catch (error) {
     if (classifyFailure(error) === "unauthorized") {
+      setContractBlock(null);
       clearProfileScope();
       current = {
         state: "unauthorized",
@@ -130,6 +144,7 @@ export async function refresh(): Promise<void> {
       };
       return;
     }
+    setContractBlock(null);
     clearProfileScope();
     current = {
       state: "unreachable",

@@ -1,12 +1,11 @@
-import { ApiError } from "./api";
+import { ApiError, CONTRACT_MISMATCH } from "./api";
 import { CONTRACT_HASH } from "./generated/contract";
 import type { HealthReport, VersionInfo } from "./types";
 
+export { CONTRACT_MISMATCH };
+
 /** The API contract this client was built against. */
 export const EXPECTED_API = "quantrule.api/v1";
-
-/** The stable code both clients report for a stale generated surface. */
-export const CONTRACT_MISMATCH = "client.contract_mismatch";
 
 /** What the client knows about the gateway. */
 export type ConnectionState =
@@ -18,6 +17,11 @@ export type ConnectionState =
   | "unreachable"
   /** The gateway refused the call for want of a bearer token. */
   | "unauthorized";
+
+/** Whether a connection state blocks app content and data calls. */
+export function blocksData(state: ConnectionState): boolean {
+  return state === "mismatch" || state === "contract_mismatch";
+}
 
 /** The verdict for one gateway answer. */
 export interface Classification {

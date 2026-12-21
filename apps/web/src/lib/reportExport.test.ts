@@ -1,6 +1,20 @@
 import { describe, expect, it } from "bun:test";
+import { readFileSync } from "node:fs";
 import { reportCsv, reportMarkdown } from "./reportExport";
 import type { RunReport } from "./types";
+
+const REPORT_URL = new URL(
+  "../../../../tests/fixtures/report-export/report.json",
+  import.meta.url,
+);
+const MARKDOWN_URL = new URL(
+  "../../../../tests/fixtures/report-export/report.md",
+  import.meta.url,
+);
+const SHARED_REPORT = JSON.parse(
+  readFileSync(REPORT_URL, "utf8"),
+) as RunReport;
+const SHARED_MARKDOWN = readFileSync(MARKDOWN_URL, "utf8");
 
 const DIGEST = "sha256:" + "a".repeat(64);
 const DATA = "sha256:" + "c".repeat(64);
@@ -46,6 +60,10 @@ function report(available = true): RunReport {
 }
 
 describe("report export", () => {
+  it("renders the shared golden Markdown document", () => {
+    expect(reportMarkdown(SHARED_REPORT)).toBe(SHARED_MARKDOWN);
+  });
+
   it("renders Markdown with the generated formats", () => {
     const text = reportMarkdown(report());
     expect(text).toContain("# Run report");

@@ -1,14 +1,16 @@
 import { describe, expect, it } from "bun:test";
+import { existsSync } from "node:fs";
 import {
   CHART_DOCS,
   COLOR_LEGEND,
   METRIC_DOCS,
   METRIC_HEADLINE,
+  docsHref,
   guideFor,
   metricDoc,
   metricLabel,
 } from "./docs";
-import { HELP_TOPICS } from "./generated/contract";
+import { COMMANDS, HELP_TOPICS } from "./generated/contract";
 
 describe("the generated reference", () => {
   it("publishes the documented counts", () => {
@@ -52,5 +54,17 @@ describe("the generated reference", () => {
     const unknown = metricDoc("not_a_metric");
     expect(unknown.id).toBe("not_a_metric");
     expect(unknown.definition).toContain("no entry");
+  });
+
+  it("resolves every command docs link to an existing repository document", () => {
+    for (const command of COMMANDS) {
+      expect(docsHref(command.docs)).toBe(
+        `https://github.com/quant-rule/quant-rule/blob/main/${command.docs}`,
+      );
+      expect(
+        existsSync(new URL(`../../../../${command.docs}`, import.meta.url)),
+        command.docs,
+      ).toBe(true);
+    }
   });
 });

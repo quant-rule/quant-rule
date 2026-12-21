@@ -60,6 +60,27 @@ test("blocks a stale client contract instead of showing connected", async ({ pag
   await expect(page.getByText("connected", { exact: true })).toHaveCount(0);
 });
 
+test("a stale client contract gates app content and data calls", async ({ page }) => {
+  const stale = "sha256:" + "f".repeat(64);
+  await installFixture(page, { version: { client_contract: stale } });
+  const dataCalls: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (!path.startsWith("/api/v1/")) return;
+    const route = path.slice("/api/v1".length);
+    if (route !== "/version" && route !== "/health") {
+      dataCalls.push(route);
+    }
+  });
+  await page.goto("/#/runs");
+
+  await expect(page.getByTestId("contract-gate")).toBeVisible();
+  await expect(page.getByTestId("connection-state")).toContainText("contract mismatch");
+  await expect(page.getByTestId("nav-primary")).toHaveCount(0);
+  await expect(page.getByTestId("run-table")).toHaveCount(0);
+  expect(dataCalls).toEqual([]);
+});
+
 test("shows a version mismatch instead of connected", async ({ page }) => {
   await installFixture(page, { version: { api: "quantrule.api/v2" } });
   await page.goto("/#/connection");

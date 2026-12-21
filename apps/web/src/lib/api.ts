@@ -18,6 +18,32 @@ import type { DatasetRecord } from "./types";
 let activeProfile = DEFAULT_PROFILE;
 let activeToken: string | null = null;
 let unauthorizedHandler: (() => void) | null = null;
+let contractBlock: string | null = null;
+
+/** The stable code both clients report for a stale generated surface. */
+export const CONTRACT_MISMATCH = "client.contract_mismatch";
+
+/**
+ * Gate data calls while the gateway contract does not match this build.
+ *
+ * `/version` and `/health` stay open so the Connection screen can refresh and
+ * clear the gate after a matching deployment. Every other route is refused
+ * before the network is touched.
+ */
+export function setContractBlock(error: string | null): void {
+  contractBlock = error;
+}
+
+function contractBlocked(path: string): ApiError | null {
+  if (
+    contractBlock === null ||
+    path === "/version" ||
+    path === "/health"
+  ) {
+    return null;
+  }
+  return new ApiError(0, CONTRACT_MISMATCH, contractBlock);
+}
 
 /** Register the app-level reaction to a 401, or clear it with null. */
 export function onUnauthorized(handler: (() => void) | null): void {
@@ -131,6 +157,10 @@ function aborted(error: unknown): boolean {
  * is never retried.
  */
 async function exchange(path: string, init: RequestInit): Promise<Response> {
+  const blocked = contractBlocked(path);
+  if (blocked !== null) {
+    throw blocked;
+  }
   const retryable = retryableMethod(init.method);
   const headers = requestHeaders(init.headers);
   let attempt = 0;
@@ -225,6 +255,10 @@ export async function uploadDataset(
   const name = options.name?.trim() ?? "";
   const query = new URLSearchParams({ name: name === "" ? file.name : name });
   const path = options.tolerant === true ? "/catalog/datasets/tolerant" : "/catalog/datasets";
+  const blocked = contractBlocked(path);
+  if (blocked !== null) {
+    throw blocked;
+  }
   const response = await fetch(`${API_BASE}${path}?${query.toString()}`, {
     method: "POST",
     headers: requestHeaders(undefined, "text/csv"),

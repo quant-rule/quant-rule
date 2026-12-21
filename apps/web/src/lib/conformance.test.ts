@@ -7,6 +7,9 @@
  * and the action catalog all cover every declared item.
  */
 import { describe, expect, it } from "bun:test";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { GROUPS, SECTIONS } from "./capabilities";
 import {
@@ -187,4 +190,36 @@ describe("client conformance", () => {
   it("carries one stable contract hash", () => {
     expect(CONTRACT_HASH).toMatch(/^sha256:[0-9a-f]{64}$/);
   });
+
+  it("refuses an invented error code in a client error string", () => {
+    const files = sourceFiles(fileURLToPath(new URL("../", import.meta.url)));
+    const invented: string[] = [];
+    for (const file of files) {
+      const text = readFileSync(file, "utf8");
+      const pattern = /\berror\s*[:=]\s*["`]([a-z][a-z0-9_]*\.[a-z][a-z0-9_]*):/g;
+      for (const match of text.matchAll(pattern)) {
+        const code = match[1]!;
+        if (ERRORS[code] === undefined) {
+          invented.push(`${file}: ${code}`);
+        }
+      }
+    }
+    expect(invented).toEqual([]);
+  });
 });
+
+function sourceFiles(directory: string): string[] {
+  const found: string[] = [];
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === "generated") {
+        continue;
+      }
+      found.push(...sourceFiles(path));
+    } else if (entry.name.endsWith(".ts") || entry.name.endsWith(".svelte")) {
+      found.push(path);
+    }
+  }
+  return found;
+}

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { expiryText } from "./account";
   import { call, callVoid, errorText } from "./api";
   import { auth, logout } from "./auth.svelte";
   import CommandPreview from "./CommandPreview.svelte";
@@ -43,7 +44,6 @@
   let revokeTarget = $state<SessionSummary | null>(null);
   let revokeBusy = $state(false);
   let revokeError = $state<string | null>(null);
-  let now = $state(Date.now());
   let revision = 0;
   let { section = "all" }: { section?: "identity" | "sessions" | "notifications" | "all" } = $props();
   const view = $derived(auth());
@@ -60,7 +60,6 @@
     const at = ++revision;
     loading = true;
     error = null;
-    now = Date.now();
     if (view.status !== null && view.status.mode !== "accounts") {
       loading = false;
       return;
@@ -139,7 +138,7 @@
       days !== undefined &&
       (!Number.isInteger(days) || days < 1 || days > 365)
     ) {
-      error = "token.invalid: expiry must be between 1 and 365 days";
+      error = "Expiry must be between 1 and 365 days";
       return;
     }
     creatingToken = true;
@@ -216,31 +215,6 @@
     }
     clearProfiles();
     clearProfileScope();
-  }
-
-  /** A session's expiry as a relative phrase, with the absolute instant below it. */
-  function expiryText(session: SessionSummary): string {
-    if (session.revoked_at !== null) {
-      return "revoked";
-    }
-    const expires = Date.parse(session.expires_at);
-    if (!Number.isFinite(expires)) {
-      return session.expires_at;
-    }
-    const remaining = expires - now;
-    if (remaining <= 0) {
-      return "expired";
-    }
-    const minutes = Math.floor(remaining / 60_000);
-    const days = Math.floor(minutes / 1_440);
-    const hours = Math.floor((minutes % 1_440) / 60);
-    if (days > 0) {
-      return `in ${days} ${days === 1 ? "day" : "days"}${hours > 0 ? ` ${hours}h` : ""}`;
-    }
-    if (hours > 0) {
-      return `in ${hours} ${hours === 1 ? "hour" : "hours"} ${minutes % 60}m`;
-    }
-    return `in ${Math.max(1, minutes)} min`;
   }
 
   function lastUsed(session: SessionSummary): string {
@@ -390,7 +364,7 @@
       <div class="row">
         <h3>Sessions</h3>
         <span class="muted small">
-          Expiry is relative to this read; the UTC instant is below each phrase.
+          Expiry is the server-reported UTC instant.
         </span>
       </div>
       <table data-testid="auth-session-list">
@@ -424,7 +398,6 @@
                   data-value={jsonValue(session.expires_at)}
                 >
                   <span class="mono small">{expiryText(session)}</span>
-                  <span class="muted xs">{session.expires_at}</span>
                 </div>
               </td>
               <td>
@@ -524,7 +497,7 @@
               <span class="mono">{token.session_id}</span>
               {token.label ?? "—"}
               <span class="muted small">
-                {expiryText(token)} · last used {lastUsed(token)}
+                expires {expiryText(token)} · last used {lastUsed(token)}
               </span>
               <button
                 data-testid="auth-token-revoke"

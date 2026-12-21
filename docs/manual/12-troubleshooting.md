@@ -48,6 +48,7 @@ stale data. The token code is `auth.unauthorized`; there is no `token.invalid`.
 | `unreachable` | The gateway does not answer after the client retry budget | Check the URL, `make ps`, and the private network |
 | Reconnect banner | A GET is inside its bounded retry budget; a mutation is never retried | Wait; if it does not clear, read `/ready` and the logs |
 | `version mismatch` | The client and gateway API versions differ | Use a client built for the gateway version |
+| `contract mismatch` | The generated client contract hash differs from the gateway | Rebuild the browser client from the gateway commit or deploy the matching gateway image |
 | `token required` | The gateway enforces a token and none was accepted | Enter the token on Connection |
 | `degraded` | A dependency is down but the gateway answers | Read the service table; stop before submitting |
 | Rows disappear after a profile switch | The scope was cleared, not a data loss | Re-read under the new profile |

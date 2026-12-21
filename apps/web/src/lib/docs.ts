@@ -7,6 +7,15 @@
  */
 import { HELP_TOPICS } from "./generated/contract";
 
+/** Repository base for the manual documents referenced by the contract. */
+export const REPOSITORY_DOCS_BASE =
+  "https://github.com/quant-rule/quant-rule/blob/main/";
+
+/** The repository URL for one command's manual document. */
+export function docsHref(path: string): string {
+  return `${REPOSITORY_DOCS_BASE}${path.replace(/^\/+/, "")}`;
+}
+
 /** One panel guide entry. */
 export type PanelGuide = (typeof HELP_TOPICS.panels.entries)[number];
 
