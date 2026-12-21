@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 
 use crate::descriptor::Descriptor;
 use crate::error::Error;
+use crate::validate::v2::{encode_userinfo, expand_queue_url};
 use crate::validate::{expand, validate_with_secrets};
 
 /// The database one service owns. Model and backtest are absent by design.
@@ -39,7 +40,7 @@ pub fn render(
     let database_endpoint = expand(&descriptor.endpoints.database, secrets)?;
     let database_password = required(secrets, "QR_POSTGRES_PASSWORD")?;
     let object_store = expand(&descriptor.endpoints.object_store, secrets)?;
-    let queue = expand(&descriptor.endpoints.queue, secrets)?;
+    let queue = expand_queue_url(&descriptor.endpoints.queue, secrets)?;
     let bucket = descriptor
         .endpoints
         .object_bucket
@@ -405,43 +406,6 @@ fn database_url(
     ))
 }
 
-/// Percent-encode the characters that would end the userinfo or authority.
-///
-/// The secret file carries a raw password. A raw `@`, `/`, or `%` would make
-/// the generated URL mean a different host or a broken escape, so it is
-/// encoded here rather than left to the operator.
-fn encode_userinfo(value: &str) -> String {
-    let mut encoded = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        let unreserved = byte.is_ascii_alphanumeric()
-            || matches!(
-                byte,
-                b'-' | b'.'
-                    | b'_'
-                    | b'~'
-                    | b'!'
-                    | b'$'
-                    | b'&'
-                    | b'\''
-                    | b'('
-                    | b')'
-                    | b'*'
-                    | b'+'
-                    | b','
-                    | b';'
-                    | b'='
-                    | b':'
-            );
-        if unreserved {
-            encoded.push(char::from(byte));
-        } else {
-            encoded.push('%');
-            encoded.push_str(&format!("{byte:02X}"));
-        }
-    }
-    encoded
-}
-
 fn service_url(descriptor: &Descriptor, name: &str) -> Result<String, Error> {
     let service = &descriptor.services[name];
     let host = &descriptor.hosts[&service.host];
@@ -720,6 +684,59 @@ mod tests {
             url,
             "postgres://qr_catalog_app:p%40ss%2Fword%25@10.10.0.20:5432/qr_catalog?sslmode=verify-full"
         );
+    }
+
+    #[test]
+    fn a_queue_url_percent_encodes_the_credentials() {
+        let out = temp_dir();
+        std::fs::create_dir_all(&out).expect("output");
+        let ca = out.join("ca.crt");
+        std::fs::write(
+            &ca,
+            "-----BEGIN CERTIFICATE-----\nfixture\n-----END CERTIFICATE-----\n",
+        )
+        .expect("CA fixture");
+        let mut descriptor = descriptor();
+        descriptor.endpoints.database_tls_ca = ca.display().to_string();
+        descriptor.endpoints.queue_tls_ca = ca.display().to_string();
+        descriptor.endpoints.object_store_tls_ca = ca.display().to_string();
+        let mut secrets = secrets();
+        let username = "qr@user/name";
+        let password = "p@ss/w%rd#:0123456789";
+        secrets.insert("QR_QUEUE_USER".to_owned(), username.to_owned());
+        secrets.insert("QR_QUEUE_PASSWORD".to_owned(), password.to_owned());
+        render(&descriptor, &secrets, &out).expect("render");
+        let queue = std::fs::read_to_string(out.join("secrets/queue_url")).expect("queue secret");
+        let queue = queue.trim_end();
+        let (scheme, rest) = queue.split_once("://").expect("scheme");
+        assert_eq!(scheme, "amqps");
+        let (userinfo, authority) = rest.split_once('@').expect("authority");
+        assert_eq!(authority, "10.10.0.20:5671/%2f");
+        let (encoded_user, encoded_password) = userinfo.split_once(':').expect("userinfo");
+        assert_eq!(percent_decode(encoded_user), username);
+        assert_eq!(percent_decode(encoded_password), password);
+        for encoded in ["%40", "%2F", "%25", "%23", "%3A"] {
+            assert!(queue.contains(encoded), "{encoded}: {queue}");
+        }
+        assert!(!queue.contains('#'), "{queue}");
+        let _ = std::fs::remove_dir_all(&out);
+    }
+
+    fn percent_decode(value: &str) -> String {
+        let bytes = value.as_bytes();
+        let mut decoded = Vec::with_capacity(bytes.len());
+        let mut index = 0;
+        while index < bytes.len() {
+            if bytes[index] == b'%' {
+                let hex = std::str::from_utf8(&bytes[index + 1..index + 3]).expect("hex");
+                decoded.push(u8::from_str_radix(hex, 16).expect("hex value"));
+                index += 3;
+            } else {
+                decoded.push(bytes[index]);
+                index += 1;
+            }
+        }
+        String::from_utf8(decoded).expect("utf8")
     }
 
     #[test]

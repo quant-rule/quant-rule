@@ -136,6 +136,7 @@ fn alert_rules_cover_f01_to_f17_and_bound_every_label() {
         "minio_cluster_health_erasure_set_healing_drives",
         "minio_cluster_health_status",
         "quantrule_swarm_managers_ready < 3",
+        "quantrule_swarm_managers_ready < 2",
     ] {
         assert!(text.contains(expected), "{expected}: {text}");
     }

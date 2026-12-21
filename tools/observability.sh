@@ -147,10 +147,11 @@ copy_one() {
   [ -f "$source" ] || die "missing $source"
   directory=$(dirname "$target")
   # A failed first start can leave a directory where a file belongs because
-  # Docker creates a missing bind source as a directory. Replace it.
-  remote="umask 077; mkdir -p $directory; if [ -d $target ]; then rmdir $target; fi; cat > $target; chmod $mode $target"
+  # Docker creates a missing bind source as a directory. Replace it, and stage
+  # the write so a failed copy exits non-zero instead of reporting success.
+  remote='set -eu; umask 077; mkdir -p "$1"; if [ -d "$2" ]; then rmdir "$2"; fi; tmp="$2.tmp.$$"; if cat > "$tmp"; then chmod "$3" "$tmp"; mv "$tmp" "$2"; else rm -f "$tmp"; exit 1; fi; [ -f "$2" ]'
   # shellcheck disable=SC2086
-  $ssh_bin "$host" "$sudo_bin sh -c '$remote'" < "$source" || \
+  $ssh_bin "$host" "$sudo_bin sh -c '$remote' sh '$directory' '$target' '$mode'" < "$source" || \
     die "cannot copy $source to $host:$target"
   printf 'observability: copied %s -> %s:%s\n' "$source" "$host" "$target"
 }
@@ -336,7 +337,7 @@ manager_quorum() {
   [ -n "$host" ] || die "swarm.managers is empty"
   count=$(
     # shellcheck disable=SC2086
-    $ssh_bin "$host" "$sudo_bin $docker_bin node ls --format '{{.Status}}'" 2>/dev/null | \
+    $ssh_bin "$host" "$sudo_bin $docker_bin node ls --filter role=manager --format '{{.Status}}'" 2>/dev/null | \
       grep -c '^Ready' || true
   )
   count=${count:-0}
