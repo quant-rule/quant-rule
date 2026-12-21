@@ -1,9 +1,9 @@
 # Frontend Workstation Remediation — 2026-12-21
 
 - Date: 2026-12-21 (UTC)
-- Status: In Review
+- Status: Verified
 - Baseline: `main` at `59307c8c`
-- Pull request: [#1809](https://github.com/quant-rule/quant-rule/pull/1809)
+- Pull request: [#1809](https://github.com/quant-rule/quant-rule/pull/1809); merge commit `2206d7d8`
 - Issue: [#1804](https://github.com/quant-rule/quant-rule/issues/1804); sub-issues [#1805](https://github.com/quant-rule/quant-rule/issues/1805), [#1806](https://github.com/quant-rule/quant-rule/issues/1806), [#1807](https://github.com/quant-rule/quant-rule/issues/1807), [#1808](https://github.com/quant-rule/quant-rule/issues/1808)
 - Claim type: `Behaviour Claim`
 - Workflow: Requirements & Design → Execution Plan → Verification → Recordkeeping
@@ -91,7 +91,9 @@ Commands run from the task worktree unless noted. Observed on 2026-12-21:
 - `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings` — passed.
 - `cargo run --quiet -p quantrule-governance -- contract generate --write` — regenerated client contract artifacts; command count remains 104.
 - `tools/gate.sh` — `gate passed: full`; `contract check` — `contract ok: 104 commands, 158 views, 49 errors`; `check --all` — `governance check ok`.
-- Verification limitations: no composed/multi-host/HA tier was run (no service/schema/deployment path changed); browser e2e mocks the gateway and does not prove live deployment behaviour. Review, PR/merge, board transitions, and cleanup remain pending human authorization.
+- PR #1809 CI: `plan_and_check`, `rust`, `web`, `web-e2e`, `web-cross-browser`, and `gate` all green; merged as `2206d7d8`.
+- Worktree cleanup: generated artifacts removed, `qr-governance worktree check` returned `status: clean`, then the task worktree and local/remote branch were removed; issues #1804–#1808 and PR #1809 are `Done`/`Closed` with Closed date 2026-12-21.
+- Verification limitations: no composed/multi-host/HA tier was run (no service/schema/deployment path changed); browser e2e mocks the gateway and does not prove live deployment behaviour. Review/verification was a sequential same-agent pass disclosed as not independent; the human approved proceeding.
 
 ## Risks and Recovery
 
@@ -127,5 +129,5 @@ Stop and request human direction if a context field requires a new server read-m
 | S4-01 | Simulation discovery | Focus chart, visible shortcut legend, pointer-independent readout. | `bunx playwright test e2e/simulation-chart.e2e.ts`. | Focus, legend, readout assertions pass; existing mark/undo tests pass. | Full simulation-chart suite passed Chromium and Firefox. | Pass | Implementer | 2026-12-21 | — |
 | P5-01 | Final gates | Web typecheck/test/build, Chromium/Firefox e2e, Rust fmt/clippy/tests, governance all pass. | `tools/gate.sh`; `bun run e2e`; Firefox e2e; `contract check`; `check --all`. | All required checks green. | Full gate `gate passed: full`; Chromium 186 passed/1 skipped; Firefox 169 passed/18 skipped; contract check 104 commands/158 views/49 errors; governance check ok. | Pass | Implementer | 2026-12-21 | Postgres-only tests ignored without `QR_TEST_DATABASE_URL`, as before. |
 | P5-02 | Docs/changelog/AI log | Living docs, changelog, AI log accurate; no stale paper-chart wording in living docs. | Inspect diff; grep; governance check. | Records complete and truthful. | Changelog, plan, AI log, design/manual updated; grep found no stale living paper-chart wording; `check --all` returned `governance check ok`. | Pass | Implementer | 2026-12-21 | Historical assessments untouched. |
-| P5-03 | Reviewer/human acceptance | Independent or disclosed sequential review checks full diff and rows; human accepts. | Review record. | Every row Pass or accepted risk; no unresolved failure. | Not performed yet. | Pending | — | — | — |
-| P5-04 | PR/merge/cleanup | Authorized commit/PR/merge, board transitions, worktree and branch removal. | Git/worktree/board checks after authorization. | Cleanup complete; Done board items retained. | Not authorized/performed; worktree remains for review. | Pending | — | — | Human authorization gate. |
+| P5-03 | Reviewer/human acceptance | Independent or disclosed sequential review checks full diff and rows; human accepts. | Review record; PR #1809 CI. | Every row Pass or accepted risk; no unresolved failure. | Sequential same-agent verification passed; CI green; human approved proceeding and merged PR #1809. | Pass | Implementer (sequential, not independent) | 2026-12-21 | No independent reviewer claimed. |
+| P5-04 | PR/merge/cleanup | Authorized commit/PR/merge, board transitions, worktree and branch removal. | Git/worktree/board checks after authorization. | Cleanup complete; Done board items retained. | Merge commit `2206d7d8`; worktree check clean; worktree, local and remote branches removed; issues #1804–#1808 and PR #1809 Done/Closed with Closed date 2026-12-21. | Pass | Implementer | 2026-12-21 | Board history retained. |
