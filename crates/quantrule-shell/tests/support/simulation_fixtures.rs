@@ -40,8 +40,8 @@ pub(super) fn meta_body() -> Value {
             "return_50": 0.0125,
             "mfe_50": 1.5,
             "mae_50": 0.5,
-            "ema_stack": "bull",
-            "rsi_zone": "middle",
+            "ema_stack": 1,
+            "rsi_zone": 0,
             "rsi": 55.0,
             "atr_ratio": 1.0,
             "adx": 22.0,
@@ -49,13 +49,13 @@ pub(super) fn meta_body() -> Value {
             "upper_wick": 0.2,
             "lower_wick": 0.1,
             "body_ratio": 0.7,
-            "atr_bucket": "ge1"
+            "atr_bucket": 1
         }],
         "unmatched": 0,
         "cells": [{
             "side": "long",
-            "ema_stack": "bull",
-            "atr_bucket": "ge1",
+            "ema_stack": 1,
+            "atr_bucket": 1,
             "n": 1,
             "mean_return": 0.0125,
             "hit_rate": 1.0,

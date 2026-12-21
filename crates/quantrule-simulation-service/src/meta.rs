@@ -155,8 +155,8 @@ fn row_view(
         return_50: row.return_50,
         mfe_50: row.mfe_50,
         mae_50: row.mae_50,
-        ema_stack: row.ema_stack.clone(),
-        rsi_zone: row.rsi_zone.clone(),
+        ema_stack: row.ema_stack_code,
+        rsi_zone: row.rsi_zone_code,
         rsi: row.rsi,
         atr_ratio: row.atr_ratio,
         adx: row.adx,
@@ -164,15 +164,15 @@ fn row_view(
         upper_wick: row.upper_wick,
         lower_wick: row.lower_wick,
         body_ratio: row.body_ratio,
-        atr_bucket: row.atr_bucket.clone(),
+        atr_bucket: row.atr_bucket_code,
     }
 }
 
 fn cell_view(cell: &Cell) -> SimulationMetaCell {
     SimulationMetaCell {
         side: side(cell.side),
-        ema_stack: cell.ema_stack.clone(),
-        atr_bucket: cell.atr_bucket.clone(),
+        ema_stack: cell.ema_stack_code,
+        atr_bucket: cell.atr_bucket_code,
         n: u64::try_from(cell.n).unwrap_or(u64::MAX),
         mean_return: cell.mean_return,
         hit_rate: cell.hit_rate,

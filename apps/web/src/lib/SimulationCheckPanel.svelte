@@ -10,6 +10,7 @@
   import { VIEWS } from "./generated/contract";
   import RecordDetail from "./RecordDetail.svelte";
   import type { Formatters, Labels } from "./recordView";
+  import { checkFailureText } from "./simulation";
   import type { SimulationVerdict } from "./simulation";
   import { runCheck, simulationRun } from "./simulationRun.svelte";
 
@@ -239,8 +240,8 @@
 
       {#if view.checkResult.failures.length > 0}
         <ul data-testid="sim-check-failures">
-          {#each view.checkResult.failures as failure (failure)}
-            <li>{failure}</li>
+          {#each view.checkResult.failures as failure (`${failure.code}:${failure.side ?? ""}`)}
+            <li>{checkFailureText(failure, view.checkResult.thresholds)}</li>
           {/each}
         </ul>
       {/if}

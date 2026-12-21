@@ -163,7 +163,7 @@ pub(crate) fn store_failure(error: StoreError) -> ApiFailure {
 pub(crate) fn research_failure(error: ResearchError) -> ApiFailure {
     match error {
         ResearchError::NoSelection | ResearchError::UnknownChart(_) => {
-            failure(ErrorCode::SimulationNotFound, error.to_string())
+            failure(ErrorCode::SimulationMarkInvalid, error.to_string())
         }
         ResearchError::Mark(message) => failure(ErrorCode::SimulationMarkInvalid, message),
         ResearchError::CheckIncomplete(_) => {

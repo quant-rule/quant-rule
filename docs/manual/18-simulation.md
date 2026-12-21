@@ -71,7 +71,7 @@ execution, or portfolio code may read it.
 | Code or symptom | Cause | Next action |
 |---|---|---|
 | `simulation.not_found` | Unknown simulation id or profile | Re-read `simulation list` |
-| `simulation.mark_invalid` | Bar outside the window, schema violation, invalid UTC timestamp, unusable bracket, or a horizon above its documented maximum | Re-read `windows`; fix the mark, bracket, or horizon |
+| `simulation.mark_invalid` | Bar outside the window, schema violation, invalid UTC timestamp, unusable bracket, horizon above its documented maximum, or mark/oracle before window selection | Re-read `windows`; fix the mark, bracket, or horizon |
 | `simulation.check_incomplete` | The check needs marks that do not exist yet | Add the missing marks, then re-run the check |
 | `simulation.locked` | The simulation is decided | Start a new simulation; do not reopen a decided one |
 | `service.unavailable` | Simulation or gateway is down | Read `health`; stop |

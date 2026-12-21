@@ -309,6 +309,9 @@ async fn the_meta_route_labels_marks_and_reports_the_underpowered_path() {
     assert_eq!(meta["horizon_bars"], 20);
     assert_eq!(meta["min_cell"], 30);
     assert_eq!(meta["rows"].as_array().expect("rows").len(), 1);
+    assert_eq!(meta["rows"][0]["ema_stack"], 1);
+    assert_eq!(meta["rows"][0]["rsi_zone"], 0);
+    assert_eq!(meta["rows"][0]["atr_bucket"], 1);
     assert!(meta["rows"][0]["return_50"].is_number());
     assert!(meta["rows"][0]["mfe_50"].is_number());
     assert!(meta["rows"][0]["mae_50"].is_number());

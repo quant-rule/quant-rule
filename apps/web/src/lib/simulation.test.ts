@@ -4,6 +4,7 @@ import { ApiError } from "./api";
 import {
   canCreate,
   chartSvgPath,
+  checkFailureText,
   checkPath,
   createBody,
   createRun,
@@ -496,30 +497,43 @@ describe("postCheck", () => {
   });
 
   it("keeps an underpowered verdict distinct from a failed check", async () => {
+    const failures = [{ code: "too_few_events" as const, side: "long" as const }];
     capture(200, {
       ...CHECK,
       passed: false,
       verdict: "underpowered",
-      failures: ["too_few_events"],
+      failures,
     });
     const check = await postCheck("sim");
     expect(check.passed).toBe(false);
     expect(check.verdict).toBe("underpowered");
-    expect(check.failures).toEqual(["too_few_events"]);
+    expect(check.failures).toEqual(failures);
+    expect(checkFailureText(check.failures[0]!, CHECK.thresholds)).toBe(
+      "long: fewer than 30 non-overlapping events",
+    );
   });
 
   it("accepts a wrapped check and refuses a missing verdict", async () => {
+    const failures = [
+      { code: "mean_net_not_positive" as const, side: "long" as const },
+    ];
     capture(200, {
       check: {
         ...CHECK,
         passed: false,
         verdict: "no_pattern",
-        failures: ["unstable"],
+        failures,
       },
     });
     const check = await postCheck("sim");
     expect(check.passed).toBe(false);
-    expect(check.failures).toEqual(["unstable"]);
+    expect(check.failures).toEqual(failures);
+    expect(checkFailureText(check.failures[0]!, CHECK.thresholds)).toBe(
+      "long: the filtered mean net is not positive",
+    );
+    expect(
+      checkFailureText({ code: "direction_not_three_half_years" }, CHECK.thresholds),
+    ).toBe("the direction does not hold in 3 half-years");
 
     capture(200, {});
     await expect(postCheck("sim")).rejects.toThrow("no check verdict");

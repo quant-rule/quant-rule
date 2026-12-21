@@ -98,7 +98,7 @@ const CHECK = {
   control_hit_rate: 0.51,
   positive_half_years: 4,
   passed: true,
-  failures: [] as string[],
+  failures: [] as Array<{ code: string; side?: "long" | "short" | null }>,
   verdict: "survives",
   thresholds: { min_events: 30, min_positive_half_years: 3 },
   sides: [
@@ -382,8 +382,8 @@ async function installServer(
                 return_50: 0.0125,
                 mfe_50: 1.5,
                 mae_50: 0.5,
-                ema_stack: "bull",
-                rsi_zone: "middle",
+                ema_stack: 1,
+                rsi_zone: 0,
                 rsi: 55,
                 atr_ratio: 1,
                 adx: 22,
@@ -391,7 +391,7 @@ async function installServer(
                 upper_wick: 0.2,
                 lower_wick: 0.1,
                 body_ratio: 0.7,
-                atr_bucket: "ge1",
+                atr_bucket: 1,
               }]
             : [],
           unmatched: 0,
@@ -578,6 +578,9 @@ test("shows the meta panel and jumps from a meta row to its bar", async ({ page 
   await expect(page.getByTestId("simulation-meta")).toBeVisible();
   await expect(page.getByTestId("meta-timeframe")).toHaveText("TF 900s");
   await expect(page.getByTestId("meta-row-0")).toContainText("long");
+  await expect(page.getByTestId("meta-row-0")).toContainText("bull");
+  await expect(page.getByTestId("meta-row-0")).toContainText("middle");
+  await expect(page.getByTestId("meta-row-0")).toContainText("ge1");
   await expect(page.getByTestId("meta-candidate")).toContainText("none");
   await page.getByTestId("meta-jump-0").click();
   await expect(page.getByTestId("bar-readout")).toHaveText("Bar 2");
@@ -743,7 +746,7 @@ test("an underpowered check is not rendered as failed", async ({ page }) => {
     ...CHECK,
     verdict: "underpowered",
     passed: false,
-    failures: ["too_few_events"],
+    failures: [{ code: "too_few_events", side: "long" }],
     sides: [
       {
         ...CHECK.sides[0],
@@ -758,7 +761,9 @@ test("an underpowered check is not rendered as failed", async ({ page }) => {
   await expect(page.getByTestId("sim-check-passed")).toHaveText(
     "Thresholds not judged: the sample is underpowered.",
   );
-  await expect(page.getByTestId("sim-check-failures")).toContainText("too_few_events");
+  await expect(page.getByTestId("sim-check-failures")).toContainText(
+    "long: fewer than 30 non-overlapping events",
+  );
   await expect(page.getByTestId("sim-check-verdict")).not.toHaveText("failed");
   await expect(page.getByTestId("sim-check-side-verdict-long")).toHaveText("underpowered");
   expect(server.checkCalls).toBe(0);
@@ -771,7 +776,7 @@ test("a no_pattern check keeps the exact verdict", async ({ page }) => {
     ...CHECK,
     verdict: "no_pattern",
     passed: false,
-    failures: ["long: mean net is not positive"],
+    failures: [{ code: "mean_net_not_positive", side: "long" }],
     sides: [
       {
         ...CHECK.sides[0],
@@ -786,7 +791,7 @@ test("a no_pattern check keeps the exact verdict", async ({ page }) => {
   await expect(page.getByTestId("sim-check-verdict")).not.toHaveText("failed");
   await expect(page.getByTestId("sim-check-side-verdict-long")).toHaveText("no_pattern");
   await expect(page.getByTestId("sim-check-failures")).toContainText(
-    "long: mean net is not positive",
+    "long: the filtered mean net is not positive",
   );
   expect(server.checkCalls).toBe(0);
 });
