@@ -1,6 +1,8 @@
 //! Trade and return metric rows for the derived analysis.
 
-use super::*;
+use super::calendar::{weekly_returns, yearly_returns};
+use super::statistics::{mean, mean_option, median, stdev, streaks};
+use super::{AnalysisInput, Builder, MonthlyReturn, period};
 
 pub(super) fn add_trade_metrics(builder: &mut Builder, input: &AnalysisInput, days: u64) {
     let trades = &input.trades;

@@ -310,13 +310,17 @@ fn archive(options: &Options) -> Result<(), String> {
 }
 
 fn erase(options: &Options) -> Result<(), String> {
-    let manifest_path = options.manifest.as_ref().expect("validated");
+    let Some(manifest_path) = options.manifest.as_ref() else {
+        return Err("erase requires --manifest and --confirm".to_owned());
+    };
     let text = fs::read_to_string(manifest_path)
         .map_err(|error| format!("cannot read {}: {error}", manifest_path.display()))?;
     let value: Value =
         serde_json::from_str(&text).map_err(|error| format!("manifest is not JSON: {error}"))?;
     let manifest = Manifest::from_json(&value)?;
-    let confirm = options.confirm.as_deref().expect("validated");
+    let Some(confirm) = options.confirm.as_deref() else {
+        return Err("erase requires --manifest and --confirm".to_owned());
+    };
     if confirm != manifest.archive_id
         && confirm.strip_prefix("sha256:") != manifest.archive_id.strip_prefix("sha256:")
     {

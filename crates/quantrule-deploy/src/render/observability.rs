@@ -24,8 +24,11 @@ use super::{create_dir, safe_component, write_public};
 mod configs;
 mod rules;
 
-pub use configs::*;
-pub use rules::*;
+pub use configs::{
+    blackbox_config, grafana_datasources, grafana_provider, loki_config, prometheus_config,
+    promtail_config,
+};
+pub use rules::{alert_rules, alertmanager_config};
 
 /// The Prometheus HTTP port on the overlay.
 pub const PROMETHEUS_PORT: u16 = 9090;

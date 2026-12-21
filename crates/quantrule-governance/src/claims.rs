@@ -617,5 +617,4 @@ fn is_date(value: &str) -> bool {
 }
 
 #[cfg(test)]
-#[path = "claims_tests.rs"]
 mod tests;

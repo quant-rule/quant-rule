@@ -2,6 +2,7 @@
 
 use super::variables::is_known;
 use super::*;
+use std::io;
 
 fn values(pairs: &[(&str, &str)]) -> BTreeMap<String, String> {
     pairs

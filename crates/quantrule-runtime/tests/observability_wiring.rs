@@ -116,7 +116,7 @@ fn every_service_serves_a_readiness_route() {
     for (service, path) in [
         ("gateway", "crates/quantrule-gateway/src/server/routes.rs"),
         ("data", "crates/quantrule-data-service/src/routes/mod.rs"),
-        ("model", "crates/quantrule-model-service/src/routes.rs"),
+        ("model", "crates/quantrule-model-service/src/routes/mod.rs"),
         (
             "evidence",
             "crates/quantrule-evidence-service/src/routes/mod.rs",

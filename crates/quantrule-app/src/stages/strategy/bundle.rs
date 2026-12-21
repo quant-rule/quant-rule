@@ -927,5 +927,4 @@ fn parse_value<T: std::str::FromStr>(
 }
 
 #[cfg(test)]
-#[path = "bundle_test_cases.rs"]
 mod tests;

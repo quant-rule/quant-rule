@@ -12,36 +12,6 @@ use super::postgres::PgStageStore;
 use super::store::{StageArtifactReferenceKind, StageStoreError};
 
 impl PgStageStore {
-    pub(crate) fn pg_artifact_referenced(
-        &self,
-        sha256: Digest,
-    ) -> BoxFuture<Result<bool, StageStoreError>> {
-        let pool = self.pool.clone();
-        Box::pin(async move {
-            sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM stage.artifacts WHERE sha256 = $1)")
-                .bind(sha256.as_hex())
-                .fetch_one(&pool)
-                .await
-                .map_err(|error| StageStoreError(error.to_string()))
-        })
-    }
-
-    pub(crate) fn pg_artifact_cited(
-        &self,
-        artifact_id: Digest,
-    ) -> BoxFuture<Result<bool, StageStoreError>> {
-        let pool = self.pool.clone();
-        Box::pin(async move {
-            sqlx::query_scalar(
-                "SELECT EXISTS(SELECT 1 FROM stage.artifact_references WHERE artifact_id = $1)",
-            )
-            .bind(artifact_id.to_string())
-            .fetch_one(&pool)
-            .await
-            .map_err(|error| StageStoreError(error.to_string()))
-        })
-    }
-
     pub(crate) fn pg_add_artifact_reference(
         &self,
         profile: ProfileId,

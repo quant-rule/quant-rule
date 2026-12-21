@@ -17,7 +17,7 @@ fn with_fixture_secrets(value: &mut serde_json::Value) {
 
 fn descriptor() -> Descriptor {
     let mut value: serde_json::Value =
-        serde_json::from_str(include_str!("../../../../deploy/v3/deploy.example.json"))
+        serde_json::from_str(include_str!("../../../../../deploy/v3/deploy.example.json"))
             .expect("v3 example");
     with_fixture_secrets(&mut value);
     serde_json::from_value(value).expect("descriptor")
@@ -25,7 +25,7 @@ fn descriptor() -> Descriptor {
 
 fn lab_descriptor() -> Descriptor {
     let mut value: serde_json::Value =
-        serde_json::from_str(include_str!("../../../../deploy/v3/deploy.lab.json"))
+        serde_json::from_str(include_str!("../../../../../deploy/v3/deploy.lab.json"))
             .expect("v3 lab");
     with_fixture_secrets(&mut value);
     serde_json::from_value(value).expect("descriptor")
@@ -85,7 +85,7 @@ fn a_valid_sample_passes_every_backup_row() {
 #[test]
 fn a_lab_local_patroni_image_is_reported_not_failed() {
     let mut value: serde_json::Value =
-        serde_json::from_str(include_str!("../../../../deploy/v3/deploy.lab.json"))
+        serde_json::from_str(include_str!("../../../../../deploy/v3/deploy.lab.json"))
             .expect("lab descriptor");
     value["images"]["patroni"]["reference"] = serde_json::json!("10.10.0.2:5000/quantrule/patroni");
     let descriptor: Descriptor = serde_json::from_value(value).expect("lab");
@@ -100,7 +100,7 @@ fn the_backup_rows_match_their_golden_fixture() {
     let actual: String = rows.iter().map(row_text).collect();
     assert_eq!(
         actual,
-        include_str!("../../tests/fixtures/check-v3/backup.txt"),
+        include_str!("../../../tests/fixtures/check-v3/backup.txt"),
         "{actual}"
     );
 }
@@ -108,7 +108,7 @@ fn the_backup_rows_match_their_golden_fixture() {
 #[test]
 fn cipher_none_without_a_passphrase_passes_the_backup_rows() {
     let mut value: serde_json::Value =
-        serde_json::from_str(include_str!("../../../../deploy/v3/deploy.example.json"))
+        serde_json::from_str(include_str!("../../../../../deploy/v3/deploy.example.json"))
             .expect("example");
     with_fixture_secrets(&mut value);
     value["backup"]["cipher"] = serde_json::json!("none");
@@ -144,7 +144,7 @@ fn the_lab_in_cluster_repository_is_labelled_not_off_host() {
 #[test]
 fn an_in_cluster_repository_outside_the_lab_fails() {
     let mut value: serde_json::Value =
-        serde_json::from_str(include_str!("../../../../deploy/v3/deploy.example.json"))
+        serde_json::from_str(include_str!("../../../../../deploy/v3/deploy.example.json"))
             .expect("example");
     value["backup"]["repo"] = serde_json::json!({
         "kind": "s3",

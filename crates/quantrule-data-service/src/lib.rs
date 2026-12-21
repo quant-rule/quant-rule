@@ -14,7 +14,7 @@
 
 mod actions;
 pub mod artifacts;
-pub mod catalog;
+mod catalog;
 pub mod configs;
 pub mod ingest;
 pub mod inspect;
@@ -23,9 +23,9 @@ pub mod migrations;
 pub mod object_deletions;
 pub mod packs;
 pub mod postgres;
-pub mod routes;
+mod routes;
 mod rows;
-pub mod state;
+mod state;
 pub mod tolerant;
 pub mod upload;
 

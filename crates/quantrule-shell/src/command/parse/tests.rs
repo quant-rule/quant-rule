@@ -443,12 +443,12 @@ fn every_contract_option_is_accepted_by_the_parser() {
     assert_eq!(covered, 37, "the contract commands with options changed");
 }
 
-fn placeholder(value_type: &str, values: &[&str], min: Option<i64>) -> String {
-    if let Some(value) = values.first() {
-        return (*value).to_owned();
+fn placeholder(value_type: &str, values: &[serde_json::Value], min: Option<i64>) -> String {
+    if let Some(value) = values.first().and_then(serde_json::Value::as_str) {
+        return value.to_owned();
     }
     match value_type {
-        "digest" => format!("sha256:{}", "a".repeat(64)),
+        "digest" => digest(),
         "integer" | "number" => min.map_or_else(|| String::from("1"), |value| value.to_string()),
         "boolean" => String::from("true"),
         "json" => String::from("{}"),
@@ -459,27 +459,46 @@ fn placeholder(value_type: &str, values: &[&str], min: Option<i64>) -> String {
 
 #[test]
 fn every_contract_command_parses_with_its_required_inputs() {
-    for command in crate::command::generated::COMMANDS {
-        let mut argv: Vec<String> = command.name.split_whitespace().map(str::to_owned).collect();
-        for positional in command.positionals.iter().filter(|item| item.required) {
-            argv.push(match positional.name {
+    let contract: serde_json::Value =
+        serde_json::from_str(CONTRACT).expect("the client contract is JSON");
+    let commands = contract["commands"].as_array().expect("contract commands");
+    for command in commands {
+        let name = command["name"].as_str().expect("a command name");
+        let mut argv: Vec<String> = name.split_whitespace().map(str::to_owned).collect();
+        for positional in command["positionals"]
+            .as_array()
+            .expect("command positionals")
+        {
+            if positional["required"].as_bool() != Some(true) {
+                continue;
+            }
+            let positional_name = positional["name"].as_str().expect("a positional name");
+            let value_type = positional["type"].as_str().expect("a positional type");
+            let values = positional["values"]
+                .as_array()
+                .map(Vec::as_slice)
+                .unwrap_or(&[]);
+            argv.push(match positional_name {
                 "tier" => String::from("model"),
                 "partition" => String::from("model_dev"),
-                _ => placeholder(positional.value_type, positional.values, None),
+                _ => placeholder(value_type, values, None),
             });
         }
-        for option in command.options {
-            argv.push(format!("--{}", option.name));
-            if option.kind == "value" {
-                argv.push(placeholder(option.value_type, option.values, option.min));
+        for option in command["options"].as_array().expect("command options") {
+            let option_name = option["name"].as_str().expect("an option name");
+            argv.push(format!("--{option_name}"));
+            if option["kind"].as_str() == Some("value") {
+                let value_type = option["type"].as_str().expect("an option type");
+                let values = option["values"]
+                    .as_array()
+                    .map(Vec::as_slice)
+                    .unwrap_or(&[]);
+                let min = option["min"].as_i64();
+                argv.push(placeholder(value_type, values, min));
             }
         }
         let parsed =
             parse_argv(&argv).unwrap_or_else(|error| panic!("{argv:?} did not parse: {error:?}"));
-        assert!(
-            parsed.is_some(),
-            "{argv:?} produced no command for {}",
-            command.name
-        );
+        assert!(parsed.is_some(), "{argv:?} produced no command for {name}");
     }
 }
