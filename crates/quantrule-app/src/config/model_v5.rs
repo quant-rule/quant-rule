@@ -196,6 +196,21 @@ mod tests {
     }
 
     #[test]
+    fn v5_rejects_far_anchor_spans() {
+        let mut value = v5_value();
+        value["elpm"]["grid"]["k_min"] = json!(2_000_000_000);
+        value["elpm"]["grid"]["k_max"] = json!(2_000_000_010);
+        value["elpm"]["grid"]["anchor"] = json!(100.0);
+        value["elpm"]["grid"]["multiplier"] = json!(1.0000000000000002);
+        let error = super::super::model::parse(&value, "model.json")
+            .expect_err("a far-anchor span must be rejected");
+        assert!(
+            error.to_string().contains("maximum boundary count"),
+            "{error}"
+        );
+    }
+
+    #[test]
     fn v5_rejects_invalid_elpm_parameters() {
         for mutation in [
             |value: &mut Value| value["elpm"]["price_scale"] = json!(0),
