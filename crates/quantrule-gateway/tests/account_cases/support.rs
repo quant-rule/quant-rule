@@ -8,6 +8,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
+use crate::common::router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use quantrule_api::{AuthMode, LoginRequest, ProfileId, Registration};
@@ -17,7 +18,7 @@ use quantrule_gateway::auth::store::MemoryAuthStore;
 use quantrule_gateway::auth::token::TokenFactory;
 use quantrule_gateway::config::{AuthConfig, MailConfig};
 use quantrule_gateway::profile::{MemoryProfiles, ProfileError, ProfileRecord, ProfileStore};
-use quantrule_gateway::server::{AppState, Services, router};
+use quantrule_gateway::server::{AppState, Services};
 use quantrule_runtime::adapters::BoxFuture;
 use quantrule_runtime::client::{ClientError, RunCounter, Service};
 use quantrule_runtime::{Config, HealthRegistry};

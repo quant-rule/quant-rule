@@ -959,7 +959,7 @@
     "commit": "4b72237a946295d3e6bb7713eab43442691c0453",
     "release": "v2.3.0"
   },
-  "status": "draft",
+  "status": "answered",
   "subject": "QuantRule front end at 4b72237a — complete browser GUI view atlas (112 fresh screenshots), 104-command CLI view model, feature-parity enforcement and evidence, plus remediated dashboard/chart/context/responsive states",
   "title": "QuantRule Frontend Expert Assessment — Complete CLI/GUI Views and Parity Dossier"
 }

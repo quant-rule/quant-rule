@@ -5,7 +5,7 @@ mod common;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use common::body_bytes;
-use quantrule_gateway::server::router;
+use common::router;
 use quantrule_gateway::server::{AppState, Services};
 use quantrule_runtime::{Config, HealthRegistry};
 use std::path::Path;

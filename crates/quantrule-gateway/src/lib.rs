@@ -17,6 +17,7 @@
 pub mod adapters;
 pub mod auth;
 pub mod config;
+mod contract_gate;
 pub mod healthcheck;
 pub mod migrations;
 pub mod notify;

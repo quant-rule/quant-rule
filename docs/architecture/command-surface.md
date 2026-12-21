@@ -24,9 +24,12 @@ The surface follows six rules:
 
 1. **Command-first.** Every command has a stable name, its arguments, its output
    shape, and its error behavior.
-2. **Reference-first.** A command names an identifier — `data_version`,
-   `config_id`, `run_id`, `sim_id` — never a filesystem path. The server owns its
-   filesystem.
+2. **Reference-first.** A gateway operation names an identifier — `data_version`,
+   `config_id`, `run_id`, `sim_id` — never a server filesystem path. Local paths
+   are client-native import/export arguments only (`dataset upload <csv-path>`,
+   `config upload <directory>`, fetch/download targets): the client reads or
+   writes those bytes locally and never sends the path to the gateway. The
+   server owns its filesystem.
 3. **One call, with named exceptions.** A command makes one gateway operation and prints its result.
    `run fetch`, `stage fetch`, `stage explain`, and `stage events` read more than
    one operation because the contract exposes their parts separately.

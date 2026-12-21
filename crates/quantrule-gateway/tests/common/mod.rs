@@ -5,9 +5,13 @@
 
 #![allow(dead_code)]
 
+use axum::Router;
 use axum::body::Body;
-use axum::http::Request;
-use quantrule_api::{PROFILE_HEADER, ProfileId};
+use axum::http::{HeaderValue, Request};
+use axum::middleware::{self, Next};
+use axum::response::Response;
+use quantrule_api::client_contract_hash::CLIENT_CONTRACT_HASH;
+use quantrule_api::{CLIENT_CONTRACT_HEADER, PROFILE_HEADER, ProfileId};
 use quantrule_gateway::profile::{MemoryProfiles, ProfileRecord, ProfileStore};
 use quantrule_gateway::server::{AppState, Services};
 use quantrule_runtime::client::MemoryDataClient;
@@ -51,6 +55,21 @@ pub async fn body_bytes(response: axum::response::Response) -> Vec<u8> {
         .await
         .expect("body")
         .to_vec()
+}
+
+/// The gateway router with this test build's contract header attached to every
+/// request. Tests that prove the header is required call the library router
+/// directly instead.
+pub fn router(state: Arc<AppState>) -> Router {
+    quantrule_gateway::server::router(state).layer(middleware::from_fn(add_contract_header))
+}
+
+async fn add_contract_header(mut request: Request<Body>, next: Next) -> Response {
+    request.headers_mut().insert(
+        CLIENT_CONTRACT_HEADER,
+        HeaderValue::from_static(CLIENT_CONTRACT_HASH),
+    );
+    next.run(request).await
 }
 
 /// A request builder the tests share for the profile header.

@@ -108,7 +108,8 @@ pub use pack::{
 };
 pub use preflight::{ResearchCheck, ResearchValidation};
 pub use profile::{
-    CreateProfileRequest, DEFAULT_PROFILE, PROFILE_HEADER, ProfileId, ProfileSummary,
+    CLIENT_CONTRACT_HEADER, CreateProfileRequest, DEFAULT_PROFILE, PROFILE_HEADER, ProfileId,
+    ProfileSummary,
 };
 pub use programme::{
     Programme, ProgrammeBudget, ProgrammeCell, ProgrammeLinks, ProgrammePartition,

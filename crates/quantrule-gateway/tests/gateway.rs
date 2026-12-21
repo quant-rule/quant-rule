@@ -16,11 +16,11 @@ use axum::extract::State;
 use axum::http::{Request, StatusCode};
 use axum::routing::get;
 use axum::{Json, Router};
+use common::router;
 use common::{body_bytes, state, state_with_data};
 use quantrule_api::{
     Digest, HealthReport, PROFILE_HEADER, ProfileId, ProfileSummary, ServiceState,
 };
-use quantrule_gateway::server::router;
 use quantrule_gateway::server::{AppState, Services};
 use quantrule_runtime::adapters::BoxFuture;
 use quantrule_runtime::client::{

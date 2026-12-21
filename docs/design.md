@@ -268,7 +268,7 @@ Do not add conversational or anthropomorphic language to system output. Use prec
 
 ### 12.1 Shared domain operations
 
-Both interfaces call the same `quantrule.api/v1` gateway operations and validation logic. The Svelte GUI does not reimplement business rules that exist in the Rust layer. The CLI has no separate interpretation of a model, strategy, portfolio rule, or backtest. Neither client sends a filesystem path; both send identifiers.
+Both interfaces call the same `quantrule.api/v1` gateway operations and validation logic. The Svelte GUI does not reimplement business rules that exist in the Rust layer. The CLI has no separate interpretation of a model, strategy, portfolio rule, or backtest. Neither client sends a server filesystem path; domain requests carry identifiers, while local import/export paths are client-native adapters around shared operations.
 
 ### 12.2 Shared command and capability definitions
 

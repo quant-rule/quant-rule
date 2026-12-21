@@ -13,6 +13,7 @@ The gateway is the only surface a client sees. The same routes also answer at `/
 | Profile | `X-QuantRule-Profile` header on every record request; required except `/health`, `/ready`, `/version`, `/profiles`, and the public auth routes in §9 |
 | Content type | `application/json` except upload and artifact download |
 | Version | `quantrule.api/v1` in `/version` and every error envelope |
+| Client contract | `X-QuantRule-Client-Contract` header with the generated hash on every API request except `/health`, `/ready`, `/version`; missing or stale returns `409 client.contract_mismatch` naming both hashes |
 | Identifier | Content hash or opaque catalog id; never a path |
 | Time | Server-assigned; never accepted from the client |
 | Request ID | `x-request-id` is returned on every response; an invalid client value is replaced |
@@ -79,8 +80,11 @@ data service never runs a model. `/operations` is operational metadata: retentio
 days and the last cleanup; an unrun cleanup is `null`.
 
 The browser checks `/version` and `/health` and reports `connected`, `degraded`,
-`mismatch`, or `unreachable`; a different API version is a mismatch, and a
-failed call is `unreachable`, never a stale healthy state.
+`mismatch`, `contract_mismatch`, or `unreachable`; a different API version or
+client contract is a blocking mismatch, and a failed call is `unreachable`,
+never a stale healthy state. Both clients send `X-QuantRule-Client-Contract`;
+the gateway refuses a missing or stale header on every non-probe API route
+before authorization or a handler runs.
 
 ## 3. Submission
 
@@ -108,6 +112,7 @@ A run detail carries `run_id`, `status`, `owner`, `stages`, optional
 | Code | HTTP | Meaning |
 |---|---|---|
 | `auth.unauthorized` | 401 | Missing or wrong bearer token (when configured) |
+| `client.contract_mismatch` | 409 | Missing or stale `X-QuantRule-Client-Contract` header; message names the expected and reported hashes |
 | `profile.*` | 404/400 | Unknown or missing profile, or a bad profile name |
 | `dataset.*` | 404/400 | Unknown `data_version`, blank name, bad UTF-8, or a rejected candle |
 | `config.invalid` | 400 | Schema or cross-config rule failed |
@@ -133,9 +138,7 @@ A run detail carries `run_id`, `status`, `owner`, `stages`, optional
 | `simulation.check_incomplete` | 409 | Fewer than 30 events, or an unmarked check window |
 | `simulation.check_absent` | 404 | The run has no stored check |
 | `simulation.locked` | 409 | Marking or a second decision after the decision is recorded |
-An upload is idempotent: the same bytes return the existing record, never a
-second row. A config row carries the whole bundle, so a run reproduces after
-staging is gone.
+An upload is idempotent: the same bytes return the existing record, never a second row. A config row carries the whole bundle, so a run reproduces after staging is gone.
 ## 6. Simulation endpoints — the research plane
 
 `simulation` is reachable under the same contract and the same principal. It has
@@ -159,11 +162,8 @@ no run lifecycle and no queue.
 | POST | `/simulation/runs/{id}/exit-lab` | optional `horizon_bars`, `target_atr`, `stop_atr`, `partial_atr`, `cost_bps` | label and check exit tables over the human marks and the recorded check event |
 | POST | `/simulation/runs/{id}/decision` | `test`, `refine`, or `stop`, plus a note | `201` |
 
-The series/SVG read one continuous bundle; the window is a viewport. The meta
-evaluation is descriptive and never feeds the signal path. A run summary carries `sim_id`, `premise`, `status`, `windows`, `marks`,
-`bundle`, and `marked_windows`. A create body carries `premise`, `bundle`,
-`inputs` (optional; absent records `unspecified`), `seed`, and `criteria`. The
-shared types live in `quantrule-api`; the service re-exports them.
+The series/SVG read one continuous bundle; the window is a viewport. The meta evaluation is descriptive and never feeds the signal path. A run summary carries `sim_id`, `premise`, `status`, `windows`, `marks`, `bundle`, and `marked_windows`.
+A create body carries `premise`, `bundle`, `inputs` (optional; absent records `unspecified`), `seed`, and `criteria`. The shared types live in `quantrule-api`; the service re-exports them.
 Rules:
 
 - Create refuses a bundle that is not `model:price-core@2026-12-13`/`2026-12-20.1` or leaves `strategy_dev` 2018–2022; the detail names data, model, registry, and partition.
@@ -172,13 +172,13 @@ Rules:
 - `series`/`meta`/`check` publish numeric codes and structured failure codes; clients map codes to words.
 - A mark is validated against the window's bar range and availability bar; duplicates upsert, and a decided run is `simulation.locked`.
 - `allowed_actions` offers `mark`/`unmark`/`oracle` only after selection (unmark needs a human mark); missing selection is `simulation.mark_invalid`.
-- `oracle` and `check` are synchronous and idempotent: the same inputs digest
-  yields the same output. A decision is terminal: the first wins and a later one is `simulation.locked`.
+- `oracle` and `check` are synchronous and idempotent: the same inputs digest yields the same output. A decision is terminal: the first wins and a later one is `simulation.locked`.
 - No simulation endpoint can write into a run artifact or read a strategy.
 ## 7. Profiles
 | Rule | Value |
 |---|---|
 | Header | `X-QuantRule-Profile`, required on every request except `/health`, `/ready`, `/version`, and `/profiles` |
+| Contract | `X-QuantRule-Client-Contract`, required on every request except `/health`, `/ready`, and `/version`; mismatch is `409 client.contract_mismatch` |
 | Default profile | `default`, created by the first migration; a missing header is never defaulted |
 | Scope | Datasets, hypotheses, run submissions, simulation, memory, and config rows; a config file bundle is shared by content id |
 | Bytes | Shared and content-addressed; profiles never duplicate an object |

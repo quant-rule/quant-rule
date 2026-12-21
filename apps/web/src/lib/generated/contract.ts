@@ -6525,6 +6525,7 @@ export const ERRORS: Readonly<Record<string, ErrorSpec>> = {
   "session.not_found": { code: "session.not_found", status: 404, message: "the session is unknown to this user", hint: "refresh the account screen" },
   "token.not_found": { code: "token.not_found", status: 404, message: "the agent token is unknown to this user", hint: "refresh the token list" },
   "chart.not_found": { code: "chart.not_found", status: 404, message: "the chart id is unknown", hint: "use a chart id from the run chart manifest" },
+  "client.contract_mismatch": { code: "client.contract_mismatch", status: 409, message: "the client contract hash does not match the gateway contract", hint: "use the client built for this gateway contract; run version to compare both hashes" },
 };
 
 export const ACTIONS: readonly string[] = ["cancel", "archive", "erase", "fetch", "delete", "submit", "decide", "validate", "freeze", "retire", "mark", "unmark", "oracle", "check", "compare"];
@@ -6814,7 +6815,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:ec90879cabbdec6cc355645a838b3651b499722054e607a469d7fe76d9be5a9a";
+export const CONTRACT_HASH = "sha256:7ea0ffa8099476c7596874b57a18ae0a54b0f439bdf171633942bb46881446e8";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

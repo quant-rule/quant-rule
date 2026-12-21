@@ -183,7 +183,7 @@ describe("client conformance", () => {
         expect(actionSet.has(action), `${command.name} ${action}`).toBe(true);
       }
     }
-    expect(Object.keys(ERRORS).length).toBe(49);
+    expect(Object.keys(ERRORS).length).toBe(50);
     expect(ACTIONS.length).toBe(15);
   });
 

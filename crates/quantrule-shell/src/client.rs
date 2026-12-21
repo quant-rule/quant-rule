@@ -18,7 +18,8 @@ use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use quantrule_api::{Digest, PROFILE_HEADER, ProfileId, Sha256};
+use quantrule_api::client_contract_hash::CLIENT_CONTRACT_HASH;
+use quantrule_api::{CLIENT_CONTRACT_HEADER, Digest, PROFILE_HEADER, ProfileId, Sha256};
 use ureq::tls::{Certificate, PemItem, RootCerts, TlsConfig, parse_pem};
 
 use crate::error::RunError;
@@ -457,6 +458,7 @@ impl Client {
     fn common_headers<B>(&self, request: ureq::RequestBuilder<B>) -> ureq::RequestBuilder<B> {
         let request = request
             .header(PROFILE_HEADER, self.profile.as_str())
+            .header(CLIENT_CONTRACT_HEADER, CLIENT_CONTRACT_HASH)
             .header("accept", "application/json");
         match &self.token {
             Some(token) => request.header("authorization", token.header()),

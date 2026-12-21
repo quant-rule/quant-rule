@@ -13,12 +13,16 @@ import {
   retryableMethod,
   retryableStatus,
 } from "./transport";
+import { CONTRACT_HASH } from "./generated/contract";
 import type { DatasetRecord } from "./types";
 
 let activeProfile = DEFAULT_PROFILE;
 let activeToken: string | null = null;
 let unauthorizedHandler: (() => void) | null = null;
 let contractBlock: string | null = null;
+
+/** The client contract header every gateway call carries. */
+export const CLIENT_CONTRACT_HEADER = "X-QuantRule-Client-Contract";
 
 /** The stable code both clients report for a stale generated surface. */
 export const CONTRACT_MISMATCH = "client.contract_mismatch";
@@ -97,6 +101,7 @@ function requestHeaders(init?: HeadersInit, contentType?: string): Headers {
     headers.set("content-type", "application/json");
   }
   headers.set(PROFILE_HEADER, activeProfile);
+  headers.set(CLIENT_CONTRACT_HEADER, CONTRACT_HASH);
   if (activeToken !== null) {
     headers.set("authorization", `Bearer ${activeToken}`);
   }

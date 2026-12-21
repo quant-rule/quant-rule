@@ -98,6 +98,10 @@ pub fn router(state: Arc<AppState>) -> Router {
         .nest("/api/v1", routes())
         .layer(middleware::from_fn_with_state(
             Arc::clone(&state),
+            crate::contract_gate::enforce,
+        ))
+        .layer(middleware::from_fn_with_state(
+            Arc::clone(&state),
             crate::auth::middleware::authorize,
         ))
         // An authenticated response can carry an account, a profile scope, or a
