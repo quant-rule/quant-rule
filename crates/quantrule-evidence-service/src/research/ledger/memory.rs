@@ -35,7 +35,7 @@ struct MemoryState {
     resets: BTreeMap<(String, String, String), BTreeSet<u32>>,
     research_outbox: BTreeMap<i64, ResearchNotification>,
     next_research_event_id: i64,
-    reconcile_marks: BTreeSet<(String, String)>,
+    reconcile_marks: BTreeSet<(String, String, String)>,
 }
 
 fn lock(
@@ -562,8 +562,9 @@ impl ImprovementStore for MemoryImprovementStore {
             state
                 .runs
                 .iter()
-                .filter(|((_, improvement_id), _)| {
+                .filter(|((profile, improvement_id), _)| {
                     !state.reconcile_marks.contains(&(
+                        profile.clone(),
                         crate::reconcile::RESEARCH_MARK.to_owned(),
                         (*improvement_id).clone(),
                     ))
@@ -584,6 +585,7 @@ impl ImprovementStore for MemoryImprovementStore {
 
     fn mark_reconciled(
         &self,
+        profile: ProfileId,
         kind: &str,
         record_key: String,
     ) -> BoxFuture<Result<(), ImprovementStoreError>> {
@@ -591,7 +593,9 @@ impl ImprovementStore for MemoryImprovementStore {
         let kind = kind.to_owned();
         Box::pin(async move {
             let mut state = lock(&inner)?;
-            state.reconcile_marks.insert((kind, record_key));
+            state
+                .reconcile_marks
+                .insert((profile.as_str().to_owned(), kind, record_key));
             Ok(())
         })
     }

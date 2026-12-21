@@ -40,7 +40,7 @@ pub(crate) struct MemoryState {
     releases: BTreeMap<(String, String, String), MemoryRelease>,
     leases: BTreeMap<String, MemoryLease>,
     lease_epochs: BTreeMap<String, u64>,
-    reconcile_marks: BTreeSet<(String, String)>,
+    reconcile_marks: BTreeSet<(String, String, String)>,
 }
 
 #[derive(Debug, Clone)]
@@ -566,10 +566,11 @@ impl RunStore for MemoryRuns {
                 if rows.len() >= limit {
                     break;
                 }
-                if state
-                    .reconcile_marks
-                    .contains(&(crate::reconcile::RUN_MARK.to_owned(), run_id.clone()))
-                {
+                if state.reconcile_marks.contains(&(
+                    profile.clone(),
+                    crate::reconcile::RUN_MARK.to_owned(),
+                    run_id.clone(),
+                )) {
                     continue;
                 }
                 let Some(record) = state.runs.get(run_id) else {
@@ -603,7 +604,12 @@ impl RunStore for MemoryRuns {
                 }
                 let (profile, run_id) = key;
                 if state.reconcile_marks.contains(&(
+                    profile.clone(),
                     crate::reconcile::RUN_CITATION_MARK.to_owned(),
+                    run_id.clone(),
+                )) || state.reconcile_marks.contains(&(
+                    profile.clone(),
+                    crate::reconcile::RUN_CITATION_SKIPPED_MARK.to_owned(),
                     run_id.clone(),
                 )) {
                     continue;
@@ -640,6 +646,7 @@ impl RunStore for MemoryRuns {
 
     fn mark_reconciled(
         &self,
+        profile: ProfileId,
         kind: &str,
         record_key: String,
     ) -> BoxFuture<Result<(), RunStoreError>> {
@@ -649,7 +656,9 @@ impl RunStore for MemoryRuns {
             let mut state = inner
                 .lock()
                 .map_err(|_| RunStoreError("the run lock is poisoned".to_owned()))?;
-            state.reconcile_marks.insert((kind, record_key));
+            state
+                .reconcile_marks
+                .insert((profile.as_str().to_owned(), kind, record_key));
             Ok(())
         })
     }

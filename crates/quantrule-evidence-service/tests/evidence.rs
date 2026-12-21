@@ -138,10 +138,11 @@ impl RunStore for CompleteFails {
 
     fn mark_reconciled(
         &self,
+        profile: ProfileId,
         kind: &str,
         record_key: String,
     ) -> BoxFuture<Result<(), RunStoreError>> {
-        self.inner.mark_reconciled(kind, record_key)
+        self.inner.mark_reconciled(profile, kind, record_key)
     }
 
     fn cancel(

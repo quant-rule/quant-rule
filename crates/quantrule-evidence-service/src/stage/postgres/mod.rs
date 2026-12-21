@@ -388,10 +388,11 @@ impl StageStore for PgStageStore {
 
     fn mark_reconciled(
         &self,
+        profile: ProfileId,
         kind: &str,
         record_key: String,
     ) -> BoxFuture<Result<(), StageStoreError>> {
-        self.pg_mark_reconciled(kind, record_key)
+        self.pg_mark_reconciled(profile, kind, record_key)
     }
 
     fn add_artifact_reference(

@@ -189,9 +189,10 @@ impl crate::runs::RunStore for PgRunStore {
 
     fn mark_reconciled(
         &self,
+        profile: quantrule_api::ProfileId,
         kind: &str,
         record_key: String,
     ) -> BoxFuture<Result<(), crate::runs::RunStoreError>> {
-        self.pg_mark_reconciled(kind, record_key)
+        self.pg_mark_reconciled(profile, kind, record_key)
     }
 }

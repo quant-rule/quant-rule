@@ -213,7 +213,8 @@ async fn reset_postgres(pool: &sqlx::PgPool) {
     sqlx::query(
         "TRUNCATE runs.outbox, runs.artifacts, runs.stages, runs.submissions,
                   runs.dataset_reference_releases, runs.retention_events,
-                  runs.reconcile_registered, runs.runs CASCADE",
+                  runs.profile_reconcile_marks, runs.reconcile_registered,
+                  runs.runs CASCADE",
     )
     .execute(pool)
     .await
