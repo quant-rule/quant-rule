@@ -28,6 +28,7 @@ pub mod help_surface;
 pub mod labels;
 pub mod legacy;
 pub mod links;
+pub mod living_docs;
 pub mod manual;
 pub mod markdown;
 pub mod model_contract_alignment;
@@ -167,6 +168,10 @@ pub const CHECKERS: &[Checker] = &[
         run: links::check,
     },
     Checker {
+        name: "living-docs",
+        run: living_docs::check,
+    },
+    Checker {
         name: "manual",
         run: manual::check,
     },
@@ -279,7 +284,7 @@ mod tests {
 
     #[test]
     fn the_registry_has_one_unique_name_per_checker() {
-        assert_eq!(CHECKERS.len(), 42);
+        assert_eq!(CHECKERS.len(), 43);
         let names: BTreeSet<_> = CHECKERS.iter().map(|checker| checker.name).collect();
         assert_eq!(names.len(), CHECKERS.len());
     }

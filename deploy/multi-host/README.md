@@ -226,7 +226,7 @@ The bind address is the first control; the host firewall is the second.
 | Gateway | gateway port | the operator network or the TLS proxy only |
 | Core | `data`, `evidence`, `simulation` ports | overlay subnet only |
 | Compute | `model` port | overlay subnet only |
-| Infrastructure | `5432`, `9000`, `5672` | overlay subnet only (core, compute, gateway hosts) |
+| Infrastructure | `5432`, `9000`, `5671` | overlay subnet only (core, compute, gateway hosts) |
 
 ```bash
 # gateway host, WireGuard interface wg0
@@ -237,7 +237,7 @@ ufw default deny incoming
 Ports published by Docker are DNATed before ufw's INPUT chain. The
 `QR_BIND_IP` binding is what keeps them off other interfaces; add a
 `DOCKER-USER`/nftables rule when the host firewall must be authoritative. Never
-forward `5672`, `5432`, or `9000` beyond the overlay.
+forward `5671`, `5432`, or `9000` beyond the overlay.
 
 ## 9. Upgrade and rollback
 
@@ -286,32 +286,30 @@ a separate, destructive decision.
 ## 11. Backup and restore
 
 Stop the gateway, compute, and core hosts; leave infrastructure running. Run
-the [`backup.sh`](backup.sh) and [`restore.sh`](restore.sh) wrappers on the infrastructure
-host with `--application-stopped`; they wrap the tested archive tools and read
-the custom database, bucket, and queue names from `env/infra.env`. The archive
-holds a Postgres dump, an object mirror, and a manifest; the queue is not
-archived. The current tools dump one database, so they do not yet archive all
-four; treat that as a known limitation until the backup change lands. A restore
-must reproduce the canonical digest, and copying a live database or object-store
-volume is not a backup.
+[`deploy/multi-host/backup.sh`](backup.sh) with `--application-stopped` and
+[`deploy/multi-host/restore.sh`](restore.sh) with `ARCHIVE --application-stopped
+[--yes] [--force]` on the infrastructure host. The wrappers point
+[`tools/backup.sh`](../../tools/backup.sh) and
+[`tools/restore.sh`](../../tools/restore.sh) at the infrastructure Compose
+project and read the custom database, bucket, and queue names from
+`env/infra.env`. The archive holds one Postgres dump per logical database
+(`qr_gateway`, `qr_catalog`, `qr_evidence`, `qr_simulation`), an object mirror,
+and a manifest; the queue is not archived. Restore verifies the sidecar, the
+four-database set, and every payload, and runs `db-bootstrap` on a fresh target
+before writing. A restore must reproduce the canonical digest, and copying a
+live database or object-store volume is not a backup.
 
-The broker topology is exported separately; definitions do not contain messages:
-
-```bash
-docker compose --env-file deploy/multi-host/env/infra.env \
-  -f deploy/multi-host/compose.infra.yaml \
-  exec -T rabbitmq rabbitmqctl export_definitions /tmp/qr-definitions.json
-definitions="qr-definitions-$(date -u +%Y%m%dT%H%M%SZ).json"
-docker compose --env-file deploy/multi-host/env/infra.env \
-  -f deploy/multi-host/compose.infra.yaml \
-  cp rabbitmq:/tmp/qr-definitions.json "$definitions"
-chmod 600 "$definitions"
-```
-
-Keep the file mode 600: it contains the broker users and password hashes.
-Restore into an empty broker with `docker compose ... cp` and `rabbitmqctl
-import_definitions`, then rebuild queued work from run rows. The queues are
-generated quorum queues; `QR_QUEUE_GENERATION` names the active generation.
+The broker topology is exported separately with
+[`tools/queue-definitions.sh`](../../tools/queue-definitions.sh): `export`
+strips `users`, `permissions`, and `topic_permissions`, verifies the topology,
+and stores sanitized definitions with a value-free manifest; definitions do not
+contain messages. Restore into an empty broker with
+`tools/queue-definitions.sh import <file>` (no `--force`), recreate the app
+user/vhost/permissions with `tools/stateful.sh queue-bootstrap`, then rebuild
+queued work from run and stage rows with
+[`tools/queue-rebuild.sh`](../../tools/queue-rebuild.sh) `--confirm`. The
+queues are generated quorum queues; `QR_QUEUE_GENERATION` names the active
+generation. Never handle a raw credential-bearing definitions file.
 
 ## 12. What this profile does not provide
 
