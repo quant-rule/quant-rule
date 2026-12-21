@@ -28,6 +28,7 @@ history is in Git and the pull requests.
 - First monthly and yearly analytics returns now compare period-end equity with `initial_cash` instead of peak equity, and trade-to-regime attribution maps each entry day to the causal trailing-regime offset `i - REGIME_WINDOW`, skipping entries before the 20-day warmup.
 - Simulation UTC parsing validates calendar dates and unsigned clock fields, accepts documented offset-less forms as UTC, and exit/meta/check entry points refuse horizons above their documented maxima with checked arithmetic instead of panicking.
 - Simulation meta/check responses publish numeric EMA-stack, RSI-zone, and ATR-bucket codes and structured check failure codes mapped by both clients through generated label tables; draft runs advertise mark/unmark/oracle only after selection, and a missing selection returns `simulation.mark_invalid`.
+- Evidence reconciliation marks are scoped by profile in an additive table while legacy global marks remain untouched for rollback and are ignored, and stage citations that cannot be registered receive a terminal skip mark so they no longer starve later bounded reconciliation batches.
 
 ## [2.3.0] - 2026-12-21
 

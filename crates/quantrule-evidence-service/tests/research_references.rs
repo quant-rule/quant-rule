@@ -175,10 +175,11 @@ impl ImprovementStore for RacedCreate {
 
     fn mark_reconciled(
         &self,
+        profile: ProfileId,
         kind: &str,
         record_key: String,
     ) -> BoxFuture<Result<(), ImprovementStoreError>> {
-        self.inner.mark_reconciled(kind, record_key)
+        self.inner.mark_reconciled(profile, kind, record_key)
     }
 
     fn add_baseline(

@@ -331,6 +331,12 @@
           "name": "programme-search-space-v4",
           "file": "crates/quantrule-evidence-service/migrations/0042_programme_search_space_v4.sql",
           "checksum": "8b70dab0274b8e2d"
+        },
+        {
+          "version": 43,
+          "name": "profile-scoped-reconcile-marks",
+          "file": "crates/quantrule-evidence-service/migrations/0043_profile_scoped_reconcile_marks.sql",
+          "checksum": "02349b1388f3fc01"
         }
       ]
     },
