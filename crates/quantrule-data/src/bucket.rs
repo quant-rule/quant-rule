@@ -7,7 +7,7 @@
 
 use std::fmt;
 
-use crate::{CandleValues, Timeframe, format_utc_timestamp};
+use crate::{CandleValues, Timeframe, TimestampConvention, format_utc_timestamp};
 
 /// A bucket could not accept a source candle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,6 +38,7 @@ impl std::error::Error for BucketError {}
 pub(crate) struct Bucket {
     timeframe: Timeframe,
     start: i64,
+    convention: TimestampConvention,
     count: u32,
     open: f64,
     high: f64,
@@ -48,10 +49,15 @@ pub(crate) struct Bucket {
 
 impl Bucket {
     /// Starts a bucket with its first candle.
-    pub(crate) fn new(timeframe: Timeframe, values: CandleValues) -> Self {
+    pub(crate) fn new(
+        timeframe: Timeframe,
+        values: CandleValues,
+        convention: TimestampConvention,
+    ) -> Self {
         Self {
             timeframe,
-            start: timeframe.bucket_start(values.timestamp),
+            start: timeframe.bucket_start(convention.bar_start(values.timestamp, 60)),
+            convention,
             count: 1,
             open: values.open,
             high: values.high,
@@ -115,7 +121,9 @@ impl Bucket {
     /// has no close for the full interval and must not reach this method.
     pub(crate) fn into_values(self) -> CandleValues {
         CandleValues {
-            timestamp: self.start,
+            timestamp: self
+                .convention
+                .bar_timestamp(self.start, i64::from(self.timeframe.seconds())),
             open: self.open,
             high: self.high,
             low: self.low,
@@ -128,7 +136,7 @@ impl Bucket {
 #[cfg(test)]
 mod tests {
     use super::Bucket;
-    use crate::{CandleValues, Timeframe};
+    use crate::{CandleValues, Timeframe, TimestampConvention};
 
     const BASE: i64 = 1_735_689_600;
 
@@ -145,7 +153,7 @@ mod tests {
 
     #[test]
     fn a_new_bucket_has_one_candle_and_is_partial() {
-        let bucket = Bucket::new(Timeframe::M5, values_at(BASE));
+        let bucket = Bucket::new(Timeframe::M5, values_at(BASE), TimestampConvention::Open);
 
         assert_eq!(bucket.start(), BASE);
         assert_eq!(bucket.present(), 1);
@@ -155,7 +163,7 @@ mod tests {
 
     #[test]
     fn complete_bucket_keeps_ohlcv_and_sums_volume() {
-        let mut bucket = Bucket::new(Timeframe::M5, values_at(BASE));
+        let mut bucket = Bucket::new(Timeframe::M5, values_at(BASE), TimestampConvention::Open);
         bucket
             .push(CandleValues {
                 timestamp: BASE + 60,
@@ -191,7 +199,7 @@ mod tests {
 
     #[test]
     fn missing_volume_makes_the_aggregate_volume_unknown() {
-        let mut bucket = Bucket::new(Timeframe::M5, values_at(BASE));
+        let mut bucket = Bucket::new(Timeframe::M5, values_at(BASE), TimestampConvention::Open);
         bucket
             .push(CandleValues {
                 volume: None,
@@ -210,6 +218,7 @@ mod tests {
                 volume: Some(1e308),
                 ..values_at(BASE)
             },
+            TimestampConvention::Open,
         );
         let error = bucket
             .push(CandleValues {
@@ -233,6 +242,7 @@ mod tests {
                 volume: Some(0.0),
                 ..values_at(BASE)
             },
+            TimestampConvention::Open,
         );
         for offset in 1..5 {
             bucket

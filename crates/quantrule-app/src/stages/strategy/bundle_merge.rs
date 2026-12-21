@@ -34,6 +34,15 @@ pub(super) fn merge(mut bundles: Vec<ModelBundle>) -> Result<ModelBundle, Strate
             message: "a strategy snapshot needs at least one model bundle".to_owned(),
         });
     }
+    let timestamp_convention = bundles[0].timestamp_convention;
+    if bundles
+        .iter()
+        .any(|bundle| bundle.timestamp_convention != timestamp_convention)
+    {
+        return Err(conflict(
+            "the selected model bundles use different timestamp conventions",
+        ));
+    }
     let data_version = bundles[0].data_version.clone();
     let mut config_ids: Vec<String> = bundles
         .iter()
@@ -211,6 +220,7 @@ pub(super) fn merge(mut bundles: Vec<ModelBundle>) -> Result<ModelBundle, Strate
         events,
         active_event_codes,
         measurement_columns,
+        timestamp_convention,
     })
 }
 

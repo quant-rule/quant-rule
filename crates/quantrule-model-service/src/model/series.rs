@@ -5,7 +5,9 @@
 //! builds the same `TimeframeSet` the data engine publishes and fails with the
 //! same `dataset.invalid` class.
 
-use quantrule_data::{Candle, CandleError, CandleValues, TimeframeError, TimeframeSet};
+use quantrule_data::{
+    Candle, CandleError, CandleValues, TimeframeError, TimeframeSet, TimestampConvention,
+};
 
 /// Why canonical bytes cannot feed the model.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -69,7 +71,21 @@ impl std::error::Error for SeriesError {}
 /// Returns [`SeriesError`] when the bytes are not UTF-8, a line is short, a
 /// number does not parse, or an engine rule rejects a candle.
 pub fn series(content: &[u8], limit: usize) -> Result<TimeframeSet, SeriesError> {
-    let mut set = TimeframeSet::with_limit(limit);
+    series_with_convention(content, limit, TimestampConvention::Open)
+}
+
+/// Load the canonical bytes into a bounded timeframe set with an explicit
+/// timestamp convention.
+///
+/// # Errors
+///
+/// Returns [`SeriesError`] for the same reasons as [`series`].
+pub fn series_with_convention(
+    content: &[u8],
+    limit: usize,
+    convention: TimestampConvention,
+) -> Result<TimeframeSet, SeriesError> {
+    let mut set = TimeframeSet::with_limit_and_convention(limit, convention);
     for_each_candle(content, |candle, line| {
         set.push_values(values(candle))
             .map(|_| ())
@@ -165,4 +181,30 @@ pub(crate) fn canonical_csv(csv: &str) -> Vec<u8> {
         index += 1;
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{canonical_csv, series_with_convention};
+    use quantrule_data::{Timeframe, TimestampConvention};
+
+    #[test]
+    fn close_convention_series_uses_close_buckets() {
+        let mut csv = String::from("date,open,high,low,close,volume\n");
+        for minute in 1..=10 {
+            csv.push_str(&format!(
+                "2024-01-01 00:{minute:02}:00+00:00,100,101,99,100,10\n"
+            ));
+        }
+        let bytes = canonical_csv(&csv);
+        let set = series_with_convention(&bytes, 100, TimestampConvention::Close)
+            .expect("the close-convention series loads");
+        let m5: Vec<i64> = set
+            .series(Timeframe::M5)
+            .iter()
+            .map(|candle| candle.timestamp())
+            .collect();
+        let base = 1_704_067_200_i64;
+        assert_eq!(m5, vec![base + 5 * 60, base + 10 * 60]);
+    }
 }

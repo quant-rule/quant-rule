@@ -571,6 +571,15 @@ fn close_convention_provenance_reports_close_bar_bounds_and_availability() {
     let (_loaded, files) = build(&fixture, "out-close-bounds", "trend");
     let provenance: Value =
         serde_json::from_slice(&files["provenance.json"]).expect("provenance JSON");
+    assert_eq!(provenance["timestamp_convention"], "close");
+    assert_eq!(
+        provenance["actual_period"]["first_open_time"],
+        1_704_067_140_i64
+    );
+    assert_eq!(
+        provenance["actual_period"]["last_open_time"],
+        1_704_085_080_i64
+    );
     let canonical = &provenance["config"]["model_portfolio"]["canonical_input"];
     assert_eq!(canonical["bar_start"], "timestamp - timeframe_secs");
     assert_eq!(canonical["bar_end"], "timestamp");

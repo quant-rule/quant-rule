@@ -8,7 +8,7 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
-use quantrule_data::{EXTENDED_SERIES, Timeframe};
+use quantrule_data::{EXTENDED_SERIES, Timeframe, TimestampConvention};
 use quantrule_model::calendar::{CalendarError, TradingCalendar};
 use quantrule_model::input::MarketStateConfig;
 use serde_json::Value;
@@ -82,6 +82,17 @@ impl DataConfig {
                 &error.to_string(),
             )
         })
+    }
+
+    /// The validated timestamp convention for this dataset.
+    ///
+    /// # Errors
+    ///
+    /// Returns a config error when the data declaration cannot form valid
+    /// canonical metadata.
+    pub fn canonical_timestamp_convention(&self) -> Result<TimestampConvention, ConfigError> {
+        self.canonical_metadata()
+            .map(|metadata| metadata.timestamp_convention)
     }
 }
 

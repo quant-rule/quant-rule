@@ -201,6 +201,11 @@ fn load_panel_series(
     model: &ModelRun,
     timeframe: Timeframe,
 ) -> Result<Vec<(String, Vec<Candle>)>, ModelReportError> {
+    let convention = config
+        .data
+        .canonical_metadata()
+        .map_err(|error| spec_error(error.to_string()))?
+        .timestamp_convention;
     let mut series = Vec::with_capacity(parsed.spec.panel_instruments.len());
     for name in &parsed.spec.panel_instruments {
         if let Some(metadata) = parsed.panel_metadata.get(name) {
@@ -245,9 +250,13 @@ fn load_panel_series(
                 .get(name)
                 .ok_or_else(|| spec_error(format!("the panel source {name} is not declared")))?;
             let path = resolve_spec_path(spec_path, source).map_err(spec_error)?;
-            let set =
-                pipeline::load_set_with_limit(&path, config.data.bounds, config.data.max_candles)
-                    .map_err(|error| pipeline_error(config, PipelineError::Source(error)))?;
+            let set = pipeline::load_set_with_limit_and_convention(
+                &path,
+                config.data.bounds,
+                config.data.max_candles,
+                convention,
+            )
+            .map_err(|error| pipeline_error(config, PipelineError::Source(error)))?;
             set.series(timeframe).iter().copied().collect()
         };
         if candles.is_empty() {

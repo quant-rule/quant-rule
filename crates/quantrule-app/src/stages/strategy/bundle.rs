@@ -17,7 +17,7 @@ use crate::artifact::provenance::{ProvenanceError, StageProvenance};
 use quantrule_backtest::strategy::{
     EventStrategyInput, EventTimeframeView, EventView, context_window_bars,
 };
-use quantrule_data::Candle;
+use quantrule_data::{Candle, TimestampConvention};
 use quantrule_model::timeframe::ModelStates;
 
 /// The model bundle could not be read.
@@ -72,7 +72,7 @@ pub struct BarRow {
     pub timeframe_secs: u64,
     /// The zero-based bar position.
     pub bar: usize,
-    /// The bar's UTC open time.
+    /// The bar's published UTC timestamp in the bundle's timestamp convention.
     pub timestamp: i64,
     /// The published OHLCV candle the model measured.
     ///
@@ -107,6 +107,7 @@ pub struct ModelBundle {
     pub(super) events: BTreeMap<u64, Vec<EventView>>,
     pub(super) active_event_codes: Option<BTreeSet<u16>>,
     pub(super) measurement_columns: Vec<&'static str>,
+    pub(super) timestamp_convention: TimestampConvention,
 }
 
 impl ModelBundle {
@@ -201,6 +202,7 @@ impl ModelBundle {
             events,
             active_event_codes,
             measurement_columns,
+            timestamp_convention: provenance.timestamp_convention,
         })
     }
 
@@ -295,6 +297,7 @@ impl ModelBundle {
             events,
             active_event_codes: None,
             measurement_columns: Vec::new(),
+            timestamp_convention: TimestampConvention::Open,
         }
     }
 
@@ -367,7 +370,10 @@ impl ModelBundle {
         let execution_contiguous = previous.is_some_and(|previous| {
             row.timestamp - previous.timestamp == execution_timeframe_secs as i64
         });
-        let execution_close = row.timestamp + execution_timeframe_secs as i64;
+        let execution_interval = i64::try_from(execution_timeframe_secs).unwrap_or(i64::MAX);
+        let execution_close = self
+            .timestamp_convention
+            .bar_end(row.timestamp, execution_interval);
 
         let mut timeframes = Vec::with_capacity(1 + context_timeframes.len());
         timeframes.push(view(
@@ -383,8 +389,11 @@ impl ModelBundle {
             let Some(context_bars) = self.bars.get(&context) else {
                 continue;
             };
+            let context_interval = i64::try_from(context).unwrap_or(i64::MAX);
             let position = context_bars.partition_point(|candidate| {
-                candidate.timestamp + context as i64 <= execution_close
+                self.timestamp_convention
+                    .bar_end(candidate.timestamp, context_interval)
+                    <= execution_close
             });
             if position == 0 {
                 continue;
@@ -453,6 +462,12 @@ impl ModelBundle {
             });
         }
         Ok(measurements)
+    }
+
+    /// The declared canonical timestamp convention of the bundle.
+    #[must_use]
+    pub const fn timestamp_convention(&self) -> TimestampConvention {
+        self.timestamp_convention
     }
 
     /// The published events for one timeframe.
@@ -544,14 +559,14 @@ fn parse_readings(bytes: &[u8], path: &Path) -> Result<ParsedReadings, StrategyB
     for (index, row) in table.rows.iter().enumerate() {
         let timeframe_secs = table.u64(row, timeframe, index)?;
         let bar_index = table.usize(row, bar, index)?;
-        let open_time = table.i64(row, timestamp, index)?;
+        let row_timestamp = table.i64(row, timestamp, index)?;
         let series_index = u64::try_from(bar_index).map_err(|_| StrategyBundleError::Invalid {
             path: path.to_path_buf(),
             message: format!("row {} has a bar index that does not fit u64", index + 2),
         })?;
         let candle = Candle::new(
             series_index,
-            open_time,
+            row_timestamp,
             table.f64(row, open, index)?,
             table.f64(row, high, index)?,
             table.f64(row, low, index)?,
@@ -584,7 +599,7 @@ fn parse_readings(bytes: &[u8], path: &Path) -> Result<ParsedReadings, StrategyB
         bars.entry(timeframe_secs).or_default().push(BarRow {
             timeframe_secs,
             bar: bar_index,
-            timestamp: open_time,
+            timestamp: row_timestamp,
             candle,
             states,
             progression_stage: optional_state(&table, row, progression_stage, index)?,

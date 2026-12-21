@@ -10,6 +10,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+use quantrule_data::TimestampConvention;
 use serde_json::Value;
 
 /// The model bundle's provenance schema.
@@ -33,6 +34,8 @@ pub struct StageProvenance {
     pub period_from: Option<String>,
     /// The requested period end, as written.
     pub period_to: Option<String>,
+    /// The declared canonical timestamp convention.
+    pub timestamp_convention: TimestampConvention,
 }
 
 /// A provenance file could not be read or is not shaped like its contract.
@@ -122,6 +125,15 @@ pub fn load_model_bytes(bytes: &[u8], path: &Path) -> Result<StageProvenance, Pr
         .ok_or_else(|| invalid(path, "config_hash is missing or empty"))?
         .to_owned();
     let (period_from, period_to) = period(path, object.get("requested_period"))?;
+    let timestamp_convention = match object.get("timestamp_convention").and_then(Value::as_str) {
+        Some(value) => TimestampConvention::parse(value).ok_or_else(|| {
+            invalid(
+                path,
+                &format!("timestamp_convention {value:?} is not open or close"),
+            )
+        })?,
+        None => TimestampConvention::Open,
+    };
     Ok(StageProvenance {
         data_version,
         data_version_digest: optional_string(&object, "data_version_digest"),
@@ -129,6 +141,7 @@ pub fn load_model_bytes(bytes: &[u8], path: &Path) -> Result<StageProvenance, Pr
         config_id,
         period_from,
         period_to,
+        timestamp_convention,
     })
 }
 
@@ -176,6 +189,7 @@ pub fn load_stage(
         config_id,
         period_from,
         period_to,
+        timestamp_convention: TimestampConvention::Open,
     })
 }
 
