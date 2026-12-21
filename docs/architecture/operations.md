@@ -118,9 +118,9 @@ The command pair is in the [multi-host runbook](../../deploy/multi-host/README.m
 
 `restore.sh` verifies the sidecar, entry list and payload hashes before writing.
 It refuses a non-empty database or bucket without `--force` and a non-interactive
-run without `--yes`. Objects are written before rows, so an interrupted restore
-leaves unreferenced blobs rather than missing bytes; after `make reset`, restore
-before `make up`.
+run without `--yes`, and runs `db-bootstrap` on a fresh target. Objects are written
+before rows, so an interrupted restore leaves unreferenced blobs rather than
+missing bytes; after `make reset`, restore before `make up`.
 
 The mirror uses the `mc` bundled in the pinned MinIO image; v3 pins `images.minio_client`, enables versioning, and the check/lab verify the bucket, `qr_app`, the probe hash, and zero healing. HA-013 phase 3 adds `tools/object-archive.sh` (one-way, read-only source, no delete/watch/replicate) and `deploy/v3/dr.sh` (scratch or in-place lab restore, canonical digest, RPO/RTO); the 2026-11-25 in-place lab drill is `Measured`; the archive remains one-way ([backup contract](../config/2026-11-24/backup-restore.md)).
 In v3, `render` writes `pgbackrest-<host>.conf` and `pgbackrest-backup.sh`; the backup host writes the age textfile only after a real full/diff, and `BackupAgeHigh` fires when it is absent or eight days old.

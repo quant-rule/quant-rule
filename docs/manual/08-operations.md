@@ -245,7 +245,7 @@ Compose broker still uses `rabbitmqctl export_definitions`; keep that file mode
 | Command | Effect |
 |---|---|
 | `make backup` | Stops application services, dumps the four databases (one dump each), mirrors objects, writes the archive and sidecar, restarts services |
-| `make restore FILE=<archive>` | Verifies the sidecar, four-database set, and every payload, then restores into a clean stack |
+| `make restore FILE=<archive>` | Verifies the sidecar, four-database set, and every payload, runs `db-bootstrap` on a fresh target, then restores into a clean stack |
 | `tools/restore.sh <archive> --check` | Verifies the archive and four-database set without Docker or a write |
 | `tools/restore.sh <archive> --force --yes` | Explicitly replaces a non-empty stack |
 

@@ -16,12 +16,12 @@
 # looks present but cannot verify. The queue is not restored; messages are
 # rebuilt from run rows after the stack starts.
 #
-# The target must carry the fixed four-database roles that `db-bootstrap`
-# creates. The dumps record `qr_<database>_owner` as the object owner and rely
-# on that role's default privileges to grant the app role its DML rights, so
-# `pg_restore` keeps ownership and ACLs instead of stripping them. A fresh
-# `db-bootstrap` leaves the four application schemas empty; `--clean
-# --if-exists` replaces those empty schemas on a restore.
+# Restore starts Postgres and runs the idempotent `db-bootstrap` service, so a
+# fresh target gets the fixed four databases and roles. The dumps record
+# `qr_<database>_owner` as the object owner and rely on that role's default
+# privileges to grant the app role its DML rights, so `pg_restore` keeps
+# ownership and ACLs instead of stripping them. A fresh `db-bootstrap` leaves
+# the four application schemas empty; `--clean --if-exists` replaces them.
 #
 # Usage: tools/restore.sh ARCHIVE [--yes] [--force] [--check]
 #   ARCHIVE   the quantrule-*.tar.gz written by tools/backup.sh
@@ -254,6 +254,21 @@ restart_services=$(backup_quiesce)
 
 postgres_user=${QR_POSTGRES_USER:-quantrule}
 bucket=${QR_OBJECT_BUCKET:-quantrule}
+# A reset stack has Postgres but no qr_* databases or owner/app roles yet.
+# Run the idempotent bootstrap only when a database is missing, so a refused
+# restore against a populated stack does not touch its roles.
+existing_databases=$(backup_compose exec -T postgres psql -U "$postgres_user" -d postgres -tAc \
+  "SELECT count(*) FROM pg_database
+   WHERE datname IN ('qr_gateway', 'qr_catalog', 'qr_evidence', 'qr_simulation')")
+existing_databases=${existing_databases//[[:space:]]/}
+case "$existing_databases" in
+  '' | *[!0-9]*) backup_die 'cannot inspect the target databases' ;;
+esac
+if [ "$existing_databases" -ne 4 ]; then
+  backup_log 'bootstrapping the four target databases and roles'
+  backup_compose run --rm --no-deps db-bootstrap >/dev/null ||
+    backup_die 'the database bootstrap failed'
+fi
 # The four databases are separate, so a table in any of them makes the target
 # non-empty. The check is per database; pg_restore must see a clean one.
 tables=0

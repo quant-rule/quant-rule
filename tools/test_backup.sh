@@ -57,7 +57,7 @@ backup test: 2 seed qr_gateway, qr_catalog, qr_evidence, and qr_simulation rows 
 backup test: 3 snapshot every table digest and every object hash
 backup test: 4 run tools/backup.sh and verify the four dumps and the sidecar
 backup test: 5 refuse a non-interactive restore, a changed payload, a missing dump, and a non-clean target
-backup test: 6 wipe the project, run tools/restore.sh --yes, start the stack, and compare rows, objects, and the run digest
+backup test: 6 wipe the project, run tools/restore.sh --yes (which bootstraps the fresh target), start the stack, and compare rows, objects, and the run digest
 backup test: 7 databases: $BACKUP_DATABASES
 backup test: the queue is not archived; acknowledged messages stay in the quorum queues
 PREVIEW
@@ -424,12 +424,12 @@ cmp -s "$work/before/objects.txt" "$work/after-refusals/objects.txt" ||
 step 'wiping the project, bootstrapping an empty four-database stack, and restoring'
 backup_compose down -v --remove-orphans >/dev/null
 [ -z "$(backup_compose ps -q)" ] || fail 'the project still has containers after down'
-# A fresh `db-bootstrap` creates the four databases and their empty service
-# schemas. Restore must replace those empty schemas, keep the fixed owner role
-# on every restored object, and leave the app role's default grants intact;
-# otherwise the migration jobs and the services cannot use the restored rows.
+# A reset stack has no qr_* databases or roles. Restore must run the
+# idempotent db-bootstrap service itself, replace the empty service schemas,
+# keep the fixed owner role on every restored object, and leave the app role's
+# default grants intact; otherwise the migration jobs and services cannot use
+# the restored rows.
 backup_compose up -d --wait postgres minio rabbitmq >/dev/null
-backup_compose run --rm --no-deps db-bootstrap >/dev/null
 tools/restore.sh "$archive" --yes --force >/dev/null
 backup_compose up -d --wait >/dev/null
 wait_health

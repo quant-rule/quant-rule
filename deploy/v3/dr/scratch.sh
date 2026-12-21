@@ -105,7 +105,6 @@ dr_scratch_prepare() {
     od -An -N32 -tx1 /dev/urandom | tr -d ' \n'
   fi)
   DR_SCRATCH_ENV="$DR_SCRATCH_ROOT/env/compose.env"
-  chmod 600 "$DR_SCRATCH_ENV"
   {
     printf 'COMPOSE_PROJECT_NAME=%s\n' "$DR_SCRATCH_PROJECT"
     printf 'QR_IMAGE=%s\n' "$DR_SCRATCH_APP_IMAGE"

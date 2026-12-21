@@ -143,6 +143,74 @@ fn a_complete_scratch_archive_passes_the_check_mode() {
 }
 
 #[test]
+fn restore_bootstraps_a_fresh_target_before_restoring() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let directory = temp_dir();
+    let archive = write_archive(&directory, "quantrule-fresh", &payloads());
+    let bin = directory.join("bin");
+    std::fs::create_dir_all(&bin).expect("bin");
+    let docker = bin.join("docker");
+    std::fs::write(
+        &docker,
+        r#"#!/usr/bin/env bash
+set -eu
+printf '%s\n' "$*" >> "$FAKE_DOCKER_LOG"
+case "$*" in
+  *"compose version"*) exit 0 ;;
+  *"up -d --wait postgres minio"*) exit 0 ;;
+  *"ps --services --status running"*) exit 0 ;;
+  *"psql"*"pg_database"*) printf '0\n'; exit 0 ;;
+  *"psql"*"pg_catalog.pg_tables"*) printf '0\n'; exit 0 ;;
+  *"run --rm --no-deps db-bootstrap"*) exit 0 ;;
+  *"mc ls"*) printf '0\n'; exit 0 ;;
+  *"pg_restore"*) cat >/dev/null; exit 0 ;;
+  *"mc mirror"*) cat >/dev/null; exit 0 ;;
+  *) exit 0 ;;
+esac
+"#,
+    )
+    .expect("fake docker");
+    let mut permissions = std::fs::metadata(&docker).expect("metadata").permissions();
+    permissions.set_mode(0o755);
+    std::fs::set_permissions(&docker, permissions).expect("chmod");
+    let log = directory.join("docker.log");
+    let path = format!(
+        "{}:{}",
+        bin.display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
+    let output = Command::new(repo("tools/restore.sh"))
+        .arg(&archive)
+        .arg("--yes")
+        .env("PATH", path)
+        .env("FAKE_DOCKER_LOG", &log)
+        .env("COMPOSE_PROJECT_NAME", "quantrule-restore-test")
+        .output()
+        .expect("restore");
+    assert!(
+        output.status.success(),
+        "stdout={} stderr={}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("databases: 4 dumps restored"), "{stdout}");
+    let log_text = std::fs::read_to_string(&log).expect("docker log");
+    let lines: Vec<&str> = log_text.lines().collect();
+    let bootstrap = lines
+        .iter()
+        .position(|line| line.contains("run --rm --no-deps db-bootstrap"))
+        .unwrap_or_else(|| panic!("restore did not run db-bootstrap: {log_text}"));
+    let count = lines
+        .iter()
+        .position(|line| line.contains("pg_catalog.pg_tables"))
+        .unwrap_or_else(|| panic!("restore did not count tables: {log_text}"));
+    assert!(bootstrap < count, "{log_text}");
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
 fn a_partial_four_database_set_is_refused() {
     let directory = temp_dir();
     let mut payloads = payloads();
