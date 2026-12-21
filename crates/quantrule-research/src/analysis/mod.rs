@@ -362,8 +362,8 @@ pub fn evaluate(input: &AnalysisInput) -> Analysis {
     let period = period(input);
     let periods_per_year = periods_per_year(input, period.days);
     let daily = daily_returns(&input.equity);
-    let monthly = monthly_returns(&input.equity);
-    let yearly = yearly_returns(&input.equity);
+    let monthly = monthly_returns(&input.equity, input.costs.initial_cash);
+    let yearly = yearly_returns(&input.equity, input.costs.initial_cash);
     let mut builder = Builder::new();
 
     add_trade_metrics(&mut builder, input, period.days);
