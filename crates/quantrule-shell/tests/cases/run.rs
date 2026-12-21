@@ -113,13 +113,9 @@ fn run_analysis_prints_the_rich_report_and_a_stable_section_filter() {
 #[test]
 fn run_charts_extracts_the_gallery_and_writes_a_safe_index() {
     let fixture = Fixture::start();
+    fs::create_dir_all(fixture.home()).expect("the fixture home");
     let directory = fixture.home().join("charts");
-    let output = fixture.run(&[
-        "run",
-        "charts",
-        &run_id(),
-        directory.to_str().expect("the directory is UTF-8"),
-    ]);
+    let output = fixture.run_in(fixture.home(), &["run", "charts", &run_id(), "charts"]);
     assert_success(&output);
     let header = stdout(&output);
     assert!(
@@ -128,6 +124,10 @@ fn run_charts_extracts_the_gallery_and_writes_a_safe_index() {
     );
     assert!(header.contains("PROFILE              default"), "{header}");
     let text = body(&output);
+    assert!(
+        text.starts_with(&format!("run_id: {}\n", run_id())),
+        "{text}"
+    );
     assert!(text.contains("WRITTEN"), "{text}");
     assert!(text.contains("DIRECTORY"), "{text}");
     assert!(text.contains("index.html"), "{text}");
@@ -152,12 +152,10 @@ fn run_charts_leaves_no_folder_when_the_archive_is_refused() {
     let directory = fixture.home().join("refused-charts");
     let path = format!("/runs/{}/charts.zip", run_id());
     fixture.fail_next("GET", &path, 404, 1);
-    let output = fixture.run(&[
-        "run",
-        "charts",
-        &run_id(),
-        directory.to_str().expect("the directory is UTF-8"),
-    ]);
+    let output = fixture.run_in(
+        fixture.home(),
+        &["run", "charts", &run_id(), "refused-charts"],
+    );
     assert_failure(&output);
     assert!(!directory.exists(), "a refused archive left a folder");
     let leftovers: Vec<_> = fs::read_dir(fixture.home())
@@ -174,6 +172,73 @@ fn run_charts_leaves_no_folder_when_the_archive_is_refused() {
         leftovers.is_empty(),
         "a refused archive left a staging folder"
     );
+}
+
+#[test]
+fn run_charts_refuses_unsafe_target_paths_before_any_request() {
+    let fixture = Fixture::start();
+    fs::create_dir_all(fixture.home()).expect("the fixture home");
+    let absolute = fixture.home().join("absolute-charts");
+    let absolute = absolute.to_str().expect("the directory is UTF-8");
+    for target in [".", "..", "/", absolute, "nested/../charts"] {
+        let output = fixture.run_in(fixture.home(), &["run", "charts", &run_id(), target]);
+        assert_failure(&output);
+        assert!(
+            fixture.requests().is_empty(),
+            "unsafe target {target:?} reached the gateway"
+        );
+    }
+    assert!(
+        !fixture.home().join("absolute-charts").exists(),
+        "a refused absolute target was created"
+    );
+}
+
+#[test]
+fn run_charts_refuses_an_existing_non_empty_target_and_preserves_its_files() {
+    let fixture = Fixture::start();
+    fs::create_dir_all(fixture.home()).expect("the fixture home");
+    let existing = fixture.home().join("existing");
+    fs::create_dir_all(&existing).expect("the existing directory");
+    fs::write(existing.join("keep.txt"), "keep").expect("the sentinel file");
+    let output = fixture.run_in(fixture.home(), &["run", "charts", &run_id(), "existing"]);
+    assert_failure(&output);
+    assert!(
+        fixture.requests().is_empty(),
+        "an existing non-empty target reached the gateway"
+    );
+    assert_eq!(
+        fs::read_to_string(existing.join("keep.txt")).expect("the sentinel file"),
+        "keep"
+    );
+    assert!(!existing.join("index.html").exists());
+
+    let file_target = fixture.home().join("not-a-directory");
+    fs::write(&file_target, "keep").expect("the file target");
+    let output = fixture.run_in(
+        fixture.home(),
+        &["run", "charts", &run_id(), "not-a-directory"],
+    );
+    assert_failure(&output);
+    assert_eq!(
+        fs::read_to_string(&file_target).expect("the file target"),
+        "keep"
+    );
+}
+
+#[test]
+fn run_charts_accepts_an_empty_target_directory() {
+    let fixture = Fixture::start();
+    fs::create_dir_all(fixture.home()).expect("the fixture home");
+    let empty = fixture.home().join("empty-charts");
+    fs::create_dir(&empty).expect("the empty directory");
+    let output = fixture.run_in(
+        fixture.home(),
+        &["run", "charts", &run_id(), "empty-charts"],
+    );
+    assert_success(&output);
+    assert!(empty.join("index.html").is_file());
+    assert!(empty.join("equity.svg").is_file());
 }
 
 #[test]

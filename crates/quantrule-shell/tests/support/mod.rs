@@ -351,6 +351,18 @@ impl Fixture {
             .expect("the quantrule binary runs")
     }
 
+    /// Run the shell against this fixture from a chosen working directory.
+    pub fn run_in(&self, directory: &Path, args: &[&str]) -> Output {
+        Command::new(BIN)
+            .current_dir(directory)
+            .args(args)
+            .env("QUANTRULE_API_URL", self.url())
+            .env("QUANTRULE_HOME", &self.home)
+            .env_remove("QUANTRULE_PROFILE")
+            .output()
+            .expect("the quantrule binary runs")
+    }
+
     /// Run the shell with one extra environment variable.
     pub fn run_with_env(&self, args: &[&str], name: &str, value: &str) -> Output {
         Command::new(BIN)
