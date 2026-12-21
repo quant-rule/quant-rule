@@ -9,7 +9,7 @@ use quantrule_api::{
     Digest, PackProvenance, ProfileId, ReferenceKind, RunArtifactReference, RunId, RunLineage,
 };
 use quantrule_runtime::adapters::BoxFuture;
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 
 use super::{LineageError, RunLineageStore, normalize};
 
@@ -38,18 +38,14 @@ async fn visible(pool: &PgPool, profile: &ProfileId, run_id: &RunId) -> Result<b
     Ok(row.is_some())
 }
 
-async fn load(pool: &PgPool, run_id: &RunId) -> Result<Option<RunLineage>, LineageError> {
-    let header: Option<(String,)> = sqlx::query_as(
-        "SELECT to_char(recorded_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')
-           FROM runs.run_lineage WHERE run_id = $1",
-    )
-    .bind(run_id.to_string())
-    .fetch_optional(pool)
-    .await
-    .map_err(|error| LineageError::Store(error.to_string()))?;
-    let Some((recorded_at,)) = header else {
-        return Ok(None);
-    };
+/// Load the stored reference set for one run on an open connection.
+///
+/// Submission uses this inside its run transaction so it compares against the
+/// same rows it would insert, rather than reading through a second connection.
+pub(crate) async fn references_for_connection(
+    connection: &mut PgConnection,
+    run_id: &RunId,
+) -> Result<Vec<RunArtifactReference>, LineageError> {
     let rows: Vec<(String, String, String, Option<String>)> = sqlx::query_as(
         "SELECT reference_kind, reference_id, reference_hash, pack::text
            FROM runs.run_lineage_references
@@ -57,7 +53,7 @@ async fn load(pool: &PgPool, run_id: &RunId) -> Result<Option<RunLineage>, Linea
           ORDER BY reference_kind",
     )
     .bind(run_id.to_string())
-    .fetch_all(pool)
+    .fetch_all(&mut *connection)
     .await
     .map_err(|error| LineageError::Store(error.to_string()))?;
     let mut references = Vec::with_capacity(rows.len());
@@ -86,6 +82,26 @@ async fn load(pool: &PgPool, run_id: &RunId) -> Result<Option<RunLineage>, Linea
         });
     }
     references.sort_by_key(|reference| reference.kind);
+    Ok(references)
+}
+
+async fn load(pool: &PgPool, run_id: &RunId) -> Result<Option<RunLineage>, LineageError> {
+    let header: Option<(String,)> = sqlx::query_as(
+        "SELECT to_char(recorded_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')
+           FROM runs.run_lineage WHERE run_id = $1",
+    )
+    .bind(run_id.to_string())
+    .fetch_optional(pool)
+    .await
+    .map_err(|error| LineageError::Store(error.to_string()))?;
+    let Some((recorded_at,)) = header else {
+        return Ok(None);
+    };
+    let mut connection = pool
+        .acquire()
+        .await
+        .map_err(|error| LineageError::Store(error.to_string()))?;
+    let references = references_for_connection(&mut connection, run_id).await?;
     Ok(Some(RunLineage {
         run_id: run_id.clone(),
         references,

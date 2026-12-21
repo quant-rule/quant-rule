@@ -12,6 +12,8 @@ impl PgRunStore {
     ) -> BoxFuture<Result<crate::runs::SubmitOutcome, crate::runs::RunStoreError>> {
         let pool = self.pool.clone();
         Box::pin(async move {
+            let lineage = crate::lineage::normalize(run.lineage.clone())
+                .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
             let mut transaction = pool
                 .begin()
                 .await
@@ -36,39 +38,78 @@ impl PgRunStore {
             .await
             .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
             let created = inserted.rows_affected() == 1;
-            let lineage = crate::lineage::normalize(run.lineage.clone())
+            // Serialise concurrent submissions for this run on the run row, so
+            // compare-and-insert lineage cannot race another submitter.
+            sqlx::query("SELECT run_id FROM runs.runs WHERE run_id = $1 FOR UPDATE")
+                .bind(run.run_id.to_string())
+                .fetch_one(&mut *transaction)
+                .await
                 .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
-            if created && !lineage.is_empty() {
-                sqlx::query(
+            let header: Option<(String,)> = sqlx::query_as(
+                "SELECT recorded_at::text FROM runs.run_lineage
+                  WHERE run_id = $1 FOR UPDATE",
+            )
+            .bind(run.run_id.to_string())
+            .fetch_optional(&mut *transaction)
+            .await
+            .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+            if header.is_some() {
+                let stored = crate::lineage::postgres::references_for_connection(
+                    &mut transaction,
+                    &run.run_id,
+                )
+                .await
+                .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+                if stored != lineage {
+                    return Err(crate::runs::RunStoreError(
+                        crate::lineage::LineageError::Conflict.to_string(),
+                    ));
+                }
+            } else if !lineage.is_empty() {
+                let inserted_header = sqlx::query(
                     "INSERT INTO runs.run_lineage (run_id, recorded_at)
-                     VALUES ($1, $2::timestamptz) ON CONFLICT DO NOTHING",
+                     VALUES ($1, $2::timestamptz) ON CONFLICT (run_id) DO NOTHING",
                 )
                 .bind(run.run_id.to_string())
                 .bind(&run.submitted_at)
                 .execute(&mut *transaction)
                 .await
                 .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
-                for reference in &lineage {
-                    let pack = reference
-                        .pack
-                        .as_ref()
-                        .map(serde_json::to_string)
-                        .transpose()
+                if inserted_header.rows_affected() == 1 {
+                    for reference in &lineage {
+                        let pack = reference
+                            .pack
+                            .as_ref()
+                            .map(serde_json::to_string)
+                            .transpose()
+                            .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+                        sqlx::query(
+                            "INSERT INTO runs.run_lineage_references
+                                 (run_id, reference_kind, reference_id, reference_hash, pack)
+                             VALUES ($1, $2, $3, $4, $5::jsonb)
+                             ON CONFLICT DO NOTHING",
+                        )
+                        .bind(run.run_id.to_string())
+                        .bind(reference.kind.code())
+                        .bind(reference.id.to_string())
+                        .bind(reference.hash.to_string())
+                        .bind(pack)
+                        .execute(&mut *transaction)
+                        .await
                         .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
-                    sqlx::query(
-                        "INSERT INTO runs.run_lineage_references
-                             (run_id, reference_kind, reference_id, reference_hash, pack)
-                         VALUES ($1, $2, $3, $4, $5::jsonb)
-                         ON CONFLICT DO NOTHING",
+                    }
+                } else {
+                    let stored = crate::lineage::postgres::references_for_connection(
+                        &mut transaction,
+                        &run.run_id,
                     )
-                    .bind(run.run_id.to_string())
-                    .bind(reference.kind.code())
-                    .bind(reference.id.to_string())
-                    .bind(reference.hash.to_string())
-                    .bind(pack)
-                    .execute(&mut *transaction)
                     .await
                     .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+                    if stored != lineage {
+                        return Err(crate::runs::RunStoreError(
+                            crate::lineage::LineageError::Conflict.to_string(),
+                        ));
+                    }
                 }
             }
             if created {
