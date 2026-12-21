@@ -18,6 +18,10 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Security
+
+- The derived Patroni image runs as the non-root `postgres` user with an explicit `/bin/sh -c` entrypoint, and the rendered unit executes its secret-export wrapper; `.dockerignore` and the build-context checker exclude multi-host rendered `env`, `secrets.env`, and `pki` paths.
+
 ### Fixed
 
 - `run charts` refuses absolute, `.`, `..`, traversal, symlink, file, and non-empty directory targets before any gateway request, extracts through a fresh staging directory, and prints the run id in human output.

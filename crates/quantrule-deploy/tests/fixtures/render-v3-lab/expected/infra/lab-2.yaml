@@ -300,12 +300,13 @@ services:
   patroni:
     command:
       -
+        "set -eu\numask 077\nexport PATRONI_SUPERUSER_PASSWORD=\"$$(cat /run/secrets/postgres_superuser_password)\"\nexport PATRONI_REPLICATION_PASSWORD=\"$$(cat /run/secrets/patroni_replication_password)\"\nexport PATRONI_REWIND_PASSWORD=\"$$(cat /run/secrets/patroni_rewind_password)\"\nexport PATRONI_RESTAPI_PASSWORD=\"$$(cat /run/secrets/patroni_rest_password)\"\nif [ -f /run/secrets/pgbackrest_cipher_pass ]; then\nexport PGBACKREST_REPO1_CIPHER_PASS=\"$$(cat /run/secrets/pgbackrest_cipher_pass)\"\nfi\nif [ -f /run/secrets/pgbackrest_s3_access_key ]; then\nexport PGBACKREST_REPO1_S3_KEY=\"$$(cat /run/secrets/pgbackrest_s3_access_key)\"\nexport PGBACKREST_REPO1_S3_KEY_SECRET=\"$$(cat /run/secrets/pgbackrest_s3_secret_key)\"\nfi\nexec patroni /etc/patroni/patroni.yml"
+    container_name: "quantrule-patroni-lab-2"
+    entrypoint:
+      -
         "/bin/sh"
       -
         "-c"
-      -
-        "set -eu\numask 077\nexport PATRONI_SUPERUSER_PASSWORD=\"$$(cat /run/secrets/postgres_superuser_password)\"\nexport PATRONI_REPLICATION_PASSWORD=\"$$(cat /run/secrets/patroni_replication_password)\"\nexport PATRONI_REWIND_PASSWORD=\"$$(cat /run/secrets/patroni_rewind_password)\"\nexport PATRONI_RESTAPI_PASSWORD=\"$$(cat /run/secrets/patroni_rest_password)\"\nif [ -f /run/secrets/pgbackrest_cipher_pass ]; then\nexport PGBACKREST_REPO1_CIPHER_PASS=\"$$(cat /run/secrets/pgbackrest_cipher_pass)\"\nfi\nif [ -f /run/secrets/pgbackrest_s3_access_key ]; then\nexport PGBACKREST_REPO1_S3_KEY=\"$$(cat /run/secrets/pgbackrest_s3_access_key)\"\nexport PGBACKREST_REPO1_S3_KEY_SECRET=\"$$(cat /run/secrets/pgbackrest_s3_secret_key)\"\nfi\nexec patroni /etc/patroni/patroni.yml"
-    container_name: "quantrule-patroni-lab-2"
     image: "ghcr.io/quant-rule/patroni-pgbackrest@sha256:ffbf6f5298ec083505b31ebe962c70c32d791050d21c328a401f31c1cbe927a5"
     logging:
       driver: "json-file"

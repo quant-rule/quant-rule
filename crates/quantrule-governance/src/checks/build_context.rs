@@ -12,7 +12,15 @@ use std::path::{Component, Path, PathBuf};
 use crate::report::Diagnostic;
 
 /// The local secret and PKI trees that must never enter the build context.
-const PRIVATE_CONTEXT_PATHS: [&str; 4] = ["secrets", "pki", "deploy/v3/secrets", "deploy/v3/pki"];
+const PRIVATE_CONTEXT_PATHS: [&str; 7] = [
+    "secrets",
+    "pki",
+    "deploy/v3/secrets",
+    "deploy/v3/pki",
+    "deploy/multi-host/env",
+    "deploy/multi-host/secrets.env",
+    "deploy/multi-host/pki",
+];
 
 /// Check every embedded source path against the Dockerfile context, and check
 /// that the ignore file excludes the local secret and PKI trees.
@@ -239,7 +247,7 @@ mod tests {
         fs::write(root.join("Dockerfile"), dockerfile).expect("dockerfile");
         fs::write(
             root.join(".dockerignore"),
-            "secrets\npki\ndeploy/v3/secrets\ndeploy/v3/pki\n",
+            "secrets\npki\ndeploy/v3/secrets\ndeploy/v3/pki\ndeploy/multi-host/env\ndeploy/multi-host/secrets.env\ndeploy/multi-host/pki\n",
         )
         .expect("dockerignore");
         fs::write(
@@ -286,12 +294,20 @@ mod tests {
         );
         fs::write(root.join(".dockerignore"), "secrets\npki\n").expect("dockerignore");
         let diagnostics = check(&root);
-        assert!(
-            diagnostics
-                .iter()
-                .any(|diagnostic| diagnostic.message.contains("deploy/v3/secrets")),
-            "{diagnostics:?}"
-        );
+        for required in [
+            "deploy/v3/secrets",
+            "deploy/v3/pki",
+            "deploy/multi-host/env",
+            "deploy/multi-host/secrets.env",
+            "deploy/multi-host/pki",
+        ] {
+            assert!(
+                diagnostics
+                    .iter()
+                    .any(|diagnostic| diagnostic.message.contains(required)),
+                "{required}: {diagnostics:?}"
+            );
+        }
     }
 
     #[test]

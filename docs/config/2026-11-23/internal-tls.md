@@ -91,7 +91,8 @@ every mounted copy until the stack restarts.
 
 The Compose `pki-init` one-shot runs as root, copies each mounted certificate
 into a named volume owned by the service UID, keeps the key at 0600, and exits.
-PostgreSQL, RabbitMQ and MinIO still start as their stock non-root users. The
+PostgreSQL, RabbitMQ, MinIO, and the derived Patroni image start as their stock
+non-root users; the Patroni unit runs its wrapper through `/bin/sh -c`. The
 database is never run as root and a Postgres key is never chmod-ed to 0644.
 
 ## 4. PostgreSQL
