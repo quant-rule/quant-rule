@@ -150,7 +150,7 @@ report. `secrets/manifest.json` records the scope, never the value.
 
 The pinned `batonogov/patroni-docker@sha256:0de7…` base has no pgBackRest.
 `deploy/v3/images/patroni/Dockerfile` installs `pgbackrest` with
-`--no-install-recommends`, keeps the upstream entrypoint, and carries the OCI
+`--no-install-recommends`, returns to `USER postgres`, replaces the inherited entrypoint with `/bin/sh -c`, and carries the OCI
 labels plus the base name and digest. `deploy/v3/images/patroni/build.sh`:
 
 - requires the base locally and never pulls or pushes; builds the local
@@ -218,7 +218,7 @@ selector. `tools/stateful.sh copy` copies the manifest, script, configs, and
 secrets; `manifest_hosts` adds `backup.host` even when it owns no stateful unit.
 `render.json` lists every file, and stale `pgbackrest-*` files are removed.
 
-The Patroni unit mounts the config, passphrase, and S3 files; the command exports
+The Patroni unit mounts the config, passphrase, and S3 files; its `/bin/sh -c` entrypoint executes the command that exports
 `PGBACKREST_REPO1_CIPHER_PASS` and, when present, the two S3 variables. The S3 CA
 is mounted from its absolute path when it is not `/etc/quantrule/pki/ca.crt`. The
 unit publishes no port and keeps its data under `/srv/quantrule/patroni/data`.

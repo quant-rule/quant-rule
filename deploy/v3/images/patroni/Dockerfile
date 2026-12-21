@@ -22,6 +22,10 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && pgbackrest version
 
-# The upstream entrypoint and default user are preserved. The unit supplies
-# `PATRONI_*` and `PGBACKREST_*` values from mode-600 files at runtime; none is
-# baked into this image.
+# Return to the stock non-root postgres user and replace the inherited Patroni
+# entrypoint so the rendered unit's shell wrapper is executed as the command.
+# The unit supplies `PATRONI_*` and `PGBACKREST_*` values from mode-600 files
+# at runtime; none is baked into this image.
+USER postgres
+ENTRYPOINT ["/bin/sh", "-c"]
+CMD ["exec patroni /etc/patroni/config.yml"]

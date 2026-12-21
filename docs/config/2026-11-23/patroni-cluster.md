@@ -190,9 +190,9 @@ attach to it, so they cannot start before it exists.
 `umask 077`, `mkdir -p`, `cat > target`, and `chmod`. The secret value is on
 standard input; the command line contains only the target path. It creates the
 `/srv/quantrule/patroni` and `/srv/quantrule/etcd` data directories; the pinned
-images must be able to write them (a root supervisor, or the operator chowns
-them to the image user). The tool never removes a stack, volume, secret, config,
-node, or service.
+images must be able to write them (the operator chowns them to the image user;
+the Patroni unit runs the non-root `postgres` image through its `/bin/sh -c`
+wrapper). The tool never removes a stack, volume, secret, config, node, or service.
 
 `tools/queue-definitions.sh export` runs after `queue-bootstrap` and stores the
 stripped topology; verify/import/retention and the broker-loss lab are in

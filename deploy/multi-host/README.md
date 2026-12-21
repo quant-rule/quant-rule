@@ -85,7 +85,7 @@ first validation. The token must be at least 32 characters; the passwords at
 least 16 and not a template marker. The example descriptor enables
 `auth.gateway_token`, so the token is mandatory.
 
-`env/`, `env/secrets/` and `env/pki/` are ignored by Git. The renderer copies
+`env/`, `env/secrets/` and `env/pki/` are ignored by Git and by the Docker build context (`.dockerignore` excludes `deploy/multi-host/env`, `deploy/multi-host/secrets.env`, and `deploy/multi-host/pki`). The renderer copies
 the three CA bundles into `env/pki/` and writes one env file per service, one
 `<service>-migrate.env` for each database-owning service, and `infra.env`; every application env file carries `QR_IMAGE`, `QR_IMAGE_DIGEST`,
 `QR_BIND_IP`, `QR_BIND_PORT`, `QR_BIND`, `QR_PROFILE=server`, the non-secret
