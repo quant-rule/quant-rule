@@ -10,7 +10,10 @@ use std::sync::{Arc, Mutex};
 use quantrule_api::{NotificationPreferences, SessionKind};
 use quantrule_runtime::adapters::BoxFuture;
 
-use super::model::{LoginGrant, LoginRecord, SessionGrant, SessionRecord, UserRecord};
+use super::model::{
+    LoginGrant, LoginRecord, MAX_EMAIL_ATTEMPTS, MAX_LOGIN_ATTEMPTS, SessionGrant, SessionRecord,
+    UserRecord,
+};
 
 /// Why an account store operation failed.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -341,7 +344,7 @@ impl AuthStore for MemoryAuthStore {
                 };
                 let matches = login.code_hash == hash;
                 login.attempts = login.attempts.saturating_add(1);
-                if matches && login.attempts <= 5 {
+                if matches && login.attempts <= MAX_LOGIN_ATTEMPTS {
                     login.consumed_at = Some(now.clone());
                     let grant = LoginGrant {
                         login_id: id.clone(),
@@ -351,7 +354,7 @@ impl AuthStore for MemoryAuthStore {
                     inner.logins.insert(id, login);
                     return Ok(Some(grant));
                 }
-                if login.attempts >= 5 {
+                if login.attempts >= MAX_LOGIN_ATTEMPTS {
                     login.consumed_at = Some(now.clone());
                 }
                 inner.logins.insert(id, login);
@@ -665,7 +668,7 @@ impl AuthStore for MemoryAuthStore {
                         .claimed_at
                         .as_deref()
                         .is_none_or(|claimed| claimed < stale_before.as_str());
-                if row.attempts < 5 && (row.status == "failed" || stale_pending) {
+                if row.attempts < MAX_EMAIL_ATTEMPTS && (row.status == "failed" || stale_pending) {
                     row.email_id = email_id;
                     row.status = "pending".to_owned();
                     row.attempts = row.attempts.saturating_add(1);
@@ -763,5 +766,4 @@ pub fn parse_session_kind(value: &str) -> SessionKind {
 }
 
 #[cfg(test)]
-#[path = "store_tests.rs"]
 mod tests;

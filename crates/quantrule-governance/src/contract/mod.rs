@@ -266,7 +266,7 @@ fn artifacts(root: &Path, value: &Value) -> Result<Vec<Artifact>, String> {
     let mut artifacts = vec![
         Artifact {
             path: RUST_PATH,
-            contents: render::generated_rust(value, &hash)?,
+            contents: render::generated_rust(value)?,
         },
         Artifact {
             path: TS_PATH,

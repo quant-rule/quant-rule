@@ -379,8 +379,7 @@ fn a_stale_generated_artifact_is_rejected() {
 #[test]
 fn the_generated_rust_file_compiles() {
     let value = contract();
-    let hash = contract_hash(&value).expect("hash");
-    let source = render::generated_rust(&value, &hash).expect("rust");
+    let source = render::generated_rust(&value).expect("rust");
     let temp = temp_root("rust");
     let path = temp.join("generated.rs");
     fs::write(&path, source).expect("rust source");
@@ -484,13 +483,13 @@ fn the_legacy_surface_projects_every_command() {
 }
 
 #[test]
-fn the_hash_file_and_generated_tables_embed_the_same_hash() {
+fn the_hash_file_and_typescript_embed_the_same_hash() {
     let value = contract();
     let hash = contract_hash(&value).expect("hash");
-    let rust = render::generated_rust(&value, &hash).expect("rust");
+    let rust = render::generated_rust(&value).expect("rust");
     let ts = render::generated_ts(&value, &hash).expect("ts");
     let hash_file = render::client_contract_hash(&hash);
-    assert!(rust.contains(&hash));
+    assert!(!rust.contains("CONTRACT_HASH"));
     assert!(ts.contains(&hash));
     assert!(hash_file.contains(&hash));
 }

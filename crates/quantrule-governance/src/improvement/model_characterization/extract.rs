@@ -345,7 +345,10 @@ pub(super) fn extract_cell_with_bars(
             continue;
         };
         let entry_year = year_from_timestamp(entry.timestamp);
-        let end = slice.last().expect("window is non-empty");
+        let Some(end) = slice.last() else {
+            purged += 1;
+            continue;
+        };
         if year_from_timestamp(end.timestamp) != entry_year {
             purged += 1;
             continue;

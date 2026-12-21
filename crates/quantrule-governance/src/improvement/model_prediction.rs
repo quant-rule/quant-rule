@@ -7,8 +7,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value, json};
 
 use super::{model_eval, store};
-use crate::research::eval;
-use crate::research::random::Random;
+use crate::research::eval as research_eval;
 use crate::research::stats::inverse_normal_cdf;
 
 const SCHEMA: &str = "quantrule.model-prediction/v1";
@@ -23,6 +22,8 @@ const PARTITIONS: [&str; 7] = [
     "portfolio_holdout",
 ];
 
+mod eval;
+mod eval_metrics;
 mod output;
 
 #[derive(Clone)]
@@ -329,8 +330,8 @@ fn parse<T: std::str::FromStr>(
 
 fn resolved_control_draws(args: &Args, corrected_alpha: f64) -> (usize, usize) {
     (
-        eval::control_draws(args.random_draws, corrected_alpha),
-        eval::control_draws(args.shuffle_draws, corrected_alpha),
+        research_eval::control_draws(args.random_draws, corrected_alpha),
+        research_eval::control_draws(args.shuffle_draws, corrected_alpha),
     )
 }
 
@@ -716,8 +717,13 @@ fn grade(
     ("A".to_owned(), true, criteria)
 }
 
-// The remaining helpers are split into the evaluator submodule.
-include!("model_prediction/eval_body.inc");
+pub(super) use self::eval::load_state_gate;
+use self::eval::{
+    base_statistics, outcome_for, parse_split, read_predictions, read_readings, state_matches_for,
+    validate_state_columns, year_of,
+};
+pub(super) use self::eval_metrics::state_matches_csv;
+use self::eval_metrics::{evaluate_metrics, event_predictions, reading_predictions};
 
 fn read_provenance(path: &Option<PathBuf>) -> Value {
     path.as_ref()

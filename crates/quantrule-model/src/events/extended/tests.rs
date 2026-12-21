@@ -972,8 +972,6 @@ fn a_confirmed_pivot_breaks_the_current_level() {
     );
 }
 
-#[path = "tests_fibonacci.rs"]
 mod fibonacci;
 
-#[path = "tests_audit.rs"]
 mod audit;

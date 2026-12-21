@@ -724,5 +724,4 @@ fn unit_text(descriptor: &Descriptor, out: Option<&Path>, host: &str) -> Result<
 }
 
 #[cfg(test)]
-#[path = "backup_tests.rs"]
 mod tests;

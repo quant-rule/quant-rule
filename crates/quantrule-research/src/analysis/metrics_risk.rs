@@ -1,6 +1,11 @@
 //! Risk and risk-adjusted metric rows for the derived analysis.
 
-use super::*;
+use super::benchmark::{aligned_benchmark, capture, paired, regression};
+use super::statistics::{
+    Finite, correlation, historical_cvar, historical_var, longest_underwater,
+    max_drawdown_currency, max_exposure, mean, recovery_days, stdev,
+};
+use super::{AnalysisInput, Builder, MonthlyReturn, RISK_FREE_RATE, period, periods_per_year};
 
 pub(super) fn add_risk_metrics(
     builder: &mut Builder,

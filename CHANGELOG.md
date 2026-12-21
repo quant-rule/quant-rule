@@ -18,6 +18,10 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Changed
+
+- Whole-project refactor: split oversized modules along capability seams, made the artifact-column contract registry-checked, extended the file-size gate to non-generated browser source, moved SVG chart rendering out of the research analysis module, and removed the shell contract dead-code allowance and unused generated fields. No command, artifact, numeric, or browser behavior changed.
+
 ## [2.3.0] - 2026-12-21
 
 ### Added

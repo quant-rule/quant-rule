@@ -14,7 +14,7 @@ use axum::extract::{Path, State};
 use axum::http::{HeaderMap, HeaderValue, header};
 use axum::response::Response;
 use quantrule_api::{ErrorCode, RunChartManifest, RunChartRef, RunState};
-use quantrule_research::analysis::svg;
+use quantrule_research::chart;
 use serde_json::Value;
 
 use crate::routes::{ApiFailure, failure, request_profile};
@@ -294,7 +294,7 @@ fn manifest(data: &Data) -> Vec<RunChartRef> {
         .collect()
 }
 
-fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
+fn render(data: &Data, chart: &str) -> Option<chart::Svg> {
     let source = "QuantRule · published run artifacts · derived evaluation, not evidence";
     let equity_points = data
         .equity
@@ -331,28 +331,28 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
                 })
                 .unwrap_or_default();
             let mut series = vec![
-                ("Equity", equity_points.as_slice(), svg::color("info")),
-                ("Peak", peak_points.as_slice(), svg::color("neutral")),
+                ("Equity", equity_points.as_slice(), chart::color("info")),
+                ("Peak", peak_points.as_slice(), chart::color("neutral")),
             ];
             if !benchmark_points.is_empty() {
                 series.push((
                     "Benchmark",
                     benchmark_points.as_slice(),
-                    svg::color("evaluation"),
+                    chart::color("evaluation"),
                 ));
             }
-            Some(svg::multi_line(
+            Some(chart::multi_line(
                 "Equity",
                 "Published equity, running peak, and the benchmark normalized to the first equity point.",
                 &series,
                 source,
             ))
         }
-        "drawdown" => Some(svg::line(
+        "drawdown" => Some(chart::line(
             "Drawdown",
             "Published drawdown from the running equity peak.",
             &drawdown_points,
-            svg::color("negative"),
+            chart::color("negative"),
             source,
         )),
         "monthly_returns" => {
@@ -366,12 +366,12 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
                 .filter_map(|(_, _, value)| *value)
                 .collect::<Vec<_>>();
             (!values.is_empty()).then(|| {
-                svg::bars(
+                chart::bars(
                     "Monthly returns",
                     "Return per UTC calendar month.",
                     &labels,
                     &values,
-                    svg::color("positive"),
+                    chart::color("positive"),
                     source,
                 )
             })
@@ -387,12 +387,12 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
                 .filter_map(|(_, value)| *value)
                 .collect::<Vec<_>>();
             (!values.is_empty()).then(|| {
-                svg::bars(
+                chart::bars(
                     "Yearly returns",
                     "Return per UTC calendar year.",
                     &labels,
                     &values,
-                    svg::color("positive"),
+                    chart::color("positive"),
                     source,
                 )
             })
@@ -404,12 +404,12 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
                 .map(|trade| trade.net_pnl)
                 .collect::<Vec<_>>();
             (!values.is_empty()).then(|| {
-                svg::histogram(
+                chart::histogram(
                     "Trade net P&L",
                     "Distribution of net P&L per closed trade.",
                     &values,
                     12,
-                    svg::color("positive"),
+                    chart::color("positive"),
                     source,
                 )
             })
@@ -421,12 +421,12 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
                 .filter_map(|trade| trade.return_fraction)
                 .collect::<Vec<_>>();
             (!values.is_empty()).then(|| {
-                svg::histogram(
+                chart::histogram(
                     "Trade return",
                     "Distribution of return fraction per closed trade.",
                     &values,
                     12,
-                    svg::color("evaluation"),
+                    chart::color("evaluation"),
                     source,
                 )
             })
@@ -443,11 +443,11 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
                 })
                 .collect::<Vec<_>>();
             (!points.is_empty()).then(|| {
-                svg::line(
+                chart::line(
                     "Cumulative trade P&L",
                     "Closed-trade net P&L accumulated in portfolio order.",
                     &points,
-                    svg::color("positive"),
+                    chart::color("positive"),
                     source,
                 )
             })
@@ -461,11 +461,11 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
                 .map(|(index, point)| (index as f64, point.position_value / point.equity))
                 .collect::<Vec<_>>();
             (!points.is_empty()).then(|| {
-                svg::line(
+                chart::line(
                     "Exposure",
                     "Signed position value divided by equity.",
                     &points,
-                    svg::color("evaluation"),
+                    chart::color("evaluation"),
                     source,
                 )
             })
@@ -495,7 +495,7 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
                 })
                 .collect::<Vec<_>>();
             (!points.is_empty()).then(|| {
-                svg::line(
+                chart::line(
                     if chart == "rolling_sharpe" {
                         "Rolling Sharpe"
                     } else {
@@ -503,7 +503,7 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
                     },
                     "Thirty-observation rolling window, annualized from the observed frequency.",
                     &points,
-                    svg::color(if chart == "rolling_sharpe" {
+                    chart::color(if chart == "rolling_sharpe" {
                         "evaluation"
                     } else {
                         "negative"
@@ -534,12 +534,16 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
                 .enumerate()
                 .map(|(index, candle)| (index as f64, candle.close * factor))
                 .collect::<Vec<_>>();
-            Some(svg::multi_line(
+            Some(chart::multi_line(
                 "Benchmark",
                 "Strategy equity against the execution-timeframe close, both normalized to the first equity point.",
                 &[
-                    ("Strategy", strategy.as_slice(), svg::color("info")),
-                    ("Buy and hold", benchmark.as_slice(), svg::color("neutral")),
+                    ("Strategy", strategy.as_slice(), chart::color("info")),
+                    (
+                        "Buy and hold",
+                        benchmark.as_slice(),
+                        chart::color("neutral"),
+                    ),
                 ],
                 source,
             ))
@@ -557,12 +561,12 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
                 .collect::<Vec<_>>();
             let values = counts.values().copied().collect::<Vec<_>>();
             (!values.is_empty()).then(|| {
-                svg::bars(
+                chart::bars(
                     "Trade frequency",
                     "Closed trades by entry month.",
                     &labels,
                     &values,
-                    svg::color("info"),
+                    chart::color("info"),
                     source,
                 )
             })
@@ -581,12 +585,12 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
                 metrics.funding_paid,
                 metrics.funding_received,
             ];
-            Some(svg::bars(
+            Some(chart::bars(
                 "Cost breakdown",
                 "Published execution and funding costs.",
                 &labels,
                 &values,
-                svg::color("cost"),
+                chart::color("cost"),
                 source,
             ))
         }
@@ -601,12 +605,12 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
                 .filter_map(|trade| trade.return_fraction)
                 .collect::<Vec<_>>();
             let (p05, p50, p95, _) = quantrule_research::analysis::monte_carlo_quantiles(&returns)?;
-            Some(svg::bars(
+            Some(chart::bars(
                 "Monte Carlo final return",
                 "Seeded trade-order reshuffle, 5000 paths: p05, p50, p95.",
                 &["p05".to_owned(), "p50".to_owned(), "p95".to_owned()],
                 &[p05, p50, p95],
-                svg::color("evaluation"),
+                chart::color("evaluation"),
                 source,
             ))
         }
@@ -618,12 +622,12 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
                 .collect::<Vec<_>>();
             let values = regimes.iter().map(|(_, value)| *value).collect::<Vec<_>>();
             (!values.is_empty()).then(|| {
-                svg::bars(
+                chart::bars(
                     "Regime performance",
                     "Strategy return by trailing regime class.",
                     &labels,
                     &values,
-                    svg::color("positive"),
+                    chart::color("positive"),
                     source,
                 )
             })

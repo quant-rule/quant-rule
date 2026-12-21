@@ -849,5 +849,4 @@ pub struct ImprovementRunDetailView {
 }
 
 #[cfg(test)]
-#[path = "improvement_tests.rs"]
 mod tests;

@@ -24,5 +24,5 @@ pub mod profile;
 mod report_email;
 pub mod server;
 mod signal_proxy;
-pub mod static_files;
+mod static_files;
 pub mod token;
