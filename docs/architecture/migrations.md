@@ -100,6 +100,11 @@ The evidence terminal-email migration (30) widens the outbox routing-key check
 to admit `run.finalized`; migration 31 drops the original auto-named check that
 still rejected the new key. Old rows and the previous image remain valid.
 
+The evidence reconciliation-marks migration (43) adds
+`runs.profile_reconcile_marks` keyed by `(profile_id, kind, record_key)`;
+the legacy global table and rows stay untouched for rollback, and the next
+sweep re-registers references idempotently per profile.
+
 ## 5. Operator runbook
 
 Keep the old gateway, old image, old rendered environment, and old volumes until

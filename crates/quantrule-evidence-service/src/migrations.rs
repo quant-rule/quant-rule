@@ -190,6 +190,11 @@ pub fn available() -> Vec<Migration> {
             name: "programme-search-space-v4",
             sql: include_str!("../migrations/0042_programme_search_space_v4.sql"),
         },
+        Migration {
+            version: 43,
+            name: "profile-scoped-reconcile-marks",
+            sql: include_str!("../migrations/0043_profile_scoped_reconcile_marks.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -234,7 +239,7 @@ mod tests {
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
             vec![
                 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-                31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42
+                31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43
             ]
         );
     }
@@ -260,7 +265,7 @@ mod tests {
             versions,
             vec![
                 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-                30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42
+                30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43
             ]
         );
     }
@@ -424,6 +429,32 @@ mod tests {
             migration.sql.contains("research.retention_events"),
             "migration 23 must seed from erased ids"
         );
+    }
+
+    #[test]
+    fn the_profile_scoped_reconcile_marks_migration_is_registered() {
+        let available = available();
+        let migration = available
+            .iter()
+            .find(|migration| migration.version == 43)
+            .expect("migration 43");
+        assert_eq!(migration.name, "profile-scoped-reconcile-marks");
+        for fragment in [
+            "CREATE TABLE IF NOT EXISTS runs.profile_reconcile_marks",
+            "PRIMARY KEY (profile_id, kind, record_key)",
+            "profile_reconcile_marks_profile_kind_idx",
+        ] {
+            assert!(
+                migration.sql.contains(fragment),
+                "migration 43 must name {fragment}"
+            );
+        }
+        for destructive in ["DROP ", "DELETE ", "ALTER "] {
+            assert!(
+                !migration.sql.contains(destructive),
+                "migration 43 must stay additive for rollback compatibility"
+            );
+        }
     }
 
     #[test]

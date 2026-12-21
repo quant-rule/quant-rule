@@ -248,9 +248,11 @@ pub trait StageStore: Send + Sync {
         limit: usize,
     ) -> BoxFuture<Result<Vec<StageDatasetReference>, StageStoreError>>;
 
-    /// Record one reference as registered, so the next pass skips it.
+    /// Record one reference as registered for a profile, so the next pass
+    /// skips it.
     fn mark_reconciled(
         &self,
+        profile: ProfileId,
         kind: &str,
         record_key: String,
     ) -> BoxFuture<Result<(), StageStoreError>>;

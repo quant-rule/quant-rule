@@ -920,11 +920,10 @@ impl StageStore for PgStageStore {
                 "SELECT s.profile_id, r.stage_run_id, r.data_version
                    FROM stage.submissions s
                    JOIN stage.runs r ON r.stage_run_id = s.stage_run_id
-                  WHERE NOT EXISTS (
-                        SELECT 1 FROM runs.reconcile_registered m
-                         WHERE m.kind = 'stage'
-                           AND m.record_key = r.stage_run_id
-                  )
+                  WHERE NOT EXISTS (SELECT 1 FROM runs.profile_reconcile_marks m
+                         WHERE m.profile_id = s.profile_id
+                           AND m.kind = 'stage'
+                           AND m.record_key = r.stage_run_id)
                   ORDER BY s.profile_id, r.stage_run_id
                   LIMIT $1",
             )
@@ -956,17 +955,20 @@ impl StageStore for PgStageStore {
 
     fn mark_reconciled(
         &self,
+        profile: ProfileId,
         kind: &str,
         record_key: String,
     ) -> BoxFuture<Result<(), StageStoreError>> {
         let pool = self.pool.clone();
+        let profile = profile.as_str().to_owned();
         let kind = kind.to_owned();
         Box::pin(async move {
             sqlx::query(
-                "INSERT INTO runs.reconcile_registered (kind, record_key)
-                 VALUES ($1, $2)
-                 ON CONFLICT (kind, record_key) DO NOTHING",
+                "INSERT INTO runs.profile_reconcile_marks (profile_id, kind, record_key)
+                 VALUES ($1, $2, $3)
+                 ON CONFLICT (profile_id, kind, record_key) DO NOTHING",
             )
+            .bind(&profile)
             .bind(&kind)
             .bind(&record_key)
             .execute(&pool)

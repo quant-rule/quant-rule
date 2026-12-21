@@ -36,7 +36,7 @@ struct MemoryState {
     notifications: BTreeMap<String, MemoryNotification>,
     artifact_references: BTreeMap<(String, String, String), StageArtifactReferenceKind>,
     next_event_id: i64,
-    reconcile_marks: BTreeSet<(String, String)>,
+    reconcile_marks: BTreeSet<(String, String, String)>,
 }
 
 #[derive(Debug, Clone)]
@@ -617,6 +617,7 @@ impl StageStore for MemoryStages {
                     break;
                 }
                 if state.reconcile_marks.contains(&(
+                    profile.clone(),
                     crate::reconcile::STAGE_MARK.to_owned(),
                     stage_run_id.clone(),
                 )) {
@@ -646,6 +647,7 @@ impl StageStore for MemoryStages {
 
     fn mark_reconciled(
         &self,
+        profile: ProfileId,
         kind: &str,
         record_key: String,
     ) -> BoxFuture<Result<(), StageStoreError>> {
@@ -653,7 +655,9 @@ impl StageStore for MemoryStages {
         let kind = kind.to_owned();
         Box::pin(async move {
             let mut state = lock(&inner)?;
-            state.reconcile_marks.insert((kind, record_key));
+            state
+                .reconcile_marks
+                .insert((profile.as_str().to_owned(), kind, record_key));
             Ok(())
         })
     }

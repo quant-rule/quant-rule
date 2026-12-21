@@ -32,6 +32,9 @@ pub const RECONCILE_BATCH: usize = 200;
 pub const RUN_MARK: &str = "run";
 /// The reconciler's durable-mark category for run stage citations.
 pub const RUN_CITATION_MARK: &str = "run-citation";
+/// The reconciler's durable-mark category for run stage citations that cannot
+/// be registered and are terminal.
+pub const RUN_CITATION_SKIPPED_MARK: &str = "run-citation-skipped";
 /// The reconciler's durable-mark category for research datasets.
 pub const RESEARCH_MARK: &str = "research";
 /// The reconciler's durable-mark category for stage datasets.
@@ -62,14 +65,14 @@ pub async fn register_all(
         .map_err(|error| format!("the run reference scan failed: {error}"))?
     {
         data.register_dataset_reference(
-            row.profile,
+            row.profile.clone(),
             row.data_version,
             format!("run:{}", row.run_id),
             DatasetReferenceKind::Run,
         )
         .await
         .map_err(|error| format!("the run reference registration failed: {error}"))?;
-        runs.mark_reconciled(RUN_MARK, row.run_id.to_string())
+        runs.mark_reconciled(row.profile, RUN_MARK, row.run_id.to_string())
             .await
             .map_err(|error| format!("the run reference mark failed: {error}"))?;
         registered += 1;
@@ -89,11 +92,18 @@ pub async fn register_all(
             .map_err(|error| format!("the run stage-citation lookup failed: {error}"))?
             .is_some();
         if !exists {
+            runs.mark_reconciled(
+                row.profile,
+                RUN_CITATION_SKIPPED_MARK,
+                row.run_id.to_string(),
+            )
+            .await
+            .map_err(|error| format!("the run stage-citation skip mark failed: {error}"))?;
             continue;
         }
         let references = stages
             .add_artifact_reference(
-                row.profile,
+                row.profile.clone(),
                 row.artifact_id,
                 format!("run:{}", row.run_id),
                 StageArtifactReferenceKind::Run,
@@ -101,9 +111,16 @@ pub async fn register_all(
             .await
             .map_err(|error| format!("the run stage-citation registration failed: {error}"))?;
         if references == 0 {
+            runs.mark_reconciled(
+                row.profile,
+                RUN_CITATION_SKIPPED_MARK,
+                row.run_id.to_string(),
+            )
+            .await
+            .map_err(|error| format!("the run stage-citation skip mark failed: {error}"))?;
             continue;
         }
-        runs.mark_reconciled(RUN_CITATION_MARK, row.run_id.to_string())
+        runs.mark_reconciled(row.profile, RUN_CITATION_MARK, row.run_id.to_string())
             .await
             .map_err(|error| format!("the run citation mark failed: {error}"))?;
         registered += 1;
@@ -114,7 +131,7 @@ pub async fn register_all(
         .map_err(|error| format!("the research reference scan failed: {error}"))?
     {
         data.register_dataset_reference(
-            row.profile,
+            row.profile.clone(),
             row.data_version,
             format!("research:{}", row.improvement_id),
             DatasetReferenceKind::Research,
@@ -122,7 +139,7 @@ pub async fn register_all(
         .await
         .map_err(|error| format!("the research reference registration failed: {error}"))?;
         improvements
-            .mark_reconciled(RESEARCH_MARK, row.improvement_id)
+            .mark_reconciled(row.profile, RESEARCH_MARK, row.improvement_id)
             .await
             .map_err(|error| format!("the research reference mark failed: {error}"))?;
         registered += 1;
@@ -133,7 +150,7 @@ pub async fn register_all(
         .map_err(|error| format!("the stage reference scan failed: {error}"))?
     {
         data.register_dataset_reference(
-            row.profile,
+            row.profile.clone(),
             row.data_version,
             format!("stage:{}", row.stage_run_id),
             DatasetReferenceKind::Stage,
@@ -141,7 +158,7 @@ pub async fn register_all(
         .await
         .map_err(|error| format!("the stage reference registration failed: {error}"))?;
         stages
-            .mark_reconciled(STAGE_MARK, row.stage_run_id.to_string())
+            .mark_reconciled(row.profile, STAGE_MARK, row.stage_run_id.to_string())
             .await
             .map_err(|error| format!("the stage reference mark failed: {error}"))?;
         registered += 1;
@@ -394,12 +411,18 @@ fn dataset_gone(error: &ClientError) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quantrule_api::{Digest, ProfileId, RunId};
+    use quantrule_api::{
+        ArtifactRef, Digest, ProfileId, RunId, StageArtifact, StageInput, StageKind,
+        StageProvenance,
+    };
     use quantrule_runtime::client::{MemoryDataClient, Service};
-    use quantrule_service_api::NewRun;
+    use quantrule_service_api::{
+        NewRun, NewStageRun, StageArtifactReferenceKind, StageClaimOutcome,
+    };
 
     use crate::research::MemoryImprovementStore;
     use crate::runs::{DatasetReferenceRelease, MemoryRuns};
+    use crate::stage::{MemoryStages, StageStore};
 
     fn profile(name: &str) -> ProfileId {
         ProfileId::parse(name).expect("profile")
@@ -515,6 +538,234 @@ mod tests {
         .await
         .expect("third batch");
         assert_eq!(third, 0);
+    }
+
+    #[tokio::test]
+    async fn a_shared_run_stage_and_citation_register_for_each_profile() {
+        let runs = Arc::new(MemoryRuns::default());
+        let stages = Arc::new(MemoryStages::default());
+        let data = Arc::new(MemoryDataClient::default());
+        let alpha = profile("shared-alpha");
+        let beta = profile("shared-beta");
+        let shared = Digest::sha256(b"shared-dataset");
+        let provenance = StageProvenance {
+            data_version: shared.clone(),
+            config_hash: Digest::sha256(b"shared-stage-config"),
+            model_version: "model:price-core@2026-12-13".to_owned(),
+            image_digest: Digest::sha256(b"shared-stage-image"),
+        };
+        let stage_run = NewStageRun::new(
+            StageKind::Model,
+            "cfg_shared".to_owned(),
+            StageInput::DataVersion {
+                data_version: shared.clone(),
+            },
+            provenance,
+            "shared".to_owned(),
+            "2026-11-20T00:00:00Z".to_owned(),
+        );
+        for owner in [&alpha, &beta] {
+            stages
+                .create(owner.clone(), stage_run.clone())
+                .await
+                .expect("stage");
+        }
+        let stage_id = stage_run.stage_run_id.to_string();
+        let StageClaimOutcome::Claimed(claimed) = stages
+            .claim(stage_id.clone(), "worker".to_owned(), None)
+            .await
+            .expect("claim")
+        else {
+            panic!("the shared stage was not claimed");
+        };
+        let artifact = StageArtifact::from_files(vec![ArtifactRef {
+            name: "model.json".to_owned(),
+            bytes: 2,
+            sha256: Digest::sha256(b"model"),
+        }])
+        .expect("artifact");
+        stages
+            .complete(stage_id.clone(), claimed.lease_term, artifact.clone())
+            .await
+            .expect("complete");
+
+        let run = NewRun {
+            run_id: RunId(Digest::sha256(b"shared-run")),
+            lineage: Vec::new(),
+            config_id: "cfg".to_owned(),
+            data_version: shared.clone(),
+            config_hash: Digest::sha256(b"config"),
+            model_version: "model:price-core@2026-12-13".to_owned(),
+            image_digest: Digest::sha256(b"image"),
+            model_artifact_id: Some(artifact.artifact_id.clone()),
+            owner: "shared".to_owned(),
+            submitted_at: "2026-11-20T00:00:00Z".to_owned(),
+        };
+        for owner in [&alpha, &beta] {
+            runs.submit(owner.clone(), run.clone())
+                .await
+                .expect("run submit");
+        }
+        let run_id = run.run_id.to_string();
+
+        let registered = register_all(
+            Arc::clone(&runs) as Arc<dyn RunStore>,
+            Arc::new(MemoryImprovementStore::default()),
+            Arc::clone(&stages) as Arc<dyn StageStore>,
+            Arc::clone(&data) as Arc<dyn DataClient>,
+        )
+        .await
+        .expect("reconcile");
+        assert_eq!(registered, 6, "two runs, two citations, and two stages");
+        for owner in [&alpha, &beta] {
+            let references = data.reference_ids(owner, &shared.to_string());
+            assert!(
+                references.contains(&format!("run:{run_id}")),
+                "{owner:?} lost its run reference: {references:?}"
+            );
+            assert!(
+                references.contains(&format!("stage:{stage_id}")),
+                "{owner:?} lost its stage reference: {references:?}"
+            );
+            let citations = stages
+                .add_artifact_reference(
+                    owner.clone(),
+                    artifact.artifact_id.clone(),
+                    format!("run:{run_id}"),
+                    StageArtifactReferenceKind::Run,
+                )
+                .await
+                .expect("citation check");
+            assert_eq!(citations, 1, "{owner:?} lost its stage citation");
+        }
+
+        let again = register_all(
+            Arc::clone(&runs) as Arc<dyn RunStore>,
+            Arc::new(MemoryImprovementStore::default()),
+            Arc::clone(&stages) as Arc<dyn StageStore>,
+            Arc::clone(&data) as Arc<dyn DataClient>,
+        )
+        .await
+        .expect("reconcile again");
+        assert_eq!(again, 0, "the second sweep was not quiet");
+    }
+
+    #[tokio::test]
+    async fn stale_stage_citations_are_terminal_and_do_not_starve_later_citations() {
+        let runs = Arc::new(MemoryRuns::default());
+        let stages = Arc::new(MemoryStages::default());
+        let data = Arc::new(MemoryDataClient::default());
+        let improvements = Arc::new(MemoryImprovementStore::default());
+        let stale_owner = profile("alpha-stale");
+        let real_owner = profile("zeta-real");
+        let shared = Digest::sha256(b"citation-dataset");
+        let missing = Digest::sha256(b"missing-stage-artifact");
+
+        for index in 0..=RECONCILE_BATCH + 4 {
+            let mut run = NewRun {
+                run_id: RunId(Digest::sha256(format!("stale-run-{index}").as_bytes())),
+                lineage: Vec::new(),
+                config_id: "cfg".to_owned(),
+                data_version: shared.clone(),
+                config_hash: Digest::sha256(b"config"),
+                model_version: "model:price-core@2026-12-13".to_owned(),
+                image_digest: Digest::sha256(b"image"),
+                model_artifact_id: Some(missing.clone()),
+                owner: "stale".to_owned(),
+                submitted_at: "2026-11-20T00:00:00Z".to_owned(),
+            };
+            run.data_version = shared.clone();
+            runs.submit(stale_owner.clone(), run)
+                .await
+                .expect("stale submit");
+        }
+
+        let provenance = StageProvenance {
+            data_version: shared.clone(),
+            config_hash: Digest::sha256(b"real-stage-config"),
+            model_version: "model:price-core@2026-12-13".to_owned(),
+            image_digest: Digest::sha256(b"real-stage-image"),
+        };
+        let stage_run = NewStageRun::new(
+            StageKind::Model,
+            "cfg_real".to_owned(),
+            StageInput::DataVersion {
+                data_version: shared.clone(),
+            },
+            provenance,
+            "real".to_owned(),
+            "2026-11-20T00:00:00Z".to_owned(),
+        );
+        let created = stages
+            .create(real_owner.clone(), stage_run)
+            .await
+            .expect("real stage");
+        let stage_id = created.record().stage_run_id.to_string();
+        let StageClaimOutcome::Claimed(claimed) = stages
+            .claim(stage_id.clone(), "worker".to_owned(), None)
+            .await
+            .expect("claim")
+        else {
+            panic!("the real stage was not claimed");
+        };
+        let artifact = StageArtifact::from_files(vec![ArtifactRef {
+            name: "model.json".to_owned(),
+            bytes: 2,
+            sha256: Digest::sha256(b"real-model"),
+        }])
+        .expect("artifact");
+        stages
+            .complete(stage_id.clone(), claimed.lease_term, artifact.clone())
+            .await
+            .expect("complete");
+
+        let real_run = NewRun {
+            run_id: RunId(Digest::sha256(b"real-citation-run")),
+            lineage: Vec::new(),
+            config_id: "cfg".to_owned(),
+            data_version: shared.clone(),
+            config_hash: Digest::sha256(b"config"),
+            model_version: "model:price-core@2026-12-13".to_owned(),
+            image_digest: Digest::sha256(b"image"),
+            model_artifact_id: Some(artifact.artifact_id.clone()),
+            owner: "real".to_owned(),
+            submitted_at: "2026-11-20T00:00:00Z".to_owned(),
+        };
+        runs.submit(real_owner.clone(), real_run.clone())
+            .await
+            .expect("real submit");
+
+        for _ in 0..5 {
+            register_all(
+                Arc::clone(&runs) as Arc<dyn RunStore>,
+                Arc::clone(&improvements) as Arc<dyn ImprovementStore>,
+                Arc::clone(&stages) as Arc<dyn StageStore>,
+                Arc::clone(&data) as Arc<dyn DataClient>,
+            )
+            .await
+            .expect("reconcile");
+        }
+
+        assert!(
+            runs.stage_citations(RECONCILE_BATCH)
+                .await
+                .expect("citations")
+                .is_empty(),
+            "stale citations remained pending"
+        );
+        let citations = stages
+            .add_artifact_reference(
+                real_owner,
+                artifact.artifact_id,
+                format!("run:{}", real_run.run_id),
+                StageArtifactReferenceKind::Run,
+            )
+            .await
+            .expect("citation check");
+        assert_eq!(
+            citations, 1,
+            "the real citation behind the stale batch was not registered"
+        );
     }
 
     #[tokio::test]
