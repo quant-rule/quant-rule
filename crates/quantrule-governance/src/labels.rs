@@ -6,7 +6,7 @@ use std::process::ExitCode;
 
 use serde_json::Value;
 
-const CODE_MAPS: [(&str, &str); 11] = [
+const CODE_MAPS: [(&str, &str); 14] = [
     ("EVENT_TYPES", "event_types"),
     ("LEVEL_SUBTYPES", "level_subtypes"),
     ("DIVERGENCE_SUBTYPES", "divergence_subtypes"),
@@ -18,6 +18,21 @@ const CODE_MAPS: [(&str, &str); 11] = [
     ("LIFECYCLES", "lifecycles"),
     ("STAGES", "stages"),
     ("UNAVAILABLE_REASONS", "unavailable_reasons"),
+    ("ELPM_UNAVAILABLE_REASONS", "elpm_unavailable_reasons"),
+    ("ELPM_DISTRIBUTION_COVERAGE", "elpm_distribution_coverage"),
+    ("ELPM_SIDES", "elpm_sides"),
+];
+
+/// The generated shell label table, consumed by human shell output.
+pub const SHELL_PATH: &str = "crates/quantrule-shell/src/output/labels_generated.rs";
+
+const SHELL_CODE_MAPS: [(&str, &str); 3] = [
+    ("elpm_unavailable_reason_label", "elpm_unavailable_reasons"),
+    (
+        "elpm_distribution_coverage_label",
+        "elpm_distribution_coverage",
+    ),
+    ("elpm_side_label", "elpm_sides"),
 ];
 
 /// Run `qr-governance labels`.
@@ -65,7 +80,9 @@ fn execute(args: &[String]) -> Result<u8, String> {
     }
     let registry = load(&root.join("docs/registry/indicators.json"))?;
     let expected = render(&registry)?;
+    let shell_expected = render_shell(&registry)?;
     let output = root.join("apps/web/src/lib/labels.generated.ts");
+    let shell_output = root.join(SHELL_PATH);
     if write {
         if let Some(parent) = output.parent() {
             fs::create_dir_all(parent)
@@ -74,37 +91,60 @@ fn execute(args: &[String]) -> Result<u8, String> {
         fs::write(&output, expected)
             .map_err(|error| format!("cannot write {}: {error}", output.display()))?;
         println!("wrote apps/web/src/lib/labels.generated.ts");
+        if let Some(parent) = shell_output.parent() {
+            fs::create_dir_all(parent)
+                .map_err(|error| format!("cannot create {}: {error}", parent.display()))?;
+        }
+        fs::write(&shell_output, shell_expected)
+            .map_err(|error| format!("cannot write {}: {error}", shell_output.display()))?;
+        println!("wrote {SHELL_PATH}");
         return Ok(0);
     }
+    let mut stale = false;
     if !output.is_file() {
         eprintln!("error: apps/web/src/lib/labels.generated.ts is missing");
+        stale = true;
+    } else {
+        let actual = fs::read_to_string(&output)
+            .map_err(|error| format!("cannot read {}: {error}", output.display()))?;
+        if actual != expected {
+            eprintln!(
+                "error: apps/web/src/lib/labels.generated.ts is stale; run `qr-governance labels generate --write`"
+            );
+            if let Some(line) = expected
+                .lines()
+                .zip(actual.lines())
+                .position(|(want, have)| want != have)
+            {
+                eprintln!("  first difference at line {}", line + 1);
+                eprintln!(
+                    "  expected: {}",
+                    expected.lines().nth(line).unwrap_or_default()
+                );
+                eprintln!(
+                    "  found:    {}",
+                    actual.lines().nth(line).unwrap_or_default()
+                );
+            }
+            stale = true;
+        }
+    }
+    if !shell_output.is_file() {
+        eprintln!("error: {SHELL_PATH} is missing");
+        stale = true;
+    } else {
+        let actual = fs::read_to_string(&shell_output)
+            .map_err(|error| format!("cannot read {}: {error}", shell_output.display()))?;
+        if actual != shell_expected {
+            eprintln!("error: {SHELL_PATH} is stale; run `qr-governance labels generate --write`");
+            stale = true;
+        }
+    }
+    if stale {
         return Ok(1);
     }
-    let actual = fs::read_to_string(&output)
-        .map_err(|error| format!("cannot read {}: {error}", output.display()))?;
-    if actual == expected {
-        println!("labels ok: the generated client table matches the registry");
-        return Ok(0);
-    }
-    eprintln!(
-        "error: apps/web/src/lib/labels.generated.ts is stale; run `qr-governance labels generate --write`"
-    );
-    if let Some(line) = expected
-        .lines()
-        .zip(actual.lines())
-        .position(|(want, have)| want != have)
-    {
-        eprintln!("  first difference at line {}", line + 1);
-        eprintln!(
-            "  expected: {}",
-            expected.lines().nth(line).unwrap_or_default()
-        );
-        eprintln!(
-            "  found:    {}",
-            actual.lines().nth(line).unwrap_or_default()
-        );
-    }
-    Ok(1)
+    println!("labels ok: the generated client tables match the registry");
+    Ok(0)
 }
 
 fn load(path: &Path) -> Result<Value, String> {
@@ -159,6 +199,47 @@ pub(crate) fn render(registry: &Value) -> Result<String, String> {
     }
     text.push('\n');
     Ok(text)
+}
+
+/// Render the shell label table from the registry.
+pub(crate) fn render_shell(registry: &Value) -> Result<String, String> {
+    let codes = registry
+        .get("codes")
+        .and_then(Value::as_object)
+        .ok_or_else(|| "the registry has no codes object".to_owned())?;
+    let mut out = String::from(
+        "//! Generated by qr-governance labels generate from docs/registry/indicators.json.\n\
+         //! Do not edit by hand; run `qr-governance labels generate --write`.\n",
+    );
+    for (function, key) in SHELL_CODE_MAPS {
+        let values = codes
+            .get(key)
+            .and_then(Value::as_object)
+            .ok_or_else(|| format!("the registry has no {key} code map"))?;
+        let mut labels = std::collections::BTreeMap::new();
+        for (raw_code, label) in values {
+            let code = raw_code
+                .parse::<u8>()
+                .map_err(|_| format!("{key} has a non-integer code {raw_code}"))?;
+            let label = label
+                .as_str()
+                .ok_or_else(|| format!("{key} code {raw_code} has no label"))?;
+            labels.insert(code, label.to_owned());
+        }
+        out.push('\n');
+        out.push_str(&format!(
+            "/// Maps the registered `{key}` code to its word.\n\
+             pub(crate) fn {function}(code: u8) -> &'static str {{\n    match code {{\n"
+        ));
+        for (code, label) in labels {
+            out.push_str(&format!(
+                "        {code} => {},\n",
+                serde_json::to_string(&label).map_err(|error| error.to_string())?
+            ));
+        }
+        out.push_str("        _ => \"unknown\",\n    }\n}\n");
+    }
+    Ok(out)
 }
 
 fn labelled(

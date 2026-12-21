@@ -53,6 +53,12 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         ("lifecycle_label", "lifecycles"),
         ("scale_label", "scales"),
         ("target_basis_label", "target_bases"),
+        ("elpm_unavailable_reason_label", "elpm_unavailable_reasons"),
+        (
+            "elpm_distribution_coverage_label",
+            "elpm_distribution_coverage",
+        ),
+        ("elpm_side_label", "elpm_sides"),
     ] {
         let expected = code_map(codes, key);
         let actual = scalar_arms(&source, function);
@@ -106,7 +112,35 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         &mut diagnostics,
     );
     check_web_labels(root, &registry, &mut diagnostics);
+    check_shell_labels(root, &registry, &mut diagnostics);
     diagnostics
+}
+
+/// The shell label table is generated from the same registry as the browser's.
+fn check_shell_labels(root: &Path, registry: &Value, diagnostics: &mut Vec<Diagnostic>) {
+    let path = root.join(crate::labels::SHELL_PATH);
+    let expected = match crate::labels::render_shell(registry) {
+        Ok(expected) => expected,
+        Err(error) => {
+            diagnostics.push(Diagnostic::path("labels", &path, root, error));
+            return;
+        }
+    };
+    match fs::read_to_string(&path) {
+        Ok(actual) if actual == expected => {}
+        Ok(_) => diagnostics.push(Diagnostic::path(
+            "labels",
+            &path,
+            root,
+            "the generated shell labels are stale; run `qr-governance labels generate --write`",
+        )),
+        Err(_) => diagnostics.push(Diagnostic::path(
+            "labels",
+            &path,
+            root,
+            "the generated shell labels are missing; run `qr-governance labels generate --write`",
+        )),
+    }
 }
 
 /// The browser label table is generated from the same registry as the shell's.

@@ -449,3 +449,6 @@
 - **lifecycles**: 0 = forming, 1 = active, 2 = completed, 3 = invalidated, 4 = superseded
 - **stages**: 0 = against, 1 = 0-25%, 2 = 25-50%, 3 = 50-75%, 4 = late, 5 = terminal
 - **unavailable_reasons**: 1 = insufficient bars, 2 = insufficient confirmed pivots, 3 = invalid denominator, 4 = no target, 5 = target unstable, 6 = origin unconfirmed
+- **elpm_unavailable_reasons**: 1 = window incomplete, 2 = volume unavailable, 3 = volume not convertible, 4 = source price out of range, 5 = mass overflow, 6 = invalid pressure, 7 = conservation mismatch
+- **elpm_distribution_coverage**: 1 = complete, 2 = partial
+- **elpm_sides**: 1 = long, 2 = short

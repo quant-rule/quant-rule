@@ -92,20 +92,20 @@ pub(crate) fn elpm_report(writer: &mut dyn Write, view: &ElpmReportView) -> io::
     )?;
     writeln!(
         writer,
-        "availability: {} unavailable_reason_code={} coverage={} reference_close={} window={}..{} lookback={}",
+        "availability: {} unavailable_reason={} coverage={} reference_close={} window={}..{} lookback={}",
         if view.available {
             "available"
         } else {
             "unavailable"
         },
-        view.unavailable_reason_code
-            .map_or_else(|| "none".to_owned(), |code| code.to_string()),
-        match view.distribution_coverage_code {
-            Some(1) => "complete",
-            Some(2) => "partial",
-            Some(_) => "unknown",
-            None => "none",
-        },
+        view.unavailable_reason_code.map_or_else(
+            || "none".to_owned(),
+            |code| super::labels_generated::elpm_unavailable_reason_label(code).to_owned()
+        ),
+        view.distribution_coverage_code.map_or_else(
+            || "none".to_owned(),
+            |code| super::labels_generated::elpm_distribution_coverage_label(code).to_owned()
+        ),
         view.reference_close
             .map_or_else(|| "none".to_owned(), |value| value.to_string()),
         view.window_start_bar_index
@@ -149,8 +149,11 @@ pub(crate) fn elpm_report(writer: &mut dyn Write, view: &ElpmReportView) -> io::
     for row in &view.distribution {
         writeln!(
             writer,
-            "  side_code={} leverage={} price_bin_index={} pressure_mass_units={}",
-            row.side_code, row.leverage_scenario_id, row.price_bin_index, row.pressure_mass_units
+            "  side={} leverage={} price_bin_index={} pressure_mass_units={}",
+            super::labels_generated::elpm_side_label(row.side_code),
+            row.leverage_scenario_id,
+            row.price_bin_index,
+            row.pressure_mass_units
         )?;
     }
     writeln!(writer, "distribution_schema: {}", view.distribution_schema)?;

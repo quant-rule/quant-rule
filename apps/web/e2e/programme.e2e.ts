@@ -208,6 +208,7 @@ test("renders the shared ELPM report and unavailable bars without recalculating"
   await panel.getByLabel("Bar index").fill("0");
   await panel.getByRole("button", { name: "Read ELPM report" }).click();
   await expect(panel).toContainText("available: no");
+  await expect(panel).toContainText("reason: window incomplete");
   await expect(panel.getByTestId("elpm-unavailable")).toContainText(
     "No data for this bar",
   );
