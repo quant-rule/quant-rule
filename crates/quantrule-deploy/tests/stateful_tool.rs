@@ -147,6 +147,75 @@ fn the_copy_selector_keeps_broker_material_on_brokers() {
 }
 
 #[test]
+fn a_failed_remote_copy_exits_non_zero() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let directory = temp_dir();
+    let root = directory.join("root");
+    let target = root.join("etc/quantrule/stateful-manifest.json");
+    std::fs::create_dir_all(target.join("stale")).expect("stale dir");
+    std::fs::write(target.join("stale/keep"), "keep").expect("stale file");
+    let descriptor = directory.join("descriptor.json");
+    std::fs::write(
+        &descriptor,
+        r#"{"stateful":{"postgres":{"nodes":["h1"]},"etcd":{"nodes":[]},"haproxy":{"nodes":[]},"rabbitmq":{"nodes":[]},"minio":{"nodes":[]}},"swarm":{"managers":["h1"]}}"#,
+    )
+    .expect("descriptor");
+    let deploy = directory.join("fake-qr-deploy");
+    std::fs::write(
+        &deploy,
+        r#"#!/usr/bin/env bash
+set -eu
+out=""
+while [ "$#" -gt 0 ]; do
+  if [ "$1" = "--out" ]; then out=$2; shift 2; else shift; fi
+done
+mkdir -p "$out/infra"
+printf '%s\n' '{"files":[]}' > "$out/stateful-manifest.json"
+printf 'services: {}\n' > "$out/infra/h1.yaml"
+"#,
+    )
+    .expect("fake deploy");
+    let ssh = directory.join("fake-ssh");
+    std::fs::write(
+        &ssh,
+        r#"#!/usr/bin/env bash
+set -eu
+shift
+cmd=$*
+cmd=${cmd//\/etc\/quantrule/$FAKE_ROOT/etc/quantrule}
+cmd=${cmd//\/srv\/quantrule/$FAKE_ROOT/srv/quantrule}
+exec bash -c "$cmd"
+"#,
+    )
+    .expect("fake ssh");
+    for script in [&deploy, &ssh] {
+        let mut permissions = std::fs::metadata(script).expect("metadata").permissions();
+        permissions.set_mode(0o755);
+        std::fs::set_permissions(script, permissions).expect("chmod");
+    }
+    let output = Command::new("bash")
+        .arg(repo("tools/stateful.sh"))
+        .arg("copy")
+        .env("OUT", directory.join("out"))
+        .env("DESCRIPTOR", &descriptor)
+        .env("QR_DEPLOY_BIN", &deploy)
+        .env("QR_STATEFUL_SSH", &ssh)
+        .env("QR_STATEFUL_SUDO", "")
+        .env("QR_STATEFUL_DOCKER", "false")
+        .env("FAKE_ROOT", &root)
+        .output()
+        .expect("run copy");
+    assert!(!output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(!stdout.contains("copied"), "{stdout}");
+    assert!(stderr.contains("cannot copy"), "{stderr}");
+    assert!(target.join("stale/keep").exists());
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
 fn the_start_seeds_one_broker_before_the_rest() {
     let text = std::fs::read_to_string(repo("tools/stateful.sh")).expect("tool");
     assert!(

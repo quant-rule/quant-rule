@@ -87,7 +87,9 @@ validates both Compose files, so CI needs no committed secret.
 ## 4. Multi-host v2 and Swarm v3
 
 `qr-deploy render` writes `out/secrets/` at mode 700 with one mode-600 file per
-secret, and the service env files name `/run/secrets/<name>`. The role Compose
+secret, and the service env files name `/run/secrets/<name>`. The rendered
+database role URLs and `secrets/queue_url` percent-encode their userinfo
+credentials; the raw passwords stay in the secret files. The role Compose
 files declare the mount. Copy `env/` and `env/secrets/` to the host that runs
 the role; never put a value in an env file.
 

@@ -61,7 +61,10 @@ The descriptor (`quantrule.deploy/v2`, JSON) is operator-owned and lives outside
 this repository. It names the hosts, service placement, TLS endpoints, CA paths,
 replicas, network gate, image tag, and one image digest. The database URL carries
 `sslmode=verify-full`, the queue is `amqps://` on 5671, the object store is
-`https://`, and each endpoint has an absolute `*_tls_ca` path.
+`https://`, and each endpoint has an absolute `*_tls_ca` path. The renderer
+percent-encodes the queue username and password from `QR_QUEUE_USER` and
+`QR_QUEUE_PASSWORD` in `secrets/queue_url`, so reserved URL characters remain
+part of the credential.
 
 Run these from the repository root; the rendered directory is the one the
 per-role Compose files read. From `deploy/multi-host`, the same flags are

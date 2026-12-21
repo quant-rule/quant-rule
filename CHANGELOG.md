@@ -24,6 +24,7 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- The manager-quorum metric counts only Ready Swarm managers; remote copy scripts stage writes with `set -eu` and fail non-zero on a failed copy; and v2 queue URLs percent-encode the queue username and password.
 - `run charts` refuses absolute, `.`, `..`, traversal, symlink, file, and non-empty directory targets before any gateway request, extracts through a fresh staging directory, and prints the run id in human output.
 - ELPM grid validation bounds the anchor generation distance `max(|k_min|, |k_max|)` before iteration, so a small span far from the anchor is rejected promptly, and registered boundaries follow the contracted direct `B(k) = Q(A * r^k)` formula instead of recursive quantization.
 - Model bundle cache keys now include the producing image identity, and cached artifacts are hash-verified and repaired on mismatch; ELPM unavailable-reason, distribution-coverage, and side code maps are registered in the indicator registry and generate both the shell and browser label tables.

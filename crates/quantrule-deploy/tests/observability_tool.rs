@@ -137,7 +137,10 @@ fn the_start_order_is_alertmanager_exporters_prometheus_loki_promtail_grafana() 
 #[test]
 fn the_manager_quorum_uses_a_textfile_not_a_container_socket() {
     let text = std::fs::read_to_string(repo("tools/observability.sh")).expect("tool");
-    assert!(text.contains("docker_bin node ls --format"), "{text}");
+    assert!(
+        text.contains("docker_bin node ls --filter role=manager --format"),
+        "{text}"
+    );
     assert!(text.contains("quantrule_swarm_managers_ready"), "{text}");
     assert!(
         text.contains("/srv/quantrule/node_exporter/textfile"),
@@ -147,14 +150,152 @@ fn the_manager_quorum_uses_a_textfile_not_a_container_socket() {
 }
 
 #[test]
+fn the_manager_quorum_counts_only_ready_managers() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let directory = temp_dir();
+    let ssh = directory.join("fake-ssh");
+    let log = directory.join("ssh.log");
+    let metric = directory.join("metric.prom");
+    std::fs::write(
+        &ssh,
+        r#"#!/usr/bin/env bash
+set -eu
+shift
+printf '%s\n' "$*" >> "$FAKE_SSH_LOG"
+case "$*" in
+  *"node ls"*)
+    if [[ "$*" == *"--filter role=manager"* ]]; then
+      printf 'Ready\nReady\nDown\n'
+    else
+      printf 'Ready\nReady\nReady\nReady\nReady\n'
+    fi
+    ;;
+  *"cat >"*)
+    cat > "$FAKE_METRIC"
+    ;;
+esac
+"#,
+    )
+    .expect("fake ssh");
+    let mut permissions = std::fs::metadata(&ssh).expect("metadata").permissions();
+    permissions.set_mode(0o755);
+    std::fs::set_permissions(&ssh, permissions).expect("chmod");
+    let output = Command::new("bash")
+        .arg(repo("tools/observability.sh"))
+        .arg("manager-quorum")
+        .env("OUT", &directory)
+        .env("QR_DEPLOY_BIN", "/bin/false")
+        .env("QR_OBSERVABILITY_SSH", &ssh)
+        .env("QR_OBSERVABILITY_SUDO", "")
+        .env("QR_OBSERVABILITY_DOCKER", "docker")
+        .env("QR_OBSERVABILITY_MANAGER", "infra-1")
+        .env("FAKE_SSH_LOG", &log)
+        .env("FAKE_METRIC", &metric)
+        .output()
+        .expect("run manager-quorum");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        stdout.contains("reports 2 Ready Swarm managers"),
+        "{stdout}"
+    );
+    let metric_text = std::fs::read_to_string(&metric).expect("metric");
+    assert!(
+        metric_text.contains("quantrule_swarm_managers_ready 2"),
+        "{metric_text}"
+    );
+    let log_text = std::fs::read_to_string(&log).expect("log");
+    assert!(
+        log_text.contains("node ls --filter role=manager"),
+        "{log_text}"
+    );
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
+fn a_failed_remote_copy_exits_non_zero() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let directory = temp_dir();
+    let root = directory.join("root");
+    let target = root.join("etc/quantrule/observability-manifest.json");
+    std::fs::create_dir_all(target.join("stale")).expect("stale dir");
+    std::fs::write(target.join("stale/keep"), "keep").expect("stale file");
+    let descriptor = directory.join("descriptor.json");
+    std::fs::write(
+        &descriptor,
+        r#"{"hosts":{"h1":{}},"observability":{"prometheus":{"host":"h1"}}}"#,
+    )
+    .expect("descriptor");
+    let deploy = directory.join("fake-qr-deploy");
+    std::fs::write(
+        &deploy,
+        r#"#!/usr/bin/env bash
+set -eu
+out=""
+while [ "$#" -gt 0 ]; do
+  if [ "$1" = "--out" ]; then out=$2; shift 2; else shift; fi
+done
+mkdir -p "$out/infra"
+printf '%s\n' '{"files":[]}' > "$out/observability-manifest.json"
+printf 'services: {}\n' > "$out/infra/h1.yaml"
+"#,
+    )
+    .expect("fake deploy");
+    let ssh = directory.join("fake-ssh");
+    std::fs::write(
+        &ssh,
+        r#"#!/usr/bin/env bash
+set -eu
+shift
+cmd=$*
+cmd=${cmd//\/etc\/quantrule/$FAKE_ROOT/etc/quantrule}
+cmd=${cmd//\/srv\/quantrule/$FAKE_ROOT/srv/quantrule}
+exec bash -c "$cmd"
+"#,
+    )
+    .expect("fake ssh");
+    for script in [&deploy, &ssh] {
+        let mut permissions = std::fs::metadata(script).expect("metadata").permissions();
+        permissions.set_mode(0o755);
+        std::fs::set_permissions(script, permissions).expect("chmod");
+    }
+    let output = Command::new("bash")
+        .arg(repo("tools/observability.sh"))
+        .arg("copy")
+        .env("OUT", directory.join("out"))
+        .env("DESCRIPTOR", &descriptor)
+        .env("QR_DEPLOY_BIN", &deploy)
+        .env("QR_OBSERVABILITY_SSH", &ssh)
+        .env("QR_OBSERVABILITY_SUDO", "")
+        .env("QR_OBSERVABILITY_DOCKER", "false")
+        .env("FAKE_ROOT", &root)
+        .output()
+        .expect("run copy");
+    assert!(!output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(!stdout.contains("copied"), "{stdout}");
+    assert!(stderr.contains("cannot copy"), "{stderr}");
+    assert!(target.join("stale/keep").exists());
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
 fn the_copy_selector_honors_the_manifest_hosts() {
     let text = std::fs::read_to_string(repo("tools/observability.sh")).expect("tool");
     for expected in [
         "observability-manifest.json",
         ".hosts | index($host)",
         "--arg host",
-        "cat > $target",
-        "chmod $mode $target",
+        "set -eu; umask 077; mkdir -p \"$1\"",
+        "tmp=\"$2.tmp.$$\"",
+        "mv \"$tmp\" \"$2\"",
         "install -d",
     ] {
         assert!(text.contains(expected), "{expected}: {text}");

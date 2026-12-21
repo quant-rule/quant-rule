@@ -144,15 +144,16 @@ default admin login path, no public dashboard.
 `manager-quorum`, and `--preview`. `--preview` reads no Docker, SSH, jq, or secret
 file. `copy` sends the observability manifest, the per-host Compose file, and
 only the entries whose `hosts` selector names that host, over SSH standard
-input; it creates the data directories and never prints a secret. `start` runs
+input; it stages each write, fails non-zero on a failed copy, creates the data
+directories, and never prints a secret. `start` runs
 Alertmanager -> node_exporter/blackbox -> Prometheus -> Loki -> promtail (every
 host) -> Grafana. `wait` checks Prometheus `/-/ready`, every active target up,
 17 `failure_row` values in the rule API, Alertmanager, Loki, promtail, and
 Grafana. `verify` also runs `promtool check rules` and `amtool check-config`
 when the pinned images provide them.
 
-`manager-quorum` runs `docker node ls --format '{{.Status}}'` on one declared
-manager and writes `quantrule_swarm_managers_ready` into
+`manager-quorum` runs `docker node ls --filter role=manager --format '{{.Status}}'` on one declared
+manager and writes the Ready manager count to `quantrule_swarm_managers_ready` in
 `/srv/quantrule/node_exporter/textfile`. No container mounts the Docker socket
 for this path. A successful `verify` writes
 `quantrule_verify_last_success_timestamp_seconds` only with
