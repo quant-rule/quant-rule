@@ -565,9 +565,14 @@ fn run_export_prints_markdown_and_csv_from_the_published_report() {
     let fixture = Fixture::start();
     let markdown = fixture.run(&["run", "export", &run_id(), "--format", "markdown"]);
     assert_success(&markdown);
+    // Git on Windows may check the shared fixture out with CRLF while the
+    // shell writes its deterministic LF text to a pipe; normalize only the
+    // checkout line endings before comparing.
+    let expected =
+        include_str!("../../../../tests/fixtures/report-export/report.md").replace("\r\n", "\n");
     assert_eq!(
         body(&markdown),
-        include_str!("../../../../tests/fixtures/report-export/report.md"),
+        expected,
         "the shell Markdown report drifted from the shared fixture"
     );
     assert_eq!(

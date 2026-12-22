@@ -13,10 +13,21 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v2.4.0`. See
+> and records the version it was prepared as. The current tag is `v2.4.1`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
+
+## [2.4.1] - 2026-12-22
+
+### Fixed
+
+- The release-workflow failures of withdrawn `v2.4.0` are fixed: the shell Markdown export test normalizes CRLF checkout line endings for the shared fixture so the Windows CLI gate matches the shell's deterministic LF output, and `tools/verify.sh` plus the raw-curl tooling (`tools/accounts/seed.sh`, `tools/accounts/smoke.sh`, `tools/remote.sh`, `tools/test_backup.sh`, `deploy/v3/chaos/lib.sh`) send the generated `X-QuantRule-Client-Contract` header on non-probe API calls; README and security examples were updated and `tools/test_verify.sh` guards the header.
+- `v2.4.0` is withdrawn because its release workflow failed the Windows CLI test and composed tier; `v2.4.1` supersedes it with the same product scope and these release-workflow fixes.
+
+### Changed
+
+- The workspace, web package, client contract, generated contract hash, and model-service version-string oracle advance to `2.4.1`; `model:price-core@2026-12-13` and `MODEL-2026-12-15-01` remain frozen.
 
 ## [2.4.0] - 2026-12-22
 

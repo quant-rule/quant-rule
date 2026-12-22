@@ -235,6 +235,14 @@ if [ -n "$cacert" ]; then
   export QUANTRULE_CA_CERT="$cacert"
 fi
 
+# The gateway requires the generated client contract header on every
+# non-probe API route. Read the same hash the shell embeds and keep health and
+# version calls harmless; this is a fixed value, not an environment override.
+contract_hash="$(grep -oE 'sha256:[0-9a-f]{64}' \
+  "$root/crates/quantrule-api/src/client_contract_hash.rs" 2>/dev/null | head -n 1 || true)"
+[ -n "$contract_hash" ] || fail "cannot read the generated client contract hash"
+curl_args+=(-H "X-QuantRule-Client-Contract: $contract_hash")
+
 # The shell reads the bearer token itself, but the config upload is raw curl.
 # Read the same token for curl and never print it.
 token="${QUANTRULE_TOKEN:-}"

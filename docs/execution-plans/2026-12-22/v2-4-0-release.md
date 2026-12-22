@@ -1,7 +1,14 @@
 # v2.4.0 Release — Execution Plan
 
+> Superseded: release workflow run `51022199179` failed the Windows CLI test
+> (`run_export_prints_markdown_and_csv_from_the_published_report` compared LF
+> shell output against a CRLF checkout fixture) and the composed tier
+> (`tools/verify.sh` omitted the required `X-QuantRule-Client-Contract`
+> header). The immutable `v2.4.0` tag was retained and the release was
+> superseded by [`v2.4.1`](v2-4-1-release.md).
+
 - Date: 2026-12-22 (UTC)
-- Status: In Progress
+- Status: Superseded
 - Approved: Human instruction `make everything done then tag is as v2.4.0` (2026-12-22 UTC) after the board showed the last In Progress item and the release preflight
 - Claim type: Behaviour Claim
 - Workflow: [Release & Operations](../../workflows/release-operations.md) + [Execution Plan](../../workflows/execution-plan.md)
@@ -133,6 +140,6 @@ evidence, and clean up the task worktree and branches.
 | R-03 | Version alignment | Workspace, web package, client contract, generated artifacts, and oracle are `2.4.0` | `contract generate --write`; focused model-service test | Pass | Contract generator updated generated tables, contract hash `sha256:17e4303d…`, and parity fixture; `contract check` reported 104 commands, 158 views, 50 errors; focused model-service oracle test passed with hash `sha256:e9b88901…` for `2.4.0` | Pass | Sequential same-agent verifier (not independent) | 2026-12-22 |  |
 | R-04 | Release records | Changelog section, release note, index map, current statements, and template example agree | `qr-governance check --all`; `qr-governance release note --tag v2.4.0` | Pass | `governance check ok`; release note resolved `docs/releases/2026-12-22/v2.4.0.md`; docs/releases/README.md 329 lines within the 330-line cap | Pass | Sequential same-agent verifier (not independent) | 2026-12-22 |  |
 | R-05 | Full gate | Workspace gate passes on the release commit | `tools/gate.sh` | `gate passed: full` | `gate passed: full` with worktree-local target; fmt, clippy `-D warnings`, workspace tests, rustdoc `-D warnings`, governance check ok, svelte-check 0 errors/0 warnings, 353 web tests passed, Vite build succeeded | Pass | Sequential same-agent verifier (not independent) | 2026-12-22 |  |
-| R-06 | Release PR | Release PR opens, CI is green, and the PR merges to `main` | GitHub PR/CI | Merged | Pending | Pending | Sequential same-agent verifier (not independent) | 2026-12-22 |  |
-| R-07 | Tag and workflow | Annotated `v2.4.0` tag on `main`; release workflow succeeds | `git tag`; GitHub release workflow | Success | Pending | Pending | Sequential same-agent verifier (not independent) | 2026-12-22 |  |
-| R-08 | Released evidence and cleanup | Release note marked Released with supply-chain evidence; evidence update merged; worktree and branches removed | release note; `git worktree list` | Complete | Pending | Pending | Sequential same-agent verifier (not independent) | 2026-12-22 | Mandatory post-merge cleanup |
+| R-06 | Release PR | Release PR opens, CI is green, and the PR merges to `main` | GitHub PR/CI | Merged | PR #1822 opened, CI green, merged as `3680a953`; main CI green | Pass | Sequential same-agent verifier (not independent) | 2026-12-22 |  |
+| R-07 | Tag and workflow | Annotated `v2.4.0` tag on `main`; release workflow succeeds | `git tag`; GitHub release workflow | Success | Annotated tag pushed at `3680a953`; release run `51022199179` failed on Windows CLI and composed tier; no image or release published | Fail | Sequential same-agent verifier (not independent) | 2026-12-22 | Withdrawn; superseded by v2.4.1 |
+| R-08 | Released evidence and cleanup | Release note marked Released with supply-chain evidence; evidence update merged; worktree and branches removed | release note; `git worktree list` | Complete | Not completed; release withdrawn and superseded by v2.4.1 | Blocked | Sequential same-agent verifier (not independent) | 2026-12-22 | Superseded |

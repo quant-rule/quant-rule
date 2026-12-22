@@ -1,6 +1,6 @@
 # Security
 
-- Status: Current; released as v0.9.0 on 2026-11-15 (prepared as v1.0.0); current in v2.4.0; multi-host overlay added 2026-11-20; internal TLS added 2026-11-23 (#1108); PLAT-002 ingress, PLAT-003 Patroni/etcd/HAProxy, PLAT-004 RabbitMQ, PLAT-005 MinIO object bootstrap/check rows/node-loss lab, PLAT-006 observability, PLAT-007 registry/signing/SBOM/CVE phases 1–2, and HA-013 phase 1a pgBackRest repository/age signal, phase 2 stage lease/outbox and queue rebuild, and phase 3 object archive/DR added 2026-11-24; approved 2026-11-12
+- Status: Current; released as v0.9.0 on 2026-11-15 (prepared as v1.0.0); current in v2.4.1; multi-host overlay added 2026-11-20; internal TLS added 2026-11-23 (#1108); PLAT-002 ingress, PLAT-003 Patroni/etcd/HAProxy, PLAT-004 RabbitMQ, PLAT-005 MinIO object bootstrap/check rows/node-loss lab, PLAT-006 observability, PLAT-007 registry/signing/SBOM/CVE phases 1–2, and HA-013 phase 1a pgBackRest repository/age signal, phase 2 stage lease/outbox and queue rebuild, and phase 3 object archive/DR added 2026-11-24; approved 2026-11-12
 - Part of: [`README.md`](README.md)
 - Decision: [`ADR-2026-12-04-01`](../adr/2026-12-04/01-email-accounts-user-owned-profiles.md); supersedes `ADR-2026-11-12-03`
 - Claim type: Behaviour Claim
@@ -41,8 +41,8 @@ mounts it at `/run/secrets/bearer_token`, and binds `:8080` on all interfaces
 export QR_BEARER_TOKEN="$(./tools/token.sh)"
 make remote
 export QUANTRULE_TOKEN="$QR_BEARER_TOKEN"
-curl -fsS -H "Authorization: Bearer $QUANTRULE_TOKEN" \
-  http://localhost:8080/profiles
+QR_CLIENT_CONTRACT="$(curl -fsS http://localhost:8080/version | jq -r .client_contract)"
+curl -fsS -H "Authorization: Bearer $QUANTRULE_TOKEN" -H "X-QuantRule-Client-Contract: $QR_CLIENT_CONTRACT" http://localhost:8080/profiles
 ```
 
 | Request | Answer |
