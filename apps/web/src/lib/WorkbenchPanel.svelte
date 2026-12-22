@@ -75,6 +75,22 @@
     </button>
   </div>
 
+  <nav class="stage-pipeline" aria-label="Diagnostic stage flow" data-testid="stage-pipeline">
+    <span class="badge neutral">diagnostic · not evidence</span>
+    {#each ["data", "model", "strategy", "portfolio"] as stage, index (stage)}
+      {#if index > 0}<span class="pipeline-arrow" aria-hidden="true">→</span>{/if}
+      <button
+        type="button"
+        class="pipeline-step"
+        class:current={tab === stage}
+        aria-current={tab === stage ? "step" : undefined}
+        onclick={() => switchTab(stage as WorkbenchTab)}
+      >
+        {stage[0]?.toUpperCase()}{stage.slice(1)}
+      </button>
+    {/each}
+  </nav>
+
   <form class="row" onsubmit={(event) => { event.preventDefault(); void openStage(); }}>
     <input bind:value={stageId} placeholder="Open stage by id" aria-label="Open stage by id" spellcheck="false" class="mono" />
     <button type="submit" disabled={stageId.trim() === ""}>Open stage</button>
@@ -98,5 +114,30 @@
     background: var(--panel);
     border-color: var(--accent);
     color: var(--accent);
+  }
+
+  .stage-pipeline {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    border: 1px solid var(--line);
+    background: var(--surface-sunken);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .pipeline-step {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--text-xs);
+  }
+
+  .pipeline-step.current {
+    border-color: var(--accent);
+    background: var(--surface-raised);
+  }
+
+  .pipeline-arrow {
+    color: var(--muted);
+    font-family: var(--mono);
   }
 </style>

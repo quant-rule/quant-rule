@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import ColorLegend from "./lib/ColorLegend.svelte";
   import CommandPalette from "./lib/CommandPalette.svelte";
   import ConfigsPanel from "./lib/ConfigsPanel.svelte";
@@ -52,6 +52,9 @@
   let loadedProfile = $state("");
   let authReady = $state(false);
   let theme = $state<"ink" | "paper">("ink");
+  let density = $state<"comfortable" | "compact">("comfortable");
+  let primaryNav = $state<HTMLElement | null>(null);
+  let screenNav = $state<HTMLElement | null>(null);
   const activeProfile = $derived(
     profiles().items.find((item) => item.profile_id === profiles().active),
   );
@@ -121,6 +124,17 @@
     document.documentElement.dataset.theme = theme === "paper" ? "light" : "ink";
   });
   $effect(() => {
+    document.documentElement.dataset.density = density;
+  });
+  $effect(() => {
+    const group = activeGroup;
+    const active = section;
+    void tick().then(() => {
+      revealIn(primaryNav, `[data-testid="nav-group-${group.toLowerCase()}"]`);
+      revealIn(screenNav, `[data-testid="nav-screen-${active}"]`);
+    });
+  });
+  $effect(() => {
     const state = link.state;
     const active = profiles().active;
     if (
@@ -181,14 +195,39 @@
     }
   }
 
+  function toggleDensity(): void {
+    density = density === "compact" ? "comfortable" : "compact";
+    try {
+      localStorage.setItem("quantrule.density", density);
+    } catch {
+      // A private or full store keeps the density for this session only.
+    }
+  }
+
+  /** Keep the active destination visible in a narrow scrolling strip. */
+  function revealIn(container: HTMLElement | null, selector: string): void {
+    if (container === null) return;
+    const target = container.querySelector<HTMLElement>(selector);
+    if (target === null) return;
+    const start = target.offsetLeft;
+    const end = start + target.offsetWidth;
+    if (start < container.scrollLeft) {
+      container.scrollLeft = start;
+    } else if (end > container.scrollLeft + container.clientWidth) {
+      container.scrollLeft = Math.max(0, end - container.clientWidth);
+    }
+  }
+
   onMount(() => {
     try {
       const stored = localStorage.getItem("quantrule.theme");
       if (stored === "paper") theme = "paper";
+      const storedDensity = localStorage.getItem("quantrule.density");
+      if (storedDensity === "compact") density = "compact";
       // The group accordion is retired; clear its old persisted state once.
       localStorage.removeItem("quantrule.nav.groups");
     } catch {
-      // Keep the default Ink theme and the tab navigation.
+      // Keep the default Ink theme and comfortable density.
     }
     if (fixture === "simulation-chart") {
       return;
@@ -297,6 +336,10 @@
               <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile", undefined, new URLSearchParams({ tab: "identity" })); }}>Identity</button>
               <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile", undefined, new URLSearchParams({ tab: "sessions" })); }}>Sessions</button>
               <button type="button" role="menuitem" onclick={() => { accountMenu = false; legendOpen = true; }}>Colour legend</button>
+              <button type="button" role="menuitem" onclick={() => { accountMenu = false; openGuide(guidePanel()); }}>Panel guide</button>
+              <button type="button" role="menuitem" onclick={() => { accountMenu = false; paletteOpen = true; }}>Command palette</button>
+              <button type="button" role="menuitem" onclick={() => { accountMenu = false; toggleTheme(); }}>Switch to {theme === "ink" ? "Paper" : "Ink"} theme</button>
+              <button type="button" role="menuitem" onclick={() => { accountMenu = false; toggleDensity(); }}>Table density: {density === "compact" ? "compact" : "comfortable"}</button>
               {#if accounts}
                 <button type="button" role="menuitem" data-testid="user-signout" onclick={() => void signOut()}>Sign out</button>
               {/if}
@@ -306,7 +349,7 @@
       </div>
     </div>
 
-    <nav class="primary-tabs" aria-label="Primary navigation" data-testid="nav-primary">
+    <nav class="primary-tabs" aria-label="Primary navigation" data-testid="nav-primary" bind:this={primaryNav}>
       {#each GROUPS as group (group)}
         <button
           type="button"
@@ -323,7 +366,7 @@
       {/each}
     </nav>
 
-    <nav class="screen-tabs" aria-label="Screens in the active group" data-testid="nav-screens">
+    <nav class="screen-tabs" aria-label="Screens in the active group" data-testid="nav-screens" bind:this={screenNav}>
       {#each activeScreens as item (item.id)}
         <button
           type="button"
@@ -380,13 +423,16 @@
           <input bind:value={openId} placeholder="Open record by id" aria-label="Open record by id" spellcheck="false" class="mono" />
           <button type="submit" disabled={openId.trim() === ""}>Open</button>
         </form>
-        <button type="button" data-testid="panel-guide-open" aria-keyshortcuts="?" onclick={() => openGuide(guidePanel())}>
+        <button type="button" class="compact-hide" data-testid="panel-guide-open" aria-keyshortcuts="?" onclick={() => openGuide(guidePanel())}>
           Guide
         </button>
-        <button type="button" data-testid="theme-toggle" onclick={toggleTheme}>
+        <button type="button" class="compact-hide" data-testid="density-toggle" onclick={toggleDensity} title="Switch table density">
+          Density: {density === "compact" ? "Compact" : "Comfortable"}
+        </button>
+        <button type="button" class="compact-hide" data-testid="theme-toggle" onclick={toggleTheme}>
           {theme === "ink" ? "Paper" : "Ink"}
         </button>
-        <button type="button" data-testid="command-palette-open" aria-keyshortcuts="Control+K Meta+K" onclick={() => (paletteOpen = true)}>
+        <button type="button" class="compact-hide" data-testid="command-palette-open" aria-keyshortcuts="Control+K Meta+K" onclick={() => (paletteOpen = true)}>
           Commands
         </button>
       </div>
@@ -672,6 +718,10 @@
     .topbar-actions { width: 100%; }
     .open-id { flex: 1 1 100%; }
     .open-id input { width: 100%; min-width: 0; }
+    .primary-tabs,
+    .screen-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+    .primary-tabs button,
+    .screen-tabs button { flex: 0 0 auto; }
   }
 
   @media (max-width: 500px) {
@@ -682,6 +732,7 @@
     .masthead-status { gap: 0.35rem; align-items: center; }
     .gateway-status .small { display: none; }
     .masthead-status > .ghost { display: none; }
+    .topbar-actions .compact-hide { display: none; }
     .user-main { padding: 0.3rem; gap: 0.35rem; }
     .avatar { width: 26px; height: 26px; font-size: 0.8rem; }
     .user-copy small { display: none; }

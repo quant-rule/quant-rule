@@ -213,6 +213,20 @@
     starts a run and never changes a dataset.
   </p>
 
+  <div class="inspect-modes" role="group" aria-label="Inspect modes" data-testid="inspect-modes">
+    {#each [["candles", "Candles"], ["timeframes", "Timeframes"], ["coverage", "Coverage"], ["events", "Events"]] as [id, label] (id)}
+      <button
+        type="button"
+        class:active={mode === id}
+        aria-pressed={mode === id}
+        data-testid={`inspect-mode-${id}`}
+        onclick={() => selectMode(id as Mode)}
+      >
+        {label}
+      </button>
+    {/each}
+  </div>
+
   <form
     class="controls"
     onsubmit={(event) => {
@@ -415,6 +429,17 @@
     flex-wrap: wrap;
     align-items: end;
     gap: 0.6rem;
+  }
+
+  .inspect-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .inspect-modes button.active {
+    border-color: var(--accent);
+    background: var(--surface-raised);
   }
 
   label {

@@ -520,6 +520,7 @@ test("renders a deterministic chart and opens a trade's evidence", async ({ page
   await page.getByTestId("run-report-open").click();
   const chart = page.getByTestId("run-chart");
   await expect(chart).toBeVisible();
+  await expect(page.getByTestId("run-report-lead")).toContainText("Published results, costs and assumptions lead");
   const equity = page.getByTestId("run-chart-equity");
   const first = await equity.getAttribute("d");
   expect(first?.startsWith("M")).toBe(true);
@@ -603,8 +604,11 @@ test("renders the published trades and equity without downloading", async ({ pag
 test("compares the candidate with a baseline run", async ({ page }) => {
   await openDetail(page, "succeeded");
   await page.getByTestId("run-compare-open").click();
+  await page.getByTestId("run-compare-open").click();
+  await expect(page.getByTestId("run-compare-context")).toContainText("Comparability");
   await page.getByTestId("run-compare-baseline").fill("sha256:" + "9".repeat(64));
   await page.getByTestId("run-compare-submit").click();
+  await expect(page.getByTestId("run-compare-context")).toContainText("Comparability");
   await expect(page.getByTestId("run-compare-table")).toContainText("total_return");
   await expect(page.locator('[data-field="rows.total_return.candidate"]')).toHaveText("2.00%");
   await expect(page.getByTestId("run-compare-table")).toContainText("higher");

@@ -1,8 +1,9 @@
 <script lang="ts">
   import PanelGuide from "./PanelGuide.svelte";
   import { call, errorText } from "./api";
-  import { formatPercent } from "./format";
+  import { formatField, formatPercent } from "./format";
   import { metricDoc } from "./docs";
+  import { VIEWS } from "./generated/contract";
   import { navigate } from "./router.svelte";
   import DashboardCharts from "./DashboardCharts.svelte";
   import DashboardMetrics from "./DashboardMetrics.svelte";
@@ -18,6 +19,7 @@
     ConfigDetail,
     RunAnalysis,
     RunDetail,
+    RunReport,
     RunSummary,
   } from "./types";
 
@@ -26,6 +28,7 @@
   let analysis = $state<RunAnalysis | null>(null);
   let detail = $state<RunDetail | null>(null);
   let config = $state<ConfigDetail | null>(null);
+  let report = $state<RunReport | null>(null);
   let loadingRuns = $state(true);
   let runsError = $state<string | null>(null);
   let loadingAnalysis = $state(false);
@@ -88,7 +91,14 @@
             .catch((failure) => {
               failures.push(errorText(failure));
             });
-    void Promise.all([detailRead, configRead]).finally(() => {
+    const reportRead = call<RunReport>(`/runs/${encodeURIComponent(id)}/report`)
+      .then((value) => {
+        if (runAt === generation && contextAt === contextGeneration) report = value;
+      })
+      .catch(() => {
+        // Cost context is optional; the analysis metrics remain visible without it.
+      });
+    void Promise.all([detailRead, configRead, reportRead]).finally(() => {
       if (runAt !== generation || contextAt !== contextGeneration) return;
       contextLoading = false;
       contextError = failures.length > 0 ? [...new Set(failures)].join("; ") : null;
@@ -103,6 +113,7 @@
     analysis = null;
     detail = null;
     config = null;
+    report = null;
     analysisError = null;
     contextError = null;
     if (id === "") {
@@ -138,6 +149,23 @@
     }),
   );
   const headlineIds = ["total_return", "max_drawdown"] as const;
+  const publishedCosts = $derived.by(() => {
+    const metrics = report?.available === true ? report.metrics : null;
+    if (metrics === null) return "not published in this view";
+    const rows = [
+      ["execution_fees", "fees"],
+      ["commission", "commission"],
+      ["funding_paid", "funding paid"],
+      ["funding_received", "funding received"],
+    ] as const;
+    return rows
+      .map(([key, label]) => {
+        const field = VIEWS.RunMetrics.fields.find((item) => item.name === key);
+        const value = metrics[key];
+        return `${label} ${field === undefined ? String(value ?? "—") : formatField(field, value)}`;
+      })
+      .join(" · ");
+  });
   const RISK_STAT_SECTIONS = [
     ["risk", "Risk"],
     ["statistics", "Statistical reliability"],
@@ -259,6 +287,12 @@
               </details>
             </article>
           {/each}
+        </div>
+        <div class="decision-band" data-testid="dashboard-decision-band">
+          <span><strong>Period</strong> <span class="mono">{context.period}</span></span>
+          <span><strong>Sample</strong> <span class="mono">{context.sample}</span></span>
+          <span><strong>Cost assumptions</strong> <span class="mono">{publishedCosts}</span></span>
+          <span class="muted small">Assumptions: <span class="mono">{context.assumptionSummary}</span></span>
         </div>
       </section>
 
@@ -407,6 +441,16 @@
   .headline-value.info { color: var(--info); }
   .definition summary { cursor: pointer; color: var(--muted); font-size: var(--text-xs); width: fit-content; }
   .definition p { margin: 0.25rem 0 0; }
+  .decision-band {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    border: 1px solid var(--line);
+    background: var(--surface-raised);
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .decision-band > span { min-width: 0; overflow-wrap: anywhere; }
   .evidence-top { grid-template-columns: minmax(0, 3fr) minmax(min(100%, 20rem), 2fr); align-items: start; }
   .month-grid {
     display: grid;

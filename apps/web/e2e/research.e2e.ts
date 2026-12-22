@@ -248,6 +248,7 @@ test("pre-registers, submits, compares, and decides explicitly", async ({ page }
   await page.getByLabel("Criterion 1 metric").selectOption("profit_factor");
   await page.getByLabel("Criterion 1 target").fill("0.9");
   await page.getByLabel("Criterion 1 unit").fill("ratio");
+  await expect(page.getByTestId("research-create")).toContainText("Advanced options");
   await expect(
     page.getByTestId("research-create").getByTestId("command-preview"),
   ).toContainText("quantrule research create");

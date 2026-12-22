@@ -64,6 +64,7 @@
   let includeArchived = $state(false);
   let limit = $state(HISTORY_LIST_LIMIT);
   let entries = $state<HistoryEntry[]>([]);
+  let query = $state("");
   let loading = $state(false);
   let error = $state<string | null>(null);
   let pending = $state<string | null>(null);
@@ -78,6 +79,15 @@
     result: HistoryActionResult;
   } | null>(null);
   const active = $derived(profiles().active);
+  const filteredEntries = $derived.by(() => {
+    const needle = query.trim().toLowerCase();
+    if (needle === "") return entries;
+    return entries.filter((entry) =>
+      `${entry.id} ${entry.kind} ${entry.state} ${entry.timestamp} ${entry.archived_at ?? ""}`
+        .toLowerCase()
+        .includes(needle),
+    );
+  });
   let scope = $state<string | null>(null);
   // Every read carries the profile it started under. A profile switch bumps the
   // generation, so a slow response for the previous profile cannot restore its
@@ -158,6 +168,7 @@
     eraseError = null;
     confirmation = "";
     preview = null;
+    query = "";
     entries = [];
     await load();
   }
@@ -312,6 +323,17 @@
         data-value={JSON.stringify(limit)}
       />
     </label>
+    <label class="row">
+      <span class="muted small">Search</span>
+      <input
+        bind:value={query}
+        type="search"
+        placeholder="Filter loaded records by id or state"
+        aria-label="Search history"
+        data-testid="history-search"
+        class="mono"
+      />
+    </label>
 
     {#if error && erasing === null && archiving === null}
       <div class="notice error" role="alert">{error}</div>
@@ -339,11 +361,13 @@
       <div class="notice">Loading history…</div>
     {:else if entries.length === 0}
       <div class="notice">No {kind} records.</div>
+    {:else if filteredEntries.length === 0}
+      <div class="notice">No {kind} record matches the search.</div>
     {:else}
       <div data-testid="history-table" aria-busy={loading}>
         <RecordTable
           view={VIEWS.HistoryRow}
-          rows={entries}
+          rows={filteredEntries}
           labels={labels}
           formatters={formatters}
           rowKey={(row) => {

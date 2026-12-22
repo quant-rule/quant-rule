@@ -71,7 +71,7 @@ The primary navigation is the same seven groups in the same order:
 HOME  DATA  DESIGN  BACKTEST  RESULTS*  RESEARCH  SYSTEM
 ```
 
-The GUI expresses these groups as a horizontal group tab bar, with a second strip for the screens in the active group. The CLI expresses the same groups in its breadcrumb and `quantrule help groups`; `overview` renders the compact strip, and every other command uses the breadcrumb. The tab strips wrap at narrow widths; they never hide a destination. Show only real destinations, and always make the active section identifiable without relying on colour.
+The GUI expresses these groups as a horizontal group tab bar, with a second strip for the screens in the active group. The CLI expresses the same groups in its breadcrumb and `quantrule help groups`; `overview` renders the compact strip, and every other command uses the breadcrumb. The tab strips wrap on desktop and become compact horizontally scrollable strips at narrow widths, automatically keeping the active destination in view; they never hide a destination. Show only real destinations, and always make the active section identifiable without relying on colour.
 
 ### 4.2 Breadcrumbs
 
@@ -86,7 +86,7 @@ The active navigation section answers **Which part of the workstation am I in?**
 
 ### 4.3 Command discovery and palette
 
-The GUI command palette (`Cmd/Ctrl+K`) discovers commands, panels, metrics, and recent records. The CLI provides the same discoverability through `quantrule help`, `quantrule help groups`, `quantrule help <command>`, and `quantrule help <command> --json`. Use consistent action names. A command in a GUI action menu corresponds to a real CLI operation with the same meaning and validation. The generated contract names the browser control and test id for each command; do not hand-maintain a second mapping. Do not make navigation depend on a persistent interactive session: every important CLI operation is invocable directly with a complete command and arguments.
+The GUI command palette (`Cmd/Ctrl+K`) discovers commands, panels, metrics, and recent records; Help starts with task intentions (`help-intentions`) linking to the owning screen. The CLI provides the same discoverability through `quantrule help`, `quantrule help groups`, `quantrule help <command>`, and `quantrule help <command> --json`. Use consistent action names. A command in a GUI action menu corresponds to a real CLI operation with the same meaning and validation. The generated contract names the browser control and test id for each command; do not hand-maintain a second mapping. Do not make navigation depend on a persistent interactive session: every important CLI operation is invocable directly with a complete command and arguments.
 
 ## 5. Shared page and output structure
 
@@ -174,7 +174,7 @@ The Svelte GUI is a visual expression of the same command-oriented workstation, 
 
 - Use the shared primary navigation and breadcrumb hierarchy.
 - Use clear page titles, explicit field labels, and strong section boundaries.
-- Prefer aligned data tables for comparable values; use panels for coherent groups, not decoration.
+- Prefer aligned data tables for comparable values; use panels for coherent groups, not decoration; offer presentation-only compact/comfortable table density (`density-toggle`) without changing values.
 - Keep controls close to the object or data they affect; keep status and feedback in predictable locations.
 - Make the current instrument, timeframe, period, and research configuration visible when they materially affect the result.
 

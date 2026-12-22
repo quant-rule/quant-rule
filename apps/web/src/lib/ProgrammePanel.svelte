@@ -171,6 +171,13 @@
         <span class="badge">human-owned programme</span>
       </div>
       <p>{data.premise}</p>
+      <div class="programme-summary" data-testid="programme-summary">
+        <span class="badge neutral">{data.partitions.length} {data.partitions.length === 1 ? "partition" : "partitions"}</span>
+        <span class="badge neutral">{data.cells.length} {data.cells.length === 1 ? "cell" : "cells"}</span>
+        <span class="badge neutral">{data.links.runs.length} linked {data.links.runs.length === 1 ? "run" : "runs"}</span>
+        <span class="badge neutral">{data.links.baselines.length} linked {data.links.baselines.length === 1 ? "baseline" : "baselines"}</span>
+        <span class="badge neutral">iteration cap {data.budget.iteration_cap}</span>
+      </div>
       <div class="stack tight">
         <h4>Economic rationale</h4>
         <p class="muted">{data.economic_rationale}</p>
@@ -262,5 +269,11 @@
   .ghost {
     background: transparent;
     border-color: var(--line);
+  }
+
+  .programme-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
   }
 </style>

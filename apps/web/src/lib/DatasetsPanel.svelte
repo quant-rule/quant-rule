@@ -456,6 +456,11 @@
   >
     {@const fact = facts[selected.summary.data_version]}
     <div class="dataset-detail-body" data-testid="dataset-detail">
+      {#if selected.quality !== null && selected.quality.rejected > 0}
+        <div class="notice warn" role="status" data-testid="dataset-quality-warning">
+          {selected.quality.rejected} of {selected.quality.rows_read} stored rows were skipped; review the Quality report and the skipped lines below.
+        </div>
+      {/if}
       <RecordDetail
         view={VIEWS.DatasetRecord}
         value={selected}

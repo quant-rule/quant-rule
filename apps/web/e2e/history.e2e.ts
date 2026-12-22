@@ -119,6 +119,15 @@ test("previews archive and erase without calling the server", async ({ page }) =
   await page.goto("/");
   await openScreen(page, "History");
 
+  const search = page.getByTestId("history-search");
+  await search.fill("no-such-record");
+  await expect(page.getByText("No run record matches the search.")).toBeVisible();
+  await expect(page.getByTestId("history-table")).toHaveCount(0);
+  await search.fill("bbbb");
+  await expect(page.getByTestId("history-table")).toContainText("failed");
+  await search.fill("");
+  await expect(page.getByTestId("history-table")).toContainText("failed");
+
   await page.getByTestId("history-preview-archive").click();
   const preview = page.getByTestId("history-preview");
   await expect(preview).toContainText(`would archive run ${RUN}`);

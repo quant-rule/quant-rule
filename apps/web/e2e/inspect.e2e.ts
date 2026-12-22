@@ -97,6 +97,10 @@ test("inspects candles, timeframes, and events", async ({ page }) => {
 
   await page.goto("/");
   await openScreen(page, "Inspect");
+  await expect(page.getByTestId("inspect-modes")).toContainText("Candles");
+  await expect(page.getByTestId("inspect-modes")).toContainText("Timeframes");
+  await expect(page.getByTestId("inspect-modes")).toContainText("Coverage");
+  await expect(page.getByTestId("inspect-modes")).toContainText("Events");
   await expect(page.getByLabel("Data version")).toHaveValue(DATA);
 
   await page.locator("form.controls").getByRole("button", { name: "Inspect" }).click();

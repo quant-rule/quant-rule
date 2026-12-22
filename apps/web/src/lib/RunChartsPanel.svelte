@@ -73,6 +73,21 @@
     return CHART_DOCS.find((chart) => chart.id === id);
   }
 
+  /** The existing CLI commands that expose the published values behind a chart. */
+  function sourceCommands(chart: RunChartRef): string {
+    const section = chart.section;
+    if (section === "trades") {
+      return `quantrule run trades ${runId} · quantrule run charts ${runId} <directory>`;
+    }
+    if (section === "costs") {
+      return `quantrule run analysis ${runId} --section costs · quantrule run charts ${runId} <directory>`;
+    }
+    if (section === "returns" && (chart.id === "equity" || chart.id === "drawdown")) {
+      return `quantrule run equity ${runId} · quantrule run charts ${runId} <directory>`;
+    }
+    return `quantrule run analysis ${runId} --section ${section} · quantrule run charts ${runId} <directory>`;
+  }
+
   function save(bytes: ArrayBuffer, name: string): void {
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
     const anchor = document.createElement("a");
@@ -151,6 +166,9 @@
               <p class="muted small">{doc(chart.id)?.definition ?? "Deterministic chart export."}</p>
               <p class="muted small"><strong>Read:</strong> {doc(chart.id)?.how_to_read ?? "Presentation only."}</p>
               <p class="muted small"><strong>Source:</strong> {doc(chart.id)?.source ?? "published run artifacts"}</p>
+              <p class="muted small" data-testid={`chart-source-${chart.id}`}>
+                <strong>CLI source:</strong> <span class="mono">{sourceCommands(chart)}</span>
+              </p>
             </section>
           {:else if section === "all" && !chart.available}
             <section class="card chart-card unavailable">

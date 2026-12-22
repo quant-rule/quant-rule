@@ -200,16 +200,16 @@
   {:else if loading && report === null}
     <div class="notice">Loading the published report…</div>
   {:else if report}
-    <table class="meta">
-      <tbody>
-        <tr><th>Run</th><td class="mono">{report.run_id}</td></tr>
-        <tr><th>Status</th><td>{report.status}</td></tr>
-        <tr><th>Data version</th><td class="mono">{digest(report.data_version)}</td></tr>
-        <tr><th>Config hash</th><td class="mono">{digest(report.config_hash)}</td></tr>
-        <tr><th>Frozen model artifact</th><td class="mono">{digest(report.model_artifact_id)}</td></tr>
-        <tr><th>Canonical digest</th><td class="mono">{digest(report.digest)}</td></tr>
-      </tbody>
-    </table>
+    <div class="report-lead" data-testid="run-report-lead">
+      <span class="badge {report.available ? "ok" : "warn"}">{report.status}</span>
+      <span class="mono small">Run {shortId(report.run_id)}</span>
+      <span class="mono small">Digest {digest(report.digest)}</span>
+      {#if !report.available}
+        <span class="muted small">Limitations are stated before any detail below.</span>
+      {:else}
+        <span class="muted small">Published results, costs and assumptions lead; provenance follows the heatmap.</span>
+      {/if}
+    </div>
 
     {#if !report.available}
       <div class="notice" role="status" data-testid="run-report-note">
@@ -319,6 +319,18 @@
       {/if}
     {/if}
 
+    <h4>Provenance</h4>
+    <table class="meta">
+      <tbody>
+        <tr><th>Run</th><td class="mono">{report.run_id}</td></tr>
+        <tr><th>Status</th><td>{report.status}</td></tr>
+        <tr><th>Data version</th><td class="mono">{digest(report.data_version)}</td></tr>
+        <tr><th>Config hash</th><td class="mono">{digest(report.config_hash)}</td></tr>
+        <tr><th>Frozen model artifact</th><td class="mono">{digest(report.model_artifact_id)}</td></tr>
+        <tr><th>Canonical digest</th><td class="mono">{digest(report.digest)}</td></tr>
+      </tbody>
+    </table>
+
     <RawJson value={report} label="Raw run report" testId="run-report-raw" />
   {/if}
 </section>
@@ -331,6 +343,15 @@
   h3,
   h4 {
     margin: 0;
+  }
+  .report-lead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    border: 1px solid var(--line);
+    background: var(--surface-raised);
+    padding: var(--space-2) var(--space-3);
   }
   .report-grid {
     display: grid;

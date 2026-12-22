@@ -1,0 +1,1108 @@
+{
+  "figures": [
+    {
+      "file": "empty-01-overview.png",
+      "title": "Overview — empty state",
+      "view": "overview screen",
+      "state": "Empty"
+    },
+    {
+      "file": "empty-02-dashboard.png",
+      "title": "Dashboard — empty state",
+      "view": "dashboard screen",
+      "state": "Empty"
+    },
+    {
+      "file": "empty-03-datasets.png",
+      "title": "Datasets — empty state",
+      "view": "datasets screen",
+      "state": "Empty"
+    },
+    {
+      "file": "empty-04-inspect.png",
+      "title": "Inspect — empty state",
+      "view": "inspect screen",
+      "state": "Empty"
+    },
+    {
+      "file": "empty-05-configs.png",
+      "title": "Configs — empty state",
+      "view": "configs screen",
+      "state": "Empty"
+    },
+    {
+      "file": "empty-06-packs.png",
+      "title": "Packs — empty state",
+      "view": "packs screen",
+      "state": "Empty"
+    },
+    {
+      "file": "empty-07-workbench.png",
+      "title": "Workbench — empty state",
+      "view": "workbench screen",
+      "state": "Empty"
+    },
+    {
+      "file": "empty-08-runs.png",
+      "title": "Runs — empty state",
+      "view": "runs screen",
+      "state": "Empty"
+    },
+    {
+      "file": "empty-09-simulation.png",
+      "title": "Simulation — empty state",
+      "view": "simulation screen",
+      "state": "Empty"
+    },
+    {
+      "file": "empty-10-programme.png",
+      "title": "Programme — empty state",
+      "view": "programme screen",
+      "state": "Empty"
+    },
+    {
+      "file": "empty-11-research.png",
+      "title": "Research — empty state",
+      "view": "research screen",
+      "state": "Empty"
+    },
+    {
+      "file": "baseline-12-connection.png",
+      "title": "Connection — baseline gateway state",
+      "view": "connection screen",
+      "state": "Baseline"
+    },
+    {
+      "file": "empty-13-profile.png",
+      "title": "Profile — empty state",
+      "view": "profile screen",
+      "state": "Empty"
+    },
+    {
+      "file": "empty-14-operations.png",
+      "title": "Operations — empty state",
+      "view": "operations screen",
+      "state": "Empty"
+    },
+    {
+      "file": "empty-15-history.png",
+      "title": "History — empty state",
+      "view": "history screen",
+      "state": "Empty"
+    },
+    {
+      "file": "empty-16-help.png",
+      "title": "Help — empty state",
+      "view": "help screen",
+      "state": "Empty"
+    },
+    {
+      "file": "overview-populated.png",
+      "title": "Overview — populated",
+      "view": "overview screen",
+      "state": "Populated"
+    },
+    {
+      "file": "dashboard-populated.png",
+      "title": "Dashboard — context-first research view",
+      "view": "dashboard screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "dashboard-populated-2.png",
+      "title": "Dashboard — context-first research view — lower view 2",
+      "view": "dashboard screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "dashboard-populated-3.png",
+      "title": "Dashboard — context-first research view — lower view 3",
+      "view": "dashboard screen",
+      "state": "Scroll slice 3"
+    },
+    {
+      "file": "dashboard-populated-4.png",
+      "title": "Dashboard — context-first research view — lower view 4",
+      "view": "dashboard screen",
+      "state": "Scroll slice 4"
+    },
+    {
+      "file": "dashboard-paper.png",
+      "title": "Dashboard — Paper theme with dark chart palette",
+      "view": "dashboard screen",
+      "state": "Paper theme"
+    },
+    {
+      "file": "dashboard-narrow.png",
+      "title": "Dashboard — narrow 390 layout",
+      "view": "dashboard screen",
+      "state": "Narrow"
+    },
+    {
+      "file": "datasets-list.png",
+      "title": "Datasets — list and upload",
+      "view": "datasets screen",
+      "state": "Populated"
+    },
+    {
+      "file": "datasets-detail.png",
+      "title": "Dataset — stored record, quality and skipped rows",
+      "view": "datasets screen",
+      "state": "Populated"
+    },
+    {
+      "file": "inspect-candles.png",
+      "title": "Inspect — Candles",
+      "view": "inspect screen",
+      "state": "candles"
+    },
+    {
+      "file": "inspect-timeframes.png",
+      "title": "Inspect — Timeframe ladder",
+      "view": "inspect screen",
+      "state": "timeframes"
+    },
+    {
+      "file": "inspect-coverage.png",
+      "title": "Inspect — Coverage and partitions",
+      "view": "inspect screen",
+      "state": "coverage"
+    },
+    {
+      "file": "inspect-events.png",
+      "title": "Inspect — Event batch",
+      "view": "inspect screen",
+      "state": "events"
+    },
+    {
+      "file": "configs-submit.png",
+      "title": "Configs — run submission card with dataset coverage and partitions",
+      "view": "configs screen",
+      "state": "Submit card"
+    },
+    {
+      "file": "configs-list.png",
+      "title": "Configs — list, upload and run submission",
+      "view": "configs screen",
+      "state": "Populated"
+    },
+    {
+      "file": "configs-detail.png",
+      "title": "Config — detail record",
+      "view": "configs screen",
+      "state": "Detail"
+    },
+    {
+      "file": "configs-sections.png",
+      "title": "Config — normalized sections",
+      "view": "configs screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "configs-sections-2.png",
+      "title": "Config — normalized sections — lower view 2",
+      "view": "configs screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "configs-diff.png",
+      "title": "Configs — two-config leaf-path diff",
+      "view": "configs screen",
+      "state": "Diff"
+    },
+    {
+      "file": "packs-list.png",
+      "title": "Packs — definitions tab",
+      "view": "packs screen",
+      "state": "Populated"
+    },
+    {
+      "file": "packs-detail.png",
+      "title": "Pack — lifecycle detail",
+      "view": "packs screen",
+      "state": "Detail"
+    },
+    {
+      "file": "packs-retire-confirm.png",
+      "title": "Packs — retire confirmation with command preview",
+      "view": "packs screen",
+      "state": "Retire confirmation"
+    },
+    {
+      "file": "packs-signals.png",
+      "title": "Signals — computed alpha tab and create form",
+      "view": "packs screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "packs-signals-2.png",
+      "title": "Signals — computed alpha tab and create form — lower view 2",
+      "view": "packs screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "packs-signal-detail.png",
+      "title": "Signal — artifact detail",
+      "view": "packs screen",
+      "state": "Signal detail"
+    },
+    {
+      "file": "workbench-data.png",
+      "title": "Diagnostics — Data",
+      "view": "workbench screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "workbench-data-2.png",
+      "title": "Diagnostics — Data — lower view 2",
+      "view": "workbench screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "workbench-model.png",
+      "title": "Diagnostics — Model",
+      "view": "workbench screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "workbench-model-2.png",
+      "title": "Diagnostics — Model — lower view 2",
+      "view": "workbench screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "workbench-strategy.png",
+      "title": "Diagnostics — Strategy",
+      "view": "workbench screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "workbench-strategy-2.png",
+      "title": "Diagnostics — Strategy — lower view 2",
+      "view": "workbench screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "workbench-portfolio.png",
+      "title": "Diagnostics — Portfolio",
+      "view": "workbench screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "workbench-portfolio-2.png",
+      "title": "Diagnostics — Portfolio — lower view 2",
+      "view": "workbench screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "runs-list.png",
+      "title": "Backtests — run list",
+      "view": "backtests screen",
+      "state": "Populated"
+    },
+    {
+      "file": "run-verify-result.png",
+      "title": "Run detail — canonical digest verification result",
+      "view": "backtests screen",
+      "state": "Verified"
+    },
+    {
+      "file": "run-record-top.png",
+      "title": "Run detail — Record and shared context",
+      "view": "backtests screen",
+      "state": "Record"
+    },
+    {
+      "file": "run-record.png",
+      "title": "Run detail — Record, timeline, lineage and artifacts",
+      "view": "backtests screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "run-record-2.png",
+      "title": "Run detail — Record, timeline, lineage and artifacts — lower view 2",
+      "view": "backtests screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "run-record-3.png",
+      "title": "Run detail — Record, timeline, lineage and artifacts — lower view 3",
+      "view": "backtests screen",
+      "state": "Scroll slice 3"
+    },
+    {
+      "file": "run-report.png",
+      "title": "Run detail — Report",
+      "view": "backtests screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "run-report-2.png",
+      "title": "Run detail — Report — lower view 2",
+      "view": "backtests screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "run-report-3.png",
+      "title": "Run detail — Report — lower view 3",
+      "view": "backtests screen",
+      "state": "Scroll slice 3"
+    },
+    {
+      "file": "run-analysis.png",
+      "title": "Run detail — Analysis",
+      "view": "backtests screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "run-analysis-2.png",
+      "title": "Run detail — Analysis — lower view 2",
+      "view": "backtests screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "run-analysis-3.png",
+      "title": "Run detail — Analysis — lower view 3",
+      "view": "backtests screen",
+      "state": "Scroll slice 3"
+    },
+    {
+      "file": "run-charts.png",
+      "title": "Run detail — Charts",
+      "view": "backtests screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "run-charts-2.png",
+      "title": "Run detail — Charts — lower view 2",
+      "view": "backtests screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "run-trades.png",
+      "title": "Run detail — Trades",
+      "view": "backtests screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "run-equity.png",
+      "title": "Run detail — Equity",
+      "view": "backtests screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "run-equity-2.png",
+      "title": "Run detail — Equity — lower view 2",
+      "view": "backtests screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "run-compare.png",
+      "title": "Run detail — Compare",
+      "view": "backtests screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "simulation-list.png",
+      "title": "Simulation — list and create form",
+      "view": "simulation screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "simulation-list-2.png",
+      "title": "Simulation — list and create form — lower view 2",
+      "view": "simulation screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "simulation-run.png",
+      "title": "Simulation — chart, marks, review and decision",
+      "view": "simulation screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "simulation-run-2.png",
+      "title": "Simulation — chart, marks, review and decision — lower view 2",
+      "view": "simulation screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "simulation-run-3.png",
+      "title": "Simulation — chart, marks, review and decision — lower view 3",
+      "view": "simulation screen",
+      "state": "Scroll slice 3"
+    },
+    {
+      "file": "simulation-run-4.png",
+      "title": "Simulation — chart, marks, review and decision — lower view 4",
+      "view": "simulation screen",
+      "state": "Scroll slice 4"
+    },
+    {
+      "file": "simulation-chart-focus.png",
+      "title": "Simulation chart — Focus chart, shortcut legend and readout",
+      "view": "simulation screen",
+      "state": "Focused"
+    },
+    {
+      "file": "simulation-narrow.png",
+      "title": "Simulation — narrow 390 layout with internal chart scroll",
+      "view": "simulation screen",
+      "state": "Narrow"
+    },
+    {
+      "file": "programme.png",
+      "title": "Programme — charter, budget, cells, links",
+      "view": "programme screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "programme-2.png",
+      "title": "Programme — charter, budget, cells, links — lower view 2",
+      "view": "programme screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "programme-3.png",
+      "title": "Programme — charter, budget, cells, links — lower view 3",
+      "view": "programme screen",
+      "state": "Scroll slice 3"
+    },
+    {
+      "file": "research.png",
+      "title": "Research — pre-registration, baselines and invalidations",
+      "view": "research screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "research-2.png",
+      "title": "Research — pre-registration, baselines and invalidations — lower view 2",
+      "view": "research screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "research-3.png",
+      "title": "Research — pre-registration, baselines and invalidations — lower view 3",
+      "view": "research screen",
+      "state": "Scroll slice 3"
+    },
+    {
+      "file": "connection-healthy.png",
+      "title": "Connection — healthy gateway and client contract",
+      "view": "connection screen",
+      "state": "Populated"
+    },
+    {
+      "file": "connection-unreachable.png",
+      "title": "Connection — unreachable gateway state",
+      "view": "connection screen",
+      "state": "Unreachable"
+    },
+    {
+      "file": "profile-identity.png",
+      "title": "Profile — Identity",
+      "view": "profile screen",
+      "state": "Identity"
+    },
+    {
+      "file": "profile-research-profiles.png",
+      "title": "Profile — Research profiles",
+      "view": "profile screen",
+      "state": "Research profiles"
+    },
+    {
+      "file": "profile-sessions.png",
+      "title": "Profile — Sessions",
+      "view": "profile screen",
+      "state": "Sessions"
+    },
+    {
+      "file": "profile-notifications.png",
+      "title": "Profile — Notifications",
+      "view": "profile screen",
+      "state": "Notifications"
+    },
+    {
+      "file": "operations.png",
+      "title": "Operations — health, retention and run verification",
+      "view": "operations screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "operations-2.png",
+      "title": "Operations — health, retention and run verification — lower view 2",
+      "view": "operations screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "history-runs.png",
+      "title": "History — Runs",
+      "view": "history screen",
+      "state": "Runs"
+    },
+    {
+      "file": "history-stages.png",
+      "title": "History — Stages",
+      "view": "history screen",
+      "state": "Stages"
+    },
+    {
+      "file": "history-research.png",
+      "title": "History — Research",
+      "view": "history screen",
+      "state": "Research"
+    },
+    {
+      "file": "history-simulations.png",
+      "title": "History — Simulations",
+      "view": "history screen",
+      "state": "Simulations"
+    },
+    {
+      "file": "history-datasets.png",
+      "title": "History — Datasets",
+      "view": "history screen",
+      "state": "Datasets"
+    },
+    {
+      "file": "help-commands.png",
+      "title": "Help — Commands",
+      "view": "help screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "help-commands-2.png",
+      "title": "Help — Commands — lower view 2",
+      "view": "help screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "help-panels.png",
+      "title": "Help — Panels",
+      "view": "help screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "help-panels-2.png",
+      "title": "Help — Panels — lower view 2",
+      "view": "help screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "help-metrics.png",
+      "title": "Help — Metrics",
+      "view": "help screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "help-metrics-2.png",
+      "title": "Help — Metrics — lower view 2",
+      "view": "help screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "help-charts.png",
+      "title": "Help — Charts",
+      "view": "help screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "help-charts-2.png",
+      "title": "Help — Charts — lower view 2",
+      "view": "help screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "help-colours.png",
+      "title": "Help — Colours",
+      "view": "help screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "help-colours-2.png",
+      "title": "Help — Colours — lower view 2",
+      "view": "help screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "help-glossary.png",
+      "title": "Help — Glossary",
+      "view": "help screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "help-glossary-2.png",
+      "title": "Help — Glossary — lower view 2",
+      "view": "help screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "help-workflows.png",
+      "title": "Help — Workflows",
+      "view": "help screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "help-workflows-2.png",
+      "title": "Help — Workflows — lower view 2",
+      "view": "help screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "help-cli-layout.png",
+      "title": "Help — CLI layout",
+      "view": "help screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "help-cli-layout-2.png",
+      "title": "Help — CLI layout — lower view 2",
+      "view": "help screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "help-shortcuts.png",
+      "title": "Help — Shortcuts",
+      "view": "help screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "help-shortcuts-2.png",
+      "title": "Help — Shortcuts — lower view 2",
+      "view": "help screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "overlay-command-palette.png",
+      "title": "Command palette — global discovery overlay",
+      "view": "global overlay",
+      "state": "Open"
+    },
+    {
+      "file": "overlay-color-legend.png",
+      "title": "Colour legend — semantic roles",
+      "view": "global overlay",
+      "state": "Open"
+    },
+    {
+      "file": "overlay-guide-drawer.png",
+      "title": "Panel guide drawer — contextual guidance",
+      "view": "global overlay",
+      "state": "Open"
+    },
+    {
+      "file": "overlay-account-menu.png",
+      "title": "Account menu — identity, sessions and sign-out",
+      "view": "global overlay",
+      "state": "Open"
+    },
+    {
+      "file": "login.png",
+      "title": "Login — signed-out account entry",
+      "view": "login screen",
+      "state": "Populated"
+    },
+    {
+      "file": "overview-narrow.png",
+      "title": "Overview — narrow 390 layout",
+      "view": "overview screen",
+      "state": "Narrow"
+    },
+    {
+      "file": "overview-paper.png",
+      "title": "Overview — Paper theme",
+      "view": "overview screen",
+      "state": "Paper theme"
+    },
+    {
+      "file": "dashboard-definition-open.png",
+      "title": "Dashboard — expanded metric definition",
+      "view": "dashboard screen",
+      "state": "Definition"
+    },
+    {
+      "file": "help-guide-search.png",
+      "title": "Help — filtered metric dictionary search",
+      "view": "help screen",
+      "state": "Search"
+    },
+    {
+      "file": "workbench-data-populated.png",
+      "title": "Diagnostics — Data tab dataset table",
+      "view": "workbench screen",
+      "state": "Data"
+    },
+    {
+      "file": "workbench-data-detail.png",
+      "title": "Diagnostics — Data tab dataset detail dialog",
+      "view": "workbench screen",
+      "state": "Data detail"
+    },
+    {
+      "file": "workbench-model-list.png",
+      "title": "Diagnostics — Model stage list and submit form",
+      "view": "workbench screen",
+      "state": "Model list"
+    },
+    {
+      "file": "workbench-model-populated.png",
+      "title": "Diagnostics — Model stage detail, events and coverage",
+      "view": "workbench screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "workbench-model-populated-2.png",
+      "title": "Diagnostics — Model stage detail, events and coverage — lower view 2",
+      "view": "workbench screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "workbench-model-populated-3.png",
+      "title": "Diagnostics — Model stage detail, events and coverage — lower view 3",
+      "view": "workbench screen",
+      "state": "Scroll slice 3"
+    },
+    {
+      "file": "workbench-model-delete-confirm.png",
+      "title": "Diagnostics — stage delete confirmation with command preview",
+      "view": "workbench screen",
+      "state": "Delete confirmation"
+    },
+    {
+      "file": "workbench-strategy-list.png",
+      "title": "Diagnostics — Strategy stage list and submit form",
+      "view": "workbench screen",
+      "state": "Strategy list"
+    },
+    {
+      "file": "workbench-strategy-populated.png",
+      "title": "Diagnostics — Strategy detail, decisions and one-bar explanation",
+      "view": "workbench screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "workbench-strategy-populated-2.png",
+      "title": "Diagnostics — Strategy detail, decisions and one-bar explanation — lower view 2",
+      "view": "workbench screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "workbench-strategy-populated-3.png",
+      "title": "Diagnostics — Strategy detail, decisions and one-bar explanation — lower view 3",
+      "view": "workbench screen",
+      "state": "Scroll slice 3"
+    },
+    {
+      "file": "workbench-portfolio-list.png",
+      "title": "Diagnostics — Portfolio stage list and submit form",
+      "view": "workbench screen",
+      "state": "Portfolio list"
+    },
+    {
+      "file": "workbench-portfolio-populated.png",
+      "title": "Diagnostics — Portfolio detail, metrics, equity and typed tables",
+      "view": "workbench screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "workbench-portfolio-populated-2.png",
+      "title": "Diagnostics — Portfolio detail, metrics, equity and typed tables — lower view 2",
+      "view": "workbench screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "workbench-portfolio-populated-3.png",
+      "title": "Diagnostics — Portfolio detail, metrics, equity and typed tables — lower view 3",
+      "view": "workbench screen",
+      "state": "Scroll slice 3"
+    },
+    {
+      "file": "workbench-portfolio-populated-4.png",
+      "title": "Diagnostics — Portfolio detail, metrics, equity and typed tables — lower view 4",
+      "view": "workbench screen",
+      "state": "Scroll slice 4"
+    },
+    {
+      "file": "programme-model-roster.png",
+      "title": "Programme — model roster, claim grades and accepted baselines",
+      "view": "programme screen",
+      "state": "Model roster"
+    },
+    {
+      "file": "programme-model-selection.png",
+      "title": "Programme — strategy model selection",
+      "view": "programme screen",
+      "state": "Model selection"
+    },
+    {
+      "file": "programme-elpm-available.png",
+      "title": "Programme — ELPM diagnostic report, readings and distribution",
+      "view": "programme screen",
+      "state": "ELPM report"
+    },
+    {
+      "file": "research-create-form.png",
+      "title": "Research — pre-registration form, criteria editor and summary",
+      "view": "research screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "research-create-form-2.png",
+      "title": "Research — pre-registration form, criteria editor and summary — lower view 2",
+      "view": "research screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "research-preflight.png",
+      "title": "Research — preflight checks, coverage and ready-to-create summary",
+      "view": "research screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "research-preflight-2.png",
+      "title": "Research — preflight checks, coverage and ready-to-create summary — lower view 2",
+      "view": "research screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "research-preflight-3.png",
+      "title": "Research — preflight checks, coverage and ready-to-create summary — lower view 3",
+      "view": "research screen",
+      "state": "Scroll slice 3"
+    },
+    {
+      "file": "research-submit-step.png",
+      "title": "Research — created pre-registration and submit step",
+      "view": "research screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "research-submit-step-2.png",
+      "title": "Research — created pre-registration and submit step — lower view 2",
+      "view": "research screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "research-submit-step-3.png",
+      "title": "Research — created pre-registration and submit step — lower view 3",
+      "view": "research screen",
+      "state": "Scroll slice 3"
+    },
+    {
+      "file": "research-detail.png",
+      "title": "Research — improvement detail, comparison and human decision form",
+      "view": "research screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "research-detail-2.png",
+      "title": "Research — improvement detail, comparison and human decision form — lower view 2",
+      "view": "research screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "research-detail-3.png",
+      "title": "Research — improvement detail, comparison and human decision form — lower view 3",
+      "view": "research screen",
+      "state": "Scroll slice 3"
+    },
+    {
+      "file": "research-detail-4.png",
+      "title": "Research — improvement detail, comparison and human decision form — lower view 4",
+      "view": "research screen",
+      "state": "Scroll slice 4"
+    },
+    {
+      "file": "research-decided.png",
+      "title": "Research — recorded decision, accepted baseline detail and tombstones",
+      "view": "research screen",
+      "state": "Scroll slice 1"
+    },
+    {
+      "file": "research-decided-2.png",
+      "title": "Research — recorded decision, accepted baseline detail and tombstones — lower view 2",
+      "view": "research screen",
+      "state": "Scroll slice 2"
+    },
+    {
+      "file": "research-decided-3.png",
+      "title": "Research — recorded decision, accepted baseline detail and tombstones — lower view 3",
+      "view": "research screen",
+      "state": "Scroll slice 3"
+    },
+    {
+      "file": "research-archive-confirm.png",
+      "title": "Research — archive confirmation with command preview",
+      "view": "research screen",
+      "state": "Archive confirmation"
+    },
+    {
+      "file": "research-erase-dialog.png",
+      "title": "Research — typed-confirmation erase dialog",
+      "view": "research screen",
+      "state": "Erase dialog"
+    },
+    {
+      "file": "simulation-mark-delete-confirm.png",
+      "title": "Simulation — mark delete confirmation with unmark command preview",
+      "view": "simulation screen",
+      "state": "Delete confirmation"
+    },
+    {
+      "file": "simulation-review-matrix.png",
+      "title": "Simulation — human versus oracle review matrix",
+      "view": "simulation screen",
+      "state": "Reviewed"
+    },
+    {
+      "file": "simulation-meta-row.png",
+      "title": "Simulation — indicator-at-marks row, candidate and cells",
+      "view": "simulation screen",
+      "state": "Meta rows"
+    },
+    {
+      "file": "simulation-exit-lab-result.png",
+      "title": "Simulation — exit lab label and check tables",
+      "view": "simulation screen",
+      "state": "Exit lab"
+    },
+    {
+      "file": "simulation-check-survives.png",
+      "title": "Simulation — stored check verdict, thresholds, side and legend",
+      "view": "simulation screen",
+      "state": "Checked"
+    },
+    {
+      "file": "simulation-decision-form.png",
+      "title": "Simulation — decision outcome and consequence form",
+      "view": "simulation screen",
+      "state": "Decision form"
+    },
+    {
+      "file": "simulation-decision-confirm.png",
+      "title": "Simulation — decision confirmation dialog",
+      "view": "simulation screen",
+      "state": "Decision confirmation"
+    },
+    {
+      "file": "simulation-decided-lock.png",
+      "title": "Simulation — decided run with marking locked",
+      "view": "simulation screen",
+      "state": "Decided"
+    },
+    {
+      "file": "simulation-decision-record.png",
+      "title": "Simulation — recorded human decision",
+      "view": "simulation screen",
+      "state": "Decision record"
+    },
+    {
+      "file": "simulation-check-underpowered.png",
+      "title": "Simulation — underpowered check verdict",
+      "view": "simulation screen",
+      "state": "Underpowered"
+    },
+    {
+      "file": "simulation-check-no-pattern.png",
+      "title": "Simulation — no-pattern check verdict",
+      "view": "simulation screen",
+      "state": "No pattern"
+    },
+    {
+      "file": "simulation-disconnected.png",
+      "title": "Simulation — disconnected list state and retry",
+      "view": "simulation screen",
+      "state": "Disconnected"
+    },
+    {
+      "file": "history-runs-populated.png",
+      "title": "History — populated Runs tab with archive and erase actions",
+      "view": "history screen",
+      "state": "Populated"
+    },
+    {
+      "file": "history-dry-run.png",
+      "title": "History — dry-run archive preview with no request",
+      "view": "history screen",
+      "state": "Dry run"
+    },
+    {
+      "file": "history-archive-confirm.png",
+      "title": "History — archive confirmation with command preview",
+      "view": "history screen",
+      "state": "Archive confirmation"
+    },
+    {
+      "file": "history-erase-dialog.png",
+      "title": "History — typed-confirmation erase dialog",
+      "view": "history screen",
+      "state": "Erase dialog"
+    },
+    {
+      "file": "history-stages-populated.png",
+      "title": "History — populated Stages tab with delete-only action",
+      "view": "history screen",
+      "state": "Stages"
+    },
+    {
+      "file": "login-code-step.png",
+      "title": "Login — email code verification step",
+      "view": "login screen",
+      "state": "Code step"
+    },
+    {
+      "file": "login-link-confirm.png",
+      "title": "Login — magic-link confirmation before consuming the token",
+      "view": "login screen",
+      "state": "Link confirm"
+    },
+    {
+      "file": "profile-revoke-confirm.png",
+      "title": "Profile — session revoke confirmation with command preview",
+      "view": "profile screen",
+      "state": "Revoke confirmation"
+    },
+    {
+      "file": "overlay-account-menu-accounts.png",
+      "title": "Account menu — accounts mode with sign-out",
+      "view": "global overlay",
+      "state": "Accounts"
+    },
+    {
+      "file": "connection-token-required.png",
+      "title": "Connection — bearer token required state",
+      "view": "connection screen",
+      "state": "Token required"
+    },
+    {
+      "file": "connection-degraded.png",
+      "title": "Connection — degraded health with named down dependency",
+      "view": "connection screen",
+      "state": "Degraded"
+    },
+    {
+      "file": "connection-version-mismatch.png",
+      "title": "Connection — API version mismatch state",
+      "view": "connection screen",
+      "state": "Version mismatch"
+    },
+    {
+      "file": "connection-contract-mismatch.png",
+      "title": "Connection — client contract mismatch state",
+      "view": "connection screen",
+      "state": "Contract mismatch"
+    },
+    {
+      "file": "connection-contract-gate.png",
+      "title": "Contract gate — stale client blocked before content and data calls",
+      "view": "connection screen",
+      "state": "Contract gate"
+    },
+    {
+      "file": "configs-rerun-prefill.png",
+      "title": "Configs — Run again prefill with frozen model artifact",
+      "view": "configs screen",
+      "state": "Rerun prefill"
+    }
+  ]
+}

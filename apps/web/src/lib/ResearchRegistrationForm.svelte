@@ -96,21 +96,6 @@
       </select>
       <small class="muted small">A tier may only use its own development or validation partition.</small>
     </label>
-
-    <label>
-      <span class="field-label">Seed</span>
-      <input
-        type="number"
-        min="0"
-        step="1"
-        aria-label="Seed"
-        data-field="seed"
-        data-value={JSON.stringify(text("seed"))}
-        value={text("seed")}
-        oninput={(event) => set("seed", event.currentTarget.value)}
-      />
-      <small class="muted small">A non-negative integer; the run is deterministic.</small>
-    </label>
   </div>
 
   <label>
@@ -194,33 +179,48 @@
         in the immutable manifest and in an invalidation tombstone.
       </small>
     </label>
-
-    <RecordPicker
-      lookup="baseline"
-      name="baseline"
-      label="Baseline"
-      value={text("baseline")}
-      onchange={(next) => set("baseline", next)}
-    />
   </div>
 
-  <div class="form-grid flags">
-    <label class="check">
-      <input
-        type="checkbox"
-        aria-label="Analytics"
-        data-field="analytics"
-        data-value={JSON.stringify(flag("analytics"))}
-        checked={flag("analytics")}
-        onchange={(event) => set("analytics", event.currentTarget.checked)}
+  <details class="advanced-options">
+    <summary>Advanced options · seed, baseline and analytics</summary>
+    <div class="form-grid">
+      <label>
+        <span class="field-label">Seed</span>
+        <input
+          type="number"
+          min="0"
+          step="1"
+          aria-label="Seed"
+          data-field="seed"
+          data-value={JSON.stringify(text("seed"))}
+          value={text("seed")}
+          oninput={(event) => set("seed", event.currentTarget.value)}
+        />
+        <small class="muted small">A non-negative integer; the run is deterministic.</small>
+      </label>
+      <RecordPicker
+        lookup="baseline"
+        name="baseline"
+        label="Baseline"
+        value={text("baseline")}
+        onchange={(next) => set("baseline", next)}
       />
-      <span>Analytics</span>
-    </label>
+      <label class="check">
+        <input
+          type="checkbox"
+          aria-label="Analytics"
+          data-field="analytics"
+          data-value={JSON.stringify(flag("analytics"))}
+          checked={flag("analytics")}
+          onchange={(event) => set("analytics", event.currentTarget.checked)}
+        />
+        <span>Analytics</span>
+      </label>
+    </div>
     <small class="muted small">
-      Sends the boolean {flag("analytics") ? "true" : "false"} with the run.
-      Both directions are explicit.
+      Sends the boolean {flag("analytics") ? "true" : "false"} with the run. Both directions are explicit.
     </small>
-  </div>
+  </details>
 
   {#if holdout}
     <div class="notice warn" role="status">
@@ -241,7 +241,7 @@
   {/if}
 
   <CriteriaEditor bind:rows bind:mode={criteriaMode} bind:json={criteriaJson} />
-  <CommandPreview command={createSpec} values={previewValues} />
+  <CommandPreview command={createSpec} values={previewValues} collapsible />
 </div>
 
 <style>
@@ -255,10 +255,6 @@
     grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
     gap: var(--space-3);
     align-items: start;
-  }
-
-  .form-grid.flags {
-    align-items: center;
   }
 
   .field-label {
@@ -275,5 +271,19 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
+  }
+
+  .advanced-options {
+    border: 1px solid var(--line);
+    padding: var(--space-2) var(--space-3);
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .advanced-options summary {
+    cursor: pointer;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
   }
 </style>

@@ -264,7 +264,10 @@
     <button onclick={() => void load()} disabled={view.loading}>Refresh</button>
   </div>
 
-  <ConfigUploadForm data-testid="config-upload" />
+  <details class="config-disclosure" open>
+    <summary>Import a config bundle</summary>
+    <ConfigUploadForm data-testid="config-upload" />
+  </details>
 
   <ConfigSubmitCard bind:dataVersion bind:runValues bind:submitConfigId bind:rerunConfigId bind:rerunFrom />
 
@@ -434,7 +437,10 @@
 
     {#if view.items.length > 1}
       {#key scopeGeneration}
-        <ConfigDiffPanel items={view.items} />
+        <details class="config-disclosure">
+          <summary>Compare configs (advanced)</summary>
+          <ConfigDiffPanel items={view.items} />
+        </details>
       {/key}
     {/if}
   {/if}
@@ -464,5 +470,19 @@
 
   .detail {
     gap: var(--space-2);
+  }
+
+  .config-disclosure {
+    border: 1px solid var(--line);
+    padding: var(--space-2) var(--space-3);
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .config-disclosure summary {
+    cursor: pointer;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
   }
 </style>

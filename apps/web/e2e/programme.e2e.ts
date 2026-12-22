@@ -72,6 +72,8 @@ test("renders the programme record, budget, cells, and links", async ({ page }) 
   const panel = page.getByTestId("programme");
   await expect(panel).toContainText("V5 Model Program");
   await expect(panel).toContainText("a multi-day horizon");
+  await expect(page.getByTestId("programme-summary")).toContainText("1 partition");
+  await expect(page.getByTestId("programme-summary")).toContainText("1 cell");
   await expect(page.getByTestId("programme-budget")).toContainText("closed");
   await expect(page.getByTestId("programme-partitions")).toContainText("model_dev");
   await expect(page.getByTestId("programme-cells")).toContainText("CELL-01");

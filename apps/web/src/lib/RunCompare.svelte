@@ -2,6 +2,7 @@
   import { call, errorText } from "./api";
   import { formatDecimal, formatField, formatInteger } from "./format";
   import { VIEWS } from "./generated/contract";
+  import { navigate } from "./router.svelte";
   import RawJson from "./RawJson.svelte";
   import type { RunComparison, RunSummary } from "./types";
 
@@ -126,6 +127,17 @@
     return better ? "better" : "worse";
   }
 
+  function openCandidate(): void {
+    navigate("runs", runId);
+  }
+
+  function openBaseline(): void {
+    const baselineId = comparison?.baseline_run_id;
+    if (baselineId !== undefined && baselineId !== "") {
+      navigate("runs", baselineId);
+    }
+  }
+
   function tone(result: string): string {
     if (result === "better") return "ok";
     if (result === "worse") return "error";
@@ -137,6 +149,15 @@
   <div class="row">
     <h3>Run comparison</h3>
     <span class="badge">candidate vs baseline</span>
+  </div>
+  <div class="notice" data-testid="run-compare-context">
+    <strong>Comparability:</strong> Confirm both runs share period, dataset, configuration, model and strategy before reading deltas. Missing context stays explicitly `not published`.
+    <div class="row tight">
+      <button type="button" class="ghost" onclick={openCandidate}>Open candidate context</button>
+      {#if comparison}
+        <button type="button" class="ghost" onclick={openBaseline}>Open baseline context</button>
+      {/if}
+    </div>
   </div>
   <form class="row" onsubmit={(event) => { event.preventDefault(); void compare(); }}>
     <label class="row">

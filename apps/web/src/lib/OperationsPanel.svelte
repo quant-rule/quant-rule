@@ -224,6 +224,8 @@
     <div class="notice error" role="alert">{view.error}</div>
   {/if}
 
+  <ConnectionRemedy state={link.state} />
+
   <section class="stack" data-testid="operations-health">
     <h3>Gateway and image</h3>
     <table>
@@ -282,7 +284,6 @@
         </tr>
       </tbody>
     </table>
-    <ConnectionRemedy state={link.state} />
     <p class="muted small">
       The image digest identifies the build that executed a run. A different
       digest is a different execution.

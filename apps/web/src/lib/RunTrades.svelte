@@ -503,6 +503,16 @@
   table.trades-table td.date-cell span {
     display: block;
   }
+  table.trades-table td[data-field$=".net_pnl"],
+  table.trades-table td[data-field$=".return_fraction"],
+  table.trades-table td[data-field$=".exit_reason"] {
+    font-weight: 650;
+    color: var(--text);
+  }
+  table.trades-table td[data-field$=".side"] {
+    text-transform: uppercase;
+    font-weight: 650;
+  }
   table.trades-table .stamp-day {
     display: block;
   }

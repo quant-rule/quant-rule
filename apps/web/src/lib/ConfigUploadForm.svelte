@@ -162,6 +162,7 @@
   <CommandPreview
     command={configUploadSpec}
     values={{ directory: "", name: uploadName.trim() }}
+    collapsible
   />
   {#if uploadError}<div class="notice error" role="alert">{uploadError}</div>{/if}
 </form>
