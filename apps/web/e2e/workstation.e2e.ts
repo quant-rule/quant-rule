@@ -161,6 +161,13 @@ test("narrow navigation scrolls the active destination into view and keeps compa
       return false;
     },
   });
+  // Hold the shell's last bootstrap request briefly so the navigation mounts
+  // after the initial route effect flush; the active destination must still
+  // scroll into view when the header appears.
+  await page.route("**/api/v1/profiles", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    await route.fallback();
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#/research");
   const nav = page.getByTestId("nav-primary");

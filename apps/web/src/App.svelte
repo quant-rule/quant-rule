@@ -127,11 +127,14 @@
     document.documentElement.dataset.density = density;
   });
   $effect(() => {
+    if (!authReady) return;
     const group = activeGroup;
     const active = section;
+    const primary = primaryNav;
+    const screens = screenNav;
     void tick().then(() => {
-      revealIn(primaryNav, `[data-testid="nav-group-${group.toLowerCase()}"]`);
-      revealIn(screenNav, `[data-testid="nav-screen-${active}"]`);
+      revealIn(primary, `[data-testid="nav-group-${group.toLowerCase()}"]`);
+      revealIn(screens, `[data-testid="nav-screen-${active}"]`);
     });
   });
   $effect(() => {
@@ -209,8 +212,10 @@
     if (container === null) return;
     const target = container.querySelector<HTMLElement>(selector);
     if (target === null) return;
-    const start = target.offsetLeft;
-    const end = start + target.offsetWidth;
+    const containerRect = container.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const start = targetRect.left - containerRect.left + container.scrollLeft;
+    const end = start + targetRect.width;
     if (start < container.scrollLeft) {
       container.scrollLeft = start;
     } else if (end > container.scrollLeft + container.clientWidth) {
@@ -232,6 +237,11 @@
     if (fixture === "simulation-chart") {
       return;
     }
+    const revealActive = () => {
+      revealIn(primaryNav, `[data-testid="nav-group-${activeGroup.toLowerCase()}"]`);
+      revealIn(screenNav, `[data-testid="nav-screen-${section}"]`);
+    };
+    window.addEventListener("resize", revealActive);
     onUnauthorized(() => {
       clearAuth();
       clearProfileScope();
@@ -263,6 +273,7 @@
       await loadProfiles();
       authReady = true;
     })();
+    return () => window.removeEventListener("resize", revealActive);
   });
 </script>
 

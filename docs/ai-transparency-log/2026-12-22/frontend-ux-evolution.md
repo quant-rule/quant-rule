@@ -37,6 +37,15 @@ Additional evidence: dense visual baselines created for `dense-{configs,research
 
 Snapshot lineage: assessment snapshot `8a00ddfae278bdb461e98ae2763938fc90c7730f`; assessment, implementation, tests, baselines, and records are committed locally on branch `docs/assess-2026-12-22-01` under the human's 2026-12-22 `approved proceed` commit authorization. No push, PR, merge, deployment, or external send was performed. Composed/multi-host/HA/live tiers were not run; browser evidence uses deterministic fixtures only.
 
+## CI follow-up on PR #1821
+
+- The PR's `web-e2e` and `web-cross-browser` jobs failed in `workstation.e2e.ts` ("narrow navigation scrolls the active destination into view and keeps compact actions in the menu"): the reveal effect ran before `authReady` mounted the navigation, so the active Research destination was never scrolled into view when the shell appeared on a slower bootstrap.
+- Fixed `App.svelte` to gate and track the reveal effect on `authReady` and the bound navigation elements, compute visibility from `getBoundingClientRect`, and re-reveal on resize with listener cleanup.
+- Strengthened the regression test by holding `/api/v1/profiles` for 150 ms so the header mounts after the initial effect flush; the destination still scrolls into view. No product semantics or contract behavior changed.
+- Re-verified after the fix: `bun run check` 0 errors/warnings; `bun test` 353/0; build succeeded; targeted workstation test 5/5 in Chromium and 5/5 in Firefox; full Chromium 192 passed/1 skipped; full Firefox 174 passed/19 skipped; `tools/gate.sh` passed; `qr-governance check --all` passed.
+
+The follow-up commit updates the PR branch; push/merge remain under the human gate.
+
 ## Learning and rejected alternatives
 
 - Kept the Research Desk strictly derived from published overview fields; did not add a readiness endpoint or infer missing counts from clock/client state.
