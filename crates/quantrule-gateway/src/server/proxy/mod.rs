@@ -1,8 +1,8 @@
 //! The upstream proxy families.
 //!
-//! One module per upstream owns its path allowlist, handler, and forwarder.
-//! The shared transfer deadline and forwarder live here; a family module may
-//! not build its own.
+//! One module per upstream owns its path allowlist and handler. The shared
+//! profile validation, upstream lookup, header filtering, transfer deadline,
+//! and error mapping live here; a family module may not rebuild them.
 
 pub(super) mod data;
 pub(super) mod events;
@@ -16,12 +16,79 @@ pub(crate) use evidence::proxy_evidence;
 pub(crate) use model::proxy_model;
 pub(crate) use simulation::proxy_simulation;
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use axum::extract::Request;
 use axum::http::Method;
-use axum::response::Response;
+use axum::response::{IntoResponse, Response};
+use quantrule_api::{ErrorCode, ProfileId};
 use quantrule_runtime::client::{ClientError, HttpServiceClient, REQUEST_TIMEOUT, Service};
+
+use crate::server::{
+    ApiFailure, AppState, failure, proxy_request_headers, proxy_response, request_profile,
+    request_user,
+};
+
+/// The upstream a proxy family forwards to.
+#[derive(Debug, Clone, Copy)]
+pub(super) enum ProxyTarget {
+    /// The data service.
+    Data,
+    /// The model service.
+    Model,
+    /// The evidence service.
+    Evidence,
+    /// The simulation service.
+    Simulation,
+}
+
+impl ProxyTarget {
+    fn service(self) -> Service {
+        match self {
+            Self::Data => Service::Data,
+            Self::Model => Service::Model,
+            Self::Evidence => Service::Evidence,
+            Self::Simulation => Service::Simulation,
+        }
+    }
+
+    fn upstream(self, state: &AppState) -> Option<&Arc<HttpServiceClient>> {
+        match self {
+            Self::Data => state.upstream.as_ref(),
+            Self::Model => state.model_upstream.as_ref(),
+            Self::Evidence => state.evidence_upstream.as_ref(),
+            Self::Simulation => state.simulation_upstream.as_ref(),
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::Data => "data",
+            Self::Model => "model",
+            Self::Evidence => "evidence",
+            Self::Simulation => "simulation",
+        }
+    }
+
+    fn not_configured(self) -> &'static str {
+        match self {
+            Self::Data => "the data service is not configured",
+            Self::Model => "the model service is not configured",
+            Self::Evidence => "the evidence service is not configured",
+            Self::Simulation => "the simulation service is not configured",
+        }
+    }
+
+    fn not_route(self) -> &'static str {
+        match self {
+            Self::Data => "the path is not a data route",
+            Self::Model => "the path is not a model route",
+            Self::Evidence => "the path is not an evidence route",
+            Self::Simulation => "the path is not a simulation route",
+        }
+    }
+}
 
 /// A streaming upload/download, a model compute, or a signal create gets a
 /// transfer deadline.
@@ -71,4 +138,80 @@ pub(super) async fn forward_upstream(
     upstream
         .forward_with_deadline(service, request, deadline)
         .await
+}
+
+/// Validate the profile, resolve the target upstream, apply the path allowlist,
+/// prepare the forwarded request, and return the upstream response.
+async fn forward_family(
+    state: &AppState,
+    request: Request<axum::body::Body>,
+    target: ProxyTarget,
+    allow: Option<fn(&str) -> bool>,
+    prepare: impl FnOnce(
+        Request<axum::body::Body>,
+        &ProfileId,
+    ) -> Result<Request<axum::body::Body>, ApiFailure>,
+) -> Result<Response, ApiFailure> {
+    let profile = {
+        let user = request_user(&request);
+        let headers = request.headers();
+        request_profile(state, headers, user.as_ref()).await?
+    };
+    let Some(upstream) = target.upstream(state) else {
+        return Err(failure(
+            ErrorCode::ServiceUnavailable,
+            target.not_configured(),
+        ));
+    };
+    if let Some(allow) = allow
+        && !allow(request.uri().path())
+    {
+        return Err(failure(ErrorCode::RouteNotFound, target.not_route()));
+    }
+    let forwarded = prepare(request, &profile)?;
+    let response = forward_upstream(upstream.as_ref(), target.service(), forwarded)
+        .await
+        .map_err(|error| {
+            failure(
+                ErrorCode::ServiceUnavailable,
+                format!("the {} service is unavailable: {error}", target.label()),
+            )
+        })?;
+    Ok(proxy_response(response))
+}
+
+/// Restore the original public URI and replace the forwarded headers.
+pub(super) fn preserve_original_request(
+    request: Request<axum::body::Body>,
+    profile: &ProfileId,
+) -> Result<Request<axum::body::Body>, ApiFailure> {
+    let original = request
+        .extensions()
+        .get::<axum::extract::OriginalUri>()
+        .map(|original| original.0.clone());
+    let (parts, body) = request.into_parts();
+    let mut forwarded = Request::from_parts(parts, body);
+    if let Some(original) = original {
+        *forwarded.uri_mut() = original;
+    }
+    let headers = proxy_request_headers(forwarded.headers(), profile);
+    *forwarded.headers_mut() = headers;
+    Ok(forwarded)
+}
+
+/// Run one proxy handler and convert its error envelope into a response.
+pub(super) async fn respond_family(
+    state: &AppState,
+    request: Request<axum::body::Body>,
+    target: ProxyTarget,
+    allow: Option<fn(&str) -> bool>,
+    prepare: impl FnOnce(
+        Request<axum::body::Body>,
+        &ProfileId,
+    ) -> Result<Request<axum::body::Body>, ApiFailure>,
+) -> Response {
+    match forward_family(state, request, target, allow, prepare).await {
+        Ok(response) => response,
+        Err(error) => error.into_response(),
+    }
 }
