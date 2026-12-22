@@ -55,6 +55,7 @@ history is in Git and the pull requests.
 - Client conformance now records the separation between shared domain capabilities, client-native integration adapters, and presentation-only entries, including the token-storage security rationale; browser parity tests check contract headers, methods, routes, query strings, and bodies across every declared command operation.
 - Whole-project refactor: split oversized modules along capability seams, made the artifact-column contract registry-checked, extended the file-size gate to non-generated browser source, moved SVG chart rendering out of the research analysis module, and removed the shell contract dead-code allowance and unused generated fields. No command, artifact, numeric, or browser behavior changed.
 - Whole-project refactor campaign 1: corrected the structure scorecard's production panic metric (inline tests, test directories, and comments excluded), extracted the shared PostgreSQL advisory gate into the runtime Postgres adapter, and consolidated Postgres run finalization under `postgres_runs/finalize` with shared outbox and stage helpers. No command, artifact, numeric, schema, or browser behavior changed.
+- Whole-project refactor campaign 2: shared the gateway proxy family prologue, split the backtest stage runner into feed and manifest modules, and extracted run fingerprinting, path resolution, and strategy condition helpers from their composition roots. No command, artifact, numeric, schema, or browser behavior changed.
 
 ## [2.3.0] - 2026-12-21
 

@@ -9,68 +9,24 @@
 use std::sync::Arc;
 
 use axum::extract::{Request, State};
-use axum::response::{IntoResponse, Response};
-use quantrule_api::ErrorCode;
-use quantrule_runtime::client::Service;
+use axum::response::Response;
 
-use super::forward_upstream;
-use crate::server::{
-    ApiFailure, AppState, failure, proxy_request_headers, proxy_response, request_profile,
-};
+use super::{ProxyTarget, preserve_original_request, respond_family};
+use crate::server::AppState;
 
 /// Forward a data request to `qr-data`.
 pub(crate) async fn proxy_data(
     State(state): State<Arc<AppState>>,
     request: Request<axum::body::Body>,
 ) -> Response {
-    match forward_data(&state, request).await {
-        Ok(response) => response,
-        Err(failure) => failure.into_response(),
-    }
-}
-
-async fn forward_data(
-    state: &AppState,
-    request: Request<axum::body::Body>,
-) -> Result<Response, ApiFailure> {
-    let profile = {
-        let user = crate::server::request_user(&request);
-        let headers = request.headers();
-        request_profile(state, headers, user.as_ref()).await?
-    };
-    let Some(upstream) = state.upstream.as_ref() else {
-        return Err(failure(
-            ErrorCode::ServiceUnavailable,
-            "the data service is not configured",
-        ));
-    };
-    if !data_path_allowed(request.uri().path()) {
-        return Err(failure(
-            ErrorCode::RouteNotFound,
-            "the path is not a data route",
-        ));
-    }
-
-    let original = request
-        .extensions()
-        .get::<axum::extract::OriginalUri>()
-        .map(|original| original.0.clone());
-    let (parts, body) = request.into_parts();
-    let mut forwarded = Request::from_parts(parts, body);
-    if let Some(original) = original {
-        *forwarded.uri_mut() = original;
-    }
-    let headers = proxy_request_headers(forwarded.headers(), &profile);
-    *forwarded.headers_mut() = headers;
-    let response = forward_upstream(upstream.as_ref(), Service::Data, forwarded)
-        .await
-        .map_err(|error| {
-            failure(
-                ErrorCode::ServiceUnavailable,
-                format!("the data service is unavailable: {error}"),
-            )
-        })?;
-    Ok(proxy_response(response))
+    respond_family(
+        &state,
+        request,
+        ProxyTarget::Data,
+        Some(data_path_allowed),
+        preserve_original_request,
+    )
+    .await
 }
 
 /// A path the data proxy owns. `/internal/v1` is never in this set.

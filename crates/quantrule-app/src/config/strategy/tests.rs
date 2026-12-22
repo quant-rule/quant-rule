@@ -1,4 +1,5 @@
-use super::{Condition, SCHEMA, StateField, StrategyEngine, parse};
+use super::{Condition, SCHEMA, StrategyEngine, parse};
+use quantrule_backtest::strategy::StateField;
 use serde_json::json;
 
 fn valid() -> serde_json::Value {

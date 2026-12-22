@@ -5,172 +5,39 @@
 //! holds. It writes the same stage bundles as the standalone commands and a
 //! manifest that names every artifact. It adds no domain logic of its own.
 
+mod error;
+mod feed;
+mod manifest;
+
 use std::collections::BTreeMap;
-use std::fmt;
-use std::io;
 use std::path::{Path, PathBuf};
 
-use quantrule_backtest::execution::{
-    ExecutionEngine, ExecutionError, Fill, OrderIntent, OrderRecord, Rejection,
-};
-use quantrule_backtest::portfolio::{PortfolioLedger, PortfolioLedgerError};
-use quantrule_backtest::strategy::{Decision, EventStrategyInput};
-use quantrule_data::{Candle, TimestampConvention};
-use quantrule_model::timeframe::TimeframeModel;
-use serde_json::{Value, json};
+use quantrule_backtest::execution::{ExecutionEngine, Fill, OrderIntent, OrderRecord, Rejection};
+use quantrule_backtest::portfolio::PortfolioLedger;
+use quantrule_backtest::strategy::Decision;
+use serde_json::json;
 
 use crate::artifact::model_bundle::model_bundle_from;
-use crate::artifact::render_report::{self, BundleWriteError};
-use crate::artifact::write::{AtomicWriteError, write_atomic};
-use crate::config::{ConfigError, RunConfig, StrategyConfig};
-use crate::pipeline::{self, PipelineError};
+use crate::artifact::render_report;
+use crate::artifact::write::write_atomic;
+use crate::config::{RunConfig, StrategyConfig};
+use crate::pipeline;
 use crate::signal::artifact::SignalRow;
 use crate::stages::execution::policy::{
     RiskSizing, cap_entry_quantity, entry_notional_cap, gate_decision, reserve_entry_costs,
     risk_budget,
 };
-use crate::stages::execution::{
-    ExecutionArtifactMeta, ExecutionRunError, write_bundle as write_execution,
-};
-use crate::stages::portfolio::{self, PortfolioRunError};
-use crate::stages::signal_replay::{self, SignalReplayError};
+use crate::stages::execution::{ExecutionArtifactMeta, write_bundle as write_execution};
+use crate::stages::portfolio;
+use crate::stages::signal_replay;
 use crate::stages::strategy::{
-    BarRow, DecisionCounts, ModelBundle, StrategyArtifactMeta, StrategyContextError, artifacts,
-    decision_record, validate_context,
+    DecisionCounts, StrategyArtifactMeta, artifacts, decision_record, validate_context,
 };
 
-/// The backtest command failed.
-#[derive(Debug)]
-pub enum BacktestRunError {
-    /// The run configuration is invalid.
-    Config(ConfigError),
-    /// The strategy configuration is invalid.
-    StrategyConfig(ConfigError),
-    /// The model stage failed.
-    Pipeline(PipelineError),
-    /// The strategy's timeframes do not fit the model and run.
-    Context(StrategyContextError),
-    /// The model bundle could not be read or written.
-    Model(String),
-    /// A strategy artifact could not be encoded.
-    StrategyArtifact(crate::stages::strategy::StrategyRunError),
-    /// The execution engine rejected a caller invariant.
-    Execution(ExecutionError),
-    /// The portfolio ledger rejected a fill or a mark.
-    Ledger(PortfolioLedgerError),
-    /// The execution bundle could not be written.
-    ExecutionBundle(ExecutionRunError),
-    /// The portfolio replay failed.
-    Portfolio(PortfolioRunError),
-    /// The signal artifact could not be replayed against the model bars.
-    SignalReplay(SignalReplayError),
-    /// A stage bundle could not be written.
-    Bundle(BundleWriteError),
-    /// A manifest file could not be written.
-    Export(AtomicWriteError),
-    /// The manifest could not be encoded.
-    Json(serde_json::Error),
-    /// A stage provenance could not be read.
-    Manifest {
-        /// The artifact path.
-        path: PathBuf,
-        /// What is wrong.
-        message: String,
-    },
-    /// The execution timeframe is absent from the model.
-    MissingTimeframe {
-        /// The timeframe in seconds.
-        timeframe_secs: u64,
-    },
-    /// A strategy names an event the model bundle does not publish.
-    MissingEvent {
-        /// The source timeframe in seconds.
-        timeframe_secs: u64,
-        /// The stable event code.
-        event_code: u16,
-    },
-    /// The model bundle and the run config name different data identities.
-    DataIdentity {
-        /// The config's data version.
-        expected: String,
-        /// The model bundle's data version.
-        found: String,
-    },
-    /// The writer failed.
-    Output(io::Error),
-}
-
-impl fmt::Display for BacktestRunError {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Config(error) => error.fmt(formatter),
-            Self::StrategyConfig(error) => error.fmt(formatter),
-            Self::Pipeline(PipelineError::Source(error)) => error.fmt(formatter),
-            Self::Pipeline(PipelineError::EmptyPeriod) => {
-                formatter.write_str("the requested period selected no candle")
-            }
-            Self::Pipeline(PipelineError::Metadata(message)) => {
-                write!(formatter, "invalid canonical metadata: {message}")
-            }
-            Self::Context(error) => error.fmt(formatter),
-            Self::Model(message) => formatter.write_str(message),
-            Self::StrategyArtifact(error) => error.fmt(formatter),
-            Self::Execution(error) => error.fmt(formatter),
-            Self::Ledger(error) => error.fmt(formatter),
-            Self::ExecutionBundle(error) => error.fmt(formatter),
-            Self::Portfolio(error) => error.fmt(formatter),
-            Self::SignalReplay(error) => error.fmt(formatter),
-            Self::Bundle(error) => error.fmt(formatter),
-            Self::Export(error) => error.fmt(formatter),
-            Self::Json(error) => write!(formatter, "cannot encode the backtest artifact: {error}"),
-            Self::Manifest { path, message } => {
-                write!(formatter, "cannot read {}: {message}", path.display())
-            }
-            Self::MissingTimeframe { timeframe_secs } => write!(
-                formatter,
-                "the model does not publish the execution timeframe {timeframe_secs}s"
-            ),
-            Self::MissingEvent {
-                timeframe_secs,
-                event_code,
-            } => write!(
-                formatter,
-                "the model bundle does not publish event {event_code} on the {timeframe_secs}s timeframe"
-            ),
-            Self::DataIdentity { expected, found } => write!(
-                formatter,
-                "the model bundle data version {found} does not match the run config {expected}"
-            ),
-            Self::Output(error) => write!(formatter, "cannot write output: {error}"),
-        }
-    }
-}
-
-impl std::error::Error for BacktestRunError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        match self {
-            Self::Config(error) | Self::StrategyConfig(error) => Some(error),
-            Self::Pipeline(PipelineError::Source(error)) => Some(error),
-            Self::Pipeline(PipelineError::EmptyPeriod | PipelineError::Metadata(_)) => None,
-            Self::Context(error) => Some(error),
-            Self::Model(_) => None,
-            Self::StrategyArtifact(error) => Some(error),
-            Self::Execution(error) => Some(error),
-            Self::Ledger(error) => Some(error),
-            Self::ExecutionBundle(error) => Some(error),
-            Self::Portfolio(error) => Some(error),
-            Self::SignalReplay(error) => Some(error),
-            Self::Bundle(error) => Some(error),
-            Self::Export(error) => Some(error),
-            Self::Json(error) => Some(error),
-            Self::Manifest { .. }
-            | Self::MissingTimeframe { .. }
-            | Self::MissingEvent { .. }
-            | Self::DataIdentity { .. } => None,
-            Self::Output(error) => Some(error),
-        }
-    }
-}
+pub use self::error::BacktestRunError;
+pub(super) use self::feed::BundleFeed;
+use self::feed::{BacktestFeed, RunFeed};
+use self::manifest::{backtest_provenance_bytes, manifest_bytes, stage_info};
 
 /// One coupled backtest request.
 pub struct BacktestRequest<'a> {
@@ -252,201 +119,6 @@ pub fn run(request: &BacktestRequest<'_>) -> Result<BacktestOutcome, BacktestRun
         &feed,
         &root,
     )
-}
-
-/// The model values the shared stage loop reads.
-///
-/// The coupled runner projects them from a completed [`ModelRun`]; the staged
-/// runner projects the same values from a published model bundle. The loop is
-/// one implementation so the two inputs cannot drift.
-pub(super) trait BacktestFeed {
-    /// The number of execution bars.
-    fn len(&self) -> usize;
-
-    /// The execution candle at a position.
-    fn candle(&self, position: usize) -> Option<Candle>;
-
-    /// The published bar index at a position.
-    fn bar_index(&self, position: usize) -> Option<usize>;
-
-    /// The declared timestamp convention of the feed.
-    fn timestamp_convention(&self) -> TimestampConvention;
-
-    /// The published ATR(14) at a position.
-    fn atr(&self, position: usize) -> Option<f64>;
-
-    /// The as-of strategy snapshot at a position.
-    fn input(
-        &self,
-        position: usize,
-        window_bars: usize,
-        context_timeframes: &[u64],
-        claims: &[quantrule_backtest::strategy::ClaimRequest],
-    ) -> Result<Option<EventStrategyInput>, String>;
-}
-
-struct RunFeed<'a> {
-    run: &'a quantrule_model::run::ModelRun,
-    timeframe: &'a TimeframeModel,
-    execution: u64,
-    timestamp_convention: TimestampConvention,
-}
-
-impl BacktestFeed for RunFeed<'_> {
-    fn len(&self) -> usize {
-        self.timeframe.candles().len()
-    }
-
-    fn candle(&self, position: usize) -> Option<Candle> {
-        self.timeframe.candles().get(position).copied()
-    }
-
-    fn bar_index(&self, position: usize) -> Option<usize> {
-        (position < self.len()).then_some(position)
-    }
-
-    fn timestamp_convention(&self) -> TimestampConvention {
-        self.timestamp_convention
-    }
-
-    fn atr(&self, position: usize) -> Option<f64> {
-        self.timeframe
-            .bar(position)
-            .and_then(|bar| bar.readings.atr14)
-    }
-
-    fn input(
-        &self,
-        position: usize,
-        window_bars: usize,
-        context_timeframes: &[u64],
-        claims: &[quantrule_backtest::strategy::ClaimRequest],
-    ) -> Result<Option<EventStrategyInput>, String> {
-        let Some(candle) = self.candle(position) else {
-            return Ok(None);
-        };
-        let mut input =
-            EventStrategyInput::from_model_run(self.run, self.execution, position, window_bars);
-        for timeframe_secs in context_timeframes {
-            let Some(context_timeframe) = self.run.timeframe(*timeframe_secs) else {
-                continue;
-            };
-            let execution_interval = i64::try_from(self.execution).unwrap_or(i64::MAX);
-            let execution_close = self
-                .timestamp_convention
-                .bar_end(candle.timestamp(), execution_interval);
-            let open_times = context_timeframe.open_times();
-            let context_interval = i64::try_from(*timeframe_secs).unwrap_or(i64::MAX);
-            let context_position = open_times.partition_point(|open| {
-                self.timestamp_convention.bar_end(*open, context_interval) <= execution_close
-            });
-            if context_position == 0 {
-                continue;
-            }
-            input = input.with_view(self.run, *timeframe_secs, context_position - 1, window_bars);
-        }
-        for view in &mut input.timeframes {
-            for request in claims {
-                if request.timeframe_secs != view.timeframe_secs {
-                    continue;
-                }
-                let claim = request.claim;
-                let Some(column) = claim.source_column else {
-                    return Err(format!(
-                        "claim {} has no source_column for projection",
-                        claim.claim_id
-                    ));
-                };
-                let Some(timeframe) = self.run.timeframe(view.timeframe_secs) else {
-                    return Err(format!(
-                        "claim {} needs timeframe {}s, which the model does not publish",
-                        claim.claim_id, view.timeframe_secs
-                    ));
-                };
-                let Some(value) = timeframe.reading_column(column, view.bar_index) else {
-                    return Err(format!(
-                        "claim {} requires reading column '{column}', which the model does not publish",
-                        claim.claim_id
-                    ));
-                };
-                view.measurements
-                    .push(quantrule_backtest::strategy::TypedMeasurement {
-                        claim_id: claim.claim_id,
-                        subject: claim.subject,
-                        source_column: column,
-                        units: claim.units,
-                        timeframes: claim.timeframes,
-                        horizon_bars: claim.horizon_bars,
-                        model_version: claim.model_version,
-                        source_version: claim.source_version,
-                        definition_sha256: claim.definition_sha256,
-                        timeframe_secs: view.timeframe_secs,
-                        value: Some(value),
-                        availability_bar_index: view.bar_index,
-                    });
-            }
-        }
-        Ok(Some(input))
-    }
-}
-
-pub(super) struct BundleFeed<'a> {
-    bundle: &'a ModelBundle,
-    execution: u64,
-}
-
-impl<'a> BundleFeed<'a> {
-    /// A feed over one execution timeframe of a published model bundle.
-    pub(super) fn new(bundle: &'a ModelBundle, execution: u64) -> Self {
-        Self { bundle, execution }
-    }
-
-    fn bars(&self) -> Option<&[BarRow]> {
-        self.bundle.bars(self.execution)
-    }
-}
-
-impl BacktestFeed for BundleFeed<'_> {
-    fn len(&self) -> usize {
-        self.bars().map_or(0, <[BarRow]>::len)
-    }
-
-    fn candle(&self, position: usize) -> Option<Candle> {
-        self.bars()?.get(position).map(|row| row.candle)
-    }
-
-    fn bar_index(&self, position: usize) -> Option<usize> {
-        self.bars()?.get(position).map(|row| row.bar)
-    }
-
-    fn timestamp_convention(&self) -> TimestampConvention {
-        self.bundle.timestamp_convention()
-    }
-
-    fn atr(&self, position: usize) -> Option<f64> {
-        self.bars()?.get(position).and_then(|row| row.atr)
-    }
-
-    fn input(
-        &self,
-        position: usize,
-        window_bars: usize,
-        context_timeframes: &[u64],
-        claims: &[quantrule_backtest::strategy::ClaimRequest],
-    ) -> Result<Option<EventStrategyInput>, String> {
-        let Some(row) = self.bars().and_then(|bars| bars.get(position)) else {
-            return Ok(None);
-        };
-        self.bundle
-            .input_with_claims(
-                self.execution,
-                row.bar,
-                window_bars,
-                context_timeframes,
-                claims,
-            )
-            .map_err(|error| error.to_string())
-    }
 }
 
 /// Runs the strategy, execution, and portfolio stages over one model feed.
@@ -781,141 +453,6 @@ fn collect(
     orders.extend(batch.orders);
     fills.extend(batch.fills);
     rejections.extend(batch.rejections);
-}
-
-struct StageInfo {
-    stage: &'static str,
-    artifact: &'static str,
-    schema: String,
-    data_version: String,
-    config_id: String,
-    hash: String,
-}
-
-fn stage_info(
-    root: &Path,
-    stage: &'static str,
-    artifact: &'static str,
-) -> Result<StageInfo, BacktestRunError> {
-    let path = root.join(stage).join("provenance.json");
-    let text = std::fs::read_to_string(&path).map_err(|error| BacktestRunError::Manifest {
-        path: path.clone(),
-        message: error.to_string(),
-    })?;
-    let value: Value = serde_json::from_str(&text).map_err(|error| BacktestRunError::Manifest {
-        path: path.clone(),
-        message: format!("not JSON: {error}"),
-    })?;
-    let object = value
-        .as_object()
-        .ok_or_else(|| BacktestRunError::Manifest {
-            path: path.clone(),
-            message: "the provenance root is not an object".to_owned(),
-        })?;
-    let schema = object
-        .get("schema")
-        .and_then(Value::as_str)
-        .ok_or_else(|| BacktestRunError::Manifest {
-            path: path.clone(),
-            message: "schema is missing".to_owned(),
-        })?
-        .to_owned();
-    let data_version = object
-        .get("data_version")
-        .and_then(Value::as_str)
-        .ok_or_else(|| BacktestRunError::Manifest {
-            path: path.clone(),
-            message: "data_version is missing".to_owned(),
-        })?
-        .to_owned();
-    let config_id = object
-        .get("config_id")
-        .or_else(|| object.get("config_hash"))
-        .and_then(Value::as_str)
-        .ok_or_else(|| BacktestRunError::Manifest {
-            path: path.clone(),
-            message: "config identity is missing".to_owned(),
-        })?
-        .to_owned();
-    let hash = crate::fingerprint::fnv1a(text.as_bytes());
-    Ok(StageInfo {
-        stage,
-        artifact,
-        schema,
-        data_version,
-        config_id,
-        hash,
-    })
-}
-
-fn manifest_bytes(
-    config: &RunConfig,
-    strategy_config_id: &str,
-    data_version_digest: Option<&str>,
-    stages: &[StageInfo],
-) -> Result<Vec<u8>, BacktestRunError> {
-    let mut value = json!({
-        "schema": "quantrule.backtest-manifest/v1",
-        "run": config.name,
-        "data_version": config.data.data_version,
-        "data_version_digest": data_version_digest,
-        "config_id": config.config_hash,
-        "strategy_config_id": strategy_config_id,
-        "code_commit": "unknown",
-        "seed": Value::Null,
-        "period": {
-            "from": config.data.from,
-            "to": config.data.to,
-        },
-        "stage_order": ["model", "strategy", "execution", "portfolio"],
-        "stages": stages.iter().map(|stage| json!({
-            "stage": stage.stage,
-            "path": stage.stage,
-            "provenance": format!("{}/provenance.json", stage.stage),
-            "provenance_hash": stage.hash,
-        })).collect::<Vec<Value>>(),
-    });
-    if let Some(references) = config.references_provenance() {
-        value["references"] = references;
-    }
-    let mut bytes = serde_json::to_vec(&value).map_err(BacktestRunError::Json)?;
-    bytes.push(b'\n');
-    Ok(bytes)
-}
-
-fn backtest_provenance_bytes(
-    config: &RunConfig,
-    data_version_digest: Option<&str>,
-    stages: &[StageInfo],
-) -> Result<Vec<u8>, BacktestRunError> {
-    let mut value = json!({
-        "schema": "quantrule.stage-provenance/v1",
-        "stage": "backtest",
-        "artifact": "backtest",
-        "data_version": config.data.data_version,
-        "data_version_digest": data_version_digest,
-        "config_id": config.config_hash,
-        "code_commit": "unknown",
-        "source_artifacts": stages.iter().map(|stage| json!({
-            "stage": stage.stage,
-            "artifact": stage.artifact,
-            "schema": stage.schema,
-            "data_version": stage.data_version,
-            "config_id": stage.config_id,
-        })).collect::<Vec<Value>>(),
-        "seed": Value::Null,
-        "period": {
-            "from": config.data.from,
-            "to": config.data.to,
-        },
-        "artifacts": ["manifest.json", "model", "strategy", "execution", "portfolio", "provenance.json"],
-    });
-    if let Some(references) = config.references_provenance() {
-        value["references"] = references;
-    }
-    let mut bytes = serde_json::to_vec(&value).map_err(BacktestRunError::Json)?;
-    bytes.push(b'\n');
-    Ok(bytes)
 }
 
 #[cfg(test)]

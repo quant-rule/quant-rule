@@ -9,9 +9,9 @@ use serde_json::{Map, Value};
 
 use super::super::error::ConfigError;
 use super::super::read::{self, ROOT};
+use super::conditions::{integer_i8, integer_u8, integer_u16, optional_u64};
 use super::{
-    StrategyConfig, StrategyEngine, integer_i8, integer_u8, integer_u16, optional_u64,
-    parse_context_timeframes, parse_risk, parse_timeframe,
+    StrategyConfig, StrategyEngine, parse_context_timeframes, parse_risk, parse_timeframe,
 };
 
 pub(super) fn parse_v2(

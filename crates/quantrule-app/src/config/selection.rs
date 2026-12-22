@@ -186,7 +186,7 @@ pub(super) fn validate_model_selection(
         && !config.model_ids.iter().any(|model| model == model_id)
     {
         return Err(ConfigError::range(
-            super::run::file_name(&config.paths.run),
+            super::path::file_name(&config.paths.run),
             "$.model_id",
             "a selected model identity from $.models",
             model_id,
@@ -199,7 +199,7 @@ pub(super) fn validate_model_selection(
         strategy_models.sort();
         if !config.model_ids.is_empty() && config.model_ids != strategy_models {
             return Err(ConfigError::inconsistent(
-                super::run::file_name(&config.paths.run),
+                super::path::file_name(&config.paths.run),
                 "$.models",
                 "the strategy models selection",
                 &strategy_models.join(","),
@@ -209,7 +209,7 @@ pub(super) fn validate_model_selection(
             && !strategy_models.iter().any(|model| model == model_id)
         {
             return Err(ConfigError::range(
-                super::run::file_name(&config.paths.run),
+                super::path::file_name(&config.paths.run),
                 "$.model_id",
                 "a selected model identity",
                 model_id,
