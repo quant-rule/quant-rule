@@ -51,8 +51,22 @@ baseline, validation access, or production deployment is added.
 - `tools/gate.sh` returned `gate passed: full` with worktree-local target:
   fmt, clippy `-D warnings`, workspace tests, rustdoc `-D warnings`, governance
   check ok, svelte-check 0 errors/0 warnings, 353 web tests, and Vite build.
-- CI, tag, release workflow, and released-evidence results are recorded below
-  after they run.
+- PR #1823 opened with green CI run `51068944107`, merged as
+  `fa88bd505fd9e4e35a96ede9f2ab252f890afbe1`; main CI run `51071106726` passed.
+- Annotated tag `v2.4.1` was created on `fa88bd50`; release workflow run
+  `51072985819` succeeded: tag gate, CLI Linux/Windows (Windows Markdown test
+  passed), browser/tooling including e2e/Firefox, image contract/no-Python,
+  composed tier on the local image, SBOM, CVE gate (0 Critical, 47 High, 38
+  Medium, 9 Low), verified image digest and `/health` digest check, and GitHub
+  release record. Image digest
+  `sha256:2257bcd5f4e896bae49fff25dfa86f7ec76b0809764827e5302658fd38681b6e`;
+  SBOM sha256
+  `8d3a7253452b0eba9038508533915ddd3266f711d8fe76ecd472f6cc61f4b8de`;
+  CVE report sha256
+  `db3483b198beeb5a6dd73ff5ed419faa2607cabc5c3543c4b38b197a678a8b81`.
+- The release note and index were updated with the released evidence; the
+  `v2.4.0` worktree/branch were removed and `v2.4.1` cleanup follows the
+  evidence merge.
 
 ## 4. Learning
 
