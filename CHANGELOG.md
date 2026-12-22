@@ -57,6 +57,7 @@ history is in Git and the pull requests.
 - Whole-project refactor campaign 1: corrected the structure scorecard's production panic metric (inline tests, test directories, and comments excluded), extracted the shared PostgreSQL advisory gate into the runtime Postgres adapter, and consolidated Postgres run finalization under `postgres_runs/finalize` with shared outbox and stage helpers. No command, artifact, numeric, schema, or browser behavior changed.
 - Whole-project refactor campaign 2: shared the gateway proxy family prologue, split the backtest stage runner into feed and manifest modules, and extracted run fingerprinting, path resolution, and strategy condition helpers from their composition roots. No command, artifact, numeric, schema, or browser behavior changed.
 - Whole-project refactor campaign 3: documented the remaining lint allowances, moved the service client configuration-error mapping into `quantrule-runtime`, and replaced the duplicated browser store generation/reset/stale-response guard with one scoped-store helper. No command, artifact, startup error, schema, or browser behavior changed.
+- Whole-project refactor campaign 4: shared the Model, Strategy, and Portfolio stage-panel scaffold, split the worker and simulation test support modules by concern, and moved the remaining inline test tails to sibling test modules. No command, selector, text, artifact, fixture, schema, or browser behavior changed.
 
 ## [2.3.0] - 2026-12-21
 
