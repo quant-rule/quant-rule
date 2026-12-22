@@ -235,6 +235,17 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
                 out: std::path::PathBuf::from(options.required("out", usage)?),
             })
         }
+        "email" => {
+            if rest.first().map(String::as_str) == Some("preview") {
+                let line = usage("simulation email preview");
+                let usage = line.as_str();
+                return single(&rest[1..], usage)
+                    .map(|sim_id| Command::SimulationEmailPreview { sim_id });
+            }
+            let line = usage("simulation email");
+            let usage = line.as_str();
+            single(rest, usage).map(|sim_id| Command::SimulationEmail { sim_id })
+        }
         "check" => {
             if rest.first().map(String::as_str) == Some("show") {
                 let line = usage("simulation check show");

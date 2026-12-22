@@ -92,6 +92,28 @@ pub(crate) fn route(
             "run-report.pdf",
             crate::support::fixture_pdf(),
         ),
+        ("GET", ["runs", _, "email", "preview"]) => Response::json(
+            200,
+            &json!({
+                "document_kind": "run_report",
+                "source_id": run_id(),
+                "baseline_id": null,
+                "recipient": "operator@quantrule.test",
+                "subject": format!("QuantRule run {} succeeded", run_id()),
+                "body_text": "QuantRule run fixture body.",
+                "message_bytes": 2048,
+                "attachments": [{
+                    "name": "run-report.pdf",
+                    "kind": "run_report_pdf",
+                    "content_type": "application/pdf",
+                    "bytes": 1024,
+                    "sha256": canonical_digest(),
+                    "included": true,
+                    "reason": null,
+                }],
+                "already_sent": false,
+            }),
+        ),
         ("GET", ["runs", _, "analysis"]) => Response::json(200, &run_analysis_body()),
         ("GET", ["runs", _, "charts.zip"]) => Response::bytes(
             200,

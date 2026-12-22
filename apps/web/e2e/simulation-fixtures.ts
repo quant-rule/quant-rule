@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createHash } from "node:crypto";
 import { openScreen } from "./navigation";
 import type { Page, Route } from "@playwright/test";
 import { installFixture } from "./fixtures";
@@ -16,6 +17,7 @@ const RUN_ID = "sim_682";
 const CREATED_ID = "sim_created";
 export const STAMP = "2026-11-14T10:00:00Z";
 export const REVIEW_PDF = Buffer.from("%PDF-1.7\nsimulation review browser fixture\n");
+const REVIEW_PDF_SHA256 = `sha256:${createHash("sha256").update(REVIEW_PDF).digest("hex")}`;
 
 const WINDOWS = [
   { index: 0, start: 0, end: 8, timeframe_secs: 900 },
@@ -81,6 +83,8 @@ export interface Server {
   exitLabError: string | null;
   listQueries: URLSearchParams[];
   metaRows: boolean;
+  emailCalls: number;
+  emailPreviewCalls: number;
 }
 
 export const CHECK = {
@@ -299,6 +303,8 @@ export async function installServer(
     exitLabError: null,
     listQueries: [],
     metaRows: false,
+    emailCalls: 0,
+    emailPreviewCalls: 0,
   };
 
   await page.route("**/api/v1/**", async (route: Route) => {
@@ -407,8 +413,63 @@ export async function installServer(
     if (path === `${base}/review.pdf` && request.method() === "GET") {
       await route.fulfill({
         status: 200,
-        headers: { "content-type": "application/pdf" },
+        headers: {
+          "content-type": "application/pdf",
+          "content-disposition": 'attachment; filename="simulation-review.pdf"',
+          "x-quantrule-document-schema": "quantrule.simulation-review-document/v1",
+          "x-quantrule-renderer-version": "quantrule.pdf-renderer/v1",
+          "x-quantrule-document-sha256": REVIEW_PDF_SHA256,
+        },
         body: REVIEW_PDF,
+      });
+      return;
+    }
+    if (path === `${base}/email/preview` && request.method() === "GET") {
+      server.emailPreviewCalls += 1;
+      await route.fulfill({
+        json: {
+          document_kind: "simulation_review",
+          source_id: run.sim_id,
+          baseline_id: null,
+          recipient: "operator@quantrule.test",
+          subject: `QuantRule simulation review ${run.sim_id}`,
+          body_text: "Simulation review fixture body.",
+          message_bytes: 2048,
+          attachments: [{
+            name: "simulation-review.pdf",
+            kind: "simulation_review_pdf",
+            content_type: "application/pdf",
+            bytes: REVIEW_PDF.length,
+            sha256: REVIEW_PDF_SHA256.slice(7),
+            included: true,
+            reason: null,
+          }],
+          already_sent: server.emailCalls > 0,
+        },
+      });
+      return;
+    }
+    if (path === `${base}/email` && request.method() === "POST") {
+      server.emailCalls += 1;
+      const first = server.emailCalls === 1;
+      await route.fulfill({
+        json: {
+          sent: first,
+          recipient: "operator@quantrule.test",
+          email_id: first ? "email-sim-1" : null,
+          sent_at: first ? "2026-12-06T12:00:00Z" : null,
+          reason: first ? null : "already_sent",
+          message_bytes: first ? 2048 : null,
+          attachments: first ? [{
+            name: "simulation-review.pdf",
+            kind: "simulation_review_pdf",
+            content_type: "application/pdf",
+            bytes: REVIEW_PDF.length,
+            sha256: REVIEW_PDF_SHA256.slice(7),
+            included: true,
+            reason: null,
+          }] : [],
+        },
       });
       return;
     }

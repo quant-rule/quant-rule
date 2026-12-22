@@ -20,8 +20,12 @@ use crate::auth::routes::{
     account, auth_status, create_token, current_session, list_sessions, list_tokens, logout,
     request_login, revoke_session, revoke_token, update_account, verify_login,
 };
+use crate::document_email::{
+    preview_research_comparison_email, preview_simulation_review_email,
+    send_research_comparison_email, send_simulation_review_email,
+};
 use crate::profile::{create_profile, list_profiles};
-use crate::report_email::send_report_email;
+use crate::report_email::{preview_report_email, send_report_email};
 
 /// The API routes, before state and the body limit are attached.
 fn routes() -> Router<Arc<AppState>> {
@@ -52,7 +56,24 @@ fn routes() -> Router<Arc<AppState>> {
         .route("/runs/{id}/charts", any(proxy_evidence))
         .route("/runs/{id}/charts/{chart}", any(proxy_evidence))
         .route("/runs/{id}/charts.zip", any(proxy_evidence))
+        .route("/runs/{id}/email/preview", get(preview_report_email))
         .route("/runs/{id}/email", post(send_report_email))
+        .route(
+            "/research/runs/{id}/email/preview",
+            get(preview_research_comparison_email),
+        )
+        .route(
+            "/research/runs/{id}/email",
+            post(send_research_comparison_email),
+        )
+        .route(
+            "/simulation/runs/{id}/email/preview",
+            get(preview_simulation_review_email),
+        )
+        .route(
+            "/simulation/runs/{id}/email",
+            post(send_simulation_review_email),
+        )
         .route("/runs/{id}/trades", any(proxy_evidence))
         .route("/runs/{id}/equity", any(proxy_evidence))
         .route("/runs/{id}/compare", any(proxy_evidence))

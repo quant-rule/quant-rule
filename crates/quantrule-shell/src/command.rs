@@ -9,6 +9,7 @@ mod auth_commands;
 mod completion;
 mod dispatch;
 mod document_export;
+mod email_commands;
 pub(crate) mod generated;
 pub(crate) mod help;
 mod model_commands;

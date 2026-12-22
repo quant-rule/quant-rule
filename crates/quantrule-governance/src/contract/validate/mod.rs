@@ -20,12 +20,15 @@ use reference::{
 pub const SCHEMA: &str = "quantrule.client-contract/v2";
 
 /// The approved presentation-only identifiers and the date each was approved.
-pub const PRESENTATION_ONLY: [(&str, &str); 5] = [
+pub const PRESENTATION_ONLY: [(&str, &str); 8] = [
     ("simulation.chart.svg_export", "2026-12-01"),
     ("simulation.chart.gestures", "2026-12-01"),
     ("backtest.chart.svg_export", "2026-12-02"),
     ("backtest.chart.gestures", "2026-12-02"),
     ("run.chart.svg_export", "2026-12-11"),
+    ("run.report.print", "2026-12-22"),
+    ("research.comparison.print", "2026-12-22"),
+    ("simulation.review.print", "2026-12-22"),
 ];
 
 const TOP_LEVEL: [&str; 8] = [

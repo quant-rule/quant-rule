@@ -106,7 +106,12 @@
     "auth token list",
     "auth token revoke",
     "account show",
-    "account notify"
+    "account notify",
+    "run email preview",
+    "research email",
+    "research email preview",
+    "simulation email",
+    "simulation email preview"
   ],
   "health": {
     "v": "quantrule.api/v1",

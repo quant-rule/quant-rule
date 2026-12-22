@@ -1,7 +1,7 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in the working tree; 106 commands generated from `contracts/client-surface.json`. The v1.9.3 tag shipped 92 commands. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, research-artifact, accounts, simulation, and document export slices were added later.
-- Document exports are server-generated PDFs shared by browser download, shell export, and report-email attachments: `GET /runs/{id}/report.pdf`, `GET /research/runs/{id}/comparison.pdf[?baseline=<id>]`, and `GET /simulation/runs/{id}/review.pdf`. The shell writes `--out` atomically and never renders a PDF; browser Print is a separate browser-native action.
+- Status: Current in the working tree; 111 commands generated from `contracts/client-surface.json`. The v1.9.3 tag shipped 92 commands. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, research-artifact, accounts, simulation, and document export slices were added later.
+- Document exports are server-generated tagged PDFs shared by browser download, shell export, and document email: `GET /runs/{id}/report.pdf`, `GET /research/runs/{id}/comparison.pdf[?baseline=<id>]`, and `GET /simulation/runs/{id}/review.pdf`. The browser verifies media type, schema, renderer, filename, and SHA-256 before saving and shows a server-derived receipt; the shell writes `--out` atomically and never renders a PDF. Browser Print is a separate browser-native action registered in `presentation_only`. Document email has read-only preview commands and self-email commands for run report, research comparison, and simulation review; no arbitrary recipient option exists.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -181,6 +181,11 @@ enforces the distinction.
 | `auth token revoke` | Implemented | `session_id` | the revoked session id |
 | `account show` | Implemented | — | email, user id, profiles, and the three notification preferences |
 | `account notify` | Implemented | `--run-succeeded <enum>`, `--run-failed <enum>`, `--research-decided <enum>` | the updated notification preferences |
+| `run email preview` | Implemented | `run_id` | the recipient, subject, body text, encoded message size, attachment audit, and whether an earlier send was already accepted |
+| `research email` | Implemented | `improvement_id`; optional `--baseline <text>` | whether the configured mail transport accepted the message, the recipient, the email id, the send time, the encoded message bytes, and the included and omitted attachment candidates |
+| `research email preview` | Implemented | `improvement_id`; optional `--baseline <text>` | the recipient, subject, body text, encoded message size, attachment audit, and whether an earlier send was already accepted |
+| `simulation email` | Implemented | `sim_id` | whether the configured mail transport accepted the message, the recipient, the email id, the send time, the encoded message bytes, and the included and omitted attachment candidates |
+| `simulation email preview` | Implemented | `sim_id` | the recipient, subject, body text, encoded message size, attachment audit, and whether an earlier send was already accepted |
 <!-- END GENERATED COMMAND TABLE -->
 
 The research commands are the governed improvement surface. An improvement run is a

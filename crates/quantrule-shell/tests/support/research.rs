@@ -116,6 +116,51 @@ pub(super) fn route(request: &Request, segments: &[&str]) -> Option<Response> {
             detail["submitted_at"] = json!("2026-11-17T00:05:00Z");
             Some(Response::json(202, &detail))
         }
+        ("GET", ["research", "runs", _, "email", "preview"]) => {
+            let baseline = request.query.get("baseline").cloned();
+            Some(Response::json(
+                200,
+                &json!({
+                    "document_kind": "research_comparison",
+                    "source_id": "MODEL-2026-11-17-01",
+                    "baseline_id": baseline,
+                    "recipient": "operator@quantrule.test",
+                    "subject": "QuantRule research comparison MODEL-2026-11-17-01",
+                    "body_text": "Research comparison fixture body.",
+                    "message_bytes": 2048,
+                    "attachments": [{
+                        "name": "research-comparison.pdf",
+                        "kind": "research_comparison_pdf",
+                        "content_type": "application/pdf",
+                        "bytes": 1024,
+                        "sha256": canonical_digest(),
+                        "included": true,
+                        "reason": null,
+                    }],
+                    "already_sent": false,
+                }),
+            ))
+        }
+        ("POST", ["research", "runs", _, "email"]) => Some(Response::json(
+            200,
+            &json!({
+                "sent": true,
+                "recipient": "operator@quantrule.test",
+                "email_id": "email-research-1",
+                "sent_at": "2026-12-06T12:00:00Z",
+                "reason": null,
+                "message_bytes": 2048,
+                "attachments": [{
+                    "name": "research-comparison.pdf",
+                    "kind": "research_comparison_pdf",
+                    "content_type": "application/pdf",
+                    "bytes": 1024,
+                    "sha256": canonical_digest(),
+                    "included": true,
+                    "reason": null,
+                }],
+            }),
+        )),
         ("GET", ["research", "runs", _, "comparison.pdf"]) => Some(Response::pdf(
             quantrule_api::RESEARCH_COMPARISON_DOCUMENT_SCHEMA,
             "research-comparison.pdf",

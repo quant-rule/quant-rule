@@ -66,6 +66,13 @@ async fn a_stale_pending_claim_is_reclaimed_and_a_live_one_is_not() {
     );
     assert!(
         !store
+            .email_accepted(USER_ID, "run_succeeded", "run-1")
+            .await
+            .expect("the pending acceptance check"),
+        "a pending claim is not an accepted email"
+    );
+    assert!(
+        !store
             .claim_email(
                 "claim-lease-email-2",
                 USER_ID,
@@ -94,6 +101,27 @@ async fn a_stale_pending_claim_is_reclaimed_and_a_live_one_is_not() {
         .finish_email("claim-lease-email-3", "sent", None, "2026-12-04T00:10:02Z")
         .await
         .expect("the sent outcome");
+    assert!(
+        store
+            .email_accepted(USER_ID, "run_succeeded", "run-1")
+            .await
+            .expect("the sent acceptance check"),
+        "a sent row is accepted"
+    );
+    assert!(
+        !store
+            .email_accepted(USER_ID, "run_succeeded", "other-subject")
+            .await
+            .expect("the other-subject acceptance check"),
+        "acceptance is scoped by kind and subject"
+    );
+    assert!(
+        !store
+            .email_accepted(USER_ID, "report", "run-1")
+            .await
+            .expect("the other-kind acceptance check"),
+        "acceptance is not shared across kinds"
+    );
     let duplicate: Result<bool, AuthStoreError> = store
         .claim_email(
             "claim-lease-email-4",

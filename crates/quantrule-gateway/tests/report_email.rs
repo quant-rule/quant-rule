@@ -350,6 +350,54 @@ async fn request(
     (status, value)
 }
 
+async fn get_request(state: Arc<AppState>, profile: &str, path: &str) -> (StatusCode, Value) {
+    let request = Request::get(path)
+        .header("authorization", format!("Bearer {TOKEN}"))
+        .header(PROFILE_HEADER, profile)
+        .body(Body::empty())
+        .expect("request");
+    let response = router(state).oneshot(request).await.expect("response");
+    let status = response.status();
+    let bytes = axum::body::to_bytes(response.into_body(), 1 << 20)
+        .await
+        .expect("body")
+        .to_vec();
+    let value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+    (status, value)
+}
+
+#[tokio::test]
+async fn a_preview_is_read_only_and_reports_the_plan() {
+    let (fixture, mailer) = fixture(true, "user-1", "succeeded", false).await;
+    let (status, body) = get_request(
+        fixture.state.clone(),
+        "alice",
+        "/api/v1/runs/run-1/email/preview",
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["document_kind"], "run_report");
+    assert_eq!(body["source_id"], "run-1");
+    assert_eq!(body["recipient"], "alice@quantrule.test");
+    assert_eq!(body["already_sent"], false);
+    assert!(body["message_bytes"].as_u64().is_some());
+    assert_eq!(body["attachments"][0]["name"], "run-report.pdf");
+    assert_eq!(mailer.messages().len(), 0, "preview never sends");
+    assert_eq!(
+        fixture
+            .store
+            .count_recent_emails("user-1", "report", "1970-01-01T00:00:00Z", None)
+            .await
+            .expect("count"),
+        0,
+        "preview never claims an email"
+    );
+    let (status, sent) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    assert_eq!(status, StatusCode::OK, "{sent}");
+    assert_eq!(sent["sent"], true);
+    assert_eq!(mailer.messages().len(), 1);
+}
+
 #[tokio::test]
 async fn the_first_request_sends_and_a_repeat_sends_nothing() {
     let (fixture, mailer) = fixture(true, "user-1", "succeeded", false).await;

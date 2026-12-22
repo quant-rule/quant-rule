@@ -7,11 +7,13 @@
 
 #![forbid(unsafe_code)]
 
+mod chart_legend;
 pub mod charts;
 pub mod document;
 pub mod format;
 mod layout;
 mod pdf;
+mod plan;
 #[cfg(test)]
 mod tests;
 mod text;
@@ -20,6 +22,7 @@ pub use document::{
     Block, Chart, ChartBlock, ChartMark, ChartPanel, ChartSeries, ChartTone, Document, Field,
     NoticeTone, Table, Unit,
 };
+pub use plan::plan_snapshot;
 
 /// Version token embedded in PDF metadata and export receipts.
 pub const PDF_RENDERER_VERSION: &str = "quantrule.pdf-renderer/v1";

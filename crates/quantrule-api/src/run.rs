@@ -353,6 +353,32 @@ pub struct ReportEmailReceipt {
     pub attachments: Vec<ReportEmailAttachment>,
 }
 
+/// A side-effect-free preview of one on-demand document email.
+///
+/// The preview uses the same attachment planner and ownership checks as the
+/// send; it never creates a claim, writes the email log, or dispatches mail.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ReportEmailPreview {
+    /// The document type: `run_report`, `research_comparison`, or `simulation_review`.
+    pub document_kind: String,
+    /// The source record id.
+    pub source_id: String,
+    /// The resolved comparison baseline id, only for research comparisons.
+    pub baseline_id: Option<String>,
+    /// The recipient address, the signed-in account's verified email.
+    pub recipient: String,
+    /// The subject the send would use.
+    pub subject: String,
+    /// The plain-text body the send would use.
+    pub body_text: String,
+    /// The final encoded MIME message size.
+    pub message_bytes: u64,
+    /// Every included and omitted attachment candidate, in delivery order.
+    pub attachments: Vec<ReportEmailAttachment>,
+    /// Whether an earlier request for this document was already accepted.
+    pub already_sent: bool,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -449,6 +449,36 @@ fn run_email_prints_the_receipt_and_posts() {
 }
 
 #[test]
+fn run_email_preview_prints_the_attachment_plan_and_gets() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["run", "email", "preview", &run_id()]);
+    assert_success(&output);
+    let rendered = body(&output);
+    assert!(rendered.starts_with(&format!(
+        "document_kind: run_report\nsource_id: {}\nbaseline_id: none\n\
+         recipient: operator@quantrule.test\n\
+         subject: QuantRule run {} succeeded\n\
+         message_bytes: 2048\nalready_sent: false\nattachments: 1\n",
+        run_id(),
+        run_id()
+    )));
+    assert!(rendered.contains(
+        "attachment: name=run-report.pdf kind=run_report_pdf content_type=application/pdf bytes=1024"
+    ));
+    assert!(rendered.contains("included=true reason=none"));
+    assert!(rendered.ends_with("body:\n  QuantRule run fixture body.\n"));
+    let request = fixture.last_request();
+    assert_eq!(request.method, "GET");
+    assert_eq!(request.path, format!("/runs/{}/email/preview", run_id()));
+
+    let json = fixture.run(&["--json", "run", "email", "preview", &run_id()]);
+    assert_success(&json);
+    let value: Value = serde_json::from_str(&body(&json)).expect("preview JSON");
+    assert_eq!(value["document_kind"], json!("run_report"));
+    assert_eq!(value["attachments"][0]["kind"], json!("run_report_pdf"));
+}
+
+#[test]
 fn run_report_json_prints_the_report_object() {
     let fixture = Fixture::start();
     let output = fixture.run(&["--json", "run", "report", &run_id()]);

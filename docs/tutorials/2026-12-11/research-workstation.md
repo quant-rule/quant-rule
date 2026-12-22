@@ -47,6 +47,11 @@ quantrule run analysis <run_id> --section risk
 quantrule run charts <run_id> ./charts
 quantrule research export <improvement_id> --format pdf --out comparison.pdf
 quantrule simulation export <sim_id> --format pdf --out review.pdf
+quantrule run email preview <run_id>
+quantrule research email <improvement_id> --baseline <baseline_id>
+quantrule research email preview <improvement_id> --baseline <baseline_id>
+quantrule simulation email <sim_id>
+quantrule simulation email preview <sim_id>
 ```
 
 Open `./charts/index.html` in a browser or inspect one SVG.

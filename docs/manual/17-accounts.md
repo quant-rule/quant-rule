@@ -78,12 +78,20 @@ candidate. The final encoded MIME message must fit the 10 MiB cap; the PDF and
 a needed manifest fail closed when they cannot fit. A failed notification has
 no PDF and says so in the body; research-decision emails remain text-only.
 
-`quantrule run email <run_id>` and the **Email report to me** browser action
-return the same receipt: `sent` means the configured mail transport accepted
+`quantrule run email <run_id>` and the **Email report to me** browser action,
+`quantrule research email <improvement_id> [--baseline <id>]` and **Email
+comparison to me**, and `quantrule simulation email <sim_id>` and **Email
+review to me** return the same receipt shape: `sent` means the configured mail transport accepted
 the message (not proof of delivery or read), with the recipient, email id,
 send time, `message_bytes`, and a typed `attachments` array of included and
 omitted candidates with reasons. A repeated request returns `sent: false` and
-`reason: already_sent` without sending a second copy. Refusals keep the
+`reason: already_sent` without sending a second copy. The browser shows every
+attachment candidate and omission reason; the repeat state does not imply zero
+attachments were sent. The run report candidate set remains PDF → sorted
+configs → run artifacts → manifest; research comparison and simulation review
+emails attach their own PDF only. Comparison idempotency includes the resolved
+baseline id, so a different baseline is a different email identity; the hourly
+limit covers all on-demand document emails. Refusals keep the
 standard non-2xx error envelope; there is no `relay_accepted` field.
 
 The run record remains the canonical copy; the PDF and email are presentation
@@ -91,8 +99,11 @@ copies and never change the canonical digest. A send failure is recorded in
 the email log and retried up to five attempts; a claim older than ten minutes
 is reclaimed after a gateway restart. A retry after the relay accepted a
 message can duplicate one email; the unique log and five-attempt cap bound the
-window. Stage and simulation emails are not part of v1 (simulation review PDFs
-are downloaded or printed explicitly).
+window. Every document has a read-only preview operation (`run email preview`,
+`research email preview`, `simulation email preview`; browser **Preview email**)
+that uses the same attachment planner and ownership/mail checks without creating
+a claim, writing the email log, or sending. It is not a delivery guarantee; the
+send receipt is authoritative.
 
 Mailpit is the loopback development sink. The accounts overlay keeps its
 database in a named `mailpit` volume, so the inbox survives `make accounts-down`;

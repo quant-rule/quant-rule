@@ -107,7 +107,12 @@ export type CommandId =
   | "auth.token.list"
   | "auth.token.revoke"
   | "account.show"
-  | "account.notify";
+  | "account.notify"
+  | "run.email.preview"
+  | "research.email"
+  | "research.email.preview"
+  | "simulation.email"
+  | "simulation.email.preview";
 
 export interface OptionSpec {
   readonly name: string;
@@ -1095,7 +1100,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "ReportEmail",
     actions: [],
     errors: ["auth.required", "run.not_found", "run.invalid", "profile.not_found", "mail.unavailable", "report.rate_limited", "service.unavailable", "internal"],
-    browser: { section: "runs", component: "ReportEmailAction.svelte", control: "Report email action", test_id: "report-email" },
+    browser: { section: "runs", component: "DocumentEmailAction.svelte", control: "Report email action", test_id: "report-email" },
   },
   {
     id: "run.export",
@@ -2241,7 +2246,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "DocumentExport",
     actions: [],
     errors: ["research.not_found", "research.conflict", "profile.not_found", "service.unavailable"],
-    browser: { section: "research", component: "ResearchComparison.svelte", control: "Comparison PDF export", test_id: "research-export-pdf" },
+    browser: { section: "research", component: "DocumentExportAction.svelte", control: "Comparison PDF export", test_id: "research-export-pdf" },
   },
   {
     id: "research.decide",
@@ -2996,7 +3001,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "DocumentExport",
     actions: [],
     errors: ["simulation.not_found", "profile.not_found", "service.unavailable"],
-    browser: { section: "simulation", component: "SimulationRunDetail.svelte", control: "Review PDF export", test_id: "simulation-export-pdf" },
+    browser: { section: "simulation", component: "DocumentExportAction.svelte", control: "Review PDF export", test_id: "simulation-export-pdf" },
   },
   {
     id: "simulation.oracle",
@@ -4819,6 +4824,199 @@ export const COMMANDS: readonly CommandSpec[] = [
     errors: ["auth.required", "account.invalid", "auth.mode_disabled", "service.unavailable", "internal"],
     browser: { section: "profile", component: "AccountPanel.svelte", control: "Result email preferences", test_id: "account-notify" },
   },
+  {
+    id: "run.email.preview",
+    name: "run email preview",
+    effect: "read",
+    preview: "none",
+    usage: "run email preview <run_id>",
+    summary: "Preview the run-report email intended for the signed-in account without sending.",
+    output: "the recipient, subject, body text, encoded message size, attachment audit, and whether an earlier send was already accepted",
+    notes: ["Read-only: preview never creates an email claim, writes the email log, or dispatches a message.", "Uses the same attachment planner and ownership, verified-email, and mail-configured checks as run email.", "The recipient is the signed-in account verified email; there is no recipient option."],
+    family: "Runs",
+    related: ["run email", "run report"],
+    example: "quantrule run email preview <run_id>",
+    docs: "docs/manual/09-command-reference.md",
+    options: [],
+    positionals: [
+            { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
+    ],
+    ops: [
+            {
+        id: "preview",
+        method: "GET",
+        path: "/runs/{run_id}/email/preview",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "ReportEmailPreview",
+    view: "ReportEmailPreview",
+    actions: [],
+    errors: ["auth.required", "run.not_found", "run.invalid", "profile.not_found", "mail.unavailable", "service.unavailable", "internal"],
+    browser: { section: "runs", component: "DocumentEmailAction.svelte", control: "Report email preview", test_id: "run-email-preview" },
+  },
+  {
+    id: "research.email",
+    name: "research email",
+    effect: "create",
+    preview: "none",
+    usage: "research email <improvement_id> [--baseline <id>]",
+    summary: "Email the research comparison PDF to the signed-in account.",
+    output: "whether the configured mail transport accepted the message, the recipient, the email id, the send time, the encoded message bytes, and the included and omitted attachment candidates",
+    notes: ["The recipient is the signed-in account verified email; there is no recipient option.", "The comparison PDF is the only attachment candidate; no run configs or artifacts are silently added.", "Idempotency includes the improvement id and resolved baseline id; a different baseline is a different email identity.", "At most 10 document emails per hour per account; sent means transport acceptance, not delivery or read."],
+    family: "Research",
+    related: ["research export", "research compare", "research email preview"],
+    example: "quantrule research email <improvement_id> [--baseline <id>]",
+    docs: "docs/manual/09-command-reference.md",
+    options: [
+            { name: "baseline", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null, lookup: "baseline" },
+    ],
+    positionals: [
+            { name: "improvement_id", type: "id", required: true, values: [], lookup: null },
+    ],
+    ops: [
+            {
+        id: "email",
+        method: "POST",
+        path: "/research/runs/{improvement_id}/email",
+        query: [
+      { name: "baseline", source: "option:baseline" },
+    ],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "ReportEmail",
+    view: "ReportEmail",
+    actions: [],
+    errors: ["auth.required", "research.not_found", "profile.not_found", "mail.unavailable", "report.rate_limited", "service.unavailable", "internal"],
+    browser: { section: "research", component: "DocumentEmailAction.svelte", control: "Comparison email action", test_id: "research-email" },
+  },
+  {
+    id: "research.email.preview",
+    name: "research email preview",
+    effect: "read",
+    preview: "none",
+    usage: "research email preview <improvement_id> [--baseline <id>]",
+    summary: "Preview the research comparison email without sending.",
+    output: "the recipient, subject, body text, encoded message size, attachment audit, and whether an earlier send was already accepted",
+    notes: ["Read-only: preview never creates an email claim, writes the email log, or dispatches a message.", "Uses the same attachment planner and ownership checks as research email."],
+    family: "Research",
+    related: ["research email", "research compare"],
+    example: "quantrule research email preview <improvement_id> [--baseline <id>]",
+    docs: "docs/manual/09-command-reference.md",
+    options: [
+            { name: "baseline", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null, lookup: "baseline" },
+    ],
+    positionals: [
+            { name: "improvement_id", type: "id", required: true, values: [], lookup: null },
+    ],
+    ops: [
+            {
+        id: "preview",
+        method: "GET",
+        path: "/research/runs/{improvement_id}/email/preview",
+        query: [
+      { name: "baseline", source: "option:baseline" },
+    ],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "ReportEmailPreview",
+    view: "ReportEmailPreview",
+    actions: [],
+    errors: ["auth.required", "research.not_found", "profile.not_found", "mail.unavailable", "service.unavailable", "internal"],
+    browser: { section: "research", component: "DocumentEmailAction.svelte", control: "Comparison email preview", test_id: "research-email-preview" },
+  },
+  {
+    id: "simulation.email",
+    name: "simulation email",
+    effect: "create",
+    preview: "none",
+    usage: "simulation email <sim_id>",
+    summary: "Email the simulation review PDF to the signed-in account.",
+    output: "whether the configured mail transport accepted the message, the recipient, the email id, the send time, the encoded message bytes, and the included and omitted attachment candidates",
+    notes: ["The recipient is the signed-in account verified email; there is no recipient option.", "The simulation review PDF is the only attachment candidate; the research plane is never evidence and has no run id or canonical digest.", "At most 10 document emails per hour per account; sent means transport acceptance, not delivery or read."],
+    family: "Research",
+    related: ["simulation export", "simulation email preview"],
+    example: "quantrule simulation email <sim_id>",
+    docs: "docs/manual/09-command-reference.md",
+    options: [],
+    positionals: [
+            { name: "sim_id", type: "id", required: true, values: [], lookup: null },
+    ],
+    ops: [
+            {
+        id: "email",
+        method: "POST",
+        path: "/simulation/runs/{sim_id}/email",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "ReportEmail",
+    view: "ReportEmail",
+    actions: [],
+    errors: ["auth.required", "simulation.not_found", "profile.not_found", "mail.unavailable", "report.rate_limited", "service.unavailable", "internal"],
+    browser: { section: "simulation", component: "DocumentEmailAction.svelte", control: "Review email action", test_id: "simulation-email" },
+  },
+  {
+    id: "simulation.email.preview",
+    name: "simulation email preview",
+    effect: "read",
+    preview: "none",
+    usage: "simulation email preview <sim_id>",
+    summary: "Preview the simulation review email without sending.",
+    output: "the recipient, subject, body text, encoded message size, attachment audit, and whether an earlier send was already accepted",
+    notes: ["Read-only: preview never creates an email claim, writes the email log, or dispatches a message.", "Uses the same attachment planner and ownership checks as simulation email."],
+    family: "Research",
+    related: ["simulation email", "simulation review"],
+    example: "quantrule simulation email preview <sim_id>",
+    docs: "docs/manual/09-command-reference.md",
+    options: [],
+    positionals: [
+            { name: "sim_id", type: "id", required: true, values: [], lookup: null },
+    ],
+    ops: [
+            {
+        id: "preview",
+        method: "GET",
+        path: "/simulation/runs/{sim_id}/email/preview",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "ReportEmailPreview",
+    view: "ReportEmailPreview",
+    actions: [],
+    errors: ["auth.required", "simulation.not_found", "profile.not_found", "mail.unavailable", "service.unavailable", "internal"],
+    browser: { section: "simulation", component: "DocumentEmailAction.svelte", control: "Review email preview", test_id: "simulation-email-preview" },
+  },
 ];
 
 export const VIEWS: Readonly<Record<string, ViewSpec>> = {
@@ -5747,12 +5945,26 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
     name: "ReportEmailAttachment",
     fields: [
       { name: "name", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
-      { name: "kind", type: "enum", nullable: false, values: ["run_report_pdf", "config_file", "run_artifact", "delivery_manifest"], format: null, direction: null, item_view: null, view: null },
+      { name: "kind", type: "enum", nullable: false, values: ["run_report_pdf", "config_file", "run_artifact", "delivery_manifest", "research_comparison_pdf", "simulation_review_pdf"], format: null, direction: null, item_view: null, view: null },
       { name: "content_type", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "bytes", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "sha256", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "included", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "reason", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "ReportEmailPreview": {
+    name: "ReportEmailPreview",
+    fields: [
+      { name: "document_kind", type: "enum", nullable: false, values: ["run_report", "research_comparison", "simulation_review"], format: null, direction: null, item_view: null, view: null },
+      { name: "source_id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "baseline_id", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "recipient", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "subject", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "body_text", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "message_bytes", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "attachments", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ReportEmailAttachment", view: null },
+      { name: "already_sent", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
   "ResearchCheck": {
@@ -6941,7 +7153,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:bc23fbfa5a5f1dd86b91e40008eb29b6357a7294f95b2c79dc2f611407cb3fb2";
+export const CONTRACT_HASH = "sha256:eb12b79d8d1cd1977a5220c4fde45d88c5fca3860215492e8a718e85d9e17dff";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

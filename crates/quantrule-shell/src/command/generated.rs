@@ -761,7 +761,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         errors: &["auth.required", "run.not_found", "run.invalid", "profile.not_found", "mail.unavailable", "report.rate_limited", "service.unavailable", "internal"],
         browser: BrowserSpec {
             section: "runs",
-            component: "ReportEmailAction.svelte",
+            component: "DocumentEmailAction.svelte",
             control: "Report email action",
             test_id: "report-email",
         },
@@ -1706,7 +1706,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         errors: &["research.not_found", "research.conflict", "profile.not_found", "service.unavailable"],
         browser: BrowserSpec {
             section: "research",
-            component: "ResearchComparison.svelte",
+            component: "DocumentExportAction.svelte",
             control: "Comparison PDF export",
             test_id: "research-export-pdf",
         },
@@ -2309,7 +2309,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         errors: &["simulation.not_found", "profile.not_found", "service.unavailable"],
         browser: BrowserSpec {
             section: "simulation",
-            component: "SimulationRunDetail.svelte",
+            component: "DocumentExportAction.svelte",
             control: "Review PDF export",
             test_id: "simulation-export-pdf",
         },
@@ -3556,6 +3556,150 @@ pub const COMMANDS: &[CommandSpec] = &[
             test_id: "account-notify",
         },
     },
+    CommandSpec {
+        name: "run email preview",
+        effect: "read",
+        usage: "run email preview <run_id>",
+        summary: "Preview the run-report email intended for the signed-in account without sending.",
+        output: "the recipient, subject, body text, encoded message size, attachment audit, and whether an earlier send was already accepted",
+        notes: &["Read-only: preview never creates an email claim, writes the email log, or dispatches a message.", "Uses the same attachment planner and ownership, verified-email, and mail-configured checks as run email.", "The recipient is the signed-in account verified email; there is no recipient option."],
+        family: "Runs",
+        related: &["run email", "run report"],
+        example: "quantrule run email preview <run_id>",
+        docs: "docs/manual/09-command-reference.md",
+        options: &[],
+        positionals: &[
+            PositionalSpec {
+                name: "run_id",
+                lookup: Some("run"),
+            },
+        ],
+        errors: &["auth.required", "run.not_found", "run.invalid", "profile.not_found", "mail.unavailable", "service.unavailable", "internal"],
+        browser: BrowserSpec {
+            section: "runs",
+            component: "DocumentEmailAction.svelte",
+            control: "Report email preview",
+            test_id: "run-email-preview",
+        },
+    },
+    CommandSpec {
+        name: "research email",
+        effect: "create",
+        usage: "research email <improvement_id> [--baseline <id>]",
+        summary: "Email the research comparison PDF to the signed-in account.",
+        output: "whether the configured mail transport accepted the message, the recipient, the email id, the send time, the encoded message bytes, and the included and omitted attachment candidates",
+        notes: &["The recipient is the signed-in account verified email; there is no recipient option.", "The comparison PDF is the only attachment candidate; no run configs or artifacts are silently added.", "Idempotency includes the improvement id and resolved baseline id; a different baseline is a different email identity.", "At most 10 document emails per hour per account; sent means transport acceptance, not delivery or read."],
+        family: "Research",
+        related: &["research export", "research compare", "research email preview"],
+        example: "quantrule research email <improvement_id> [--baseline <id>]",
+        docs: "docs/manual/09-command-reference.md",
+        options: &[
+            OptionSpec {
+                name: "baseline",
+                kind: "value",
+                default: None,
+                lookup: Some("baseline"),
+            },
+        ],
+        positionals: &[
+            PositionalSpec {
+                name: "improvement_id",
+                lookup: None,
+            },
+        ],
+        errors: &["auth.required", "research.not_found", "profile.not_found", "mail.unavailable", "report.rate_limited", "service.unavailable", "internal"],
+        browser: BrowserSpec {
+            section: "research",
+            component: "DocumentEmailAction.svelte",
+            control: "Comparison email action",
+            test_id: "research-email",
+        },
+    },
+    CommandSpec {
+        name: "research email preview",
+        effect: "read",
+        usage: "research email preview <improvement_id> [--baseline <id>]",
+        summary: "Preview the research comparison email without sending.",
+        output: "the recipient, subject, body text, encoded message size, attachment audit, and whether an earlier send was already accepted",
+        notes: &["Read-only: preview never creates an email claim, writes the email log, or dispatches a message.", "Uses the same attachment planner and ownership checks as research email."],
+        family: "Research",
+        related: &["research email", "research compare"],
+        example: "quantrule research email preview <improvement_id> [--baseline <id>]",
+        docs: "docs/manual/09-command-reference.md",
+        options: &[
+            OptionSpec {
+                name: "baseline",
+                kind: "value",
+                default: None,
+                lookup: Some("baseline"),
+            },
+        ],
+        positionals: &[
+            PositionalSpec {
+                name: "improvement_id",
+                lookup: None,
+            },
+        ],
+        errors: &["auth.required", "research.not_found", "profile.not_found", "mail.unavailable", "service.unavailable", "internal"],
+        browser: BrowserSpec {
+            section: "research",
+            component: "DocumentEmailAction.svelte",
+            control: "Comparison email preview",
+            test_id: "research-email-preview",
+        },
+    },
+    CommandSpec {
+        name: "simulation email",
+        effect: "create",
+        usage: "simulation email <sim_id>",
+        summary: "Email the simulation review PDF to the signed-in account.",
+        output: "whether the configured mail transport accepted the message, the recipient, the email id, the send time, the encoded message bytes, and the included and omitted attachment candidates",
+        notes: &["The recipient is the signed-in account verified email; there is no recipient option.", "The simulation review PDF is the only attachment candidate; the research plane is never evidence and has no run id or canonical digest.", "At most 10 document emails per hour per account; sent means transport acceptance, not delivery or read."],
+        family: "Research",
+        related: &["simulation export", "simulation email preview"],
+        example: "quantrule simulation email <sim_id>",
+        docs: "docs/manual/09-command-reference.md",
+        options: &[],
+        positionals: &[
+            PositionalSpec {
+                name: "sim_id",
+                lookup: None,
+            },
+        ],
+        errors: &["auth.required", "simulation.not_found", "profile.not_found", "mail.unavailable", "report.rate_limited", "service.unavailable", "internal"],
+        browser: BrowserSpec {
+            section: "simulation",
+            component: "DocumentEmailAction.svelte",
+            control: "Review email action",
+            test_id: "simulation-email",
+        },
+    },
+    CommandSpec {
+        name: "simulation email preview",
+        effect: "read",
+        usage: "simulation email preview <sim_id>",
+        summary: "Preview the simulation review email without sending.",
+        output: "the recipient, subject, body text, encoded message size, attachment audit, and whether an earlier send was already accepted",
+        notes: &["Read-only: preview never creates an email claim, writes the email log, or dispatches a message.", "Uses the same attachment planner and ownership checks as simulation email."],
+        family: "Research",
+        related: &["simulation email", "simulation review"],
+        example: "quantrule simulation email preview <sim_id>",
+        docs: "docs/manual/09-command-reference.md",
+        options: &[],
+        positionals: &[
+            PositionalSpec {
+                name: "sim_id",
+                lookup: None,
+            },
+        ],
+        errors: &["auth.required", "simulation.not_found", "profile.not_found", "mail.unavailable", "service.unavailable", "internal"],
+        browser: BrowserSpec {
+            section: "simulation",
+            component: "DocumentEmailAction.svelte",
+            control: "Review email preview",
+            test_id: "simulation-email-preview",
+        },
+    },
 ];
 
 /// Find one command by its registered name.
@@ -3675,6 +3819,11 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
         "auth token revoke" => &[],
         "account show" => &[],
         "account notify" => &["run-succeeded", "run-failed", "research-decided"],
+        "run email preview" => &[],
+        "research email" => &["baseline"],
+        "research email preview" => &["baseline"],
+        "simulation email" => &[],
+        "simulation email preview" => &[],
         _ => &[],
     }
 }
@@ -3790,6 +3939,11 @@ pub fn flag_names(name: &str) -> &'static [&'static str] {
         "auth token revoke" => &[],
         "account show" => &[],
         "account notify" => &[],
+        "run email preview" => &[],
+        "research email" => &[],
+        "research email preview" => &[],
+        "simulation email" => &[],
+        "simulation email preview" => &[],
         _ => &[],
     }
 }

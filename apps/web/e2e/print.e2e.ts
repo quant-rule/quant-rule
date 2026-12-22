@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import type { Page, Route } from "@playwright/test";
 import { installFixture } from "./fixtures";
 import { openRun, seededRun, installServer, REVIEW_PDF } from "./simulation-fixtures";
@@ -14,6 +15,20 @@ const IMPROVEMENT = "MODEL-2026-11-17-01";
 const BASELINE = "MODEL-2026-11-04-04..05";
 const RUN_REPORT_PDF = Buffer.from("%PDF-1.7\nrun report browser fixture\n");
 const COMPARISON_PDF = Buffer.from("%PDF-1.7\nresearch comparison browser fixture\n");
+
+function documentHeaders(
+  bytes: Buffer,
+  schema: string,
+  filename: string,
+): Record<string, string> {
+  return {
+    "content-type": "application/pdf",
+    "content-disposition": `attachment; filename="${filename}"`,
+    "x-quantrule-document-schema": schema,
+    "x-quantrule-renderer-version": "quantrule.pdf-renderer/v1",
+    "x-quantrule-document-sha256": `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
+  };
+}
 
 const REPORT = {
   run_id: RUN,
@@ -203,6 +218,11 @@ async function expectPrintLayout(
 
 test("run report prints with browser Print and light chart contrast", async ({ page }) => {
   await installPrintCounter(page);
+  let downloads = 0;
+  page.on("download", () => {
+    downloads += 1;
+  });
+  let badRunHash = false;
   await installFixture(page, {
     routes: async (rawPath: string, route: Route) => {
       const path = decodeURIComponent(rawPath);
@@ -215,11 +235,13 @@ test("run report prints with browser Print and light chart contrast", async ({ p
         return true;
       }
       if (path === `/runs/${RUN}/report.pdf`) {
-        await route.fulfill({
-          status: 200,
-          headers: { "content-type": "application/pdf" },
-          body: RUN_REPORT_PDF,
-        });
+        const headers = documentHeaders(
+          RUN_REPORT_PDF,
+          "quantrule.run-report-document/v1",
+          "run-report.pdf",
+        );
+        if (badRunHash) headers["x-quantrule-document-sha256"] = `sha256:${"0".repeat(64)}`;
+        await route.fulfill({ status: 200, headers, body: RUN_REPORT_PDF });
         return true;
       }
       if (path === `/runs/${RUN}/annotations`) {
@@ -295,6 +317,12 @@ test("run report prints with browser Print and light chart contrast", async ({ p
   await page.goto(`/#/runs/${encodeURIComponent(RUN)}?tab=report`);
   await expect(page.getByTestId("run-report")).toBeVisible();
   await expect(page.getByTestId("run-chart-svg")).toBeVisible();
+  await expect(
+    page.getByTestId("run-report-export").locator(".action-group-label"),
+  ).toHaveText(["Export", "Share"]);
+  await expect(
+    page.getByTestId("report-email").getByRole("button", { name: "Preview email" }),
+  ).toBeVisible();
 
   await page.getByTestId("run-report-print").click();
   await expectPrintCalls(page, 1);
@@ -305,6 +333,18 @@ test("run report prints with browser Print and light chart contrast", async ({ p
   expect(savedRun.suggestedFilename()).toBe("run-report.pdf");
   const savedRunPath = await savedRun.path();
   expect(readFileSync(savedRunPath!)).toEqual(RUN_REPORT_PDF);
+  await expect(page.getByTestId("document-export-receipt")).toContainText("Verified");
+  await expect(page.getByTestId("document-export-checksum")).toContainText("sha256:");
+  await expect(page.getByTestId("document-export-evidence-digest")).toHaveText(DIGEST);
+  expect(downloads).toBe(1);
+
+  badRunHash = true;
+  await page.getByTestId("run-report-pdf").click();
+  await expect(page.getByTestId("run-report-pdf-error")).toContainText(
+    "document.checksum_mismatch",
+  );
+  await expect(page.getByTestId("document-export-receipt")).toHaveCount(0);
+  expect(downloads).toBe(1);
 
   await expectPrintLayout(page, "run-report-print-header", "Canonical digest");
 });
@@ -378,8 +418,34 @@ test("research comparison prints with browser Print and light chart contrast", a
         expect(new URL(route.request().url()).searchParams.get("baseline")).toBe(BASELINE);
         await route.fulfill({
           status: 200,
-          headers: { "content-type": "application/pdf" },
+          headers: documentHeaders(COMPARISON_PDF, "quantrule.research-comparison-document/v1", "research-comparison.pdf"),
           body: COMPARISON_PDF,
+        });
+        return true;
+      }
+      if (path === `/research/runs/${IMPROVEMENT}/email/preview`) {
+        await route.fulfill({
+          json: {
+            document_kind: "research_comparison",
+            source_id: IMPROVEMENT,
+            baseline_id: BASELINE,
+            recipient: "operator@quantrule.test",
+            subject: `QuantRule research comparison ${IMPROVEMENT}`,
+            body_text: "Research comparison fixture body.",
+            message_bytes: 2048,
+            already_sent: false,
+            attachments: [
+              {
+                name: "research-comparison.pdf",
+                kind: "research_comparison_pdf",
+                content_type: "application/pdf",
+                bytes: 1024,
+                sha256: DIGEST,
+                included: true,
+                reason: null,
+              },
+            ],
+          },
         });
         return true;
       }
@@ -412,6 +478,12 @@ test("research comparison prints with browser Print and light chart contrast", a
   await expect(page.getByTestId("research-detail")).toBeVisible();
   await page.getByRole("button", { name: "Compare with baseline" }).click();
   await expect(page.getByTestId("research-compare")).toBeVisible();
+  await expect(
+    page.getByTestId("research-export").locator(".action-group-label"),
+  ).toHaveText(["Export", "Share"]);
+  await expect(
+    page.getByTestId("research-email").getByRole("button", { name: "Preview email" }),
+  ).toBeVisible();
 
   const printButton = page.getByTestId("research-compare-print");
   await printButton.click();
@@ -423,10 +495,212 @@ test("research comparison prints with browser Print and light chart contrast", a
   expect(savedComparison.suggestedFilename()).toBe("research-comparison.pdf");
   const savedComparisonPath = await savedComparison.path();
   expect(readFileSync(savedComparisonPath!)).toEqual(COMPARISON_PDF);
+  await expect(page.getByTestId("document-export-receipt")).toContainText("research-comparison.pdf");
 
   const header = page.getByTestId("research-compare-print-header");
   await expect(header).toContainText("QuantRule research comparison");
   await expectPrintLayout(page, "research-compare-print-header", "Candidate digest");
+});
+
+test("research comparison previews and emails its own PDF without arbitrary recipients", async ({ page }) => {
+  let emailPreviewCalls = 0;
+  let emailCalls = 0;
+  await installFixture(page, {
+    routes: async (rawPath: string, route: Route) => {
+      const path = decodeURIComponent(rawPath);
+      if (path === "/research/runs") {
+        await route.fulfill({
+          json: [
+            {
+              improvement_id: IMPROVEMENT,
+              tier: "model",
+              state: "submitted",
+              decision: null,
+              created_at: "2026-11-17T00:00:00Z",
+              submitted_at: "2026-11-17T00:05:00Z",
+              decided_at: null,
+              archived_at: null,
+              allowed_actions: ["decide", "compare"],
+            },
+          ],
+        });
+        return true;
+      }
+      if (path === `/research/runs/${IMPROVEMENT}`) {
+        await route.fulfill({
+          json: {
+            improvement_id: IMPROVEMENT,
+            tier: "model",
+            state: "submitted",
+            decision: null,
+            decision_note: null,
+            manifest: {
+              schema: "quantrule.improvement-run/v3",
+              improvement_id: IMPROVEMENT,
+              tier: "model",
+              hypothesis: "the fixture hypothesis",
+              created_utc: "2026-11-17T00:00:00Z",
+              changed: "model",
+              frozen: ["strategy", "portfolio"],
+              partition: "model_dev",
+              data_version: DATA,
+              config_id: "cfg_abc",
+              criteria_id: null,
+              green_criteria: { return_target: 0.1 },
+              holdout_access: "none",
+              baseline: null,
+              code_commit: "c236539f",
+              seed: 0,
+              command: "run submit",
+              analytics: true,
+            },
+            pipeline_run_id: RUN,
+            canonical_digest: null,
+            created_at: "2026-11-17T00:00:00Z",
+            submitted_at: "2026-11-17T00:05:00Z",
+            decided_at: null,
+            allowed_actions: ["decide", "compare"],
+          },
+        });
+        return true;
+      }
+      if (path === `/research/runs/${IMPROVEMENT}/compare`) {
+        await route.fulfill({ json: comparison() });
+        return true;
+      }
+      if (path === `/research/runs/${IMPROVEMENT}/email/preview`) {
+        emailPreviewCalls += 1;
+        expect(new URL(route.request().url()).searchParams.get("baseline")).toBe(BASELINE);
+        await route.fulfill({
+          json: {
+            document_kind: "research_comparison",
+            source_id: IMPROVEMENT,
+            baseline_id: BASELINE,
+            recipient: "operator@quantrule.test",
+            subject: `QuantRule research comparison ${IMPROVEMENT}`,
+            body_text: "Research comparison fixture body.",
+            message_bytes: 2048,
+            already_sent: emailCalls > 0,
+            attachments: [
+              {
+                name: "research-comparison.pdf",
+                kind: "research_comparison_pdf",
+                content_type: "application/pdf",
+                bytes: 1024,
+                sha256: DIGEST,
+                included: true,
+                reason: null,
+              },
+            ],
+          },
+        });
+        return true;
+      }
+      if (path === `/research/runs/${IMPROVEMENT}/email`) {
+        emailCalls += 1;
+        expect(new URL(route.request().url()).searchParams.get("baseline")).toBe(BASELINE);
+        const first = emailCalls === 1;
+        await route.fulfill({
+          json: {
+            sent: first,
+            recipient: "operator@quantrule.test",
+            email_id: first ? "email-research-1" : null,
+            sent_at: first ? "2026-12-06T12:00:00Z" : null,
+            reason: first ? null : "already_sent",
+            message_bytes: first ? 2048 : null,
+            attachments: first
+              ? [
+                  {
+                    name: "research-comparison.pdf",
+                    kind: "research_comparison_pdf",
+                    content_type: "application/pdf",
+                    bytes: 1024,
+                    sha256: DIGEST,
+                    included: true,
+                    reason: null,
+                  },
+                ]
+              : [],
+          },
+        });
+        return true;
+      }
+      if (path === "/research/baselines") {
+        await route.fulfill({ json: [] });
+        return true;
+      }
+      if (path === "/research/invalidations") {
+        await route.fulfill({ json: [] });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto(`/#/research/${IMPROVEMENT}`);
+  await page.getByRole("button", { name: "Compare with baseline" }).click();
+  await expect(page.getByTestId("research-compare")).toBeVisible();
+  await page.getByTestId("research-email-preview").click();
+  const dialog = page.getByTestId("research-email-preview-dialog");
+  await expect(dialog).toContainText("Preview email — not sent");
+  await expect(dialog).toContainText("research-comparison.pdf");
+  await expect(dialog).toContainText("Research comparison PDF (required)");
+  await expect(page.getByTestId("email-preview-recipient")).toHaveText("operator@quantrule.test");
+  expect(emailPreviewCalls).toBe(1);
+  expect(emailCalls).toBe(0);
+  await dialog.getByTestId("email-preview-send").click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByTestId("report-email-status")).toContainText(
+    "Accepted by the mail transport for operator@quantrule.test",
+  );
+  await expect(page.getByTestId("report-email-attachment-counts")).toHaveText(
+    "1 included · 0 omitted · 1 considered",
+  );
+  expect(emailCalls).toBe(1);
+  await page
+    .getByTestId("research-email")
+    .getByRole("button", { name: "Email comparison to me" })
+    .click();
+  await expect(page.getByTestId("report-email-status")).toContainText(
+    "Already accepted; no new message sent to operator@quantrule.test",
+  );
+  await expect(page.getByTestId("report-email-receipt")).toContainText(
+    "This response does not include its attachment list.",
+  );
+  expect(emailCalls).toBe(2);
+});
+
+test("simulation review previews and emails its own PDF", async ({ page }) => {
+  const run = seededRun("reviewed");
+  const server = await installServer(page, run);
+  await openRun(page, run);
+  await page.getByTestId("simulation-email-preview").click();
+  const dialog = page.getByTestId("simulation-email-preview-dialog");
+  await expect(dialog).toContainText("Preview email — not sent");
+  await expect(dialog).toContainText("simulation-review.pdf");
+  await expect(dialog).toContainText("Simulation review PDF (required)");
+  await expect(page.getByTestId("email-preview-recipient")).toHaveText("operator@quantrule.test");
+  expect(server.emailPreviewCalls).toBe(1);
+  expect(server.emailCalls).toBe(0);
+  await dialog.getByTestId("email-preview-send").click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByTestId("report-email-status")).toContainText(
+    "Accepted by the mail transport for operator@quantrule.test",
+  );
+  await expect(page.getByTestId("report-email-attachment-counts")).toHaveText(
+    "1 included · 0 omitted · 1 considered",
+  );
+  expect(server.emailCalls).toBe(1);
+  await page
+    .getByTestId("simulation-email")
+    .getByRole("button", { name: "Email review to me" })
+    .click();
+  await expect(page.getByTestId("report-email-status")).toContainText(
+    "Already accepted; no new message sent to operator@quantrule.test",
+  );
+  await expect(page.getByTestId("report-email-receipt")).toContainText(
+    "This response does not include its attachment list.",
+  );
+  expect(server.emailCalls).toBe(2);
 });
 
 test("simulation review prints with browser Print and light chart contrast", async ({ page }) => {
@@ -435,6 +709,12 @@ test("simulation review prints with browser Print and light chart contrast", asy
   const server = await installServer(page, run);
   await openRun(page, run);
   await expect(page.getByTestId("simulation-print")).toBeVisible();
+  await expect(
+    page.getByTestId("simulation-export").locator(".action-group-label"),
+  ).toHaveText(["Export", "Share"]);
+  await expect(
+    page.getByTestId("simulation-email").getByRole("button", { name: "Preview email" }),
+  ).toBeVisible();
 
   await page.getByTestId("simulation-print").click();
   await expectPrintCalls(page, 1);
@@ -445,6 +725,7 @@ test("simulation review prints with browser Print and light chart contrast", asy
   expect(savedSimulation.suggestedFilename()).toBe("simulation-review.pdf");
   const savedSimulationPath = await savedSimulation.path();
   expect(readFileSync(savedSimulationPath!)).toEqual(REVIEW_PDF);
+  await expect(page.getByTestId("document-export-boundary")).toContainText("Research plane — never evidence");
 
   await expectPrintLayout(
     page,

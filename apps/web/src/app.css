@@ -513,3 +513,35 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
   .stack { gap: 10pt; }
   @page { margin: 14mm; }
 }
+
+/* Export and share action hierarchy shared by document surfaces. */
+.action-groups {
+  display: grid;
+  gap: var(--space-2);
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  padding: var(--space-2) var(--space-3);
+}
+.action-group {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.action-group + .action-group {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-2);
+}
+.action-group-label {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.action-row {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.action-group p {
+  margin: 0;
+  max-width: 72ch;
+}

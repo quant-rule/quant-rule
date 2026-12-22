@@ -278,6 +278,93 @@ where
     }
 }
 
+/// One single-PDF document email specification.
+pub(crate) struct SingleDocument<'a> {
+    pub(crate) service: Service,
+    pub(crate) pdf_path: &'a str,
+    pub(crate) filename: &'a str,
+    pub(crate) kind: ReportEmailAttachmentKind,
+    pub(crate) from: &'a str,
+}
+
+/// Plan one single-PDF document email (research comparison or simulation
+/// review). The PDF is mandatory and fails closed under the same encoded MIME
+/// cap; no run configs or artifacts are attached to these documents.
+pub(crate) async fn plan_single_document<F>(
+    state: &AppState,
+    profile: &ProfileId,
+    document: SingleDocument<'_>,
+    build: F,
+) -> Result<AttachmentPlan, String>
+where
+    F: Fn(&[MailAttachment]) -> MailMessage,
+{
+    let bytes = upstream_bytes(state, document.service, profile, document.pdf_path).await?;
+    if !bytes.starts_with(b"%PDF-") {
+        return Err("the document endpoint returned no PDF document".to_owned());
+    }
+    let candidate = Candidate {
+        name: document.filename.to_owned(),
+        kind: document.kind,
+        content_type: "application/pdf".to_owned(),
+        declared_bytes: bytes.len() as u64,
+        sha256: Digest::sha256(&bytes),
+        bytes,
+        included: true,
+        reason: None,
+        mandatory: true,
+    };
+    let attachment = candidate.mail_attachment();
+    let message = build(std::slice::from_ref(&attachment));
+    let size = encoded_message_size(document.from, &message)
+        .map_err(|error| format!("the document message cannot be encoded: {error}"))?;
+    if size > MESSAGE_CAP {
+        return Err(format!(
+            "the mandatory document PDF cannot fit the 10 MiB message cap ({size} bytes)"
+        ));
+    }
+    Ok(AttachmentPlan {
+        message,
+        audit: vec![candidate.audit()],
+        message_bytes: size as u64,
+    })
+}
+
+async fn upstream_bytes(
+    state: &AppState,
+    service: Service,
+    profile: &ProfileId,
+    path: &str,
+) -> Result<Vec<u8>, String> {
+    let upstream = match service {
+        Service::Evidence => state.evidence_upstream.as_ref(),
+        Service::Simulation => state.simulation_upstream.as_ref(),
+        _ => None,
+    }
+    .ok_or_else(|| format!("the {} service is not configured", service.name()))?;
+    let request = Request::builder()
+        .method(Method::GET)
+        .uri(path)
+        .header(PROFILE_HEADER, profile.as_str())
+        .body(Body::empty())
+        .map_err(|error| error.to_string())?;
+    let response = upstream
+        .forward_with_deadline(service, request, std::time::Duration::from_secs(30))
+        .await
+        .map_err(|error| error.to_string())?;
+    if !response.status().is_success() {
+        return Err(format!(
+            "the {} document service answered {}",
+            service.name(),
+            response.status()
+        ));
+    }
+    axum::body::to_bytes(response.into_body(), MESSAGE_CAP)
+        .await
+        .map(|bytes| bytes.to_vec())
+        .map_err(|error| error.to_string())
+}
+
 fn compose_note(failed_note: Option<&str>, omitted: usize) -> Option<String> {
     let mut parts = Vec::new();
     if let Some(failed_note) = failed_note {

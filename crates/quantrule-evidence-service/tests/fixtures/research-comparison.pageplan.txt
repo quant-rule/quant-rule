@@ -1,0 +1,91 @@
+schema: quantrule.research-comparison-document/v1
+title: Research comparison
+pages: 1
+page 1
+  span notice top=202.70 bottom=231.70 ops=24..26
+  span notice top=231.70 bottom=260.70 ops=26..28
+  span section top=260.70 bottom=293.70 ops=28..30
+  span table top=293.70 bottom=351.70 ops=30..48
+  span notice top=351.70 bottom=380.70 ops=48..50
+  span section top=380.70 bottom=413.70 ops=50..52
+  span table top=413.70 bottom=471.70 ops=52..78
+  op 0 text x=40.00 y=56.00 size=19.00 bold=true gray=20 "Research comparison"
+  op 1 text x=40.00 y=74.00 size=9.50 bold=false gray=90 "Model tier. Presentation copy; the canonical comparison remains the evidence."
+  op 2 text x=40.00 y=91.00 size=8.20 bold=true gray=95 "Improvement"
+  op 3 text x=196.00 y=91.00 size=8.80 bold=false gray=30 "MODEL-2026-11-17-01"
+  op 4 line gray=232 width=0.40 dash=None points=[(40.00,97.10) (555.28,97.10)]
+  op 5 text x=40.00 y=105.60 size=8.20 bold=true gray=95 "Tier"
+  op 6 text x=196.00 y=105.60 size=8.80 bold=false gray=30 "model"
+  op 7 line gray=232 width=0.40 dash=None points=[(40.00,111.70) (555.28,111.70)]
+  op 8 text x=40.00 y=120.20 size=8.20 bold=true gray=95 "Candidate run"
+  op 9 text x=196.00 y=120.20 size=8.80 bold=false gray=30 "sha256:acba25512100f80b56fc3ccd14c65be55d94800cda77585c5f41a887e398f9be"
+  op 10 line gray=232 width=0.40 dash=None points=[(40.00,126.30) (555.28,126.30)]
+  op 11 text x=40.00 y=134.80 size=8.20 bold=true gray=95 "Baseline"
+  op 12 text x=196.00 y=134.80 size=8.80 bold=false gray=30 "MODEL-2026-11-04-01"
+  op 13 line gray=232 width=0.40 dash=None points=[(40.00,140.90) (555.28,140.90)]
+  op 14 text x=40.00 y=149.40 size=8.20 bold=true gray=95 "Candidate digest"
+  op 15 text x=196.00 y=149.40 size=8.80 bold=false gray=30 "sha256:0bf474896363505e5ea5e5d6ace8ebfb13a760a409b1fb467d428fc716f9f284"
+  op 16 line gray=232 width=0.40 dash=None points=[(40.00,155.50) (555.28,155.50)]
+  op 17 text x=40.00 y=164.00 size=8.20 bold=true gray=95 "Baseline digest"
+  op 18 text x=196.00 y=164.00 size=8.80 bold=false gray=30 "not linked"
+  op 19 line gray=232 width=0.40 dash=None points=[(40.00,170.10) (555.28,170.10)]
+  op 20 text x=40.00 y=178.60 size=8.20 bold=true gray=95 "Note"
+  op 21 text x=196.00 y=178.60 size=8.80 bold=false gray=30 "the baseline has no pipeline run"
+  op 22 line gray=232 width=0.40 dash=None points=[(40.00,184.70) (555.28,184.70)]
+  op 23 line gray=190 width=0.70 dash=None points=[(40.00,192.70) (555.28,192.70)]
+  op 24 rect x=40.00 y=202.70 w=515.28 h=22.00 fill=Some(246) stroke=Some((85, 0.6))
+  op 25 text x=47.00 y=215.70 size=9.00 bold=false gray=25 "the baseline has no pipeline run"
+  op 26 rect x=40.00 y=231.70 w=515.28 h=22.00 fill=Some(249) stroke=Some((110, 0.6))
+  op 27 text x=47.00 y=244.70 size=9.00 bold=false gray=25 "Values are the candidate's and selected baseline's published numbers. No model or metric is recomputed."
+  op 28 text x=40.00 y=280.70 size=13.00 bold=true gray=20 "Published comparison"
+  op 29 line gray=205 width=0.50 dash=None points=[(40.00,287.70) (555.28,287.70)]
+  op 30 rect x=40.00 y=293.70 w=515.28 h=17.00 fill=Some(232) stroke=Some((150, 0.5))
+  op 31 text x=43.20 y=304.90 size=8.00 bold=true gray=25 "Metric"
+  op 32 text x=307.30 y=304.90 size=8.00 bold=true gray=25 "Candidate"
+  op 33 line gray=165 width=0.40 dash=None points=[(246.11,293.70) (246.11,310.70)]
+  op 34 text x=416.12 y=304.90 size=8.00 bold=true gray=25 "Baseline"
+  op 35 line gray=165 width=0.40 dash=None points=[(349.17,293.70) (349.17,310.70)]
+  op 36 text x=532.52 y=304.90 size=8.00 bold=true gray=25 "Delta"
+  op 37 line gray=165 width=0.40 dash=None points=[(452.22,293.70) (452.22,310.70)]
+  op 38 text x=43.20 y=321.90 size=8.00 bold=false gray=28 "1m.coverage_share"
+  op 39 text x=341.52 y=321.90 size=8.00 bold=false gray=28 "1"
+  op 40 text x=433.45 y=321.90 size=8.00 bold=false gray=28 "0.92"
+  op 41 text x=536.51 y=321.90 size=8.00 bold=false gray=28 "0.08"
+  op 42 line gray=205 width=0.40 dash=None points=[(40.00,327.70) (555.28,327.70)]
+  op 43 text x=43.20 y=338.90 size=8.00 bold=false gray=28 "portfolio.max_drawdown"
+  op 44 text x=330.40 y=338.90 size=8.00 bold=false gray=28 "0.01"
+  op 45 text x=441.02 y=338.90 size=8.00 bold=false gray=28 "—"
+  op 46 text x=544.08 y=338.90 size=8.00 bold=false gray=28 "—"
+  op 47 line gray=205 width=0.40 dash=None points=[(40.00,344.70) (555.28,344.70)]
+  op 48 rect x=40.00 y=351.70 w=515.28 h=22.00 fill=Some(246) stroke=Some((85, 0.6))
+  op 49 text x=47.00 y=364.70 size=9.00 bold=false gray=25 "one criterion has no observed value"
+  op 50 text x=40.00 y=400.70 size=13.00 bold=true gray=20 "Green criteria"
+  op 51 line gray=205 width=0.50 dash=None points=[(40.00,407.70) (555.28,407.70)]
+  op 52 rect x=40.00 y=413.70 w=515.28 h=17.00 fill=Some(232) stroke=Some((150, 0.5))
+  op 53 text x=43.20 y=424.90 size=8.00 bold=true gray=25 "Metric"
+  op 54 text x=156.56 y=424.90 size=8.00 bold=true gray=25 "Rule"
+  op 55 line gray=165 width=0.40 dash=None points=[(153.36,413.70) (153.36,430.70)]
+  op 56 text x=244.23 y=424.90 size=8.00 bold=true gray=25 "Target"
+  op 57 line gray=165 width=0.40 dash=None points=[(204.89,413.70) (204.89,430.70)]
+  op 58 text x=298.76 y=424.90 size=8.00 bold=true gray=25 "Observed"
+  op 59 line gray=165 width=0.40 dash=None points=[(271.88,413.70) (271.88,430.70)]
+  op 60 text x=342.06 y=424.90 size=8.00 bold=true gray=25 "Passed"
+  op 61 line gray=165 width=0.40 dash=None points=[(338.86,413.70) (338.86,430.70)]
+  op 62 text x=393.59 y=424.90 size=8.00 bold=true gray=25 "Reason"
+  op 63 line gray=165 width=0.40 dash=None points=[(390.39,413.70) (390.39,430.70)]
+  op 64 text x=43.20 y=441.90 size=8.00 bold=false gray=28 "1m.coverage_share"
+  op 65 text x=156.56 y=441.90 size=8.00 bold=false gray=28 "gte 0.9 ratio"
+  op 66 text x=257.55 y=441.90 size=8.00 bold=false gray=28 "0.9"
+  op 67 text x=331.21 y=441.90 size=8.00 bold=false gray=28 "1"
+  op 68 text x=342.06 y=441.90 size=8.00 bold=false gray=28 "pass"
+  op 69 text x=393.59 y=441.90 size=8.00 bold=false gray=28 "—"
+  op 70 line gray=205 width=0.40 dash=None points=[(40.00,447.70) (555.28,447.70)]
+  op 71 text x=43.20 y=458.90 size=8.00 bold=false gray=28 "portfolio.max_drawdown"
+  op 72 text x=156.56 y=458.90 size=8.00 bold=false gray=28 "lte 0.05 ratio"
+  op 73 text x=253.11 y=458.90 size=8.00 bold=false gray=28 "0.05"
+  op 74 text x=327.66 y=458.90 size=8.00 bold=false gray=28 "—"
+  op 75 text x=342.06 y=458.90 size=8.00 bold=false gray=28 "fail"
+  op 76 text x=393.59 y=458.90 size=8.00 bold=false gray=28 "the baseline has no pipeline run"
+  op 77 line gray=205 width=0.40 dash=None points=[(40.00,464.70) (555.28,464.70)]
+  op 78 text x=40.00 y=819.89 size=7.00 bold=false gray=115 "QuantRule — presentation copy, not evidence."
+  op 79 text x=519.47 y=819.89 size=7.00 bold=false gray=115 "Page 1 of 1"

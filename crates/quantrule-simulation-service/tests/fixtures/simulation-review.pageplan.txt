@@ -1,0 +1,240 @@
+schema: quantrule.simulation-review-document/v1
+title: Simulation review
+pages: 2
+page 1
+  span notice top=363.30 bottom=404.30 ops=57..60
+  span section top=404.30 bottom=437.30 ops=60..62
+  span notice top=437.30 bottom=466.30 ops=62..64
+  span table top=466.30 bottom=575.30 ops=64..83
+  span section top=575.30 bottom=608.30 ops=83..85
+  span table top=608.30 bottom=683.30 ops=85..108
+  span section top=683.30 bottom=716.30 ops=108..110
+  span table top=716.30 bottom=791.30 ops=110..153
+  op 0 text x=40.00 y=56.00 size=19.00 bold=true gray=20 "Simulation review"
+  op 1 text x=40.00 y=74.00 size=9.50 bold=false gray=90 "Research plane — never evidence. Hindsight review of recorded human and oracle marks."
+  op 2 text x=40.00 y=91.00 size=8.20 bold=true gray=95 "Simulation"
+  op 3 text x=196.00 y=91.00 size=8.80 bold=false gray=30 "sim-review-fixture"
+  op 4 line gray=232 width=0.40 dash=None points=[(40.00,97.10) (555.28,97.10)]
+  op 5 text x=40.00 y=105.60 size=8.20 bold=true gray=95 "Status"
+  op 6 text x=196.00 y=105.60 size=8.80 bold=false gray=30 "reviewed"
+  op 7 line gray=232 width=0.40 dash=None points=[(40.00,111.70) (555.28,111.70)]
+  op 8 text x=40.00 y=120.20 size=8.20 bold=true gray=95 "Premise"
+  op 9 text x=196.00 y=120.20 size=8.80 bold=false gray=30 "Higher lows into a confirmed level"
+  op 10 line gray=232 width=0.40 dash=None points=[(40.00,126.30) (555.28,126.30)]
+  op 11 text x=40.00 y=134.80 size=8.20 bold=true gray=95 "Bundle"
+  op 12 text x=196.00 y=134.80 size=8.80 bold=false gray=30 "sha256:1e6ed65d77d6364eeaed5a745ba5c4985ae2b700dd85d7cf7f027bdf294a33fc"
+  op 13 line gray=232 width=0.40 dash=None points=[(40.00,140.90) (555.28,140.90)]
+  op 14 text x=40.00 y=149.40 size=8.20 bold=true gray=95 "Inputs"
+  op 15 text x=196.00 y=149.40 size=8.80 bold=false gray=30 "EMA stack"
+  op 16 line gray=232 width=0.40 dash=None points=[(40.00,155.50) (555.28,155.50)]
+  op 17 text x=40.00 y=164.00 size=8.20 bold=true gray=95 "Inputs digest"
+  op 18 text x=196.00 y=164.00 size=8.80 bold=false gray=30 "sha256:32381523e63197c929b67f793a8098bed0ae3a6fa902634fdbcc6fa4567f3346"
+  op 19 line gray=232 width=0.40 dash=None points=[(40.00,170.10) (555.28,170.10)]
+  op 20 text x=40.00 y=178.60 size=8.20 bold=true gray=95 "Seed"
+  op 21 text x=196.00 y=178.60 size=8.80 bold=false gray=30 "7"
+  op 22 line gray=232 width=0.40 dash=None points=[(40.00,184.70) (555.28,184.70)]
+  op 23 text x=40.00 y=193.20 size=8.20 bold=true gray=95 "Criteria"
+  op 24 text x=196.00 y=193.20 size=8.80 bold=false gray=30 "min_events=30"
+  op 25 line gray=232 width=0.40 dash=None points=[(40.00,199.30) (555.28,199.30)]
+  op 26 text x=40.00 y=207.80 size=8.20 bold=true gray=95 "Partition"
+  op 27 text x=196.00 y=207.80 size=8.80 bold=false gray=30 "simulation"
+  op 28 line gray=232 width=0.40 dash=None points=[(40.00,213.90) (555.28,213.90)]
+  op 29 text x=40.00 y=222.40 size=8.20 bold=true gray=95 "Data version"
+  op 30 text x=196.00 y=222.40 size=8.80 bold=false gray=30 "2024"
+  op 31 line gray=232 width=0.40 dash=None points=[(40.00,228.50) (555.28,228.50)]
+  op 32 text x=40.00 y=237.00 size=8.20 bold=true gray=95 "Model version"
+  op 33 text x=196.00 y=237.00 size=8.80 bold=false gray=30 "model:fixture@2026-12-22"
+  op 34 line gray=232 width=0.40 dash=None points=[(40.00,243.10) (555.28,243.10)]
+  op 35 text x=40.00 y=251.60 size=8.20 bold=true gray=95 "Registry version"
+  op 36 text x=196.00 y=251.60 size=8.80 bold=false gray=30 "registry/v1"
+  op 37 line gray=232 width=0.40 dash=None points=[(40.00,257.70) (555.28,257.70)]
+  op 38 text x=40.00 y=266.20 size=8.20 bold=true gray=95 "Timeframe (s)"
+  op 39 text x=196.00 y=266.20 size=8.80 bold=false gray=30 "not published"
+  op 40 line gray=232 width=0.40 dash=None points=[(40.00,272.30) (555.28,272.30)]
+  op 41 text x=40.00 y=280.80 size=8.20 bold=true gray=95 "Windows"
+  op 42 text x=196.00 y=280.80 size=8.80 bold=false gray=30 "0"
+  op 43 line gray=232 width=0.40 dash=None points=[(40.00,286.90) (555.28,286.90)]
+  op 44 text x=40.00 y=295.40 size=8.20 bold=true gray=95 "Marked windows"
+  op 45 text x=196.00 y=295.40 size=8.80 bold=false gray=30 "0"
+  op 46 line gray=232 width=0.40 dash=None points=[(40.00,301.50) (555.28,301.50)]
+  op 47 text x=40.00 y=310.00 size=8.20 bold=true gray=95 "Human marks"
+  op 48 text x=196.00 y=310.00 size=8.80 bold=false gray=30 "0"
+  op 49 line gray=232 width=0.40 dash=None points=[(40.00,316.10) (555.28,316.10)]
+  op 50 text x=40.00 y=324.60 size=8.20 bold=true gray=95 "Oracle marks"
+  op 51 text x=196.00 y=324.60 size=8.80 bold=false gray=30 "0"
+  op 52 line gray=232 width=0.40 dash=None points=[(40.00,330.70) (555.28,330.70)]
+  op 53 text x=40.00 y=339.20 size=8.20 bold=true gray=95 "Created (UTC)"
+  op 54 text x=196.00 y=339.20 size=8.80 bold=false gray=30 "2026-12-22T00:00:00Z"
+  op 55 line gray=232 width=0.40 dash=None points=[(40.00,345.30) (555.28,345.30)]
+  op 56 line gray=190 width=0.70 dash=None points=[(40.00,353.30) (555.28,353.30)]
+  op 57 rect x=40.00 y=363.30 w=515.28 h=34.00 fill=Some(246) stroke=Some((85, 0.6))
+  op 58 text x=47.00 y=376.30 size=9.00 bold=false gray=25 "Research plane — never evidence. A simulation has no run id, no canonical digest, and no queue message; it never feeds a"
+  op 59 text x=47.00 y=388.30 size=9.00 bold=false gray=25 "strategy or a run artifact."
+  op 60 text x=40.00 y=424.30 size=13.00 bold=true gray=20 "Review totals"
+  op 61 line gray=205 width=0.50 dash=None points=[(40.00,431.30) (555.28,431.30)]
+  op 62 rect x=40.00 y=437.30 w=515.28 h=22.00 fill=Some(249) stroke=Some((110, 0.6))
+  op 63 text x=47.00 y=450.30 size=9.00 bold=false gray=25 "Counts present the recorded human and oracle marks at their published anchors. No model reading or edge claim is made."
+  op 64 rect x=40.00 y=466.30 w=515.28 h=17.00 fill=Some(232) stroke=Some((150, 0.5))
+  op 65 text x=43.20 y=477.50 size=8.00 bold=true gray=25 "Measure"
+  op 66 text x=528.98 y=477.50 size=8.00 bold=true gray=25 "Count"
+  op 67 line gray=165 width=0.40 dash=None points=[(374.93,466.30) (374.93,483.30)]
+  op 68 text x=43.20 y=494.50 size=8.00 bold=false gray=28 "Matched pairs"
+  op 69 text x=547.63 y=494.50 size=8.00 bold=false gray=28 "0"
+  op 70 line gray=205 width=0.40 dash=None points=[(40.00,500.30) (555.28,500.30)]
+  op 71 text x=43.20 y=511.50 size=8.00 bold=false gray=28 "Agreed"
+  op 72 text x=547.63 y=511.50 size=8.00 bold=false gray=28 "0"
+  op 73 line gray=205 width=0.40 dash=None points=[(40.00,517.30) (555.28,517.30)]
+  op 74 text x=43.20 y=528.50 size=8.00 bold=false gray=28 "Disagreed"
+  op 75 text x=547.63 y=528.50 size=8.00 bold=false gray=28 "0"
+  op 76 line gray=205 width=0.40 dash=None points=[(40.00,534.30) (555.28,534.30)]
+  op 77 text x=43.20 y=545.50 size=8.00 bold=false gray=28 "Human only"
+  op 78 text x=547.63 y=545.50 size=8.00 bold=false gray=28 "0"
+  op 79 line gray=205 width=0.40 dash=None points=[(40.00,551.30) (555.28,551.30)]
+  op 80 text x=43.20 y=562.50 size=8.00 bold=false gray=28 "Oracle only"
+  op 81 text x=547.63 y=562.50 size=8.00 bold=false gray=28 "0"
+  op 82 line gray=205 width=0.40 dash=None points=[(40.00,568.30) (555.28,568.30)]
+  op 83 text x=40.00 y=595.30 size=13.00 bold=true gray=20 "Quality matrix"
+  op 84 line gray=205 width=0.50 dash=None points=[(40.00,602.30) (555.28,602.30)]
+  op 85 rect x=40.00 y=608.30 w=515.28 h=17.00 fill=Some(232) stroke=Some((150, 0.5))
+  op 86 text x=43.20 y=619.50 size=8.00 bold=true gray=25 "Human \\ Oracle"
+  op 87 text x=325.09 y=619.50 size=8.00 bold=true gray=25 "Good"
+  op 88 line gray=165 width=0.40 dash=None points=[(246.11,608.30) (246.11,625.30)]
+  op 89 text x=433.91 y=619.50 size=8.00 bold=true gray=25 "Bad"
+  op 90 line gray=165 width=0.40 dash=None points=[(349.17,608.30) (349.17,625.30)]
+  op 91 text x=524.52 y=619.50 size=8.00 bold=true gray=25 "Neutral"
+  op 92 line gray=165 width=0.40 dash=None points=[(452.22,608.30) (452.22,625.30)]
+  op 93 text x=43.20 y=636.50 size=8.00 bold=false gray=28 "good"
+  op 94 text x=341.52 y=636.50 size=8.00 bold=false gray=28 "0"
+  op 95 text x=444.57 y=636.50 size=8.00 bold=false gray=28 "0"
+  op 96 text x=547.63 y=636.50 size=8.00 bold=false gray=28 "0"
+  op 97 line gray=205 width=0.40 dash=None points=[(40.00,642.30) (555.28,642.30)]
+  op 98 text x=43.20 y=653.50 size=8.00 bold=false gray=28 "bad"
+  op 99 text x=341.52 y=653.50 size=8.00 bold=false gray=28 "0"
+  op 100 text x=444.57 y=653.50 size=8.00 bold=false gray=28 "0"
+  op 101 text x=547.63 y=653.50 size=8.00 bold=false gray=28 "0"
+  op 102 line gray=205 width=0.40 dash=None points=[(40.00,659.30) (555.28,659.30)]
+  op 103 text x=43.20 y=670.50 size=8.00 bold=false gray=28 "neutral"
+  op 104 text x=341.52 y=670.50 size=8.00 bold=false gray=28 "0"
+  op 105 text x=444.57 y=670.50 size=8.00 bold=false gray=28 "0"
+  op 106 text x=547.63 y=670.50 size=8.00 bold=false gray=28 "0"
+  op 107 line gray=205 width=0.40 dash=None points=[(40.00,676.30) (555.28,676.30)]
+  op 108 text x=40.00 y=703.30 size=13.00 bold=true gray=20 "Per-window review"
+  op 109 line gray=205 width=0.50 dash=None points=[(40.00,710.30) (555.28,710.30)]
+  op 110 rect x=40.00 y=716.30 w=515.28 h=17.00 fill=Some(232) stroke=Some((150, 0.5))
+  op 111 text x=88.59 y=727.50 size=8.00 bold=true gray=25 "Window"
+  op 112 text x=153.97 y=727.50 size=8.00 bold=true gray=25 "Human"
+  op 113 line gray=165 width=0.40 dash=None points=[(122.44,716.30) (122.44,733.30)]
+  op 114 text x=218.01 y=727.50 size=8.00 bold=true gray=25 "Oracle"
+  op 115 line gray=165 width=0.40 dash=None points=[(184.28,716.30) (184.28,733.30)]
+  op 116 text x=272.30 y=727.50 size=8.00 bold=true gray=25 "Matched"
+  op 117 line gray=165 width=0.40 dash=None points=[(246.11,716.30) (246.11,733.30)]
+  op 118 text x=339.02 y=727.50 size=8.00 bold=true gray=25 "Agreed"
+  op 119 line gray=165 width=0.40 dash=None points=[(307.95,716.30) (307.95,733.30)]
+  op 120 text x=389.73 y=727.50 size=8.00 bold=true gray=25 "Disagreed"
+  op 121 line gray=165 width=0.40 dash=None points=[(369.78,716.30) (369.78,733.30)]
+  op 122 text x=444.47 y=727.50 size=8.00 bold=true gray=25 "Human only"
+  op 123 line gray=165 width=0.40 dash=None points=[(431.61,716.30) (431.61,733.30)]
+  op 124 text x=508.51 y=727.50 size=8.00 bold=true gray=25 "Oracle only"
+  op 125 line gray=165 width=0.40 dash=None points=[(493.45,716.30) (493.45,733.30)]
+  op 126 text x=114.80 y=744.50 size=8.00 bold=false gray=28 "0"
+  op 127 text x=176.63 y=744.50 size=8.00 bold=false gray=28 "3"
+  op 128 text x=238.46 y=744.50 size=8.00 bold=false gray=28 "3"
+  op 129 text x=300.30 y=744.50 size=8.00 bold=false gray=28 "2"
+  op 130 text x=362.13 y=744.50 size=8.00 bold=false gray=28 "1"
+  op 131 text x=423.96 y=744.50 size=8.00 bold=false gray=28 "1"
+  op 132 text x=485.80 y=744.50 size=8.00 bold=false gray=28 "1"
+  op 133 text x=547.63 y=744.50 size=8.00 bold=false gray=28 "1"
+  op 134 line gray=205 width=0.40 dash=None points=[(40.00,750.30) (555.28,750.30)]
+  op 135 text x=114.80 y=761.50 size=8.00 bold=false gray=28 "1"
+  op 136 text x=176.63 y=761.50 size=8.00 bold=false gray=28 "4"
+  op 137 text x=238.46 y=761.50 size=8.00 bold=false gray=28 "3"
+  op 138 text x=300.30 y=761.50 size=8.00 bold=false gray=28 "3"
+  op 139 text x=362.13 y=761.50 size=8.00 bold=false gray=28 "2"
+  op 140 text x=423.96 y=761.50 size=8.00 bold=false gray=28 "1"
+  op 141 text x=485.80 y=761.50 size=8.00 bold=false gray=28 "1"
+  op 142 text x=547.63 y=761.50 size=8.00 bold=false gray=28 "0"
+  op 143 line gray=205 width=0.40 dash=None points=[(40.00,767.30) (555.28,767.30)]
+  op 144 text x=114.80 y=778.50 size=8.00 bold=false gray=28 "2"
+  op 145 text x=176.63 y=778.50 size=8.00 bold=false gray=28 "2"
+  op 146 text x=238.46 y=778.50 size=8.00 bold=false gray=28 "2"
+  op 147 text x=300.30 y=778.50 size=8.00 bold=false gray=28 "2"
+  op 148 text x=362.13 y=778.50 size=8.00 bold=false gray=28 "2"
+  op 149 text x=423.96 y=778.50 size=8.00 bold=false gray=28 "0"
+  op 150 text x=485.80 y=778.50 size=8.00 bold=false gray=28 "0"
+  op 151 text x=547.63 y=778.50 size=8.00 bold=false gray=28 "0"
+  op 152 line gray=205 width=0.40 dash=None points=[(40.00,784.30) (555.28,784.30)]
+  op 153 text x=40.00 y=819.89 size=7.00 bold=false gray=115 "QuantRule — research plane, presentation copy, never evidence."
+  op 154 text x=519.47 y=819.89 size=7.00 bold=false gray=115 "Page 1 of 2"
+page 2
+  span chart top=56.00 bottom=248.50 ops=0..25
+  span section top=248.50 bottom=281.50 ops=25..27
+  span notice top=281.50 bottom=310.50 ops=27..29
+  span section top=310.50 bottom=343.50 ops=29..31
+  span table top=343.50 bottom=385.50 ops=31..44
+  span table top=385.50 bottom=427.50 ops=44..57
+  span section top=427.50 bottom=460.50 ops=57..59
+  span notice top=460.50 bottom=501.50 ops=59..62
+  op 0 text x=40.00 y=34.00 size=8.00 bold=true gray=130 "Simulation review"
+  op 1 line gray=205 width=0.50 dash=None points=[(40.00,44.00) (555.28,44.00)]
+  op 2 text x=40.00 y=68.00 size=10.50 bold=true gray=35 "Per-window pair counts"
+  op 3 text x=40.00 y=82.50 size=9.20 bold=false gray=35 "Published review counts by window; the window axis is the zero-based window index."
+  op 4 rect x=40.00 y=90.50 w=515.28 h=150.00 fill=Some(252) stroke=Some((150, 0.5))
+  op 5 text x=47.00 y=102.50 size=8.80 bold=true gray=25 "Pairs per window"
+  op 6 line gray=224 width=0.40 dash=None points=[(86.00,222.50) (547.28,222.50)]
+  op 7 text x=44.00 y=225.50 size=6.80 bold=false gray=95 "-0.24"
+  op 8 line gray=224 width=0.40 dash=None points=[(86.00,194.50) (547.28,194.50)]
+  op 9 text x=44.00 y=197.50 size=6.80 bold=false gray=95 "0.63"
+  op 10 line gray=224 width=0.40 dash=None points=[(86.00,166.50) (547.28,166.50)]
+  op 11 text x=44.00 y=169.50 size=6.80 bold=false gray=95 "1.5"
+  op 12 line gray=224 width=0.40 dash=None points=[(86.00,138.50) (547.28,138.50)]
+  op 13 text x=44.00 y=141.50 size=6.80 bold=false gray=95 "2.37"
+  op 14 line gray=170 width=0.40 dash=None points=[(86.00,110.50) (547.28,110.50)]
+  op 15 text x=44.00 y=113.50 size=6.80 bold=false gray=95 "3.24"
+  op 16 line gray=35 width=1.15 dash=None points=[(86.00,150.41) (316.64,118.22) (547.28,150.41)]
+  op 17 line gray=70 width=1.15 dash=Some([2.0, 2.0]) points=[(86.00,182.59) (316.64,150.41) (547.28,150.41)]
+  op 18 line gray=130 width=1.15 dash=Some([3.5, 2.5]) points=[(86.00,182.59) (316.64,182.59) (547.28,214.78)]
+  op 19 line gray=35 width=1.10 dash=None points=[(90.00,233.50) (102.00,233.50)]
+  op 20 text x=105.00 y=235.50 size=6.80 bold=false gray=55 "A: Matched"
+  op 21 line gray=70 width=1.10 dash=Some([2.0, 2.0]) points=[(142.40,233.50) (154.40,233.50)]
+  op 22 text x=157.40 y=235.50 size=6.80 bold=false gray=55 "B: Agreed"
+  op 23 line gray=130 width=1.10 dash=Some([3.5, 2.5]) points=[(190.64,233.50) (202.64,233.50)]
+  op 24 text x=205.64 y=235.50 size=6.80 bold=false gray=55 "C: Disagreed"
+  op 25 text x=40.00 y=268.50 size=13.00 bold=true gray=20 "Matched pairs"
+  op 26 line gray=205 width=0.50 dash=None points=[(40.00,275.50) (555.28,275.50)]
+  op 27 rect x=40.00 y=281.50 w=515.28 h=22.00 fill=Some(249) stroke=Some((110, 0.6))
+  op 28 text x=47.00 y=294.50 size=9.00 bold=false gray=25 "No human and oracle marks share an anchor."
+  op 29 text x=40.00 y=330.50 size=13.00 bold=true gray=20 "Unmatched marks"
+  op 30 line gray=205 width=0.50 dash=None points=[(40.00,337.50) (555.28,337.50)]
+  op 31 text x=40.00 y=355.50 size=10.50 bold=true gray=35 "Human marks with no oracle anchor"
+  op 32 rect x=40.00 y=361.50 w=515.28 h=17.00 fill=Some(232) stroke=Some((150, 0.5))
+  op 33 text x=57.67 y=372.70 size=8.00 bold=true gray=25 "Window"
+  op 34 text x=126.52 y=372.70 size=8.00 bold=true gray=25 "Bar"
+  op 35 line gray=165 width=0.40 dash=None points=[(91.53,361.50) (91.53,378.50)]
+  op 36 text x=146.26 y=372.70 size=8.00 bold=true gray=25 "Action"
+  op 37 line gray=165 width=0.40 dash=None points=[(143.06,361.50) (143.06,378.50)]
+  op 38 text x=213.24 y=372.70 size=8.00 bold=true gray=25 "Side"
+  op 39 line gray=165 width=0.40 dash=None points=[(210.04,361.50) (210.04,378.50)]
+  op 40 text x=280.23 y=372.70 size=8.00 bold=true gray=25 "Quality"
+  op 41 line gray=165 width=0.40 dash=None points=[(277.03,361.50) (277.03,378.50)]
+  op 42 text x=352.37 y=372.70 size=8.00 bold=true gray=25 "Note"
+  op 43 line gray=165 width=0.40 dash=None points=[(349.17,361.50) (349.17,378.50)]
+  op 44 text x=40.00 y=397.50 size=10.50 bold=true gray=35 "Oracle marks with no human anchor"
+  op 45 rect x=40.00 y=403.50 w=515.28 h=17.00 fill=Some(232) stroke=Some((150, 0.5))
+  op 46 text x=57.67 y=414.70 size=8.00 bold=true gray=25 "Window"
+  op 47 text x=126.52 y=414.70 size=8.00 bold=true gray=25 "Bar"
+  op 48 line gray=165 width=0.40 dash=None points=[(91.53,403.50) (91.53,420.50)]
+  op 49 text x=146.26 y=414.70 size=8.00 bold=true gray=25 "Action"
+  op 50 line gray=165 width=0.40 dash=None points=[(143.06,403.50) (143.06,420.50)]
+  op 51 text x=213.24 y=414.70 size=8.00 bold=true gray=25 "Side"
+  op 52 line gray=165 width=0.40 dash=None points=[(210.04,403.50) (210.04,420.50)]
+  op 53 text x=280.23 y=414.70 size=8.00 bold=true gray=25 "Quality"
+  op 54 line gray=165 width=0.40 dash=None points=[(277.03,403.50) (277.03,420.50)]
+  op 55 text x=352.37 y=414.70 size=8.00 bold=true gray=25 "Note"
+  op 56 line gray=165 width=0.40 dash=None points=[(349.17,403.50) (349.17,420.50)]
+  op 57 text x=40.00 y=447.50 size=13.00 bold=true gray=20 "Bounds"
+  op 58 line gray=205 width=0.50 dash=None points=[(40.00,454.50) (555.28,454.50)]
+  op 59 rect x=40.00 y=460.50 w=515.28 h=34.00 fill=Some(246) stroke=Some((85, 0.6))
+  op 60 text x=47.00 y=473.50 size=9.00 bold=false gray=25 "A simulation records an inputs digest only. It has no run id and no canonical digest, and this document is a presentation copy"
+  op 61 text x=47.00 y=485.50 size=9.00 bold=false gray=25 "of the research plane, never evidence."
+  op 62 text x=40.00 y=819.89 size=7.00 bold=false gray=115 "QuantRule — research plane, presentation copy, never evidence."
+  op 63 text x=519.47 y=819.89 size=7.00 bold=false gray=115 "Page 2 of 2"
