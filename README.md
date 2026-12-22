@@ -5,27 +5,28 @@ evidence — and keeps that evidence auditable after the client that submitted i
 has closed. It is candles-only, rule-based, and deterministic. There is no
 multi-tenancy, no cloud provider, and no live trading.
 
-> **Status.** The current release tag is **v2.3.0** (2026-12-21), the ELPM
-> production integration and ten-premise research release. **v2.2.1** is the
-> release CVE gate closure for the multi-model domain portfolio release;
-> **v2.2.0** is withdrawn because its release workflow failed the CVE gate;
-> **v2.1.1** is the ECDSA CVE closure for the expert assessment workflow
-> release, and **v2.1.0** is withdrawn (release CVE gate). **v2.0.7** is the CLI
-> and checklist patch, **v2.0.6** is the workstation verification patch,
-> **v2.0.5** is the research workstation gap closure, **v2.0.4** is the release
-> CVE closure, **v2.0.3** the first CVE-closure patch, **v2.0.2** the research
-> workstation gap-closure patch, **v2.0.1** the completion patch, **v2.0.0** the
-> research workstation release, and **v1.9.7** the streaming model
-> materialisation patch. The browser and shell share one masthead, group and
-> screen tabs, dashboard, derived analysis, chart export, profile hub, and in-app
-> documentation surface. The release adds the ELPM production integration as the
-> 16th executable diagnostic model line (`liquidation-pressure`) with typed
-> sparse output, `quantrule.model/v5`, scoped computation, artifact/bundle/digest
-> coverage, and shell/browser reporting parity, plus the recorded ten-premise
-> exploratory model campaign (all ten retired `no_edge`). ELPM remains
-> diagnostic-only; no claim or baseline is accepted, `price-core` remains
-> frozen, and no production migration is authorized. The current tree exposes
-> the 104-command client surface.
+> **Status.** The current release tag is **v2.4.0** (2026-12-22), the frontend
+> UX evolution, whole-project audit remediation, and structural refactor
+> release. **v2.3.0** is the ELPM production integration and ten-premise
+> research release; **v2.2.1** is the release CVE gate closure for the
+> multi-model domain portfolio release; **v2.2.0** is withdrawn because its
+> release workflow failed the CVE gate; **v2.1.1** is the ECDSA CVE closure for
+> the expert assessment workflow release, and **v2.1.0** is withdrawn (release
+> CVE gate). **v2.0.7** is the CLI and checklist patch, **v2.0.6** is the
+> workstation verification patch, **v2.0.5** is the research workstation gap
+> closure, **v2.0.4** is the release CVE closure, **v2.0.3** the first
+> CVE-closure patch, **v2.0.2** the research workstation gap-closure patch,
+> **v2.0.1** the completion patch, **v2.0.0** the research workstation release,
+> and **v1.9.7** the streaming model materialisation patch. The browser and
+> shell share one masthead, group and screen tabs, dashboard, derived analysis,
+> chart export, profile hub, and in-app documentation surface. The release adds
+> the context-first browser workstation remediation and UX evolution
+> (`ASSESS-2026-12-22-01`), the whole-project audit remediation including the
+> choppiness availability/formula restoration and research v5 config support,
+> and five behavior-neutral structural refactor campaigns. No claim or baseline
+> is accepted; `model:price-core@2026-12-13` and `MODEL-2026-12-15-01` remain
+> frozen, and forward-only migrations `0043`–`0044` belong to the release. The
+> current tree exposes the 104-command client surface.
 > The final boundary is research-only: the image is published by digest and
 > unsigned, HA evidence stops at `Simulated HA` on the single-host lab, the soak
 > is 48 hours, the supported deployment is single-host, and accounts mode
@@ -39,7 +40,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > supported browser and CLI platforms; macOS is unsupported. The browser client
 > and command shell share one `quantrule.api/v1` contract.
 > Current note:
-> [`docs/releases/2026-12-21/v2.3.0.md`](docs/releases/2026-12-21/v2.3.0.md);
+> [`docs/releases/2026-12-22/v2.4.0.md`](docs/releases/2026-12-22/v2.4.0.md);
 > boundary: [`ADR-PC-001`](docs/adr/2026-11-29/1230-programme-boundary.md);
 > remote accounts: [`ADR-2026-12-07-01`](docs/adr/2026-12-07/remote-accounts-client-boundary.md);
 > mapping: [`docs/releases/README.md`](docs/releases/README.md). The
@@ -73,7 +74,7 @@ make up
 the stack, waits for health, and prints:
 
 ```text
-QuantRule v2.3.0 ready → http://localhost:8080
+QuantRule v2.4.0 ready → http://localhost:8080
 ```
 
 `make` is the Linux path. Windows runs the same Compose file directly,
