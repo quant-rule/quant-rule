@@ -3,7 +3,6 @@
   import { onMount } from "svelte";
   import ActionButton from "./ActionButton.svelte";
   import { actionState } from "./actions";
-  import { call, errorText } from "./api";
   import { optionLimit, optionText } from "./commandFilters";
   import { connection } from "./connection.svelte";
   import { metricLabel } from "./docs";
@@ -24,7 +23,6 @@
     WATCH_TIMEOUT_MAX,
     WATCH_TIMEOUT_MIN,
     clampWatch,
-    compareRun,
     elapsed,
     shortId,
     submitted,
@@ -38,7 +36,7 @@
     select,
     setFilters,
   } from "./runs.svelte";
-  import { archive } from "./history";
+  import { RunsBulkController, RunsReportCache, type ListMetrics } from "./runsPanel.svelte";
   import { requireCommand } from "./screens";
   import StatusBadge from "./StatusBadge.svelte";
   import {
@@ -50,19 +48,7 @@
     writeTableState,
     type TableSort,
   } from "./tableState";
-  import type { RunComparison, RunReport, RunState, RunSummary } from "./types";
-
-  interface ListMetrics {
-    total_return: number | null;
-    max_drawdown: number | null;
-    trades: number | null;
-    profit_factor: number | null;
-  }
-
-  interface BulkFailure {
-    id: string;
-    message: string;
-  }
+  import type { RunState, RunSummary } from "./types";
 
   type RunRow = RunSummary & ListMetrics;
 
@@ -107,17 +93,6 @@
   let pageSize = $state(initial.pageSize);
   let offset = $state(initial.offset);
   let visible = $state<string[]>([...initial.columns]);
-  let selected = $state<Set<string>>(new Set());
-  let bulkBusy = $state(false);
-  let bulkError = $state<string | null>(null);
-  let bulkNote = $state<string | null>(null);
-  let bulkProgress = $state<{ done: number; total: number } | null>(null);
-  let bulkFailures = $state<BulkFailure[]>([]);
-  let swapped = $state(false);
-  let comparison = $state<RunComparison | null>(null);
-  let reportCache = $state<Record<string, RunReport | null>>({});
-  const requestedReports = new Set<string>();
-  const failedReports = new Set<string>();
   let paused = $state(false);
   // The shell's `run watch --interval --timeout` equivalent: the list poll is
   // configurable and can stop after a bounded window.
@@ -154,29 +129,9 @@
     elapsed_ms: (value) => elapsed(value as number | null),
   };
 
-  const selectedIds = $derived([...selected]);
-  const candidateId = $derived(
-    swapped ? selectedIds[1] ?? "" : selectedIds[0] ?? "",
-  );
-  const baselineId = $derived(
-    swapped ? selectedIds[0] ?? "" : selectedIds[1] ?? "",
-  );
-
-  // A report is cached by run id: a poll, a sort, or a page revisit never reads
-  // the same run's report twice, and only a visible succeeded run is read.
-  function metricsFor(runId: string): ListMetrics {
-    const report = reportCache[runId];
-    const metrics = report?.available ? report.metrics : null;
-    return {
-      total_return: metrics?.total_return ?? null,
-      max_drawdown: metrics?.max_drawdown ?? null,
-      trades: metrics?.trades ?? null,
-      profit_factor: metrics?.profit_factor ?? null,
-    };
-  }
-
+  const reports = new RunsReportCache(() => scopeGeneration);
   const enrichedRows = $derived(
-    view.items.map((row) => ({ ...row, ...metricsFor(row.run_id) })),
+    view.items.map((row) => ({ ...row, ...reports.metricsFor(row.run_id) })),
   );
   const sortedRows = $derived(
     compareRows(enrichedRows, sort, (row, field) =>
@@ -188,40 +143,14 @@
   const pageCount = $derived(
     sortedRows.length === 0 ? 0 : Math.floor((sortedRows.length - 1) / pageSize) + 1,
   );
-
-  async function readReport(runId: string): Promise<void> {
-    const at = scopeGeneration;
-    try {
-      const report = await call<RunReport>(
-        `/runs/${encodeURIComponent(runId)}/report`,
-      );
-      if (at !== scopeGeneration) {
-        return;
-      }
-      reportCache = { ...reportCache, [runId]: report };
-      failedReports.delete(runId);
-    } catch {
-      if (at !== scopeGeneration) {
-        return;
-      }
-      reportCache = { ...reportCache, [runId]: null };
-      requestedReports.delete(runId);
-      failedReports.add(runId);
-    }
-  }
+  const bulk = new RunsBulkController(
+    () => scopeGeneration,
+    () => load(),
+    () => page.map((row) => row.run_id),
+  );
 
   $effect(() => {
-    for (const row of page) {
-      if (
-        row.status !== "succeeded" ||
-        requestedReports.has(row.run_id) ||
-        failedReports.has(row.run_id)
-      ) {
-        continue;
-      }
-      requestedReports.add(row.run_id);
-      void readReport(row.run_id);
-    }
+    reports.requestVisible(page);
   });
 
   // A bulk action holds ids that belong to the profile it started in; ending
@@ -235,18 +164,9 @@
     seenProfile = profile;
     seenRevision = revision;
     scopeGeneration += 1;
-    selected = new Set();
-    comparison = null;
-    swapped = false;
-    bulkBusy = false;
-    bulkError = null;
-    bulkNote = null;
-    bulkProgress = null;
-    bulkFailures = [];
+    bulk.reset();
     cancelling = null;
-    reportCache = {};
-    requestedReports.clear();
-    failedReports.clear();
+    reports.reset();
     filters = { limit: String(initial.pageSize) };
     pageSize = initial.pageSize;
     offset = 0;
@@ -301,104 +221,6 @@
     syncUrl();
   }
 
-  function toggleSelected(key: string, checked: boolean): void {
-    const next = new Set(selected);
-    if (checked) next.add(key);
-    else next.delete(key);
-    selected = next;
-    comparison = null;
-    swapped = false;
-  }
-
-  function toggleAll(checked: boolean): void {
-    selected = checked ? new Set(page.map((row) => row.run_id)) : new Set();
-    comparison = null;
-    swapped = false;
-  }
-
-  async function archiveSelected(): Promise<void> {
-    const at = scopeGeneration;
-    const ids = [...selected];
-    if (ids.length === 0) {
-      bulkError = "Select at least one run.";
-      return;
-    }
-    if (bulkBusy) {
-      return;
-    }
-    bulkBusy = true;
-    bulkError = null;
-    bulkNote = null;
-    bulkFailures = [];
-    bulkProgress = { done: 0, total: ids.length };
-    const failures: BulkFailure[] = [];
-    let archived = 0;
-    try {
-      for (const runId of ids) {
-        if (at !== scopeGeneration) {
-          return;
-        }
-        try {
-          await archive("run", runId);
-          archived += 1;
-        } catch (error) {
-          failures.push({
-            id: runId,
-            message: errorText(error),
-          });
-          bulkFailures = [...failures];
-        }
-        if (at !== scopeGeneration) {
-          return;
-        }
-        bulkProgress = { done: archived + failures.length, total: ids.length };
-      }
-      const failedIds = new Set(failures.map((failure) => failure.id));
-      selected = new Set(ids.filter((id) => failedIds.has(id)));
-      bulkFailures = failures;
-      bulkProgress = null;
-      if (failures.length === 0) {
-        bulkNote = `Archived ${archived} run${archived === 1 ? "" : "s"}.`;
-      } else {
-        bulkNote = `Archived ${archived} of ${ids.length} runs; ${failures.length} failed.`;
-      }
-      comparison = null;
-      await load();
-    } finally {
-      if (at === scopeGeneration) {
-        bulkBusy = false;
-      }
-    }
-  }
-
-  async function compareSelected(): Promise<void> {
-    const at = scopeGeneration;
-    const candidate = candidateId;
-    const baseline = baselineId;
-    if (candidate === "" || baseline === "") {
-      bulkError = "Select exactly two runs to compare.";
-      return;
-    }
-    bulkBusy = true;
-    bulkError = null;
-    bulkNote = null;
-    try {
-      const next = await compareRun(candidate, baseline);
-      if (at !== scopeGeneration) {
-        return;
-      }
-      comparison = next;
-    } catch (error) {
-      if (at === scopeGeneration) {
-        comparison = null;
-        bulkError = errorText(error);
-      }
-    } finally {
-      if (at === scopeGeneration) {
-        bulkBusy = false;
-      }
-    }
-  }
 
   async function refresh(): Promise<void> {
     if (refreshing) {
@@ -446,21 +268,13 @@
     scheduleNext();
   }
 
-  function retryFailedReports(): void {
-    const ids = [...failedReports];
-    failedReports.clear();
-    for (const id of ids) {
-      requestedReports.delete(id);
-      void readReport(id);
-    }
-  }
 
   function refreshNow(): void {
     if (timer !== undefined) {
       clearTimeout(timer);
       timer = undefined;
     }
-    retryFailedReports();
+    reports.retryFailedReports();
     if (paused || watchStopped) {
       void refresh();
     } else {
@@ -603,37 +417,37 @@
       <div class="notice">No runs. Submit one from Configs.</div>
     {:else}
       <div class="row bulk" data-testid="run-bulk">
-        <span class="muted small">{selected.size} selected</span>
-        <button type="button" disabled={bulkBusy || selected.size === 0} onclick={() => void archiveSelected()}>
+        <span class="muted small">{bulk.selected.size} selected</span>
+        <button type="button" disabled={bulk.bulkBusy || bulk.selected.size === 0} onclick={() => void bulk.archiveSelected()}>
           Archive selected
         </button>
-        <button type="button" disabled={bulkBusy || selected.size !== 2} onclick={() => void compareSelected()}>
+        <button type="button" disabled={bulk.bulkBusy || bulk.selected.size !== 2} onclick={() => void bulk.compareSelected()}>
           Compare selected
         </button>
-        {#if selected.size === 2}
+        {#if bulk.selected.size === 2}
           <span class="muted small" data-testid="run-compare-selection">
-            Candidate <span class="mono">{shortId(candidateId)}</span>
-            · Baseline <span class="mono">{shortId(baselineId)}</span>
+            Candidate <span class="mono">{shortId(bulk.candidateId)}</span>
+            · Baseline <span class="mono">{shortId(bulk.baselineId)}</span>
           </span>
-          <button type="button" disabled={bulkBusy} onclick={() => (swapped = !swapped)}>
+          <button type="button" disabled={bulk.bulkBusy} onclick={() => (bulk.swapped = !bulk.swapped)}>
             Swap
           </button>
         {:else}
           <span class="muted small">Select two runs: the first is the candidate, the second the baseline.</span>
         {/if}
-        {#if bulkProgress}
+        {#if bulk.bulkProgress}
           <span class="muted small" data-testid="run-bulk-progress">
-            Archiving {bulkProgress.done} of {bulkProgress.total}…
+            Archiving {bulk.bulkProgress.done} of {bulk.bulkProgress.total}…
           </span>
         {/if}
-        {#if bulkError}<span class="error small" role="alert">{bulkError}</span>{/if}
-        {#if bulkNote}<span class="muted small">{bulkNote}</span>{/if}
+        {#if bulk.bulkError}<span class="error small" role="alert">{bulk.bulkError}</span>{/if}
+        {#if bulk.bulkNote}<span class="muted small">{bulk.bulkNote}</span>{/if}
       </div>
-      {#if bulkFailures.length > 0}
+      {#if bulk.bulkFailures.length > 0}
         <div class="notice error" role="alert" data-testid="run-bulk-failures">
-          <strong>{bulkFailures.length} failed.</strong>
+          <strong>{bulk.bulkFailures.length} failed.</strong>
           <ul>
-            {#each bulkFailures as failure (failure.id)}
+            {#each bulk.bulkFailures as failure (failure.id)}
               <li><span class="mono">{shortId(failure.id)}</span> — {failure.message}</li>
             {/each}
           </ul>
@@ -660,8 +474,8 @@
           {/each}
         </div>
       {/if}
-      {#if comparison}
-        <RunBulkCompare {comparison} />
+      {#if bulk.comparison}
+        <RunBulkCompare comparison={bulk.comparison} />
       {/if}
       <div data-testid="run-table" aria-busy={view.loading}>
         <RecordTable
@@ -674,9 +488,9 @@
           onSort={onSort}
           sortable={ALL_COLUMNS}
           selectable
-          selected={selected}
-          onSelect={toggleSelected}
-          onSelectAll={toggleAll}
+          selected={bulk.selected}
+          onSelect={(key, checked) => bulk.toggleSelected(key, checked)}
+          onSelectAll={(checked) => bulk.toggleAll(checked)}
           visibleColumns={[...visible, ...METRIC_COLUMNS]}
         >
           {#snippet actions(row)}

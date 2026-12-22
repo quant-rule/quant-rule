@@ -1,18 +1,10 @@
 <script lang="ts">
   import { errorText } from "./api";
-  import { actionState, type ActionRecord } from "./actions";
+  import type { ActionRecord } from "./actions";
   import {
     markClassForKey,
-    markClassLabel,
     MARK_CLASSES,
-    type MarkClassKey,
   } from "./chart/markClasses";
-  import {
-    appendMark,
-    draftForSelection,
-    lastSessionMark,
-    removeMarkById,
-  } from "./chart/marks";
   import { barAtPointer, DEFAULT_LAYOUT, viewBoxX } from "./chart/scale";
   import { buildChartScene } from "./chart/scene";
   import { downloadSvg, svgFilename, type SvgExportMeta } from "./chart/export";
@@ -20,18 +12,23 @@
     ChartFocus,
     ChartMark,
     ChartSeries,
-    MarkAction,
-    MarkQuality,
-    Side,
   } from "./chart/types";
   import { formatDecimal, formatTimestamp } from "./format";
-  import { VIEWS } from "./generated/contract";
-  import { defaultDisplay, getPath, jsonValue, labelFor } from "./recordView";
-  import { deleteMark, fetchChartSvg, postMark } from "./simulation";
+  import { jsonValue } from "./recordView";
+  import { fetchChartSvg } from "./simulation";
   import SimulationCandleTable from "./SimulationCandleTable.svelte";
   import SimulationChartLegend from "./SimulationChartLegend.svelte";
   import SimulationChartSurface from "./SimulationChartSurface.svelte";
+  import SimulationSeriesFields from "./SimulationSeriesFields.svelte";
+  import SimulationChartWindowControls from "./SimulationChartWindowControls.svelte";
   import SimulationMarkForm from "./SimulationMarkForm.svelte";
+  import {
+    chartKeyBar,
+    isTypingTarget,
+    markableWindowBar,
+    sliceIndexForWindowBar,
+  } from "./chart/interaction";
+  import { createSimulationMarkSession } from "./chart/marksSession.svelte";
 
   interface Props {
     series: ChartSeries;
@@ -71,26 +68,14 @@
     marks.filter((mark) => mark.chart === series.chart),
   );
   const scene = $derived(buildChartScene(series, visibleMarks));
-  const canMark = $derived(actionState(record, "mark") === "enabled");
-  const canUnmark = $derived(actionState(record, "unmark") === "enabled");
   const area = $derived(scene.regions);
   let hoverBar = $state<number | null>(null);
   let activeBar = $state<number | null>(null);
-  let selectedKey = $state<MarkClassKey | null>(null);
-  let manualAction = $state<MarkAction>("entry");
-  let manualQuality = $state<MarkQuality>("neutral");
-  let manualSide = $state<Side>("long");
   let manualChart = $state(0);
   let manualBar = $state(0);
   let note = $state("");
-  let busy = $state(false);
-  let error = $state<string | null>(null);
-  let status = $state<string | null>(null);
-  let postedIds = $state<string[]>([]);
   let surface = $state<SVGSVGElement | null>(null);
   let frame = $state<HTMLDivElement | null>(null);
-  let candlesInput = $state(0);
-  let contextInput = $state(0);
   let downloading = $state(false);
   let downloadError = $state<string | null>(null);
   let seenSeries = $state<string | null>(null);
@@ -115,7 +100,6 @@
   const targetTime = $derived(
     targetBar === null ? null : (scene.barTimes[targetBar] ?? targetMarkTime),
   );
-  const undoable = $derived(lastSessionMark(marks, postedIds));
   const targetDisplayBar = $derived(
     targetCandle === null
       ? "—"
@@ -124,27 +108,31 @@
   const markingCount = $derived(
     series.candles.filter((candle) => candle.markable).length,
   );
-
-  function sliceIndexForWindowBar(bar: number): number | null {
-    if (!Number.isInteger(bar)) {
-      return null;
-    }
-    const index = series.marking_offset + (bar - series.window_bar_offset);
-    if (!Number.isInteger(index) || index < 0 || index >= series.candles.length) {
-      return null;
-    }
-    return index;
-  }
-
-  function markableWindowBar(index: number | null): number | null {
-    if (index === null) {
-      return null;
-    }
-    const candle = series.candles[index];
-    return candle?.markable === true && candle.window_bar !== null
-      ? candle.window_bar
-      : null;
-  }
+  const markSession = createSimulationMarkSession({
+    series: () => series,
+    simulationId: () => simulationId,
+    record: () => record,
+    marks: () => marks,
+    setMarks: (next) => {
+      marks = next;
+    },
+    activeBar: () => activeBar,
+    hoverBar: () => hoverBar,
+    manualChart: () => manualChart,
+    manualBar: () => manualBar,
+    setManualChart: (chart) => {
+      manualChart = chart;
+    },
+    setManualBar: (bar) => {
+      manualBar = bar;
+    },
+    note: () => note,
+    setNote: (value) => {
+      note = value;
+    },
+    onMarksChanged: () => onMarksChanged?.(marks),
+    onMarkPosted: () => onMarkPosted?.(),
+  });
 
   // A different window must not keep a stale manual bar from the old window.
   let seenChart: number | null = null;
@@ -157,9 +145,7 @@
     manualBar = 0;
     activeBar = null;
     hoverBar = null;
-    selectedKey = null;
-    error = null;
-    status = null;
+    markSession.reset();
   });
 
   $effect(() => {
@@ -168,8 +154,6 @@
       return;
     }
     seenSeries = key;
-    candlesInput = markingCount;
-    contextInput = series.context_bars;
     const first = series.candles.find((candle) => candle.markable);
     if (first?.window_bar !== undefined && first.window_bar !== null) {
       manualBar = first.window_bar;
@@ -189,7 +173,7 @@
     if (target === null || target.chart !== series.chart || scene.barCount === 0) {
       return;
     }
-    const slice = sliceIndexForWindowBar(target.bar);
+    const slice = sliceIndexForWindowBar(series, target.bar);
     if (slice === null) {
       return;
     }
@@ -232,22 +216,6 @@
     }
   }
 
-  function applyWindow(): void {
-    if (onApplyWindow === undefined) {
-      return;
-    }
-    const rawCandles = Number(candlesInput);
-    const rawContext = Number(contextInput);
-    if (!Number.isFinite(rawCandles) || !Number.isFinite(rawContext)) {
-      downloadError = "Candles and context must be whole numbers.";
-      return;
-    }
-    const candles = Math.max(1, Math.min(series.window_bars, Math.trunc(rawCandles)));
-    const context = Math.max(0, Math.trunc(rawContext));
-    downloadError = null;
-    onApplyWindow(candles, context);
-  }
-
   function exportChart(): void {
     if (!surface) {
       return;
@@ -271,7 +239,7 @@
   function selectBar(bar: number): void {
     activeBar = bar;
     hoverBar = null;
-    const windowBar = markableWindowBar(bar);
+    const windowBar = markableWindowBar(series, bar);
     if (windowBar !== null) {
       manualBar = windowBar;
       manualChart = series.chart;
@@ -290,7 +258,7 @@
     }
     hoverBar = null;
     if (activeBar !== null) {
-      const windowBar = markableWindowBar(activeBar);
+      const windowBar = markableWindowBar(series, activeBar);
       if (windowBar !== null) {
         manualBar = windowBar;
         manualChart = series.chart;
@@ -338,43 +306,12 @@
       return;
     }
     const current = activeBar ?? hoverBar ?? 0;
-    let next: number | null = null;
-    switch (event.key) {
-      case "ArrowLeft":
-        next = Math.max(0, current - 1);
-        break;
-      case "ArrowRight":
-        next = Math.min(scene.barCount - 1, current + 1);
-        break;
-      case "PageUp":
-        next = Math.max(0, current - 10);
-        break;
-      case "PageDown":
-        next = Math.min(scene.barCount - 1, current + 10);
-        break;
-      case "Home":
-        next = 0;
-        break;
-      case "End":
-        next = scene.barCount - 1;
-        break;
-      default:
-        return;
+    const next = chartKeyBar(event.key, current, scene.barCount);
+    if (next === null) {
+      return;
     }
     event.preventDefault();
     selectBar(next);
-  }
-
-  function isTyping(target: EventTarget | null): boolean {
-    if (!(target instanceof HTMLElement)) {
-      return false;
-    }
-    return (
-      target.tagName === "INPUT" ||
-      target.tagName === "TEXTAREA" ||
-      target.tagName === "SELECT" ||
-      target.isContentEditable
-    );
   }
 
   /**
@@ -384,21 +321,21 @@
    * field, or anywhere else on the page never captures a mark.
    */
   function onChartSectionKeyDown(event: KeyboardEvent): void {
-    if (!canMark) {
+    if (!markSession.canMark) {
       return;
     }
-    if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) {
+    if (event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) {
       return;
     }
     const markClass = markClassForKey(event.key);
     if (markClass !== null) {
       event.preventDefault();
-      void capture(markClass.key);
+      markSession.capture(markClass.key);
       return;
     }
     if (event.key === "z" || event.key === "Z") {
       event.preventDefault();
-      void undo();
+      void markSession.undo();
     }
   }
 
@@ -409,134 +346,6 @@
     event.preventDefault();
     event.stopPropagation();
     selectBar(bar);
-  }
-
-  async function captureSelection(
-    selection: { action: MarkAction; quality: MarkQuality; side: Side },
-    key: MarkClassKey | null,
-    label: string,
-    chart: number,
-    bar: number | null,
-  ): Promise<void> {
-    if (!canMark) {
-      error = "This run is not accepting marks.";
-      status = null;
-      return;
-    }
-    if (busy) {
-      return;
-    }
-    if (!Number.isInteger(chart) || chart < 0) {
-      error = "The chart must be a non-negative whole number.";
-      status = null;
-      return;
-    }
-    if (bar === null || !Number.isInteger(bar) || bar < 0) {
-      error = "Point at a bar, click one, or use the arrow keys before choosing a mark.";
-      status = null;
-      return;
-    }
-    if (chart === series.chart && bar >= series.window_bars) {
-      error = `Bar ${bar} is outside window ${chart}, which has ${series.window_bars} bars.`;
-      status = null;
-      return;
-    }
-    if (
-      chart === series.chart &&
-      !series.candles.some(
-        (candle) => candle.markable && candle.window_bar === bar,
-      )
-    ) {
-      error = `Bar ${bar} is not displayed in this candle view.`;
-      status = null;
-      return;
-    }
-    selectedKey = key;
-    const draft = draftForSelection(selection, chart, bar, note);
-    busy = true;
-    error = null;
-    status = null;
-    try {
-      const ack = await postMark(simulationId, draft);
-      marks = appendMark(marks, {
-        ...draft,
-        mark_id: ack.mark_id,
-        origin: "human",
-        ...(ack.marked_time_utc === undefined
-          ? {}
-          : { marked_time_utc: ack.marked_time_utc }),
-      });
-      postedIds = [...postedIds, ack.mark_id];
-      note = "";
-      manualBar = bar;
-      status = `${label} at window ${chart}, bar ${bar}.`;
-      onMarksChanged?.(marks);
-      onMarkPosted?.();
-    } catch (failure) {
-      // The selected class, bar, and note stay put so the user can correct and retry.
-      error = errorText(failure);
-    } finally {
-      busy = false;
-    }
-  }
-
-  function capture(key: MarkClassKey): void {
-    const markClass = markClassForKey(key);
-    if (markClass !== null) {
-      const selected = hoverBar ?? activeBar;
-      const bar = selected === null ? manualBar : markableWindowBar(selected);
-      if (bar === null) {
-        error = "Context bars are read-only. Point at a marking bar to mark it.";
-        status = null;
-        return;
-      }
-      void captureSelection(markClass, key, markClass.label, series.chart, bar);
-    }
-  }
-
-  function captureManual(event: SubmitEvent): void {
-    event.preventDefault();
-    const selection = {
-      action: manualAction,
-      quality: manualQuality,
-      side: manualSide,
-    };
-    const chart = Number(manualChart);
-    const bar = Number(manualBar);
-    void captureSelection(
-      selection,
-      null,
-      markClassLabel(selection),
-      chart,
-      bar,
-    );
-  }
-
-  async function undo(): Promise<void> {
-    if (!canUnmark || busy) {
-      return;
-    }
-    const last = lastSessionMark(marks, postedIds);
-    if (last === null) {
-      error = "No mark from this session to undo.";
-      status = null;
-      return;
-    }
-    busy = true;
-    error = null;
-    status = null;
-    try {
-      await deleteMark(simulationId, last.mark_id);
-      marks = removeMarkById(marks, last.mark_id);
-      postedIds = postedIds.filter((id) => id !== last.mark_id);
-      status = `Removed ${last.mark_id}.`;
-      onMarksChanged?.(marks);
-      onMarkPosted?.();
-    } catch (failure) {
-      error = errorText(failure);
-    } finally {
-      busy = false;
-    }
   }
 </script>
 
@@ -597,93 +406,41 @@
     </button>
     <span hidden data-option="stdout">The browser download is the shell's --stdout equivalent.</span>
     <button
-      onclick={() => void undo()}
-      disabled={busy || !canUnmark || undoable === null}
+      onclick={() => void markSession.undo()}
+      disabled={markSession.busy || !markSession.canUnmark || markSession.undoable === null}
       data-testid="mark-undo"
     >
       Undo (Z)
     </button>
   </div>
 
-  <div class="row" data-testid="sim-display-controls">
-    <label>
-      <span class="muted small">Candles</span>
-      <input
-        type="number"
-        min="1"
-        max={series.window_bars}
-        bind:value={candlesInput}
-        aria-label="Marking candles to display"
-        data-field="candles"
-      />
-    </label>
-    <label>
-      <span class="muted small">Context</span>
-      <input
-        type="number"
-        min="0"
-        max="10000"
-        bind:value={contextInput}
-        aria-label="Context bars per side"
-        data-field="context_bars"
-      />
-    </label>
-    <button type="button" onclick={applyWindow} data-testid="sim-apply-window">
-      Apply
-    </button>
-    <span class="muted small">
-      Marking {series.marking_start}..{series.marking_end}
-      {#if series.context_start !== null && series.context_end !== null}
-        · context {series.context_start}..{series.context_end}
-      {/if}
-    </span>
-  </div>
+  <SimulationChartWindowControls
+    {series}
+    {onApplyWindow}
+    bind:downloadError
+  />
   {#if downloadError}
     <div class="notice error" role="alert" data-testid="chart-download-error">{downloadError}</div>
   {/if}
 
-  {#if !canMark}
+  {#if !markSession.canMark}
     <div class="notice lock" role="status" data-testid="chart-locked">
       Marking is closed. This run has a decision.
     </div>
   {/if}
 
-  <details class="series-fields" data-testid="sim-series-fields">
-    <summary>Series fields</summary>
-    <table>
-      <tbody>
-        {#each VIEWS.SimulationSeries.fields as field (field.name)}
-          {@const value = getPath(series, field.name)}
-          <tr>
-            <th>{labelFor(field.name)}</th>
-            <td data-field={field.name} data-value={jsonValue(value)}>
-              {defaultDisplay(value)}
-            </td>
-          </tr>
-        {/each}
-        {#each VIEWS.PanelView.fields as field (field.name)}
-          {@const value = getPath(series.panel, field.name)}
-          <tr>
-            <th>Panel · {labelFor(field.name)}</th>
-            <td data-field={`panel.${field.name}`} data-value={jsonValue(value)}>
-              {defaultDisplay(value)}
-            </td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </details>
+  <SimulationSeriesFields {series} />
 
   <div class="toolbar" data-testid="sim-mark" aria-label="Mark classes">
     {#each MARK_CLASSES as markClass (markClass.key)}
       <button
-        class:selected={selectedKey === markClass.key}
-        aria-pressed={selectedKey === markClass.key}
+        class:selected={markSession.selectedKey === markClass.key}
+        aria-pressed={markSession.selectedKey === markClass.key}
         onclick={() => {
-          void capture(markClass.key);
+          markSession.capture(markClass.key);
           frame?.focus();
         }}
-        disabled={busy || !canMark}
+        disabled={markSession.busy || !markSession.canMark}
         data-testid={`mark-class-${markClass.key}`}
       >
         <span class="key">{markClass.key}</span>
@@ -693,22 +450,22 @@
   </div>
 
   <SimulationMarkForm
-    bind:action={manualAction}
-    bind:quality={manualQuality}
-    bind:side={manualSide}
+    bind:action={markSession.manualAction}
+    bind:quality={markSession.manualQuality}
+    bind:side={markSession.manualSide}
     bind:chart={manualChart}
     bind:bar={manualBar}
     bind:note={note}
-    {canMark}
-    {busy}
-    onSubmit={captureManual}
+    canMark={markSession.canMark}
+    busy={markSession.busy}
+    onSubmit={markSession.captureManual}
   />
 
-  {#if error}
-    <div class="notice error" role="alert" data-testid="mark-error">{error}</div>
+  {#if markSession.error}
+    <div class="notice error" role="alert" data-testid="mark-error">{markSession.error}</div>
   {/if}
-  {#if status}
-    <p class="muted small" role="status" data-testid="mark-status">{status}</p>
+  {#if markSession.status}
+    <p class="muted small" role="status" data-testid="mark-status">{markSession.status}</p>
   {/if}
 
   {#if scene.barCount === 0}
@@ -749,7 +506,7 @@
       X axis: {scene.hasTimeAxis
         ? "published UTC bar dates."
         : "bar positions; this series publishes no bar date."}
-      {#if !canMark}
+      {#if !markSession.canMark}
         This run is decided; the chart is read-only.
       {:else}
         Point at a bar and press 1–8 to capture a quick mark, or use the form for
@@ -811,32 +568,9 @@
     margin: 0;
   }
 
-  .series-fields {
-    border: 1px solid var(--line);
-    border-radius: var(--radius-2);
-    padding: 0.4rem 0.6rem;
-    background: var(--panel);
-  }
 
-  .series-fields summary {
-    color: var(--muted);
-    cursor: pointer;
-  }
 
-  .series-fields table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 0.4rem;
-    font-size: 0.85rem;
-  }
 
-  .series-fields th,
-  .series-fields td {
-    text-align: left;
-    padding: 0.2rem 0.4rem;
-    border-bottom: 1px solid var(--line);
-    vertical-align: top;
-  }
 
   .chart-frame:focus-visible {
     outline: 2px solid var(--accent);

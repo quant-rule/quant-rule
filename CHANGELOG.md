@@ -58,6 +58,7 @@ history is in Git and the pull requests.
 - Whole-project refactor campaign 2: shared the gateway proxy family prologue, split the backtest stage runner into feed and manifest modules, and extracted run fingerprinting, path resolution, and strategy condition helpers from their composition roots. No command, artifact, numeric, schema, or browser behavior changed.
 - Whole-project refactor campaign 3: documented the remaining lint allowances, moved the service client configuration-error mapping into `quantrule-runtime`, and replaced the duplicated browser store generation/reset/stale-response guard with one scoped-store helper. No command, artifact, startup error, schema, or browser behavior changed.
 - Whole-project refactor campaign 4: shared the Model, Strategy, and Portfolio stage-panel scaffold, split the worker and simulation test support modules by concern, and moved the remaining inline test tails to sibling test modules. No command, selector, text, artifact, fixture, schema, or browser behavior changed.
+- Whole-project refactor campaign 5: split the Configs, Packs, SimulationChart, RunDetail, and Runs panels into focused child components and controllers, with every panel below 600 lines. No command, route, request, selector, text, fixture, schema, or browser behavior changed.
 
 ## [2.3.0] - 2026-12-21
 
