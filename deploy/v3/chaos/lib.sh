@@ -102,11 +102,21 @@ chaos_shell() {
   [ -x "$chaos_shell_bin" ] || chaos_fail "the shell client is not executable"
 }
 
+chaos_contract_hash() {
+  local hash
+  hash=$(grep -oE 'sha256:[0-9a-f]{64}' \
+    "${root:-.}/crates/quantrule-api/src/client_contract_hash.rs" 2>/dev/null | head -n 1 || true)
+  [ -n "$hash" ] || chaos_fail "cannot read the generated client contract hash"
+  printf '%s' "$hash"
+}
+
 chaos_curl() {
+  local hash
+  hash=$(chaos_contract_hash) || return 1
   if [ -n "${cacert:-}" ]; then
-    curl --cacert "$cacert" "$@"
+    curl --cacert "$cacert" -H "X-QuantRule-Client-Contract: $hash" "$@"
   else
-    curl "$@"
+    curl -H "X-QuantRule-Client-Contract: $hash" "$@"
   fi
 }
 

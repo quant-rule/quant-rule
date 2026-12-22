@@ -64,3 +64,16 @@ or strategy claim, baseline, hypothesis, or production deployment is added.
 - The release includes the already-merged choppiness contract restoration
   (`AUD-2026-12-22-01`) and migrations `0043`–`0044`; no new claim or baseline
   is accepted by the release.
+
+## 5. Outcome and supersession
+
+- PR #1822 was merged as `3680a953310901178977d3afde5fbaac07e03be7`; main CI
+  passed on that commit; annotated tag `v2.4.0` was created and pushed.
+- Release workflow run `51022199179` failed: the Windows CLI test
+  `run_export_prints_markdown_and_csv_from_the_published_report` compared the
+  shell's LF Markdown output against a CRLF checkout fixture, and the composed
+  tier failed because `tools/verify.sh` uploaded a config without the required
+  `X-QuantRule-Client-Contract` header (`409 client.contract_mismatch`). The
+  image job stopped before pushing an image or publishing a GitHub release.
+- The immutable `v2.4.0` tag is retained, the release note is marked Withdrawn,
+  and `v2.4.1` supersedes it with the fixture/tooling fixes.

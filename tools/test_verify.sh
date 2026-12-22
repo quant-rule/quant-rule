@@ -85,5 +85,10 @@ if PATH="$work/bin:$PATH" QR_FAKE_CURL_LOG="$work/curl.log" QUANTRULE_SHELL=/bin
 fi
 grep -q -- "Authorization: Bearer test-token" "$work/curl.log" \
   || fail "curl did not receive the bearer token"
+contract_hash="$(grep -oE 'sha256:[0-9a-f]{64}' \
+  "$root/crates/quantrule-api/src/client_contract_hash.rs" | head -n 1)"
+[ -n "$contract_hash" ] || fail "cannot read the generated client contract hash"
+grep -q -- "X-QuantRule-Client-Contract: $contract_hash" "$work/curl.log" \
+  || fail "curl did not receive the generated client contract header"
 
 printf 'verify self-test ok\n'

@@ -80,6 +80,10 @@ fail() {
   exit 1
 }
 
+contract_hash="$(grep -oE 'sha256:[0-9a-f]{64}' \
+  "$root/crates/quantrule-api/src/client_contract_hash.rs" 2>/dev/null | head -n 1 || true)"
+[ -n "$contract_hash" ] || fail 'cannot read the generated client contract hash'
+
 wait_health() {
   local attempt
   for attempt in $(seq 1 60); do
@@ -149,7 +153,7 @@ step 'cataloguing the repository config and sealing a hypothesis'
 "$shell_bin" config list > "$work/configs.txt"
 config_id=$(awk '$2 == "name=examples/verify-mini/run.json" { print $1; exit }' "$work/configs.txt")
 [ -n "$config_id" ] || fail 'the verify-mini run config is not in the catalog'
-curl -fsS -X POST -H 'X-QuantRule-Profile: default' \
+curl -fsS -X POST -H "X-QuantRule-Client-Contract: $contract_hash" -H 'X-QuantRule-Profile: default' \
   -H 'content-type: application/json' \
   --data "{\"premise\":\"backup round trip preserves the record\",\"rule\":\"config/examples/verify-mini/run.json\",\"dataset\":\"$data_version\",\"costs\":{\"spread_bps\":0.0,\"commission_bps\":0.0,\"slippage_bps\":2.0},\"split\":{\"development\":{\"name\":\"backup_dev\",\"start\":1704067200,\"end\":1704153600},\"validation\":{\"name\":\"backup_validation\",\"start\":1704153600,\"end\":1704240000}},\"criteria\":\"the record survives a backup round trip\"}" \
   "$api/hypotheses" >/dev/null
@@ -445,7 +449,7 @@ verify_run
 fingerprint=$(backup_compose exec -T postgres psql -qAt -U "$postgres_user" -d "$evidence_db" \
   -c 'SELECT fingerprint FROM research.hypotheses LIMIT 1')
 [ -n "$fingerprint" ] || fail 'the restored hypothesis row is missing'
-curl -fsS -H 'X-QuantRule-Profile: default' "$api/hypotheses/$fingerprint" |
+curl -fsS -H "X-QuantRule-Client-Contract: $contract_hash" -H 'X-QuantRule-Profile: default' "$api/hypotheses/$fingerprint" |
   grep -q 'backup round trip preserves the record' ||
   fail 'the restored hypothesis is not readable through the gateway'
 

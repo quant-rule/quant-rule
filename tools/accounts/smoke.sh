@@ -40,6 +40,15 @@ esac
 command -v jq >/dev/null || { echo "smoke: jq is required" >&2; exit 1; }
 
 api=$(jq -r '.api_url' "$manifest")
+contract_hash="$(grep -oE 'sha256:[0-9a-f]{64}' \
+  "$root/crates/quantrule-api/src/client_contract_hash.rs" 2>/dev/null | head -n 1 || true)"
+if [ -z "$contract_hash" ]; then
+  echo "smoke: cannot read the generated client contract hash" >&2
+  exit 1
+fi
+api_curl() {
+  curl -H "X-QuantRule-Client-Contract: $contract_hash" "$@"
+}
 token_of() {
   local file
   file=$(jq -r --arg slug "$1" '.users[] | select(.slug == $slug) | .session' "$manifest")
@@ -64,7 +73,7 @@ check() {
 
 get_status() {
   local token="$1" profile="$2" path="$3"
-  curl -sS --max-time 10 -o /dev/null -w '%{http_code}' \
+  api_curl -sS --max-time 10 -o /dev/null -w '%{http_code}' \
     -H "Authorization: Bearer $token" -H "X-QuantRule-Profile: $profile" \
     "$api$path"
 }
@@ -83,7 +92,7 @@ agent_profile=$(profile_of agent-1)
 for slug in alice bob carol legacy agent-1; do
   token=$(token_of "$slug")
   expected=$(profile_of "$slug")
-  body=$(curl -fsS --max-time 10 -H "Authorization: Bearer $token" "$api/profiles")
+  body=$(api_curl -fsS --max-time 10 -H "Authorization: Bearer $token" "$api/profiles")
   if printf '%s' "$body" | jq -e --arg id "$expected" 'any(.[]; .profile_id == $id)' >/dev/null; then
     printf '  PASS  %s sees %s\n' "$slug" "$expected"
     pass=$((pass + 1))
@@ -108,7 +117,7 @@ check "carol cannot open alice's profile" "$(get_status "$carol" "$alice_profile
 check "alice cannot open bob's profile" "$(get_status "$alice" "$bob_profile" "/catalog/datasets")" "404"
 
 # 3. Legacy default is visible only to the legacy owner.
-legacy_body=$(curl -fsS --max-time 10 -H "Authorization: Bearer $legacy" "$api/profiles")
+legacy_body=$(api_curl -fsS --max-time 10 -H "Authorization: Bearer $legacy" "$api/profiles")
 if printf '%s' "$legacy_body" | jq -e 'any(.[]; .profile_id == "default")' >/dev/null; then
   printf '  PASS  legacy owns default\n'
   pass=$((pass + 1))
@@ -118,7 +127,7 @@ else
 fi
 for slug in alice bob carol agent-1; do
   token=$(token_of "$slug")
-  if curl -fsS -H "Authorization: Bearer $token" "$api/profiles" | jq -e 'any(.[]; .profile_id == "default")' >/dev/null; then
+  if api_curl -fsS -H "Authorization: Bearer $token" "$api/profiles" | jq -e 'any(.[]; .profile_id == "default")' >/dev/null; then
     printf '  FAIL  %s sees default\n' "$slug"
     fail=$((fail + 1))
   else
@@ -139,13 +148,13 @@ else
 fi
 
 # 5. A fresh token is accepted and then refused after revocation.
-new_token=$(curl -fsS --max-time 10 -H "Authorization: Bearer $agent" \
+new_token=$(api_curl -fsS --max-time 10 -H "Authorization: Bearer $agent" \
   -H 'content-type: application/json' -d '{"name":"smoke-token","expires_in_days":1}' \
   "$api/auth/tokens")
 raw=$(printf '%s' "$new_token" | jq -r '.token')
 id=$(printf '%s' "$new_token" | jq -r '.session.session_id')
 check "fresh agent token is accepted" "$(get_status "$raw" "$agent_profile" "/profiles")" "200"
-curl -fsS --max-time 10 -o /dev/null -X DELETE -H "Authorization: Bearer $agent" "$api/auth/tokens/$id"
+api_curl -fsS --max-time 10 -o /dev/null -X DELETE -H "Authorization: Bearer $agent" "$api/auth/tokens/$id"
 check "revoked agent token is refused" "$(get_status "$raw" "$agent_profile" "/profiles")" "401"
 
 echo "smoke: $pass passed, $fail failed"

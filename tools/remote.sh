@@ -57,6 +57,9 @@ esac
 
 command -v docker >/dev/null 2>&1 || die 'docker is required'
 command -v curl >/dev/null 2>&1 || die 'curl is required to check /health and the token'
+contract_hash="$(grep -oE 'sha256:[0-9a-f]{64}' \
+  "$root/crates/quantrule-api/src/client_contract_hash.rs" 2>/dev/null | head -n 1 || true)"
+[ -n "$contract_hash" ] || die 'cannot read the generated client contract hash'
 
 read -r -a compose_command <<< "${COMPOSE:-docker compose}"
 secrets_dir="${QR_SECRETS_DIR:-$root/secrets}"
@@ -161,7 +164,8 @@ curl -fsS --max-time 10 "$url/version" | grep -q "\"image_digest\":\"$digest\"" 
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-status=$(curl -sS --max-time 10 -o "$work/body" -D "$work/headers" -w '%{http_code}' "$url/profiles") ||
+status=$(curl -sS --max-time 10 -o "$work/body" -D "$work/headers" -w '%{http_code}' \
+  -H "X-QuantRule-Client-Contract: $contract_hash" "$url/profiles") ||
   die "cannot reach $url/profiles"
 [ "$status" = 401 ] || die "a request without a token returned $status, expected 401"
 grep -qi '^www-authenticate: Bearer' "$work/headers" ||
@@ -169,13 +173,13 @@ grep -qi '^www-authenticate: Bearer' "$work/headers" ||
 grep -q 'auth.unauthorized' "$work/body" ||
   die 'the 401 response does not carry auth.unauthorized'
 
-status=$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer wrong-token' "$url/profiles") ||
+status=$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -H "X-QuantRule-Client-Contract: $contract_hash" -H 'Authorization: Bearer wrong-token' "$url/profiles") ||
   die "cannot reach $url/profiles with a wrong token"
 [ "$status" = 401 ] || die "a wrong token returned $status, expected 401"
 
 status=0
 for _ in $(seq 1 10); do
-  status=$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" "$url/profiles") ||
+  status=$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -H "X-QuantRule-Client-Contract: $contract_hash" -H "Authorization: Bearer $token" "$url/profiles") ||
     die "cannot reach $url/profiles with the token"
   [ "$status" = 200 ] && break
   sleep 1
@@ -192,8 +196,8 @@ printf '\nBearer token (printed once; keep it out of git and logs):\n'
 printf '  %s\n' "$token"
 printf '\nAPI usage:\n'
 printf '  export QUANTRULE_TOKEN=%q\n' "$token"
-printf '  curl -fsS -H "Authorization: Bearer $QUANTRULE_TOKEN" %s/profiles\n' "$url"
-printf '  curl -fsS -H "Authorization: Bearer $QUANTRULE_TOKEN" -H "X-QuantRule-Profile: default" %s/catalog/datasets\n' "$url"
+printf '  curl -fsS -H "Authorization: Bearer $QUANTRULE_TOKEN" -H "X-QuantRule-Client-Contract: %s" %s/profiles\n' "$contract_hash" "$url"
+printf '  curl -fsS -H "Authorization: Bearer $QUANTRULE_TOKEN" -H "X-QuantRule-Client-Contract: %s" -H "X-QuantRule-Profile: default" %s/catalog/datasets\n' "$contract_hash" "$url"
 printf '\nRotation: export QR_BEARER_TOKEN from tools/token.sh and run make remote again,\n'
 printf 'or replace the host file, copy it into the gateway, and send SIGHUP:\n'
 printf '  %s\n' "$secrets_dir/bearer_token"
