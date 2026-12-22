@@ -32,4 +32,4 @@ Run campaign 5 of the 2026-12-22 whole-project refactor assessment: split the fi
 - The five panels already have broad component coverage in the browser tests and dedicated e2e suites; each cycle is verified against those before moving to the next panel.
 - All five panels now sit below 600 lines (468/463/580/553/565), and the five affected e2e suites passed as a single run after fixing a local test-run race where a parallel plain browser build overwrote the fixture build.
 - `PacksPanel` uses class controllers in `packsPanel.svelte.ts`; Svelte 5 class `$state` fields must be declared before `$derived` fields that read them. `SimulationChart` uses a closure-based mark session so props stay reactive via getters, and `RunsPanel` uses two small controllers for reports and bulk actions without moving the bound table/poll/cancel markup.
-- All 12 assessment findings have now been implemented across five merged-or-review campaigns; the without-old-assessments whole-project refactor assessment has no remaining `Open` finding after PR merge.
+- All 12 assessment findings are now `Refactored` pending independent verification across five campaigns; none remain `Open`.
