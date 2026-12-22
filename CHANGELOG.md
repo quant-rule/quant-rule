@@ -13,10 +13,12 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v2.3.0`. See
+> and records the version it was prepared as. The current tag is `v2.4.0`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
+
+## [2.4.0] - 2026-12-22
 
 ### Security
 
@@ -61,6 +63,7 @@ history is in Git and the pull requests.
 - Whole-project refactor campaign 3: documented the remaining lint allowances, moved the service client configuration-error mapping into `quantrule-runtime`, and replaced the duplicated browser store generation/reset/stale-response guard with one scoped-store helper. No command, artifact, startup error, schema, or browser behavior changed.
 - Whole-project refactor campaign 4: shared the Model, Strategy, and Portfolio stage-panel scaffold, split the worker and simulation test support modules by concern, and moved the remaining inline test tails to sibling test modules. No command, selector, text, artifact, fixture, schema, or browser behavior changed.
 - Whole-project refactor campaign 5: split the Configs, Packs, SimulationChart, RunDetail, and Runs panels into focused child components and controllers, with every panel below 600 lines. No command, route, request, selector, text, fixture, schema, or browser behavior changed.
+- The workspace, web package, client contract, generated contract hash, and model-service version-string oracle advance to `2.4.0`; `model:price-core@2026-12-13` and `MODEL-2026-12-15-01` remain frozen.
 
 ## [2.3.0] - 2026-12-21
 
