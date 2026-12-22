@@ -145,6 +145,8 @@ pub fn model_bundle_with_spec(
     )
 }
 
+// The arguments are the independent bundle inputs; grouping them would add a
+// wrapper that enforces no invariant.
 #[allow(clippy::too_many_arguments)]
 fn model_bundle_with(
     config: &RunConfig,
@@ -444,6 +446,8 @@ fn candidate_model_line(config: &RunConfig) -> Option<&'static str> {
 /// Write a domain-model artifact containing only its bound outputs and owned
 /// events. Runtime provenance records ownership and dependencies, never
 /// validation grades or acceptance state.
+// The arguments are the independent bundle inputs; grouping them would add a
+// wrapper that enforces no invariant.
 #[allow(clippy::too_many_arguments)]
 fn domain_model_bundle(
     config: &RunConfig,
@@ -634,6 +638,8 @@ fn domain_model_bundle(
     })
 }
 
+// The arguments are the independent bundle inputs; grouping them would add a
+// wrapper that enforces no invariant.
 #[allow(clippy::too_many_arguments)]
 fn cross_asset_model_bundle(
     config: &RunConfig,

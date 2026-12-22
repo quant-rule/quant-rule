@@ -501,6 +501,8 @@ fn rsi_zone_change(
     ));
 }
 
+// The arguments mirror the event-record fields one-for-one; grouping them would
+// add an allocation or a second mapping without removing a real invariant.
 #[allow(clippy::too_many_arguments)]
 fn signal_event(
     event_code: u16,

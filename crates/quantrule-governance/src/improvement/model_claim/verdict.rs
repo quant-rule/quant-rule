@@ -118,6 +118,8 @@ pub(super) fn corrected_contrast_bounds(
     (Some(value - margin), Some(value + margin))
 }
 
+// The arguments are independent precomputed statistics passed by the caller;
+// grouping them would add a container with no invariant.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn verdict_for_campaign(
     claim: &Claim,

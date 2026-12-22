@@ -168,6 +168,8 @@ impl CanonicalMetadata {
     ///
     /// Returns [`MetadataError`] when a required field is empty, the interval
     /// is zero, or the convention/policy token is invalid.
+    // The constructor mirrors the metadata fields one-for-one; a builder would
+    // add a parallel type without enforcing a new invariant.
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         instrument_id: &str,

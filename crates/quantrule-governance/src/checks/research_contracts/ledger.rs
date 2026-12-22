@@ -354,6 +354,8 @@ fn check_prior_coverage(
     }
 }
 
+// The checker threads the prior-cell state and diagnostics through one ledger
+// pass; grouping them would add a wrapper with no domain meaning.
 #[allow(clippy::too_many_arguments)]
 fn check_prior_entry(
     path: &Path,

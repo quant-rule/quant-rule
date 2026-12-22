@@ -31,6 +31,8 @@ macro_rules! json_value {
 }
 
 /// Create one v3 pre-registration.
+// The arguments mirror the CLI options one-for-one; grouping them into a
+// synthetic struct would add a parallel type without an invariant.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn research_create(
     client: &Client,
@@ -73,6 +75,8 @@ pub(crate) fn research_create(
 }
 
 /// Validate one pre-registration without creating it.
+// The arguments mirror the CLI options one-for-one; grouping them into a
+// synthetic struct would add a parallel type without an invariant.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn research_validate(
     client: &Client,
@@ -127,6 +131,8 @@ fn confirm_holdout_guard(
     Ok(())
 }
 
+// The builder mirrors the create-request fields one-for-one; a wrapper struct
+// would add a parallel type without an invariant.
 #[allow(clippy::too_many_arguments)]
 fn create_request(
     tier: ImprovementTier,

@@ -5,7 +5,8 @@
 /// Reproduces CPython's Wichura AS241 implementation, which the recorded
 /// evaluators used for their Bonferroni and validation z-scores.
 #[must_use]
-#[allow(clippy::excessive_precision)] // The published rational coefficients are kept verbatim.
+// The published rational coefficients are kept verbatim.
+#[allow(clippy::excessive_precision)]
 pub fn inverse_normal_cdf(probability: f64) -> f64 {
     if probability <= 0.0 {
         return f64::NEG_INFINITY;

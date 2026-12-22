@@ -5,6 +5,8 @@ use super::{Candle, ExtendedConfig, Readings};
 use crate::kernel::sign;
 use crate::scope::ComputeScope;
 
+// The return tuple mirrors the ten published participation series one-for-one;
+// a named wrapper would not reduce the mapping or enforce an invariant.
 #[allow(clippy::type_complexity)]
 pub(super) fn participation_series(
     candles: &[Candle],

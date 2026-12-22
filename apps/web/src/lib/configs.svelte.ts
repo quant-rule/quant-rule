@@ -1,4 +1,5 @@
 import { call, errorText } from "./api";
+import { createScopedStore } from "./scopedStore";
 import type { ConfigSummary, Digest, SubmitRunResponse } from "./types";
 
 /** What the Configs screen knows. */
@@ -10,7 +11,7 @@ export interface Configs {
   lastRun: Digest | null;
 }
 
-let current = $state<Configs>({
+const initial = (): Configs => ({
   items: [],
   loading: false,
   error: null,
@@ -18,38 +19,37 @@ let current = $state<Configs>({
   lastRun: null,
 });
 
-/** A counter that makes an in-flight read from a previous profile stale. */
-let generation = 0;
+let current = $state<Configs>(initial());
+const scoped = createScopedStore(
+  () => current,
+  (next) => {
+    current = next;
+  },
+  initial,
+);
 
 /** Drop every row; the next read belongs to the active profile. */
 export function reset(): void {
-  generation += 1;
-  current = {
-    items: [],
-    loading: false,
-    error: null,
-    submitting: null,
-    lastRun: null,
-  };
+  scoped.reset();
 }
 
 /** Read the current configs state. */
 export function configs(): Configs {
-  return current;
+  return scoped.read();
 }
 
 /** Read the server's config catalog. */
 export async function load(): Promise<void> {
-  const at = generation;
+  const at = scoped.begin();
   current = { ...current, loading: current.items.length === 0, error: null };
   try {
     const items = await call<ConfigSummary[]>("/catalog/configs");
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = { ...current, items, loading: false, error: null };
   } catch (error) {
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = { ...current, items: [], loading: false, error: errorText(error) };
@@ -62,7 +62,7 @@ export async function submit(
   dataVersion: Digest,
   modelArtifactId: Digest | null = null,
 ): Promise<void> {
-  const at = generation;
+  const at = scoped.begin();
   current = { ...current, submitting: configId, error: null, lastRun: null };
   try {
     const response = await call<SubmitRunResponse>("/runs", {
@@ -75,12 +75,12 @@ export async function submit(
           : { model_artifact_id: modelArtifactId }),
       }),
     });
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = { ...current, submitting: null, lastRun: response.run_id };
   } catch (error) {
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = { ...current, submitting: null, error: errorText(error) };

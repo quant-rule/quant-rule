@@ -28,7 +28,8 @@ use quantrule_runtime::metrics::{self, Metrics};
 use quantrule_runtime::queue::QueueKind;
 use quantrule_runtime::request_id::RequestIds;
 use quantrule_runtime::{
-    Config, Drain, HealthRegistry, RuntimeError, Shutdown, logging, watch_signal,
+    Config, Drain, HealthRegistry, RuntimeError, Shutdown, client_config_error, logging,
+    watch_signal,
 };
 
 #[tokio::main]
@@ -125,21 +126,21 @@ async fn main() -> Result<(), RuntimeError> {
     };
 
     let data_upstream = HttpServiceClient::from_env(Service::Data)
-        .map_err(|error| service_config_error(Service::Data, error))?
+        .map_err(client_config_error)?
         .with_retry(metrics.clone(), shutdown.clone());
     let data: Arc<dyn DataClient> = Arc::new(data_upstream.clone());
     let data_upstream = Arc::new(data_upstream);
     let model_upstream = HttpServiceClient::from_env(Service::Model)
-        .map_err(|error| service_config_error(Service::Model, error))?
+        .map_err(client_config_error)?
         .with_retry(metrics.clone(), shutdown.clone());
     let evidence_upstream = Arc::new(
         HttpServiceClient::from_env(Service::Evidence)
-            .map_err(|error| service_config_error(Service::Evidence, error))?
+            .map_err(client_config_error)?
             .with_retry(metrics.clone(), shutdown.clone()),
     );
     let simulation_upstream = Arc::new(
         HttpServiceClient::from_env(Service::Simulation)
-            .map_err(|error| service_config_error(Service::Simulation, error))?
+            .map_err(client_config_error)?
             .with_retry(metrics.clone(), shutdown.clone()),
     );
     // The strategy service is the seventh unit. A v2 profile does not deploy it
@@ -149,7 +150,7 @@ async fn main() -> Result<(), RuntimeError> {
             client.with_retry(metrics.clone(), shutdown.clone()),
         )),
         Err(ClientError::Unconfigured { .. }) => None,
-        Err(error) => return Err(service_config_error(Service::Strategy, error)),
+        Err(error) => return Err(client_config_error(error)),
     };
 
     let state = Arc::new(AppState::with_observability(
@@ -206,17 +207,4 @@ async fn main() -> Result<(), RuntimeError> {
     std::mem::drop(watch_signal(trigger));
     tracing::info!(bind = %config.bind, "starting gateway");
     server::serve(&config, state).await
-}
-
-/// Name the missing or invalid `QR_*_URL` at startup.
-fn service_config_error(service: Service, error: ClientError) -> RuntimeError {
-    let name = service.url_variable();
-    RuntimeError::Config(match error {
-        ClientError::Unconfigured { .. } => ConfigError::Missing { name },
-        _ => ConfigError::Invalid {
-            name,
-            value: "<invalid>".to_owned(),
-            reason: "must be an absolute HTTP URL",
-        },
-    })
 }

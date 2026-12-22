@@ -323,6 +323,8 @@ mod tests {
         );
     }
 
+    // The helper takes each expected event field explicitly so a failure names
+    // the mismatched field; grouping them would hide which field is asserted.
     #[allow(clippy::too_many_arguments)]
     fn assert_record(
         event: &EventRecord,

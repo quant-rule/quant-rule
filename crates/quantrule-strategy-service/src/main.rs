@@ -11,15 +11,13 @@ use std::sync::Arc;
 use quantrule_runtime::adapters::ObjectStore;
 use quantrule_runtime::backends::Objects;
 use quantrule_runtime::client::{
-    ArtifactClient, ClientError, EvidenceClient, HttpServiceClient, ModelClient, PackClient,
-    Service,
+    ArtifactClient, EvidenceClient, HttpServiceClient, ModelClient, PackClient, Service,
 };
-use quantrule_runtime::config::ConfigError;
 use quantrule_runtime::metrics::{self, Metrics};
 use quantrule_runtime::request_id::RequestIds;
 use quantrule_runtime::{
-    Config, Drain, HealthRegistry, RuntimeError, Shutdown, logging, observability, serve_config,
-    watch_signal,
+    Config, Drain, HealthRegistry, RuntimeError, Shutdown, client_config_error, logging,
+    observability, serve_config, watch_signal,
 };
 use quantrule_strategy_service::{StrategyServices, StrategyState};
 
@@ -51,13 +49,13 @@ async fn main() -> Result<(), RuntimeError> {
     });
 
     let data = HttpServiceClient::from_env(Service::Data)
-        .map_err(data_config_error)?
+        .map_err(client_config_error)?
         .with_retry(metrics.clone(), shutdown.clone());
     let model = HttpServiceClient::from_env(Service::Model)
-        .map_err(data_config_error)?
+        .map_err(client_config_error)?
         .with_retry(metrics.clone(), shutdown.clone());
     let evidence = HttpServiceClient::from_env(Service::Evidence)
-        .map_err(data_config_error)?
+        .map_err(client_config_error)?
         .with_retry(metrics.clone(), shutdown);
     register_health(&mut health, data.clone(), model.clone(), evidence.clone());
     let packs: Arc<dyn PackClient> = Arc::new(data.clone());
@@ -116,28 +114,6 @@ fn register_health(
     quantrule_runtime::health::register_upstream(health, "data", data, Service::Data);
     quantrule_runtime::health::register_upstream(health, "model", model, Service::Model);
     quantrule_runtime::health::register_upstream(health, "evidence", evidence, Service::Evidence);
-}
-
-/// Name the missing or invalid service URL at startup.
-fn data_config_error(error: ClientError) -> RuntimeError {
-    let service = match &error {
-        ClientError::Unconfigured { service }
-        | ClientError::Unreachable { service, .. }
-        | ClientError::Timeout { service }
-        | ClientError::Status { service, .. }
-        | ClientError::InvalidResponse { service, .. }
-        | ClientError::InvalidBase { service, .. }
-        | ClientError::Interrupted { service } => *service,
-    };
-    let name = service.url_variable();
-    RuntimeError::Config(match error {
-        ClientError::Unconfigured { .. } => ConfigError::Missing { name },
-        _ => ConfigError::Invalid {
-            name,
-            value: "<invalid>".to_owned(),
-            reason: "must be an absolute HTTP URL",
-        },
-    })
 }
 
 #[cfg(test)]

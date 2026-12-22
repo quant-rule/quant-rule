@@ -31,7 +31,7 @@ pub mod shutdown;
 pub mod temp;
 
 pub use config::Config;
-pub use error::RuntimeError;
+pub use error::{RuntimeError, client_config_error};
 pub use health::HealthRegistry;
 pub use serve::{serve, serve_config, serve_on};
 pub use shutdown::{Drain, Shutdown, ShutdownTrigger, watch_signal};

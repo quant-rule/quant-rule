@@ -1,4 +1,5 @@
 import { call, errorText, uploadDataset } from "./api";
+import { createScopedStore } from "./scopedStore";
 import type { DatasetSummary, QualityReport } from "./types";
 
 /** What the Datasets screen knows. */
@@ -10,7 +11,7 @@ export interface Datasets {
   lastQuality: QualityReport | null;
 }
 
-let current = $state<Datasets>({
+const initial = (): Datasets => ({
   items: [],
   loading: false,
   uploading: false,
@@ -18,38 +19,37 @@ let current = $state<Datasets>({
   lastQuality: null,
 });
 
-/** A counter that makes an in-flight read from a previous profile stale. */
-let generation = 0;
+let current = $state<Datasets>(initial());
+const scoped = createScopedStore(
+  () => current,
+  (next) => {
+    current = next;
+  },
+  initial,
+);
 
 /** Drop every row; the next read belongs to the active profile. */
 export function reset(): void {
-  generation += 1;
-  current = {
-    items: [],
-    loading: false,
-    uploading: false,
-    error: null,
-    lastQuality: null,
-  };
+  scoped.reset();
 }
 
 /** Read the current datasets state. */
 export function datasets(): Datasets {
-  return current;
+  return scoped.read();
 }
 
 /** Load the profile's datasets. A failure shows the code and drops stale rows. */
 export async function load(): Promise<void> {
-  const at = generation;
+  const at = scoped.begin();
   current = { ...current, loading: true, error: null, lastQuality: null };
   try {
     const items = await call<DatasetSummary[]>("/catalog/datasets");
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = { ...current, items, loading: false };
   } catch (error) {
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = { ...current, items: [], loading: false, error: errorText(error) };
@@ -58,21 +58,21 @@ export async function load(): Promise<void> {
 
 /** Upload one CSV, then reload the list so the server's record is what shows. */
 export async function upload(file: File, tolerant = false, name = ""): Promise<void> {
-  const at = generation;
+  const at = scoped.begin();
   current = { ...current, uploading: true, error: null, lastQuality: null };
   try {
     const record = await uploadDataset(file, { tolerant, name });
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = { ...current, uploading: false };
     await load();
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = { ...current, lastQuality: record.quality };
   } catch (error) {
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = { ...current, uploading: false, error: errorText(error) };

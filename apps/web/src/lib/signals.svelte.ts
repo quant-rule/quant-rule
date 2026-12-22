@@ -1,4 +1,5 @@
 import { ApiError, errorText } from "./api";
+import { createScopedStore } from "./scopedStore";
 import {
   createSignal,
   DEFAULT_SIGNAL_LIMIT,
@@ -37,20 +38,25 @@ const EMPTY: Signals = {
   limit: DEFAULT_SIGNAL_LIMIT,
 };
 
-let current = $state<Signals>({ ...EMPTY });
+const initial = (): Signals => ({ ...EMPTY });
 
-/** A counter that makes an in-flight read from a previous profile stale. */
-let generation = 0;
+let current = $state<Signals>(initial());
+const scoped = createScopedStore(
+  () => current,
+  (next) => {
+    current = next;
+  },
+  initial,
+);
 
 /** Drop every row and the open detail; the next read belongs to the active profile. */
 export function reset(): void {
-  generation += 1;
-  current = { ...EMPTY };
+  scoped.reset();
 }
 
 /** Read the current signals state. */
 export function signals(): Signals {
-  return current;
+  return scoped.read();
 }
 
 /**
@@ -71,16 +77,16 @@ export function setLimit(limit: number): void {
 
 /** Read the profile's signal metadata. */
 export async function load(): Promise<void> {
-  const at = generation;
+  const at = scoped.begin();
   current = { ...current, loading: current.items.length === 0, error: null };
   try {
     const items = await listSignals(current.limit);
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = { ...current, items, loading: false, error: null };
   } catch (error) {
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = { ...current, items: [], loading: false, error: errorText(error) };
@@ -89,16 +95,16 @@ export async function load(): Promise<void> {
 
 /** Read one signal record. */
 export async function select(signalId: string): Promise<void> {
-  const at = generation;
+  const at = scoped.begin();
   current = { ...current, selected: signalId, detailLoading: true, error: null };
   try {
     const detail = await fetchSignal(signalId);
-    if (at !== generation || current.selected !== signalId) {
+    if (!scoped.isCurrent(at) || current.selected !== signalId) {
       return;
     }
     current = { ...current, detail, detailLoading: false };
   } catch (error) {
-    if (at !== generation || current.selected !== signalId) {
+    if (!scoped.isCurrent(at) || current.selected !== signalId) {
       return;
     }
     current = { ...current, detail: null, detailLoading: false, error: errorText(error) };
@@ -113,11 +119,11 @@ export async function select(signalId: string): Promise<void> {
  * states it; every other failure keeps its stable code.
  */
 export async function create(request: SignalRequest): Promise<void> {
-  const at = generation;
+  const at = scoped.begin();
   current = { ...current, creating: true, created: null, error: null };
   try {
     const created = await createSignal(request);
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = {
@@ -129,7 +135,7 @@ export async function create(request: SignalRequest): Promise<void> {
     };
     await load();
   } catch (error) {
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     if (

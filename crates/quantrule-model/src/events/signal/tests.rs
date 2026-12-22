@@ -36,6 +36,8 @@ fn none(len: usize) -> Vec<Option<f64>> {
     vec![None; len]
 }
 
+// The helper takes each reading field explicitly so a failure names the
+// missing or mismatched series; grouping them would hide which field is set.
 #[allow(clippy::too_many_arguments)]
 fn readings_with(
     candles: &[Candle],
