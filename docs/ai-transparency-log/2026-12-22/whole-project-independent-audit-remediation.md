@@ -11,14 +11,17 @@ The human approved proceeding after the independent read-only audit and then
 approved the remediation plan with `aproved proceed`. The work implements the
 ten findings in the audit record without changing any trading hypothesis, model
 formula, strategy rule, data version, release, deployment, or unrelated
-behavior. The human approved committing the reviewed changes on 2026-12-22;
-that single remediation commit is authorized in the existing audit worktree
-`quant-rule--whole-project-audit` on `docs/whole-project-audit`. After being
-shown that the workstreams share contract files and were not split into
-per-workstream branches, the human approved proceeding with the commit in that
-worktree. Pushes, PRs, merges, releases, and destructive Git operations were not
-authorized and were not performed. No new dependency, architecture boundary, or
-schema change beyond the baseline seed migration was introduced.
+behavior. The human approved committing the reviewed changes on 2026-12-22 in
+the existing audit worktree `quant-rule--whole-project-audit` on
+`docs/whole-project-audit` after being shown that the workstreams share
+contract files and were not split into per-workstream branches. Later human
+gates approved pushing and opening PR #1813, merging it, clean-up, and updating
+the closure records. The remediation commit is `4e3b1534`, the help visual
+baseline refresh is `4f1c30d0`, and PR #1813 merged into `main` as `e644c683`.
+The worktree was removed and its local/remote branches were deleted after
+`qr-governance worktree check` reported clean. No release tag or deployment was
+performed and no new dependency, architecture boundary, or schema change beyond
+the baseline seed migration was introduced.
 
 ## Proposed work versus implemented work
 
@@ -53,11 +56,15 @@ Implemented from the approved plan:
   validity, and expires it when the window ends. Bracket state tracks each leg
   independently so already rejected order ids are not emitted again.
 
-Planned work not performed: push, separate fix branches/worktrees per
-workstream, issues, PRs, board updates, merge, release tag, deployment, and
-cleanup. The authorized remediation commit is the only Git operation performed.
-No audit finding was moved to `Fixed` because `Fixed` requires a merge; the
-audit document is `Published` and findings remain `In progress`.
+Git closure completed after the implementation log: PR #1813 CI checks all
+passed (`plan_and_check`, `rust`, `web`, `web-e2e`, `web-cross-browser`, `Gate`);
+the help visual baseline follow-up fixed the one screenshot mismatch (Chromium
+E2E locally 187 passed, 1 skipped); PR #1813 merged at `e644c683`; cleanup
+removed the task worktree and local/remote branches. No issue or board item
+existed, no separate fix branches per workstream were created, and no release
+tag or deployment was performed. Post-merge closure records moved all ten audit
+findings to `Verified` through a disclosed sequential same-agent Improvement
+Verifier pass, not an independent verifier.
 
 ## Verification and evidence
 
@@ -77,6 +84,12 @@ audit document is `Published` and findings remain `In progress`.
   workspace clippy/doc/fmt/contract/help/documentation/governance checks passed;
   svelte-check 0 errors and 0 warnings; browser 351 tests passed; simulation
   `port_parity` 6 passed.
+- PR #1813 remote CI: `plan_and_check`, `rust`, `web`, `web-e2e`,
+  `web-cross-browser`, and `Gate` all passed; local Chromium E2E passed 187
+  tests with 1 skipped after refreshing the help visual snapshots.
+- Post-merge cleanup: generated ignored directories removed, `qr-governance
+  worktree check` returned `status: clean`, then the worktree and local/remote
+  `docs/whole-project-audit` branch were removed; `main` clean at `e644c683`.
 - Postgres-only tests (including the updated Postgres research-ledger
   conformance and migration idempotency path) are compiled but ignored without
   `QR_TEST_DATABASE_URL`; no live database or Compose stack was run. This is a
@@ -86,10 +99,11 @@ audit document is `Published` and findings remain `In progress`.
 
 Quant Researcher/Quant Developer semantics for baseline, research metric,
 simulation, ELPM, and bracket changes; Security and Privacy Reviewer for the
-auth limiter; Quant Validator for simulation/model/backtest behavior; and Code
-Reviewer for the full diff were performed as **sequential same-agent passes**.
-They were not independent agents or independent model judgments. The final
-human review and merge acceptance remain with the human.
+auth limiter; Quant Validator for simulation/model/backtest behavior; Code
+Reviewer for the full diff; and Improvement Verifier for post-merge closure
+records were performed as **sequential same-agent passes**. They were not
+independent agents or independent model judgments. The human reviewed and
+authorized the commit, push, PR, merge, cleanup, and closure records.
 
 ## Learning
 
