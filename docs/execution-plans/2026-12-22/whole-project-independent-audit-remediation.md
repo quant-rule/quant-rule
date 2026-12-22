@@ -1,6 +1,6 @@
 # Whole-Project Independent Audit Remediation
 
-- Status: In Review
+- Status: Verified
 - Date: 2026-12-22 (UTC)
 - Issue: none assigned; audit record `docs/audits/2026-12-21/whole-project-independent-audit.md`
 - Claim type: Behaviour Claim
@@ -17,13 +17,13 @@ lockout, and aligns CLI and metric documentation with their contracts.
 
 ## Current state
 
-- Baseline commit: `main` at `74b64d8a`; audit worktree
-  `quant-rule--whole-project-audit` on `docs/whole-project-audit` holds the
-  audit/plan records and the implementation changes. The human approved the
-  commit gate on 2026-12-22, authorizing the remediation commit on this branch;
-  the workstreams share contract files and are committed together after the
-  approved review presented the uncommitted state. Push, PR, merge, release,
-  and destructive Git operations remain unauthorized and not performed.
+- Baseline commit: `main` at `74b64d8a`; the remediation was committed in the
+  audit worktree `quant-rule--whole-project-audit` on `docs/whole-project-audit`,
+  pushed, and merged into `main` as PR #1813 (merge commit `e644c683`). The
+  post-merge cleanup cleared generated ignored build directories, passed
+  `qr-governance worktree check`, removed that worktree, and deleted its local
+  and remote branches. Closure records are updated on a docs-only follow-up
+  branch; no release or deployment was performed.
 - Findings:
   - `AUD-2026-12-21-01`: accepted improvement baselines set `model_version: None`
     and the Postgres decision insert omits `model_version`.
@@ -48,8 +48,9 @@ lockout, and aligns CLI and metric documentation with their contracts.
 - Targeted package tests, contract regeneration/check, formatting/clippy/doc,
   `qr-governance check --all`, and `tools/gate.sh` passed (observed results in
   the verification table); Postgres-only suites remain ignored without
-  `QR_TEST_DATABASE_URL`. The human approved committing the reviewed changes on
-  2026-12-22; push, PR, and merge remain pending.
+  `QR_TEST_DATABASE_URL`. PR #1813 CI checks all passed, including `rust`,
+  `web`, `web-e2e`, `web-cross-browser`, and `Gate`; local Chromium E2E passed
+  187 tests with 1 skipped after refreshing the help visual baseline.
 
 ## Scope
 
@@ -226,8 +227,8 @@ authorizes commits/PRs.
 | V6 | Phase 4 / `AUD-05`,`AUD-10` simulation | Confirmation bar delay >1 and equal-mean ties behave per contract | `cargo test -p quantrule-simulation` | Simulation and PORT-001 tests pass | Simulation 94 unit tests passed including confirmation-bar pass/fail and tie-order tests; `port_parity` 6 passed. | Pass | Implementer; disclosed sequential Quant Validator pass (same agent) | 2026-12-22 | Sequential pass, not independent validation |
 | V7 | Phase 5 / `AUD-06`,`AUD-07` ELPM/bracket | Mismatch aligns to bars as unavailable; bracket trigger rejection preserves live opposite leg | `cargo test -p quantrule-model -p quantrule-backtest` | Model/backtest tests pass; sequential Quant Validator record | Model 643 unit tests passed (ELPM short/long mismatch closed to bars-aligned unavailable); backtest 252 unit + 9 execution golden + boundary tests passed (rejected trigger leaves opposite live; multi-bar opposite fill; full suite green). Sequential Quant Validator pass reviewed causality/ordering. | Pass | Implementer; disclosed sequential Quant Validator pass (same agent) | 2026-12-22 | Sequential pass, not independent validation |
 | V8 | Phase 6 / full gate | Workspace gate passes | `tools/gate.sh` | Pass | `gate passed: full with CARGO_TARGET_DIR=.../target/gate`; `governance check ok`; svelte-check 0 errors/0 warnings; browser 351 passed; migration contract fixed and pinned. | Pass | Implementer; disclosed sequential reviewer pass (same agent) | 2026-12-22 | Postgres-only suites ignored without `QR_TEST_DATABASE_URL` |
-| V9 | Phase 6 / records | Audit findings `Fixed`, CHANGELOG and AI transparency log updated | repository diff review; `qr-governance check --all` | Records complete and checks pass | CHANGELOG and AI transparency log updated; audit published and findings `In progress`; `governance check ok`; commit authorized 2026-12-22. Findings move to `Fixed` only after an authorized merge. | Pending | Implementer | 2026-12-22 | Waits for PR/merge gate |
-| V10 | Closure / issues, PRs, board, cleanup | Issues and PRs merged/board `Done`; worktrees and branches removed | `git worktree list`; `qr-governance worktree check <worktree>` | No task worktree or branch remains; board history retained | Commit authorized for the audit worktree on `docs/whole-project-audit`; push, PR, board item, merge, and cleanup were not authorized or performed. | Pending | Implementer | 2026-12-22 | Waits for push/PR/merge authorization |
+| V9 | Phase 6 / records | Audit findings `Fixed`, CHANGELOG and AI transparency log updated | repository diff review; `qr-governance check --all` | Records complete and checks pass | CHANGELOG and AI transparency log updated; audit published; PR #1813 merged at `e644c683`; disclosed post-merge sequential same-agent verifier pass moved all ten findings to `Verified`; `governance check ok`. | Pass | Disclosed sequential same-agent verifier (not independent) | 2026-12-22 | Closure records follow-up |
+| V10 | Closure / issues, PRs, board, cleanup | Issues and PRs merged/board `Done`; worktrees and branches removed | `git worktree list`; `qr-governance worktree check <worktree>` | No task worktree or branch remains; board history retained | PR #1813 merged; `qr-governance worktree check` reported clean after generated ignored build directories were removed; audit worktree and local/remote `docs/whole-project-audit` branches removed; no issue or board item existed; main clean at `e644c683`. | Pass | Disclosed sequential same-agent verifier (not independent) | 2026-12-22 | Cleanup was mandatory after merge |
 
 ## Related documents
 
