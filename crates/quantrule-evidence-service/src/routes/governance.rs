@@ -20,7 +20,7 @@ use quantrule_api::{
 use quantrule_research::{ProbeResult, ResearchProbe};
 use serde::Deserialize;
 
-use super::research::{ensure_partition_window, now, require_coupled};
+use super::research::{ensure_partition_window, model_artifact_id, now, require_coupled};
 use super::runs::{submit_validated_pipeline, validated_config};
 use super::{ApiFailure, failure, request_profile};
 use crate::governance::{
@@ -439,12 +439,13 @@ pub(crate) async fn execute_probe(
             "a production-selectable or non-research-only probe cannot execute",
         ));
     }
-    let submit = SubmitRunRequest {
+    let mut submit = SubmitRunRequest {
         data_version: body.data_version.clone(),
         config_id: body.config_id.clone(),
         model_artifact_id: None,
     };
     let config = validated_config(&state, &profile, &submit).await?;
+    submit.model_artifact_id = model_artifact_id(&config);
     require_probe_config(&probe, &config)?;
     require_coupled(&config).map_err(|message| failure(ErrorCode::ResearchInvalid, message))?;
     let run_json = config.files.get("run.json").ok_or_else(|| {

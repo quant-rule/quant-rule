@@ -13,7 +13,7 @@ use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
 use quantrule_api::{
     ArtifactRef, Digest, ImprovementPartition, ImprovementRunDetail, ImprovementTier,
-    PROFILE_HEADER,
+    PROFILE_HEADER, PackKind, PackProvenance, PackState, ReferenceKind, RunArtifactReference,
 };
 use quantrule_evidence_service::annotations::{AnnotationStore, MemoryAnnotations};
 use quantrule_evidence_service::governance::MemoryGovernanceStore;
@@ -135,6 +135,131 @@ pub fn config_with_window(id: &str, seed: &[u8], from: &str, to: &str) -> Config
             (
                 "data.json".to_owned(),
                 serde_json::json!({"from": from, "to": to}).to_string(),
+            ),
+        ]),
+        valid: true,
+        message: None,
+        config_hash: Some(Digest::sha256(seed)),
+    }
+}
+
+fn pack_reference(kind: ReferenceKind, pack_kind: PackKind, seed: &[u8]) -> RunArtifactReference {
+    let id = Digest::sha256(seed);
+    RunArtifactReference {
+        kind,
+        id: id.clone(),
+        hash: id,
+        pack: Some(PackProvenance {
+            kind: pack_kind,
+            name: format!("{pack_kind}-pack"),
+            version: "1.0.0".to_owned(),
+            owner: "operator".to_owned(),
+            state: PackState::Frozen,
+        }),
+    }
+}
+
+/// A coupled v4 config whose data and execution documents use non-default names.
+pub fn config_with_custom_filenames(
+    id: &str,
+    seed: &[u8],
+    data_name: &str,
+    execution_name: &str,
+    from: &str,
+    to: &str,
+) -> ConfigBundle {
+    let run_json = serde_json::json!({
+        "schema": "quantrule.run/v4",
+        "model_id": "model:price-core@2026-12-12",
+        "data": data_name,
+        "model": "model.json",
+        "execution": execution_name,
+        "strategy": "strategy.json"
+    })
+    .to_string();
+    ConfigBundle {
+        config_id: id.to_owned(),
+        references: Vec::new(),
+        files: BTreeMap::from([
+            ("run.json".to_owned(), run_json),
+            (
+                "strategy.json".to_owned(),
+                r#"{"schema":"quantrule.strategy/v1"}"#.to_owned(),
+            ),
+            ("model.json".to_owned(), "{}".to_owned()),
+            (
+                data_name.to_owned(),
+                serde_json::json!({"from": from, "to": to}).to_string(),
+            ),
+            (
+                execution_name.to_owned(),
+                serde_json::json!({"fee_rate": 0.001, "slippage_bps": 2.0}).to_string(),
+            ),
+        ]),
+        valid: true,
+        message: None,
+        config_hash: Some(Digest::sha256(seed)),
+    }
+}
+
+/// A coupled v5 config in fold mode, optionally citing a model artifact.
+pub fn v5_config(
+    id: &str,
+    seed: &[u8],
+    data_name: &str,
+    with_model_artifact: bool,
+) -> ConfigBundle {
+    let strategy = Digest::sha256(b"v5 strategy");
+    let portfolio = Digest::sha256(b"v5 portfolio");
+    let execution = Digest::sha256(b"v5 execution");
+    let mut references = vec![
+        pack_reference(
+            ReferenceKind::StrategyPack,
+            PackKind::Strategy,
+            b"v5 strategy",
+        ),
+        pack_reference(
+            ReferenceKind::PortfolioPolicy,
+            PackKind::Portfolio,
+            b"v5 portfolio",
+        ),
+        pack_reference(
+            ReferenceKind::ExecutionModel,
+            PackKind::Execution,
+            b"v5 execution",
+        ),
+    ];
+    let mut run = serde_json::json!({
+        "schema": "quantrule.run/v5",
+        "model_id": "model:price-core@2026-12-12",
+        "data": data_name,
+        "model": "model.json",
+        "strategy_pack": {"id": strategy.to_string(), "hash": strategy.to_string()},
+        "portfolio_policy": {"id": portfolio.to_string(), "hash": portfolio.to_string()},
+        "execution_model": {"id": execution.to_string(), "hash": execution.to_string()},
+        "account": {"initial_cash": 10000.0, "currency": "USD"},
+        "output_root": "out"
+    });
+    if with_model_artifact {
+        let model = Digest::sha256(b"v5 model");
+        run["model_artifact"] =
+            serde_json::json!({"id": model.to_string(), "hash": model.to_string()});
+        references.push(RunArtifactReference {
+            kind: ReferenceKind::ModelArtifact,
+            id: model.clone(),
+            hash: model,
+            pack: None,
+        });
+    }
+    ConfigBundle {
+        config_id: id.to_owned(),
+        references,
+        files: BTreeMap::from([
+            ("run.json".to_owned(), run.to_string()),
+            ("model.json".to_owned(), "{}".to_owned()),
+            (
+                data_name.to_owned(),
+                r#"{"from":"2018-01-01","to":"2020-12-31"}"#.to_owned(),
             ),
         ]),
         valid: true,

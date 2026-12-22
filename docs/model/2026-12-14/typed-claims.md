@@ -4,7 +4,7 @@
 - Updated: 2026-12-16 for immutable claim identities and append-only history
 - Status: Current; approved 2026-12-14
 - Model: `model:price-core@2026-12-13`
-- Registry: `2026-12-13.1`; validation schema `quantrule.validation/v3` since 2026-12-16
+- Registry at model freeze: `2026-12-13.1`; validation schema `quantrule.validation/v3` since 2026-12-16
 - Contract: [`price-core.md`](../2026-12-13/price-core.md)
 - Decision: [`typed-model-claims.md`](../../adr/2026-12-14/typed-model-claims.md)
 - Claim type: model contract; no strategy, EV, or edge claim

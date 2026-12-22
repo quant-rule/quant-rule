@@ -14,8 +14,8 @@ use quantrule_runtime::client::DataClient;
 use serde::Deserialize;
 
 use super::{
-    date_of, detail_view, ensure_partition_window, load, manifest, next_id, now, parse_state,
-    parse_tier, refresh_digest, require_coupled, store, store_failure, summary_view,
+    date_of, detail_view, ensure_partition_window, load, manifest, model_artifact_id, next_id, now,
+    parse_state, parse_tier, refresh_digest, require_coupled, store, store_failure, summary_view,
     validation_failure,
 };
 use crate::research::{ImprovementStore, ResearchArchiveOutcome, ResearchEraseOutcome};
@@ -219,7 +219,7 @@ pub(crate) async fn submit(
             ),
         ));
     }
-    let request = SubmitRunRequest {
+    let mut request = SubmitRunRequest {
         data_version: detail.manifest.data_version.clone(),
         config_id: detail.manifest.config_id.clone(),
         model_artifact_id: None,
@@ -227,6 +227,7 @@ pub(crate) async fn submit(
     let config = validated_config(&state, &profile, &request)
         .await
         .map_err(validation_failure)?;
+    request.model_artifact_id = model_artifact_id(&config);
     require_coupled(&config).map_err(|message| failure(ErrorCode::ResearchInvalid, message))?;
     ensure_partition_window(
         &state,
