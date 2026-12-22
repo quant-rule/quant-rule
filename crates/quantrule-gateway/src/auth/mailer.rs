@@ -59,6 +59,24 @@ impl MailMessage {
     }
 }
 
+/// The configured sender address, when a transport is configured.
+#[must_use]
+pub fn sender_address(config: &MailConfig) -> Option<&str> {
+    match config {
+        MailConfig::Disabled => None,
+        MailConfig::File { from, .. } | MailConfig::Smtp { from, .. } => Some(from.as_str()),
+    }
+}
+
+/// The encoded MIME message size through the same builder the transport uses.
+///
+/// # Errors
+///
+/// Returns a mail error when the sender, recipient, or message cannot be built.
+pub fn encoded_message_size(from: &str, message: &MailMessage) -> Result<usize, MailError> {
+    Ok(build_message(from, message)?.formatted().len())
+}
+
 /// Build the transport message, with one mixed part when files are present.
 fn build_message(from: &str, message: &MailMessage) -> Result<Message, MailError> {
     let from = from

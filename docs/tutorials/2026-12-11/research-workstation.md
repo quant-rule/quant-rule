@@ -40,9 +40,13 @@ quantrule run analysis <run_id> --section risk
 
 4. Export the canonical chart folder. The shell downloads the same deterministic
    SVGs, manifest, and README that the browser's Download all action saves.
+   The same presentation-only rule covers the server-generated research
+   comparison and simulation review PDFs; `--out` writes locally and atomically.
 
 ```bash
 quantrule run charts <run_id> ./charts
+quantrule research export <improvement_id> --format pdf --out comparison.pdf
+quantrule simulation export <sim_id> --format pdf --out review.pdf
 ```
 
 Open `./charts/index.html` in a browser or inspect one SVG.

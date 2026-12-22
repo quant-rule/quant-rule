@@ -114,8 +114,17 @@ impl Drop for PartFile {
 pub(crate) struct Response {
     /// The HTTP status.
     pub(crate) status: u16,
+    /// Lower-cased response headers.
+    pub(crate) headers: std::collections::BTreeMap<String, String>,
     /// The response body.
     pub(crate) body: Vec<u8>,
+}
+
+impl Response {
+    /// Read one response header by its lower-case name.
+    pub(crate) fn header(&self, name: &str) -> Option<&str> {
+        self.headers.get(name).map(String::as_str)
+    }
 }
 
 /// A gateway client bound to one base URL, one profile, and one token.
@@ -278,6 +287,7 @@ impl Client {
             return checked(
                 Response {
                     status,
+                    headers: std::collections::BTreeMap::new(),
                     body: bytes,
                 },
                 path,
@@ -511,13 +521,27 @@ fn exchange(
 ) -> Result<Response, ()> {
     let response = response.map_err(|_| ())?;
     let status = response.status().as_u16();
+    let headers = response
+        .headers()
+        .iter()
+        .filter_map(|(name, value)| {
+            value
+                .to_str()
+                .ok()
+                .map(|value| (name.as_str().to_ascii_lowercase(), value.to_owned()))
+        })
+        .collect();
     let mut body = response.into_body();
     let body = body
         .with_config()
         .limit(MAX_TEXT_BODY)
         .read_to_vec()
         .map_err(|_| ())?;
-    Ok(Response { status, body })
+    Ok(Response {
+        status,
+        headers,
+        body,
+    })
 }
 
 /// Percent-encode one path segment or query value.

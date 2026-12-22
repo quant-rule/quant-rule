@@ -66,6 +66,11 @@ pub fn chrome_stripped(text: &str) -> String {
 /// The binary under test.
 pub const BIN: &str = env!("CARGO_BIN_EXE_quantrule");
 
+/// One deterministic fixture PDF document.
+pub fn fixture_pdf() -> Vec<u8> {
+    b"%PDF-1.7\nfixture document bytes\n".to_vec()
+}
+
 /// Build a wire digest from one repeated hexadecimal character.
 pub fn digest(fill: char) -> String {
     format!("sha256:{}", fill.to_string().repeat(64))
@@ -155,7 +160,7 @@ struct FixtureState {
 struct Response {
     status: u16,
     content_type: &'static str,
-    headers: Vec<(&'static str, &'static str)>,
+    headers: Vec<(&'static str, String)>,
     body: Vec<u8>,
 }
 
@@ -182,7 +187,9 @@ impl Response {
     /// The gateway's refusal when the token is absent or wrong.
     fn unauthorized() -> Self {
         let mut response = Self::error(401, "auth.unauthorized", "a bearer token is required");
-        response.headers.push(("www-authenticate", "Bearer"));
+        response
+            .headers
+            .push(("www-authenticate", "Bearer".to_owned()));
         response
     }
 
@@ -193,6 +200,26 @@ impl Response {
             headers: Vec::new(),
             body,
         }
+    }
+
+    fn pdf(schema: &str, filename: &str, body: Vec<u8>) -> Self {
+        let digest = quantrule_api::Digest::sha256(&body).to_string();
+        let mut response = Self::bytes(200, "application/pdf", body);
+        response.headers.push((
+            "content-disposition",
+            format!("attachment; filename=\"{filename}\""),
+        ));
+        response
+            .headers
+            .push(("x-quantrule-document-schema", schema.to_owned()));
+        response.headers.push((
+            "x-quantrule-renderer-version",
+            "quantrule.pdf-renderer/v1".to_owned(),
+        ));
+        response
+            .headers
+            .push(("x-quantrule-document-sha256", digest));
+        response
     }
 
     /// Close the connection without writing a response.

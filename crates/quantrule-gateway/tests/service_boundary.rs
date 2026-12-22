@@ -86,6 +86,7 @@ const SERVICES: [Service; 7] = [
         schemas: &["runs", "research", "stage"],
         imports: &[
             "quantrule_api",
+            "quantrule_document",
             "quantrule_evidence_service",
             "quantrule_research",
             "quantrule_runtime",
@@ -98,6 +99,7 @@ const SERVICES: [Service; 7] = [
         schemas: &["simulation"],
         imports: &[
             "quantrule_api",
+            "quantrule_document",
             "quantrule_runtime",
             "quantrule_simulation",
             "quantrule_simulation_service",

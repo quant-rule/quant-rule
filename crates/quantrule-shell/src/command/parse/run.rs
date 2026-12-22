@@ -172,14 +172,15 @@ pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
             )?;
             options.expect_positionals(1, usage)?;
             let format = options.required("format", usage)?;
-            if !matches!(format, "markdown" | "csv") {
+            if !matches!(format, "markdown" | "csv" | "pdf") {
                 return Err(ParseError::Usage(format!(
-                    "--format expects markdown or csv\n{usage}"
+                    "--format expects markdown, csv, or pdf\n{usage}"
                 )));
             }
             Ok(Command::RunExport {
                 run_id: options.positional(0, "the run_id", usage)?.to_owned(),
                 format: format.to_owned(),
+                out: options.value("out").map(std::path::PathBuf::from),
             })
         }
         "trades" => {

@@ -19,6 +19,7 @@ use super::auth_commands::{
     auth_status, auth_token_create, auth_token_list, auth_token_revoke, auth_verify, auth_whoami,
 };
 use super::completion::run_completion;
+use super::document_export::{research_export_pdf, run_export_pdf, simulation_export_pdf};
 use super::generated;
 use super::help::run_help;
 use super::model_commands::{model_elpm, model_selection, models};
@@ -47,7 +48,10 @@ pub(crate) fn execute(
     stdout: &mut impl Write,
     stderr: &mut impl Write,
 ) -> i32 {
-    if invocation.globals.plain && !invocation.globals.json {
+    if invocation.globals.plain
+        && !invocation.globals.json
+        && !writes_raw_pdf_stdout(&invocation.globals, &invocation.command)
+    {
         let mut writer = crate::output::AsciiWriter::new(stdout);
         execute_inner(invocation, &mut writer, stderr)
     } else {
@@ -103,6 +107,19 @@ fn is_auth_recovery(command: &Command) -> bool {
     )
 }
 
+/// Whether a PDF is streamed directly to stdout rather than a text receipt.
+fn writes_raw_pdf_stdout(globals: &GlobalOptions, command: &Command) -> bool {
+    !globals.json
+        && matches!(
+            command,
+            Command::RunExport {
+                format,
+                out: None,
+                ..
+            } if format == "pdf"
+        )
+}
+
 fn run(
     session: &Session,
     globals: &GlobalOptions,
@@ -112,7 +129,9 @@ fn run(
 ) -> Result<(), RunError> {
     let client = session.client()?;
     let family = generated::command(name).map_or("Shell", |command| command.family);
-    let decorated = !globals.json && !matches!(&command, Command::SimulationChart { .. });
+    let decorated = !globals.json
+        && !matches!(&command, Command::SimulationChart { .. })
+        && !writes_raw_pdf_stdout(globals, &command);
     let owns_footer = matches!(
         &command,
         Command::RunAnalysis { .. } | Command::RunCharts { .. } | Command::AuthWhoami
@@ -216,8 +235,16 @@ fn run(
             interval,
             timeout,
         } => run_watch(&client, globals, stdout, &run_id, interval, timeout),
-        Command::RunExport { run_id, format } => {
-            run_export(&client, globals, stdout, &run_id, &format)
+        Command::RunExport {
+            run_id,
+            format,
+            out,
+        } => {
+            if format == "pdf" {
+                run_export_pdf(&client, globals, stdout, &run_id, out.as_deref())
+            } else {
+                run_export(&client, globals, stdout, &run_id, &format, out.as_deref())
+            }
         }
         Command::RunAnnotate { run_id, note, tags } => {
             run_annotate(&client, globals, stdout, &run_id, note.as_deref(), &tags)
@@ -375,6 +402,18 @@ fn run(
             &improvement_id,
             baseline.as_deref(),
         ),
+        Command::ResearchExport {
+            improvement_id,
+            baseline,
+            out,
+        } => research_export_pdf(
+            &client,
+            globals,
+            stdout,
+            &improvement_id,
+            baseline.as_deref(),
+            &out,
+        ),
         Command::ResearchDecide {
             improvement_id,
             decision,
@@ -526,6 +565,9 @@ fn run(
         }
         Command::SimulationReview { sim_id } => {
             simulation_review(&client, globals, stdout, &sim_id)
+        }
+        Command::SimulationExport { sim_id, out } => {
+            simulation_export_pdf(&client, globals, stdout, &sim_id, &out)
         }
         Command::SimulationOracle { sim_id } => {
             simulation_oracle(&client, globals, stdout, &sim_id)

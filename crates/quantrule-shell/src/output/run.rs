@@ -71,7 +71,29 @@ pub(crate) fn run_email(writer: &mut dyn Write, receipt: &ReportEmailReceipt) ->
         writer,
         "reason: {}",
         receipt.reason.as_deref().unwrap_or("none")
-    )
+    )?;
+    writeln!(
+        writer,
+        "message_bytes: {}",
+        receipt
+            .message_bytes
+            .map_or_else(|| "none".to_owned(), |bytes| bytes.to_string())
+    )?;
+    writeln!(writer, "attachments: {}", receipt.attachments.len())?;
+    for attachment in &receipt.attachments {
+        writeln!(
+            writer,
+            "attachment: name={} kind={} content_type={} bytes={} sha256={} included={} reason={}",
+            attachment.name,
+            attachment.kind.as_str(),
+            attachment.content_type,
+            attachment.bytes,
+            attachment.sha256,
+            attachment.included,
+            attachment.reason.as_deref().unwrap_or("none")
+        )?;
+    }
+    Ok(())
 }
 
 /// Render a run report over published portfolio metrics.
@@ -719,15 +741,28 @@ mod tests {
             email_id: Some("email-1".to_owned()),
             sent_at: Some("2026-12-06T12:00:00Z".to_owned()),
             reason: None,
+            message_bytes: Some(2048),
+            attachments: vec![quantrule_api::ReportEmailAttachment {
+                name: "run-report.pdf".to_owned(),
+                kind: quantrule_api::ReportEmailAttachmentKind::RunReportPdf,
+                content_type: "application/pdf".to_owned(),
+                bytes: 1024,
+                sha256: quantrule_api::Digest::sha256(b"%PDF-"),
+                included: true,
+                reason: None,
+            }],
         };
         let mut out = Vec::new();
         run_email(&mut out, &sent).expect("render");
         let text = String::from_utf8(out).expect("utf8");
-        assert_eq!(
-            text,
+        assert!(text.starts_with(
             "sent: true\nrecipient: operator@quantrule.test\nemail_id: email-1\n\
-             sent_at: 2026-12-06T12:00:00Z\nreason: none\n"
-        );
+             sent_at: 2026-12-06T12:00:00Z\nreason: none\nmessage_bytes: 2048\nattachments: 1\n"
+        ));
+        assert!(text.contains(
+            "attachment: name=run-report.pdf kind=run_report_pdf content_type=application/pdf bytes=1024"
+        ));
+        assert!(text.contains("included=true reason=none"));
 
         let repeat = ReportEmailReceipt {
             sent: false,
@@ -735,12 +770,16 @@ mod tests {
             email_id: None,
             sent_at: None,
             reason: Some("already_sent".to_owned()),
+            message_bytes: None,
+            attachments: Vec::new(),
         };
         let mut out = Vec::new();
         run_email(&mut out, &repeat).expect("render");
         let text = String::from_utf8(out).expect("utf8");
         assert!(text.contains("email_id: none"));
         assert!(text.contains("reason: already_sent"));
+        assert!(text.contains("message_bytes: none"));
+        assert!(text.contains("attachments: 0"));
     }
     #[test]
     fn an_unavailable_report_prints_the_note_and_no_metrics() {

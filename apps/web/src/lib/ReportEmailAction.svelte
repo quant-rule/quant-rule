@@ -41,13 +41,13 @@
     title={disabledReason ?? undefined}
     onclick={() => void send()}
   >
-    {sending ? "Sending…" : "Email report"}
+    {sending ? "Sending…" : "Email report to me"}
   </button>
   {#if receipt}
     <span class="muted small" data-testid="report-email-status">
       {receipt.sent
-        ? `Sent to ${receipt.recipient}`
-        : `Already sent to ${receipt.recipient}`}
+        ? `Accepted by the mail transport for ${receipt.recipient}`
+        : `Already accepted; no new message sent to ${receipt.recipient}`}
     </span>
     {#if receipt.email_id !== null}
       <span class="muted xs mono" data-testid="report-email-id" data-field="email_id" data-value={JSON.stringify(receipt.email_id)}>
@@ -57,6 +57,22 @@
     {#if receipt.sent_at !== null}
       <span class="muted xs" data-testid="report-email-sent-at" data-field="sent_at" data-value={JSON.stringify(receipt.sent_at)}>
         {receipt.sent_at}
+      </span>
+    {/if}
+    {#if receipt.message_bytes !== null}
+      <span class="muted xs mono" data-testid="report-email-message-bytes" data-field="message_bytes" data-value={JSON.stringify(receipt.message_bytes)}>
+        {receipt.message_bytes} bytes
+      </span>
+    {/if}
+    {#if receipt.attachments.length > 0}
+      {@const included = receipt.attachments.filter((attachment) => attachment.included).length}
+      <span
+        class="muted xs"
+        data-testid="report-email-attachments"
+        data-field="attachments"
+        data-value={JSON.stringify(receipt.attachments)}
+      >
+        {included} of {receipt.attachments.length} attachments included
       </span>
     {/if}
   {/if}

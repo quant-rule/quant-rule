@@ -74,6 +74,11 @@ pub(crate) fn route(
         ("GET", ["simulation", "runs", _, "windows", _, "chart.svg"]) => {
             Response::bytes(200, "image/svg+xml; charset=utf-8", chart_svg())
         }
+        ("GET", ["simulation", "runs", _, "review.pdf"]) => Response::pdf(
+            quantrule_api::SIMULATION_REVIEW_DOCUMENT_SCHEMA,
+            "simulation-review.pdf",
+            crate::support::fixture_pdf(),
+        ),
         ("GET", ["simulation", "runs", _, "meta"]) => Response::json(200, &meta_body()),
         ("DELETE", ["simulation", "runs", _, "marks", _]) => {
             Response::bytes(204, "application/json", Vec::new())

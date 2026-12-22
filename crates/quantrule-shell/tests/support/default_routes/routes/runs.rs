@@ -87,6 +87,11 @@ pub(crate) fn route(
             &json!({ "run_id": run_id(), "digest": canonical_digest() }),
         ),
         ("GET", ["runs", _, "report"]) => Response::json(200, &run_report()),
+        ("GET", ["runs", _, "report.pdf"]) => Response::pdf(
+            quantrule_api::RUN_REPORT_DOCUMENT_SCHEMA,
+            "run-report.pdf",
+            crate::support::fixture_pdf(),
+        ),
         ("GET", ["runs", _, "analysis"]) => Response::json(200, &run_analysis_body()),
         ("GET", ["runs", _, "charts.zip"]) => Response::bytes(
             200,
@@ -101,6 +106,16 @@ pub(crate) fn route(
                 "email_id": "email-1",
                 "sent_at": "2026-12-06T12:00:00Z",
                 "reason": null,
+                "message_bytes": 2048,
+                "attachments": [{
+                    "name": "run-report.pdf",
+                    "kind": "run_report_pdf",
+                    "content_type": "application/pdf",
+                    "bytes": 1024,
+                    "sha256": canonical_digest(),
+                    "included": true,
+                    "reason": null,
+                }],
             }),
         ),
         ("GET", ["runs", _, "trades"]) => Response::json(200, &run_trades()),

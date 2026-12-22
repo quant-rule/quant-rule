@@ -15,6 +15,7 @@ const DATA = "sha256:" + "b".repeat(64);
 const RUN_ID = "sim_682";
 const CREATED_ID = "sim_created";
 export const STAMP = "2026-11-14T10:00:00Z";
+export const REVIEW_PDF = Buffer.from("%PDF-1.7\nsimulation review browser fixture\n");
 
 const WINDOWS = [
   { index: 0, start: 0, end: 8, timeframe_secs: 900 },
@@ -400,6 +401,14 @@ export async function installServer(
           check: null,
           claim: "descriptive context screen; no edge claim; the evaluation never feeds the signal path",
         },
+      });
+      return;
+    }
+    if (path === `${base}/review.pdf` && request.method() === "GET") {
+      await route.fulfill({
+        status: 200,
+        headers: { "content-type": "application/pdf" },
+        body: REVIEW_PDF,
       });
       return;
     }

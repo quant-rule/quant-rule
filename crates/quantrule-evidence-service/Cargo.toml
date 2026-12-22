@@ -15,6 +15,7 @@ path = "src/main.rs"
 axum = "0.8.9"
 futures-util = "0.3"
 quantrule-api = { path = "../quantrule-api" }
+quantrule-document = { path = "../quantrule-document" }
 quantrule-research = { path = "../quantrule-research" }
 quantrule-runtime = { path = "../quantrule-runtime" }
 quantrule-service-api = { path = "../quantrule-service-api" }

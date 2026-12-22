@@ -23,8 +23,8 @@ and where each one is stored.
 |---:|---|---|---|
 | 1 | `quantrule run status <run_id>` | Backtests → open the run | Four stage states, artifact hashes, and the canonical digest |
 | 2 | `quantrule run report <run_id>` | Run report | Published metrics and monthly returns |
-| 3 | `quantrule run export <run_id> --format markdown` | Run report → Export | A readable report document |
-| 4 | `quantrule run email <run_id>` | Run report → Email | A receipt for the signed-in account |
+| 3 | `quantrule run export <run_id> --format pdf --out report.pdf` | Run report → Download PDF | The server PDF saved atomically; Markdown/CSV export and `research export`/`simulation export` follow the same presentation-only rule |
+| 4 | `quantrule run email <run_id>` | Run report → Email report to me | A receipt for the signed-in account with message bytes and attachment audit |
 | 5 | `quantrule run lineage <run_id>` | Packs → Lineage | The recorded references and pack provenance |
 | 6 | `quantrule operations` | Operations | Retention, permanent evidence, and the last cleanup |
 
@@ -42,9 +42,11 @@ and where each one is stored.
 | Run workspace | A local directory holding fetched artifacts and command output | No |
 | Verification | Two equivalent runs with equal canonical digests | Operational proof, not research evidence |
 
-A **result** is not evidence by itself. A **report** is not evidence. An **email**
-is not evidence. Evidence is the succeeded run record plus its canonical digest
-and verified artifact set.
+A **result** is not evidence by itself. A **report** is not evidence. A
+**PDF** (run report, research comparison, or simulation review) is a
+server-generated presentation copy, not evidence, and leaves the canonical
+record and digest unchanged. An **email** is not evidence. Evidence is the
+succeeded run record plus its canonical digest and verified artifact set.
 
 Preview output is configuration proof, not verification evidence: a
 `--preview` run executes nothing and leaves every executed lab row `Unverified`.
@@ -58,7 +60,7 @@ Preview output is configuration proof, not verification evidence: a
 | Fetched artifacts and status | A run workspace under `$QUANTRULE_DATA_ROOT` | Operator-managed | No |
 | Written verification record | `docs/reports/<date>/<file>.md` | Yes | Yes, when committed |
 | Release and improvement records | `docs/releases/` and `docs/improvement/` | Yes | Yes |
-| Report export | Generated on demand, or a committed Markdown/CSV record | No | Optional |
+| Report export | Generated on demand as Markdown/CSV text or a server-generated PDF, or a committed Markdown/CSV record | No | Optional |
 | Email | Mailpit named volume on the accounts stack, or the operator's relay | Survives `make accounts-down`; `make accounts-reset` deletes it | No |
 | Lab | `data/labs/` historical records | No | No |
 

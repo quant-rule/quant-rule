@@ -194,7 +194,7 @@ mod tests {
             &root,
             "apps/web/README.md",
             "-command contract",
-            104,
+            106,
             &mut diagnostics,
         );
         assert!(
@@ -205,7 +205,7 @@ mod tests {
         );
         fs::write(
             root.join("apps/web/README.md"),
-            "The 104-command contract and the command palette\n",
+            "The 106-command contract and the command palette\n",
         )
         .expect("fixture");
         let mut diagnostics = Vec::new();
@@ -213,7 +213,7 @@ mod tests {
             &root,
             "apps/web/README.md",
             "-command contract",
-            104,
+            106,
             &mut diagnostics,
         );
         assert!(diagnostics.is_empty(), "{diagnostics:?}");

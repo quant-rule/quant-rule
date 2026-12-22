@@ -1,0 +1,15 @@
+[package]
+name = "quantrule-document"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Deterministic in-memory document model and PDF renderer for QuantRule"
+license = "MIT"
+publish = false
+
+[dependencies]
+krilla = { version = "=0.8.2", default-features = false, features = ["simple-text"] }
+skrifa = "=0.42.0"
+
+[lints]
+workspace = true

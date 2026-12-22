@@ -14,6 +14,7 @@ path = "src/main.rs"
 [dependencies]
 axum = "0.8.9"
 quantrule-api = { path = "../quantrule-api" }
+quantrule-document = { path = "../quantrule-document" }
 quantrule-runtime = { path = "../quantrule-runtime" }
 quantrule-simulation = { path = "../quantrule-simulation" }
 serde = { version = "1", features = ["derive"] }

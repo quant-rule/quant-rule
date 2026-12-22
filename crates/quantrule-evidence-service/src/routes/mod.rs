@@ -5,6 +5,7 @@
 //! profile store. The internal routes expose the worker lifecycle: claim, read,
 //! computed, and failed. No internal response carries an artifact payload.
 
+mod documents;
 mod governance;
 pub mod hypotheses;
 pub mod internal;
@@ -72,6 +73,7 @@ fn routes() -> Router<Arc<EvidenceState>> {
         .route("/runs/{id}/cancel", post(runs::cancel_run))
         .route("/runs/{id}/artifacts/{*name}", get(runs::get_run_artifact))
         .route("/runs/{id}/report", get(runs::report::get_run_report))
+        .route("/runs/{id}/report.pdf", get(documents::get_run_report_pdf))
         .route("/runs/{id}/analysis", get(runs::get_run_analysis))
         .route("/runs/{id}/charts", get(runs::get_run_charts))
         .route("/runs/{id}/charts/{chart}", get(runs::get_run_chart))
@@ -147,6 +149,10 @@ fn routes() -> Router<Arc<EvidenceState>> {
             post(stage_internal::release_stage_artifact_reference),
         )
         .merge(research::routes())
+        .route(
+            "/research/runs/{id}/comparison.pdf",
+            get(documents::get_comparison_pdf),
+        )
         .merge(governance::routes())
         .merge(models::routes())
 }

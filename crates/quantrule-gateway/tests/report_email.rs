@@ -18,7 +18,7 @@ use axum::response::{IntoResponse, Response};
 use axum::{Json, Router};
 use common::router;
 use quantrule_api::{
-    AuthMode, NotificationPreferences, PROFILE_HEADER, ProfileId, Registration, SessionKind,
+    AuthMode, Digest, NotificationPreferences, PROFILE_HEADER, ProfileId, Registration, SessionKind,
 };
 use quantrule_gateway::auth::mailer::{MailError, MailMessage, Mailer, MemoryMailer};
 use quantrule_gateway::auth::model::{SessionRecord, UserRecord};
@@ -70,9 +70,31 @@ impl FixedTokens {
 }
 
 #[derive(Clone)]
+struct FakeArtifact {
+    name: String,
+    bytes: Vec<u8>,
+    declared_sha256: String,
+}
+
+#[derive(Clone)]
 struct FakeEvidence {
     status: String,
     missing: bool,
+    pdf: Vec<u8>,
+    config_files: Vec<(String, String)>,
+    artifacts: Vec<FakeArtifact>,
+}
+
+impl FakeEvidence {
+    fn new(status: &str, missing: bool) -> Self {
+        Self {
+            status: status.to_owned(),
+            missing,
+            pdf: b"%PDF-1.7\nfake document bytes".to_vec(),
+            config_files: Vec::new(),
+            artifacts: Vec::new(),
+        }
+    }
 }
 
 async fn evidence(State(fake): State<FakeEvidence>, uri: Uri) -> Response {
@@ -80,10 +102,52 @@ async fn evidence(State(fake): State<FakeEvidence>, uri: Uri) -> Response {
     if fake.missing {
         return StatusCode::NOT_FOUND.into_response();
     }
-    if path.ends_with("/report") || path.contains("/configs/") {
+    if path.ends_with("/report.pdf") {
+        return (
+            [(axum::http::header::CONTENT_TYPE, "application/pdf")],
+            fake.pdf.clone(),
+        )
+            .into_response();
+    }
+    if path.starts_with("/internal/v1/configs/") {
+        if fake.config_files.is_empty() {
+            return StatusCode::NOT_FOUND.into_response();
+        }
+        let files: serde_json::Map<String, Value> = fake
+            .config_files
+            .iter()
+            .map(|(name, body)| (name.clone(), json!(body)))
+            .collect();
+        return Json(json!({ "files": files })).into_response();
+    }
+    if let Some((_, name)) = path.split_once("/artifacts/") {
+        if name == "missing.json" {
+            return StatusCode::NOT_FOUND.into_response();
+        }
+        let Some(artifact) = fake.artifacts.iter().find(|item| item.name == name) else {
+            return StatusCode::NOT_FOUND.into_response();
+        };
+        return (
+            [(axum::http::header::CONTENT_TYPE, "application/octet-stream")],
+            artifact.bytes.clone(),
+        )
+            .into_response();
+    }
+    if path.ends_with("/report") {
         return StatusCode::NOT_FOUND.into_response();
     }
     if path.contains("/runs/") {
+        let artifacts: Vec<Value> = fake
+            .artifacts
+            .iter()
+            .map(|artifact| {
+                json!({
+                    "name": artifact.name,
+                    "bytes": artifact.bytes.len(),
+                    "sha256": artifact.declared_sha256,
+                })
+            })
+            .collect();
         return Json(json!({
             "run_id": format!("sha256:{}", "b".repeat(64)),
             "status": fake.status,
@@ -96,7 +160,7 @@ async fn evidence(State(fake): State<FakeEvidence>, uri: Uri) -> Response {
                 "model_version": "model:price-core@2026-12-12",
                 "image_digest": format!("sha256:{}", "e".repeat(64))
             },
-            "artifacts": [],
+            "artifacts": artifacts,
             "digest": format!("sha256:{}", "a".repeat(64)),
             "error": null,
             "allowed_actions": []
@@ -150,11 +214,16 @@ async fn build(
     missing: bool,
     mailer: Option<Arc<dyn Mailer>>,
 ) -> Fixture {
-    let address = start_evidence(FakeEvidence {
-        status: status.to_owned(),
-        missing,
-    })
-    .await;
+    build_fake(verified, owner, FakeEvidence::new(status, missing), mailer).await
+}
+
+async fn build_fake(
+    verified: bool,
+    owner: &str,
+    fake: FakeEvidence,
+    mailer: Option<Arc<dyn Mailer>>,
+) -> Fixture {
+    let address = start_evidence(fake).await;
     let store = Arc::new(MemoryAuthStore::default());
     store
         .create_user(UserRecord {
@@ -231,6 +300,10 @@ async fn build(
         HealthRegistry::new(),
         Services {
             profiles: Some(profiles),
+            upstream: Some(Arc::new(
+                HttpServiceClient::new(Service::Data, &format!("http://{address}"))
+                    .expect("the data client"),
+            )),
             evidence_upstream: Some(Arc::new(upstream)),
             auth_mode: AuthMode::Accounts,
             auth: Some(Arc::new(auth)),
@@ -286,14 +359,28 @@ async fn the_first_request_sends_and_a_repeat_sends_nothing() {
     assert_eq!(body["recipient"], "alice@quantrule.test");
     assert!(body["email_id"].as_str().is_some());
     assert!(body["sent_at"].as_str().is_some());
+    assert!(body["message_bytes"].as_u64().is_some(), "{body}");
+    let attachments = body["attachments"].as_array().expect("attachments");
+    assert_eq!(attachments.len(), 1, "{body}");
+    assert_eq!(attachments[0]["name"], "run-report.pdf");
+    assert_eq!(attachments[0]["kind"], "run_report_pdf");
+    assert_eq!(attachments[0]["included"], true);
     assert_eq!(mailer.messages().len(), 1);
     assert_eq!(mailer.messages()[0].to, "alice@quantrule.test");
     assert!(mailer.messages()[0].subject.contains("run-1"));
+    assert_eq!(mailer.messages()[0].attachments.len(), 1);
+    assert_eq!(mailer.messages()[0].attachments[0].name, "run-report.pdf");
+    assert_eq!(
+        mailer.messages()[0].attachments[0].content_type,
+        "application/pdf"
+    );
 
     let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
     assert_eq!(status, StatusCode::OK, "{body}");
     assert_eq!(body["sent"], false);
     assert_eq!(body["reason"], "already_sent");
+    assert_eq!(body["message_bytes"], Value::Null);
+    assert_eq!(body["attachments"], json!([]));
     assert_eq!(mailer.messages().len(), 1, "a repeat sends once");
     let since = shifted(now_seconds().expect("the clock"), -3_600);
     assert_eq!(
@@ -401,4 +488,201 @@ async fn a_failed_send_can_be_reclaimed_and_sent_once() {
         1,
         "the failed row is reclaimed"
     );
+}
+
+#[tokio::test]
+async fn the_email_attaches_pdf_configs_and_artifacts_in_priority_order() {
+    let mut fake = FakeEvidence::new("succeeded", false);
+    fake.pdf = b"%PDF-1.7\nserver document\n".to_vec();
+    fake.config_files = vec![
+        ("a.json".to_owned(), "{\"a\":1}".to_owned()),
+        ("b.json".to_owned(), "{\"b\":2}".to_owned()),
+    ];
+    let artifact_bytes = b"{\"ok\":true}\n".to_vec();
+    let artifact_sha = Digest::sha256(&artifact_bytes).to_string();
+    fake.artifacts.push(FakeArtifact {
+        name: "results.json".to_owned(),
+        bytes: artifact_bytes.clone(),
+        declared_sha256: artifact_sha,
+    });
+    let mailer = Arc::new(MemoryMailer::default());
+    let fixture = build_fake(
+        true,
+        "user-1",
+        fake,
+        Some(mailer.clone() as Arc<dyn Mailer>),
+    )
+    .await;
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let attachments = body["attachments"].as_array().expect("attachments");
+    let names: Vec<&str> = attachments
+        .iter()
+        .map(|item| item["name"].as_str().expect("name"))
+        .collect();
+    assert_eq!(
+        names,
+        vec![
+            "run-report.pdf",
+            "config/a.json",
+            "config/b.json",
+            "results.json"
+        ],
+        "{body}"
+    );
+    assert!(attachments.iter().all(|item| item["included"] == true));
+    let message = &mailer.messages()[0];
+    assert_eq!(
+        message
+            .attachments
+            .iter()
+            .map(|item| item.name.as_str())
+            .collect::<Vec<_>>(),
+        names
+    );
+    assert_eq!(message.attachments[3].bytes, artifact_bytes);
+    let pdf = &message.attachments[0];
+    assert_eq!(pdf.bytes, b"%PDF-1.7\nserver document\n");
+    assert!(body["message_bytes"].as_u64().expect("message_bytes") > 0);
+}
+
+#[tokio::test]
+async fn an_omitted_or_mismatched_candidate_is_listed_and_manifested() {
+    let mut fake = FakeEvidence::new("succeeded", false);
+    fake.pdf = b"%PDF-1.7\nserver document\n".to_vec();
+    let actual = b"{\"ok\":true}\n".to_vec();
+    fake.artifacts.push(FakeArtifact {
+        name: "results.json".to_owned(),
+        bytes: actual,
+        declared_sha256: format!("sha256:{}", "0".repeat(64)),
+    });
+    let mailer = Arc::new(MemoryMailer::default());
+    let fixture = build_fake(
+        true,
+        "user-1",
+        fake,
+        Some(mailer.clone() as Arc<dyn Mailer>),
+    )
+    .await;
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let attachments = body["attachments"].as_array().expect("attachments");
+    assert_eq!(attachments.len(), 3, "{body}");
+    assert_eq!(attachments[0]["name"], "run-report.pdf");
+    assert_eq!(attachments[1]["name"], "results.json");
+    assert_eq!(attachments[1]["included"], false);
+    assert_eq!(attachments[1]["reason"], "hash_mismatch");
+    assert_eq!(attachments[2]["name"], "delivery-manifest.json");
+    assert_eq!(attachments[2]["kind"], "delivery_manifest");
+    assert_eq!(attachments[2]["included"], true);
+    let message = &mailer.messages()[0];
+    assert!(
+        message
+            .text
+            .contains("1 attachment candidate(s) were omitted")
+    );
+    assert_eq!(message.attachments.len(), 2);
+    let manifest = message
+        .attachments
+        .iter()
+        .find(|attachment| attachment.name == "delivery-manifest.json")
+        .expect("manifest attachment");
+    let manifest_value: Value = serde_json::from_slice(&manifest.bytes).expect("manifest JSON");
+    assert_eq!(
+        manifest_value["schema"],
+        "quantrule.email-delivery-manifest/v1"
+    );
+    assert_eq!(
+        manifest_value["attachments"].as_array().map(Vec::len),
+        Some(2)
+    );
+    assert_eq!(manifest_value["attachments"][1]["included"], false);
+    assert_eq!(manifest_value["attachments"][1]["reason"], "hash_mismatch");
+}
+
+#[tokio::test]
+async fn an_artifact_over_the_encoded_message_cap_is_omitted_with_the_manifest() {
+    let mut fake = FakeEvidence::new("succeeded", false);
+    fake.pdf = b"%PDF-1.7\nsmall document\n".to_vec();
+    let large = vec![b'x'; 11 * 1024 * 1024];
+    let large_sha = Digest::sha256(&large).to_string();
+    fake.artifacts.push(FakeArtifact {
+        name: "large.bin".to_owned(),
+        bytes: large,
+        declared_sha256: large_sha,
+    });
+    let mailer = Arc::new(MemoryMailer::default());
+    let fixture = build_fake(
+        true,
+        "user-1",
+        fake,
+        Some(mailer.clone() as Arc<dyn Mailer>),
+    )
+    .await;
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let attachments = body["attachments"].as_array().expect("attachments");
+    assert_eq!(attachments[1]["name"], "large.bin");
+    assert_eq!(attachments[1]["included"], false);
+    assert_eq!(attachments[1]["reason"], "message_cap");
+    assert_eq!(attachments[2]["name"], "delivery-manifest.json");
+    assert_eq!(attachments[2]["included"], true);
+    let message_bytes = body["message_bytes"].as_u64().expect("message_bytes");
+    assert!(message_bytes <= 10 * 1024 * 1024, "{message_bytes}");
+    let message = &mailer.messages()[0];
+    assert!(
+        !message
+            .attachments
+            .iter()
+            .any(|attachment| attachment.name == "large.bin")
+    );
+}
+
+#[tokio::test]
+async fn a_pdf_that_cannot_fit_the_message_cap_fails_closed() {
+    let mut fake = FakeEvidence::new("succeeded", false);
+    let mut pdf = b"%PDF-1.7\n".to_vec();
+    pdf.resize(10 * 1024 * 1024 - 1024, b'x');
+    fake.pdf = pdf;
+    let mailer = Arc::new(MemoryMailer::default());
+    let fixture = build_fake(
+        true,
+        "user-1",
+        fake,
+        Some(mailer.clone() as Arc<dyn Mailer>),
+    )
+    .await;
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{body}");
+    assert_eq!(body["error"]["code"], "service.unavailable");
+    assert_eq!(mailer.messages().len(), 0, "no partial message is sent");
+}
+
+#[tokio::test]
+async fn an_unavailable_artifact_is_omitted_with_its_reason_and_manifest() {
+    let mut fake = FakeEvidence::new("succeeded", false);
+    let missing = b"{\"missing\":true}\n".to_vec();
+    let missing_sha = Digest::sha256(&missing).to_string();
+    fake.artifacts.push(FakeArtifact {
+        name: "missing.json".to_owned(),
+        bytes: missing,
+        declared_sha256: missing_sha,
+    });
+    let mailer = Arc::new(MemoryMailer::default());
+    let fixture = build_fake(
+        true,
+        "user-1",
+        fake,
+        Some(mailer.clone() as Arc<dyn Mailer>),
+    )
+    .await;
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let attachments = body["attachments"].as_array().expect("attachments");
+    assert_eq!(attachments[1]["name"], "missing.json");
+    assert_eq!(attachments[1]["included"], false);
+    assert_eq!(attachments[1]["reason"], "unavailable");
+    assert_eq!(attachments[2]["name"], "delivery-manifest.json");
+    let message = &mailer.messages()[0];
+    assert_eq!(message.attachments.len(), 2);
 }

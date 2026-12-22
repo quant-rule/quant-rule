@@ -13,6 +13,8 @@
   } from "./simulation";
   import type { ChartFocus, ChartMark, MarkOrigin } from "./chart/types";
   import ConfirmDialog from "./ConfirmDialog.svelte";
+  import { downloadSimulationReviewPdf } from "./documentExport";
+  import { printDocument } from "./printDocument";
   import RawJson from "./RawJson.svelte";
   import RecordDetail from "./RecordDetail.svelte";
   import SimulationMarksTable from "./SimulationMarksTable.svelte";
@@ -66,6 +68,23 @@
   let pendingDelete = $state<ChartMark | null>(null);
   let focus = $state<ChartFocus | null>(null);
   let focusNonce = 0;
+  let pdfBusy = $state(false);
+  let exportError = $state<string | null>(null);
+
+  async function downloadPdf(): Promise<void> {
+    if (run === null || pdfBusy) {
+      return;
+    }
+    pdfBusy = true;
+    exportError = null;
+    try {
+      await downloadSimulationReviewPdf(run.sim_id);
+    } catch (failure) {
+      exportError = failure instanceof Error ? failure.message : String(failure);
+    } finally {
+      pdfBusy = false;
+    }
+  }
 
   const labels: Labels = {
     sim_id: "Simulation",
@@ -196,11 +215,22 @@
         {run.status}
       </span>
       <span class="spacer"></span>
-      <button type="button" data-testid="simulation-print" onclick={() => window.print()}>
-        Print / PDF
-      </button>
+      <button
+        type="button"
+        data-testid="simulation-export-pdf"
+        onclick={() => void downloadPdf()}
+        disabled={pdfBusy}
+      >{pdfBusy ? "Downloading…" : "Download PDF"}</button>
+      <button
+        type="button"
+        data-testid="simulation-print"
+        onclick={() => printDocument()}
+      >Print</button>
     {/if}
   </div>
+  {#if exportError}
+    <div class="notice error" role="alert" data-testid="simulation-export-error">{exportError}</div>
+  {/if}
 
   {#if link.state === "unreachable"}
     <div class="notice error" role="alert" data-testid="simulation-run-disconnected">
@@ -213,12 +243,13 @@
   {:else if run === null}
     <div class="notice">The simulation run is unavailable.</div>
   {:else}
-    <div class="print-only print-header">
+    <div class="print-only print-header" data-testid="simulation-print-header">
       <h1>QuantRule simulation review</h1>
       <p class="mono">Simulation {run.sim_id}</p>
       <p class="mono">Inputs digest {run.inputs_digest ?? "none"}</p>
       <p class="mono">Bundle {run.bundle ?? "none"}</p>
-      <p>Printed from the research plane. A simulation is never evidence.</p>
+      <p><strong>Research plane — never evidence.</strong></p>
+      <p>Printed from the research plane. A simulation is never evidence and has no run id or canonical digest.</p>
     </div>
     <div class="notice plane" role="note" data-testid="sim-plane-boundary">
       <strong>Research plane, never evidence.</strong>

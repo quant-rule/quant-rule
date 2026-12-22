@@ -435,11 +435,14 @@ fn run_email_prints_the_receipt_and_posts() {
     let fixture = Fixture::start();
     let output = fixture.run(&["run", "email", &run_id()]);
     assert_success(&output);
-    assert_eq!(
-        body(&output),
+    let rendered = body(&output);
+    assert!(rendered.starts_with(
         "sent: true\nrecipient: operator@quantrule.test\nemail_id: email-1\n\
-         sent_at: 2026-12-06T12:00:00Z\nreason: none\n"
-    );
+         sent_at: 2026-12-06T12:00:00Z\nreason: none\nmessage_bytes: 2048\nattachments: 1\n"
+    ));
+    assert!(rendered.contains(
+        "attachment: name=run-report.pdf kind=run_report_pdf content_type=application/pdf bytes=1024"
+    ));
     let request = fixture.last_request();
     assert_eq!(request.method, "POST");
     assert_eq!(request.path, format!("/runs/{}/email", run_id()));
@@ -603,6 +606,138 @@ fn run_export_requires_a_format() {
     let output = fixture.run(&["run", "export", &run_id()]);
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).contains("--format is required"));
+    assert!(fixture.requests().is_empty());
+}
+
+#[test]
+fn run_export_pdf_saves_server_bytes_and_prints_the_receipt() {
+    let fixture = Fixture::start();
+    let expected_pdf = crate::support::fixture_pdf();
+    let expected_sha = quantrule_api::Digest::sha256(&expected_pdf).to_string();
+    let target = fixture.home().join("run-report.pdf");
+    let output = fixture.run(&[
+        "--json",
+        "run",
+        "export",
+        &run_id(),
+        "--format",
+        "pdf",
+        "--out",
+        target.to_str().expect("utf8 path"),
+    ]);
+    assert_success(&output);
+    let value: Value = serde_json::from_str(&body(&output)).expect("receipt JSON");
+    assert_eq!(value["kind"], "run_report");
+    assert_eq!(value["source_id"], run_id());
+    assert_eq!(value["document_schema"], "quantrule.run-report-document/v1");
+    assert_eq!(value["renderer_version"], "quantrule.pdf-renderer/v1");
+    assert_eq!(value["sha256"], expected_sha);
+    assert_eq!(value["bytes"], expected_pdf.len());
+    assert_eq!(value["filename"], "run-report.pdf");
+    assert_eq!(value["saved_to"], target.to_str().expect("utf8 path"));
+    assert_eq!(std::fs::read(&target).expect("the pdf"), expected_pdf);
+    let request = fixture.last_request();
+    assert_eq!(request.path, format!("/runs/{}/report.pdf", run_id()));
+    assert!(request.query.is_empty(), "the local path is never sent");
+    assert!(
+        !target
+            .parent()
+            .expect("parent")
+            .join(".run-report.pdf.part")
+            .exists()
+    );
+
+    let human = fixture.run(&[
+        "run",
+        "export",
+        &run_id(),
+        "--format",
+        "pdf",
+        "--out",
+        target.to_str().expect("utf8 path"),
+    ]);
+    assert_success(&human);
+    let text = body(&human);
+    assert!(text.contains("kind: run_report"), "{text}");
+    assert!(text.contains(&format!("sha256: {expected_sha}")), "{text}");
+    assert!(text.contains("bytes: "), "{text}");
+    assert!(text.contains("saved_to: "), "{text}");
+}
+
+#[test]
+fn run_export_pdf_without_out_prints_raw_bytes_or_a_null_receipt() {
+    let fixture = Fixture::start();
+    let raw = fixture.run(&["run", "export", &run_id(), "--format", "pdf"]);
+    assert_success(&raw);
+    assert_eq!(raw.stdout, crate::support::fixture_pdf());
+    assert_eq!(
+        fixture.last_request().path,
+        format!("/runs/{}/report.pdf", run_id())
+    );
+
+    let plain = fixture.run(&["--plain", "run", "export", &run_id(), "--format", "pdf"]);
+    assert_success(&plain);
+    assert_eq!(
+        plain.stdout,
+        crate::support::fixture_pdf(),
+        "--plain must not transliterate binary PDF stdout"
+    );
+
+    let json = fixture.run(&["--json", "run", "export", &run_id(), "--format", "pdf"]);
+    assert_success(&json);
+    let value: Value = serde_json::from_str(&body(&json)).expect("receipt JSON");
+    assert_eq!(value["kind"], "run_report");
+    assert_eq!(value["saved_to"], Value::Null);
+}
+
+#[test]
+fn run_export_text_with_out_writes_atomically_and_keeps_stdout_behavior() {
+    let fixture = Fixture::start();
+    let expected =
+        include_str!("../../../../tests/fixtures/report-export/report.md").replace("\r\n", "\n");
+    let target = fixture.home().join("report.md");
+    let output = fixture.run(&[
+        "run",
+        "export",
+        &run_id(),
+        "--format",
+        "markdown",
+        "--out",
+        target.to_str().expect("utf8 path"),
+    ]);
+    assert_success(&output);
+    assert_eq!(
+        std::fs::read_to_string(&target).expect("the markdown file"),
+        expected
+    );
+    assert!(body(&output).contains("saved_to: "));
+    assert_eq!(
+        fixture.last_request().path,
+        format!("/runs/{}/report", run_id())
+    );
+
+    let csv = fixture.home().join("report.csv");
+    let output = fixture.run(&[
+        "run",
+        "export",
+        &run_id(),
+        "--format",
+        "csv",
+        "--out",
+        csv.to_str().expect("utf8 path"),
+    ]);
+    assert_success(&output);
+    let text = std::fs::read_to_string(&csv).expect("the csv file");
+    assert!(text.contains("field,value"));
+    assert!(text.contains("metric.total_return,0.02"));
+}
+
+#[test]
+fn run_export_rejects_an_unknown_format_before_any_request() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["run", "export", &run_id(), "--format", "html"]);
+    assert_failure(&output);
+    assert!(stderr(&output).contains("--format expects markdown, csv, or pdf"));
     assert!(fixture.requests().is_empty());
 }
 

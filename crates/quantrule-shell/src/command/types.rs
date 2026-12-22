@@ -231,12 +231,14 @@ pub(crate) enum Command {
         /// Seconds before the client gives up.
         timeout: u64,
     },
-    /// Export one run's published report as Markdown or CSV.
+    /// Export one run's published report as Markdown, CSV, or PDF.
     RunExport {
         /// The run id.
         run_id: String,
-        /// `markdown` or `csv`.
+        /// `markdown`, `csv`, or `pdf`.
         format: String,
+        /// The local target file; absent prints text to stdout or a PDF receipt.
+        out: Option<PathBuf>,
     },
     /// Append a note and tags to a run.
     RunAnnotate {
@@ -594,6 +596,13 @@ pub(crate) enum Command {
         /// The simulation id.
         sim_id: String,
     },
+    /// Export one simulation run's review as a PDF.
+    SimulationExport {
+        /// The simulation id.
+        sim_id: String,
+        /// The local PDF target.
+        out: PathBuf,
+    },
     /// Ask the server for the deterministic oracle marks.
     SimulationOracle {
         /// The simulation id.
@@ -712,6 +721,15 @@ pub(crate) enum Command {
         improvement_id: String,
         /// The baseline override.
         baseline: Option<String>,
+    },
+    /// Export one improvement run's published comparison as a PDF.
+    ResearchExport {
+        /// The improvement id.
+        improvement_id: String,
+        /// The optional baseline override.
+        baseline: Option<String>,
+        /// The local PDF target.
+        out: PathBuf,
     },
     /// Record one human decision.
     ResearchDecide {

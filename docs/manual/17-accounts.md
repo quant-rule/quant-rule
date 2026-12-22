@@ -68,11 +68,31 @@ auth session revoke <session-id>
 ```
 
 The terminal run sends one email to each submitting profile's owner with the
-config hash, data version, digest, published portfolio metrics, and a link. The
-run record remains the canonical copy. A send failure is recorded in the email
-log and retried up to five attempts; a claim older than ten minutes is reclaimed
-after a gateway restart. A retry after the relay accepted a message can duplicate one email; the unique log and five-attempt cap bound the window. Stage and
-simulation emails are not part of v1.
+config hash, data version, digest, published portfolio metrics, and a link. A
+succeeded notification also attaches the server-generated run report PDF
+(`run-report.pdf`, considered first), then config files sorted by name, then
+run artifacts in recorded order. Any omitted candidate carries an explicit
+reason (`message_cap`, `unavailable`, or `hash_mismatch`), and a mandatory
+`delivery-manifest.json` (`quantrule.email-delivery-manifest/v1`) lists every
+candidate. The final encoded MIME message must fit the 10 MiB cap; the PDF and
+a needed manifest fail closed when they cannot fit. A failed notification has
+no PDF and says so in the body; research-decision emails remain text-only.
+
+`quantrule run email <run_id>` and the **Email report to me** browser action
+return the same receipt: `sent` means the configured mail transport accepted
+the message (not proof of delivery or read), with the recipient, email id,
+send time, `message_bytes`, and a typed `attachments` array of included and
+omitted candidates with reasons. A repeated request returns `sent: false` and
+`reason: already_sent` without sending a second copy. Refusals keep the
+standard non-2xx error envelope; there is no `relay_accepted` field.
+
+The run record remains the canonical copy; the PDF and email are presentation
+copies and never change the canonical digest. A send failure is recorded in
+the email log and retried up to five attempts; a claim older than ten minutes
+is reclaimed after a gateway restart. A retry after the relay accepted a
+message can duplicate one email; the unique log and five-attempt cap bound the
+window. Stage and simulation emails are not part of v1 (simulation review PDFs
+are downloaded or printed explicitly).
 
 Mailpit is the loopback development sink. The accounts overlay keeps its
 database in a named `mailpit` volume, so the inbox survives `make accounts-down`;

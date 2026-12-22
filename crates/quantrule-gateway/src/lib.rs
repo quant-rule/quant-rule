@@ -22,6 +22,7 @@ pub mod healthcheck;
 pub mod migrations;
 pub mod notify;
 pub mod profile;
+mod report_attachments;
 mod report_email;
 pub mod server;
 mod signal_proxy;

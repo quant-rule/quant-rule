@@ -6,6 +6,8 @@
   import { metricLabel } from "./docs";
   import { formatDecimal, formatField, formatInteger } from "./format";
   import { downloadReport } from "./reportExport";
+  import { downloadRunReportPdf } from "./documentExport";
+  import { printDocument } from "./printDocument";
   import { shortId } from "./runs";
   import type { RunReport } from "./types";
 
@@ -26,6 +28,7 @@
   let error = $state<string | null>(null);
   let loadedId: string | null = null;
   let exportError = $state<string | null>(null);
+  let pdfBusy = $state(false);
 
   const metricRows: [MetricKey, string][] = [
     ["initial_cash", metricLabel("initial_cash", "Initial cash")],
@@ -119,6 +122,21 @@
     }
   }
 
+  async function downloadPdf(): Promise<void> {
+    if (report === null || pdfBusy) {
+      return;
+    }
+    pdfBusy = true;
+    exportError = null;
+    try {
+      await downloadRunReportPdf(report.run_id);
+    } catch (failure) {
+      exportError = failure instanceof Error ? failure.message : String(failure);
+    } finally {
+      pdfBusy = false;
+    }
+  }
+
   function monthlyValue(value: unknown): string {
     const field = VIEWS.MonthlyReturn.fields.find((item) => item.name === "return_fraction");
     return field === undefined ? number(value) : formatField(field, value);
@@ -164,7 +182,17 @@
       <span class="row" data-testid="run-report-export">
         <button type="button" onclick={() => exportReport("markdown")} disabled={!report.available}>Markdown</button>
         <button type="button" onclick={() => exportReport("csv")} disabled={!report.available}>CSV</button>
-        <button type="button" data-testid="run-report-print" onclick={() => window.print()} disabled={!report.available}>Print / PDF</button>
+        <button
+          type="button"
+          data-testid="run-report-pdf"
+          onclick={() => void downloadPdf()}
+          disabled={pdfBusy}
+        >{pdfBusy ? "Downloading…" : "Download PDF"}</button>
+        <button
+          type="button"
+          data-testid="run-report-print"
+          onclick={() => printDocument()}
+        >Print</button>
       </span>
     {/if}
   </div>
@@ -182,7 +210,7 @@
   />
 
   {#if report}
-    <div class="print-only print-header">
+    <div class="print-only print-header" data-testid="run-report-print-header">
       <h1>QuantRule run report</h1>
       <p class="mono">Run {report.run_id}</p>
       <p class="mono">Canonical digest {report.digest ?? "none"}</p>
@@ -192,6 +220,7 @@
         data-value={JSON.stringify(imageDigest)}
       >Image digest {imageDigest ?? imageDigestUnavailable ?? "unavailable"}</p>
       <p>Printed from the published report. No value is recomputed.</p>
+      <p>Canonical record remains the evidence; this printout is a presentation copy.</p>
     </div>
   {/if}
 

@@ -8,6 +8,7 @@ mod artifact_commands;
 mod auth_commands;
 mod completion;
 mod dispatch;
+mod document_export;
 pub(crate) mod generated;
 pub(crate) mod help;
 mod model_commands;
