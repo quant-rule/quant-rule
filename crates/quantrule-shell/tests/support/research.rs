@@ -55,6 +55,7 @@ fn baseline_row() -> Value {
     json!({
         "baseline_id": "MODEL-2026-11-04-04..05",
         "tier": "model",
+        "model_version": null,
         "run_id": "MODEL-2026-11-04-04..05",
         "improvement_id": null,
         "accepted_by": "Human",

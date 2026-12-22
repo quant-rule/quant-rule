@@ -7,8 +7,9 @@ use axum::extract::rejection::JsonRejection;
 use axum::extract::{Json, Path, State};
 use axum::http::HeaderMap;
 use quantrule_api::{
-    BaselineRecord, DecideImprovementRequest, ErrorCode, ImprovementDecision,
-    ImprovementRunDetailView, ImprovementRunState, InvalidationRecord, RunState,
+    BaselineRecord, DecideImprovementRequest, ErrorCode, Identity, IdentityKind,
+    ImprovementDecision, ImprovementRunDetailView, ImprovementRunState, ImprovementTier,
+    InvalidationRecord, RunState,
 };
 
 use super::{date_of, decision_failure, detail_view, linked_run, load, now, refresh_digest, store};
@@ -77,8 +78,41 @@ pub(crate) async fn decide(
                     "an accepted decision needs a linked pipeline run",
                 ));
             };
+            let model_version = if detail.manifest.tier == ImprovementTier::Model {
+                let raw = run.model_version.trim();
+                if raw.is_empty() || raw == "none" {
+                    return Err(failure(
+                        ErrorCode::ResearchConflict,
+                        "an accepted model baseline needs a linked run with a model identity",
+                    ));
+                }
+                if raw.contains(',') {
+                    return Err(failure(
+                        ErrorCode::ResearchConflict,
+                        "an accepted model baseline needs exactly one model identity; the linked run selects multiple models",
+                    ));
+                }
+                let identity = Identity::parse(raw).map_err(|error| {
+                    failure(
+                        ErrorCode::ResearchConflict,
+                        format!(
+                            "the linked run model identity {raw} is invalid: {}",
+                            error.reason()
+                        ),
+                    )
+                })?;
+                if identity.kind() != IdentityKind::Model {
+                    return Err(failure(
+                        ErrorCode::ResearchConflict,
+                        "the linked run model identity is not a model identity",
+                    ));
+                }
+                Some(identity.to_string())
+            } else {
+                None
+            };
             baseline = Some(BaselineRecord {
-                model_version: None,
+                model_version,
                 baseline_id: detail.improvement_id.clone(),
                 tier: detail.manifest.tier,
                 run_id: Some(run_id.to_string()),

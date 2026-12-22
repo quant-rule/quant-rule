@@ -305,11 +305,51 @@ fn a_missing_atr_rejects_the_filled_leg() {
     assert_eq!(
         rejections(&batch),
         vec![
-            (1, RejectReason::OcoCancelled),
             (0, RejectReason::MissingAtr),
+            (1, RejectReason::BracketExpired),
         ]
     );
     assert!(engine.position().is_flat());
+}
+
+#[test]
+fn a_rejected_first_trigger_leaves_the_opposite_leg_live() {
+    let mut engine = test_engine();
+    let first = first_bar();
+    let mut intent = bracket(2);
+    let OrderIntent::EnterBracket {
+        ref mut max_notional,
+        ..
+    } = intent
+    else {
+        panic!("a bracket")
+    };
+    *max_notional = Some(100.0);
+    advance_with(&mut engine, &first, true);
+    engine
+        .submit_with_step(intent, Some(1.0), Some(1.0), Some(1.0))
+        .expect("the bracket is valid");
+
+    let long_trigger = candle(1, 900, 100.0, 106.0, 99.0, 105.0, Some(10.0));
+    let rejected = advance_with(&mut engine, &long_trigger, true);
+    assert!(rejected.fills.is_empty());
+    assert_eq!(
+        rejections(&rejected),
+        vec![(0, RejectReason::RiskLimit)],
+        "the triggered long leg is rejected and the short leg is not cancelled"
+    );
+    assert!(engine.position().is_flat());
+
+    let short_trigger = candle(2, 1_800, 100.0, 101.0, 94.0, 95.0, Some(10.0));
+    let filled = advance_with(&mut engine, &short_trigger, true);
+    assert_eq!(filled.fills.len(), 1);
+    assert_eq!(filled.fills[0].reason, FillReason::Entry);
+    assert_eq!(open_position(&engine).side, Side::Short);
+    assert!(
+        filled.rejections.is_empty(),
+        "the already rejected long leg is not cancelled or rejected again"
+    );
+    assert_eq!(last_records(&filled), vec![(1, OrderState::Filled, None)]);
 }
 
 #[test]

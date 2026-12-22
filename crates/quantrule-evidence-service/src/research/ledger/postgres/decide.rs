@@ -154,13 +154,14 @@ impl PgImprovementStore {
             if let Some(baseline) = baseline {
                 sqlx::query(
                     "INSERT INTO research.baselines
-                         (profile_id, baseline_id, tier, run_id, improvement_id,
+                         (profile_id, baseline_id, tier, model_version, run_id, improvement_id,
                           accepted_by, accepted_on, scope, supersedes, created_at)
-                     VALUES ($1, $2, $3, $4, $5, $6, $7::date, $8, $9, $10::timestamptz)",
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8::date, $9, $10, $11::timestamptz)",
                 )
                 .bind(&profile_id)
                 .bind(&baseline.baseline_id)
                 .bind(baseline.tier.as_str())
+                .bind(baseline.model_version.as_deref())
                 .bind(baseline.run_id.as_deref())
                 .bind(baseline.improvement_id.as_deref())
                 .bind(&baseline.accepted_by)

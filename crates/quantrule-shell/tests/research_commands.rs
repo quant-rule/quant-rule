@@ -183,7 +183,7 @@ fn baseline_and_invalidation_commands_print_their_registries() {
     let text = stdout(&list);
     assert!(text.contains("baselines: 1"), "{text}");
     assert!(
-        text.contains("MODEL-2026-11-04-04..05 tier=model"),
+        text.contains("MODEL-2026-11-04-04..05 tier=model model_version=none"),
         "{text}"
     );
     assert_eq!(fixture.last_request().path, "/research/baselines");
@@ -195,6 +195,7 @@ fn baseline_and_invalidation_commands_print_their_registries() {
         text.contains("baseline_id: MODEL-2026-11-04-04..05"),
         "{text}"
     );
+    assert!(text.contains("model_version: none"), "{text}");
     assert!(text.contains("accepted_by: Human"), "{text}");
     assert_eq!(fixture.last_request().path, "/research/baselines/model");
 

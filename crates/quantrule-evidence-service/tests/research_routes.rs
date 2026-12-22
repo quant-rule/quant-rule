@@ -538,6 +538,10 @@ async fn accepted_decision_writes_one_baseline_and_rejects_a_second_decision() {
         .expect("baselines");
     assert_eq!(baselines.len(), 1);
     assert_eq!(baselines[0].baseline_id, detail.improvement_id);
+    assert_eq!(
+        baselines[0].model_version.as_deref(),
+        Some("model:price-core@2026-12-12")
+    );
     assert_eq!(baselines[0].accepted_by, "Human");
     assert_eq!(
         baselines[0].improvement_id.as_deref(),

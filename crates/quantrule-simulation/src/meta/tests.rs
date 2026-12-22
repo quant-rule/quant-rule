@@ -179,6 +179,36 @@ fn the_best_cell_obeys_the_minimum() {
 }
 
 #[test]
+fn the_best_cell_ties_keep_the_table_order() {
+    let first = Cell {
+        side: Side::Long,
+        ema_stack: "bear".to_owned(),
+        ema_stack_code: Some(-1),
+        atr_bucket: "ge1".to_owned(),
+        atr_bucket_code: Some(1),
+        n: 30,
+        mean_return: 0.02,
+        hit_rate: 1.0,
+        mean_mfe: 2.0,
+        mean_mae: 0.5,
+    };
+    let second = Cell {
+        side: Side::Long,
+        ema_stack: "bull".to_owned(),
+        ema_stack_code: Some(1),
+        atr_bucket: "lt1".to_owned(),
+        atr_bucket_code: Some(0),
+        n: 31,
+        mean_return: 0.02,
+        hit_rate: 0.5,
+        mean_mfe: 1.0,
+        mean_mae: 1.0,
+    };
+    let chosen = best_cell(&[first.clone(), second], 30).expect("a candidate");
+    assert_eq!(chosen.ema_stack, first.ema_stack);
+}
+
+#[test]
 fn the_check_filters_by_the_cell_context() {
     let bars = bars(80);
     let cell = Cell {

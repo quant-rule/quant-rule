@@ -2235,7 +2235,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     preview: "none",
     usage: "baseline list",
     summary: "List accepted baselines in the active profile.",
-    output: "one line per baseline: baseline_id, tier, run_id, improvement_id, accepted_by, accepted_on, scope, supersedes",
+    output: "one line per baseline: baseline_id, tier, model_version, run_id, improvement_id, accepted_by, accepted_on, scope, supersedes",
     notes: ["Historical baseline rows are retained; no row is deleted."],
     family: "Research",
     related: ["research create", "research validate", "research submit", "research list", "research show"],
@@ -2270,7 +2270,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     preview: "none",
     usage: "baseline show <model|strategy|portfolio>",
     summary: "Show the current accepted baseline for one tier.",
-    output: "the baseline row",
+    output: "the baseline row, including model_version",
     notes: ["A tier with no accepted baseline returns research.not_found."],
     family: "Research",
     related: ["research create", "research validate", "research submit", "research list", "research show"],
@@ -6628,7 +6628,7 @@ export const HELP_TOPICS: HelpTopics = {
       { id: "win_rate", label: "Win rate", section: "Trades", definition: "Winning closed trades divided by all closed trades.", unit: "percent", formula: "wins / total_trades", direction: "higher", source: "published", availability: "conditional" },
       { id: "loss_rate", label: "Loss rate", section: "Trades", definition: "Losing closed trades divided by all closed trades.", unit: "percent", formula: "losses / total_trades", direction: "lower", source: "derived", availability: "conditional" },
       { id: "win_count", label: "Winning trades", section: "Trades", definition: "Closed trades with positive net P&L.", unit: "count", formula: "count(net_pnl > 0)", direction: "neutral", source: "published", availability: "conditional" },
-      { id: "loss_count", label: "Losing trades", section: "Trades", definition: "Closed trades with non-positive net P&L.", unit: "count", formula: "count(net_pnl <= 0)", direction: "neutral", source: "published", availability: "conditional" },
+      { id: "loss_count", label: "Losing trades", section: "Trades", definition: "Closed trades with negative net P&L.", unit: "count", formula: "count(net_pnl < 0)", direction: "neutral", source: "published", availability: "conditional" },
       { id: "average_win", label: "Average win", section: "Trades", definition: "Mean net P&L of the winning closed trades.", unit: "currency", formula: "mean(net_pnl where net_pnl > 0)", direction: "higher", source: "derived", availability: "conditional" },
       { id: "average_loss", label: "Average loss", section: "Trades", definition: "Mean net P&L of the losing closed trades; shown signed.", unit: "currency", formula: "mean(net_pnl where net_pnl < 0)", direction: "lower", source: "derived", availability: "conditional" },
       { id: "average_risk_reward", label: "Average risk/reward", section: "Trades", definition: "Average win divided by the absolute average loss.", unit: "ratio", formula: "average_win / abs(average_loss)", direction: "higher", source: "derived", availability: "conditional" },
@@ -6710,7 +6710,7 @@ export const HELP_TOPICS: HelpTopics = {
       { id: "gross_return", label: "Gross return", section: "Costs", definition: "Return before costs: gross P&L divided by starting cash.", unit: "percent", formula: "gross_pnl / initial_cash", direction: "higher", source: "derived", availability: "conditional" },
       { id: "net_return", label: "Net return after costs", section: "Costs", definition: "Return after costs: net P&L divided by starting cash.", unit: "percent", formula: "net_pnl / initial_cash", direction: "higher", source: "derived", availability: "conditional" },
       { id: "fill_rate", label: "Fill rate", section: "Costs", definition: "Filled orders divided by filled plus rejected orders.", unit: "percent", formula: "fill_count / (fill_count + rejection_count)", direction: "higher", source: "derived", availability: "conditional" },
-      { id: "order_count", label: "Order count", section: "Costs", definition: "Orders submitted to execution.", unit: "count", formula: "fill_count", direction: "neutral", source: "published", availability: "conditional" },
+      { id: "order_count", label: "Order count", section: "Costs", definition: "Orders submitted to execution.", unit: "count", formula: "fill_count + rejection_count", direction: "neutral", source: "derived", availability: "conditional" },
       { id: "fill_count", label: "Fill count", section: "Costs", definition: "Orders filled by execution.", unit: "count", formula: "count(fills)", direction: "neutral", source: "published", availability: "conditional" },
       { id: "rejection_count", label: "Rejection count", section: "Costs", definition: "Orders rejected by execution.", unit: "count", formula: "count(rejections)", direction: "lower", source: "published", availability: "conditional" },
       { id: "cost_drag_bps", label: "Cost drag (bps)", section: "Costs", definition: "Net costs divided by average equity, in basis points.", unit: "bps", formula: "net_costs / mean(equity) * 10000", direction: "lower", source: "derived", availability: "conditional" },
@@ -6815,7 +6815,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:7ea0ffa8099476c7596874b57a18ae0a54b0f439bdf171633942bb46881446e8";
+export const CONTRACT_HASH = "sha256:9fa9b447da16f6ad325f5a5ce09a2cd87cbb208fe49438437dbbd0a076615c61";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

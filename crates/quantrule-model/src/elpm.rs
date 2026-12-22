@@ -446,17 +446,18 @@ impl ElpmSeriesConfig {
         bars: &[ActivityInput],
         activity: &[ActivityOutput],
     ) -> Vec<ElpmBarOutput> {
-        activity
-            .iter()
-            .enumerate()
-            .map(|(index, source)| match source {
+        if bars.len() != activity.len() {
+            return (0..bars.len())
+                .map(|_| ElpmBarOutput::Unavailable(ElpmUnavailableReason::InvalidPressure))
+                .collect();
+        }
+        bars.iter()
+            .zip(activity)
+            .map(|(bar, source)| match source {
                 ActivityOutput::Unavailable(reason) => {
                     ElpmBarOutput::Unavailable(map_activity_reason(*reason))
                 }
                 ActivityOutput::Available(distribution) => {
-                    let Some(bar) = bars.get(index) else {
-                        return ElpmBarOutput::Unavailable(ElpmUnavailableReason::InvalidPressure);
-                    };
                     let close = bar.close;
                     let source: Vec<SourceMass> = distribution
                         .records
@@ -793,6 +794,38 @@ mod tests {
         let long = config.compute_series(&extended);
         assert_eq!(short[0], long[0]);
         assert_eq!(short[1], long[1]);
+    }
+
+    #[test]
+    fn activity_length_mismatch_fails_closed_aligned_to_bars() {
+        let bars = [
+            candle(110.0, 90.0, 100.0, Some(5.0)),
+            candle(110.0, 90.0, 100.0, Some(3.0)),
+        ];
+        let config = series_config(1);
+        let full = config.activity().compute_series(&bars);
+
+        let shorter = config.compute_with_activity(&bars, &full[..1]);
+        assert_eq!(shorter.len(), bars.len());
+        assert!(
+            shorter
+                .iter()
+                .all(|output| matches!(output, ElpmBarOutput::Unavailable(_))),
+            "a short activity slice must not publish a partial series"
+        );
+
+        let mut longer = full.clone();
+        longer.push(full[0].clone());
+        let output = config.compute_with_activity(&bars, &longer);
+        assert_eq!(output.len(), bars.len());
+        assert!(
+            output
+                .iter()
+                .all(|output| matches!(output, ElpmBarOutput::Unavailable(_))),
+            "a long activity slice must not extend the bars-aligned series"
+        );
+
+        assert_eq!(config.compute_with_activity(&bars, &full).len(), bars.len());
     }
 
     #[test]

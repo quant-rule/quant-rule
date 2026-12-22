@@ -287,11 +287,42 @@ pub(super) async fn verify(
     (status, serde_json::from_slice(&body).expect("json"))
 }
 
+pub(super) async fn request_link_token(
+    state: &Arc<AppState>,
+    mailer: &MemoryMailer,
+    email: &str,
+) -> String {
+    let message = request_login_message(state, mailer, email).await;
+    let line = message
+        .text
+        .lines()
+        .find(|line| line.starts_with("Link: "))
+        .expect("a link line");
+    line.trim_start_matches("Link: ")
+        .split_once("#token=")
+        .map(|(_, token)| token.to_owned())
+        .expect("a link token")
+}
+
 pub(super) async fn request_code(
     state: &Arc<AppState>,
     mailer: &MemoryMailer,
     email: &str,
 ) -> String {
+    let message = request_login_message(state, mailer, email).await;
+    let line = message
+        .text
+        .lines()
+        .find(|line| line.starts_with("Code: "))
+        .expect("a code line");
+    line.trim_start_matches("Code: ").to_owned()
+}
+
+async fn request_login_message(
+    state: &Arc<AppState>,
+    mailer: &MemoryMailer,
+    email: &str,
+) -> MailMessage {
     let before = mailer.messages().len();
     let response = post(
         state,
@@ -318,12 +349,7 @@ pub(super) async fn request_code(
     .await
     .expect("a sign-in email");
     assert_eq!(message.to, email);
-    let line = message
-        .text
-        .lines()
-        .find(|line| line.starts_with("Code: "))
-        .expect("a code line");
-    line.trim_start_matches("Code: ").to_owned()
+    message
 }
 
 pub(super) async fn profiles(

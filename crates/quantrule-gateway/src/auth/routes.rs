@@ -242,13 +242,30 @@ pub async fn verify_login(
         ));
     }
     // A public verify endpoint needs its own bound. The store caps a single
-    // code at five attempts; this caps one address and the replica as a whole
-    // before the lookup, so a rotating set of codes cannot drive unbounded work.
-    let verify_email = format!("verify:{}", email.as_deref().unwrap_or("unknown"));
+    // code at five attempts; this caps one address (for a code) or one token
+    // (for a link) and a separate replica-global ceiling before the lookup, so
+    // neither a rotating set of codes nor an unauthenticated link-token burst
+    // can drive unbounded work or consume a shared `verify:unknown` bucket.
+    // Links are high-entropy and need a materially higher shared ceiling:
+    // otherwise a rotating invalid-token burst would lock out legitimate links
+    // at the code-verification global cap.
     let global_limit = auth.config.login_global_per_minute.max(1) as usize;
+    let verify_key = if code_hash.is_some() {
+        (
+            "verify:code:global",
+            global_limit,
+            format!("verify:code:{}", email.as_deref().unwrap_or("missing")),
+        )
+    } else {
+        (
+            "verify:link:global",
+            global_limit.saturating_mul(10),
+            format!("verify:link:{}", link_hash.as_deref().unwrap_or("missing")),
+        )
+    };
     if !auth
         .verify_limiter
-        .allow(&[("verify:global", global_limit), (&verify_email, 10)])
+        .allow(&[(verify_key.0, verify_key.1), (&verify_key.2, 10)])
     {
         return Err(failure(
             ErrorCode::AuthRateLimited,

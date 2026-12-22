@@ -41,10 +41,13 @@ impl AttemptLimiter {
         let Ok(mut attempts) = self.attempts.lock() else {
             return false;
         };
-        for (key, limit) in limits {
-            let entries = attempts.entry((*key).to_owned()).or_default();
+        for entries in attempts.values_mut() {
             entries.retain(|at| now.duration_since(*at) < self.window);
-            if entries.len() >= *limit {
+        }
+        attempts.retain(|_, entries| !entries.is_empty());
+        for (key, limit) in limits {
+            let len = attempts.get(*key).map_or(0, Vec::len);
+            if len >= *limit {
                 return false;
             }
         }

@@ -353,7 +353,7 @@ pub fn event_rows(
             direction: Some(event.direction),
             reference: event.reference,
             confirmation_bar: if confirmation_bars > 0 {
-                Some(bundle.bars[index + 1])
+                Some(bundle.bars[entry_index - 1])
             } else {
                 None
             },

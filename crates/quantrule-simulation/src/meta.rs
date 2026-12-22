@@ -435,7 +435,6 @@ pub fn best_cell(cells: &[Cell], minimum: usize) -> Option<Cell> {
             .mean_return
             .partial_cmp(&left.mean_return)
             .unwrap_or(std::cmp::Ordering::Equal)
-            .then_with(|| right.n.cmp(&left.n))
     });
     eligible.first().map(|cell| (*cell).clone())
 }

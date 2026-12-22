@@ -314,13 +314,33 @@ pub async fn succeed_run(
     artifacts: Vec<ArtifactRef>,
     digest: Digest,
 ) -> quantrule_api::RunId {
+    succeed_run_with_model(harness, artifacts, digest, "model:price-core@2026-12-12").await
+}
+
+pub async fn succeed_run_with_model(
+    harness: &Harness,
+    artifacts: Vec<ArtifactRef>,
+    digest: Digest,
+    model_version: &str,
+) -> quantrule_api::RunId {
     let owner = profile("default");
-    let run = new_run(harness, b"run");
-    let outcome = harness
-        .runs
-        .submit(owner.clone(), run)
-        .await
-        .expect("submit");
+    let data_version = harness.data_version.clone();
+    let config_hash = harness.config_hash.clone();
+    let image_digest = harness.image_digest.clone();
+    let run_id = derive(&data_version, &config_hash, model_version, &image_digest);
+    let run = NewRun {
+        run_id,
+        lineage: Vec::new(),
+        config_id: "cfg_full".to_owned(),
+        data_version,
+        config_hash,
+        model_version: model_version.to_owned(),
+        image_digest,
+        model_artifact_id: None,
+        owner: "default".to_owned(),
+        submitted_at: "2026-11-17T00:00:00Z".to_owned(),
+    };
+    let outcome = harness.runs.submit(owner, run).await.expect("submit");
     let run_id = outcome.record().run_id.clone();
     let term = claim_term(harness, &run_id.to_string()).await;
     let leader_term = finalizer_term(harness).await;
