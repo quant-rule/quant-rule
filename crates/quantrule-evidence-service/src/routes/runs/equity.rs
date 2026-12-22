@@ -25,11 +25,22 @@ pub(crate) async fn get_run_equity(
 ) -> Result<Json<RunEquity>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let id = parse_run_id(&id)?;
+    Ok(Json(load_equity(&state, &profile, &id).await?))
+}
+
+/// Build the equity read model for one run and profile.
+///
+/// The JSON route and the PDF document route share this loader.
+pub(crate) async fn load_equity(
+    state: &EvidenceState,
+    profile: &quantrule_api::ProfileId,
+    id: &str,
+) -> Result<RunEquity, ApiFailure> {
     let runs = state
         .runs
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no run store is configured"))?;
-    let record = match runs.get(profile, id.clone()).await {
+    let record = match runs.get(profile.clone(), id.to_owned()).await {
         Ok(Some(record)) => record,
         Ok(None) => {
             return Err(failure(
@@ -47,16 +58,16 @@ pub(crate) async fn get_run_equity(
         points: Vec::new(),
     };
     if record.status != RunState::Succeeded {
-        return Ok(Json(RunEquity {
+        return Ok(RunEquity {
             note: Some(format!("the run is {}", record.status.as_str())),
             ..base
-        }));
+        });
     }
-    let Some(bytes) = artifact::read(&state, &record, EQUITY_ARTIFACT).await? else {
-        return Ok(Json(RunEquity {
+    let Some(bytes) = artifact::read(state, &record, EQUITY_ARTIFACT).await? else {
+        return Ok(RunEquity {
             note: Some(String::from("the run publishes no equity points")),
             ..base
-        }));
+        });
     };
     let points = parse_equity(&bytes).map_err(|message| {
         failure(
@@ -64,11 +75,11 @@ pub(crate) async fn get_run_equity(
             format!("the published equity is invalid: {message}"),
         )
     })?;
-    Ok(Json(RunEquity {
+    Ok(RunEquity {
         available: true,
         points,
         ..base
-    }))
+    })
 }
 
 pub(super) fn parse_equity(bytes: &[u8]) -> Result<Vec<RunEquityPoint>, String> {

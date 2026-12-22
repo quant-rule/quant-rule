@@ -43,10 +43,25 @@ pub(crate) async fn compare(
             "the query is not a comparison filter",
         )
     })?;
-    let store = store(&state)?;
-    let detail = load(store.as_ref(), &profile, &id).await?;
-    let detail = refresh_digest(&state, store.as_ref(), &profile, detail).await?;
-    let candidate = linked_run(&state, &profile, &detail).await?;
+    Ok(axum::Json(
+        load_comparison(&state, &profile, &id, query.baseline).await?,
+    ))
+}
+
+/// Build the published-number comparison for one improvement run.
+///
+/// The JSON route and the PDF document route share this loader, so both
+/// compare the candidate with the same selected baseline and note.
+pub(crate) async fn load_comparison(
+    state: &EvidenceState,
+    profile: &quantrule_api::ProfileId,
+    id: &str,
+    baseline_override: Option<String>,
+) -> Result<ImprovementComparison, ApiFailure> {
+    let store = store(state)?;
+    let detail = load(store.as_ref(), profile, id).await?;
+    let detail = refresh_digest(state, store.as_ref(), profile, detail).await?;
+    let candidate = linked_run(state, profile, &detail).await?;
     if candidate.status != RunState::Succeeded {
         return Err(failure(
             ErrorCode::ResearchConflict,
@@ -66,7 +81,7 @@ pub(crate) async fn compare(
         ImprovementTier::Model => MODEL,
         _ => PORTFOLIO,
     };
-    let candidate_json = artifact_json(&state, &candidate, candidate_name)
+    let candidate_json = artifact_json(state, &candidate, candidate_name)
         .await
         .map_err(|message| failure(ErrorCode::ResearchConflict, message))?
         .ok_or_else(|| {
@@ -80,7 +95,7 @@ pub(crate) async fn compare(
         .baselines(profile.clone())
         .await
         .map_err(store_failure)?;
-    let requested = query.baseline.or(detail.manifest.baseline.clone());
+    let requested = baseline_override.or(detail.manifest.baseline.clone());
     let baseline = match requested {
         Some(id) => baselines
             .iter()
@@ -105,7 +120,7 @@ pub(crate) async fn compare(
             })?,
     };
 
-    let (baseline_run, baseline_digest, mut note) = baseline_run(&state, &profile, &baseline).await;
+    let (baseline_run, baseline_digest, mut note) = baseline_run(state, profile, &baseline).await;
     if baseline_run.is_none() && note.is_none() {
         note = Some(
             "the baseline has no succeeded pipeline run; baseline metrics are unavailable"
@@ -113,7 +128,7 @@ pub(crate) async fn compare(
         );
     }
     let baseline_json = match baseline_run.as_ref() {
-        Some(run) => match artifact_json(&state, run, candidate_name).await {
+        Some(run) => match artifact_json(state, run, candidate_name).await {
             Ok(Some(value)) => Some(value),
             Ok(None) => {
                 note = Some(format!(
@@ -138,7 +153,7 @@ pub(crate) async fn compare(
         detail.manifest.tier,
     );
 
-    Ok(axum::Json(ImprovementComparison {
+    Ok(ImprovementComparison {
         improvement_id: detail.improvement_id,
         tier: detail.manifest.tier,
         candidate_run_id: candidate.run_id,
@@ -149,7 +164,7 @@ pub(crate) async fn compare(
         criteria_note,
         criteria,
         note,
-    }))
+    })
 }
 
 fn criteria_results(

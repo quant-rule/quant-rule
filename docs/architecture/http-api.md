@@ -11,7 +11,7 @@ The gateway is the only surface a client sees. The same routes also answer at `/
 |---|---|
 | Base | `/api/v1`; paths below are relative to it |
 | Profile | `X-QuantRule-Profile` header on every record request; required except `/health`, `/ready`, `/version`, `/profiles`, and the public auth routes in §9 |
-| Content type | `application/json` except upload and artifact download |
+| Content type | `application/json` except upload, artifact download, and document PDF download |
 | Version | `quantrule.api/v1` in `/version` and every error envelope |
 | Client contract | `X-QuantRule-Client-Contract` header with the generated hash on every API request except `/health`, `/ready`, `/version`; missing or stale returns `409 client.contract_mismatch` naming both hashes |
 | Identifier | Content hash or opaque catalog id; never a path |
@@ -40,8 +40,8 @@ The envelope is `{"v":"quantrule.api/v1","error":{"code":"run.not_found","messag
 | POST; GET | `/model/compute`; `/model/elpm/report` | `{data_version, config_id, timeframes?}`; `data_version`, `config_id`, `timeframe`, optional `bar` | model object; shared ELPM report with grid, availability, coverage, accounting, and in-grid distribution rows |
 | GET | `/models`, `/models/selection/{config_id}` | profile | model roster with accepted baselines and claim grades; one config's selected models and baseline |
 | GET, POST | `/runs` | `status`, `limit`; submission | run summaries; `202`/`200` with `run_id` |
-| GET | `/runs/{id}`, `/runs/{id}/digest`, `/runs/{id}/artifacts/{*name}`, `/runs/{id}/report`, `/runs/{id}/analysis`, `/runs/{id}/charts`, `/runs/{id}/charts/{chart}`, `/runs/{id}/charts.zip`, `/runs/{id}/trades`, `/runs/{id}/equity` | — | run detail; canonical digest; artifact bytes; published metrics, analysis, chart manifest and SVG, chart ZIP, trades, and equity, or `available: false` with a note |
-| POST | `/runs/{id}/email` | — | email the published report and attachments to the signed-in account; idempotent per run and capped per hour |
+| GET | `/runs/{id}`, `/runs/{id}/digest`, `/runs/{id}/artifacts/{*name}`, `/runs/{id}/report`, `/runs/{id}/report.pdf`, `/runs/{id}/analysis`, `/runs/{id}/charts`, `/runs/{id}/charts/{chart}`, `/runs/{id}/charts.zip`, `/runs/{id}/trades`, `/runs/{id}/equity` | — | run detail; canonical digest; artifact bytes; published metrics or the run report PDF, analysis, chart manifest and SVG, chart ZIP, trades, and equity, or `available: false` with a note |
+| POST | `/runs/{id}/email` | — | email the published report, its server PDF, config files, artifacts, and a manifest when anything is omitted, under the final encoded 10 MiB MIME cap; idempotent per run and capped per hour; receipt lists `message_bytes` and typed `attachments` |
 | GET | `/runs/{id}/compare` | `baseline` query | candidate and baseline ids and statuses; availability, note, and metric rows |
 | GET | `/runs/{id}/lineage` | — | recorded references; `404 run.lineage_not_found` |
 | POST, DELETE | `/runs/{id}/archive`, `/runs/{id}`; `/research/runs/{id}/archive`, `/research/runs/{id}`; `/simulation/runs/{id}/archive`, `/simulation/runs/{id}`; `/catalog/datasets/{version}/archive`, `/catalog/datasets/{version}` | `confirm` on erase | archive one runtime record; erase after typed confirmation, returning a receipt; see [history-retention.md](history-retention.md) |
@@ -49,9 +49,12 @@ The envelope is `{"v":"quantrule.api/v1","error":{"code":"run.not_found","messag
 | POST | `/runs/{id}/cancel` | — | `202` or `409` |
 | GET, POST | `/signals`, `/signals/{id}`, `/signals/{id}/bytes` | `limit`; frozen model artifact, data version, config, strategy pack | signal metadata, or `201`/`200` signal record; document bytes with an ETag and a verified hash; create is `503` without the strategy service |
 | GET | `/inspect/candles`, `/inspect/timeframes`, `/inspect/coverage`, `/inspect/events` | `data_version`, `timeframe` | counts and coverage; ladder; partition overlap; event batch |
-| `GET/POST` | `/research/runs`, `/research/validate`, `/research/runs/{id}`, `/research/runs/{id}/submit`, `/research/runs/{id}/compare`, `/research/runs/{id}/decision`, `/research/baselines`, `/research/baselines/{tier}`, `/research/invalidations` | v3 pre-registration, read-only preflight, coupled submit, compare, decision, registries | records; the dry-run writes nothing; `accepted` requires a succeeded run and digest |
+| `GET/POST` | `/research/runs`, `/research/validate`, `/research/runs/{id}`, `/research/runs/{id}/submit`, `/research/runs/{id}/compare`, `/research/runs/{id}/comparison.pdf`, `/research/runs/{id}/decision`, `/research/baselines`, `/research/baselines/{tier}`, `/research/invalidations` | v3 pre-registration, read-only preflight, coupled submit, compare or comparison PDF (same optional `baseline` query), decision, registries | records; the dry-run writes nothing; `accepted` requires a succeeded run and digest; the PDF is a presentation copy |
 
-### 2.1 Diagnostic stage extension
+### 2.1 Document PDF exports
+The evidence and simulation services generate three deterministic PDF documents with `quantrule-document` (pure Rust, embedded Liberation Sans, no clock/process/runtime font discovery): `GET /runs/{id}/report.pdf`, `GET /research/runs/{id}/comparison.pdf` (optional `baseline` query), and `GET /simulation/runs/{id}/review.pdf` (prominently `Research plane — never evidence.`, no run id or canonical digest). Each replies `application/pdf` with fixed attachment filename, `Content-Length`, `X-QuantRule-Document-Schema`, `X-QuantRule-Renderer-Version`, and `X-QuantRule-Document-Sha256`; browser download, shell `--out`, and report-email attachment receive the same bytes. The shell verifies schema, renderer, filename, and hash before atomic write and reports a `DocumentExport` receipt for `--json` (`kind`, `source_id`, `document_schema`, `renderer_version`, `sha256`, `bytes`, `filename`, nullable `saved_to`). PDFs are presentation copies; they never replace canonical evidence or digest.
+
+### 2.2 Diagnostic stage extension
 
 The stage surface is the extension contract in [`stage-surface.md`](stage-surface.md);
 it is diagnostic only and never evidence.
@@ -79,12 +82,7 @@ upstream is `503 service.unavailable`. `/inspect/events` goes to `qr-model`; the
 data service never runs a model. `/operations` is operational metadata: retention
 days and the last cleanup; an unrun cleanup is `null`.
 
-The browser checks `/version` and `/health` and reports `connected`, `degraded`,
-`mismatch`, `contract_mismatch`, or `unreachable`; a different API version or
-client contract is a blocking mismatch, and a failed call is `unreachable`,
-never a stale healthy state. Both clients send `X-QuantRule-Client-Contract`;
-the gateway refuses a missing or stale header on every non-probe API route
-before authorization or a handler runs.
+The browser checks `/version` and `/health` and reports `connected`, `degraded`, `mismatch`, `contract_mismatch`, or `unreachable`; a different API version or client contract is a blocking mismatch, and a failed call is `unreachable`, never a stale healthy state. Both clients send `X-QuantRule-Client-Contract`; the gateway refuses a missing or stale header on every non-probe API route before authorization or a handler runs.
 
 ## 3. Submission
 
@@ -157,6 +155,7 @@ no run lifecycle and no queue.
 | GET | `/simulation/runs/{id}/marks` | `origin` | human and oracle marks |
 | DELETE | `/simulation/runs/{id}/marks/{mark_id}` | — | `204` |
 | POST | `/simulation/runs/{id}/oracle` | — | oracle marks, deterministic |
+| GET | `/simulation/runs/{id}/review.pdf` | — | the research-plane review PDF; never evidence and no run id/digest |
 | GET | `/simulation/runs/{id}/check` | — | stored check table and verdict |
 | POST | `/simulation/runs/{id}/check` | — | check table and verdict |
 | POST | `/simulation/runs/{id}/exit-lab` | optional `horizon_bars`, `target_atr`, `stop_atr`, `partial_atr`, `cost_bps` | label and check exit tables over the human marks and the recorded check event |
@@ -220,7 +219,7 @@ fragment so a mailbox scanner cannot consume it.
 | Profile | `X-QuantRule-Profile` is still required on every record route; in accounts mode it must name a profile owned by the session user. |
 | Anonymous routes | `/health`, `/ready`, `/version`, `/auth/status`, `/auth/request`, `/auth/verify`, and the static client. |
 | Rate limit | A sign-in email is per-address cooldown-limited; a refused request is `429 auth.rate_limited`. |
-| Report email | The recipient is the signed-in account's verified email; a repeat for the same run sends once; more than 10 per user per hour is `429 report.rate_limited`. |
+| Report email | The recipient is the signed-in account's verified email; a repeat for the same run sends once; more than 10 per user per hour is `429 report.rate_limited`. `sent: true` means the configured transport accepted the message, not delivery or read; failures keep standard non-2xx envelopes; the receipt carries `message_bytes` and the included/omitted attachment audit (`message_cap`, `unavailable`, `hash_mismatch`); the PDF and a needed `delivery-manifest.json` fail closed under the 10 MiB cap; failed notifications omit the PDF with a body note; research emails stay text-only. |
 | Code attempts | `POST /auth/verify` with a code requires the `email` that received it. A wrong code consumes one of five attempts on that row; a sixth cannot succeed. |
 | Enumeration | A valid format answers `202` whether or not the email is registered. |
 | Cookie mutation | A cookie-authenticated mutation requires an `Origin` equal to `QR_PUBLIC_URL`; an absent or different origin is `401 auth.invalid`. The sign-in page sends `Referrer-Policy: no-referrer`. |

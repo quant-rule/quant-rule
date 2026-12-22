@@ -116,6 +116,11 @@ pub(super) fn route(request: &Request, segments: &[&str]) -> Option<Response> {
             detail["submitted_at"] = json!("2026-11-17T00:05:00Z");
             Some(Response::json(202, &detail))
         }
+        ("GET", ["research", "runs", _, "comparison.pdf"]) => Some(Response::pdf(
+            quantrule_api::RESEARCH_COMPARISON_DOCUMENT_SCHEMA,
+            "research-comparison.pdf",
+            super::fixture_pdf(),
+        )),
         ("GET", ["research", "runs", _, "compare"]) => Some(Response::json(
             200,
             &json!({

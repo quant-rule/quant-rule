@@ -332,7 +332,7 @@
       "exceptions": [],
       "name": "run email",
       "options": [],
-      "output": "whether the email was sent, the recipient, the email id, and the send time",
+      "output": "whether the configured mail transport accepted the message, the recipient, the email id, the send time, the encoded message bytes, and the included and omitted attachment candidates",
       "routes": [
         "POST /runs/{run_id}/email"
       ],
@@ -348,13 +348,15 @@
       "exceptions": [],
       "name": "run export",
       "options": [
-        "format"
+        "format",
+        "out"
       ],
-      "output": "the report document on stdout; --json prints the raw RunReport",
+      "output": "the Markdown or CSV document on stdout, or the server-generated PDF saved locally; --json prints the raw RunReport for Markdown/CSV and the DocumentExport receipt for PDF",
       "routes": [
-        "GET /runs/{run_id}/report"
+        "GET /runs/{run_id}/report",
+        "GET /runs/{run_id}/report.pdf"
       ],
-      "usage": "run export <run_id> --format <markdown|csv>"
+      "usage": "run export <run_id> --format <markdown|csv|pdf> [--out <file>]"
     },
     {
       "browser": {
@@ -795,6 +797,26 @@
     },
     {
       "browser": {
+        "component": "ResearchComparison.svelte",
+        "control": "Comparison PDF export",
+        "section": "research",
+        "test_id": "research-export-pdf"
+      },
+      "exceptions": [],
+      "name": "research export",
+      "options": [
+        "format",
+        "out",
+        "baseline"
+      ],
+      "output": "the server-generated PDF saved locally with its DocumentExport receipt; --json prints the receipt",
+      "routes": [
+        "GET /research/runs/{improvement_id}/comparison.pdf"
+      ],
+      "usage": "research export <improvement_id> --format pdf --out <file> [--baseline <id>]"
+    },
+    {
+      "browser": {
         "component": "ResearchPanel.svelte",
         "control": "Human decision form",
         "section": "research",
@@ -1106,6 +1128,25 @@
         "GET /simulation/runs/{sim_id}/review"
       ],
       "usage": "simulation review <sim_id>"
+    },
+    {
+      "browser": {
+        "component": "SimulationRunDetail.svelte",
+        "control": "Review PDF export",
+        "section": "simulation",
+        "test_id": "simulation-export-pdf"
+      },
+      "exceptions": [],
+      "name": "simulation export",
+      "options": [
+        "format",
+        "out"
+      ],
+      "output": "the server-generated PDF saved locally with its DocumentExport receipt; --json prints the receipt",
+      "routes": [
+        "GET /simulation/runs/{sim_id}/review.pdf"
+      ],
+      "usage": "simulation export <sim_id> --format pdf --out <file>"
     },
     {
       "browser": {

@@ -1,6 +1,7 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in the working tree; 104 commands generated from `contracts/client-surface.json`. The v1.9.3 tag shipped 92 commands. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, research-artifact, accounts, and simulation slices were added later.
+- Status: Current in the working tree; 106 commands generated from `contracts/client-surface.json`. The v1.9.3 tag shipped 92 commands. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, research-artifact, accounts, simulation, and document export slices were added later.
+- Document exports are server-generated PDFs shared by browser download, shell export, and report-email attachments: `GET /runs/{id}/report.pdf`, `GET /research/runs/{id}/comparison.pdf[?baseline=<id>]`, and `GET /simulation/runs/{id}/review.pdf`. The shell writes `--out` atomically and never renders a PDF; browser Print is a separate browser-native action.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -93,8 +94,8 @@ enforces the distinction.
 | `run report` | Implemented | `run_id` | run identity, availability, note, portfolio metrics, and monthly returns |
 | `run analysis` | Implemented | `run_id`; optional `--section <enum>` | trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness rows, each with status and reason |
 | `run charts` | Implemented | `run_id`, `directory` | the run id, the target directory, and one line per written file |
-| `run email` | Implemented | `run_id` | whether the email was sent, the recipient, the email id, and the send time |
-| `run export` | Implemented | `run_id`, `--format <enum>` | the report document on stdout; --json prints the raw RunReport |
+| `run email` | Implemented | `run_id` | whether the configured mail transport accepted the message, the recipient, the email id, the send time, the encoded message bytes, and the included and omitted attachment candidates |
+| `run export` | Implemented | `run_id`, `--format <enum>`; optional `--out <file>` | the Markdown or CSV document on stdout, or the server-generated PDF saved locally; --json prints the raw RunReport for Markdown/CSV and the DocumentExport receipt for PDF |
 | `run trades` | Implemented | `run_id`; optional `--limit <integer>` | run identity, availability, note, total trade count, limit, and trade rows |
 | `run equity` | Implemented | `run_id` | run identity, availability, note, and equity points |
 | `run compare` | Implemented | `candidate_run_id`, `baseline_run_id` | candidate and baseline ids and statuses, availability, note, and metric rows |
@@ -119,6 +120,7 @@ enforces the distinction.
 | `research list` | Implemented | `--tier <enum>`, `--state <enum>`, `--limit <integer>` | one line per run: improvement_id, tier, state, decision, created_at, submitted_at, decided_at |
 | `research show` | Implemented | `improvement_id` | state, decision, note, manifest, pipeline run, canonical digest, and timestamps |
 | `research compare` | Implemented | `improvement_id`; optional `--baseline <text>` | candidate and baseline ids and digests, metric rows, and an unavailability note |
+| `research export` | Implemented | `improvement_id`, `--format <enum>`, `--out <file>`; optional `--baseline <text>` | the server-generated PDF saved locally with its DocumentExport receipt; --json prints the receipt |
 | `research decide` | Implemented | `improvement_id`, `--decision <enum>`, `--note <text>`; optional `--confirm-consequence` | the decided improvement detail |
 | `baseline list` | Implemented | — | one line per baseline: baseline_id, tier, model_version, run_id, improvement_id, accepted_by, accepted_on, scope, supersedes |
 | `baseline show` | Implemented | `tier` | the baseline row, including model_version |
@@ -137,6 +139,7 @@ enforces the distinction.
 | `simulation mark` | Implemented | `sim_id`, `--chart <text>`, `--bar <integer>`, `--action <enum>`, `--quality <enum>`, `--side <enum>`; optional `--note <text>` | the server-assigned mark identity |
 | `simulation marks` | Implemented | `sim_id`; optional `--origin <enum>` | one JSON mark record per line |
 | `simulation review` | Implemented | `sim_id` | the review document |
+| `simulation export` | Implemented | `sim_id`, `--format <enum>`, `--out <file>` | the server-generated PDF saved locally with its DocumentExport receipt; --json prints the receipt |
 | `simulation oracle` | Implemented | `sim_id` | one JSON mark record per line |
 | `simulation check` | Implemented | `sim_id` | the check table and verdict |
 | `simulation decide` | Implemented | `sim_id`, `decision`; optional `--note <text>` | the decision record |

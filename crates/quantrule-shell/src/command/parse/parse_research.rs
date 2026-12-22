@@ -142,6 +142,27 @@ pub(super) fn parse_research(args: &[String]) -> Result<Command, ParseError> {
                 baseline: options.value("baseline").map(str::to_owned),
             })
         }
+        "export" => {
+            let line = usage("research export");
+            let usage = line.as_str();
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("research export"),
+                generated::flag_names("research export"),
+            )?;
+            options.expect_positionals(1, usage)?;
+            if options.required("format", usage)? != "pdf" {
+                return Err(ParseError::Usage(format!("--format expects pdf\n{usage}")));
+            }
+            Ok(Command::ResearchExport {
+                improvement_id: options
+                    .positional(0, "the improvement id", usage)?
+                    .to_owned(),
+                baseline: options.value("baseline").map(str::to_owned),
+                out: std::path::PathBuf::from(options.required("out", usage)?),
+            })
+        }
         "decide" => {
             let line = usage("research decide");
             let usage = line.as_str();

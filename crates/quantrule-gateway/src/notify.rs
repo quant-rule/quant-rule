@@ -5,35 +5,26 @@
 //! published run content through the existing evidence client, and sends one
 //! email. The event never carries a reading, a candle, a digest, or an artifact.
 
-use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
 use axum::body::Body;
 use axum::http::{Method, Request};
-use quantrule_api::{ArtifactRef, PROFILE_HEADER, ProfileId, RunDetailView, RunReport};
+use quantrule_api::{PROFILE_HEADER, ProfileId, RunDetailView, RunReport};
 use quantrule_runtime::Shutdown;
 use quantrule_runtime::adapters::{Message, MessageHandler, QueueConsumer, QueueError};
 use quantrule_runtime::client::Service;
 use quantrule_runtime::metrics::Metrics;
 use serde::Deserialize;
 
-use crate::auth::mailer::{MailAttachment, MailMessage, research_message, run_result_message};
+use crate::auth::mailer::{RunEmail, research_message, run_result_message, sender_address};
 use crate::auth::{now_seconds, shifted};
+use crate::report_attachments::{AttachmentPlan, plan_run_attachments};
 use crate::server::AppState;
-
-/// The mailbox copy never exceeds this many attachment bytes.
-const ATTACHMENT_CAP: usize = 10 * 1024 * 1024;
 
 /// How long a claimed result-email row owns the send before another consumer
 /// may treat it as a crashed claim.
 const CLAIM_LEASE_SECONDS: i64 = 10 * 60;
-
-#[derive(Debug, Deserialize)]
-struct ConfigView {
-    #[serde(default)]
-    files: BTreeMap<String, String>,
-}
 
 /// One terminal event.
 #[derive(Debug, Deserialize)]
@@ -159,6 +150,9 @@ async fn handle(state: &AppState, payload: &[u8]) -> Result<(), String> {
     let Some(auth) = state.auth.as_ref() else {
         return Ok(());
     };
+    let Some(mailer) = auth.mailer.as_ref() else {
+        return Ok(());
+    };
     let Some(profiles) = state.profiles.as_ref() else {
         return Ok(());
     };
@@ -200,7 +194,7 @@ async fn handle(state: &AppState, payload: &[u8]) -> Result<(), String> {
         }
         let detail: RunDetailView =
             evidence_json(state, &profile_id, &format!("/runs/{run_id}")).await?;
-        let message =
+        let plan =
             build_run_message(state, &profile_id, &user.email, run_id, status, &detail).await?;
         (
             if status == "failed" {
@@ -209,7 +203,7 @@ async fn handle(state: &AppState, payload: &[u8]) -> Result<(), String> {
                 "run_succeeded"
             },
             run_id.to_owned(),
-            message,
+            plan.message,
         )
     } else if let Some(improvement_id) = event.improvement_id.as_deref() {
         if !preferences.research_decided {
@@ -229,9 +223,6 @@ async fn handle(state: &AppState, payload: &[u8]) -> Result<(), String> {
             ),
         )
     } else {
-        return Ok(());
-    };
-    let Some(mailer) = auth.mailer.as_ref() else {
         return Ok(());
     };
     let email_id = auth.tokens.id();
@@ -312,9 +303,10 @@ pub(crate) async fn run_detail(
 /// Build the mailbox copy for one run.
 ///
 /// The automatic notification path and the on-demand report route share this
-/// builder so the message shape, the attachment cap, and the published values
-/// cannot drift. The caller resolves the run and the recipient; this function
-/// reads only the recorded run detail, report, config, and artifacts.
+/// builder so the message shape, the attachment plan, the MIME cap, and the
+/// published values cannot drift. The caller resolves the run and the
+/// recipient; this function reads only the recorded run detail, report, config,
+/// PDF, and artifacts.
 pub(crate) async fn build_run_message(
     state: &AppState,
     profile: &ProfileId,
@@ -322,7 +314,7 @@ pub(crate) async fn build_run_message(
     run_id: &str,
     status: &str,
     detail: &RunDetailView,
-) -> Result<MailMessage, String> {
+) -> Result<AttachmentPlan, String> {
     let report: Option<RunReport> =
         evidence_json(state, profile, &format!("/runs/{run_id}/report"))
             .await
@@ -332,6 +324,11 @@ pub(crate) async fn build_run_message(
         .as_ref()
         .and_then(|auth| auth.config.public_url.as_deref())
         .unwrap_or_default();
+    let from = state
+        .auth
+        .as_ref()
+        .and_then(|auth| sender_address(&auth.config.mail))
+        .ok_or_else(|| "the mail transport is not configured".to_owned())?;
     let config_hash = detail
         .run
         .provenance
@@ -341,138 +338,30 @@ pub(crate) async fn build_run_message(
         .unwrap_or_else(|| "unavailable".to_owned());
     let data_version = detail.run.provenance.data_version.to_string();
     let digest = detail.run.digest.as_ref().map(ToString::to_string);
-    let config: Option<ConfigView> = if detail.run.config_id.is_empty() {
-        None
-    } else {
-        data_json(
-            state,
-            profile,
-            &format!("/internal/v1/configs/{}", detail.run.config_id),
-        )
-        .await
-        .ok()
-    };
-    let (attachments, attachment_note) = collect_attachments(
+    plan_run_attachments(
         state,
         profile,
         run_id,
-        config.as_ref(),
-        &detail.run.artifacts,
-    )
-    .await;
-    Ok(run_result_message(&crate::auth::mailer::RunEmail {
-        public_url,
-        to,
-        run_id,
         status,
-        profile: profile.as_str(),
-        config_hash: &config_hash,
-        data_version: &data_version,
-        digest: digest.as_deref(),
-        report: report.as_ref(),
-        attachments: &attachments,
-        attachment_note: attachment_note.as_deref(),
-    }))
-}
-
-/// Build the mailbox copy: the configuration files first, then run artifacts
-/// until the cap. When an artifact does not fit, a manifest lists the whole set
-/// and the body tells the reader where the canonical copy lives.
-async fn collect_attachments(
-    state: &AppState,
-    profile: &ProfileId,
-    run_id: &str,
-    config: Option<&ConfigView>,
-    artifacts: &[ArtifactRef],
-) -> (Vec<MailAttachment>, Option<String>) {
-    let mut attachments = Vec::new();
-    let mut total = 0usize;
-    if let Some(config) = config {
-        for (name, body) in &config.files {
-            let bytes = body.as_bytes().to_vec();
-            if total.saturating_add(bytes.len()) > ATTACHMENT_CAP {
-                break;
-            }
-            total = total.saturating_add(bytes.len());
-            attachments.push(MailAttachment {
-                name: format!("config/{name}"),
-                content_type: content_type(name).to_owned(),
-                bytes,
-            });
-        }
-    }
-    let mut omitted = 0usize;
-    for artifact in artifacts {
-        let size = usize::try_from(artifact.bytes).unwrap_or(usize::MAX);
-        if total.saturating_add(size) > ATTACHMENT_CAP {
-            omitted = omitted.saturating_add(1);
-            continue;
-        }
-        match evidence_bytes(
-            state,
-            profile,
-            &format!("/runs/{run_id}/artifacts/{}", artifact.name),
-        )
-        .await
-        {
-            Ok(bytes)
-                if bytes.len() == size && total.saturating_add(bytes.len()) <= ATTACHMENT_CAP =>
-            {
-                total = total.saturating_add(bytes.len());
-                attachments.push(MailAttachment {
-                    name: artifact.name.clone(),
-                    content_type: content_type(&artifact.name).to_owned(),
-                    bytes,
-                });
-            }
-            _ => omitted = omitted.saturating_add(1),
-        }
-    }
-    if omitted == 0 {
-        return (attachments, None);
-    }
-    let manifest = manifest_json(artifacts, omitted);
-    if total.saturating_add(manifest.len()) <= ATTACHMENT_CAP {
-        attachments.push(MailAttachment {
-            name: "manifest.json".to_owned(),
-            content_type: "application/json".to_owned(),
-            bytes: manifest,
-        });
-    }
-    (
-        attachments,
-        Some(format!(
-            "{omitted} artifact(s) did not fit the 10 MiB mailbox cap; manifest.json names every artifact and the run record holds the canonical bytes."
-        )),
-    )
-}
-
-fn manifest_json(artifacts: &[ArtifactRef], omitted: usize) -> Vec<u8> {
-    let files: Vec<serde_json::Value> = artifacts
-        .iter()
-        .map(|artifact| {
-            serde_json::json!({
-                "name": artifact.name,
-                "bytes": artifact.bytes,
-                "sha256": artifact.sha256.to_string(),
+        detail,
+        from,
+        |attachments, attachment_note| {
+            run_result_message(&RunEmail {
+                public_url,
+                to,
+                run_id,
+                status,
+                profile: profile.as_str(),
+                config_hash: &config_hash,
+                data_version: &data_version,
+                digest: digest.as_deref(),
+                report: report.as_ref(),
+                attachments,
+                attachment_note,
             })
-        })
-        .collect();
-    serde_json::to_vec_pretty(&serde_json::json!({
-        "attachments_omitted": omitted,
-        "artifacts": files,
-    }))
-    .unwrap_or_default()
-}
-
-fn content_type(name: &str) -> &'static str {
-    match name.rsplit('.').next() {
-        Some("json") => "application/json",
-        Some("csv") => "text/csv",
-        Some("ndjson") => "application/x-ndjson",
-        Some("txt" | "log") => "text/plain; charset=utf-8",
-        _ => "application/octet-stream",
-    }
+        },
+    )
+    .await
 }
 
 /// Read an internal evidence record that is not scoped by a profile. The
@@ -499,74 +388,6 @@ async fn internal_json<T: serde::de::DeserializeOwned>(
             "the evidence service answered {}",
             response.status()
         ));
-    }
-    let bytes = axum::body::to_bytes(response.into_body(), 8 * 1024 * 1024)
-        .await
-        .map_err(|error| error.to_string())?;
-    serde_json::from_slice(&bytes).map_err(|error| error.to_string())
-}
-
-async fn data_json<T: serde::de::DeserializeOwned>(
-    state: &AppState,
-    profile: &ProfileId,
-    path: &str,
-) -> Result<T, String> {
-    let upstream = state
-        .upstream
-        .as_ref()
-        .ok_or_else(|| "the data service is not configured".to_owned())?;
-    service_json(upstream, Service::Data, profile, path).await
-}
-
-async fn evidence_bytes(
-    state: &AppState,
-    profile: &ProfileId,
-    path: &str,
-) -> Result<Vec<u8>, String> {
-    let upstream = state
-        .evidence_upstream
-        .as_ref()
-        .ok_or_else(|| "the evidence service is not configured".to_owned())?;
-    let request = Request::builder()
-        .method(Method::GET)
-        .uri(path)
-        .header(PROFILE_HEADER, profile.as_str())
-        .body(Body::empty())
-        .map_err(|error| error.to_string())?;
-    let response = upstream
-        .forward_with_deadline(Service::Evidence, request, Duration::from_secs(30))
-        .await
-        .map_err(|error| error.to_string())?;
-    if !response.status().is_success() {
-        return Err(format!(
-            "the evidence service answered {}",
-            response.status()
-        ));
-    }
-    axum::body::to_bytes(response.into_body(), ATTACHMENT_CAP)
-        .await
-        .map(|bytes| bytes.to_vec())
-        .map_err(|error| error.to_string())
-}
-
-async fn service_json<T: serde::de::DeserializeOwned>(
-    client: &quantrule_runtime::client::HttpServiceClient,
-    service: Service,
-    profile: &ProfileId,
-    path: &str,
-) -> Result<T, String> {
-    let request = Request::builder()
-        .method(Method::GET)
-        .uri(path)
-        .header(PROFILE_HEADER, profile.as_str())
-        .body(Body::empty())
-        .map_err(|error| error.to_string())?;
-    let response = client
-        .forward_with_deadline(service, request, Duration::from_secs(30))
-        .await
-        .map_err(|error| error.to_string())?;
-    if !response.status().is_success() {
-        return Err(format!("the service answered {}", response.status()));
     }
     let bytes = axum::body::to_bytes(response.into_body(), 8 * 1024 * 1024)
         .await
@@ -676,6 +497,10 @@ mod tests {
         fn sent(&self) -> usize {
             self.sent.lock().expect("the sent lock").len()
         }
+
+        fn last(&self) -> Option<MailMessage> {
+            self.sent.lock().expect("the sent lock").last().cloned()
+        }
     }
 
     impl Mailer for ScriptedMailer {
@@ -692,6 +517,23 @@ mod tests {
     }
 
     async fn fixture(failures: usize) -> (Arc<AppState>, Arc<ScriptedMailer>) {
+        fixture_with(
+            failures,
+            NotificationPreferences {
+                run_succeeded: true,
+                run_failed: true,
+                research_decided: true,
+            },
+            None,
+        )
+        .await
+    }
+
+    async fn fixture_with(
+        failures: usize,
+        preferences: NotificationPreferences,
+        evidence_upstream: Option<Arc<quantrule_runtime::client::HttpServiceClient>>,
+    ) -> (Arc<AppState>, Arc<ScriptedMailer>) {
         let store = Arc::new(MemoryAuthStore::default());
         store
             .create_user(UserRecord {
@@ -704,15 +546,7 @@ mod tests {
             .await
             .expect("the user");
         store
-            .set_preferences(
-                "user-1",
-                NotificationPreferences {
-                    run_succeeded: false,
-                    run_failed: false,
-                    research_decided: true,
-                },
-                "2026-12-05T00:00:00Z",
-            )
+            .set_preferences("user-1", preferences, "2026-12-05T00:00:00Z")
             .await
             .expect("the preferences");
         let profiles = Arc::new(MemoryProfiles::default());
@@ -753,6 +587,7 @@ mod tests {
             quantrule_runtime::HealthRegistry::new(),
             Services {
                 profiles: Some(profiles),
+                evidence_upstream,
                 auth_mode: AuthMode::Accounts,
                 auth: Some(Arc::new(auth)),
                 ..Services::default()
@@ -770,6 +605,14 @@ mod tests {
         }
         handle(&state, EVENT).await.expect("the fourth attempt");
         assert_eq!(mailer.sent(), 1);
+        assert!(
+            mailer
+                .last()
+                .expect("the research message")
+                .attachments
+                .is_empty(),
+            "research decision emails remain text-only"
+        );
         handle(&state, EVENT).await.expect("a duplicate is a no-op");
         assert_eq!(mailer.sent(), 1);
     }
@@ -793,5 +636,125 @@ mod tests {
             .await
             .expect("a malformed event is dropped");
         assert_eq!(mailer.sent(), 0);
+    }
+    async fn start_auto_evidence(status: &'static str, pdf: Vec<u8>, allow_pdf: bool) -> String {
+        use axum::extract::State;
+        use axum::response::{IntoResponse, Response};
+        use axum::routing::get;
+        use axum::{Json, Router};
+        let app = Router::new()
+            .route(
+                "/runs/run-1",
+                get(move |State(_pdf): State<Vec<u8>>| async move {
+                    Json(serde_json::json!({
+                        "run_id": format!("sha256:{}", "b".repeat(64)),
+                        "status": status,
+                        "owner": "alice",
+                        "config_id": "",
+                        "stages": [],
+                        "provenance": {
+                            "data_version": format!("sha256:{}", "c".repeat(64)),
+                            "config_hash": format!("sha256:{}", "d".repeat(64)),
+                            "model_version": "model:price-core@2026-12-12",
+                            "image_digest": format!("sha256:{}", "e".repeat(64))
+                        },
+                        "artifacts": [],
+                        "digest": format!("sha256:{}", "a".repeat(64)),
+                        "error": null,
+                        "allowed_actions": []
+                    }))
+                }),
+            )
+            .route(
+                "/runs/run-1/report",
+                get(|| async { axum::http::StatusCode::NOT_FOUND.into_response() }),
+            )
+            .route(
+                "/runs/run-1/report.pdf",
+                get(move |State(pdf): State<Vec<u8>>| async move {
+                    if allow_pdf {
+                        Response::builder()
+                            .header("content-type", "application/pdf")
+                            .body(axum::body::Body::from(pdf))
+                            .expect("response")
+                    } else {
+                        axum::http::StatusCode::INTERNAL_SERVER_ERROR.into_response()
+                    }
+                }),
+            )
+            .with_state(pdf);
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("listener");
+        let address = listener.local_addr().expect("address");
+        tokio::spawn(async move {
+            axum::serve(listener, app).await.expect("upstream");
+        });
+        format!("http://{address}")
+    }
+
+    #[tokio::test]
+    async fn a_succeeded_auto_notification_attaches_the_shared_pdf_bytes() {
+        let pdf = b"%PDF-1.7\nautomatic report\n".to_vec();
+        let base = start_auto_evidence("succeeded", pdf.clone(), true).await;
+        let upstream = Arc::new(
+            quantrule_runtime::client::HttpServiceClient::new(
+                quantrule_runtime::client::Service::Evidence,
+                &base,
+            )
+            .expect("evidence client"),
+        );
+        let (state, mailer) = fixture_with(
+            0,
+            NotificationPreferences {
+                run_succeeded: true,
+                run_failed: false,
+                research_decided: false,
+            },
+            Some(upstream),
+        )
+        .await;
+        let event = br#"{"run_id":"run-1","profile_id":"alice","status":"succeeded"}"#;
+        handle(&state, event).await.expect("the notification");
+        assert_eq!(mailer.sent(), 1);
+        let message = mailer.last().expect("the sent message");
+        assert_eq!(message.attachments.len(), 1);
+        assert_eq!(message.attachments[0].name, "run-report.pdf");
+        assert_eq!(message.attachments[0].content_type, "application/pdf");
+        assert_eq!(message.attachments[0].bytes, pdf);
+    }
+
+    #[tokio::test]
+    async fn a_failed_auto_notification_omits_the_pdf_and_says_why() {
+        let base = start_auto_evidence("failed", Vec::new(), false).await;
+        let upstream = Arc::new(
+            quantrule_runtime::client::HttpServiceClient::new(
+                quantrule_runtime::client::Service::Evidence,
+                &base,
+            )
+            .expect("evidence client"),
+        );
+        let (state, mailer) = fixture_with(
+            0,
+            NotificationPreferences {
+                run_succeeded: false,
+                run_failed: true,
+                research_decided: false,
+            },
+            Some(upstream),
+        )
+        .await;
+        let event = br#"{"run_id":"run-1","profile_id":"alice","status":"failed"}"#;
+        handle(&state, event).await.expect("the notification");
+        assert_eq!(mailer.sent(), 1);
+        let message = mailer.last().expect("the sent message");
+        assert!(message.attachments.is_empty());
+        assert!(
+            message
+                .text
+                .contains("report PDF is attached only when the run succeeds"),
+            "{}",
+            message.text
+        );
     }
 }

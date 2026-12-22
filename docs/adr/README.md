@@ -38,3 +38,4 @@ record keeps its path and gains a superseded status.
 | Line@date identity and one model with measurement families | Accepted 2026-12-12 | `docs/adr/2026-12-12/identity-and-naming.md` |
 | Typed model claims; direction is one claim type | Accepted 2026-12-14 | `docs/adr/2026-12-14/typed-model-claims.md` |
 | Expert assessment workflow; frozen self-contained dossier and diagnosis | Accepted 2026-12-14 | `docs/adr/2026-12-14/expert-assessment-workflow.md` |
+| Deterministic shared PDF documents and report-email attachments (D1–D4) | Accepted 2026-12-22 | `docs/adr/2026-12-22/01-pdf-document-renderer.md` |

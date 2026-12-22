@@ -18,6 +18,20 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Added
+
+- `quantrule-document`: a pure deterministic in-memory document/PDF crate using pinned `krilla 0.8.2`, `skrifa 0.42.0`, and bundled Liberation Sans 2.1.5 (OFL 1.1) with no clock, I/O, runtime font discovery, or external process; golden PDF and determinism tests pin its bytes.
+- Server-generated document endpoints `GET /runs/{id}/report.pdf`, `GET /research/runs/{id}/comparison.pdf` (optional `baseline`), and `GET /simulation/runs/{id}/review.pdf`; the simulation review states `Research plane — never evidence.` and invents no run id or canonical digest. Responses carry `Content-Type: application/pdf`, a fixed attachment filename, schema, renderer version, SHA-256, and content length.
+- `run export <run_id> --format pdf [--out]`, `research export <improvement_id> --format pdf --out <file> [--baseline <id>]`, and `simulation export <sim_id> --format pdf --out <file>` with atomic local writes, verified headers, and `DocumentExport` receipts (`kind`, `source_id`, `document_schema`, `renderer_version`, `sha256`, `bytes`, `filename`, nullable `saved_to`); `--out` is local-only and never sent to the gateway.
+- Browser Download PDF controls (`run-report-pdf`, `research-export-pdf`, `simulation-export-pdf`) save server bytes unchanged, separate from browser-native Print (`printDocument.ts`); the report email action is labelled **Email report to me** with transport-acceptance wording and receipt audit fields.
+- New contract views `DocumentExport` and `ReportEmailAttachment`; regenerated contract tables now report 106 commands, 160 views, and 50 errors.
+
+### Changed
+
+- Print styling hides chrome, navigation, controls, forms, and transient banners, shows surface print headers, avoids splitting tables/figures/rows, repeats table headers, and switches chart tokens to a light high-contrast palette; Print is browser-native and never a PDF renderer.
+- Report email now attaches the server run-report PDF first, then config files sorted by name, then run artifacts, and adds a mandatory deterministic `delivery-manifest.json` (`quantrule.email-delivery-manifest/v1`) when any candidate is omitted. Encoded MIME size is checked through the transport's own builder against the 10 MiB cap; the PDF and needed manifest fail closed, omitted candidates carry explicit reasons (`message_cap`, `unavailable`, `hash_mismatch`), and receipts keep `sent`/`reason` while adding `message_bytes` and typed `attachments`. `sent` now explicitly documents configured transport acceptance, not delivery or read; failed notifications omit the PDF with a body note; research decision emails stay text-only; non-2xx error envelopes and idempotency are unchanged and no `relay_accepted` field was added.
+- Updates the report-email notes, client/API/manual documentation, ADR-2026-12-22-01, execution plan, and AI transparency log; canonical run records and digests are unchanged.
+
 ## [2.4.1] - 2026-12-22
 
 ### Fixed

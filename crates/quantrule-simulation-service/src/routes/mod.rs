@@ -13,6 +13,7 @@ pub mod exit_lab;
 pub mod marks;
 pub mod meta;
 pub mod review;
+pub mod review_pdf;
 pub mod runs;
 
 use std::sync::Arc;
@@ -62,6 +63,10 @@ fn routes() -> Router<Arc<SimulationState>> {
             get(marks::list_marks).post(marks::create_mark),
         )
         .route("/simulation/runs/{id}/review", get(review::get_review))
+        .route(
+            "/simulation/runs/{id}/review.pdf",
+            get(review_pdf::get_review_pdf),
+        )
         .route(
             "/simulation/runs/{id}/marks/{mark_id}",
             delete(marks::delete_mark),

@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::action::ActionId;
 use crate::digest::Digest;
+use crate::document::ReportEmailAttachment;
 
 /// The content-derived identity of a run.
 ///
@@ -329,11 +330,14 @@ pub struct RunDetailView {
 /// The receipt for one on-demand report email.
 ///
 /// A repeated request for the same run is idempotent: it returns `sent: false`
-/// with a reason instead of sending a second copy. The run record remains the
-/// canonical copy; the email is a convenience copy.
+/// with a reason instead of sending a second copy. `sent: true` means the
+/// configured mail transport accepted the rendered message; it is not proof
+/// of delivery or read. The run record remains the canonical copy; the email
+/// is a convenience copy.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ReportEmailReceipt {
-    /// Whether this request sent a new message.
+    /// Whether the configured mail transport accepted a new message for
+    /// delivery. It is not a delivery or read receipt.
     pub sent: bool,
     /// The recipient address, the signed-in account's verified email.
     pub recipient: String,
@@ -343,6 +347,10 @@ pub struct ReportEmailReceipt {
     pub sent_at: Option<String>,
     /// Why nothing was sent, absent when `sent` is true.
     pub reason: Option<String>,
+    /// The final encoded MIME message size, present when this request sent.
+    pub message_bytes: Option<u64>,
+    /// Every included and omitted attachment candidate, in delivery order.
+    pub attachments: Vec<ReportEmailAttachment>,
 }
 
 #[cfg(test)]
@@ -525,8 +533,20 @@ mod tests {
             email_id: Some("email-1".to_owned()),
             sent_at: Some("2026-12-06T12:00:00Z".to_owned()),
             reason: None,
+            message_bytes: Some(2048),
+            attachments: vec![ReportEmailAttachment {
+                name: "run-report.pdf".to_owned(),
+                kind: crate::document::ReportEmailAttachmentKind::RunReportPdf,
+                content_type: "application/pdf".to_owned(),
+                bytes: 1024,
+                sha256: digest(),
+                included: true,
+                reason: None,
+            }],
         };
         let text = serde_json::to_string(&sent).expect("encode");
+        assert!(text.contains("\"message_bytes\":2048"));
+        assert!(text.contains("\"kind\":\"run_report_pdf\""));
         let back: ReportEmailReceipt = serde_json::from_str(&text).expect("decode");
         assert_eq!(back, sent);
 
@@ -536,9 +556,13 @@ mod tests {
             email_id: None,
             sent_at: None,
             reason: Some("already_sent".to_owned()),
+            message_bytes: None,
+            attachments: Vec::new(),
         };
         let text = serde_json::to_string(&repeat).expect("encode");
         assert!(text.contains("\"email_id\":null"));
+        assert!(text.contains("\"message_bytes\":null"));
+        assert!(text.contains("\"attachments\":[]"));
         let back: ReportEmailReceipt = serde_json::from_str(&text).expect("decode");
         assert_eq!(back, repeat);
     }

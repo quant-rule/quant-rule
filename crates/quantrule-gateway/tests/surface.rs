@@ -27,7 +27,7 @@ use quantrule_service_api::DatasetObject;
 use tower::ServiceExt;
 
 /// Every endpoint the HTTP contract documents, with its success status.
-const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 55] = [
+const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 58] = [
     ("GET", "/health", 200),
     ("GET", "/version", 200),
     ("GET", "/operations", 200),
@@ -53,6 +53,7 @@ const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 55] = [
     ("GET", "/runs/{id}/artifacts/{name}", 200),
     ("GET", "/runs/{id}/digest", 200),
     ("GET", "/runs/{id}/report", 200),
+    ("GET", "/runs/{id}/report.pdf", 200),
     ("GET", "/runs/{id}/trades", 200),
     ("GET", "/runs/{id}/equity", 200),
     ("GET", "/runs/{id}/compare", 200),
@@ -71,6 +72,7 @@ const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 55] = [
     ("GET", "/simulation/runs/{id}", 200),
     ("POST", "/simulation/runs/{id}/windows", 200),
     ("GET", "/simulation/runs/{id}/windows/{chart}/series", 200),
+    ("GET", "/simulation/runs/{id}/review.pdf", 200),
     ("POST", "/simulation/runs/{id}/marks", 201),
     ("GET", "/simulation/runs/{id}/marks", 200),
     ("DELETE", "/simulation/runs/{id}/marks/{mark_id}", 204),
@@ -83,6 +85,7 @@ const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 55] = [
     ("GET", "/research/runs/{id}", 200),
     ("POST", "/research/runs/{id}/submit", 202),
     ("GET", "/research/runs/{id}/compare", 200),
+    ("GET", "/research/runs/{id}/comparison.pdf", 200),
     ("POST", "/research/runs/{id}/decision", 200),
     ("GET", "/research/baselines", 200),
     ("GET", "/research/baselines/{tier}", 200),
@@ -90,7 +93,7 @@ const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 55] = [
 ];
 
 /// The record routes, which require a known profile.
-const RECORD_ENDPOINTS: [(&str, &str, u16); 51] = [
+const RECORD_ENDPOINTS: [(&str, &str, u16); 54] = [
     ("GET", "/operations", 200),
     ("GET", "/overview", 200),
     ("GET", "/programme", 200),
@@ -112,6 +115,7 @@ const RECORD_ENDPOINTS: [(&str, &str, u16); 51] = [
     ("GET", "/runs/{id}/artifacts/{name}", 200),
     ("GET", "/runs/{id}/digest", 200),
     ("GET", "/runs/{id}/report", 200),
+    ("GET", "/runs/{id}/report.pdf", 200),
     ("GET", "/runs/{id}/trades", 200),
     ("GET", "/runs/{id}/equity", 200),
     ("GET", "/runs/{id}/compare", 200),
@@ -130,6 +134,7 @@ const RECORD_ENDPOINTS: [(&str, &str, u16); 51] = [
     ("GET", "/simulation/runs/{id}", 200),
     ("POST", "/simulation/runs/{id}/windows", 200),
     ("GET", "/simulation/runs/{id}/windows/{chart}/series", 200),
+    ("GET", "/simulation/runs/{id}/review.pdf", 200),
     ("POST", "/simulation/runs/{id}/marks", 201),
     ("GET", "/simulation/runs/{id}/marks", 200),
     ("DELETE", "/simulation/runs/{id}/marks/{mark_id}", 204),
@@ -142,6 +147,7 @@ const RECORD_ENDPOINTS: [(&str, &str, u16); 51] = [
     ("GET", "/research/runs/{id}", 200),
     ("POST", "/research/runs/{id}/submit", 202),
     ("GET", "/research/runs/{id}/compare", 200),
+    ("GET", "/research/runs/{id}/comparison.pdf", 200),
     ("POST", "/research/runs/{id}/decision", 200),
     ("GET", "/research/baselines", 200),
     ("GET", "/research/baselines/{tier}", 200),
@@ -207,6 +213,7 @@ fn documented_status(method: &Method, path: &str) -> Option<StatusCode> {
         ("POST", ["runs", _, "annotations"]) => StatusCode::CREATED,
         ("GET", ["runs", _, "digest"]) => StatusCode::OK,
         ("GET", ["runs", _, "report"]) => StatusCode::OK,
+        ("GET", ["runs", _, "report.pdf"]) => StatusCode::OK,
         ("GET", ["runs", _, "trades"]) => StatusCode::OK,
         ("GET", ["runs", _, "equity"]) => StatusCode::OK,
         ("GET", ["runs", _, "compare"]) => StatusCode::OK,
@@ -218,6 +225,7 @@ fn documented_status(method: &Method, path: &str) -> Option<StatusCode> {
         ("GET", ["simulation", "runs", _]) => StatusCode::OK,
         ("POST", ["simulation", "runs", _, "windows"]) => StatusCode::OK,
         ("GET", ["simulation", "runs", _, "windows", _, "series"]) => StatusCode::OK,
+        ("GET", ["simulation", "runs", _, "review.pdf"]) => StatusCode::OK,
         ("GET", ["simulation", "runs", _, "marks"]) => StatusCode::OK,
         ("POST", ["simulation", "runs", _, "marks"]) => StatusCode::CREATED,
         ("DELETE", ["simulation", "runs", _, "marks", _]) => StatusCode::NO_CONTENT,
@@ -230,6 +238,7 @@ fn documented_status(method: &Method, path: &str) -> Option<StatusCode> {
         ("GET", ["research", "runs", _]) => StatusCode::OK,
         ("POST", ["research", "runs", _, "submit"]) => StatusCode::ACCEPTED,
         ("GET", ["research", "runs", _, "compare"]) => StatusCode::OK,
+        ("GET", ["research", "runs", _, "comparison.pdf"]) => StatusCode::OK,
         ("POST", ["research", "runs", _, "decision"]) => StatusCode::OK,
         ("GET", ["research", "baselines"]) => StatusCode::OK,
         ("GET", ["research", "baselines", _]) => StatusCode::OK,

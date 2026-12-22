@@ -113,7 +113,7 @@ mod watch;
 
 pub(crate) use self::config::{config_detail, config_list, config_record};
 pub(crate) use self::dataset::{dataset_list, dataset_record, dataset_summary};
-pub(crate) use self::export::report_export;
+pub(crate) use self::export::{document_export, report_export};
 pub(crate) use self::health::health;
 pub(crate) use self::history::{archived, dry_run, erased, erased_unknown, history};
 pub(crate) use self::inspect::{coverage, timeframes};

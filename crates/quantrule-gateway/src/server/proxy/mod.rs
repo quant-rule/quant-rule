@@ -109,7 +109,10 @@ pub(crate) fn proxy_deadline(method: &Method, path: &str) -> Duration {
         || (method == Method::GET
             && (path.starts_with("/datasets/")
                 || path.contains("/artifacts/")
-                || (path.starts_with("/signals/") && path.ends_with("/bytes"))));
+                || (path.starts_with("/signals/") && path.ends_with("/bytes"))
+                || path.ends_with("/report.pdf")
+                || path.ends_with("/comparison.pdf")
+                || path.ends_with("/review.pdf")));
     if long {
         LONG_REQUEST_TIMEOUT
     } else {

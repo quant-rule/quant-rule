@@ -19,9 +19,32 @@
     formatPercent,
   } from "./format";
   import { metricSpec, metricUnit } from "./criteria";
+  import { downloadResearchComparisonPdf } from "./documentExport";
+  import { printDocument } from "./printDocument";
   import type { CriteriaResult, ImprovementComparison } from "./research";
 
   let { comparison }: { comparison: ImprovementComparison } = $props();
+
+  let pdfBusy = $state(false);
+  let exportError = $state<string | null>(null);
+
+  async function downloadPdf(): Promise<void> {
+    if (pdfBusy) {
+      return;
+    }
+    pdfBusy = true;
+    exportError = null;
+    try {
+      await downloadResearchComparisonPdf(
+        comparison.improvement_id,
+        comparison.baseline_id,
+      );
+    } catch (failure) {
+      exportError = failure instanceof Error ? failure.message : String(failure);
+    } finally {
+      pdfBusy = false;
+    }
+  }
 
   // The model comparison reads `model/report.json` fields that the generated
   // contract does not declare as portfolio metrics. These are presentation
@@ -140,18 +163,30 @@
     <span class="muted small">
       Unit and direction come from the published metric contract.
     </span>
-    <button type="button" data-testid="research-compare-print" onclick={() => window.print()}>
-      Print / PDF
-    </button>
+    <button
+      type="button"
+      data-testid="research-export-pdf"
+      onclick={() => void downloadPdf()}
+      disabled={pdfBusy}
+    >{pdfBusy ? "Downloading…" : "Download PDF"}</button>
+    <button
+      type="button"
+      data-testid="research-compare-print"
+      onclick={() => printDocument()}
+    >Print</button>
   </div>
+  {#if exportError}
+    <div class="notice error" role="alert" data-testid="research-export-error">{exportError}</div>
+  {/if}
 
-  <div class="print-only print-header">
+  <div class="print-only print-header" data-testid="research-compare-print-header">
     <h1>QuantRule research comparison</h1>
     <p class="mono">Improvement {comparison.improvement_id}</p>
     <p class="mono">Candidate digest {comparison.candidate_digest ?? "not linked"}</p>
     <p class="mono">Baseline digest {comparison.baseline_digest ?? "not linked"}</p>
     <p class="mono">Image digest {connection().health?.image_digest ?? "unavailable"}</p>
     <p>Printed from the published comparison. No value is recomputed.</p>
+    <p>Canonical evidence remains the published comparison; this printout is a presentation copy.</p>
   </div>
 
   <div class="meta" data-testid="research-compare-meta">

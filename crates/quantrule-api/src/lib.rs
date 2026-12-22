@@ -20,6 +20,7 @@ pub mod catalog;
 pub mod client_contract_hash;
 pub mod criteria;
 pub mod digest;
+pub mod document;
 pub mod elpm;
 pub mod error;
 pub mod health;
@@ -72,6 +73,11 @@ pub use catalog::{
 };
 pub use criteria::CriteriaResult;
 pub use digest::{Digest, DigestError, model_input_hash};
+pub use document::{
+    DocumentExport, DocumentKind, EMAIL_DELIVERY_MANIFEST_SCHEMA,
+    RESEARCH_COMPARISON_DOCUMENT_SCHEMA, RUN_REPORT_DOCUMENT_SCHEMA, ReportEmailAttachment,
+    ReportEmailAttachmentKind, SIMULATION_REVIEW_DOCUMENT_SCHEMA,
+};
 pub use elpm::{
     ELPM_REPORT_VIEW_SCHEMA, ElpmDistributionRecord, ElpmGridMetadata, ElpmMassField,
     ElpmReportView,

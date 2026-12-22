@@ -29,11 +29,23 @@ pub(crate) async fn get_run_report(
 ) -> Result<Json<RunReport>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let id = parse_run_id(&id)?;
+    Ok(Json(load_report(&state, &profile, &id).await?))
+}
+
+/// Build the report read model for one run and profile.
+///
+/// The JSON route and the PDF document route share this loader, so both
+/// present the same published record and availability note.
+pub(crate) async fn load_report(
+    state: &EvidenceState,
+    profile: &quantrule_api::ProfileId,
+    id: &str,
+) -> Result<RunReport, ApiFailure> {
     let runs = state
         .runs
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no run store is configured"))?;
-    let record = match runs.get(profile, id.clone()).await {
+    let record = match runs.get(profile.clone(), id.to_owned()).await {
         Ok(Some(record)) => record,
         Ok(None) => {
             return Err(failure(
@@ -57,16 +69,16 @@ pub(crate) async fn get_run_report(
         metrics: None,
     };
     if record.status != RunState::Succeeded {
-        return Ok(Json(RunReport {
+        return Ok(RunReport {
             note: Some(format!("the run is {}", record.status.as_str())),
             ..base
-        }));
+        });
     }
-    let Some(bytes) = artifact::read(&state, &record, METRICS_ARTIFACT).await? else {
-        return Ok(Json(RunReport {
+    let Some(bytes) = artifact::read(state, &record, METRICS_ARTIFACT).await? else {
+        return Ok(RunReport {
             note: Some(String::from("the run publishes no portfolio metrics")),
             ..base
-        }));
+        });
     };
     let metrics = parse_metrics(&bytes).map_err(|message| {
         failure(
@@ -74,11 +86,11 @@ pub(crate) async fn get_run_report(
             format!("the published portfolio metrics are invalid: {message}"),
         )
     })?;
-    Ok(Json(RunReport {
+    Ok(RunReport {
         available: true,
         metrics: Some(metrics),
         ..base
-    }))
+    })
 }
 
 /// Parse the published portfolio metrics artifact.

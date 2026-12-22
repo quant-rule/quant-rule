@@ -215,6 +215,26 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
             let usage = line.as_str();
             single(rest, usage).map(|sim_id| Command::SimulationReview { sim_id })
         }
+        "export" => {
+            let line = usage("simulation export");
+            let usage = line.as_str();
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("simulation export"),
+                generated::flag_names("simulation export"),
+            )?;
+            options.expect_positionals(1, usage)?;
+            if options.required("format", usage)? != "pdf" {
+                return Err(ParseError::Usage(format!("--format expects pdf\n{usage}")));
+            }
+            Ok(Command::SimulationExport {
+                sim_id: options
+                    .positional(0, "the simulation id", usage)?
+                    .to_owned(),
+                out: std::path::PathBuf::from(options.required("out", usage)?),
+            })
+        }
         "check" => {
             if rest.first().map(String::as_str) == Some("show") {
                 let line = usage("simulation check show");

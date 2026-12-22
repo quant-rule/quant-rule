@@ -454,3 +454,39 @@ fn simulation_chart_requires_a_local_target() {
     assert!(String::from_utf8_lossy(&output.stderr).contains("--out or --stdout is required"));
     assert_eq!(fixture.requests().len(), 0);
 }
+
+#[test]
+fn simulation_export_saves_the_server_review_pdf_and_prints_the_receipt() {
+    let fixture = Fixture::start();
+    let expected_pdf = crate::support::fixture_pdf();
+    let target = fixture.home().join("review.pdf");
+    let output = fixture.run(&[
+        "--json",
+        "simulation",
+        "export",
+        "sim-1",
+        "--format",
+        "pdf",
+        "--out",
+        target.to_str().expect("utf8 path"),
+    ]);
+    assert_success(&output);
+    let value: serde_json::Value = serde_json::from_str(&body(&output)).expect("receipt JSON");
+    assert_eq!(value["kind"], "simulation_review");
+    assert_eq!(value["source_id"], "sim-1");
+    assert_eq!(
+        value["document_schema"],
+        "quantrule.simulation-review-document/v1"
+    );
+    assert_eq!(value["filename"], "simulation-review.pdf");
+    assert_eq!(value["bytes"], expected_pdf.len());
+    assert_eq!(value["saved_to"], target.to_str().expect("utf8 path"));
+    assert_eq!(std::fs::read(&target).expect("the pdf"), expected_pdf);
+    let request = fixture.last_request();
+    assert_eq!(request.path, "/simulation/runs/sim-1/review.pdf");
+    assert!(request.query.is_empty());
+
+    let missing = fixture.run(&["simulation", "export", "sim-1", "--format", "pdf"]);
+    assert!(!missing.status.success());
+    assert!(String::from_utf8_lossy(&missing.stderr).contains("--out is required"));
+}

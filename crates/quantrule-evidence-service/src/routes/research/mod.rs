@@ -30,6 +30,8 @@ use crate::research::{ImprovementStore, ImprovementStoreError};
 use crate::routes::{ApiFailure, failure};
 use crate::state::EvidenceState;
 
+pub(crate) use compare::load_comparison;
+
 /// The research routes before state is attached.
 pub(super) fn routes() -> Router<Arc<EvidenceState>> {
     Router::new()

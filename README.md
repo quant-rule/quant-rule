@@ -29,7 +29,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > comparison and sends the required client-contract header from verification and
 > tooling scripts. No claim or baseline is accepted; `model:price-core@2026-12-13`
 > and `MODEL-2026-12-15-01` remain frozen, and forward-only migrations `0043`–`0044`
-> belong to the release. The current tree exposes the 104-command client surface.
+> belong to the release. The current tree exposes the 106-command client surface.
 > The final boundary is research-only: the image is published by digest and
 > unsigned, HA evidence stops at `Simulated HA` on the single-host lab, the soak
 > is 48 hours, the supported deployment is single-host, and accounts mode
@@ -297,8 +297,8 @@ browser control for every command; the table below is the command index.
 | `run report` | Runs | Read one run's published portfolio report. |
 | `run analysis` | Runs | Read the derived evaluation of one completed run. |
 | `run charts` | Runs | Download the canonical chart export of one run into a local folder. |
-| `run email` | Runs | Email the published report and its attachments to the signed-in account. |
-| `run export` | Runs | Export one run's published portfolio report as Markdown or CSV. |
+| `run email` | Runs | Email the published report, its PDF, and its attachments to the signed-in account. |
+| `run export` | Runs | Export one run's published portfolio report as Markdown, CSV, or a server-generated PDF. |
 | `run trades` | Runs | Read one run's published closed trades. |
 | `run equity` | Runs | Read one run's published equity and drawdown series. |
 | `run compare` | Runs | Compare two runs' published portfolio metrics. |
@@ -323,6 +323,7 @@ browser control for every command; the table below is the command index.
 | `research list` | Research | List improvement runs in the active profile. |
 | `research show` | Research | Read one improvement run and lazily link a successful digest. |
 | `research compare` | Research | Compare the candidate's published numbers with a baseline. |
+| `research export` | Research | Export one improvement run's published comparison as a server-generated PDF. |
 | `research decide` | Research | Record exactly one human decision and its registry row. |
 | `baseline list` | Research | List accepted baselines in the active profile. |
 | `baseline show` | Research | Show the current accepted baseline for one tier. |
@@ -341,6 +342,7 @@ browser control for every command; the table below is the command index.
 | `simulation mark` | Research | Add one human mark to a simulation window. |
 | `simulation marks` | Research | List a simulation's human and oracle marks. |
 | `simulation review` | Research | Compare a simulation's human and oracle marks. |
+| `simulation export` | Research | Export one simulation run's research-plane review as a server-generated PDF. |
 | `simulation oracle` | Research | Ask the gateway for the deterministic oracle marks. |
 | `simulation check` | Research | Run the event study over the unmarked window. |
 | `simulation decide` | Research | Record the research decision and close marking. |
@@ -392,7 +394,10 @@ and invalidations. The operations surface adds `GET /operations` for retention
 and cleanup status and the browser Operations screen. The research artifact
 surface adds pack lifecycle, signal metadata and verified downloads, and run
 lineage in both clients; the browser reaches them on the Packs screen and the
-run detail. The contract is
+run detail. The document surface adds one deterministic server-generated PDF
+path shared by browser download, `run export`, `research export`,
+`simulation export`, and report-email attachments; Print remains browser-native
+and the canonical record and digest are unchanged. The contract is
 [`docs/architecture/stage-surface.md`](docs/architecture/stage-surface.md).
 
 ## Principles

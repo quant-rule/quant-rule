@@ -314,6 +314,18 @@ async function mockDetail(
           email_id: emailCalls === 1 ? "email-1" : null,
           sent_at: emailCalls === 1 ? "2026-12-06T12:00:00Z" : null,
           reason: emailCalls === 1 ? null : "already_sent",
+          message_bytes: emailCalls === 1 ? 4096 : null,
+          attachments: emailCalls === 1
+            ? [{
+                name: "run-report.pdf",
+                kind: "run_report_pdf",
+                content_type: "application/pdf",
+                bytes: 2048,
+                sha256: DIGEST,
+                included: true,
+                reason: null,
+              }]
+            : [],
         },
       });
     }
@@ -505,13 +517,13 @@ test("emails the published report once", async ({ page }) => {
   await openDetail(page, "succeeded");
   await page.getByTestId("run-report-open").click();
   const email = page.getByTestId("report-email");
-  await email.getByRole("button", { name: "Email report" }).click();
+  await email.getByRole("button", { name: "Email report to me" }).click();
   await expect(page.getByTestId("report-email-status")).toContainText(
-    "Sent to operator@quantrule.test",
+    "Accepted by the mail transport for operator@quantrule.test",
   );
-  await email.getByRole("button", { name: "Email report" }).click();
+  await email.getByRole("button", { name: "Email report to me" }).click();
   await expect(page.getByTestId("report-email-status")).toContainText(
-    "Already sent to operator@quantrule.test",
+    "Already accepted; no new message sent to operator@quantrule.test",
   );
 });
 

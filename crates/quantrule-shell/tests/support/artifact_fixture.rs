@@ -174,7 +174,9 @@ pub(super) fn route(request: &Request, segments: &[&str]) -> Option<Response> {
         }
         ("GET", ["catalog", "packs", id, "bytes"]) if *id == pack_id() => {
             let mut response = Response::bytes(200, "application/json", pack_body());
-            response.headers.push(("etag", "\"pack-fixture\""));
+            response
+                .headers
+                .push(("etag", "\"pack-fixture\"".to_owned()));
             Some(response)
         }
         ("GET", ["catalog", "packs", id]) | ("GET", ["catalog", "packs", id, "bytes"]) => {
@@ -209,7 +211,9 @@ pub(super) fn route(request: &Request, segments: &[&str]) -> Option<Response> {
         }
         ("GET", ["signals", id, "bytes"]) if *id == signal_id() => {
             let mut response = Response::bytes(200, "application/octet-stream", signal_body());
-            response.headers.push(("etag", "\"signal-fixture\""));
+            response
+                .headers
+                .push(("etag", "\"signal-fixture\"".to_owned()));
             Some(response)
         }
         ("GET", ["signals", id]) | ("GET", ["signals", id, "bytes"]) => {

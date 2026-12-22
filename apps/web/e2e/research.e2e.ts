@@ -212,6 +212,16 @@ async function mockResearch(page: Page): Promise<void> {
           email_id: "email-1",
           sent_at: "2026-12-06T12:00:00Z",
           reason: null,
+          message_bytes: 4096,
+          attachments: [{
+            name: "run-report.pdf",
+            kind: "run_report_pdf",
+            content_type: "application/pdf",
+            bytes: 2048,
+            sha256: DIGEST,
+            included: true,
+            reason: null,
+          }],
         },
       });
     }
@@ -278,9 +288,9 @@ test("pre-registers, submits, compares, and decides explicitly", async ({ page }
 
   const email = page.getByTestId("report-email");
   await expect(email).toBeVisible();
-  await email.getByRole("button", { name: "Email report" }).click();
+  await email.getByRole("button", { name: "Email report to me" }).click();
   await expect(page.getByTestId("report-email-status")).toContainText(
-    "Sent to operator@quantrule.test",
+    "Accepted by the mail transport for operator@quantrule.test",
   );
 
   const decide = page.getByTestId("research-decide");

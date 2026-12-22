@@ -5,7 +5,7 @@
 
 use std::io::{self, Write};
 
-use quantrule_api::{RunMetrics, RunReport};
+use quantrule_api::{DocumentExport, RunMetrics, RunReport};
 
 /// Write one report as the requested document.
 pub(crate) fn report_export(
@@ -17,6 +17,22 @@ pub(crate) fn report_export(
         "csv" => csv(writer, report),
         _ => markdown(writer, report),
     }
+}
+
+/// Render one server-document export receipt.
+pub(crate) fn document_export(writer: &mut dyn Write, receipt: &DocumentExport) -> io::Result<()> {
+    writeln!(writer, "kind: {}", receipt.kind.as_str())?;
+    writeln!(writer, "source_id: {}", receipt.source_id)?;
+    writeln!(writer, "document_schema: {}", receipt.document_schema)?;
+    writeln!(writer, "renderer_version: {}", receipt.renderer_version)?;
+    writeln!(writer, "sha256: {}", receipt.sha256)?;
+    writeln!(writer, "bytes: {}", receipt.bytes)?;
+    writeln!(writer, "filename: {}", receipt.filename)?;
+    writeln!(
+        writer,
+        "saved_to: {}",
+        receipt.saved_to.as_deref().unwrap_or("not saved")
+    )
 }
 
 fn markdown(writer: &mut dyn Write, report: &RunReport) -> io::Result<()> {

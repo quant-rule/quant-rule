@@ -108,9 +108,11 @@ pub(crate) async fn send_report_email(
             email_id: None,
             sent_at: None,
             reason: Some("already_sent".to_owned()),
+            message_bytes: None,
+            attachments: Vec::new(),
         }));
     }
-    let message = match build_run_message(
+    let plan = match build_run_message(
         &state,
         &profile,
         &current.user.email,
@@ -120,7 +122,7 @@ pub(crate) async fn send_report_email(
     )
     .await
     {
-        Ok(message) => message,
+        Ok(plan) => plan,
         Err(error) => {
             auth.store
                 .finish_email(&email_id, "failed", Some(error.as_str()), &now_text)
@@ -129,7 +131,7 @@ pub(crate) async fn send_report_email(
             return Err(failure(ErrorCode::ServiceUnavailable, error));
         }
     };
-    match mailer.send(message).await {
+    match mailer.send(plan.message).await {
         Ok(()) => {
             auth.store
                 .finish_email(&email_id, "sent", None, &now_text)
@@ -141,6 +143,8 @@ pub(crate) async fn send_report_email(
                 email_id: Some(email_id),
                 sent_at: Some(now_text),
                 reason: None,
+                message_bytes: Some(plan.message_bytes),
+                attachments: plan.audit,
             }))
         }
         Err(error) => {
