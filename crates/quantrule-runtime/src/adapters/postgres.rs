@@ -8,12 +8,16 @@
 //! The runner pins one pooled connection for the whole operation, so the
 //! advisory lock and its release share a session. Releasing through the pool
 //! could land on another connection and leave the lock held by an idle session,
-//! which is what deadlocked three migrators in #772.
+//! which is what deadlocked three migrators in #772. The same adapter owns the
+//! reusable session advisory gate used by service repositories.
 
 use std::path::Path;
 use std::str::FromStr;
+use std::sync::Arc;
+use std::time::Duration;
 
-use sqlx::postgres::{PgConnectOptions, PgPoolOptions, PgSslMode};
+use sqlx::pool::PoolConnection;
+use sqlx::postgres::{PgConnectOptions, PgPoolOptions, PgSslMode, Postgres};
 use sqlx::{Connection, PgConnection, PgPool};
 
 use crate::adapters::{Backend, BoxFuture, Database, DatabaseError};
@@ -251,6 +255,215 @@ async fn apply_locked(
     }
 
     Ok(pending.len())
+}
+
+/// How long a retrying waiter sleeps before trying an advisory gate again.
+pub const ADVISORY_RETRY_INTERVAL: Duration = Duration::from_millis(25);
+
+/// Why an advisory gate could not be taken.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AdvisoryGateError(pub String);
+
+impl std::fmt::Display for AdvisoryGateError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for AdvisoryGateError {}
+
+/// How a PostgreSQL gate waits for the server-side advisory lock.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Acquisition {
+    /// Try the lock and sleep between attempts, releasing the pooled connection
+    /// before sleeping so a waiter cannot starve the lock holder.
+    TryWithRetry,
+    /// Block on `pg_advisory_lock` while holding one pooled connection.
+    Blocking,
+}
+
+enum GuardInner {
+    Memory(tokio::sync::OwnedMutexGuard<()>),
+    Postgres(PoolConnection<Postgres>),
+}
+
+/// One held advisory gate.
+pub struct AdvisoryGateGuard {
+    inner: Option<GuardInner>,
+    key: i64,
+}
+
+impl AdvisoryGateGuard {
+    fn memory(guard: tokio::sync::OwnedMutexGuard<()>) -> Self {
+        Self {
+            inner: Some(GuardInner::Memory(guard)),
+            key: 0,
+        }
+    }
+
+    fn postgres(connection: PoolConnection<Postgres>, key: i64) -> Self {
+        Self {
+            inner: Some(GuardInner::Postgres(connection)),
+            key,
+        }
+    }
+
+    /// Release the backing lock before the guard is dropped.
+    ///
+    /// # Errors
+    ///
+    /// Returns the database error when the advisory unlock fails. Dropping the
+    /// connection releases the session lock in every case.
+    pub async fn release(mut self) -> Result<(), AdvisoryGateError> {
+        match self.inner.take() {
+            Some(GuardInner::Memory(guard)) => {
+                drop(guard);
+                Ok(())
+            }
+            Some(GuardInner::Postgres(mut connection)) => {
+                sqlx::query("SELECT pg_advisory_unlock($1)")
+                    .bind(self.key)
+                    .execute(&mut *connection)
+                    .await
+                    .map_err(|error| AdvisoryGateError(error.to_string()))?;
+                Ok(())
+            }
+            None => Ok(()),
+        }
+    }
+}
+
+impl Drop for AdvisoryGateGuard {
+    fn drop(&mut self) {
+        if let Some(GuardInner::Postgres(mut connection)) = self.inner.take() {
+            let key = self.key;
+            // A dropped guard still releases the lock. The unlock runs on the
+            // same session; closing the connection is the fallback.
+            std::mem::drop(tokio::spawn(async move {
+                let _ = sqlx::query("SELECT pg_advisory_unlock($1)")
+                    .bind(key)
+                    .execute(&mut *connection)
+                    .await;
+            }));
+        }
+    }
+}
+
+/// The PostgreSQL advisory gate, parameterized by lock key and acquisition policy.
+#[derive(Debug, Clone)]
+pub struct AdvisoryGate {
+    pool: PgPool,
+    key: i64,
+    acquisition: Acquisition,
+}
+
+impl AdvisoryGate {
+    /// Build a gate over an existing pool.
+    #[must_use]
+    pub fn new(pool: PgPool, key: i64, acquisition: Acquisition) -> Self {
+        Self {
+            pool,
+            key,
+            acquisition,
+        }
+    }
+
+    /// Wait for the gate, or fail when the backing lock is unavailable.
+    ///
+    /// # Errors
+    ///
+    /// Returns the database error when the connection cannot be acquired or the
+    /// advisory lock query fails.
+    pub fn lock(&self) -> BoxFuture<Result<AdvisoryGateGuard, AdvisoryGateError>> {
+        let pool = self.pool.clone();
+        let key = self.key;
+        let acquisition = self.acquisition;
+        Box::pin(async move {
+            match acquisition {
+                Acquisition::Blocking => {
+                    let mut connection = pool
+                        .acquire()
+                        .await
+                        .map_err(|error| AdvisoryGateError(error.to_string()))?;
+                    sqlx::query("SELECT pg_advisory_lock($1)")
+                        .bind(key)
+                        .execute(&mut *connection)
+                        .await
+                        .map_err(|error| AdvisoryGateError(error.to_string()))?;
+                    Ok(AdvisoryGateGuard::postgres(connection, key))
+                }
+                Acquisition::TryWithRetry => loop {
+                    let mut connection = pool
+                        .acquire()
+                        .await
+                        .map_err(|error| AdvisoryGateError(error.to_string()))?;
+                    // Try without waiting on the server: a waiter must not hold
+                    // a pooled connection while the holder needs one for gated
+                    // work.
+                    let acquired: bool = sqlx::query_scalar("SELECT pg_try_advisory_lock($1)")
+                        .bind(key)
+                        .fetch_one(&mut *connection)
+                        .await
+                        .map_err(|error| AdvisoryGateError(error.to_string()))?;
+                    if acquired {
+                        return Ok(AdvisoryGateGuard::postgres(connection, key));
+                    }
+                    drop(connection);
+                    tokio::time::sleep(ADVISORY_RETRY_INTERVAL).await;
+                },
+            }
+        })
+    }
+}
+
+/// The in-process advisory gate, used by tests and database-less instances.
+#[derive(Debug, Clone, Default)]
+pub struct MemoryGate {
+    inner: Arc<tokio::sync::Mutex<()>>,
+}
+
+impl MemoryGate {
+    /// Wait for the in-process gate.
+    pub async fn lock(&self) -> AdvisoryGateGuard {
+        AdvisoryGateGuard::memory(self.inner.clone().lock_owned().await)
+    }
+}
+
+#[cfg(test)]
+mod advisory_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn the_memory_gate_serializes_and_releases() {
+        let gate = MemoryGate::default();
+        let first = gate.lock().await;
+        assert!(
+            tokio::time::timeout(Duration::from_millis(10), gate.lock())
+                .await
+                .is_err(),
+            "a second holder must wait"
+        );
+        drop(first);
+        assert!(
+            tokio::time::timeout(Duration::from_millis(10), gate.lock())
+                .await
+                .is_ok(),
+            "the gate releases on drop"
+        );
+    }
+
+    #[tokio::test]
+    async fn releasing_a_memory_guard_releases_the_gate() {
+        let gate = MemoryGate::default();
+        let first = gate.lock().await;
+        first.release().await.expect("the memory release");
+        assert!(
+            tokio::time::timeout(Duration::from_millis(10), gate.lock())
+                .await
+                .is_ok(),
+            "the gate releases on explicit release"
+        );
+    }
 }
 
 #[cfg(test)]

@@ -7,23 +7,24 @@
 //! the same critical sections. The memory gate preserves the contract for tests
 //! and a database-less instance.
 
-use std::sync::Arc;
-use std::time::Duration;
-
 use quantrule_runtime::adapters::BoxFuture;
+use quantrule_runtime::adapters::postgres::{
+    Acquisition, AdvisoryGate, AdvisoryGateError, AdvisoryGateGuard, MemoryGate,
+};
 use sqlx::PgPool;
-use sqlx::pool::PoolConnection;
-use sqlx::postgres::Postgres;
 
 /// The advisory-lock key for run/research history changes.
 const HISTORY_LOCK_KEY: i64 = 0x5152_4849_5354_4f31;
 
-/// How long a waiter sleeps before trying the gate again.
-const GATE_RETRY: Duration = Duration::from_millis(25);
-
 /// Why the cross-replica history gate could not be taken.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HistoryGateError(pub String);
+
+impl From<AdvisoryGateError> for HistoryGateError {
+    fn from(error: AdvisoryGateError) -> Self {
+        Self(error.0)
+    }
+}
 
 impl std::fmt::Display for HistoryGateError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -39,104 +40,66 @@ pub trait HistoryGate: Send + Sync {
     fn lock(&self) -> BoxFuture<Result<HistoryGateGuard, HistoryGateError>>;
 }
 
-enum GuardInner {
-    Memory(tokio::sync::OwnedMutexGuard<()>),
-    Postgres(PoolConnection<Postgres>),
-}
-
 /// One held history gate.
-pub struct HistoryGateGuard {
-    inner: Option<GuardInner>,
-}
+pub struct HistoryGateGuard(AdvisoryGateGuard);
 
 impl HistoryGateGuard {
-    fn memory(guard: tokio::sync::OwnedMutexGuard<()>) -> Self {
-        Self {
-            inner: Some(GuardInner::Memory(guard)),
-        }
-    }
-
-    fn postgres(connection: PoolConnection<Postgres>) -> Self {
-        Self {
-            inner: Some(GuardInner::Postgres(connection)),
-        }
-    }
-}
-
-impl Drop for HistoryGateGuard {
-    fn drop(&mut self) {
-        match self.inner.take() {
-            Some(GuardInner::Memory(guard)) => drop(guard),
-            Some(GuardInner::Postgres(mut connection)) => {
-                // A dropped guard still releases the lock. The unlock runs on
-                // the same session; closing the connection is the fallback.
-                std::mem::drop(tokio::spawn(async move {
-                    let _ = sqlx::query("SELECT pg_advisory_unlock($1)")
-                        .bind(HISTORY_LOCK_KEY)
-                        .execute(&mut *connection)
-                        .await;
-                }));
-            }
-            None => {}
-        }
+    /// Release the backing lock before the guard is dropped.
+    ///
+    /// # Errors
+    ///
+    /// Returns the database error when the advisory unlock fails.
+    pub async fn release(self) -> Result<(), HistoryGateError> {
+        self.0.release().await.map_err(HistoryGateError::from)
     }
 }
 
 /// The in-process gate, used by tests and a database-less instance.
 #[derive(Debug, Clone, Default)]
 pub struct MemoryHistoryGate {
-    inner: Arc<tokio::sync::Mutex<()>>,
+    inner: MemoryGate,
 }
 
 impl HistoryGate for MemoryHistoryGate {
     fn lock(&self) -> BoxFuture<Result<HistoryGateGuard, HistoryGateError>> {
-        let inner = Arc::clone(&self.inner);
-        Box::pin(async move { Ok(HistoryGateGuard::memory(inner.lock_owned().await)) })
+        let inner = self.inner.clone();
+        Box::pin(async move { Ok(HistoryGateGuard(inner.lock().await)) })
     }
 }
 
 /// The PostgreSQL advisory gate, used by every evidence replica.
 #[derive(Debug, Clone)]
 pub struct PgHistoryGate {
-    pool: PgPool,
+    inner: AdvisoryGate,
 }
 
 impl PgHistoryGate {
     /// Build the gate over an existing pool.
     #[must_use]
     pub fn new(pool: PgPool) -> Self {
-        Self { pool }
+        Self {
+            inner: AdvisoryGate::new(pool, HISTORY_LOCK_KEY, Acquisition::TryWithRetry),
+        }
     }
 }
 
 impl HistoryGate for PgHistoryGate {
     fn lock(&self) -> BoxFuture<Result<HistoryGateGuard, HistoryGateError>> {
-        let pool = self.pool.clone();
+        let inner = self.inner.clone();
         Box::pin(async move {
-            loop {
-                let mut connection = pool
-                    .acquire()
-                    .await
-                    .map_err(|error| HistoryGateError(error.to_string()))?;
-                // Try without waiting on the server: a waiter must not hold a
-                // pooled connection while the holder needs one for gated work.
-                let acquired: bool = sqlx::query_scalar("SELECT pg_try_advisory_lock($1)")
-                    .bind(HISTORY_LOCK_KEY)
-                    .fetch_one(&mut *connection)
-                    .await
-                    .map_err(|error| HistoryGateError(error.to_string()))?;
-                if acquired {
-                    return Ok(HistoryGateGuard::postgres(connection));
-                }
-                drop(connection);
-                tokio::time::sleep(GATE_RETRY).await;
-            }
+            inner
+                .lock()
+                .await
+                .map(HistoryGateGuard)
+                .map_err(HistoryGateError::from)
         })
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use super::*;
 
     #[tokio::test]
