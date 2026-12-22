@@ -61,7 +61,7 @@ cannot read a strategy, write a run, publish to the queue, or compute a model.
 | `quantrule-data-service` | `src/routes/` for one module per resource, `src/ingest.rs`, `src/catalog.rs`, `src/packs/`, `src/artifacts/`, `src/postgres.rs` |
 | `quantrule-model-service` | `src/routes.rs`, `src/bundle.rs`, `src/state.rs` |
 | `quantrule-backtest-service` | `src/backtest/worker.rs`, `src/backtest/workspace.rs`, `src/backtest/retry.rs`, `src/stage/` |
-| `quantrule-evidence-service` | `src/state.rs`, `src/postgres.rs`, `src/migrations.rs`, `src/leader.rs`, `src/postgres_leader.rs`, `src/postgres_finalize.rs`, `src/lineage.rs`, `src/outbox.rs`, `src/releases.rs`, `src/reconcile.rs`, `src/stage/` |
+| `quantrule-evidence-service` | `src/state.rs`, `src/postgres.rs`, `src/migrations.rs`, `src/leader.rs`, `src/postgres_leader.rs`, `src/postgres_runs/`, `src/lineage.rs`, `src/outbox.rs`, `src/releases.rs`, `src/reconcile.rs`, `src/stage/` |
 | `quantrule-simulation-service` | `src/routes/`, `src/postgres.rs`, `src/bundle.rs` |
 | `quantrule-strategy-service` | `src/routes.rs`, `src/resolve.rs`, `src/state.rs` |
 | `quantrule-runtime` | `src/config.rs`, `src/health.rs`, `src/http.rs`, `src/logging.rs`, `src/metrics.rs`, `src/request_id.rs`, `src/observability.rs`, `src/adapters/`, `src/client.rs`, `src/migrations.rs` |
@@ -87,7 +87,7 @@ cannot read a strategy, write a run, publish to the queue, or compute a model.
 | Artifact retention | `data-service/src/artifacts/`; migration `0008_artifacts.sql`; internal routes under `/internal/v1/artifacts` | history retention, cross-database consistency, tombstone test |
 | Run lineage | `evidence-service/src/lineage/`; migration `0020_run_lineage.sql`; internal write and public read under `/internal/v1/runs/{id}/lineage` and `/runs/{id}/lineage` | research artifacts, retention, lineage test |
 | Signal service | `strategy-service/src/resolve.rs`, `src/routes.rs`; `app/src/signal/`; data metadata route under `/internal/v1/artifacts/{kind}/{id}`; public reads under `/signals` | signal contract, research artifacts, runtime client, topology tests |
-| Evidence finalisation | `evidence-service/src/leader.rs`, `src/evidence/finalize.rs` and `src/postgres_finalize.rs`; migration `0021_leader_lease.sql`; migration `0030_run_finalized.sql` adds the terminal email intent | control plane, cross-database consistency, leader and outbox test |
+| Evidence finalisation | `evidence-service/src/leader.rs`, `src/evidence/finalize.rs` and `src/postgres_runs/finalize.rs`; migration `0021_leader_lease.sql`; migration `0030_run_finalized.sql` adds the terminal email intent | control plane, cross-database consistency, leader and outbox test |
 | Auth or result email | `gateway/src/auth/` and `gateway/src/notify.rs`; migrations `0008_accounts.sql` and `0030_run_finalized.sql` on the evidence ledger | `security.md`, `http-api.md`, accounts config, gateway and mail tests |
 | Artifact field | `evidence-service/src/` | artifact contract, golden bundle |
 

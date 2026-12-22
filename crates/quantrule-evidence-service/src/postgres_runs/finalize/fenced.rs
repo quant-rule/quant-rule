@@ -11,9 +11,11 @@ use quantrule_api::{ArtifactRef, Digest, StageProgress};
 use crate::postgres::{PgRunStore, load_run_rows};
 use crate::runs::{RunRecord, RunStoreError};
 
+use super::{insert_artifact, queue_finalized, update_stage};
+
 impl PgRunStore {
     /// Finish a computed run under a live leader term.
-    pub(crate) async fn finalize_succeeded(
+    pub(super) async fn finalize_succeeded(
         &self,
         run_id: String,
         term: u64,
@@ -64,23 +66,7 @@ impl PgRunStore {
         // A terminal run needs no worker message, but it does need the one
         // durable email intent. The same transaction writes the run state and
         // the intent, so a crash cannot lose the email or email a run twice.
-        sqlx::query(
-            "DELETE FROM runs.outbox
-              WHERE run_id = $1 AND routing_key IN ('run.requested', 'run.computed')",
-        )
-        .bind(&run_id)
-        .execute(&mut *transaction)
-        .await
-        .map_err(|error| RunStoreError(error.to_string()))?;
-        sqlx::query(
-            "INSERT INTO runs.outbox (run_id, routing_key)
-             VALUES ($1, 'run.finalized')
-             ON CONFLICT (run_id, routing_key) DO NOTHING",
-        )
-        .bind(&run_id)
-        .execute(&mut *transaction)
-        .await
-        .map_err(|error| RunStoreError(error.to_string()))?;
+        queue_finalized(&mut transaction, &run_id).await?;
         for stage in stages {
             update_stage(&mut transaction, &run_id, &stage).await?;
         }
@@ -97,7 +83,7 @@ impl PgRunStore {
     }
 
     /// Fail a computed run under a live leader term.
-    pub(crate) async fn finalize_failed(
+    pub(super) async fn finalize_failed(
         &self,
         run_id: String,
         term: u64,
@@ -144,23 +130,7 @@ impl PgRunStore {
                 .await?
                 .ok_or_else(|| RunStoreError(format!("run {run_id} is unknown")));
         }
-        sqlx::query(
-            "DELETE FROM runs.outbox
-              WHERE run_id = $1 AND routing_key IN ('run.requested', 'run.computed')",
-        )
-        .bind(&run_id)
-        .execute(&mut *transaction)
-        .await
-        .map_err(|error| RunStoreError(error.to_string()))?;
-        sqlx::query(
-            "INSERT INTO runs.outbox (run_id, routing_key)
-             VALUES ($1, 'run.finalized')
-             ON CONFLICT (run_id, routing_key) DO NOTHING",
-        )
-        .bind(&run_id)
-        .execute(&mut *transaction)
-        .await
-        .map_err(|error| RunStoreError(error.to_string()))?;
+        queue_finalized(&mut transaction, &run_id).await?;
         for stage in stages {
             update_stage(&mut transaction, &run_id, &stage).await?;
         }
@@ -187,52 +157,4 @@ async fn live_leader(
     .await
     .map_err(|error| RunStoreError(error.to_string()))?;
     Ok(row.is_some_and(|(term, live)| term == leader_term && live))
-}
-
-async fn update_stage(
-    transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
-    run_id: &str,
-    stage: &StageProgress,
-) -> Result<(), RunStoreError> {
-    let elapsed = stage
-        .elapsed_ms
-        .map(i64::try_from)
-        .transpose()
-        .map_err(|_| RunStoreError("a stage duration does not fit".to_owned()))?;
-    sqlx::query(
-        "UPDATE runs.stages SET state = $3, elapsed_ms = $4
-         WHERE run_id = $1 AND name = $2",
-    )
-    .bind(run_id)
-    .bind(stage.name.as_str())
-    .bind(stage.state.as_str())
-    .bind(elapsed)
-    .execute(&mut **transaction)
-    .await
-    .map_err(|error| RunStoreError(error.to_string()))?;
-    Ok(())
-}
-
-async fn insert_artifact(
-    transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
-    run_id: &str,
-    artifact: &ArtifactRef,
-) -> Result<(), RunStoreError> {
-    let bytes = i64::try_from(artifact.bytes)
-        .map_err(|_| RunStoreError("an artifact size does not fit".to_owned()))?;
-    sqlx::query(
-        "INSERT INTO runs.artifacts (run_id, name, bytes, sha256)
-         VALUES ($1, $2, $3, $4)
-         ON CONFLICT (run_id, name) DO UPDATE SET
-             bytes = EXCLUDED.bytes,
-             sha256 = EXCLUDED.sha256",
-    )
-    .bind(run_id)
-    .bind(&artifact.name)
-    .bind(bytes)
-    .bind(artifact.sha256.as_hex())
-    .execute(&mut **transaction)
-    .await
-    .map_err(|error| RunStoreError(error.to_string()))?;
-    Ok(())
 }

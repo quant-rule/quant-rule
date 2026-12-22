@@ -34,7 +34,6 @@ mod operations;
 pub mod outbox;
 pub mod postgres;
 mod postgres_erase;
-mod postgres_finalize;
 mod postgres_hypothesis;
 pub mod postgres_leader;
 mod postgres_outbox;
