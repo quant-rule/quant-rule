@@ -129,9 +129,9 @@ pub use research::{
     RunLineage,
 };
 pub use run::{
-    ArtifactRef, Provenance, ReportEmailReceipt, RunDetail, RunDetailView, RunDigest, RunId,
-    RunState, RunSummary, RunSummaryView, StageName, StageProgress, StageStatus, SubmitRunRequest,
-    SubmitRunResponse,
+    ArtifactRef, Provenance, ReportEmailPreview, ReportEmailReceipt, RunDetail, RunDetailView,
+    RunDigest, RunId, RunState, RunSummary, RunSummaryView, StageName, StageProgress, StageStatus,
+    SubmitRunRequest, SubmitRunResponse,
 };
 pub use sha256::{Sha256, sha256, sha256_hex};
 pub use signal::{SIGNAL_REQUEST_SCHEMA, SIGNAL_RESPONSE_SCHEMA, SignalRequest, SignalResponse};

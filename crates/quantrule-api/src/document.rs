@@ -77,6 +77,10 @@ pub enum ReportEmailAttachmentKind {
     RunArtifact,
     /// The delivery manifest attached when any candidate was omitted.
     DeliveryManifest,
+    /// The server-generated research comparison PDF.
+    ResearchComparisonPdf,
+    /// The server-generated simulation review PDF.
+    SimulationReviewPdf,
 }
 
 impl ReportEmailAttachmentKind {
@@ -88,6 +92,8 @@ impl ReportEmailAttachmentKind {
             Self::ConfigFile => "config_file",
             Self::RunArtifact => "run_artifact",
             Self::DeliveryManifest => "delivery_manifest",
+            Self::ResearchComparisonPdf => "research_comparison_pdf",
+            Self::SimulationReviewPdf => "simulation_review_pdf",
         }
     }
 }

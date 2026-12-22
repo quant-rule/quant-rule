@@ -13,7 +13,8 @@
   } from "./simulation";
   import type { ChartFocus, ChartMark, MarkOrigin } from "./chart/types";
   import ConfirmDialog from "./ConfirmDialog.svelte";
-  import { downloadSimulationReviewPdf } from "./documentExport";
+  import DocumentEmailAction from "./DocumentEmailAction.svelte";
+  import DocumentExportAction from "./DocumentExportAction.svelte";
   import { printDocument } from "./printDocument";
   import RawJson from "./RawJson.svelte";
   import RecordDetail from "./RecordDetail.svelte";
@@ -68,23 +69,6 @@
   let pendingDelete = $state<ChartMark | null>(null);
   let focus = $state<ChartFocus | null>(null);
   let focusNonce = 0;
-  let pdfBusy = $state(false);
-  let exportError = $state<string | null>(null);
-
-  async function downloadPdf(): Promise<void> {
-    if (run === null || pdfBusy) {
-      return;
-    }
-    pdfBusy = true;
-    exportError = null;
-    try {
-      await downloadSimulationReviewPdf(run.sim_id);
-    } catch (failure) {
-      exportError = failure instanceof Error ? failure.message : String(failure);
-    } finally {
-      pdfBusy = false;
-    }
-  }
 
   const labels: Labels = {
     sim_id: "Simulation",
@@ -214,22 +198,39 @@
       <span class="badge {statusBadge(run.status)}" data-testid="sim-status">
         {run.status}
       </span>
-      <span class="spacer"></span>
-      <button
-        type="button"
-        data-testid="simulation-export-pdf"
-        onclick={() => void downloadPdf()}
-        disabled={pdfBusy}
-      >{pdfBusy ? "Downloading…" : "Download PDF"}</button>
-      <button
-        type="button"
-        data-testid="simulation-print"
-        onclick={() => printDocument()}
-      >Print</button>
     {/if}
   </div>
-  {#if exportError}
-    <div class="notice error" role="alert" data-testid="simulation-export-error">{exportError}</div>
+  {#if run}
+    <div class="action-groups" data-testid="simulation-export">
+      <div class="action-group">
+        <span class="action-group-label">Export</span>
+        <div class="row action-row">
+          <DocumentExportAction
+            kind="simulation_review"
+            sourceId={run.sim_id}
+            testId="simulation-export-pdf"
+            errorTestId="simulation-export-error"
+          />
+          <button
+            type="button"
+            data-testid="simulation-print"
+            onclick={() => printDocument()}
+          >Print</button>
+        </div>
+        <p class="muted xs">
+          Download PDF verifies the server-generated document before saving. Print opens your browser print dialog and is not the verified PDF.
+        </p>
+      </div>
+      <div class="action-group share-group">
+        <span class="action-group-label">Share</span>
+        <DocumentEmailAction
+          documentKind="simulation_review"
+          sourceId={run.sim_id}
+          label="Email review to me"
+          containerTestId="simulation-email"
+        />
+      </div>
+    </div>
   {/if}
 
   {#if link.state === "unreachable"}

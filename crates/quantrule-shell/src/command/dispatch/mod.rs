@@ -20,6 +20,10 @@ use super::auth_commands::{
 };
 use super::completion::run_completion;
 use super::document_export::{research_export_pdf, run_export_pdf, simulation_export_pdf};
+use super::email_commands::{
+    research_email, research_email_preview, run_email_preview, simulation_email,
+    simulation_email_preview,
+};
 use super::generated;
 use super::help::run_help;
 use super::model_commands::{model_elpm, model_selection, models};
@@ -268,6 +272,7 @@ fn run(
             &session.profile()?.to_string(),
         ),
         Command::RunEmail { run_id } => run_email(&client, globals, stdout, &run_id),
+        Command::RunEmailPreview { run_id } => run_email_preview(&client, globals, stdout, &run_id),
         Command::RunTrades { run_id, limit } => {
             run_trades(&client, globals, stdout, &run_id, limit)
         }
@@ -413,6 +418,26 @@ fn run(
             &improvement_id,
             baseline.as_deref(),
             &out,
+        ),
+        Command::ResearchEmail {
+            improvement_id,
+            baseline,
+        } => research_email(
+            &client,
+            globals,
+            stdout,
+            &improvement_id,
+            baseline.as_deref(),
+        ),
+        Command::ResearchEmailPreview {
+            improvement_id,
+            baseline,
+        } => research_email_preview(
+            &client,
+            globals,
+            stdout,
+            &improvement_id,
+            baseline.as_deref(),
         ),
         Command::ResearchDecide {
             improvement_id,
@@ -568,6 +593,10 @@ fn run(
         }
         Command::SimulationExport { sim_id, out } => {
             simulation_export_pdf(&client, globals, stdout, &sim_id, &out)
+        }
+        Command::SimulationEmail { sim_id } => simulation_email(&client, globals, stdout, &sim_id),
+        Command::SimulationEmailPreview { sim_id } => {
+            simulation_email_preview(&client, globals, stdout, &sim_id)
         }
         Command::SimulationOracle { sim_id } => {
             simulation_oracle(&client, globals, stdout, &sim_id)

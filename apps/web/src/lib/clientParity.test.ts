@@ -480,7 +480,7 @@ describe("client parity", () => {
     await eraseHistory("run", API.run_id, API.run_id);
 
     expect(currentProfile()).toBe("parity");
-    expect(GENERATED_COMMANDS.length).toBe(106);
+    expect(GENERATED_COMMANDS.length).toBe(111);
     expect(seen.map((request) => request.path)).toEqual(
       expect.arrayContaining([
         "/catalog/datasets",

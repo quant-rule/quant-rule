@@ -79,6 +79,48 @@ pub(crate) fn route(
             "simulation-review.pdf",
             crate::support::fixture_pdf(),
         ),
+        ("GET", ["simulation", "runs", _, "email", "preview"]) => Response::json(
+            200,
+            &json!({
+                "document_kind": "simulation_review",
+                "source_id": "sim-1",
+                "baseline_id": null,
+                "recipient": "operator@quantrule.test",
+                "subject": "QuantRule simulation review sim-1",
+                "body_text": "Simulation review fixture body.",
+                "message_bytes": 2048,
+                "attachments": [{
+                    "name": "simulation-review.pdf",
+                    "kind": "simulation_review_pdf",
+                    "content_type": "application/pdf",
+                    "bytes": 1024,
+                    "sha256": image_digest(),
+                    "included": true,
+                    "reason": null,
+                }],
+                "already_sent": false,
+            }),
+        ),
+        ("POST", ["simulation", "runs", _, "email"]) => Response::json(
+            200,
+            &json!({
+                "sent": true,
+                "recipient": "operator@quantrule.test",
+                "email_id": "email-sim-1",
+                "sent_at": "2026-12-06T12:00:00Z",
+                "reason": null,
+                "message_bytes": 2048,
+                "attachments": [{
+                    "name": "simulation-review.pdf",
+                    "kind": "simulation_review_pdf",
+                    "content_type": "application/pdf",
+                    "bytes": 1024,
+                    "sha256": image_digest(),
+                    "included": true,
+                    "reason": null,
+                }],
+            }),
+        ),
         ("GET", ["simulation", "runs", _, "meta"]) => Response::json(200, &meta_body()),
         ("DELETE", ["simulation", "runs", _, "marks", _]) => {
             Response::bytes(204, "application/json", Vec::new())

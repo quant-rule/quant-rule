@@ -175,6 +175,15 @@ pub trait AuthStore: Send + Sync {
         stale_before: &str,
     ) -> BoxFuture<Result<bool, AuthStoreError>>;
 
+    /// Read the email-log status for one `(user, kind, subject)` without
+    /// creating or mutating a claim.
+    fn email_accepted(
+        &self,
+        user_id: &str,
+        kind: &str,
+        subject_id: &str,
+    ) -> BoxFuture<Result<bool, AuthStoreError>>;
+
     /// Count this user's email-log rows of one kind created at or after
     /// `since`, optionally excluding one subject.
     fn count_recent_emails(
@@ -688,6 +697,23 @@ impl AuthStore for MemoryAuthStore {
                 },
             );
             Ok(true)
+        })
+    }
+
+    fn email_accepted(
+        &self,
+        user_id: &str,
+        kind: &str,
+        subject_id: &str,
+    ) -> BoxFuture<Result<bool, AuthStoreError>> {
+        let key = format!("{user_id}\u{1f}{kind}\u{1f}{subject_id}");
+        let store = self.clone();
+        Box::pin(async move {
+            Ok(store
+                .lock()?
+                .claimed_emails
+                .get(&key)
+                .is_some_and(|row| row.status == "sent"))
         })
     }
 

@@ -756,6 +756,31 @@ impl AuthStore for PgAuthStore {
         })
     }
 
+    fn email_accepted(
+        &self,
+        user_id: &str,
+        kind: &str,
+        subject_id: &str,
+    ) -> BoxFuture<Result<bool, AuthStoreError>> {
+        let pool = self.pool.clone();
+        let user_id = user_id.to_owned();
+        let kind = kind.to_owned();
+        let subject_id = subject_id.to_owned();
+        Box::pin(async move {
+            let status: Option<String> = sqlx::query_scalar(
+                "SELECT status FROM gateway.email_log
+                  WHERE user_id = $1 AND kind = $2 AND subject_id = $3",
+            )
+            .bind(user_id)
+            .bind(kind)
+            .bind(subject_id)
+            .fetch_optional(&pool)
+            .await
+            .map_err(store_error)?;
+            Ok(status.as_deref() == Some("sent"))
+        })
+    }
+
     fn count_recent_emails(
         &self,
         user_id: &str,

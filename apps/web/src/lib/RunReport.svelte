@@ -6,7 +6,8 @@
   import { metricLabel } from "./docs";
   import { formatDecimal, formatField, formatInteger } from "./format";
   import { downloadReport } from "./reportExport";
-  import { downloadRunReportPdf } from "./documentExport";
+  import DocumentExportAction from "./DocumentExportAction.svelte";
+  import type { EvidenceDigest } from "./documentExport";
   import { printDocument } from "./printDocument";
   import { shortId } from "./runs";
   import type { RunReport } from "./types";
@@ -28,7 +29,6 @@
   let error = $state<string | null>(null);
   let loadedId: string | null = null;
   let exportError = $state<string | null>(null);
-  let pdfBusy = $state(false);
 
   const metricRows: [MetricKey, string][] = [
     ["initial_cash", metricLabel("initial_cash", "Initial cash")],
@@ -122,19 +122,14 @@
     }
   }
 
-  async function downloadPdf(): Promise<void> {
-    if (report === null || pdfBusy) {
-      return;
-    }
-    pdfBusy = true;
-    exportError = null;
-    try {
-      await downloadRunReportPdf(report.run_id);
-    } catch (failure) {
-      exportError = failure instanceof Error ? failure.message : String(failure);
-    } finally {
-      pdfBusy = false;
-    }
+  function reportEvidence(report: RunReport): EvidenceDigest[] {
+    return [
+      {
+        label: "Canonical run digest — published evidence, unchanged",
+        value: report.digest,
+        note: "The run record remains canonical.",
+      },
+    ];
   }
 
   function monthlyValue(value: unknown): string {
@@ -179,35 +174,48 @@
       <span class="badge {report.available ? "ok" : "warn"}" data-testid="run-report-available">
         {report.available ? "published metrics" : "unavailable"}
       </span>
-      <span class="row" data-testid="run-report-export">
-        <button type="button" onclick={() => exportReport("markdown")} disabled={!report.available}>Markdown</button>
-        <button type="button" onclick={() => exportReport("csv")} disabled={!report.available}>CSV</button>
-        <button
-          type="button"
-          data-testid="run-report-pdf"
-          onclick={() => void downloadPdf()}
-          disabled={pdfBusy}
-        >{pdfBusy ? "Downloading…" : "Download PDF"}</button>
-        <button
-          type="button"
-          data-testid="run-report-print"
-          onclick={() => printDocument()}
-        >Print</button>
-      </span>
     {/if}
   </div>
+  {#if report}
+    <div class="action-groups" data-testid="run-report-export">
+      <div class="action-group">
+        <span class="action-group-label">Export</span>
+        <div class="row action-row">
+          <DocumentExportAction
+            kind="run_report"
+            sourceId={report.run_id}
+            testId="run-report-pdf"
+            errorTestId="run-report-pdf-error"
+            evidence={reportEvidence(report)}
+          />
+          <button
+            type="button"
+            data-testid="run-report-print"
+            onclick={() => printDocument()}
+          >Print</button>
+          <button type="button" onclick={() => exportReport("markdown")} disabled={!report.available}>Markdown</button>
+          <button type="button" onclick={() => exportReport("csv")} disabled={!report.available}>CSV</button>
+        </div>
+        <p class="muted xs">
+          Download PDF verifies the server-generated document before saving. Print opens your browser print dialog and is not the verified PDF.
+        </p>
+      </div>
+      <div class="action-group share-group">
+        <span class="action-group-label">Share</span>
+        <ReportEmailAction
+          runId={runId}
+          disabledReason={report === null
+            ? "Wait for the report to load."
+            : !report.available
+              ? "The run has no published report."
+              : null}
+        />
+      </div>
+    </div>
+  {/if}
   {#if exportError}
     <div class="notice error" role="alert">{exportError}</div>
   {/if}
-
-  <ReportEmailAction
-    runId={runId}
-    disabledReason={report === null
-      ? "Wait for the report to load."
-      : !report.available
-        ? "The run has no published report."
-        : null}
-  />
 
   {#if report}
     <div class="print-only print-header" data-testid="run-report-print-header">

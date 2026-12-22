@@ -130,6 +130,19 @@ fn the_sample_document_matches_the_golden_pdf() {
 }
 
 #[test]
+fn the_pdf_carries_tagged_structure_and_language() {
+    let bytes = render(&sample_document()).expect("render");
+    let text = String::from_utf8_lossy(&bytes);
+    assert!(text.contains("/StructTreeRoot"), "missing structure tree");
+    assert!(text.contains("/MarkInfo"), "missing mark info");
+    assert!(text.contains("/Lang(en)"), "missing document language");
+    assert!(
+        text.contains("/S /H1") || text.contains("/S/H1"),
+        "missing heading tag"
+    );
+}
+
+#[test]
 fn rendering_is_deterministic_across_threads() {
     let document = sample_document();
     let first = render(&document).expect("render");
@@ -185,6 +198,244 @@ fn long_tokens_and_empty_lines_wrap_without_panicking() {
     let first = render(&document).expect("render");
     let second = render(&document).expect("render");
     assert_eq!(first, second);
+}
+
+fn doc_with_blocks(blocks: Vec<Block>) -> Document {
+    Document {
+        schema: "quantrule.test/v1".to_owned(),
+        title: "Layout test".to_owned(),
+        subtitle: None,
+        fields: Vec::new(),
+        blocks,
+        footer: "footer".to_owned(),
+    }
+}
+
+fn one_panel_chart(title: &str) -> ChartBlock {
+    ChartBlock {
+        title: title.to_owned(),
+        note: Some("A published series.".to_owned()),
+        chart: Some(Chart {
+            panels: vec![ChartPanel {
+                title: "Series".to_owned(),
+                unit: Unit::Number,
+                series: vec![ChartSeries {
+                    label: "Published".to_owned(),
+                    values: vec![Some(1.0), Some(2.0), Some(3.0)],
+                    tone: ChartTone::Ink,
+                    dashed: false,
+                }],
+                levels: Vec::new(),
+                marks: Vec::new(),
+            }],
+        }),
+        unavailable: None,
+    }
+}
+
+#[test]
+fn block_spans_never_overlap_or_leave_the_content_area() {
+    let pages = crate::layout::layout(&sample_document()).expect("layout");
+    for page in &pages {
+        let mut previous_bottom = crate::layout::CONTENT_TOP - 0.01;
+        for span in &page.spans {
+            assert!(
+                span.top + 0.01 >= previous_bottom,
+                "{} starts at {} before previous block ended at {}",
+                span.kind,
+                span.top,
+                previous_bottom
+            );
+            assert!(
+                span.bottom <= crate::layout::CONTENT_BOTTOM + 0.01,
+                "{} ends at {} outside the content area",
+                span.kind,
+                span.bottom
+            );
+            previous_bottom = span.bottom;
+        }
+    }
+}
+
+#[test]
+fn a_chart_reserves_its_full_height_before_following_content() {
+    let pages = crate::layout::layout(&doc_with_blocks(vec![
+        Block::Section("Equity".to_owned()),
+        Block::Chart(one_panel_chart("Equity chart")),
+        Block::Section("Provenance".to_owned()),
+        Block::KeyValues {
+            title: None,
+            rows: vec![Field {
+                label: "Run".to_owned(),
+                value: "run-fixture".to_owned(),
+            }],
+        },
+    ]))
+    .expect("layout");
+    let spans: Vec<_> = pages
+        .iter()
+        .flat_map(|page| page.spans.iter().copied())
+        .collect();
+    let chart = spans
+        .iter()
+        .find(|span| span.kind == "chart")
+        .expect("chart span");
+    let following = spans
+        .iter()
+        .find(|span| span.kind == "section" && span.top >= chart.top)
+        .expect("following section span");
+    assert!(
+        chart.bottom - chart.top >= 150.0,
+        "chart must reserve the panel height: {chart:?}"
+    );
+    assert!(
+        following.top + 0.01 >= chart.bottom,
+        "following section must start after the chart: {chart:?} {following:?}"
+    );
+}
+
+#[test]
+fn a_chart_moves_to_a_new_page_when_space_is_insufficient() {
+    let mut blocks = Vec::new();
+    for index in 0..36 {
+        blocks.push(Block::Paragraph(format!(
+            "Filler paragraph {index} with enough words to occupy a line and push the chart \
+             toward the bottom of the page."
+        )));
+    }
+    blocks.push(Block::Chart(one_panel_chart("Equity chart")));
+    blocks.push(Block::Section("Provenance".to_owned()));
+    let pages = crate::layout::layout(&doc_with_blocks(blocks)).expect("layout");
+    let chart_page = pages
+        .iter()
+        .position(|page| page.spans.iter().any(|span| span.kind == "chart"))
+        .expect("chart page");
+    let chart = pages[chart_page]
+        .spans
+        .iter()
+        .find(|span| span.kind == "chart")
+        .expect("chart span");
+    assert_eq!(chart_page, 1, "the chart must move to the next page");
+    assert!((chart.top - crate::layout::CONTENT_TOP).abs() < 0.01);
+    assert!(
+        pages[chart_page]
+            .spans
+            .iter()
+            .any(|span| span.kind == "section" && span.top >= chart.bottom - 0.01)
+    );
+}
+
+#[test]
+fn a_section_heading_stays_with_its_following_chart() {
+    let mut blocks = Vec::new();
+    for index in 0..12 {
+        blocks.push(Block::Paragraph(format!(
+            "Filler paragraph {index} starts a page section and occupies a line of the layout."
+        )));
+    }
+    blocks.push(Block::Section("Equity and drawdown".to_owned()));
+    blocks.push(Block::Chart(one_panel_chart("Equity chart")));
+    let pages = crate::layout::layout(&doc_with_blocks(blocks)).expect("layout");
+    for page in &pages {
+        let section = page
+            .spans
+            .iter()
+            .find(|span| span.kind == "section")
+            .copied();
+        if let Some(section) = section {
+            let chart = page
+                .spans
+                .iter()
+                .find(|span| span.kind == "chart")
+                .copied()
+                .expect("the section heading must share a page with the chart");
+            assert!((section.bottom - chart.top).abs() < 0.01);
+        }
+    }
+}
+
+#[test]
+fn a_table_repeats_its_header_on_every_page() {
+    let rows = (0..70)
+        .map(|index| {
+            vec![
+                format!("metric_{index}"),
+                format!("{}", index * 3),
+                "published value".to_owned(),
+            ]
+        })
+        .collect();
+    let pages = crate::layout::layout(&doc_with_blocks(vec![Block::Table(Table {
+        title: Some("Metrics".to_owned()),
+        columns: vec!["Metric".to_owned(), "Value".to_owned(), "Note".to_owned()],
+        rows,
+        align_right: vec![false, true, false],
+        widths: vec![0.35, 0.2, 0.45],
+    })]))
+    .expect("layout");
+    let table_pages: Vec<_> = pages
+        .iter()
+        .filter(|page| page.spans.iter().any(|span| span.kind == "table"))
+        .collect();
+    assert!(table_pages.len() > 1, "the table must span pages");
+    for page in table_pages {
+        let texts: Vec<_> = page
+            .ops
+            .iter()
+            .filter_map(|op| match op {
+                crate::layout::DrawOp::Text { text, .. } => Some(text.as_str()),
+                _ => None,
+            })
+            .collect();
+        let header = texts
+            .iter()
+            .position(|text| *text == "Metric")
+            .expect("table header on every table page");
+        assert!(
+            texts
+                .iter()
+                .skip(header + 1)
+                .any(|text| text.starts_with("metric_")),
+            "header must be followed by at least one row on this page"
+        );
+    }
+}
+
+#[test]
+fn chart_legends_wrap_and_increase_reserved_height() {
+    let panel = ChartPanel {
+        title: "Many series".to_owned(),
+        unit: Unit::Number,
+        series: (0..8)
+            .map(|index| ChartSeries {
+                label: format!("A long published series label number {index}"),
+                values: vec![Some(1.0), Some(2.0)],
+                tone: ChartTone::Ink,
+                dashed: false,
+            })
+            .collect(),
+        levels: Vec::new(),
+        marks: Vec::new(),
+    };
+    let pages = crate::layout::layout(&doc_with_blocks(vec![Block::Chart(ChartBlock {
+        title: "Many series".to_owned(),
+        note: None,
+        chart: Some(Chart {
+            panels: vec![panel],
+        }),
+        unavailable: None,
+    })]))
+    .expect("layout");
+    let chart = pages[0]
+        .spans
+        .iter()
+        .find(|span| span.kind == "chart")
+        .copied()
+        .expect("chart span");
+    assert!(
+        chart.bottom - chart.top > 170.0,
+        "wrapped legend rows must reserve more than one base row"
+    );
 }
 
 #[test]

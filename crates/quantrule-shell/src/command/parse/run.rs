@@ -157,6 +157,11 @@ pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
             })
         }
         "email" => {
+            if rest.first().map(String::as_str) == Some("preview") {
+                let line = usage("run email preview");
+                let usage = line.as_str();
+                return single(&rest[1..], usage).map(|run_id| Command::RunEmailPreview { run_id });
+            }
             let line = usage("run email");
             let usage = line.as_str();
             single(rest, usage).map(|run_id| Command::RunEmail { run_id })

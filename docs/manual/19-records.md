@@ -24,7 +24,7 @@ and where each one is stored.
 | 1 | `quantrule run status <run_id>` | Backtests → open the run | Four stage states, artifact hashes, and the canonical digest |
 | 2 | `quantrule run report <run_id>` | Run report | Published metrics and monthly returns |
 | 3 | `quantrule run export <run_id> --format pdf --out report.pdf` | Run report → Download PDF | The server PDF saved atomically; Markdown/CSV export and `research export`/`simulation export` follow the same presentation-only rule |
-| 4 | `quantrule run email <run_id>` | Run report → Email report to me | A receipt for the signed-in account with message bytes and attachment audit |
+| 4 | `quantrule run email <run_id>` (or `run email preview <run_id>`) | Run report → Email report to me / Preview email | A read-only preview or a receipt for the signed-in account with message bytes and attachment audit; `research email`/`simulation email` send the comparison/review PDF only to the same verified account |
 | 5 | `quantrule run lineage <run_id>` | Packs → Lineage | The recorded references and pack provenance |
 | 6 | `quantrule operations` | Operations | Retention, permanent evidence, and the last cleanup |
 

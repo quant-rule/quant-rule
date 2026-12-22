@@ -316,16 +316,79 @@ async function mockDetail(
           reason: emailCalls === 1 ? null : "already_sent",
           message_bytes: emailCalls === 1 ? 4096 : null,
           attachments: emailCalls === 1
-            ? [{
-                name: "run-report.pdf",
-                kind: "run_report_pdf",
-                content_type: "application/pdf",
-                bytes: 2048,
-                sha256: DIGEST,
-                included: true,
-                reason: null,
-              }]
+            ? [
+                {
+                  name: "run-report.pdf",
+                  kind: "run_report_pdf",
+                  content_type: "application/pdf",
+                  bytes: 2048,
+                  sha256: DIGEST,
+                  included: true,
+                  reason: null,
+                },
+                {
+                  name: "config/run.json",
+                  kind: "config_file",
+                  content_type: "application/json",
+                  bytes: 128,
+                  sha256: CONFIG,
+                  included: true,
+                  reason: null,
+                },
+                {
+                  name: "results-extra.bin",
+                  kind: "run_artifact",
+                  content_type: "application/octet-stream",
+                  bytes: 4096,
+                  sha256: DATA,
+                  included: false,
+                  reason: "message_cap",
+                },
+                {
+                  name: "delivery-manifest.json",
+                  kind: "delivery_manifest",
+                  content_type: "application/json",
+                  bytes: 256,
+                  sha256: DATA,
+                  included: true,
+                  reason: null,
+                },
+              ]
             : [],
+        },
+      });
+    }
+    if (path === `/runs/${RUN}/email/preview` && request.method() === "GET") {
+      return route.fulfill({
+        json: {
+          document_kind: "run_report",
+          source_id: RUN,
+          baseline_id: null,
+          recipient: "operator@quantrule.test",
+          subject: `QuantRule run ${RUN} succeeded`,
+          body_text: "QuantRule run fixture body.",
+          message_bytes: 4096,
+          already_sent: emailCalls > 0,
+          attachments: [
+            {
+              name: "run-report.pdf",
+              kind: "run_report_pdf",
+              content_type: "application/pdf",
+              bytes: 2048,
+              sha256: DIGEST,
+              included: true,
+              reason: null,
+            },
+            {
+              name: "results-extra.bin",
+              kind: "run_artifact",
+              content_type: "application/octet-stream",
+              bytes: 4096,
+              sha256: DATA,
+              included: false,
+              reason: "message_cap",
+            },
+          ],
         },
       });
     }
@@ -521,10 +584,40 @@ test("emails the published report once", async ({ page }) => {
   await expect(page.getByTestId("report-email-status")).toContainText(
     "Accepted by the mail transport for operator@quantrule.test",
   );
+  await expect(page.getByTestId("report-email-attachment-counts")).toHaveText(
+    "3 included · 1 omitted · 4 considered",
+  );
+  await expect(page.getByTestId("report-email-attachment-table")).toContainText("Omitted");
+  await expect(page.getByTestId("report-email-attachment-table")).toContainText(
+    "Message size cap (message_cap)",
+  );
   await email.getByRole("button", { name: "Email report to me" }).click();
   await expect(page.getByTestId("report-email-status")).toContainText(
     "Already accepted; no new message sent to operator@quantrule.test",
   );
+  await expect(page.getByTestId("report-email-receipt")).toContainText(
+    "This response does not include its attachment list.",
+  );
+  await expect(page.getByTestId("report-email-attachment-table")).toHaveCount(0);
+});
+
+test("previews the email before sending it", async ({ page }) => {
+  await openDetail(page, "succeeded");
+  await page.getByTestId("run-report-open").click();
+  await page.getByTestId("run-email-preview").click();
+  const dialog = page.getByTestId("report-email-preview-dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("Preview email — not sent");
+  await expect(page.getByTestId("email-preview-recipient")).toHaveText("operator@quantrule.test");
+  await expect(page.getByTestId("email-preview-attachment-counts")).toHaveText(
+    "1 included · 1 omitted · 2 considered",
+  );
+  await expect(page.getByTestId("email-preview-attachments")).toContainText("Message size cap");
+  await page.getByTestId("email-preview-send").click();
+  await expect(page.getByTestId("report-email-status")).toContainText(
+    "Accepted by the mail transport for operator@quantrule.test",
+  );
+  await expect(dialog).not.toBeVisible();
 });
 
 test("renders a deterministic chart and opens a trade's evidence", async ({ page }) => {

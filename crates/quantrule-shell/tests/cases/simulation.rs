@@ -490,3 +490,38 @@ fn simulation_export_saves_the_server_review_pdf_and_prints_the_receipt() {
     assert!(!missing.status.success());
     assert!(String::from_utf8_lossy(&missing.stderr).contains("--out is required"));
 }
+
+#[test]
+fn simulation_email_sends_to_self_and_previews() {
+    let fixture = Fixture::start();
+    let sent = fixture.run(&["simulation", "email", "sim-1"]);
+    assert_success(&sent);
+    let rendered = body(&sent);
+    assert!(rendered.starts_with(
+        "sent: true\nrecipient: operator@quantrule.test\nemail_id: email-sim-1\n\
+         sent_at: 2026-12-06T12:00:00Z\nreason: none\nmessage_bytes: 2048\nattachments: 1\n"
+    ));
+    assert!(rendered.contains(
+        "attachment: name=simulation-review.pdf kind=simulation_review_pdf content_type=application/pdf bytes=1024"
+    ));
+    let request = fixture.last_request();
+    assert_eq!(request.method, "POST");
+    assert_eq!(request.path, "/simulation/runs/sim-1/email");
+
+    let preview = fixture.run(&["simulation", "email", "preview", "sim-1"]);
+    assert_success(&preview);
+    let rendered = body(&preview);
+    assert!(rendered.starts_with(
+        "document_kind: simulation_review\nsource_id: sim-1\nbaseline_id: none\n\
+         recipient: operator@quantrule.test\n\
+         subject: QuantRule simulation review sim-1\n\
+         message_bytes: 2048\nalready_sent: false\nattachments: 1\n"
+    ));
+    assert!(rendered.contains(
+        "attachment: name=simulation-review.pdf kind=simulation_review_pdf content_type=application/pdf bytes=1024"
+    ));
+    assert!(rendered.ends_with("body:\n  Simulation review fixture body.\n"));
+    let request = fixture.last_request();
+    assert_eq!(request.method, "GET");
+    assert_eq!(request.path, "/simulation/runs/sim-1/email/preview");
+}

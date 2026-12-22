@@ -454,7 +454,7 @@ fn pair_row(pair: &SimulationReviewPair) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quantrule_api::SimulationId;
+    use quantrule_api::{SimulationId, SimulationReviewWindow};
 
     fn run() -> RunRecord {
         RunRecord {
@@ -556,6 +556,82 @@ mod tests {
             .expect("body");
         assert_eq!(Digest::sha256(&body).to_string(), expected_sha);
         assert!(body.starts_with(b"%PDF-"));
+    }
+
+    fn review_reference() -> SimulationReview {
+        SimulationReview {
+            sim_id: SimulationId("sim-review-fixture".to_owned()),
+            cells: Vec::new(),
+            matched: Vec::new(),
+            agreed: Vec::new(),
+            disagreed: Vec::new(),
+            human_only: Vec::new(),
+            oracle_only: Vec::new(),
+            windows: vec![
+                SimulationReviewWindow {
+                    chart: 0,
+                    human: 3,
+                    oracle: 3,
+                    matched: 2,
+                    agreed: 1,
+                    disagreed: 1,
+                    human_only: 1,
+                    oracle_only: 1,
+                },
+                SimulationReviewWindow {
+                    chart: 1,
+                    human: 4,
+                    oracle: 3,
+                    matched: 3,
+                    agreed: 2,
+                    disagreed: 1,
+                    human_only: 1,
+                    oracle_only: 0,
+                },
+                SimulationReviewWindow {
+                    chart: 2,
+                    human: 2,
+                    oracle: 2,
+                    matched: 2,
+                    agreed: 2,
+                    disagreed: 0,
+                    human_only: 0,
+                    oracle_only: 0,
+                },
+            ],
+        }
+    }
+
+    fn assert_page_plan_fixture(name: &str, actual: &str) {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures")
+            .join(name);
+        if std::env::var_os("QUANTRULE_REGENERATE_FIXTURES").is_some() {
+            std::fs::create_dir_all(path.parent().expect("parent")).expect("fixture dir");
+            std::fs::write(&path, actual).expect("write fixture");
+        }
+        let expected = std::fs::read_to_string(&path).expect("golden page plan fixture");
+        assert_eq!(actual, expected, "page plan snapshot {name} drifted");
+    }
+
+    #[test]
+    fn the_simulation_review_reference_page_plan_and_tagged_pdf_match_the_golden_snapshot() {
+        let document = review_document(&run(), &review_reference());
+        let plan = doc::plan_snapshot(&document).expect("page plan");
+        assert!(plan.contains("page 1"));
+        assert_page_plan_fixture("simulation-review.pageplan.txt", &plan);
+        let bytes = doc::render(&document).expect("render");
+        let text = String::from_utf8_lossy(&bytes);
+        assert!(text.contains("/StructTreeRoot"), "missing structure tree");
+        assert!(text.contains("/Lang(en)"), "missing document language");
+        let again = doc::render(&document).expect("render");
+        assert_eq!(bytes, again);
+        if let Some(directory) = std::env::var_os("QUANTRULE_RASTER_DIR") {
+            let directory = std::path::PathBuf::from(directory);
+            std::fs::create_dir_all(&directory).expect("raster source directory");
+            std::fs::write(directory.join("simulation-review.pdf"), &bytes)
+                .expect("write raster source PDF");
+        }
     }
 
     #[test]

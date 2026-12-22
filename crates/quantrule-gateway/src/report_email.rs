@@ -12,7 +12,7 @@ use axum::Extension;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::HeaderMap;
-use quantrule_api::{ErrorCode, ReportEmailReceipt, RunState};
+use quantrule_api::{ErrorCode, ReportEmailPreview, ReportEmailReceipt, RunState};
 
 use crate::auth::CurrentUser;
 use crate::auth::routes::require_user;
@@ -27,6 +27,71 @@ const REPORT_RATE_WINDOW_SECONDS: i64 = 3_600;
 /// How long a pending report-email claim owns the send before another request
 /// may treat it as a crashed claim.
 const REPORT_CLAIM_LEASE_SECONDS: i64 = 10 * 60;
+
+/// Preview the published report email without claiming, logging, or sending.
+pub(crate) async fn preview_report_email(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Path(run_id): Path<String>,
+    user: Option<Extension<CurrentUser>>,
+) -> Result<Json<ReportEmailPreview>, ApiFailure> {
+    let current = require_user(&state, user)?;
+    let profile = request_profile(&state, &headers, Some(&current)).await?;
+    let auth = state.auth.as_ref().ok_or_else(|| {
+        failure(
+            ErrorCode::AuthModeDisabled,
+            "accounts are disabled; there is no report-email recipient",
+        )
+    })?;
+    if current.user.email_verified_at.is_none() {
+        return Err(failure(
+            ErrorCode::MailUnavailable,
+            "verify the account email before previewing a report email",
+        ));
+    }
+    if auth.mailer.is_none() {
+        return Err(failure(
+            ErrorCode::MailUnavailable,
+            "the mail transport is not configured",
+        ));
+    }
+    let detail = run_detail(&state, &profile, &run_id)
+        .await
+        .map_err(|error| failure(ErrorCode::ServiceUnavailable, error))?
+        .ok_or_else(|| failure(ErrorCode::RunNotFound, format!("run {run_id} is unknown")))?;
+    if detail.run.status != RunState::Succeeded {
+        return Err(failure(
+            ErrorCode::RunInvalid,
+            "the run has no published report to preview",
+        ));
+    }
+    let plan = build_run_message(
+        &state,
+        &profile,
+        &current.user.email,
+        &run_id,
+        detail.run.status.as_str(),
+        &detail,
+    )
+    .await
+    .map_err(|error| failure(ErrorCode::ServiceUnavailable, error))?;
+    let already_sent = auth
+        .store
+        .email_accepted(&current.user.user_id, "report", &run_id)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    Ok(Json(ReportEmailPreview {
+        document_kind: "run_report".to_owned(),
+        source_id: run_id,
+        baseline_id: None,
+        recipient: current.user.email.clone(),
+        subject: plan.message.subject.clone(),
+        body_text: plan.message.text.clone(),
+        message_bytes: plan.message_bytes,
+        attachments: plan.audit,
+        already_sent,
+    }))
+}
 
 /// Send the published report and its attachments to the signed-in account.
 pub(crate) async fn send_report_email(

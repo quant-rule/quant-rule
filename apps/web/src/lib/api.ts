@@ -233,6 +233,34 @@ export async function callVoid(path: string, init: RequestInit = {}): Promise<vo
   }
 }
 
+/** The bytes and response headers of one non-JSON endpoint. */
+export interface ByteResponse {
+  bytes: ArrayBuffer;
+  headers: Headers;
+  status: number;
+}
+
+/**
+ * Call one endpoint that answers with bytes and keep its headers.
+ *
+ * Document exports need the identity headers for verification, while the
+ * request still uses the same contract/profile/auth seam and error envelope.
+ */
+export async function fetchBytesResponse(
+  path: string,
+  init: RequestInit = {},
+): Promise<ByteResponse> {
+  const response = await exchange(path, init);
+  if (!response.ok) {
+    throw await failure(response);
+  }
+  return {
+    bytes: await response.arrayBuffer(),
+    headers: response.headers,
+    status: response.status,
+  };
+}
+
 /**
  * Call one endpoint that answers with bytes.
  *
@@ -240,11 +268,7 @@ export async function callVoid(path: string, init: RequestInit = {}): Promise<vo
  * response is still checked for the shared error envelope.
  */
 export async function fetchBytes(path: string, init: RequestInit = {}): Promise<ArrayBuffer> {
-  const response = await exchange(path, init);
-  if (!response.ok) {
-    throw await failure(response);
-  }
-  return response.arrayBuffer();
+  return (await fetchBytesResponse(path, init)).bytes;
 }
 
 /**

@@ -565,7 +565,9 @@ fn criteria_row(criterion: &CriteriaResult) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quantrule_api::{ImprovementTier, MonthlyReturn, RunId, RunMetrics, RunState};
+    use quantrule_api::{
+        ImprovementTier, MonthlyReturn, RunEquityPoint, RunId, RunMetrics, RunState,
+    };
 
     fn report() -> RunReport {
         RunReport {
@@ -739,6 +741,140 @@ mod tests {
         assert_eq!(body.len(), expected_length);
         assert!(body.starts_with(b"%PDF-"));
         assert_eq!(Digest::sha256(&body).to_string(), expected_sha);
+    }
+
+    fn equity_reference() -> RunEquity {
+        let run_id = report().run_id;
+        RunEquity {
+            run_id,
+            status: RunState::Succeeded,
+            available: true,
+            note: None,
+            points: vec![
+                RunEquityPoint {
+                    date: "2023-11-14T22:13:20Z".to_owned(),
+                    cash: 9_000.0,
+                    position_value: 1_000.0,
+                    equity: 10_000.0,
+                    peak_equity: 10_000.0,
+                    drawdown: 0.0,
+                },
+                RunEquityPoint {
+                    date: "2023-11-15T22:13:20Z".to_owned(),
+                    cash: 9_100.0,
+                    position_value: 1_100.0,
+                    equity: 10_200.0,
+                    peak_equity: 10_200.0,
+                    drawdown: 0.0,
+                },
+                RunEquityPoint {
+                    date: "2023-11-16T22:13:20Z".to_owned(),
+                    cash: 9_050.0,
+                    position_value: 1_050.0,
+                    equity: 10_100.0,
+                    peak_equity: 10_200.0,
+                    drawdown: 0.01,
+                },
+            ],
+        }
+    }
+
+    fn comparison_reference() -> ImprovementComparison {
+        ImprovementComparison {
+            improvement_id: "MODEL-2026-11-17-01".to_owned(),
+            tier: ImprovementTier::Model,
+            candidate_run_id: RunId(Digest::sha256(b"run")),
+            baseline_id: Some("MODEL-2026-11-04-01".to_owned()),
+            candidate_digest: Some(Digest::sha256(b"digest")),
+            baseline_digest: None,
+            rows: vec![
+                ComparisonRow {
+                    metric: "1m.coverage_share".to_owned(),
+                    candidate: Some(1.0),
+                    baseline: Some(0.92),
+                    delta: Some(0.08),
+                },
+                ComparisonRow {
+                    metric: "portfolio.max_drawdown".to_owned(),
+                    candidate: Some(0.01),
+                    baseline: None,
+                    delta: None,
+                },
+            ],
+            criteria_note: Some("one criterion has no observed value".to_owned()),
+            criteria: vec![
+                CriteriaResult {
+                    metric: "1m.coverage_share".to_owned(),
+                    operator: "gte".to_owned(),
+                    target: 0.9,
+                    observed: Some(1.0),
+                    passed: true,
+                    reason: None,
+                    unit: "ratio".to_owned(),
+                },
+                CriteriaResult {
+                    metric: "portfolio.max_drawdown".to_owned(),
+                    operator: "lte".to_owned(),
+                    target: 0.05,
+                    observed: None,
+                    passed: false,
+                    reason: Some("the baseline has no pipeline run".to_owned()),
+                    unit: "ratio".to_owned(),
+                },
+            ],
+            note: Some("the baseline has no pipeline run".to_owned()),
+        }
+    }
+
+    fn assert_page_plan_fixture(name: &str, actual: &str) {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures")
+            .join(name);
+        if std::env::var_os("QUANTRULE_REGENERATE_FIXTURES").is_some() {
+            std::fs::create_dir_all(path.parent().expect("parent")).expect("fixture dir");
+            std::fs::write(&path, actual).expect("write fixture");
+        }
+        let expected = std::fs::read_to_string(&path).expect("golden page plan fixture");
+        assert_eq!(actual, expected, "page plan snapshot {name} drifted");
+    }
+
+    fn maybe_write_raster_source(name: &str, bytes: &[u8]) {
+        let Some(directory) = std::env::var_os("QUANTRULE_RASTER_DIR") else {
+            return;
+        };
+        let directory = std::path::PathBuf::from(directory);
+        std::fs::create_dir_all(&directory).expect("raster source directory");
+        std::fs::write(directory.join(name), bytes).expect("write raster source PDF");
+    }
+
+    #[test]
+    fn the_run_report_reference_page_plan_and_tagged_pdf_match_the_golden_snapshot() {
+        let document = run_report_document(&report(), &equity_reference());
+        let plan = doc::plan_snapshot(&document).expect("page plan");
+        assert!(plan.contains("page 1"));
+        assert_page_plan_fixture("run-report.pageplan.txt", &plan);
+        let bytes = doc::render(&document).expect("render");
+        let text = String::from_utf8_lossy(&bytes);
+        assert!(text.contains("/StructTreeRoot"), "missing structure tree");
+        assert!(text.contains("/Lang(en)"), "missing document language");
+        let again = doc::render(&document).expect("render");
+        assert_eq!(bytes, again);
+        maybe_write_raster_source("run-report.pdf", &bytes);
+    }
+
+    #[test]
+    fn the_research_comparison_reference_page_plan_and_tagged_pdf_match_the_golden_snapshot() {
+        let document = comparison_document(&comparison_reference());
+        let plan = doc::plan_snapshot(&document).expect("page plan");
+        assert!(plan.contains("page 1"));
+        assert_page_plan_fixture("research-comparison.pageplan.txt", &plan);
+        let bytes = doc::render(&document).expect("render");
+        let text = String::from_utf8_lossy(&bytes);
+        assert!(text.contains("/StructTreeRoot"), "missing structure tree");
+        assert!(text.contains("/Lang(en)"), "missing document language");
+        let again = doc::render(&document).expect("render");
+        assert_eq!(bytes, again);
+        maybe_write_raster_source("research-comparison.pdf", &bytes);
     }
 
     #[test]

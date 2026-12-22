@@ -19,31 +19,27 @@
     formatPercent,
   } from "./format";
   import { metricSpec, metricUnit } from "./criteria";
-  import { downloadResearchComparisonPdf } from "./documentExport";
+  import DocumentEmailAction from "./DocumentEmailAction.svelte";
+  import DocumentExportAction from "./DocumentExportAction.svelte";
+  import type { EvidenceDigest } from "./documentExport";
   import { printDocument } from "./printDocument";
   import type { CriteriaResult, ImprovementComparison } from "./research";
 
   let { comparison }: { comparison: ImprovementComparison } = $props();
 
-  let pdfBusy = $state(false);
-  let exportError = $state<string | null>(null);
-
-  async function downloadPdf(): Promise<void> {
-    if (pdfBusy) {
-      return;
-    }
-    pdfBusy = true;
-    exportError = null;
-    try {
-      await downloadResearchComparisonPdf(
-        comparison.improvement_id,
-        comparison.baseline_id,
-      );
-    } catch (failure) {
-      exportError = failure instanceof Error ? failure.message : String(failure);
-    } finally {
-      pdfBusy = false;
-    }
+  function comparisonEvidence(comparison: ImprovementComparison): EvidenceDigest[] {
+    return [
+      {
+        label: "Candidate digest — published evidence, unchanged",
+        value: comparison.candidate_digest,
+        note: "The published comparison remains the evidence.",
+      },
+      {
+        label: "Baseline digest — published evidence, unchanged",
+        value: comparison.baseline_digest,
+        note: "The selected baseline remains the evidence.",
+      },
+    ];
   }
 
   // The model comparison reads `model/report.json` fields that the generated
@@ -163,21 +159,40 @@
     <span class="muted small">
       Unit and direction come from the published metric contract.
     </span>
-    <button
-      type="button"
-      data-testid="research-export-pdf"
-      onclick={() => void downloadPdf()}
-      disabled={pdfBusy}
-    >{pdfBusy ? "Downloading…" : "Download PDF"}</button>
-    <button
-      type="button"
-      data-testid="research-compare-print"
-      onclick={() => printDocument()}
-    >Print</button>
   </div>
-  {#if exportError}
-    <div class="notice error" role="alert" data-testid="research-export-error">{exportError}</div>
-  {/if}
+  <div class="action-groups" data-testid="research-export">
+    <div class="action-group">
+      <span class="action-group-label">Export</span>
+      <div class="row action-row">
+        <DocumentExportAction
+          kind="research_comparison"
+          sourceId={comparison.improvement_id}
+          baselineId={comparison.baseline_id}
+          testId="research-export-pdf"
+          errorTestId="research-export-error"
+          evidence={comparisonEvidence(comparison)}
+        />
+        <button
+          type="button"
+          data-testid="research-compare-print"
+          onclick={() => printDocument()}
+        >Print</button>
+      </div>
+      <p class="muted xs">
+        Download PDF verifies the server-generated document before saving. Print opens your browser print dialog and is not the verified PDF.
+      </p>
+    </div>
+    <div class="action-group share-group">
+      <span class="action-group-label">Share</span>
+      <DocumentEmailAction
+        documentKind="research_comparison"
+        sourceId={comparison.improvement_id}
+        baselineId={comparison.baseline_id}
+        label="Email comparison to me"
+        containerTestId="research-email"
+      />
+    </div>
+  </div>
 
   <div class="print-only print-header" data-testid="research-compare-print-header">
     <h1>QuantRule research comparison</h1>

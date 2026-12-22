@@ -278,6 +278,11 @@ pub(crate) enum Command {
         /// The run id.
         run_id: String,
     },
+    /// Preview the run-report email without sending it.
+    RunEmailPreview {
+        /// The run id.
+        run_id: String,
+    },
     /// Read one run's published closed trades.
     RunTrades {
         /// The run id.
@@ -603,6 +608,16 @@ pub(crate) enum Command {
         /// The local PDF target.
         out: PathBuf,
     },
+    /// Email the simulation review PDF to the signed-in account.
+    SimulationEmail {
+        /// The simulation id.
+        sim_id: String,
+    },
+    /// Preview the simulation review email without sending it.
+    SimulationEmailPreview {
+        /// The simulation id.
+        sim_id: String,
+    },
     /// Ask the server for the deterministic oracle marks.
     SimulationOracle {
         /// The simulation id.
@@ -730,6 +745,20 @@ pub(crate) enum Command {
         baseline: Option<String>,
         /// The local PDF target.
         out: PathBuf,
+    },
+    /// Email the research comparison PDF to the signed-in account.
+    ResearchEmail {
+        /// The improvement id.
+        improvement_id: String,
+        /// The optional baseline override.
+        baseline: Option<String>,
+    },
+    /// Preview the research comparison email without sending it.
+    ResearchEmailPreview {
+        /// The improvement id.
+        improvement_id: String,
+        /// The optional baseline override.
+        baseline: Option<String>,
     },
     /// Record one human decision.
     ResearchDecide {

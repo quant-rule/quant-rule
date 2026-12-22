@@ -3,7 +3,8 @@
 use std::io::{self, Write};
 
 use quantrule_api::{
-    ReportEmailReceipt, RunAnalysis, RunDetail, RunLineage, RunReport, RunState, RunSummary,
+    ReportEmailPreview, ReportEmailReceipt, RunAnalysis, RunDetail, RunLineage, RunReport,
+    RunState, RunSummary,
 };
 
 use super::stage::stage_status;
@@ -79,8 +80,53 @@ pub(crate) fn run_email(writer: &mut dyn Write, receipt: &ReportEmailReceipt) ->
             .message_bytes
             .map_or_else(|| "none".to_owned(), |bytes| bytes.to_string())
     )?;
-    writeln!(writer, "attachments: {}", receipt.attachments.len())?;
-    for attachment in &receipt.attachments {
+    if receipt.sent {
+        writeln!(writer, "attachments: {}", receipt.attachments.len())?;
+        for attachment in &receipt.attachments {
+            writeln!(
+                writer,
+                "attachment: name={} kind={} content_type={} bytes={} sha256={} included={} reason={}",
+                attachment.name,
+                attachment.kind.as_str(),
+                attachment.content_type,
+                attachment.bytes,
+                attachment.sha256,
+                attachment.included,
+                attachment.reason.as_deref().unwrap_or("none")
+            )?;
+        }
+    } else {
+        writeln!(writer, "attachments: not returned (no new message)")?;
+    }
+    Ok(())
+}
+
+/// Render a side-effect-free email preview.
+pub(crate) fn report_email_preview(
+    writer: &mut dyn Write,
+    preview: &ReportEmailPreview,
+) -> io::Result<()> {
+    writeln!(writer, "document_kind: {}", preview.document_kind)?;
+    writeln!(writer, "source_id: {}", preview.source_id)?;
+    writeln!(
+        writer,
+        "baseline_id: {}",
+        preview.baseline_id.as_deref().unwrap_or("none")
+    )?;
+    writeln!(writer, "recipient: {}", preview.recipient)?;
+    writeln!(writer, "subject: {}", preview.subject)?;
+    writeln!(writer, "message_bytes: {}", preview.message_bytes)?;
+    writeln!(
+        writer,
+        "already_sent: {}",
+        if preview.already_sent {
+            "true"
+        } else {
+            "false"
+        }
+    )?;
+    writeln!(writer, "attachments: {}", preview.attachments.len())?;
+    for attachment in &preview.attachments {
         writeln!(
             writer,
             "attachment: name={} kind={} content_type={} bytes={} sha256={} included={} reason={}",
@@ -92,6 +138,10 @@ pub(crate) fn run_email(writer: &mut dyn Write, receipt: &ReportEmailReceipt) ->
             attachment.included,
             attachment.reason.as_deref().unwrap_or("none")
         )?;
+    }
+    writeln!(writer, "body:")?;
+    for line in preview.body_text.lines() {
+        writeln!(writer, "  {line}")?;
     }
     Ok(())
 }
@@ -779,7 +829,7 @@ mod tests {
         assert!(text.contains("email_id: none"));
         assert!(text.contains("reason: already_sent"));
         assert!(text.contains("message_bytes: none"));
-        assert!(text.contains("attachments: 0"));
+        assert!(text.contains("attachments: not returned (no new message)"));
     }
     #[test]
     fn an_unavailable_report_prints_the_note_and_no_metrics() {

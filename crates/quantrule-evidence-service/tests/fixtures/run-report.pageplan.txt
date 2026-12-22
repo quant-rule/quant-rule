@@ -1,0 +1,201 @@
+schema: quantrule.run-report-document/v1
+title: Run report
+pages: 2
+page 1
+  span notice top=202.70 bottom=231.70 ops=24..26
+  span section top=231.70 bottom=264.70 ops=26..28
+  span table top=264.70 bottom=662.70 ops=28..98
+  span section top=662.70 bottom=695.70 ops=98..100
+  span table top=695.70 bottom=787.70 ops=100..116
+  op 0 text x=40.00 y=56.00 size=19.00 bold=true gray=20 "Run report"
+  op 1 text x=40.00 y=74.00 size=9.50 bold=false gray=90 "Published portfolio report. Presentation copy; the canonical run record remains the evidence."
+  op 2 text x=40.00 y=91.00 size=8.20 bold=true gray=95 "Run"
+  op 3 text x=196.00 y=91.00 size=8.80 bold=false gray=30 "sha256:acba25512100f80b56fc3ccd14c65be55d94800cda77585c5f41a887e398f9be"
+  op 4 line gray=232 width=0.40 dash=None points=[(40.00,97.10) (555.28,97.10)]
+  op 5 text x=40.00 y=105.60 size=8.20 bold=true gray=95 "Status"
+  op 6 text x=196.00 y=105.60 size=8.80 bold=false gray=30 "succeeded"
+  op 7 line gray=232 width=0.40 dash=None points=[(40.00,111.70) (555.28,111.70)]
+  op 8 text x=40.00 y=120.20 size=8.20 bold=true gray=95 "Data version"
+  op 9 text x=196.00 y=120.20 size=8.80 bold=false gray=30 "sha256:3a6eb0790f39ac87c94f3856b2dd2c5d110e6811602261a9a923d3bb23adc8b7"
+  op 10 line gray=232 width=0.40 dash=None points=[(40.00,126.30) (555.28,126.30)]
+  op 11 text x=40.00 y=134.80 size=8.20 bold=true gray=95 "Config hash"
+  op 12 text x=196.00 y=134.80 size=8.80 bold=false gray=30 "sha256:b79606fb3afea5bd1609ed40b622142f1c98125abcfe89a76a661b0e8e343910"
+  op 13 line gray=232 width=0.40 dash=None points=[(40.00,140.90) (555.28,140.90)]
+  op 14 text x=40.00 y=149.40 size=8.20 bold=true gray=95 "Model artifact"
+  op 15 text x=196.00 y=149.40 size=8.80 bold=false gray=30 "none"
+  op 16 line gray=232 width=0.40 dash=None points=[(40.00,155.50) (555.28,155.50)]
+  op 17 text x=40.00 y=164.00 size=8.20 bold=true gray=95 "Canonical digest"
+  op 18 text x=196.00 y=164.00 size=8.80 bold=false gray=30 "sha256:0bf474896363505e5ea5e5d6ace8ebfb13a760a409b1fb467d428fc716f9f284"
+  op 19 line gray=232 width=0.40 dash=None points=[(40.00,170.10) (555.28,170.10)]
+  op 20 text x=40.00 y=178.60 size=8.20 bold=true gray=95 "Availability"
+  op 21 text x=196.00 y=178.60 size=8.80 bold=false gray=30 "published metrics"
+  op 22 line gray=232 width=0.40 dash=None points=[(40.00,184.70) (555.28,184.70)]
+  op 23 line gray=190 width=0.70 dash=None points=[(40.00,192.70) (555.28,192.70)]
+  op 24 rect x=40.00 y=202.70 w=515.28 h=22.00 fill=Some(249) stroke=Some((110, 0.6))
+  op 25 text x=47.00 y=215.70 size=9.00 bold=false gray=25 "Published by the portfolio ledger; net P&L already includes execution fees, commission, and funding. No value is recomputed."
+  op 26 text x=40.00 y=251.70 size=13.00 bold=true gray=20 "Portfolio metrics"
+  op 27 line gray=205 width=0.50 dash=None points=[(40.00,258.70) (555.28,258.70)]
+  op 28 rect x=40.00 y=264.70 w=515.28 h=17.00 fill=Some(232) stroke=Some((150, 0.5))
+  op 29 text x=43.20 y=275.90 size=8.00 bold=true gray=25 "Metric"
+  op 30 text x=530.74 y=275.90 size=8.00 bold=true gray=25 "Value"
+  op 31 line gray=165 width=0.40 dash=None points=[(374.93,264.70) (374.93,281.70)]
+  op 32 text x=43.20 y=292.90 size=8.00 bold=false gray=28 "Initial cash"
+  op 33 text x=516.49 y=292.90 size=8.00 bold=false gray=28 "10,000.00"
+  op 34 line gray=205 width=0.40 dash=None points=[(40.00,298.70) (555.28,298.70)]
+  op 35 text x=43.20 y=309.90 size=8.00 bold=false gray=28 "Final equity"
+  op 36 text x=516.49 y=309.90 size=8.00 bold=false gray=28 "10,200.00"
+  op 37 line gray=205 width=0.40 dash=None points=[(40.00,315.70) (555.28,315.70)]
+  op 38 text x=43.20 y=326.90 size=8.00 bold=false gray=28 "Total return"
+  op 39 text x=529.40 y=326.90 size=8.00 bold=false gray=28 "2.00%"
+  op 40 line gray=205 width=0.40 dash=None points=[(40.00,332.70) (555.28,332.70)]
+  op 41 text x=43.20 y=343.90 size=8.00 bold=false gray=28 "Realized P&L"
+  op 42 text x=527.61 y=343.90 size=8.00 bold=false gray=28 "200.00"
+  op 43 line gray=205 width=0.40 dash=None points=[(40.00,349.70) (555.28,349.70)]
+  op 44 text x=43.20 y=360.90 size=8.00 bold=false gray=28 "Unrealized P&L"
+  op 45 text x=536.51 y=360.90 size=8.00 bold=false gray=28 "0.00"
+  op 46 line gray=205 width=0.40 dash=None points=[(40.00,366.70) (555.28,366.70)]
+  op 47 text x=43.20 y=377.90 size=8.00 bold=false gray=28 "Gross P&L"
+  op 48 text x=527.61 y=377.90 size=8.00 bold=false gray=28 "210.00"
+  op 49 line gray=205 width=0.40 dash=None points=[(40.00,383.70) (555.28,383.70)]
+  op 50 text x=43.20 y=394.90 size=8.00 bold=false gray=28 "Net P&L"
+  op 51 text x=527.61 y=394.90 size=8.00 bold=false gray=28 "200.00"
+  op 52 line gray=205 width=0.40 dash=None points=[(40.00,400.70) (555.28,400.70)]
+  op 53 text x=43.20 y=411.90 size=8.00 bold=false gray=28 "Execution fees"
+  op 54 text x=536.51 y=411.90 size=8.00 bold=false gray=28 "5.00"
+  op 55 line gray=205 width=0.40 dash=None points=[(40.00,417.70) (555.28,417.70)]
+  op 56 text x=43.20 y=428.90 size=8.00 bold=false gray=28 "Commission"
+  op 57 text x=536.51 y=428.90 size=8.00 bold=false gray=28 "5.00"
+  op 58 line gray=205 width=0.40 dash=None points=[(40.00,434.70) (555.28,434.70)]
+  op 59 text x=43.20 y=445.90 size=8.00 bold=false gray=28 "Funding paid"
+  op 60 text x=536.51 y=445.90 size=8.00 bold=false gray=28 "0.00"
+  op 61 line gray=205 width=0.40 dash=None points=[(40.00,451.70) (555.28,451.70)]
+  op 62 text x=43.20 y=462.90 size=8.00 bold=false gray=28 "Funding received"
+  op 63 text x=536.51 y=462.90 size=8.00 bold=false gray=28 "0.00"
+  op 64 line gray=205 width=0.40 dash=None points=[(40.00,468.70) (555.28,468.70)]
+  op 65 text x=43.20 y=479.90 size=8.00 bold=false gray=28 "Maximum drawdown"
+  op 66 text x=529.40 y=479.90 size=8.00 bold=false gray=28 "1.00%"
+  op 67 line gray=205 width=0.40 dash=None points=[(40.00,485.70) (555.28,485.70)]
+  op 68 text x=43.20 y=496.90 size=8.00 bold=false gray=28 "Maximum drawdown duration (bars)"
+  op 69 text x=547.63 y=496.90 size=8.00 bold=false gray=28 "3"
+  op 70 line gray=205 width=0.40 dash=None points=[(40.00,502.70) (555.28,502.70)]
+  op 71 text x=43.20 y=513.90 size=8.00 bold=false gray=28 "Closed trades"
+  op 72 text x=547.63 y=513.90 size=8.00 bold=false gray=28 "2"
+  op 73 line gray=205 width=0.40 dash=None points=[(40.00,519.70) (555.28,519.70)]
+  op 74 text x=43.20 y=530.90 size=8.00 bold=false gray=28 "Wins"
+  op 75 text x=547.63 y=530.90 size=8.00 bold=false gray=28 "1"
+  op 76 line gray=205 width=0.40 dash=None points=[(40.00,536.70) (555.28,536.70)]
+  op 77 text x=43.20 y=547.90 size=8.00 bold=false gray=28 "Losses"
+  op 78 text x=547.63 y=547.90 size=8.00 bold=false gray=28 "1"
+  op 79 line gray=205 width=0.40 dash=None points=[(40.00,553.70) (555.28,553.70)]
+  op 80 text x=43.20 y=564.90 size=8.00 bold=false gray=28 "Win rate"
+  op 81 text x=524.95 y=564.90 size=8.00 bold=false gray=28 "50.00%"
+  op 82 line gray=205 width=0.40 dash=None points=[(40.00,570.70) (555.28,570.70)]
+  op 83 text x=43.20 y=581.90 size=8.00 bold=false gray=28 "Profit factor"
+  op 84 text x=547.63 y=581.90 size=8.00 bold=false gray=28 "2"
+  op 85 line gray=205 width=0.40 dash=None points=[(40.00,587.70) (555.28,587.70)]
+  op 86 text x=43.20 y=598.90 size=8.00 bold=false gray=28 "Average trade"
+  op 87 text x=527.61 y=598.90 size=8.00 bold=false gray=28 "100.00"
+  op 88 line gray=205 width=0.40 dash=None points=[(40.00,604.70) (555.28,604.70)]
+  op 89 text x=43.20 y=615.90 size=8.00 bold=false gray=28 "Average hold (bars)"
+  op 90 text x=547.63 y=615.90 size=8.00 bold=false gray=28 "4"
+  op 91 line gray=205 width=0.40 dash=None points=[(40.00,621.70) (555.28,621.70)]
+  op 92 text x=43.20 y=632.90 size=8.00 bold=false gray=28 "Exposure"
+  op 93 text x=544.08 y=632.90 size=8.00 bold=false gray=28 "—"
+  op 94 line gray=205 width=0.40 dash=None points=[(40.00,638.70) (555.28,638.70)]
+  op 95 text x=43.20 y=649.90 size=8.00 bold=false gray=28 "Drawdown halt latched"
+  op 96 text x=535.18 y=649.90 size=8.00 bold=false gray=28 "false"
+  op 97 line gray=205 width=0.40 dash=None points=[(40.00,655.70) (555.28,655.70)]
+  op 98 text x=40.00 y=682.70 size=13.00 bold=true gray=20 "Cost assumptions"
+  op 99 line gray=205 width=0.50 dash=None points=[(40.00,689.70) (555.28,689.70)]
+  op 100 rect x=40.00 y=695.70 w=515.28 h=17.00 fill=Some(232) stroke=Some((150, 0.5))
+  op 101 text x=43.20 y=706.90 size=8.00 bold=true gray=25 "Cost"
+  op 102 text x=480.52 y=706.90 size=8.00 bold=true gray=25 "Amount (currency)"
+  op 103 line gray=165 width=0.40 dash=None points=[(374.93,695.70) (374.93,712.70)]
+  op 104 text x=43.20 y=723.90 size=8.00 bold=false gray=28 "Execution fees"
+  op 105 text x=536.51 y=723.90 size=8.00 bold=false gray=28 "5.00"
+  op 106 line gray=205 width=0.40 dash=None points=[(40.00,729.70) (555.28,729.70)]
+  op 107 text x=43.20 y=740.90 size=8.00 bold=false gray=28 "Commission"
+  op 108 text x=536.51 y=740.90 size=8.00 bold=false gray=28 "5.00"
+  op 109 line gray=205 width=0.40 dash=None points=[(40.00,746.70) (555.28,746.70)]
+  op 110 text x=43.20 y=757.90 size=8.00 bold=false gray=28 "Funding paid"
+  op 111 text x=536.51 y=757.90 size=8.00 bold=false gray=28 "0.00"
+  op 112 line gray=205 width=0.40 dash=None points=[(40.00,763.70) (555.28,763.70)]
+  op 113 text x=43.20 y=774.90 size=8.00 bold=false gray=28 "Funding received"
+  op 114 text x=536.51 y=774.90 size=8.00 bold=false gray=28 "0.00"
+  op 115 line gray=205 width=0.40 dash=None points=[(40.00,780.70) (555.28,780.70)]
+  op 116 text x=40.00 y=819.89 size=7.00 bold=false gray=115 "QuantRule — presentation copy, not evidence."
+  op 117 text x=519.47 y=819.89 size=7.00 bold=false gray=115 "Page 1 of 2"
+page 2
+  span section top=56.00 bottom=89.00 ops=0..4
+  span table top=89.00 bottom=130.00 ops=4..14
+  span section top=130.00 bottom=163.00 ops=14..16
+  span chart top=163.00 bottom=513.50 ops=16..51
+  span section top=513.50 bottom=546.50 ops=51..53
+  span key_values top=546.50 bottom=608.90 ops=53..65
+  op 0 text x=40.00 y=34.00 size=8.00 bold=true gray=130 "Run report"
+  op 1 line gray=205 width=0.50 dash=None points=[(40.00,44.00) (555.28,44.00)]
+  op 2 text x=40.00 y=76.00 size=13.00 bold=true gray=20 "Monthly returns"
+  op 3 line gray=205 width=0.50 dash=None points=[(40.00,83.00) (555.28,83.00)]
+  op 4 rect x=40.00 y=89.00 w=515.28 h=17.00 fill=Some(232) stroke=Some((150, 0.5))
+  op 5 text x=174.04 y=100.20 size=8.00 bold=true gray=25 "Year"
+  op 6 text x=296.22 y=100.20 size=8.00 bold=true gray=25 "Month"
+  op 7 line gray=165 width=0.40 dash=None points=[(194.58,89.00) (194.58,106.00)]
+  op 8 text x=526.30 y=100.20 size=8.00 bold=true gray=25 "Return"
+  op 9 line gray=165 width=0.40 dash=None points=[(323.40,89.00) (323.40,106.00)]
+  op 10 text x=173.59 y=117.20 size=8.00 bold=false gray=28 "2026"
+  op 11 text x=311.31 y=117.20 size=8.00 bold=false gray=28 "12"
+  op 12 text x=529.40 y=117.20 size=8.00 bold=false gray=28 "2.00%"
+  op 13 line gray=205 width=0.40 dash=None points=[(40.00,123.00) (555.28,123.00)]
+  op 14 text x=40.00 y=150.00 size=13.00 bold=true gray=20 "Equity and drawdown"
+  op 15 line gray=205 width=0.50 dash=None points=[(40.00,157.00) (555.28,157.00)]
+  op 16 text x=40.00 y=175.00 size=10.50 bold=true gray=35 "Published equity and drawdown"
+  op 17 text x=40.00 y=189.50 size=9.20 bold=false gray=35 "Every published equity point is shown; values are unchanged."
+  op 18 rect x=40.00 y=197.50 w=515.28 h=150.00 fill=Some(252) stroke=Some((150, 0.5))
+  op 19 text x=47.00 y=209.50 size=8.80 bold=true gray=25 "Equity"
+  op 20 line gray=224 width=0.40 dash=None points=[(86.00,329.50) (547.28,329.50)]
+  op 21 text x=44.00 y=332.50 size=6.80 bold=false gray=95 "9,984.00"
+  op 22 line gray=224 width=0.40 dash=None points=[(86.00,301.50) (547.28,301.50)]
+  op 23 text x=44.00 y=304.50 size=6.80 bold=false gray=95 "10,042.00"
+  op 24 line gray=224 width=0.40 dash=None points=[(86.00,273.50) (547.28,273.50)]
+  op 25 text x=44.00 y=276.50 size=6.80 bold=false gray=95 "10,100.00"
+  op 26 line gray=224 width=0.40 dash=None points=[(86.00,245.50) (547.28,245.50)]
+  op 27 text x=44.00 y=248.50 size=6.80 bold=false gray=95 "10,158.00"
+  op 28 line gray=170 width=0.40 dash=None points=[(86.00,217.50) (547.28,217.50)]
+  op 29 text x=44.00 y=220.50 size=6.80 bold=false gray=95 "10,216.00"
+  op 30 line gray=35 width=1.15 dash=None points=[(86.00,321.78) (316.64,225.22) (547.28,273.50)]
+  op 31 line gray=120 width=1.15 dash=Some([3.5, 2.5]) points=[(86.00,321.78) (316.64,225.22) (547.28,225.22)]
+  op 32 line gray=35 width=1.10 dash=None points=[(90.00,340.50) (102.00,340.50)]
+  op 33 text x=105.00 y=342.50 size=6.80 bold=false gray=55 "A: Equity"
+  op 34 line gray=120 width=1.10 dash=Some([3.5, 2.5]) points=[(135.21,340.50) (147.21,340.50)]
+  op 35 text x=150.21 y=342.50 size=6.80 bold=false gray=55 "B: Peak equity"
+  op 36 rect x=40.00 y=355.50 w=515.28 h=150.00 fill=Some(252) stroke=Some((150, 0.5))
+  op 37 text x=47.00 y=367.50 size=8.80 bold=true gray=25 "Drawdown"
+  op 38 line gray=224 width=0.40 dash=None points=[(86.00,487.50) (547.28,487.50)]
+  op 39 text x=44.00 y=490.50 size=6.80 bold=false gray=95 "-0.08%"
+  op 40 line gray=224 width=0.40 dash=None points=[(86.00,459.50) (547.28,459.50)]
+  op 41 text x=44.00 y=462.50 size=6.80 bold=false gray=95 "0.21%"
+  op 42 line gray=224 width=0.40 dash=None points=[(86.00,431.50) (547.28,431.50)]
+  op 43 text x=44.00 y=434.50 size=6.80 bold=false gray=95 "0.50%"
+  op 44 line gray=224 width=0.40 dash=None points=[(86.00,403.50) (547.28,403.50)]
+  op 45 text x=44.00 y=406.50 size=6.80 bold=false gray=95 "0.79%"
+  op 46 line gray=170 width=0.40 dash=None points=[(86.00,375.50) (547.28,375.50)]
+  op 47 text x=44.00 y=378.50 size=6.80 bold=false gray=95 "1.08%"
+  op 48 line gray=130 width=1.15 dash=None points=[(86.00,479.78) (316.64,479.78) (547.28,383.22)]
+  op 49 line gray=130 width=1.10 dash=None points=[(90.00,498.50) (102.00,498.50)]
+  op 50 text x=105.00 y=500.50 size=6.80 bold=false gray=55 "A: Drawdown"
+  op 51 text x=40.00 y=533.50 size=13.00 bold=true gray=20 "Provenance"
+  op 52 line gray=205 width=0.50 dash=None points=[(40.00,540.50) (555.28,540.50)]
+  op 53 text x=40.00 y=555.00 size=8.20 bold=true gray=95 "Run"
+  op 54 text x=196.00 y=555.00 size=8.80 bold=false gray=30 "sha256:acba25512100f80b56fc3ccd14c65be55d94800cda77585c5f41a887e398f9be"
+  op 55 line gray=232 width=0.40 dash=None points=[(40.00,561.10) (555.28,561.10)]
+  op 56 text x=40.00 y=569.60 size=8.20 bold=true gray=95 "Canonical digest"
+  op 57 text x=196.00 y=569.60 size=8.80 bold=false gray=30 "sha256:0bf474896363505e5ea5e5d6ace8ebfb13a760a409b1fb467d428fc716f9f284"
+  op 58 line gray=232 width=0.40 dash=None points=[(40.00,575.70) (555.28,575.70)]
+  op 59 text x=40.00 y=584.20 size=8.20 bold=true gray=95 "Data version"
+  op 60 text x=196.00 y=584.20 size=8.80 bold=false gray=30 "sha256:3a6eb0790f39ac87c94f3856b2dd2c5d110e6811602261a9a923d3bb23adc8b7"
+  op 61 line gray=232 width=0.40 dash=None points=[(40.00,590.30) (555.28,590.30)]
+  op 62 text x=40.00 y=598.80 size=8.20 bold=true gray=95 "Config hash"
+  op 63 text x=196.00 y=598.80 size=8.80 bold=false gray=30 "sha256:b79606fb3afea5bd1609ed40b622142f1c98125abcfe89a76a661b0e8e343910"
+  op 64 line gray=232 width=0.40 dash=None points=[(40.00,604.90) (555.28,604.90)]
+  op 65 text x=40.00 y=819.89 size=7.00 bold=false gray=115 "QuantRule — presentation copy, not evidence."
+  op 66 text x=519.47 y=819.89 size=7.00 bold=false gray=115 "Page 2 of 2"

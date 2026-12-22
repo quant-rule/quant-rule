@@ -395,7 +395,7 @@ async fn internal_json<T: serde::de::DeserializeOwned>(
     serde_json::from_slice(&bytes).map_err(|error| error.to_string())
 }
 
-async fn evidence_json<T: serde::de::DeserializeOwned>(
+pub(crate) async fn evidence_json<T: serde::de::DeserializeOwned>(
     state: &AppState,
     profile: &ProfileId,
     path: &str,

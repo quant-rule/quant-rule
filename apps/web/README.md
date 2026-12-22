@@ -48,7 +48,7 @@ Bun runtime exists in the image.
 | `src/lib/InspectPanel.svelte` | Read-only candles, ladder, coverage, and events labeled from the generated table |
 | `src/lib/HistoryPanel.svelte` | Profile-scoped archive and typed-confirmation erase for runs, stages, research, simulations, and datasets |
 | `src/lib/OperationsPanel.svelte` | Retention and the last cleanup |
-| `src/lib/HelpPanel.svelte`, `CommandPalette.svelte` | The 106-command contract and the command palette |
+| `src/lib/HelpPanel.svelte`, `CommandPalette.svelte` | The 111-command contract and the command palette |
 | `src/lib/documentExport.ts`, `printDocument.ts` | Server PDF download helpers and browser-native Print (never a PDF renderer) |
 | `src/lib/ActionButton.svelte`, `OptionsBar.svelte`, `OptionForm.svelte`, `RawJson.svelte`, `RecordDetail.svelte`, `RecordPicker.svelte`, `RecordTable.svelte`, `CriteriaEditor.svelte` | Shared record and form primitives |
 | `src/lib/*.svelte.ts` | Per-screen reactive state: connection, profiles, datasets, configs, runs, stages, research, packs, signals, simulation, simulation run, operations, and profile scope |

@@ -163,6 +163,39 @@ pub(super) fn parse_research(args: &[String]) -> Result<Command, ParseError> {
                 out: std::path::PathBuf::from(options.required("out", usage)?),
             })
         }
+        "email" => {
+            let preview = rest.first().map(String::as_str) == Some("preview");
+            let command_name = if preview {
+                "research email preview"
+            } else {
+                "research email"
+            };
+            let line = usage(command_name);
+            let usage = line.as_str();
+            let args = if preview { &rest[1..] } else { rest };
+            let options = parse_options(
+                args,
+                usage,
+                generated::option_names(command_name),
+                generated::flag_names(command_name),
+            )?;
+            options.expect_positionals(1, usage)?;
+            let improvement_id = options
+                .positional(0, "the improvement id", usage)?
+                .to_owned();
+            let baseline = options.value("baseline").map(str::to_owned);
+            if preview {
+                Ok(Command::ResearchEmailPreview {
+                    improvement_id,
+                    baseline,
+                })
+            } else {
+                Ok(Command::ResearchEmail {
+                    improvement_id,
+                    baseline,
+                })
+            }
+        }
         "decide" => {
             let line = usage("research decide");
             let usage = line.as_str();

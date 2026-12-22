@@ -384,6 +384,11 @@ browser control for every command; the table below is the command index.
 | `auth token revoke` | Account | Revoke one named agent token. |
 | `account show` | Account | Read the signed-in account and notification preferences. |
 | `account notify` | Account | Opt in or out of result emails. |
+| `run email preview` | Runs | Preview the run-report email intended for the signed-in account without sending. |
+| `research email` | Research | Email the research comparison PDF to the signed-in account. |
+| `research email preview` | Research | Preview the research comparison email without sending. |
+| `simulation email` | Research | Email the simulation review PDF to the signed-in account. |
+| `simulation email preview` | Research | Preview the simulation review email without sending. |
 <!-- END GENERATED COMMAND TABLE -->
 
 ### Stage, research, and operations surface
@@ -394,10 +399,12 @@ and invalidations. The operations surface adds `GET /operations` for retention
 and cleanup status and the browser Operations screen. The research artifact
 surface adds pack lifecycle, signal metadata and verified downloads, and run
 lineage in both clients; the browser reaches them on the Packs screen and the
-run detail. The document surface adds one deterministic server-generated PDF
-path shared by browser download, `run export`, `research export`,
-`simulation export`, and report-email attachments; Print remains browser-native
-and the canonical record and digest are unchanged. The contract is
+run detail. The document surface adds deterministic tagged server-generated PDFs shared by
+verified browser download, `run export`, `research export`, `simulation export`,
+and document-email attachments; browser downloads show a server-derived receipt,
+document email has a read-only preview and self-email for run report, research
+comparison, and simulation review, and Print remains browser-native (registered
+as presentation-only). The canonical record and digest are unchanged. The contract is
 [`docs/architecture/stage-surface.md`](docs/architecture/stage-surface.md).
 
 ## Principles

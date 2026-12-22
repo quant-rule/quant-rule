@@ -324,7 +324,7 @@
     },
     {
       "browser": {
-        "component": "ReportEmailAction.svelte",
+        "component": "DocumentEmailAction.svelte",
         "control": "Report email action",
         "section": "runs",
         "test_id": "report-email"
@@ -797,7 +797,7 @@
     },
     {
       "browser": {
-        "component": "ResearchComparison.svelte",
+        "component": "DocumentExportAction.svelte",
         "control": "Comparison PDF export",
         "section": "research",
         "test_id": "research-export-pdf"
@@ -1131,7 +1131,7 @@
     },
     {
       "browser": {
-        "component": "SimulationRunDetail.svelte",
+        "component": "DocumentExportAction.svelte",
         "control": "Review PDF export",
         "section": "simulation",
         "test_id": "simulation-export-pdf"
@@ -1866,6 +1866,90 @@
         "PATCH /account"
       ],
       "usage": "account notify [--run-succeeded on|off] [--run-failed on|off] [--research-decided on|off]"
+    },
+    {
+      "browser": {
+        "component": "DocumentEmailAction.svelte",
+        "control": "Report email preview",
+        "section": "runs",
+        "test_id": "run-email-preview"
+      },
+      "exceptions": [],
+      "name": "run email preview",
+      "options": [],
+      "output": "the recipient, subject, body text, encoded message size, attachment audit, and whether an earlier send was already accepted",
+      "routes": [
+        "GET /runs/{run_id}/email/preview"
+      ],
+      "usage": "run email preview <run_id>"
+    },
+    {
+      "browser": {
+        "component": "DocumentEmailAction.svelte",
+        "control": "Comparison email action",
+        "section": "research",
+        "test_id": "research-email"
+      },
+      "exceptions": [],
+      "name": "research email",
+      "options": [
+        "baseline"
+      ],
+      "output": "whether the configured mail transport accepted the message, the recipient, the email id, the send time, the encoded message bytes, and the included and omitted attachment candidates",
+      "routes": [
+        "POST /research/runs/{improvement_id}/email"
+      ],
+      "usage": "research email <improvement_id> [--baseline <id>]"
+    },
+    {
+      "browser": {
+        "component": "DocumentEmailAction.svelte",
+        "control": "Comparison email preview",
+        "section": "research",
+        "test_id": "research-email-preview"
+      },
+      "exceptions": [],
+      "name": "research email preview",
+      "options": [
+        "baseline"
+      ],
+      "output": "the recipient, subject, body text, encoded message size, attachment audit, and whether an earlier send was already accepted",
+      "routes": [
+        "GET /research/runs/{improvement_id}/email/preview"
+      ],
+      "usage": "research email preview <improvement_id> [--baseline <id>]"
+    },
+    {
+      "browser": {
+        "component": "DocumentEmailAction.svelte",
+        "control": "Review email action",
+        "section": "simulation",
+        "test_id": "simulation-email"
+      },
+      "exceptions": [],
+      "name": "simulation email",
+      "options": [],
+      "output": "whether the configured mail transport accepted the message, the recipient, the email id, the send time, the encoded message bytes, and the included and omitted attachment candidates",
+      "routes": [
+        "POST /simulation/runs/{sim_id}/email"
+      ],
+      "usage": "simulation email <sim_id>"
+    },
+    {
+      "browser": {
+        "component": "DocumentEmailAction.svelte",
+        "control": "Review email preview",
+        "section": "simulation",
+        "test_id": "simulation-email-preview"
+      },
+      "exceptions": [],
+      "name": "simulation email preview",
+      "options": [],
+      "output": "the recipient, subject, body text, encoded message size, attachment audit, and whether an earlier send was already accepted",
+      "routes": [
+        "GET /simulation/runs/{sim_id}/email/preview"
+      ],
+      "usage": "simulation email preview <sim_id>"
     }
   ],
   "exceptions": [],
