@@ -349,6 +349,8 @@ fn check_program(
     }
 }
 
+// The checker threads the charter maps and diagnostics through one protocol
+// pass; grouping them would add a wrapper with no domain meaning.
 #[allow(clippy::too_many_arguments)]
 fn check_protocol(
     path: &Path,

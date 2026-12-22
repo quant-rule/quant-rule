@@ -36,16 +36,16 @@ use quantrule_backtest_service::stage::{
 use quantrule_runtime::adapters::{Message, MessageHandler, ObjectStore, Queue, QueueError};
 use quantrule_runtime::backends::{ControlQueue, Objects};
 use quantrule_runtime::client::{
-    ClientError, DataClient, EvidenceClient, HttpServiceClient, ModelClient, Service, StageClient,
+    DataClient, EvidenceClient, HttpServiceClient, ModelClient, Service, StageClient,
 };
-use quantrule_runtime::config::ConfigError;
 use quantrule_runtime::metrics::{self, Metrics};
 use quantrule_runtime::queue::{
     QueueKind, ROUTING_CANCELLED, ROUTING_REQUESTED, ROUTING_STAGE_CANCELLED,
     ROUTING_STAGE_REQUESTED,
 };
 use quantrule_runtime::{
-    Config, Drain, HealthRegistry, RuntimeError, Shutdown, logging, reconnect, watch_signal,
+    Config, Drain, HealthRegistry, RuntimeError, Shutdown, client_config_error, logging, reconnect,
+    watch_signal,
 };
 use serde_json::Value;
 
@@ -87,13 +87,13 @@ async fn main() -> Result<(), RuntimeError> {
     let names = queue.names().clone();
 
     let data_http = HttpServiceClient::from_env(Service::Data)
-        .map_err(|error| service_config_error(Service::Data, error))?
+        .map_err(client_config_error)?
         .with_retry(metrics.clone(), shutdown.clone());
     let model_http = HttpServiceClient::from_env(Service::Model)
-        .map_err(|error| service_config_error(Service::Model, error))?
+        .map_err(client_config_error)?
         .with_retry(metrics.clone(), shutdown.clone());
     let evidence_http = HttpServiceClient::from_env(Service::Evidence)
-        .map_err(|error| service_config_error(Service::Evidence, error))?
+        .map_err(client_config_error)?
         .with_retry(metrics.clone(), shutdown.clone());
 
     let mut health = HealthRegistry::named("backtest")
@@ -495,19 +495,6 @@ fn worker_holder() -> String {
         .map(|value| value.trim().to_owned())
         .filter(|value| !value.is_empty())
         .unwrap_or_else(|| format!("backtest-{}", std::process::id()))
-}
-
-/// Name the missing or invalid `QR_*_URL` at startup.
-fn service_config_error(service: Service, error: ClientError) -> RuntimeError {
-    let name = service.url_variable();
-    RuntimeError::Config(match error {
-        ClientError::Unconfigured { .. } => ConfigError::Missing { name },
-        _ => ConfigError::Invalid {
-            name,
-            value: "<invalid>".to_owned(),
-            reason: "must be an absolute HTTP URL",
-        },
-    })
 }
 
 #[cfg(test)]

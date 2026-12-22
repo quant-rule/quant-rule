@@ -627,6 +627,8 @@ fn check_lookup(entry: &Value, label: &str, errors: &mut Vec<String>) {
     }
 }
 
+// The validator threads independent read-only tables and mutable accumulators;
+// grouping them would add a wrapper type with no domain meaning.
 #[allow(clippy::too_many_arguments)]
 fn check_op(
     op: &Value,

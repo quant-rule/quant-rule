@@ -30,6 +30,8 @@ use crate::artifact::elpm::{
 use crate::artifact::render_report::{self, Provenance};
 use crate::config::RunConfig;
 
+// The arguments are the independent bundle inputs; grouping them would add a
+// wrapper that enforces no invariant.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn elpm_model_bundle(
     config: &RunConfig,

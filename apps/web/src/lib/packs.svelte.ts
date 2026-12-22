@@ -10,6 +10,7 @@ import {
   type PackRecord,
   type PackSummary,
 } from "./packs";
+import { createScopedStore } from "./scopedStore";
 
 /** What the Packs screen knows. */
 export interface Packs {
@@ -36,25 +37,30 @@ const EMPTY: Packs = {
   created: null,
 };
 
-let current = $state<Packs>({ ...EMPTY });
+const initial = (): Packs => ({ ...EMPTY });
 
-/** A counter that makes an in-flight read from a previous profile stale. */
-let generation = 0;
+let current = $state<Packs>(initial());
+const scoped = createScopedStore(
+  () => current,
+  (next) => {
+    current = next;
+  },
+  initial,
+);
 
 /** Drop every row and the open detail; the next read belongs to the active profile. */
 export function reset(): void {
-  generation += 1;
-  current = { ...EMPTY };
+  scoped.reset();
 }
 
 /** Read the current packs state. */
 export function packs(): Packs {
-  return current;
+  return scoped.read();
 }
 
 /** Read the profile's packs, optionally changing the filter. */
 export async function load(filter: PackFilter = current.filter): Promise<void> {
-  const at = generation;
+  const at = scoped.begin();
   current = {
     ...current,
     filter,
@@ -63,12 +69,12 @@ export async function load(filter: PackFilter = current.filter): Promise<void> {
   };
   try {
     const items = await listPacks(filter);
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = { ...current, items, loading: false, error: null };
   } catch (error) {
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = { ...current, items: [], loading: false, error: errorText(error) };
@@ -77,16 +83,16 @@ export async function load(filter: PackFilter = current.filter): Promise<void> {
 
 /** Read one pack record. */
 export async function select(packId: string): Promise<void> {
-  const at = generation;
+  const at = scoped.begin();
   current = { ...current, selected: packId, detailLoading: true, error: null };
   try {
     const detail = await fetchPack(packId);
-    if (at !== generation || current.selected !== packId) {
+    if (!scoped.isCurrent(at) || current.selected !== packId) {
       return;
     }
     current = { ...current, detail, detailLoading: false };
   } catch (error) {
-    if (at !== generation || current.selected !== packId) {
+    if (!scoped.isCurrent(at) || current.selected !== packId) {
       return;
     }
     current = { ...current, detail: null, detailLoading: false, error: errorText(error) };
@@ -95,11 +101,11 @@ export async function select(packId: string): Promise<void> {
 
 /** Register one local document, then show the server's record. */
 export async function create(file: File): Promise<void> {
-  const at = generation;
+  const at = scoped.begin();
   current = { ...current, acting: "create", created: null, error: null };
   try {
     const record = await createPack(file);
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = {
@@ -111,7 +117,7 @@ export async function create(file: File): Promise<void> {
     };
     await load();
   } catch (error) {
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = { ...current, acting: null, error: errorText(error) };
@@ -123,7 +129,7 @@ export async function transition(
   packId: string,
   action: "validate" | "freeze" | "retire",
 ): Promise<void> {
-  const at = generation;
+  const at = scoped.begin();
   current = { ...current, acting: `${action}:${packId}`, error: null };
   try {
     const record =
@@ -132,7 +138,7 @@ export async function transition(
         : action === "freeze"
           ? await freezePack(packId)
           : await retirePack(packId);
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = {
@@ -143,7 +149,7 @@ export async function transition(
     };
     await load();
   } catch (error) {
-    if (at !== generation) {
+    if (!scoped.isCurrent(at)) {
       return;
     }
     current = { ...current, acting: null, error: errorText(error) };

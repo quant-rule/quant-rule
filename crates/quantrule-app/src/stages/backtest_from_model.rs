@@ -272,6 +272,8 @@ pub fn run_models(
 ///
 /// Returns [`BacktestRunError`] when the merged model bundle, context, stage
 /// bundle, manifest, or writer fails.
+// The arguments are the resolved run inputs; grouping them would add a wrapper
+// that enforces no invariant.
 #[allow(clippy::too_many_arguments)]
 pub fn run_resolved_models(
     config: &RunConfig,

@@ -60,6 +60,8 @@ pub(crate) fn push_with_reference(
 ///
 /// Confirmed-pivot measurements use this constructor: the pivot extreme
 /// occurred earlier, but the event is not knowable until the pivot confirms.
+// The arguments mirror the event-record fields one-for-one; grouping them would
+// obscure the occurrence/availability mapping.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn push_confirmed(
     events: &mut Vec<EventRecord>,

@@ -359,6 +359,8 @@ impl AppService {
     ///
     /// Returns [`BacktestRunError`] when the merged model bundle, context,
     /// stage bundle, manifest, or writer fails.
+    // The arguments mirror the resolved run call; grouping them would add a
+    // wrapper that enforces no invariant.
     #[allow(clippy::too_many_arguments)]
     pub fn run_backtest_from_models_resolved(
         config: &RunConfig,
