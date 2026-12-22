@@ -136,6 +136,9 @@ test("the charts tab downloads one SVG and the canonical ZIP", async ({ page }) 
   await expect(page.getByTestId("run-charts")).toBeVisible();
   await expect(page.getByTestId("chart-equity")).toContainText("Equity");
   await expect(page.getByTestId("chart-trade_pnl")).toContainText("Trade net P&L");
+  await expect(page.getByTestId("chart-source-equity")).toContainText("quantrule run equity");
+  await expect(page.getByTestId("chart-source-equity")).toContainText("quantrule run charts");
+  await expect(page.getByTestId("chart-source-trade_pnl")).toContainText("quantrule run trades");
 
   const zip = page.waitForEvent("download");
   await page.getByTestId("charts-download-all").click();

@@ -137,6 +137,12 @@ test("dashboard renders a published result and a derived analysis", async ({ pag
   await expect(page.getByTestId("dashboard-chart-trade_return")).toContainText("Trade return");
   await expect(page.getByTestId("dashboard-chart-benchmark")).toContainText("Benchmark");
   await expect(page.getByTestId("dashboard-risk-statistics")).toContainText("Statistical reliability");
+  const decisionBand = page.getByTestId("dashboard-decision-band");
+  await expect(decisionBand).toBeVisible();
+  await expect(decisionBand).toContainText("2025-01-01 → 2025-12-31");
+  await expect(decisionBand).toContainText("142 closed trades");
+  await expect(decisionBand).toContainText("fees 50.00");
+  await expect(decisionBand).toContainText("funding paid 28.40");
   await expect(page.getByTestId("dashboard-unavailable")).toHaveCount(0);
 
   const context = page.getByTestId("run-context");

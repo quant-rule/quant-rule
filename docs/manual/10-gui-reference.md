@@ -85,6 +85,14 @@ them in tables, details, the report, trades, and equity. Raw values stay in
 | Help | `HelpPanel.svelte` | Commands, panels, metric dictionary, chart dictionary, colour legend, glossary, and workflows; search, screen links, and repository manual links | `help-table`; `help-panels`; `help-metrics`; `help-charts`; `help-colors`; open-by-id | `104 commands` badge; documentation surface | `help` |
 | Command palette | `CommandPalette.svelte` | Search every command and the recent records; arrow keys and Enter | `command-palette`; `command-palette-open`; `command-palette-search`; `command-palette-item` | Presentation only; no local command execution | `completion` (shell script), and the screen that owns each command |
 
+## Presentation and workflow refinements (2026-12-22)
+
+- Overview prioritizes failed runs and pending decisions in `overview-next-action` and renders the presentation-only Research Desk orientation strip `research-desk` (`research-desk-step-*`) from published overview fields; it invents no readiness.
+- Navigation keeps all seven groups and sixteen destinations, uses compact horizontal scroll strips at narrow widths, reveals the active destination, and exposes `density-toggle` plus compact menu actions for guide, commands, theme, and table density. Density is a persisted presentation preference; values and evidence are unchanged.
+- Dashboard keeps the context-first order and adds `dashboard-decision-band` (period, sample, published cost assumptions, assumptions). Run Report leads with `run-report-lead`, moves provenance after the published results/costs, and Analysis adds `analysis-family-*`, `analysis-unavailable-summary`, and visible unavailable reasons. Charts expose `chart-source-<id>` CLI discovery, Trades emphasize side/net/return/exit reason, Equity adds `run-equity-summary`, and Compare adds `run-compare-context` links to both run contexts.
+- Configs groups upload in a disclosure (`config-upload`) and advanced diff in a second disclosure; ordinary form CLI previews are collapsible (`command-preview`) while confirmation dialogs keep the preview visible. Research moves preflight before the editable form in the preflight step, groups advanced seed/baseline/analytics behind `Advanced options`, and keeps the pre-registration summary visible.
+- Diagnostics adds `stage-pipeline`; Inspect adds `inspect-modes` / `inspect-mode-*`; Datasets adds `dataset-quality-warning`; Programme adds `programme-summary`; Simulation exposes `simulation-cli-source`; History adds `history-search`; Help adds `help-intentions`. All existing controls, test ids, commands, defaults, validation, and evidence boundaries remain.
+
 ## Reference lookups
 
 A reference field is a generated combobox: it fetches the dataset, config,

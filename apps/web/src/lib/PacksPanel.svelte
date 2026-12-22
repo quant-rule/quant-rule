@@ -101,7 +101,8 @@
   {#if tab === "packs"}
     <p class="muted small">
       A pack is an immutable definition. Freeze is a human decision backed by a
-      Quant Validator record; a change is a new pack.
+      Quant Validator record; a change is a new pack. Lifecycle: draft →
+      validated → frozen → retired.
     </p>
 
     <PackSchemaHelp />

@@ -24,6 +24,15 @@
 
   const GLOSSARY: readonly GlossaryEntry[] = HELP_TOPICS.glossary.entries;
 
+  const INTENTIONS: readonly { label: string; detail: string; section: "datasets" | "configs" | "workbench" | "runs" | "research"; command: string }[] = [
+    { label: "Check data readiness", detail: "Datasets, timeframes, coverage and gaps", section: "datasets", command: "inspect coverage" },
+    { label: "Prepare a backtest", detail: "Config bundle, validation and submission", section: "configs", command: "run submit" },
+    { label: "Diagnose one stage", detail: "Data → Model → Strategy → Portfolio", section: "workbench", command: "stage list" },
+    { label: "Compare two results", detail: "Published deltas, risk and assumptions", section: "runs", command: "run compare" },
+    { label: "Inspect a trade or equity", detail: "Closed trades, costs and published equity", section: "runs", command: "run trades" },
+    { label: "Pre-register and decide research", detail: "Preflight, coupled submit and human decision", section: "research", command: "research decide" },
+  ];
+
   function screenLabel(section: string): string {
     return SECTIONS.find((item) => item.id === section)?.label ?? section;
   }
@@ -188,6 +197,23 @@
     <span class="badge">{Object.keys(METRIC_DOCS).length} metrics</span>
     <span class="badge">{CHART_DOCS.length} charts</span>
   </div>
+
+  <section class="card intentions" data-testid="help-intentions" aria-labelledby="help-intentions-title">
+    <div class="row">
+      <h3 id="help-intentions-title">Start by intention</h3>
+      <span class="spacer"></span>
+      <span class="muted small">Jump to the owning screen; the equivalent CLI command stays available.</span>
+    </div>
+    <div class="intention-grid">
+      {#each INTENTIONS as item (item.label)}
+        <button type="button" class="intention" onclick={() => navigate(item.section)}>
+          <strong>{item.label}</strong>
+          <span class="muted small">{item.detail}</span>
+          <span class="mono xs">quantrule {item.command}</span>
+        </button>
+      {/each}
+    </div>
+  </section>
 
   <Tabs {tabs} active={tab} onSelect={selectTab} panel={`help-${tab}`} label="Help sections" />
 
@@ -514,4 +540,19 @@
   .doc-card.tone-cost { border-left: 3px solid var(--cost); }
   .doc-card.tone-evaluation { border-left: 3px solid var(--evaluation); }
   .doc-card.tone-neutral { border-left: 3px solid var(--line-strong); }
+  .intentions { gap: var(--space-2); }
+  .intention-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-2);
+  }
+  .intention {
+    display: grid;
+    gap: 0.15rem;
+    text-align: left;
+    align-content: start;
+    padding: var(--space-3);
+    min-width: 0;
+  }
+  .intention strong { font-size: var(--text-sm); }
 </style>

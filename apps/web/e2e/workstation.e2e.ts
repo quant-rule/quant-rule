@@ -1,6 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { installFixture } from "./fixtures";
 
+const EMPTY_OVERVIEW = {
+  counts: { active_runs: 0, recent_results: 0, pending_decisions: 0, baselines: 0, datasets: 0 },
+  active_runs: [],
+  recent_results: [],
+  pending_decisions: [],
+  baselines: [],
+  latest_datasets: [],
+};
+
 const PROFILES = [
   { profile_id: "default", name: "Default", datasets: 3, runs: 2, simulations: 1 },
 ];
@@ -111,4 +120,69 @@ test("the account menu exposes identity, sessions, and the legend", async ({ pag
   await expect(page.getByTestId("account-show")).toBeVisible();
   await expect(page.getByTestId("identity-default")).toContainText("default");
   await expect(page.getByTestId("identity-active")).toContainText("default");
+});
+
+test("table density is a persisted presentation preference", async ({ page }) => {
+  await installFixture(page, {
+    routes: async (path, route) => {
+      if (path === "/overview") {
+        await route.fulfill({ json: EMPTY_OVERVIEW });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#/overview");
+  await expect(page.getByTestId("density-toggle")).toContainText("Comfortable");
+  await page.getByTestId("density-toggle").click();
+  await expect(page.locator("html")).toHaveAttribute("data-density", "compact");
+  await expect(page.getByTestId("density-toggle")).toContainText("Compact");
+  expect(await page.evaluate(() => localStorage.getItem("quantrule.density"))).toBe("compact");
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-density", "compact");
+  await page.getByTestId("overview").getByRole("button", { name: "Refresh" }).click();
+  await page.getByTestId("density-toggle").click();
+  await expect(page.locator("html")).toHaveAttribute("data-density", "comfortable");
+});
+
+test("narrow navigation scrolls the active destination into view and keeps compact actions in the menu", async ({ page }) => {
+  await installFixture(page, {
+    routes: async (path, route) => {
+      if (path === "/overview") {
+        await route.fulfill({ json: EMPTY_OVERVIEW });
+        return true;
+      }
+      if (path === "/research/runs" || path === "/research/baselines" || path === "/research/invalidations") {
+        await route.fulfill({ json: [] });
+        return true;
+      }
+      return false;
+    },
+  });
+  // Hold the shell's last bootstrap request briefly so the navigation mounts
+  // after the initial route effect flush; the active destination must still
+  // scroll into view when the header appears.
+  await page.route("**/api/v1/profiles", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    await route.fallback();
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/research");
+  const nav = page.getByTestId("nav-primary");
+  await expect(page.getByTestId("nav-group-research")).toHaveAttribute("aria-current", "page");
+  await expect.poll(async () => {
+    const [container, active] = await Promise.all([
+      nav.boundingBox(),
+      page.getByTestId("nav-group-research").boundingBox(),
+    ]);
+    return container !== null && active !== null && active.x >= container.x - 1 && active.x + active.width <= container.x + container.width + 1;
+  }).toBe(true);
+  await expect(page.getByTestId("theme-toggle")).not.toBeVisible();
+  await expect(page.getByTestId("command-palette-open")).not.toBeVisible();
+  await page.getByTestId("user-menu-open").click();
+  await expect(page.getByTestId("user-menu")).toContainText("Command palette");
+  await page.getByRole("menuitem", { name: /Switch to Paper theme/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });

@@ -14,10 +14,12 @@
     command,
     values,
     label = "Equivalent command",
+    collapsible = false,
   }: {
     command: CommandSpec;
     values: FormValues;
     label?: string;
+    collapsible?: boolean;
   } = $props();
 
   let copied = $state(false);
@@ -36,18 +38,29 @@
   }
 </script>
 
-<div class="command-preview" data-testid="command-preview">
-  <span class="label">{label}</span>
-  <code>{text}</code>
-  <button
-    type="button"
-    data-testid="command-preview-copy"
-    aria-label="Copy equivalent command"
-    onclick={() => void copy()}
-  >
-    {copied ? "Copied" : "Copy"}
-  </button>
-</div>
+{#snippet preview()}
+  <div class="command-preview" data-testid="command-preview">
+    {#if !collapsible}<span class="label">{label}</span>{/if}
+    <code>{text}</code>
+    <button
+      type="button"
+      data-testid="command-preview-copy"
+      aria-label="Copy equivalent command"
+      onclick={() => void copy()}
+    >
+      {copied ? "Copied" : "Copy"}
+    </button>
+  </div>
+{/snippet}
+
+{#if collapsible}
+  <details class="preview-details" open>
+    <summary>{label}</summary>
+    {@render preview()}
+  </details>
+{:else}
+  {@render preview()}
+{/if}
 
 <style>
   .command-preview {
@@ -80,5 +93,20 @@
   button {
     padding: var(--space-1) var(--space-2);
     font-size: 0.72rem;
+  }
+
+  .preview-details {
+    border: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .preview-details summary {
+    cursor: pointer;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
   }
 </style>

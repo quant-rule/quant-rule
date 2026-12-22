@@ -312,6 +312,10 @@
           origin={origin === "" ? "all" : origin}
           onApplyWindow={(candles, contextBars) => void applyWindow(candles, contextBars)}
         />
+        <p class="muted small" data-testid="simulation-cli-source">
+          Source values: <span class="mono">quantrule simulation series {simId} --chart {chart ?? 0}</span>
+          · Canonical export: <span class="mono">quantrule simulation chart {simId} --chart {chart ?? 0} --out window.svg</span>
+        </p>
       {:else if seriesLoading}
         <div class="notice">Loading window…</div>
       {:else if seriesError}

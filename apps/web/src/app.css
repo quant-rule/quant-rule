@@ -86,8 +86,8 @@
   /* Type scale. */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-  --text-xs: 0.75rem;
-  --text-sm: 0.8125rem;
+  --text-xs: 0.78125rem;
+  --text-sm: 0.875rem;
   --text-base: 0.9375rem;
   --text-lg: 1.0625rem;
   --text-xl: 1.25rem;
@@ -274,6 +274,19 @@ tbody th {
 tbody tr:hover { background: var(--surface-raised); }
 
 td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* Presentation-only table density preference. The default keeps readable
+ * comfortable spacing; compact tightens rows without hiding or changing any
+ * cell value. */
+[data-density="compact"] table th,
+[data-density="compact"] table td {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-xs);
+}
+
+[data-density="compact"] .description .pair {
+  padding: 0.15rem 0;
+}
 
 /* Layout utilities. */
 .row { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }

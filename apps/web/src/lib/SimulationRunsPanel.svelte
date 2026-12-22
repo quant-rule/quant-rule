@@ -393,7 +393,7 @@
 
         <SimulationCriteriaEditor bind:form={criteriaForm} />
 
-        <CommandPreview command={createSpec} values={previewValues} />
+        <CommandPreview command={createSpec} values={previewValues} collapsible />
 
         {#if formError}
           <div class="notice error" role="alert" data-testid="sim-create-error">

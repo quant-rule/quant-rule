@@ -18,6 +18,7 @@
   import { scopeRevision } from "./profileScope.svelte";
   import { navigate } from "./router.svelte";
   import { barTime, elapsed, shortId, submitted } from "./runs";
+  import ResearchDesk from "./ResearchDesk.svelte";
   import StatTile from "./StatTile.svelte";
   import type { RunEquity } from "./types";
 
@@ -32,6 +33,18 @@
 
   const nextAction = $derived.by(() => {
     if (data === null) return null;
+    const failed = [
+      ...data.active_runs,
+      ...data.recent_results,
+    ].filter((run) => run.status === "failed").length;
+    if (failed > 0) {
+      return {
+        tone: "error" as const,
+        text: `${failed} failed ${failed === 1 ? "backtest needs" : "backtests need"} attention before new work.`,
+        action: "Review backtests",
+        go: () => navigate("runs"),
+      };
+    }
     if (data.counts.pending_decisions > 0) {
       return {
         tone: "info" as const,
@@ -183,16 +196,8 @@
   {/if}
 
   {#if data}
-    <div class="grid five">
-      <StatTile label="active backtests" value={String(data.counts.active_runs)} onclick={() => navigate("runs")} />
-      <StatTile label="recent results" value={String(data.counts.recent_results)} tone="ok" onclick={() => navigate("runs")} />
-      <StatTile label="pending decisions" value={String(data.counts.pending_decisions)} tone={data.counts.pending_decisions > 0 ? "warn" : "neutral"} onclick={() => navigate("research")} />
-      <StatTile label="accepted baselines" value={String(data.counts.baselines)} onclick={() => navigate("research")} />
-      <StatTile label="datasets" value={String(data.counts.datasets)} onclick={() => navigate("datasets")} />
-    </div>
-
     {#if nextAction}
-      <div class="card next" class:ok={nextAction.tone === "ok"}>
+      <div class="card next" class:ok={nextAction.tone === "ok"} class:error={nextAction.tone === "error"} data-testid="overview-next-action">
         <div class="row">
           <span>{nextAction.text}</span>
           <span class="spacer"></span>
@@ -200,6 +205,16 @@
         </div>
       </div>
     {/if}
+
+    <ResearchDesk {data} />
+
+    <div class="grid five">
+      <StatTile label="active backtests" value={String(data.counts.active_runs)} onclick={() => navigate("runs")} />
+      <StatTile label="recent results" value={String(data.counts.recent_results)} tone="ok" onclick={() => navigate("runs")} />
+      <StatTile label="pending decisions" value={String(data.counts.pending_decisions)} tone={data.counts.pending_decisions > 0 ? "warn" : "neutral"} onclick={() => navigate("research")} />
+      <StatTile label="accepted baselines" value={String(data.counts.baselines)} onclick={() => navigate("research")} />
+      <StatTile label="datasets" value={String(data.counts.datasets)} onclick={() => navigate("datasets")} />
+    </div>
 
     <section class="card" data-testid="overview-results">
       <div class="section-head">
@@ -301,6 +316,7 @@
 
   .next { border-left: 3px solid var(--info); }
   .next.ok { border-left-color: var(--ok); }
+  .next.error { border-left-color: var(--error); }
 
   .spark {
     width: 10rem;

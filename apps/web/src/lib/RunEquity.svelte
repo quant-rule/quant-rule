@@ -127,6 +127,9 @@
     {:else if report.points.length === 0}
       <div class="notice">No equity points were published.</div>
     {:else}
+      <div class="notice" data-testid="run-equity-summary">
+        Published series: {report.points.length} points · {report.points[0]?.date ?? "—"} → {report.points[report.points.length - 1]?.date ?? "—"}. Equity, peak and drawdown are published values; drawdown is displayed as a fraction.
+      </div>
       <div class="equity-layout">
         <div class="stack">
           <table class="equity-table" data-testid="run-equity-table">

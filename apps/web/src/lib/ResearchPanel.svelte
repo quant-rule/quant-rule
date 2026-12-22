@@ -392,14 +392,6 @@
             {partitionValues}
           />
         {:else if step === "preflight"}
-          <ResearchRegistrationForm
-            bind:values={createValues}
-            bind:rows={criteriaRows}
-            bind:criteriaMode={criteriaMode}
-            bind:criteriaJson={criteriaJson}
-            {tierValues}
-            {partitionValues}
-          />
           <div data-testid="research-preflight">
             <ResearchPreflight
               {validation}
@@ -412,6 +404,14 @@
               onFix={() => goStep("pre-register")}
             />
           </div>
+          <ResearchRegistrationForm
+            bind:values={createValues}
+            bind:rows={criteriaRows}
+            bind:criteriaMode={criteriaMode}
+            bind:criteriaJson={criteriaJson}
+            {tierValues}
+            {partitionValues}
+          />
         {:else}
           <div data-testid="research-submit">
             <ResearchSubmitStep

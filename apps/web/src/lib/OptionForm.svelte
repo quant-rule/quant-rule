@@ -189,7 +189,7 @@
     {/each}
   {/key}
   {#if command.preview === "form"}
-    <CommandPreview {command} values={previewInput} />
+    <CommandPreview {command} values={previewInput} collapsible />
   {/if}
   {#if submitLabel !== null}
     <button type="submit" disabled={!canSubmit}>{submitLabel}</button>

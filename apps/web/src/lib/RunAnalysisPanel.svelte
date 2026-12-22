@@ -53,6 +53,9 @@
       (metric) => section !== "summary" && metric.section === section,
     ),
   );
+  const unavailable = $derived(
+    (analysis?.metrics ?? []).filter((metric) => metric.status !== "available"),
+  );
   const showTable = $derived(section !== "summary");
 
   function metric(id: string): AnalysisMetric | undefined {
@@ -135,6 +138,26 @@
         <span class="mono">resamples {analysis.assumptions.bootstrap_resamples}</span>
         <span class="mono">seed {analysis.assumptions.seed}</span>
       </div>
+
+      <div class="row family-nav" role="group" aria-label="Metric families">
+        <button type="button" class:active={section === "summary"} onclick={() => (section = "summary")} data-testid="analysis-family-summary">Summary</button>
+        {#each SECTIONS as id (id)}
+          <button type="button" class:active={section === id} onclick={() => (section = id)} data-testid={`analysis-family-${id}`}>
+            {SECTION_LABELS[id] ?? id}
+          </button>
+        {/each}
+      </div>
+
+      {#if unavailable.length > 0}
+        <div class="notice warn" data-testid="analysis-unavailable-summary" role="status">
+          <strong>{unavailable.length} unavailable {unavailable.length === 1 ? "measurement" : "measurements"}.</strong>
+          <span class="muted small">
+            {#each unavailable.slice(0, 5) as item, index (item.id)}
+              {index > 0 ? " · " : " "}{metricDoc(item.id).label}: {item.reason ?? item.status}
+            {/each}{#if unavailable.length > 5} · +{unavailable.length - 5} more{/if}
+          </span>
+        </div>
+      {/if}
 
       {#if definitionId}
         <div class="card definition-card" data-testid="analysis-definition">
@@ -306,4 +329,7 @@
   .check.pass { border-left: 3px solid var(--positive); }
   .check.warn { border-left: 3px solid var(--caution); }
   .block { display: block; }
+  .family-nav { gap: var(--space-1); }
+  .family-nav button { padding: var(--space-1) var(--space-2); font-size: var(--text-xs); }
+  .family-nav button.active { border-color: var(--accent); color: var(--text); background: var(--surface-raised); }
 </style>

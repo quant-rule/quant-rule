@@ -6,6 +6,9 @@ test("loads the generated command reference from a direct link", async ({ page }
   await page.goto("/#/help");
 
   await expect(page.getByRole("heading", { name: "Help", level: 2 })).toBeVisible();
+  await expect(page.getByTestId("help-intentions")).toContainText("Start by intention");
+  await expect(page.getByTestId("help-intentions")).toContainText("Prepare a backtest");
+  await expect(page.getByTestId("help-intentions")).toContainText("quantrule run submit");
   await expect(page.getByTestId("help-table")).toContainText("simulation check show");
   const runSubmit = page
     .getByTestId("help-table")

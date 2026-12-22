@@ -127,6 +127,10 @@ test("lands on the overview and opens the work it names", async ({ page }) => {
   await expect(page.getByTestId("overview")).toContainText("What to work on now");
   await expect(page.getByTestId("overview-active")).toContainText("running");
   await expect(page.getByTestId("overview-active")).toContainText("cfg_abc");
+  await expect(page.getByTestId("research-desk")).toContainText("Research Desk");
+  await expect(page.getByTestId("research-desk-step-data")).toContainText("ready");
+  await expect(page.getByTestId("research-desk-step-decision")).toContainText("human review");
+  await expect(page.getByTestId("overview-next-action")).toContainText("research decision");
   await expect(page.getByTestId("overview-results")).toContainText("succeeded");
   await expect(page.getByTestId("overview-results")).toContainText("1.2s");
   await expect(page.getByTestId("overview-decisions")).toContainText(IMPROVEMENT);
@@ -185,4 +189,29 @@ test("reloads the overview when the profile changes", async ({ page }) => {
     "No queued or running backtests",
   );
   await expect(page.getByTestId("overview-data")).toContainText("No dataset yet");
+});
+
+test("prioritizes a failed backtest over pending decisions", async ({ page }) => {
+  const failed = {
+    ...FULL,
+    active_runs: [{ ...FULL.active_runs[0]!, status: "failed" }],
+  };
+  await installFixture(page, {
+    routes: async (path, route) => {
+      if (path === "/overview") {
+        await route.fulfill({ json: failed });
+        return true;
+      }
+      if (SCOPE_PATHS.includes(path)) {
+        await route.fulfill({ json: [] });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto("/");
+
+  await expect(page.getByTestId("overview-next-action")).toContainText("failed backtest needs attention");
+  await expect(page.getByTestId("overview-next-action").getByRole("button")).toHaveText("Review backtests");
+  await expect(page.getByTestId("research-desk-step-backtest")).toContainText("failed");
 });
