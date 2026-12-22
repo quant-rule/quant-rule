@@ -1,8 +1,12 @@
 //! Compute and terminal finalization operations for the Postgres run store.
 
+use quantrule_api::{ArtifactRef, StageProgress};
 use quantrule_runtime::adapters::BoxFuture;
 
 use crate::postgres::{PgRunStore, load_run_rows};
+use crate::runs::RunStoreError;
+
+mod fenced;
 
 impl PgRunStore {
     pub(super) fn pg_computed(
@@ -10,9 +14,9 @@ impl PgRunStore {
         run_id: String,
         term: u64,
         digest: quantrule_api::Digest,
-        artifacts: Vec<quantrule_api::ArtifactRef>,
-        stages: Vec<quantrule_api::StageProgress>,
-    ) -> BoxFuture<Result<crate::runs::RunRecord, crate::runs::RunStoreError>> {
+        artifacts: Vec<ArtifactRef>,
+        stages: Vec<StageProgress>,
+    ) -> BoxFuture<Result<crate::runs::RunRecord, RunStoreError>> {
         self.pg_computed_with_selection(run_id, term, digest, artifacts, stages, None)
     }
 
@@ -21,25 +25,25 @@ impl PgRunStore {
         run_id: String,
         term: u64,
         digest: quantrule_api::Digest,
-        artifacts: Vec<quantrule_api::ArtifactRef>,
-        stages: Vec<quantrule_api::StageProgress>,
+        artifacts: Vec<ArtifactRef>,
+        stages: Vec<StageProgress>,
         model_selection: Option<quantrule_api::ModelSelectionManifest>,
-    ) -> BoxFuture<Result<crate::runs::RunRecord, crate::runs::RunStoreError>> {
+    ) -> BoxFuture<Result<crate::runs::RunRecord, RunStoreError>> {
         let pool = self.pool.clone();
         Box::pin(async move {
             let term = i64::try_from(term)
-                .map_err(|_| crate::runs::RunStoreError("a lease term does not fit".to_owned()))?;
+                .map_err(|_| RunStoreError("a lease term does not fit".to_owned()))?;
             let mut transaction = pool
                 .begin()
                 .await
-                .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+                .map_err(|error| RunStoreError(error.to_string()))?;
             // The term is the fence: a stale worker cannot write the digest or
             // the artifact set of a later attempt.
             let selection_json = model_selection
                 .as_ref()
                 .map(serde_json::to_string)
                 .transpose()
-                .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+                .map_err(|error| RunStoreError(error.to_string()))?;
             let updated = sqlx::query(
                 "UPDATE runs.runs
                     SET digest = $2,
@@ -52,15 +56,15 @@ impl PgRunStore {
             .bind(selection_json)
             .execute(&mut *transaction)
             .await
-            .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+            .map_err(|error| RunStoreError(error.to_string()))?;
             if updated.rows_affected() == 0 {
                 transaction
                     .rollback()
                     .await
-                    .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+                    .map_err(|error| RunStoreError(error.to_string()))?;
                 return load_run_rows(&pool, None, &run_id)
                     .await?
-                    .ok_or_else(|| crate::runs::RunStoreError(format!("run {run_id} is unknown")));
+                    .ok_or_else(|| RunStoreError(format!("run {run_id} is unknown")));
             }
             // The computed notification is written in the same transaction as
             // the digest. A lost worker publish is then repaired by evidence's
@@ -73,53 +77,20 @@ impl PgRunStore {
             .bind(&run_id)
             .execute(&mut *transaction)
             .await
-            .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+            .map_err(|error| RunStoreError(error.to_string()))?;
             for stage in stages {
-                let elapsed = stage
-                    .elapsed_ms
-                    .map(i64::try_from)
-                    .transpose()
-                    .map_err(|_| {
-                        crate::runs::RunStoreError("a stage duration does not fit".to_owned())
-                    })?;
-                sqlx::query(
-                    "UPDATE runs.stages SET state = $3, elapsed_ms = $4
-                     WHERE run_id = $1 AND name = $2",
-                )
-                .bind(&run_id)
-                .bind(stage.name.as_str())
-                .bind(stage.state.as_str())
-                .bind(elapsed)
-                .execute(&mut *transaction)
-                .await
-                .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+                update_stage(&mut transaction, &run_id, &stage).await?;
             }
             for artifact in &artifacts {
-                let bytes = i64::try_from(artifact.bytes).map_err(|_| {
-                    crate::runs::RunStoreError("an artifact size does not fit".to_owned())
-                })?;
-                sqlx::query(
-                    "INSERT INTO runs.artifacts (run_id, name, bytes, sha256)
-                     VALUES ($1, $2, $3, $4)
-                     ON CONFLICT (run_id, name) DO UPDATE SET
-                         bytes = EXCLUDED.bytes,
-                         sha256 = EXCLUDED.sha256",
-                )
-                .bind(&run_id)
-                .bind(&artifact.name)
-                .bind(bytes)
-                .bind(artifact.sha256.as_hex())
-                .execute(&mut *transaction)
-                .await
-                .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+                insert_artifact(&mut transaction, &run_id, artifact).await?;
             }
             transaction
                 .commit()
                 .await
-                .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+                .map_err(|error| RunStoreError(error.to_string()))?;
             load_run_rows(&pool, None, &run_id)
                 .await?
-                .ok_or_else(|| crate::runs::RunStoreError(format!("run {run_id} is unknown")))
+                .ok_or_else(|| RunStoreError(format!("run {run_id} is unknown")))
         })
     }
 
@@ -129,9 +100,9 @@ impl PgRunStore {
         term: u64,
         leader_term: u64,
         digest: quantrule_api::Digest,
-        artifacts: Vec<quantrule_api::ArtifactRef>,
-        stages: Vec<quantrule_api::StageProgress>,
-    ) -> BoxFuture<Result<crate::runs::RunRecord, crate::runs::RunStoreError>> {
+        artifacts: Vec<ArtifactRef>,
+        stages: Vec<StageProgress>,
+    ) -> BoxFuture<Result<crate::runs::RunRecord, RunStoreError>> {
         let store = self.clone();
         Box::pin(async move {
             store
@@ -146,8 +117,8 @@ impl PgRunStore {
         term: u64,
         leader_term: u64,
         error: String,
-        stages: Vec<quantrule_api::StageProgress>,
-    ) -> BoxFuture<Result<crate::runs::RunRecord, crate::runs::RunStoreError>> {
+        stages: Vec<StageProgress>,
+    ) -> BoxFuture<Result<crate::runs::RunRecord, RunStoreError>> {
         let store = self.clone();
         Box::pin(async move {
             store
@@ -161,16 +132,16 @@ impl PgRunStore {
         run_id: String,
         term: u64,
         error: String,
-        stages: Vec<quantrule_api::StageProgress>,
-    ) -> BoxFuture<Result<crate::runs::RunRecord, crate::runs::RunStoreError>> {
+        stages: Vec<StageProgress>,
+    ) -> BoxFuture<Result<crate::runs::RunRecord, RunStoreError>> {
         let pool = self.pool.clone();
         Box::pin(async move {
             let term = i64::try_from(term)
-                .map_err(|_| crate::runs::RunStoreError("a lease term does not fit".to_owned()))?;
+                .map_err(|_| RunStoreError("a lease term does not fit".to_owned()))?;
             let mut transaction = pool
                 .begin()
                 .await
-                .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+                .map_err(|error| RunStoreError(error.to_string()))?;
             let updated = sqlx::query(
                 "UPDATE runs.runs
                     SET status = 'failed', digest = NULL, error = $2, finished_at = now(),
@@ -182,60 +153,99 @@ impl PgRunStore {
             .bind(term)
             .execute(&mut *transaction)
             .await
-            .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+            .map_err(|error| RunStoreError(error.to_string()))?;
             if updated.rows_affected() == 0 {
                 transaction
                     .rollback()
                     .await
-                    .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+                    .map_err(|error| RunStoreError(error.to_string()))?;
                 return load_run_rows(&pool, None, &run_id)
                     .await?
-                    .ok_or_else(|| crate::runs::RunStoreError(format!("run {run_id} is unknown")));
+                    .ok_or_else(|| RunStoreError(format!("run {run_id} is unknown")));
             }
-            sqlx::query(
-                "DELETE FROM runs.outbox
-                  WHERE run_id = $1 AND routing_key IN ('run.requested', 'run.computed')",
-            )
-            .bind(&run_id)
-            .execute(&mut *transaction)
-            .await
-            .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
-            sqlx::query(
-                "INSERT INTO runs.outbox (run_id, routing_key)
-                 VALUES ($1, 'run.finalized')
-                 ON CONFLICT (run_id, routing_key) DO NOTHING",
-            )
-            .bind(&run_id)
-            .execute(&mut *transaction)
-            .await
-            .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+            queue_finalized(&mut transaction, &run_id).await?;
             for stage in stages {
-                let elapsed = stage
-                    .elapsed_ms
-                    .map(i64::try_from)
-                    .transpose()
-                    .map_err(|_| {
-                        crate::runs::RunStoreError("a stage duration does not fit".to_owned())
-                    })?;
-                sqlx::query(
-                    "UPDATE runs.stages SET state = $3, elapsed_ms = $4
-                     WHERE run_id = $1 AND name = $2",
-                )
-                .bind(&run_id)
-                .bind(stage.name.as_str())
-                .bind(stage.state.as_str())
-                .bind(elapsed)
-                .execute(&mut *transaction)
-                .await
-                .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+                update_stage(&mut transaction, &run_id, &stage).await?;
             }
             transaction
                 .commit()
                 .await
-                .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+                .map_err(|error| RunStoreError(error.to_string()))?;
             load_run_rows(&pool, None, &run_id)
                 .await?
-                .ok_or_else(|| crate::runs::RunStoreError(format!("run {run_id} is unknown")))
+                .ok_or_else(|| RunStoreError(format!("run {run_id} is unknown")))
         })
     }
+}
+
+async fn update_stage(
+    transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    run_id: &str,
+    stage: &StageProgress,
+) -> Result<(), RunStoreError> {
+    let elapsed = stage
+        .elapsed_ms
+        .map(i64::try_from)
+        .transpose()
+        .map_err(|_| RunStoreError("a stage duration does not fit".to_owned()))?;
+    sqlx::query(
+        "UPDATE runs.stages SET state = $3, elapsed_ms = $4
+         WHERE run_id = $1 AND name = $2",
+    )
+    .bind(run_id)
+    .bind(stage.name.as_str())
+    .bind(stage.state.as_str())
+    .bind(elapsed)
+    .execute(&mut **transaction)
+    .await
+    .map_err(|error| RunStoreError(error.to_string()))?;
+    Ok(())
+}
+
+async fn insert_artifact(
+    transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    run_id: &str,
+    artifact: &ArtifactRef,
+) -> Result<(), RunStoreError> {
+    let bytes = i64::try_from(artifact.bytes)
+        .map_err(|_| RunStoreError("an artifact size does not fit".to_owned()))?;
+    sqlx::query(
+        "INSERT INTO runs.artifacts (run_id, name, bytes, sha256)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (run_id, name) DO UPDATE SET
+             bytes = EXCLUDED.bytes,
+             sha256 = EXCLUDED.sha256",
+    )
+    .bind(run_id)
+    .bind(&artifact.name)
+    .bind(bytes)
+    .bind(artifact.sha256.as_hex())
+    .execute(&mut **transaction)
+    .await
+    .map_err(|error| RunStoreError(error.to_string()))?;
+    Ok(())
+}
+
+async fn queue_finalized(
+    transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    run_id: &str,
+) -> Result<(), RunStoreError> {
+    sqlx::query(
+        "DELETE FROM runs.outbox
+          WHERE run_id = $1 AND routing_key IN ('run.requested', 'run.computed')",
+    )
+    .bind(run_id)
+    .execute(&mut **transaction)
+    .await
+    .map_err(|error| RunStoreError(error.to_string()))?;
+    sqlx::query(
+        "INSERT INTO runs.outbox (run_id, routing_key)
+         VALUES ($1, 'run.finalized')
+         ON CONFLICT (run_id, routing_key) DO NOTHING",
+    )
+    .bind(run_id)
+    .execute(&mut **transaction)
+    .await
+    .map_err(|error| RunStoreError(error.to_string()))?;
+    Ok(())
 }

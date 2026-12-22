@@ -7,6 +7,8 @@ use std::process::Command;
 
 use crate::report::Diagnostic;
 
+mod scan;
+
 const ENGINE_CRATES: [&str; 3] = ["quantrule-data", "quantrule-model", "quantrule-backtest"];
 const SHELL_STAGE_DIRS: [&str; 6] = [
     "analytics",
@@ -123,12 +125,7 @@ pub fn report(root: &Path) -> String {
     let unwrap: usize = sources
         .iter()
         .filter(|path| !is_test_file(path))
-        .map(|path| {
-            read(path)
-                .lines()
-                .filter(|line| line.contains(".unwrap()") || line.contains(".expect("))
-                .count()
-        })
+        .map(|path| scan::panic_lines(&read(path)))
         .sum();
     let workflow_docs = count_direct_markdown(&root.join("docs/workflows"));
     let refactor_docs = count_files(&root.join("docs/refactors"), "md");
@@ -592,7 +589,10 @@ fn is_test_file(path: &Path) -> bool {
         .unwrap_or_default();
     name == "tests.rs"
         || name.ends_with("_tests.rs")
-        || path.components().any(|part| part.as_os_str() == "tests")
+        || path.components().any(|part| {
+            let part = part.as_os_str().to_string_lossy();
+            part == "tests" || part.ends_with("_tests")
+        })
 }
 
 fn use_statements(text: &str) -> Vec<String> {
@@ -819,6 +819,40 @@ mod tests {
             diagnostics
                 .iter()
                 .any(|diagnostic| diagnostic.message.contains("module-doc"))
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn the_report_panic_metric_ignores_inline_tests_and_comments() {
+        let root = std::env::temp_dir().join(format!("qr-structure-metric-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("crates/demo/src")).expect("tree");
+        fs::write(
+            root.join("crates/demo/src/lib.rs"),
+            concat!(
+                "//! demo\n",
+                "#![forbid(unsafe_code)]\n",
+                "// let example = value.unwrap();\n",
+                "pub fn production() -> usize { 1 }\n",
+                "#[cfg(test)]\n",
+                "mod tests {\n",
+                "    #[test]\n",
+                "    fn uses_expect() { helper().expect(\"test\"); }\n",
+                "}\n",
+            ),
+        )
+        .expect("fixture");
+        fs::create_dir_all(root.join("crates/demo/src/engine_tests")).expect("test tree");
+        fs::write(
+            root.join("crates/demo/src/engine_tests/entry.rs"),
+            "//! test module\nfn uses_unwrap() { helper().unwrap(); }\n",
+        )
+        .expect("test fixture");
+        let report = report(&root);
+        assert!(
+            report.contains("| `unwrap`/`expect` lines in non-test source | 0 |"),
+            "{report}"
         );
         fs::remove_dir_all(&root).expect("cleanup");
     }
