@@ -2,7 +2,7 @@
 
 - Date: 2026-12-13 (UTC)
 - Model ID: `model:price-core@2026-12-13`
-- Registry: `2026-12-13.1`
+- Registry at model freeze: `2026-12-13.1`
 - Contract: [`identity-and-naming.md`](../../architecture/identity-and-naming.md)
 - Claim type: model contract; no edge claim.
 
@@ -147,7 +147,12 @@ percentile, fitted coefficient, regression, or machine-learning model. A missing
 measurement is `None` with an unavailable reason; it is never zero. A measured
 zero is a value.
 
-## 9. Registry
+## 9. Registry at model freeze (2026-12-13)
+
+The counts below are the registry snapshot that accompanied the frozen
+`model:price-core@2026-12-13` identity. Current counts and code ranges are in
+[`docs/registry/README.md`](../../registry/README.md) and
+[`docs/registry/indicators.json`](../../registry/indicators.json).
 
 | Item | Count |
 |---|---:|
@@ -156,9 +161,10 @@ zero is a value.
 | Validation claims | 206 |
 | Parameters | 114 |
 
-New indicator codes are 50–52; new source codes are 58–60; new event codes are
-151–158. The coupled opening-range promotion adds no new code: it publishes the
-existing London opening-range breakout and fade events. The registry is [`docs/registry/indicators.json`](../../registry/indicators.json).
+At this snapshot, new indicator codes were 50–52; new source codes were 58–60;
+new event codes were 151–158. The coupled opening-range promotion added no new
+code: it published the existing London opening-range breakout and fade events.
+The registry is [`docs/registry/indicators.json`](../../registry/indicators.json).
 
 ## 10. Validation boundary
 

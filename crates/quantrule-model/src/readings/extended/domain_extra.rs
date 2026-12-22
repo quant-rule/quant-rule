@@ -483,9 +483,7 @@ impl DomainExtraReadings {
                 }
             }
             let path_window = config.path_window.max(1);
-            if (need_pullback_depth || need_range_compression || need_choppiness)
-                && bar + 1 >= path_window
-            {
+            if (need_pullback_depth || need_range_compression) && bar + 1 >= path_window {
                 let start = bar + 1 - path_window;
                 let mut high = f64::NEG_INFINITY;
                 let mut low = f64::INFINITY;
@@ -504,32 +502,37 @@ impl DomainExtraReadings {
                         range_compression_ratio[bar] = Some(range / mean_range);
                     }
                 }
-                if need_choppiness {
-                    let chop_window = config.choppiness_window.max(2);
-                    if bar + 1 >= chop_window {
-                        let start = bar + 1 - chop_window;
-                        let mut high = f64::NEG_INFINITY;
-                        let mut low = f64::INFINITY;
-                        for prior in &candles[start..=bar] {
-                            high = high.max(prior.high());
-                            low = low.min(prior.low());
-                        }
-                        let mut tr = 0.0;
-                        for index in (start + 1)..=bar {
+            }
+            if need_choppiness {
+                let chop_window = config.choppiness_window.max(2);
+                if bar + 1 >= chop_window {
+                    let start = bar + 1 - chop_window;
+                    let mut high = f64::NEG_INFINITY;
+                    let mut low = f64::INFINITY;
+                    for prior in &candles[start..=bar] {
+                        high = high.max(prior.high());
+                        low = low.min(prior.low());
+                    }
+                    let mut tr = 0.0;
+                    for index in start..=bar {
+                        let true_range = if index == 0 {
+                            candles[index].high() - candles[index].low()
+                        } else {
                             let prior = candles[index - 1].close();
-                            tr += (candles[index].high() - candles[index].low())
+                            (candles[index].high() - candles[index].low())
                                 .max((candles[index].high() - prior).abs())
-                                .max((candles[index].low() - prior).abs());
-                        }
-                        let span = high - low;
-                        if span > 0.0
-                            && tr > 0.0
-                            && let (Some(numerator), Some(denominator)) =
-                                (log10_fixed(tr / span), log10_fixed(chop_window as f64))
-                            && denominator.abs() > 0.0
-                        {
-                            choppiness_index[bar] = Some(100.0 * numerator / denominator);
-                        }
+                                .max((candles[index].low() - prior).abs())
+                        };
+                        tr += true_range;
+                    }
+                    let span = high - low;
+                    if span > 0.0
+                        && tr > 0.0
+                        && let (Some(numerator), Some(denominator)) =
+                            (log10_fixed(tr / span), log10_fixed(chop_window as f64))
+                        && denominator.abs() > 0.0
+                    {
+                        choppiness_index[bar] = Some(100.0 * numerator / denominator);
                     }
                 }
             }

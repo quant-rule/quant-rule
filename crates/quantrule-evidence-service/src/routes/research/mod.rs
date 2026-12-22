@@ -18,7 +18,8 @@ use axum::routing::{get, post};
 use quantrule_api::{
     BaselineRecord, Digest, ErrorCode, ImprovementManifest, ImprovementPartition,
     ImprovementRunDetail, ImprovementRunDetailView, ImprovementRunState, ImprovementRunSummary,
-    ImprovementRunSummaryView, ImprovementTier, ProfileId, RunId, RunState, date_to_epoch,
+    ImprovementRunSummaryView, ImprovementTier, ProfileId, ReferenceKind, RunId, RunState,
+    date_to_epoch,
 };
 use quantrule_runtime::clock;
 use quantrule_service_api::{ConfigBundle, DatasetObject, RunRecord};
@@ -280,19 +281,58 @@ pub(super) async fn next_id(
     Ok(format!("{}-{date}-{sequence:02}", tier.id_prefix()))
 }
 
-/// Refuse a config that is not a full coupled run.
-pub(super) fn require_coupled(config: &ConfigBundle) -> Result<(), String> {
+/// Parse the bundle's `run.json`.
+pub(super) fn run_document(config: &ConfigBundle) -> Result<Value, String> {
     let Some(body) = config.files.get("run.json") else {
         return Err("the config has no run.json".to_owned());
     };
-    let value: Value =
-        serde_json::from_str(body).map_err(|error| format!("run.json is not JSON: {error}"))?;
-    match value.get("strategy").and_then(Value::as_str) {
-        Some(strategy) if !strategy.trim().is_empty() => Ok(()),
-        _ => Err(
+    serde_json::from_str(body).map_err(|error| format!("run.json is not JSON: {error}"))
+}
+
+/// Read one document referenced by a field in `run.json`.
+///
+/// The bundle keys referenced documents by the relative name written in
+/// `run.json`; the name is not fixed by the config contract.
+pub(super) fn referenced_document(
+    config: &ConfigBundle,
+    run: &Value,
+    field: &str,
+    fallback: Option<&str>,
+) -> Option<Value> {
+    let name = run.get(field).and_then(Value::as_str).or(fallback)?;
+    let body = config.files.get(name)?;
+    serde_json::from_str(body).ok()
+}
+
+/// The model artifact a v5 config cites, if any.
+pub(super) fn model_artifact_id(config: &ConfigBundle) -> Option<Digest> {
+    config
+        .references
+        .iter()
+        .find(|reference| reference.kind == ReferenceKind::ModelArtifact)
+        .map(|reference| reference.id.clone())
+}
+
+/// Refuse a config that is not a full coupled run.
+pub(super) fn require_coupled(config: &ConfigBundle) -> Result<(), String> {
+    let value = run_document(config)?;
+    let coupled = if value.get("schema").and_then(Value::as_str) == Some("quantrule.run/v5") {
+        value
+            .get("strategy_pack")
+            .is_some_and(|pack| pack.is_object())
+    } else {
+        value
+            .get("strategy")
+            .and_then(Value::as_str)
+            .is_some_and(|strategy| !strategy.trim().is_empty())
+    };
+    if coupled {
+        Ok(())
+    } else {
+        Err(
             "a research run needs a full run config with a strategy; a model-only config is not accepted"
                 .to_owned(),
-        ),
+        )
     }
 }
 
@@ -309,16 +349,22 @@ pub(super) async fn ensure_partition_window(
     partition: ImprovementPartition,
     data_version: &Digest,
 ) -> Result<(), ApiFailure> {
-    let Some(body) = config.files.get("data.json") else {
+    let run =
+        run_document(config).map_err(|message| failure(ErrorCode::ResearchInvalid, message))?;
+    let name = run
+        .get("data")
+        .and_then(Value::as_str)
+        .unwrap_or("data.json");
+    let Some(body) = config.files.get(name) else {
         return Err(failure(
             ErrorCode::ResearchInvalid,
-            "the run config has no data.json to check against the partition",
+            format!("the run config has no {name} to check against the partition"),
         ));
     };
     let value: Value = serde_json::from_str(body).map_err(|error| {
         failure(
             ErrorCode::ResearchInvalid,
-            format!("data.json is not JSON: {error}"),
+            format!("{name} is not JSON: {error}"),
         )
     })?;
     let from = value.get("from").and_then(Value::as_str);

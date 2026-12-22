@@ -8,7 +8,43 @@ use common::body_bytes;
 use quantrule_api::{
     ImprovementPartition, ImprovementRunSummary, ImprovementTier, ResearchValidation,
 };
-use research_routes_support::{config_with_window, create_body, harness, profile, send};
+use research_routes_support::{
+    config_with_custom_filenames, config_with_window, create_body, harness, profile, send,
+};
+
+#[tokio::test]
+async fn validate_follows_run_json_data_and_execution_filenames() {
+    let harness = harness();
+    harness.data.add_config(
+        &profile("default"),
+        config_with_custom_filenames(
+            "cfg_custom",
+            b"custom filenames",
+            "prices.json",
+            "fills.json",
+            "2018-01-01",
+            "2020-12-31",
+        ),
+    );
+    let mut body = create_body(ImprovementTier::Model, ImprovementPartition::ModelDev);
+    body["config_id"] = serde_json::json!("cfg_custom");
+    let response = send(
+        harness.state.clone(),
+        "default",
+        Method::POST,
+        "/research/validate",
+        Some(body),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let validation: ResearchValidation =
+        serde_json::from_slice(&body_bytes(response).await).expect("validation");
+    assert!(validation.valid);
+    assert_eq!(validation.config_from.as_deref(), Some("2018-01-01"));
+    assert_eq!(validation.config_to.as_deref(), Some("2020-12-31"));
+    assert!((validation.fee_rate.expect("fee rate") - 0.001).abs() < 1e-12);
+    assert!((validation.slippage_bps.expect("slippage") - 2.0).abs() < 1e-12);
+}
 
 #[tokio::test]
 async fn validate_reports_every_check_without_creating_a_record() {

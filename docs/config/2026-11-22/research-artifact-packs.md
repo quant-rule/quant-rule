@@ -226,7 +226,7 @@ signal bytes never travel over HTTP and the 64 MiB PUT cap is unchanged.
 | `signal_artifact` | Required for a signal-mode strategy pack; absent for fold mode |
 | `account.initial_cash` | Finite and `> 0`; the run owns it |
 | `account.currency` | Exactly `USD` in v1; the run owns it |
-| `output_root` | A relative path inside the config directory |
+| `output_root` | A relative path resolved against the config directory; it may use `..`, and a distributed worker supplies its own output directory instead |
 | Legacy fields | `strategy`, `execution`, `portfolio`, `execution_id` and `portfolio_id` are rejected in v5 |
 
 Each `{id, hash}` pair names one content-addressed object with both fields equal.

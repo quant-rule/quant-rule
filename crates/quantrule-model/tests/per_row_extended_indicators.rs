@@ -897,6 +897,24 @@ fn choppiness_index_row_contract() {
         vec![("choppiness_index", e.choppiness_index.clone())]
     });
 }
+
+#[test]
+fn choppiness_index_starts_at_registry_availability() {
+    let candles = load_candles();
+    let (extended, _) = compute_domain(&candles);
+    for bar in 0..13 {
+        assert!(
+            extended.choppiness_index.get(bar).is_none(),
+            "choppiness_index must be unavailable at bar {bar}"
+        );
+    }
+    for bar in 13..=19 {
+        assert!(
+            extended.choppiness_index.get(bar).is_some(),
+            "choppiness_index must be available at bar {bar}"
+        );
+    }
+}
 #[test]
 fn time_of_day_baseline_row_contract() {
     assert_domain_indicator("time_of_day_baseline", |_, s| {

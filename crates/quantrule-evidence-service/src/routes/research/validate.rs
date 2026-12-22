@@ -17,7 +17,10 @@ use quantrule_api::{
 use quantrule_service_api::ConfigBundle;
 use serde_json::Value;
 
-use super::{date_of, ensure_partition_window, manifest, now, require_coupled};
+use super::{
+    date_of, ensure_partition_window, manifest, now, referenced_document, require_coupled,
+    run_document,
+};
 use crate::routes::runs::validated_config;
 use crate::routes::{ApiFailure, failure, request_profile};
 use crate::state::EvidenceState;
@@ -154,14 +157,13 @@ fn client_message(error: &ApiFailure) -> Option<String> {
 fn config_context(
     config: &ConfigBundle,
 ) -> (Option<String>, Option<String>, Option<f64>, Option<f64>) {
-    let data = config
-        .files
-        .get("data.json")
-        .and_then(|body| serde_json::from_str::<Value>(body).ok());
-    let execution = config
-        .files
-        .get("execution.json")
-        .and_then(|body| serde_json::from_str::<Value>(body).ok());
+    let run = run_document(config).ok();
+    let data = run
+        .as_ref()
+        .and_then(|run| referenced_document(config, run, "data", Some("data.json")));
+    let execution = run
+        .as_ref()
+        .and_then(|run| referenced_document(config, run, "execution", Some("execution.json")));
     (
         data.as_ref()
             .and_then(|value| value.get("from"))
