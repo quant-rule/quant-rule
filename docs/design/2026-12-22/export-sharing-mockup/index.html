@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QuantRule — Export and sharing UX mockup</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="mockup-controls" class="mockup-controls" aria-label="Mockup controls — not product UI">
+      <strong>Mockup controls — not product UI</strong>
+      <label>Surface
+        <select id="control-surface">
+          <option value="run-report">Run report</option>
+          <option value="research-comparison">Research comparison</option>
+          <option value="simulation-review">Simulation review</option>
+        </select>
+      </label>
+      <label>State
+        <select id="control-state">
+          <option value="actions">Actions</option>
+          <option value="pdf-receipt">PDF receipt</option>
+          <option value="email-preview">Email preview</option>
+          <option value="email-preview-body">Email preview — body</option>
+          <option value="email-accepted">Email accepted</option>
+          <option value="email-already">Email already accepted</option>
+          <option value="pdf-error">PDF error</option>
+          <option value="email-error">Email error</option>
+          <option value="unavailable">Unavailable</option>
+          <option value="print">Print</option>
+        </select>
+      </label>
+      <label>Theme
+        <select id="control-theme">
+          <option value="ink">Ink</option>
+          <option value="paper">Paper</option>
+        </select>
+      </label>
+      <span class="mockup-note">Illustrative fixture data only — not production evidence, a baseline, or a delivery measurement.</span>
+    </div>
+
+    <div id="app" class="mockup-app"></div>
+
+    <script src="./mockup.js"></script>
+  </body>
+</html>
