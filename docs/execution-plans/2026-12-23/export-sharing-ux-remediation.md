@@ -1,7 +1,7 @@
 # Export & Sharing UX Remediation — Execution Plan
 
 - Date: 2026-12-23 (UTC)
-- Status: In Review
+- Status: Verified
 - Claim type: Problem Claim
 - Workflow: [Requirements and Design](../../workflows/requirements-design.md), [Execution Plan](../../workflows/execution-plan.md), [Change Scope](../../workflows/change-scope.md), [Release and Operations](../../workflows/release-operations.md), [Recordkeeping](../../workflows/recordkeeping.md)
 - Supersedes/reconciles: [2026-12-22 export-sharing refinement plan](../2026-12-22/export-sharing-ux-refinement.md)
@@ -82,7 +82,7 @@ Commands and observed results are recorded in `docs/ai-transparency-log/2026-12-
 | V17 | W6 composed gate | Compose stack starts safely; `tools/test_tiers.sh composed` passes; stack stopped | `ALLOW_WORKTREE_STACK=1 make up`, `tools/test_tiers.sh composed`, `make down` | Gateway/version/queue/quorum/v4/v5 pass; output recorded | First up failed on stale main volume credential mismatch; reset disposable `quantrule` project volumes, `make up` reached `QuantRule v2.4.1 ready`; composed passed gateway health, queue isolation, quorum/DLQ, v4/v5 parity; `make down` cleared stack | Pass | Implementer; sequential review | 2026-12-23 | Dev volumes reset; stack cleaned |
 | V18 | W6 SMTP/Mailpit gate | Accounts stack + direct `seed.sh --with-runs` + smoke + `make accounts-e2e`; live test passes with one PDF message and no duplicate; stack stopped | Section 8 accounts commands | Pass; Mailpit count +1 then unchanged | Reset disposable accounts volumes; `make accounts` reachable; direct seed --with-runs; smoke 17/0; auth e2e 7 pass; live accounts 2 pass; Mailpit query showed 1 report message for alice, 3 sign-in messages, no duplicate; `accounts-down` cleared stack | Pass | Implementer; sequential review | 2026-12-23 | No fake pass |
 | V19 | W6 security/scope review | No new recipient/API/PII/logging; preview read-only; transport wording; errors expose no secrets; scope exact | Sequential reviewer pass + diff/grep | No open findings | Sequential same-agent review: presentation/test/docs only; no new API/recipient/telemetry; preview read-only; receipt wording transport-only; errors show stable code/message; no secrets | Pass | Sequential same-agent review | 2026-12-23 | Not independent-agent review |
-| V20 | W7 closure | Every row Pass or human Accepted risk; human acceptance recorded; worktree check and cleanup complete if merged; plan Verified | Checklist, git/worktree evidence | Complete and honest | Implementation complete and In Review; human acceptance/merge not yet given; worktree `worktree check` reports generated local-data blockers (`.dev/`, `dist/`, `node_modules/`, `test-results/`, `pki/`, `secrets/`), no Docker containers running; task worktree/branch retained for review | Pending | — | — | Pending human review/acceptance and merge; cleanup after merge |
+| V20 | W7 closure | Every row Pass or human Accepted risk; human acceptance recorded; worktree check and cleanup complete if merged; plan Verified | Checklist, git/worktree evidence | Complete and honest | PR #1828 merged as `5666f6b9`; human approval `aprove proceed` accepted; task worktree `quant-rule--export-sharing-ux-remediation` had generated blockers removed, `worktree check` reported clean with no containers, then worktree and local/remote `fix/export-sharing-ux-remediation` branches were removed; no board item existed; closure recorded on main | Pass | Human acceptance; implementer closure | 2026-12-23 | Cleanup complete before closure record |
 
 ## Final green criteria
 
