@@ -1,7 +1,7 @@
 # Evaluator Statistical-Validity Remediation — Validation Record
 
 - Date: 2026-12-23 (UTC)
-- Status: Complete; sequential same-agent Quant Validator pass (not independent); commit authorized 2026-12-23, push/PR/merge pending
+- Status: Complete and Verified; PR #1830 merged; sequential same-agent Quant Validator and Improvement Verifier passes (not independent)
 - Owners: Quant Researcher, Quant Developer, Quant Validator (sequential same-agent passes)
 - Workflow: [Audit Workflow](../../workflows/audit-workflow.md), [Execution Plan](../../workflows/execution-plan.md)
 - Plan: [`evaluator-statistical-validity-remediation.md`](../../execution-plans/2026-12-23/evaluator-statistical-validity-remediation.md)
@@ -95,12 +95,25 @@ disclosed.
   readers can inspect bandwidth sensitivity.
 - No live model reading, event, indicator, strategy, execution, portfolio, data,
   or runtime service behavior was changed.
-- The change is committed locally on branch `docs/assess-2026-12-23-01`; push,
-  PR/merge, and Improvement Verifier closure are pending human authorization.
+- The change was merged to `main` in PR #1830 as `4553223f`; the task branch
+  and worktree were removed after closure and cleanup verification.
 
-## 6. Pending closure gates
+## 6. Closure verification — 2026-12-23
 
-- Human review and authorization to push the branch and open the PR.
-- Audit findings remain `In progress`, not `Fixed` or `Verified`, until merge
-  and independent Improvement Verifier closure.
-- Plan remains `In Progress`; rows V20-V21 (PR/merge and cleanup) are pending.
+- PR [#1830](https://github.com/quant-rule/quant-rule/pull/1830) merged to
+  `main` at `4553223f` after GitHub CI passed (`plan_and_check`, `rust`, `Gate`,
+  `sync`). Human instruction `aproved proceeed` accepted the verified result
+  and authorized merge.
+- Sequential same-agent Improvement Verifier pass on merged `main`/closure
+  branch: `model_claim` 58 passed, `model_prediction` 23 passed, governance lib
+  461 passed, audit probe `verdict=fail` with `replication=1 < min_instruments=2`,
+  `qr-governance check --all` ok, `git diff --check` clean. This closure pass is
+  sequential same-agent, not independent-agent verification.
+- Generated blockers (`apps/web/dist`, `apps/web/node_modules`,
+  `crates/quantrule-app/target`) were removed; `qr-governance worktree check`
+  reported `status: clean`, empty blockers/local_data, and no containers. The
+  task branch `docs/assess-2026-12-23-01` was deleted locally and remotely; the
+  task worktree and closure worktree/branch were removed before the final
+  report.
+- Plan rows V01-V21 are `Pass`; audit findings `AUD-2026-12-23-01`..`07` are
+  `Verified`; no baseline, claim, or historical artifact was changed.
