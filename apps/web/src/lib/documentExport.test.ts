@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { createHash } from "node:crypto";
+import { ApiError } from "./api";
 import {
   DocumentExportError,
   RESEARCH_COMPARISON_DOCUMENT_SCHEMA,
@@ -8,6 +9,7 @@ import {
   RUN_REPORT_PDF,
   SIMULATION_REVIEW_DOCUMENT_SCHEMA,
   SIMULATION_REVIEW_PDF,
+  documentErrorText,
   researchComparisonPdfPath,
   runReportPdfPath,
   sha256Hex,
@@ -132,5 +134,17 @@ describe("server document export paths", () => {
     await expect(
       verifyDocumentResponse("simulation_review", "sim-1", response()),
     ).rejects.toMatchObject({ code: "document.schema" });
+  });
+});
+
+describe("document export error text", () => {
+  it("keeps stable codes for verification and server errors", () => {
+    expect(
+      documentErrorText(new DocumentExportError("document.checksum_mismatch", "bytes differ")),
+    ).toBe("document.checksum_mismatch: bytes differ");
+    expect(
+      documentErrorText(new ApiError(500, "document.unavailable", "renderer unavailable")),
+    ).toBe("document.unavailable: renderer unavailable");
+    expect(documentErrorText(new Error("opaque failure"))).toBe("opaque failure");
   });
 });

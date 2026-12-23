@@ -103,7 +103,12 @@ window. Every document has a read-only preview operation (`run email preview`,
 `research email preview`, `simulation email preview`; browser **Preview email** in the **Email a copy** group)
 that uses the same attachment planner and ownership/mail checks without creating
 a claim, writing the email log, or sending. It is not a delivery guarantee; the
-send receipt is authoritative.
+send receipt is authoritative. If preview fails, the browser shows **Preview not
+available** with the stable error and **Try preview again**. If sending fails,
+the open preview keeps the failure **Email not accepted** inside the dialog with
+nothing sent and leaves the send action available to retry; a direct send from
+the action surface shows the same failure outside with **Try sending again**.
+No failure shows an accepted receipt.
 
 Mailpit is the loopback development sink. The accounts overlay keeps its
 database in a named `mailpit` volume, so the inbox survives `make accounts-down`;

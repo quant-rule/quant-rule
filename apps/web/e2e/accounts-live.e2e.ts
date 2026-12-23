@@ -4,6 +4,10 @@ const enabled = process.env.QR_E2E_ACCOUNTS === "1";
 const baseURL = `http://localhost:${process.env.QR_ACCOUNTS_PORT ?? "8081"}`;
 const mailpit = process.env.QR_MAILPIT_URL ?? "http://localhost:8025";
 
+// Both cases sign in as Alice against the same loopback gateway; run them in
+// order so the gateway's sign-in cooldown cannot rate-limit the parallel case.
+test.describe.configure({ mode: "serial" });
+
 async function codeFor(request: APIRequestContext, email: string): Promise<string> {
   for (let attempt = 0; attempt < 30; attempt += 1) {
     const listing = await request.get(`${mailpit}/api/v1/messages?limit=50`);
@@ -35,6 +39,12 @@ async function signIn(
   await expect(page.getByTestId("auth-login")).toBeVisible();
   await page.getByLabel("Email address").fill(email);
   await page.getByRole("button", { name: "Send sign-in link" }).click();
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    if (await page.getByTestId("auth-verify").isVisible()) break;
+    if (!(await page.getByText("auth.rate_limited").isVisible())) break;
+    await page.waitForTimeout(1_100);
+    await page.getByRole("button", { name: "Send sign-in link" }).click();
+  }
   await expect(page.getByTestId("auth-verify")).toBeVisible();
   const code = await codeFor(request, email);
   await page.getByLabel("Sign-in code").fill(code);
@@ -98,14 +108,22 @@ test("Alice previews, sends, and repeats a run-report email through Mailpit", as
   await expect(page.getByTestId("run-report")).toBeVisible();
   await expect(page.getByTestId("report-email-recipient")).toHaveText("alice@quantrule.test");
 
+  const beforeMessages = await messagesFor(request, "alice@quantrule.test");
+  const before = beforeMessages.length;
+  const beforeIds = new Set(beforeMessages.map((message) => message.ID));
   await page.getByTestId("run-email-preview").click();
   const dialog = page.getByTestId("report-email-preview-dialog");
   await expect(dialog).toBeVisible();
   await expect(page.getByTestId("email-preview-recipient")).toHaveText("alice@quantrule.test");
   await expect(page.getByTestId("email-preview-attachments")).toContainText("run-report.pdf");
+  await expect(page.getByTestId("email-preview-attachment-counts")).toContainText("included");
   await dialog.getByRole("button", { name: "Cancel" }).click();
+  await page.waitForTimeout(500);
+  expect(
+    (await messagesFor(request, "alice@quantrule.test")).length,
+    "preview must not dispatch a message",
+  ).toBe(before);
 
-  const before = (await messagesFor(request, "alice@quantrule.test")).length;
   await page.getByTestId("report-email").getByRole("button", { name: "Email report to me" }).click();
   await expect(page.getByTestId("report-email-status")).toContainText(
     "Accepted by the mail transport for alice@quantrule.test",
@@ -115,8 +133,10 @@ test("Alice previews, sends, and repeats a run-report email through Mailpit", as
   let sentId: string | null = null;
   for (let attempt = 0; attempt < 40; attempt += 1) {
     const messages = await messagesFor(request, "alice@quantrule.test");
-    if (messages.length > before) {
-      sentId = messages[messages.length - 1]!.ID;
+    const fresh = messages.filter((message) => !beforeIds.has(message.ID));
+    if (fresh.length > 0) {
+      expect(fresh, "one send dispatches one message").toHaveLength(1);
+      sentId = fresh[0]!.ID;
       break;
     }
     await new Promise((resolve) => setTimeout(resolve, 250));
@@ -134,6 +154,7 @@ test("Alice previews, sends, and repeats a run-report email through Mailpit", as
     ),
   ).toBe(true);
   const countAfterSend = (await messagesFor(request, "alice@quantrule.test")).length;
+  expect(countAfterSend).toBe(before + 1);
 
   await page.getByTestId("report-email").getByRole("button", { name: "Email report to me" }).click();
   await expect(page.getByTestId("report-email-status")).toContainText(

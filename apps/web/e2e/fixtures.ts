@@ -43,6 +43,12 @@ export interface Fixture {
     registration?: "open" | "closed";
     signedIn?: boolean;
   };
+  /** Override fields on the fixture's auth session user. */
+  sessionUser?: {
+    user_id?: string;
+    email?: string;
+    email_verified_at?: string | null;
+  };
   /** Abort every API call, so the client sees an unreachable gateway. */
   unreachable?: boolean;
   /** Handle any endpoint the fixture does not know; return true when handled. */
@@ -72,6 +78,7 @@ export async function installFixture(page: Page, fixture: Fixture = {}): Promise
       user_id: "user-alice",
       email: "alice@quantrule.test",
       email_verified_at: "2026-12-04T00:00:00Z",
+      ...fixture.sessionUser,
     },
     profiles,
     default_profile: "default",

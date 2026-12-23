@@ -3,6 +3,7 @@
    * Self-email action, server-authoritative preview, and receipt for one
    * published document. The recipient is always the signed-in account.
    */
+  import { tick } from "svelte";
   import { errorText } from "./api";
   import { auth } from "./auth.svelte";
   import EmailPreviewDialog from "./EmailPreviewDialog.svelte";
@@ -35,21 +36,28 @@
     disabledReason?: string | null;
   } = $props();
 
+  type EmailFailure = { phase: "preview" | "send"; message: string };
+
   let sending = $state(false);
   let previewBusy = $state(false);
   let preview = $state<ReportEmailPreview | null>(null);
   let receipt = $state<ReportEmailReceiptData | null>(null);
-  let error = $state<string | null>(null);
+  let failure = $state<EmailFailure | null>(null);
+  let previewButton = $state<HTMLButtonElement | null>(null);
 
   const unavailable = $derived(sourceId === null || disabledReason !== null);
   const verifiedRecipient = $derived(
     auth().session?.user.email_verified_at ? auth().session?.user.email : null,
   );
+  const dialogOpenFailure = $derived(
+    preview !== null && failure?.phase === "send" ? failure.message : null,
+  );
 
   async function send(): Promise<void> {
     if (sourceId === null) return;
+    const wasPreviewOpen = preview !== null;
     sending = true;
-    error = null;
+    failure = null;
     try {
       if (documentKind === "run_report") {
         receipt = await sendReportEmail(sourceId);
@@ -59,8 +67,9 @@
         receipt = await sendSimulationEmail(sourceId);
       }
       preview = null;
-    } catch (failure) {
-      error = errorText(failure);
+      if (wasPreviewOpen) void tick().then(() => previewButton?.focus());
+    } catch (error) {
+      failure = { phase: "send", message: errorText(error) };
     } finally {
       sending = false;
     }
@@ -69,7 +78,7 @@
   async function openPreview(): Promise<void> {
     if (sourceId === null || previewBusy) return;
     previewBusy = true;
-    error = null;
+    failure = null;
     try {
       if (documentKind === "run_report") {
         preview = await previewReportEmail(sourceId);
@@ -78,8 +87,8 @@
       } else {
         preview = await previewSimulationEmail(sourceId);
       }
-    } catch (failure) {
-      error = errorText(failure);
+    } catch (error) {
+      failure = { phase: "preview", message: errorText(error) };
     } finally {
       previewBusy = false;
     }
@@ -102,6 +111,7 @@
         type="button"
         class="secondary"
         data-testid="run-email-preview"
+        bind:this={previewButton}
         disabled={unavailable || previewBusy || sending}
         title={disabledReason ?? undefined}
         onclick={() => void openPreview()}
@@ -111,6 +121,7 @@
         type="button"
         class="secondary"
         data-testid="research-email-preview"
+        bind:this={previewButton}
         disabled={unavailable || previewBusy || sending}
         title={disabledReason ?? undefined}
         onclick={() => void openPreview()}
@@ -120,6 +131,7 @@
         type="button"
         class="secondary"
         data-testid="simulation-email-preview"
+        bind:this={previewButton}
         disabled={unavailable || previewBusy || sending}
         title={disabledReason ?? undefined}
         onclick={() => void openPreview()}
@@ -153,27 +165,45 @@
   <div class="document-email">{@render body()}</div>
 {/if}
 
-{#if error}
-  <div class="notice error" role="alert" data-testid="report-email-error">
-    <strong>Email not accepted.</strong> {error}
-    {#if !unavailable}
-      <button
-        type="button"
-        class="secondary"
-        data-testid="report-email-retry"
-        disabled={sending || previewBusy}
-        onclick={() => void openPreview()}
-      >Try preview again</button>
+{#if failure && dialogOpenFailure === null}
+  <div class="notice error" role="alert" data-testid="report-email-error" data-phase={failure.phase}>
+    {#if failure.phase === "preview"}
+      <strong>Preview not available.</strong> {failure.message}
+      {#if !unavailable}
+        <button
+          type="button"
+          class="secondary"
+          data-testid="report-email-retry"
+          disabled={sending || previewBusy}
+          onclick={() => void openPreview()}
+        >Try preview again</button>
+      {/if}
+    {:else}
+      <strong>Email not accepted.</strong> {failure.message} Nothing was sent.
+      {#if !unavailable}
+        <button
+          type="button"
+          class="secondary"
+          data-testid="report-email-retry"
+          disabled={sending || previewBusy}
+          onclick={() => void send()}
+        >Try sending again</button>
+      {/if}
     {/if}
   </div>
 {/if}
 
 <EmailPreviewDialog
   {preview}
+  error={dialogOpenFailure}
   {sending}
   testId={`${containerTestId}-preview-dialog`}
   onClose={() => {
-    if (!sending) preview = null;
+    if (!sending) {
+      preview = null;
+      if (failure?.phase === "send") failure = null;
+      void tick().then(() => previewButton?.focus());
+    }
   }}
   onSend={() => void send()}
 />

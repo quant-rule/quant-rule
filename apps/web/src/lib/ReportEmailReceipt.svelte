@@ -18,7 +18,7 @@
     class="email-receipt"
     data-testid="report-email-receipt"
     aria-live="polite"
-    aria-label="Email delivery receipt"
+    aria-label="Email transport acceptance receipt"
   >
     <header class="receipt-head">
       <span class="mark" aria-hidden="true">✓</span>

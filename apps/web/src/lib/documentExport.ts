@@ -8,7 +8,7 @@
  * renders or rewrites the PDF.
  */
 
-import { fetchBytesResponse } from "./api";
+import { ApiError, fetchBytesResponse } from "./api";
 
 /** The fixed filenames the server document endpoints also publish. */
 export const RUN_REPORT_PDF = "run-report.pdf";
@@ -309,7 +309,7 @@ export async function downloadSimulationReviewPdf(
 
 /** A readable browser verification failure. */
 export function documentErrorText(error: unknown): string {
-  if (error instanceof DocumentExportError) {
+  if (error instanceof DocumentExportError || error instanceof ApiError) {
     return `${error.code}: ${error.message}`;
   }
   return error instanceof Error ? error.message : String(error);
