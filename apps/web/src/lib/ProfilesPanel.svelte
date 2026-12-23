@@ -89,11 +89,15 @@
 
 <section class="stack">
   <div class="row">
-    <h2>Profiles</h2>
+    <h2>Research profiles</h2>
     <span class="badge">{view.items.length} total</span>
     <button data-testid="profiles-refresh" onclick={() => void load()} disabled={view.loading}>Refresh</button>
     <button type="button" data-testid="profile-create-open" onclick={() => nameInput?.focus()}>New profile</button>
   </div>
+  <p class="muted">
+    Research profiles are organisational scopes within your account, not separate
+    sign-in identities.
+  </p>
 
   {#if view.error}
     <div class="notice error" role="alert">{view.error}</div>

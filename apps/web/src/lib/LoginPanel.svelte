@@ -8,15 +8,19 @@
 
   const loginSpec = requireCommand("auth.login");
   const verifySpec = requireCommand("auth.verify");
+  const GENERIC_NOTICE =
+    "If this address can be used, you'll receive a sign-in link and verification code.";
 
   let email = $state("");
   let code = $state("");
   let sent = $state(false);
   let linkToken = $state("");
-  let busy = $state(false);
-  let notice = $state("");
+  let busyAction = $state<"send" | "resend" | "verify" | "link" | null>(null);
   let emailInput = $state<HTMLInputElement | undefined>(undefined);
+  let codeInput = $state<HTMLInputElement | undefined>(undefined);
+  let linkButton = $state<HTMLButtonElement | undefined>(undefined);
   const view = $derived(auth());
+  const busy = $derived(busyAction !== null);
 
   onMount(() => {
     // The email link carries the token in the fragment so a mailbox scanner
@@ -28,6 +32,9 @@
       // prefetches the page must not sign this browser into the link owner's
       // account; the reader confirms that the link is theirs.
       linkToken = token;
+      void tick().then(() => linkButton?.focus());
+    } else {
+      void tick().then(() => emailInput?.focus());
     }
   });
 
@@ -35,12 +42,13 @@
     if (linkToken === "") {
       return;
     }
-    await complete({ token: linkToken });
+    await complete({ token: linkToken }, "link");
   }
 
   function useCode(): void {
     linkToken = "";
     history.replaceState(null, "", window.location.pathname);
+    void tick().then(() => emailInput?.focus());
   }
 
   /**
@@ -61,14 +69,14 @@
     if (email.trim() === "" || busy) {
       return;
     }
-    busy = true;
-    notice = "";
+    busyAction = "send";
     clearError();
     const accepted = await request(email);
-    busy = false;
+    busyAction = null;
     if (accepted) {
       sent = true;
-      notice = `If ${email.trim()} can be used, a sign-in link and a code were sent. Check that inbox.`;
+      await tick();
+      codeInput?.focus();
     }
   }
 
@@ -76,45 +84,44 @@
     if (email.trim() === "" || busy) {
       return;
     }
-    busy = true;
-    notice = "";
+    busyAction = "resend";
     clearError();
     const accepted = await request(email);
-    busy = false;
+    busyAction = null;
     if (accepted) {
       sent = true;
       code = "";
-      notice = `A new sign-in link and code were requested for ${email.trim()}. Check that inbox; the earlier code may stop working.`;
+      await tick();
+      codeInput?.focus();
     }
   }
 
   async function changeEmail(): Promise<void> {
     sent = false;
     code = "";
-    notice = "";
     clearError();
     await tick();
     emailInput?.focus();
   }
 
-  async function complete(input: {
-    token?: string;
-    code?: string;
-    email?: string;
-  }): Promise<void> {
+  async function complete(
+    input: { token?: string; code?: string; email?: string },
+    action: "verify" | "link",
+  ): Promise<boolean> {
     if (busy) {
-      return;
+      return false;
     }
-    busy = true;
-    notice = "";
+    busyAction = action;
+    clearError();
     const accepted = await verify(input);
-    busy = false;
+    busyAction = null;
     if (accepted) {
       if (linkToken !== "") {
         history.replaceState(null, "", window.location.pathname);
       }
       onSignedIn();
     }
+    return accepted;
   }
 
   async function submitCode(event: SubmitEvent): Promise<void> {
@@ -122,8 +129,13 @@
     if (code.trim() === "" || busy) {
       return;
     }
-    await complete({ code: code.trim(), email: email.trim() });
-    code = "";
+    const accepted = await complete(
+      { code: code.trim(), email: email.trim() },
+      "verify",
+    );
+    if (accepted) {
+      code = "";
+    }
   }
 </script>
 
@@ -138,7 +150,7 @@
       <div class="mark">Q</div>
       <div>
         <strong>Quant Rule</strong>
-        <div class="muted small">Email sign-in · no password</div>
+        <div class="muted small">Research workspace</div>
       </div>
     </div>
 
@@ -149,100 +161,134 @@
     {/if}
 
     {#if view.status === null}
-      <div class="notice warn" role="status">
-        The gateway did not report an authentication mode. Sign-in cannot start
-        until the gateway answers.
+      <div class="stack auth-step">
+        <div class="notice warn" role="status">
+          The gateway did not report an authentication mode. Sign-in cannot
+          start until the gateway answers.
+        </div>
+        <p class="muted small">
+          Check the gateway process and the network path, then open Connection to
+          read the version and health report.
+        </p>
+        <button type="button" onclick={openConnection}>Open Connection</button>
       </div>
-      <p class="muted small">
-        Check the gateway process and the network path, then open Connection to
-        read the version and health report.
-      </p>
-      <button type="button" onclick={openConnection}>Open Connection</button>
     {:else if view.status.mode !== "accounts"}
-      <div class="notice" role="status">
-        This gateway is in <span class="mono">{view.status.mode}</span> mode, not
-        accounts mode. Email sign-in is not required.
+      <div class="stack auth-step">
+        <div class="notice" role="status">
+          This gateway is in <span class="mono">{view.status.mode}</span> mode, not
+          accounts mode. Email sign-in is not required.
+        </div>
+        <p class="muted small">
+          Connection holds the bearer-token field for token mode and the gateway
+          identity for every mode.
+        </p>
+        <button type="button" onclick={openConnection}>Open Connection</button>
       </div>
-      <p class="muted small">
-        Connection holds the bearer-token field for token mode and the gateway
-        identity for every mode.
-      </p>
-      <button type="button" onclick={openConnection}>Open Connection</button>
     {:else if linkToken !== "" && busy}
-      <div class="notice" role="status" aria-live="polite">
-        Completing the sign-in link…
+      <div class="stack auth-step">
+        <div class="notice" role="status" aria-live="polite">
+          Completing the sign-in link…
+        </div>
       </div>
     {:else if linkToken !== ""}
-      <div
-        class="notice"
-        data-testid="auth-link-confirm"
-        role="status"
-        aria-live="polite"
-      >
-        A sign-in link is ready. Continue only if you requested it in this
-        browser.
-      </div>
-      <button type="button" disabled={busy} onclick={() => void confirmLink()}>
-        Continue with link
-      </button>
-      <button type="button" class="link" disabled={busy} onclick={useCode}>
-        Use a code instead
-      </button>
+      <section class="stack auth-step">
+        <div
+          class="stack tight"
+          data-testid="auth-link-confirm"
+          role="status"
+          aria-live="polite"
+        >
+          <h2>Sign-in link ready</h2>
+          <p>Use this link only if you requested sign-in in this browser.</p>
+        </div>
+        <button
+          bind:this={linkButton}
+          type="button"
+          disabled={busy}
+          onclick={() => void confirmLink()}
+        >
+          Continue with link
+        </button>
+        <button type="button" class="link" disabled={busy} onclick={useCode}>
+          Use verification code instead
+        </button>
+      </section>
     {:else if view.status.mail_configured === false}
       <div class="notice warn" role="alert">
         This gateway reports no mail transport, so a sign-in link or code cannot
         be delivered. Ask the operator to configure the gateway mail settings,
         then reload this page.
       </div>
-    {:else}
+    {:else if !sent}
       <form
-        class="stack"
+        class="stack auth-step"
         data-testid="auth-login"
         onsubmit={(event) => void send(event)}
       >
-        <label>
-          <span class="muted small">Email</span>
+        <div class="stack tight">
+          <p class="step-label">STEP 1 OF 2</p>
+          <h2>Sign in</h2>
+          <p class="muted">Access your research workspace using your email.</p>
+        </div>
+        <label class="field">
+          <span class="muted small">Your email address</span>
           <input
             bind:this={emailInput}
             type="email"
             bind:value={email}
             placeholder="you@example.com"
-            aria-label="Email address"
+            aria-label="Your email address"
             autocomplete="email"
             required
-            disabled={busy || sent}
+            disabled={busy}
           />
         </label>
-        <CommandPreview command={loginSpec} values={{ email: email.trim() }} />
-        {#if !sent}
-          <button type="submit" disabled={busy || email.trim() === ""}>
-            Send sign-in link
-          </button>
-        {/if}
+        <p class="muted small">
+          We'll send a one-time sign-in link and an 8-character verification
+          code. No password required.
+        </p>
+        <button type="submit" disabled={busy || email.trim() === ""}>
+          {busyAction === "send"
+            ? "Sending sign-in email…"
+            : "Send sign-in email"}
+        </button>
+        <CommandPreview
+          command={loginSpec}
+          values={{ email: email.trim() }}
+          label="CLI equivalent · Show command"
+          collapsible
+          defaultOpen={false}
+        />
       </form>
-
-      {#if notice}
-        <div class="notice info" role="status" aria-live="polite">
-          {notice}
-        </div>
-      {/if}
-
-      {#if sent}
-        <div class="stack" data-testid="auth-verify-area">
-          <p class="muted small">
-            The code is eight letters or digits from the email. The dash is
-            optional, so <span class="mono">ABCD-EFGH</span> and
-            <span class="mono">ABCDEFGH</span> both work.
-          </p>
-          <form
-            class="row"
-            data-testid="auth-verify"
-            onsubmit={(event) => void submitCode(event)}
+    {:else}
+      <section class="stack auth-step" data-testid="auth-verify-area">
+        <div class="stack tight">
+          <h2>Check your email</h2>
+          <div
+            class="notice info"
+            role="status"
+            aria-live="polite"
+            data-testid="auth-generic-notice"
           >
+            {GENERIC_NOTICE}
+          </div>
+          <p class="step-label">STEP 2 OF 2</p>
+        </div>
+        <p id="sign-in-code-hint" class="muted small">
+          Enter the 8-character code from the email. The dash is optional.
+        </p>
+        <form
+          class="stack"
+          data-testid="auth-verify"
+          onsubmit={(event) => void submitCode(event)}
+        >
+          <label class="field">
+            <span class="muted small">Verification code</span>
             <input
+              bind:this={codeInput}
               bind:value={code}
               placeholder="ABCD-EFGH"
-              aria-label="Sign-in code"
+              aria-label="Verification code"
               aria-describedby="sign-in-code-hint"
               autocomplete="one-time-code"
               autocapitalize="characters"
@@ -250,39 +296,49 @@
               class="mono"
               disabled={busy}
             />
-            <button type="submit" disabled={busy || code.trim() === ""}>
-              Sign in
-            </button>
-          </form>
-          <CommandPreview command={verifySpec} values={{ code: code.trim() }} />
-          <span id="sign-in-code-hint" class="visually-hidden">
-            Eight letters or digits; the dash is optional.
-          </span>
-          <div class="row">
-            <button
-              type="button"
-              data-testid="auth-resend"
-              disabled={busy || email.trim() === ""}
-              onclick={() => void resend()}
-            >
-              Resend link and code
-            </button>
-            <button
-              type="button"
-              data-testid="auth-change-email"
-              disabled={busy}
-              onclick={() => void changeEmail()}
-            >
-              Change email
-            </button>
-          </div>
+          </label>
+          <button type="submit" disabled={busy || code.trim() === ""}>
+            {busyAction === "verify" ? "Verifying…" : "Verify and sign in"}
+          </button>
+        </form>
+        <CommandPreview
+          command={verifySpec}
+          values={{ code: code.trim() }}
+          label="CLI equivalent"
+          collapsible
+          defaultOpen={false}
+        />
+        <p class="link-hint muted small">
+          You can also use the sign-in link received by email.
+        </p>
+        <div class="row">
+          <button
+            type="button"
+            data-testid="auth-resend"
+            disabled={busy || email.trim() === ""}
+            onclick={() => void resend()}
+          >
+            {busyAction === "resend" ? "Resending email…" : "Resend email"}
+          </button>
+          <button
+            type="button"
+            data-testid="auth-change-email"
+            disabled={busy}
+            onclick={() => void changeEmail()}
+          >
+            Change email
+          </button>
         </div>
-      {/if}
+      </section>
     {/if}
 
-    <p class="muted small">
-      The session is an HttpOnly cookie. The browser does not store a token.
-    </p>
+    <details class="security-info">
+      <summary>About this sign-in</summary>
+      <p class="muted small">
+        The browser keeps your session in an HttpOnly cookie. No token is stored
+        in this browser. One-time links and codes expire and can be used once.
+      </p>
+    </details>
   </section>
 </main>
 
@@ -295,7 +351,7 @@
   }
 
   .card.login {
-    width: min(30rem, 100%);
+    width: min(32rem, 100%);
     padding: var(--space-6);
   }
 
@@ -316,9 +372,44 @@
     font-weight: 800;
   }
 
-  label {
+  .auth-step {
+    gap: var(--space-4);
+  }
+
+  .auth-step h2 {
+    margin: 0;
+  }
+
+  .auth-step p {
+    margin: 0;
+  }
+
+  .step-label {
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .field {
     display: grid;
     gap: var(--space-1);
+  }
+
+  .link-hint {
+    margin: 0;
+  }
+
+  .security-info summary {
+    cursor: pointer;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .security-info p {
+    margin: var(--space-2) 0 0 0;
   }
 
   button.link {

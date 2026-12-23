@@ -175,8 +175,8 @@ The Svelte GUI is a visual expression of the same command-oriented workstation, 
 - Use the shared primary navigation and breadcrumb hierarchy.
 - Use clear page titles, explicit field labels, and strong section boundaries.
 - Prefer aligned data tables for comparable values; use panels for coherent groups, not decoration; offer presentation-only compact/comfortable table density (`density-toggle`) without changing values.
-- Keep controls close to the object or data they affect; keep status and feedback in predictable locations.
-- Make the current instrument, timeframe, period, and research configuration visible when they materially affect the result.
+- Keep controls close to the object or data they affect; keep status and feedback in predictable locations and the current instrument, timeframe, period, and research configuration visible when they materially affect the result.
+- Keep authentication passwordless: the sign-in screen presents email and verification as two explicit steps, keeps the one-time link confirmation, and places the generated CLI equivalent behind a secondary disclosure. The account hub separates account identity, sessions, agent access, notifications, and research profiles. Never invent a current-session badge when the API does not report one; render server UTC timestamps verbatim.
 
 Use the shared primitives: `DataTable.svelte`, `DescriptionList.svelte`, `StatTile`, `StatusBadge.svelte`, `Card.svelte`, `Tabs.svelte`, `Dialog.svelte`, `ConfirmDialog.svelte`, `EmptyState.svelte`, `CommandPalette.svelte`, and `Toasts`. A new panel uses these before adding a pattern.
 

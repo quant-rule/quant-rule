@@ -388,7 +388,7 @@
     "commit": "f0c62d4d5c0e5591dd5825c769f48e65e3299af7",
     "release": "v2.4.1"
   },
-  "status": "draft",
+  "status": "answered",
   "subject": "QuantRule login and authentication — passwordless email accounts, sessions, agent tokens, user-owned profiles, and CLI/GUI parity at snapshot f0c62d4d (30-figure atlas)",
   "title": "QuantRule Login and Authentication Expert Assessment — Passwordless Accounts, Sessions, and CLI/GUI Parity"
 }

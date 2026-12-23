@@ -111,15 +111,24 @@ test("the account menu exposes identity, sessions, and the legend", async ({ pag
   await page.getByTestId("user-menu-open").click();
   const menu = page.getByTestId("user-menu");
   await expect(menu).toBeVisible();
-  await expect(menu).toContainText("Identity");
+  await expect(menu).toContainText("Account");
   await expect(menu).toContainText("Sessions");
+  await expect(menu).toContainText("Agent access");
+  await expect(menu).toContainText("Notifications");
+  await expect(menu).toContainText("Research profiles");
   await expect(menu).toContainText("Colour legend");
   await expect(menu).toContainText("Sign out");
 
-  await menu.getByRole("menuitem", { name: "Identity" }).click();
+  await menu.getByRole("menuitem", { name: "Account", exact: true }).click();
   await expect(page.getByTestId("account-show")).toBeVisible();
+  await expect(page.getByText("SIGNED-IN ACCOUNT")).toBeVisible();
   await expect(page.getByTestId("identity-default")).toContainText("default");
   await expect(page.getByTestId("identity-active")).toContainText("default");
+
+  await page.getByTestId("user-menu-open").click();
+  await page.getByTestId("user-menu").getByRole("menuitem", { name: "Agent access", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Agent access" }).first()).toBeVisible();
+  await expect(page.getByTestId("auth-token-create")).toBeVisible();
 });
 
 test("table density is a persisted presentation preference", async ({ page }) => {
