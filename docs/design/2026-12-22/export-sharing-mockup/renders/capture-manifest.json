@@ -1,0 +1,311 @@
+{
+  "schema": "quantrule.design-mockup-capture/v1",
+  "snapshot": "b39c5531acf511b3d4a9be843d40b444792e3fd6",
+  "note": "Illustrative fixture data only. Not production evidence, a baseline, or a delivery measurement.",
+  "renders": [
+    {
+      "file": "desktop-1440-run-report-actions.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "surface": "run-report",
+      "state": "actions",
+      "theme": "ink",
+      "bytes": 56768,
+      "sha256": "dcb3a3c51d57f4d1e108d938d1fe4c634aaa0f632de13d0807f71bb86bcf92f3",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "desktop-1440-run-report-pdf-receipt.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "surface": "run-report",
+      "state": "pdf-receipt",
+      "theme": "ink",
+      "bytes": 87780,
+      "sha256": "bae21ede26015b00af6fe150a24e5eb94bf1b1b02adc0a4c56de1ae3dbe334db",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "desktop-1440-run-report-pdf-error.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "surface": "run-report",
+      "state": "pdf-error",
+      "theme": "ink",
+      "bytes": 65775,
+      "sha256": "ee81ff4307dba204a38b1e48c87a7395b2504fb5785b0d70cf3ca66e407f8e05",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "desktop-1440-run-report-email-preview.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "surface": "run-report",
+      "state": "email-preview",
+      "theme": "ink",
+      "bytes": 96165,
+      "sha256": "a199dd250087046eeafc22dacbe28c8adee28446291497a80cc96f21301329a3",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "desktop-1440-run-report-email-preview-body.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "surface": "run-report",
+      "state": "email-preview-body",
+      "theme": "ink",
+      "bytes": 105230,
+      "sha256": "7bcdefebfed5449fb2cb4377d9aeaa6fc130949cf93b89e5339090a168a0d1bb",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "desktop-1440-run-report-email-accepted.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "surface": "run-report",
+      "state": "email-accepted",
+      "theme": "ink",
+      "bytes": 117618,
+      "sha256": "6aa0c6e21d95d7cd0c0ff68d63197e024af9e0285f63eadb07c3c05fdf6ae522",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "desktop-1440-run-report-email-already.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "surface": "run-report",
+      "state": "email-already",
+      "theme": "ink",
+      "bytes": 77343,
+      "sha256": "6f44142a3e6baead84bb194fe12b538c036eff0417362f929aca3843932e5128",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "desktop-1440-run-report-unavailable.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "surface": "run-report",
+      "state": "unavailable",
+      "theme": "ink",
+      "bytes": 68635,
+      "sha256": "f8484dab00c2ed10590855cfad0050f02515af9277b5fea071703e7f20cc83d7",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "desktop-1440-research-comparison-actions.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "surface": "research-comparison",
+      "state": "actions",
+      "theme": "ink",
+      "bytes": 53911,
+      "sha256": "275506660c2c2c651854261e2dbffb37dc7c13540c834f5bafc37a50b0c50bdb",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "desktop-1440-research-comparison-email-preview.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "surface": "research-comparison",
+      "state": "email-preview",
+      "theme": "ink",
+      "bytes": 81038,
+      "sha256": "cc03735945148c39cea2d6551aae04e418e3db4d7c49f822fc3ba52f69110841",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "desktop-1440-simulation-review-actions.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "surface": "simulation-review",
+      "state": "actions",
+      "theme": "ink",
+      "bytes": 55005,
+      "sha256": "f4eac14d46ae68fc5a894df1bc8d326d4adeb2576963654ab7be0719ec0f708b",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "desktop-1440-simulation-review-email-preview.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "surface": "simulation-review",
+      "state": "email-preview",
+      "theme": "ink",
+      "bytes": 80262,
+      "sha256": "97b45cc8a38a11b4087072fe3e1bc6207f5e49478794a720ae46212a5e1d82de",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "desktop-1440-print-preview.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "surface": "run-report",
+      "state": "print",
+      "theme": "ink",
+      "bytes": 50336,
+      "sha256": "6ce12025f642a35e74dc54042ec18a780523193b40ae888ab94e6b0c843740f8",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "desktop-1440-run-report-paper.png",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "surface": "run-report",
+      "state": "actions",
+      "theme": "paper",
+      "bytes": 56996,
+      "sha256": "6b4ea016e874d3fb6cae6e5558fa2113865539bf96b045b1e4f00f58d500be4d",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "mobile-390-run-report-actions.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "surface": "run-report",
+      "state": "actions",
+      "theme": "ink",
+      "bytes": 51401,
+      "sha256": "667f1c9b2bde559a6a3a9ff14151a723607b3c7fcfed45d604c91ddb3c416124",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "mobile-390-run-report-email-preview.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "surface": "run-report",
+      "state": "email-preview",
+      "theme": "ink",
+      "bytes": 49752,
+      "sha256": "c7e24b6a87fe4e564dd050d24cb1d27b0a6d2026e60cc6c1a5a21b37677923c8",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "mobile-390-run-report-email-accepted.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "surface": "run-report",
+      "state": "email-accepted",
+      "theme": "ink",
+      "bytes": 111731,
+      "sha256": "8156ed7db2e79a7fa2fc6c03d6b9a108ff6fca4e0c537cf767f4c0c9c76e123d",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "mobile-320-run-report-actions.png",
+      "viewport": {
+        "width": 320,
+        "height": 900
+      },
+      "surface": "run-report",
+      "state": "actions",
+      "theme": "ink",
+      "bytes": 52711,
+      "sha256": "1467e5b92a79fd86035f867be6731cf54bef9950981d7caa8ec67890aed6422f",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    },
+    {
+      "file": "mobile-320-run-report-email-preview.png",
+      "viewport": {
+        "width": 320,
+        "height": 720
+      },
+      "surface": "run-report",
+      "state": "email-preview",
+      "theme": "ink",
+      "bytes": 39035,
+      "sha256": "4007ef56234a990832dae1beb94ac38ccb3a98de46a02d82911a67811dcbe237",
+      "assertions": {
+        "passed": true,
+        "failures": []
+      }
+    }
+  ]
+}

@@ -99,8 +99,9 @@
     display: grid;
     gap: var(--space-2);
     margin-top: var(--space-2);
-    max-width: 68rem;
+    max-width: none;
     padding: var(--space-3);
+    min-width: 0;
   }
   .email-receipt.already {
     border-color: var(--line);

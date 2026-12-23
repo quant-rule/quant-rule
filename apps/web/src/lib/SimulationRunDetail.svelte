@@ -13,9 +13,7 @@
   } from "./simulation";
   import type { ChartFocus, ChartMark, MarkOrigin } from "./chart/types";
   import ConfirmDialog from "./ConfirmDialog.svelte";
-  import DocumentEmailAction from "./DocumentEmailAction.svelte";
-  import DocumentExportAction from "./DocumentExportAction.svelte";
-  import { printDocument } from "./printDocument";
+  import DocumentOutputActions from "./DocumentOutputActions.svelte";
   import RawJson from "./RawJson.svelte";
   import RecordDetail from "./RecordDetail.svelte";
   import SimulationMarksTable from "./SimulationMarksTable.svelte";
@@ -188,7 +186,7 @@
 </script>
 
 <section class="stack" data-testid="simulation-run">
-  <div class="row">
+  <div class="row no-print">
     <button onclick={onBack} aria-label="Back to simulation runs" data-testid="sim-back">
       Back
     </button>
@@ -201,35 +199,16 @@
     {/if}
   </div>
   {#if run}
-    <div class="action-groups" data-testid="simulation-export">
-      <div class="action-group">
-        <span class="action-group-label">Export</span>
-        <div class="row action-row">
-          <DocumentExportAction
-            kind="simulation_review"
-            sourceId={run.sim_id}
-            testId="simulation-export-pdf"
-            errorTestId="simulation-export-error"
-          />
-          <button
-            type="button"
-            data-testid="simulation-print"
-            onclick={() => printDocument()}
-          >Print</button>
-        </div>
-        <p class="muted xs">
-          Download PDF verifies the server-generated document before saving. Print opens your browser print dialog and is not the verified PDF.
-        </p>
-      </div>
-      <div class="action-group share-group">
-        <span class="action-group-label">Share</span>
-        <DocumentEmailAction
-          documentKind="simulation_review"
-          sourceId={run.sim_id}
-          label="Email review to me"
-          containerTestId="simulation-email"
-        />
-      </div>
+    <div data-testid="simulation-export" class="document-output-slot">
+      <DocumentOutputActions
+      documentKind="simulation_review"
+      sourceId={run.sim_id}
+      exportTestId="simulation-export-pdf"
+      exportErrorTestId="simulation-export-error"
+      printTestId="simulation-print"
+      emailLabel="Email review to me"
+      emailContainerTestId="simulation-email"
+      />
     </div>
   {/if}
 

@@ -186,6 +186,11 @@ async function expectPrintLayout(
       ".primary-tabs",
       ".screen-tabs",
       ".reconnect",
+      ".document-output",
+      ".action-groups",
+      ".run-header",
+      "[role=\"tablist\"]",
+      "[data-testid=\"run-context\"]",
     ]) {
       for (const element of document.querySelectorAll(selector)) {
         if (visible(element)) leaked.push(selector);
@@ -319,7 +324,7 @@ test("run report prints with browser Print and light chart contrast", async ({ p
   await expect(page.getByTestId("run-chart-svg")).toBeVisible();
   await expect(
     page.getByTestId("run-report-export").locator(".action-group-label"),
-  ).toHaveText(["Export", "Share"]);
+  ).toHaveText(["Export", "Email a copy"]);
   await expect(
     page.getByTestId("report-email").getByRole("button", { name: "Preview email" }),
   ).toBeVisible();
@@ -480,7 +485,7 @@ test("research comparison prints with browser Print and light chart contrast", a
   await expect(page.getByTestId("research-compare")).toBeVisible();
   await expect(
     page.getByTestId("research-export").locator(".action-group-label"),
-  ).toHaveText(["Export", "Share"]);
+  ).toHaveText(["Export", "Email a copy"]);
   await expect(
     page.getByTestId("research-email").getByRole("button", { name: "Preview email" }),
   ).toBeVisible();
@@ -641,7 +646,8 @@ test("research comparison previews and emails its own PDF without arbitrary reci
   await expect(page.getByTestId("research-compare")).toBeVisible();
   await page.getByTestId("research-email-preview").click();
   const dialog = page.getByTestId("research-email-preview-dialog");
-  await expect(dialog).toContainText("Preview email — not sent");
+  await expect(dialog).toContainText("Email preview");
+  await expect(dialog).toContainText("Not sent");
   await expect(dialog).toContainText("research-comparison.pdf");
   await expect(dialog).toContainText("Research comparison PDF (required)");
   await expect(page.getByTestId("email-preview-recipient")).toHaveText("operator@quantrule.test");
@@ -675,7 +681,8 @@ test("simulation review previews and emails its own PDF", async ({ page }) => {
   await openRun(page, run);
   await page.getByTestId("simulation-email-preview").click();
   const dialog = page.getByTestId("simulation-email-preview-dialog");
-  await expect(dialog).toContainText("Preview email — not sent");
+  await expect(dialog).toContainText("Email preview");
+  await expect(dialog).toContainText("Not sent");
   await expect(dialog).toContainText("simulation-review.pdf");
   await expect(dialog).toContainText("Simulation review PDF (required)");
   await expect(page.getByTestId("email-preview-recipient")).toHaveText("operator@quantrule.test");
@@ -711,7 +718,7 @@ test("simulation review prints with browser Print and light chart contrast", asy
   await expect(page.getByTestId("simulation-print")).toBeVisible();
   await expect(
     page.getByTestId("simulation-export").locator(".action-group-label"),
-  ).toHaveText(["Export", "Share"]);
+  ).toHaveText(["Export", "Email a copy"]);
   await expect(
     page.getByTestId("simulation-email").getByRole("button", { name: "Preview email" }),
   ).toBeVisible();

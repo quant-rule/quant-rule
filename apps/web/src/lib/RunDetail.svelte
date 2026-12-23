@@ -266,7 +266,7 @@
 </script>
 
 <section class="stack" data-testid="run-status">
-  <header class="run-header">
+  <header class="run-header no-print">
     <div class="row">
       <button onclick={onBack} aria-label="Back to runs">Back</button>
       <h2>Run detail</h2>
@@ -367,8 +367,10 @@
   {:else if !detail}
     <div class="notice">The run is unavailable.</div>
   {:else}
-    <RunContextLoader {detail} />
-    <div class="row" role="tablist" aria-label="Run views">
+    <div class="no-print">
+      <RunContextLoader {detail} />
+    </div>
+    <div class="row no-print" role="tablist" aria-label="Run views">
       {#each [["record", "Record"], ["report", "Report"], ["analysis", "Analysis"], ["charts", "Charts"], ["trades", "Trades"], ["equity", "Equity"], ["compare", "Compare"]] as [value, label] (value)}
         <button
           role="tab"

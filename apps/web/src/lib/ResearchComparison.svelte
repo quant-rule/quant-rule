@@ -19,10 +19,8 @@
     formatPercent,
   } from "./format";
   import { metricSpec, metricUnit } from "./criteria";
-  import DocumentEmailAction from "./DocumentEmailAction.svelte";
-  import DocumentExportAction from "./DocumentExportAction.svelte";
+  import DocumentOutputActions from "./DocumentOutputActions.svelte";
   import type { EvidenceDigest } from "./documentExport";
-  import { printDocument } from "./printDocument";
   import type { CriteriaResult, ImprovementComparison } from "./research";
 
   let { comparison }: { comparison: ImprovementComparison } = $props();
@@ -152,7 +150,7 @@
 </script>
 
 <div class="comparison">
-  <div class="row">
+  <div class="row no-print">
     <h4>Comparison</h4>
     <span class="badge">candidate vs baseline</span>
     <span class="spacer"></span>
@@ -160,38 +158,18 @@
       Unit and direction come from the published metric contract.
     </span>
   </div>
-  <div class="action-groups" data-testid="research-export">
-    <div class="action-group">
-      <span class="action-group-label">Export</span>
-      <div class="row action-row">
-        <DocumentExportAction
-          kind="research_comparison"
-          sourceId={comparison.improvement_id}
-          baselineId={comparison.baseline_id}
-          testId="research-export-pdf"
-          errorTestId="research-export-error"
-          evidence={comparisonEvidence(comparison)}
-        />
-        <button
-          type="button"
-          data-testid="research-compare-print"
-          onclick={() => printDocument()}
-        >Print</button>
-      </div>
-      <p class="muted xs">
-        Download PDF verifies the server-generated document before saving. Print opens your browser print dialog and is not the verified PDF.
-      </p>
-    </div>
-    <div class="action-group share-group">
-      <span class="action-group-label">Share</span>
-      <DocumentEmailAction
-        documentKind="research_comparison"
-        sourceId={comparison.improvement_id}
-        baselineId={comparison.baseline_id}
-        label="Email comparison to me"
-        containerTestId="research-email"
-      />
-    </div>
+  <div data-testid="research-export" class="document-output-slot">
+    <DocumentOutputActions
+    documentKind="research_comparison"
+    sourceId={comparison.improvement_id}
+    baselineId={comparison.baseline_id}
+    exportTestId="research-export-pdf"
+    exportErrorTestId="research-export-error"
+    evidence={comparisonEvidence(comparison)}
+    printTestId="research-compare-print"
+    emailLabel="Email comparison to me"
+    emailContainerTestId="research-email"
+    />
   </div>
 
   <div class="print-only print-header" data-testid="research-compare-print-header">

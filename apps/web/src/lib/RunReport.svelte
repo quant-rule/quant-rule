@@ -1,14 +1,12 @@
 <script lang="ts">
   import { call, errorText } from "./api";
   import RawJson from "./RawJson.svelte";
-  import ReportEmailAction from "./ReportEmailAction.svelte";
   import { VIEWS } from "./generated/contract";
   import { metricLabel } from "./docs";
   import { formatDecimal, formatField, formatInteger } from "./format";
   import { downloadReport } from "./reportExport";
-  import DocumentExportAction from "./DocumentExportAction.svelte";
+  import DocumentOutputActions from "./DocumentOutputActions.svelte";
   import type { EvidenceDigest } from "./documentExport";
-  import { printDocument } from "./printDocument";
   import { shortId } from "./runs";
   import type { RunReport } from "./types";
 
@@ -167,8 +165,13 @@
   }
 </script>
 
+{#snippet reportFormats()}
+  <button type="button" class="secondary" onclick={() => exportReport("markdown")} disabled={!report?.available}>Markdown</button>
+  <button type="button" class="secondary" onclick={() => exportReport("csv")} disabled={!report?.available}>CSV</button>
+{/snippet}
+
 <section class="stack" data-testid="run-report">
-  <div class="row">
+  <div class="row no-print">
     <h3>Portfolio report</h3>
     {#if report}
       <span class="badge {report.available ? "ok" : "warn"}" data-testid="run-report-available">
@@ -177,40 +180,23 @@
     {/if}
   </div>
   {#if report}
-    <div class="action-groups" data-testid="run-report-export">
-      <div class="action-group">
-        <span class="action-group-label">Export</span>
-        <div class="row action-row">
-          <DocumentExportAction
-            kind="run_report"
-            sourceId={report.run_id}
-            testId="run-report-pdf"
-            errorTestId="run-report-pdf-error"
-            evidence={reportEvidence(report)}
-          />
-          <button
-            type="button"
-            data-testid="run-report-print"
-            onclick={() => printDocument()}
-          >Print</button>
-          <button type="button" onclick={() => exportReport("markdown")} disabled={!report.available}>Markdown</button>
-          <button type="button" onclick={() => exportReport("csv")} disabled={!report.available}>CSV</button>
-        </div>
-        <p class="muted xs">
-          Download PDF verifies the server-generated document before saving. Print opens your browser print dialog and is not the verified PDF.
-        </p>
-      </div>
-      <div class="action-group share-group">
-        <span class="action-group-label">Share</span>
-        <ReportEmailAction
-          runId={runId}
-          disabledReason={report === null
-            ? "Wait for the report to load."
-            : !report.available
-              ? "The run has no published report."
-              : null}
-        />
-      </div>
+    <div data-testid="run-report-export" class="document-output-slot">
+      <DocumentOutputActions
+      documentKind="run_report"
+      sourceId={report.run_id}
+      exportTestId="run-report-pdf"
+      exportErrorTestId="run-report-pdf-error"
+      evidence={reportEvidence(report)}
+      printTestId="run-report-print"
+      formats={reportFormats}
+      emailLabel="Email report to me"
+      emailContainerTestId="report-email"
+      emailDisabledReason={report === null
+        ? "Wait for the report to load."
+        : !report.available
+          ? "The run has no published report."
+          : null}
+      />
     </div>
   {/if}
   {#if exportError}
@@ -237,7 +223,7 @@
   {:else if loading && report === null}
     <div class="notice">Loading the published report…</div>
   {:else if report}
-    <div class="report-lead" data-testid="run-report-lead">
+    <div class="report-lead no-print" data-testid="run-report-lead">
       <span class="badge {report.available ? "ok" : "warn"}">{report.status}</span>
       <span class="mono small">Run {shortId(report.run_id)}</span>
       <span class="mono small">Digest {digest(report.digest)}</span>
