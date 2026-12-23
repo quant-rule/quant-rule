@@ -1,8 +1,17 @@
 //! Claim statistics shared by the typed model-claim evaluator.
+//!
+//! Contrast uncertainty uses a Newey-West Bartlett HAC variance over each
+//! bundle's calendar-bar influence series at a primary bandwidth of three times
+//! the declared forward horizon. Randomization uses seeded block wild sign
+//! flips on centered influence blocks; indicator-risk bounds use circular
+//! moving-block bootstrap and risk controls use circular block permutation of
+//! time-ordered observations. Fixed `bar / horizon` blocks are never treated as
+//! independent when windows cross block boundaries.
 
 use std::collections::BTreeMap;
 
 use super::Entry;
+use crate::research::eval::ControlSummary;
 use crate::research::random::Random;
 
 #[derive(Clone)]
@@ -18,17 +27,73 @@ pub(super) struct Effect {
     pub(super) monotonicity: Option<f64>,
     pub(super) coverage: Option<f64>,
     pub(super) random_p: Option<f64>,
+    pub(super) random_summary: Option<ControlSummary>,
     pub(super) lcb_method: Option<&'static str>,
 }
 
-pub(super) fn random_p(
-    entries: &[Entry],
-    all: &[Entry],
+/// Summarize directional Monte Carlo exceedances with resolution metadata.
+fn summary_from_draws(effect: f64, draws_values: &[f64], decrease: bool) -> Option<ControlSummary> {
+    if draws_values.is_empty() || !effect.is_finite() {
+        return None;
+    }
+    let exceedances = if decrease {
+        draws_values
+            .iter()
+            .filter(|value| **value <= effect)
+            .count()
+    } else {
+        draws_values
+            .iter()
+            .filter(|value| **value >= effect)
+            .count()
+    };
+    let valid_draws = draws_values.len();
+    Some(ControlSummary {
+        p: (1 + exceedances) as f64 / (valid_draws + 1) as f64,
+        valid_draws,
+        exceedances,
+        minimum_attainable_p: 1.0 / (valid_draws + 1) as f64,
+        at_resolution_boundary: exceedances == 0 || exceedances == valid_draws,
+    })
+}
+
+/// Block wild sign-flip summary on centered influence block sums.
+pub(super) fn block_sign_flip_summary(
+    effect: f64,
+    block_sums: &[f64],
     seed: u64,
     draws: usize,
     decrease: bool,
-) -> Option<f64> {
-    if draws == 0 || all.is_empty() {
+) -> Option<ControlSummary> {
+    if draws == 0 || block_sums.is_empty() || !effect.is_finite() {
+        return None;
+    }
+    let mut rng = Random::new(seed);
+    let mut draws_values = Vec::with_capacity(draws);
+    for _ in 0..draws {
+        let mut null_effect = 0.0;
+        for sum in block_sums {
+            if rng.randbelow(2) == 0 {
+                null_effect += *sum;
+            } else {
+                null_effect -= *sum;
+            }
+        }
+        draws_values.push(null_effect);
+    }
+    summary_from_draws(effect, &draws_values, decrease)
+}
+
+/// Event-magnitude control summary: block wild sign flip on influence.
+pub(super) fn random_summary(
+    entries: &[Entry],
+    all: &[Entry],
+    horizon: i64,
+    seed: u64,
+    draws: usize,
+    decrease: bool,
+) -> Option<ControlSummary> {
+    if draws == 0 || entries.is_empty() || all.is_empty() {
         return None;
     }
     let conditional = mean(
@@ -37,41 +102,83 @@ pub(super) fn random_p(
             .map(|entry| entry.outcome)
             .collect::<Vec<_>>(),
     )?;
-    let population: Vec<usize> = (0..all.len()).collect();
-    let mut rng = Random::new(seed);
-    let mut values = Vec::with_capacity(draws);
-    for _ in 0..draws {
-        let sample = rng.sample(&population, entries.len());
-        let outcomes: Vec<f64> = sample.iter().map(|index| all[*index].outcome).collect();
-        if let Some(mean) = mean(&outcomes) {
-            values.push(mean);
-        }
+    let baseline = mean(&all.iter().map(|entry| entry.outcome).collect::<Vec<_>>())?;
+    let effect = conditional - baseline;
+    let mut event_counts: BTreeMap<(usize, i64), usize> = BTreeMap::new();
+    for entry in entries {
+        *event_counts.entry((entry.bundle, entry.bar)).or_insert(0) += 1;
     }
-    if values.is_empty() {
+    let mut non_event = Vec::new();
+    for entry in all {
+        if let Some(count) = event_counts.get_mut(&(entry.bundle, entry.bar))
+            && *count > 0
+        {
+            *count -= 1;
+            continue;
+        }
+        non_event.push(entry);
+    }
+    if non_event.is_empty() {
         return None;
     }
-    let extreme = if decrease {
-        values.iter().filter(|value| **value <= conditional).count()
-    } else {
-        values.iter().filter(|value| **value >= conditional).count()
-    };
-    Some((1 + extreme) as f64 / (values.len() + 1) as f64)
+    let event_refs: Vec<&Entry> = entries.iter().collect();
+    let non_event_refs: Vec<&Entry> = non_event;
+    let factor = non_event_refs.len() as f64 / all.len() as f64;
+    let sums = influence_block_sums(&event_refs, &non_event_refs, factor, horizon)?;
+    block_sign_flip_summary(effect, &sums, seed, draws, decrease)
 }
 
-/// Deterministic permutation control for a non-event claim.
+/// Non-event control summary.
 ///
-/// Non-event magnitude/context claims compare the high half with the low half
-/// of the reading values; risk claims use the rank IC. Permuting outcomes among
-/// the observed reading values yields a deterministic one-sided p-value without
-/// depending on wall-clock time or unordered iteration.
-pub(super) fn non_event_random_p(
+/// Magnitude/structure claims use a block wild sign-flip null on the high
+/// minus low contrast influence. Risk claims use circular block permutation of
+/// time-ordered outcome blocks so local dependence is retained.
+pub(super) fn non_event_random_summary(
     entries: &[Entry],
+    horizon: i64,
     seed: u64,
     draws: usize,
     decrease: bool,
     risk: bool,
-) -> Option<f64> {
+) -> Option<ControlSummary> {
     if draws == 0 || entries.len() < 2 {
+        return None;
+    }
+    if risk {
+        return block_permutation_summary(entries, horizon, seed, draws, decrease, true);
+    }
+    let mut sorted = entries.to_vec();
+    sorted.sort_by(|left, right| left.value.total_cmp(&right.value));
+    let half = (sorted.len() / 2).max(1);
+    let low_refs: Vec<&Entry> = sorted[..half].iter().collect();
+    let high_refs: Vec<&Entry> = sorted[sorted.len() - half..].iter().collect();
+    let low = mean(
+        &low_refs
+            .iter()
+            .map(|entry| entry.outcome)
+            .collect::<Vec<_>>(),
+    )?;
+    let high = mean(
+        &high_refs
+            .iter()
+            .map(|entry| entry.outcome)
+            .collect::<Vec<_>>(),
+    )?;
+    let effect = high - low;
+    let sums = influence_block_sums(&high_refs, &low_refs, 1.0, horizon)?;
+    block_sign_flip_summary(effect, &sums, seed, draws, decrease)
+}
+
+/// Circular block permutation summary for non-event risk claims.
+fn block_permutation_summary(
+    entries: &[Entry],
+    horizon: i64,
+    seed: u64,
+    draws: usize,
+    decrease: bool,
+    risk: bool,
+) -> Option<ControlSummary> {
+    if entries.len() < 2 {
         return None;
     }
     let values: Vec<f64> = entries.iter().map(|entry| entry.value).collect();
@@ -79,51 +186,192 @@ pub(super) fn non_event_random_p(
     let observed = if risk {
         spearman(&values, &outcomes)?
     } else {
-        let mut order: Vec<usize> = (0..entries.len()).collect();
-        order.sort_by(|left, right| {
-            entries[*left]
-                .value
-                .total_cmp(&entries[*right].value)
-                .then_with(|| left.cmp(right))
-        });
-        let sorted: Vec<f64> = order.iter().map(|index| outcomes[*index]).collect();
-        high_low(&sorted)?
+        let mut sorted_outcomes: Vec<f64> = entries.iter().map(|entry| entry.outcome).collect();
+        sorted_outcomes.sort_by(f64::total_cmp);
+        high_low(&sorted_outcomes)?
     };
-    let mut order: Vec<usize> = (0..entries.len()).collect();
-    order.sort_by(|left, right| {
-        entries[*left]
-            .value
-            .total_cmp(&entries[*right].value)
-            .then_with(|| left.cmp(right))
-    });
+    let block_len = usize::try_from(horizon.max(1)).unwrap_or(1).max(1);
+    let mut by_bundle: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
+    for (index, entry) in entries.iter().enumerate() {
+        by_bundle.entry(entry.bundle).or_default().push(index);
+    }
+    for indices in by_bundle.values_mut() {
+        indices.sort_by_key(|index| entries[*index].bar);
+    }
     let mut rng = Random::new(seed);
-    let mut extreme = 0_usize;
-    let mut valid = 0_usize;
+    let mut draws_values = Vec::with_capacity(draws);
     for _ in 0..draws {
-        let mut shuffled = outcomes.clone();
-        rng.shuffle(&mut shuffled);
+        let mut shuffled_outcomes = vec![0.0; entries.len()];
+        for indices in by_bundle.values() {
+            let len = indices.len();
+            if len == 0 {
+                continue;
+            }
+            let width = block_len.min(len);
+            let offset = rng.randbelow(len as u64) as usize;
+            let mut blocks: Vec<Vec<f64>> = Vec::new();
+            let mut taken = 0;
+            while taken < len {
+                let count = width.min(len - taken);
+                blocks.push(
+                    (0..count)
+                        .map(|step| entries[indices[(offset + taken + step) % len]].outcome)
+                        .collect(),
+                );
+                taken += count;
+            }
+            rng.shuffle(&mut blocks);
+            let mut flat: Vec<f64> = blocks.into_iter().flatten().collect();
+            flat.truncate(len);
+            for (offset, outcome) in flat.into_iter().enumerate() {
+                shuffled_outcomes[indices[offset]] = outcome;
+            }
+        }
         let statistic = if risk {
-            spearman(&values, &shuffled)
+            spearman(&values, &shuffled_outcomes)
         } else {
-            let sorted: Vec<f64> = order.iter().map(|index| shuffled[*index]).collect();
-            high_low(&sorted)
+            let mut sorted_outcomes = shuffled_outcomes.clone();
+            sorted_outcomes.sort_by(f64::total_cmp);
+            high_low(&sorted_outcomes)
         };
-        let Some(statistic) = statistic else {
-            continue;
-        };
-        valid += 1;
-        let hit = if decrease {
-            statistic <= observed
-        } else {
-            statistic >= observed
-        };
-        if hit {
-            extreme += 1;
+        if let Some(statistic) = statistic {
+            draws_values.push(statistic);
         }
     }
-    (valid > 0).then(|| (1 + extreme) as f64 / (valid + 1) as f64)
+    summary_from_draws(observed, &draws_values, decrease)
 }
 
+fn influence_block_sums(
+    first: &[&Entry],
+    second: &[&Entry],
+    factor: f64,
+    horizon: i64,
+) -> Option<Vec<f64>> {
+    if first.is_empty() || second.is_empty() || !factor.is_finite() {
+        return None;
+    }
+    let mean_first = mean(&first.iter().map(|entry| entry.outcome).collect::<Vec<_>>())?;
+    let mean_second = mean(&second.iter().map(|entry| entry.outcome).collect::<Vec<_>>())?;
+    let n_first = first.len() as f64;
+    let n_second = second.len() as f64;
+    let block_len = horizon.max(1);
+    let mut block_sums: BTreeMap<(usize, i64), f64> = BTreeMap::new();
+    let mut min_bar: BTreeMap<usize, i64> = BTreeMap::new();
+    for entry in first.iter().chain(second.iter()) {
+        min_bar
+            .entry(entry.bundle)
+            .and_modify(|bar| *bar = (*bar).min(entry.bar))
+            .or_insert(entry.bar);
+    }
+    for entry in first {
+        let origin = *min_bar.get(&entry.bundle)?;
+        let block = (entry.bar - origin).div_euclid(block_len);
+        let influence = factor * (entry.outcome - mean_first) / n_first;
+        *block_sums.entry((entry.bundle, block)).or_insert(0.0) += influence;
+    }
+    for entry in second {
+        let origin = *min_bar.get(&entry.bundle)?;
+        let block = (entry.bar - origin).div_euclid(block_len);
+        let influence = -factor * (entry.outcome - mean_second) / n_second;
+        *block_sums.entry((entry.bundle, block)).or_insert(0.0) += influence;
+    }
+    Some(block_sums.into_values().collect())
+}
+
+/// Build per-bundle, per-bar influence maps for a two-group contrast.
+fn contrast_influences(
+    first: &[&Entry],
+    second: &[&Entry],
+) -> Option<BTreeMap<usize, BTreeMap<i64, f64>>> {
+    if first.is_empty() || second.is_empty() {
+        return None;
+    }
+    let mean_first = mean(&first.iter().map(|entry| entry.outcome).collect::<Vec<_>>())?;
+    let mean_second = mean(&second.iter().map(|entry| entry.outcome).collect::<Vec<_>>())?;
+    let n_first = first.len() as f64;
+    let n_second = second.len() as f64;
+    let mut grouped: BTreeMap<usize, BTreeMap<i64, f64>> = BTreeMap::new();
+    for entry in first {
+        let influence = (entry.outcome - mean_first) / n_first;
+        *grouped
+            .entry(entry.bundle)
+            .or_default()
+            .entry(entry.bar)
+            .or_insert(0.0) += influence;
+    }
+    for entry in second {
+        let influence = -(entry.outcome - mean_second) / n_second;
+        *grouped
+            .entry(entry.bundle)
+            .or_default()
+            .entry(entry.bar)
+            .or_insert(0.0) += influence;
+    }
+    Some(grouped)
+}
+
+/// Primary Newey-West Bartlett bandwidth in bars.
+///
+/// Bartlett weights taper covariance contributions, so a bandwidth equal to
+/// the overlap horizon leaves too much covariance weight on the table under
+/// strong persistence. Three horizons retains dependence while keeping the
+/// bandwidth rule independent of observed outcomes.
+pub(super) fn primary_bandwidth(horizon: i64) -> usize {
+    usize::try_from(horizon.max(1))
+        .unwrap_or(1)
+        .max(1)
+        .saturating_mul(3)
+}
+
+/// Newey-West Bartlett HAC standard error for a two-group mean difference.
+pub(super) fn contrast_se_bandwidth(
+    first: &[&Entry],
+    second: &[&Entry],
+    bandwidth: usize,
+) -> Option<f64> {
+    let grouped = contrast_influences(first, second)?;
+    if bandwidth == 0 {
+        return None;
+    }
+    let mut variance = 0.0;
+    for bars in grouped.values() {
+        if bars.is_empty() {
+            continue;
+        }
+        let values: Vec<(i64, f64)> = bars.iter().map(|(bar, value)| (*bar, *value)).collect();
+        let mut bundle_variance = 0.0;
+        for (_, value) in &values {
+            bundle_variance += value * value;
+        }
+        let mut covariance = 0.0;
+        for right in 0..values.len() {
+            let mut left = right;
+            while left > 0 {
+                left -= 1;
+                let lag = values[right].0 - values[left].0;
+                if lag <= 0 {
+                    continue;
+                }
+                let lag_usize = usize::try_from(lag).ok()?;
+                if lag_usize > bandwidth {
+                    break;
+                }
+                let weight = 1.0 - lag_usize as f64 / (bandwidth as f64 + 1.0);
+                covariance += weight * values[right].1 * values[left].1;
+            }
+        }
+        bundle_variance += 2.0 * covariance;
+        variance += bundle_variance;
+    }
+    (variance.is_finite() && variance > 0.0).then(|| variance.sqrt())
+}
+
+/// HAC standard error at the primary bandwidth for the claim horizon.
+pub(super) fn contrast_se(first: &[&Entry], second: &[&Entry], horizon: i64) -> Option<f64> {
+    contrast_se_bandwidth(first, second, primary_bandwidth(horizon))
+}
+
+/// High-low split helper for non-event magnitude/structure claims.
 fn high_low(sorted_outcomes: &[f64]) -> Option<f64> {
     if sorted_outcomes.len() < 2 {
         return None;
@@ -160,56 +408,9 @@ pub(super) fn mean(values: &[f64]) -> Option<f64> {
     (!values.is_empty()).then(|| values.iter().sum::<f64>() / values.len() as f64)
 }
 
-/// Cluster-robust standard error for the difference between two means.
-///
-/// The two slices are disjoint groups compared as `mean(first) - mean(second)`.
-/// Entries sharing a bundle and horizon block form a cluster; the contrast
-/// influence is summed per cluster, so dependence between observations in the
-/// same block contributes to the variance instead of being treated as
-/// independent. Returns `None` when no bundle has at least two blocks.
-pub(super) fn contrast_se(first: &[&Entry], second: &[&Entry], horizon: i64) -> Option<f64> {
-    if first.is_empty() || second.is_empty() {
-        return None;
-    }
-    let mean_first = mean(&first.iter().map(|entry| entry.outcome).collect::<Vec<_>>())?;
-    let mean_second = mean(&second.iter().map(|entry| entry.outcome).collect::<Vec<_>>())?;
-    let n_first = first.len() as f64;
-    let n_second = second.len() as f64;
-    let horizon = horizon.max(1);
-    let mut grouped: BTreeMap<usize, BTreeMap<i64, f64>> = BTreeMap::new();
-    for entry in first {
-        let influence = (entry.outcome - mean_first) / n_first;
-        *grouped
-            .entry(entry.bundle)
-            .or_default()
-            .entry(entry.bar.div_euclid(horizon))
-            .or_insert(0.0) += influence;
-    }
-    for entry in second {
-        let influence = -(entry.outcome - mean_second) / n_second;
-        *grouped
-            .entry(entry.bundle)
-            .or_default()
-            .entry(entry.bar.div_euclid(horizon))
-            .or_insert(0.0) += influence;
-    }
-    let mut variance = 0.0;
-    let mut defined = false;
-    for blocks in grouped.values() {
-        let j = blocks.len();
-        if j <= 1 {
-            continue;
-        }
-        defined = true;
-        let residual: f64 = blocks.values().map(|sum| sum * sum).sum();
-        variance += (j as f64 / (j as f64 - 1.0)) * residual;
-    }
-    defined.then(|| variance.sqrt())
-}
-
-/// Deterministic cluster-bootstrap lower bounds for the risk rank IC and
-/// top/bottom ratio. Clusters are `(bundle, bar / horizon)` blocks, resampled
-/// with replacement.
+/// Deterministic circular moving-block bootstrap lower bounds for risk rank IC
+/// and top/bottom ratio. Blocks are contiguous in each bundle's bar order and
+/// wrap around, so adjacent forward-window dependence is retained.
 pub(super) fn risk_lcbs(
     entries: &[Entry],
     horizon: i64,
@@ -217,30 +418,38 @@ pub(super) fn risk_lcbs(
     draws: usize,
     tail_probability: f64,
 ) -> (Option<f64>, Option<f64>) {
-    if draws == 0 || entries.is_empty() {
+    if draws == 0 || entries.len() < 2 {
         return (None, None);
     }
-    let horizon = horizon.max(1);
-    let mut grouped: BTreeMap<(usize, i64), Vec<usize>> = BTreeMap::new();
-    for (index, entry) in entries.iter().enumerate() {
-        grouped
-            .entry((entry.bundle, entry.bar.div_euclid(horizon)))
-            .or_default()
-            .push(index);
+    let block_len = usize::try_from(horizon.max(1)).unwrap_or(1).max(1);
+    let mut by_bundle: BTreeMap<usize, Vec<&Entry>> = BTreeMap::new();
+    for entry in entries {
+        by_bundle.entry(entry.bundle).or_default().push(entry);
     }
-    let clusters: Vec<Vec<usize>> = grouped.into_values().collect();
-    if clusters.len() < 2 {
-        return (None, None);
+    for bundle in by_bundle.values_mut() {
+        bundle.sort_by_key(|entry| entry.bar);
     }
+    let total = entries.len();
     let mut rng = Random::new(seed.wrapping_add(2));
     let mut rank_values = Vec::new();
     let mut ratio_values = Vec::new();
     for _ in 0..draws {
-        let mut sampled = Vec::new();
-        for _ in 0..clusters.len() {
-            let index = rng.randbelow(clusters.len() as u64) as usize;
-            for entry_index in &clusters[index] {
-                sampled.push(entries[*entry_index].clone());
+        let mut sampled: Vec<&Entry> = Vec::with_capacity(total);
+        for bundle in by_bundle.values() {
+            if bundle.is_empty() {
+                continue;
+            }
+            let width = block_len.min(bundle.len());
+            let mut taken = 0;
+            while taken < bundle.len() {
+                let start = rng.randbelow(bundle.len() as u64) as usize;
+                for offset in 0..width {
+                    if taken >= bundle.len() {
+                        break;
+                    }
+                    sampled.push(bundle[(start + offset) % bundle.len()]);
+                    taken += 1;
+                }
             }
         }
         let values: Vec<f64> = sampled.iter().map(|entry| entry.value).collect();
@@ -248,7 +457,8 @@ pub(super) fn risk_lcbs(
         if let Some(rank_ic) = spearman(&values, &outcomes) {
             rank_values.push(rank_ic);
         }
-        if let Some(ratio) = top_bottom_ratio(&sampled) {
+        let owned: Vec<Entry> = sampled.iter().map(|entry| (*entry).clone()).collect();
+        if let Some(ratio) = top_bottom_ratio(&owned) {
             ratio_values.push(ratio);
         }
     }

@@ -464,3 +464,152 @@ fn cross_column_clauses_compare_reading_signs() {
     value.states.remove("di_state");
     assert!(!state_matches_for(&value, &opposed, 0));
 }
+
+#[test]
+fn singleton_cluster_from_any_bundle_fails_closed() {
+    let stats = crate::research::eval::cluster_stats(
+        &[(0, 0, true), (0, 10, false), (1, 0, true), (1, 1, false)],
+        2,
+    );
+    assert_eq!(stats.singleton_bundles, 1);
+    assert_eq!(stats.clusters, 3);
+    assert!(
+        stats.se.is_none(),
+        "a contributing singleton bundle must fail closed, se={:?}",
+        stats.se
+    );
+}
+
+#[test]
+fn control_summary_discloses_exceedances_and_resolution_boundary() {
+    let draws = vec![Some(0.1), Some(0.4), Some(0.2), None];
+    let summary = crate::research::eval::control_summary(0.4, &draws).expect("summary");
+    assert_eq!(summary.valid_draws, 3);
+    assert_eq!(summary.exceedances, 1);
+    assert!((summary.p - 2.0 / 4.0).abs() < 1e-12);
+    assert!((summary.minimum_attainable_p - 1.0 / 4.0).abs() < 1e-12);
+    assert!(!summary.at_resolution_boundary);
+    let floor = crate::research::eval::control_summary(2.0, &draws).expect("floor");
+    assert_eq!(floor.exceedances, 0);
+    assert!(floor.at_resolution_boundary);
+}
+
+#[test]
+fn metrics_output_includes_control_resolution_fields() {
+    let args = args("barrier");
+    let bundles = vec![
+        prediction_bundle("BTCUSDT", None, vec![prediction_entry(0, true)]),
+        prediction_bundle("EURUSD", None, vec![prediction_entry(1, false)]),
+    ];
+    let entries = bundles
+        .iter()
+        .flat_map(|bundle| bundle.entries.iter().cloned())
+        .collect::<Vec<_>>();
+    let metrics = super::eval_metrics::evaluate_metrics(&bundles, &entries, &args, 1.96, false);
+    let document = super::metrics_json(&metrics);
+    for field in [
+        "random_valid_draws",
+        "random_exceedances",
+        "random_min_attainable_p",
+        "random_at_resolution_boundary",
+        "shuffle_valid_draws",
+        "shuffle_exceedances",
+        "shuffle_min_attainable_p",
+        "shuffle_at_resolution_boundary",
+    ] {
+        assert!(document.get(field).is_some(), "missing {field}");
+    }
+}
+
+#[test]
+fn block_controls_are_deterministic_and_nonempty() {
+    let mut args = args("forward");
+    args.horizon = 5;
+    args.random_draws = 40;
+    args.shuffle_draws = 40;
+    args.min_instruments = 1;
+    let rows: Vec<Row> = (0..120)
+        .map(|index| {
+            let close = 100.0 + ((index * 7) % 11) as f64;
+            row_at(index, close, close + 0.5, close - 0.5, 1.0)
+        })
+        .collect();
+    let index_by_bar: BTreeMap<i64, usize> = rows
+        .iter()
+        .enumerate()
+        .map(|(index, row)| (row.bar, index))
+        .collect();
+    let mut valid = Vec::new();
+    let mut base = BTreeMap::new();
+    for direction in [-1_i64, 1_i64] {
+        valid.clear();
+        let mut hits = 0_usize;
+        for index in 0..rows.len() {
+            if let Some(outcome) = super::eval::outcome_for(&rows, index, direction, &args) {
+                valid.push(index);
+                hits += usize::from(outcome.hit);
+            }
+        }
+        base.insert(
+            direction,
+            BaseStats {
+                rate: (!valid.is_empty()).then(|| hits as f64 / valid.len() as f64),
+                valid_indices: valid.clone(),
+                by_year: BTreeMap::new(),
+            },
+        );
+    }
+    let mut entries = Vec::new();
+    for (offset, bar) in (0..110).step_by(3).enumerate() {
+        let index = *index_by_bar.get(&(bar as i64)).expect("bar");
+        let direction = if offset % 2 == 0 { 1 } else { -1 };
+        let mut hit_by_direction = BTreeMap::new();
+        for side in [-1_i64, 1_i64] {
+            hit_by_direction.insert(
+                side,
+                super::eval::outcome_for(&rows, index, side, &args)
+                    .expect("outcome")
+                    .hit,
+            );
+        }
+        entries.push(Entry {
+            bundle: 0,
+            bar: bar as i64,
+            timestamp: rows[index].timestamp,
+            direction,
+            outcome: super::eval::outcome_for(&rows, index, direction, &args).expect("outcome"),
+            base_rate: base.get(&direction).and_then(|stats| stats.rate),
+            fold_base_rate: None,
+            hit_by_direction,
+            state_ok: true,
+            state_base_rate: base.get(&direction).and_then(|stats| stats.rate),
+            state_fold_base_rate: None,
+        });
+    }
+    let bundles = vec![BundleData {
+        instrument: "BTCUSDT".to_owned(),
+        regime: None,
+        gaps: 0,
+        rows,
+        index_by_bar,
+        entries,
+        base,
+        raw_predictions: 37,
+        purged: 0,
+        state_base: None,
+        state_gate: None,
+    }];
+    let scoped: Vec<&Entry> = bundles[0].entries.iter().collect();
+    let first_random = super::eval_metrics::random_control(&bundles, &args, false);
+    let second_random = super::eval_metrics::random_control(&bundles, &args, false);
+    assert_eq!(first_random, second_random);
+    assert_eq!(first_random.len(), 40);
+    assert!(first_random.iter().all(Option::is_some));
+    let first_shuffle = super::eval_metrics::shuffle_control(&scoped, &args);
+    let second_shuffle = super::eval_metrics::shuffle_control(&scoped, &args);
+    assert_eq!(first_shuffle, second_shuffle);
+    assert_eq!(first_shuffle.len(), 40);
+    assert!(first_shuffle.iter().all(Option::is_some));
+}
+
+mod calibration;

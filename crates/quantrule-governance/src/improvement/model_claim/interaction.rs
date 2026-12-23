@@ -10,8 +10,8 @@ use crate::research::stats::inverse_normal_cdf;
 
 use super::{
     Args, Claim, Entry, EventQuery, Row, SCHEMA, contrast_se, event_code, event_entries,
-    indicator_entries, load_claim, mean, outcomes::READING_METRICS, parse_split, read_csv,
-    read_readings, within_split,
+    indicator_entries, load_claim, mean, metadata, outcomes::READING_METRICS, parse_split,
+    read_csv, read_readings, readers::bundle_instrument, replication, within_split,
 };
 
 pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, String> {
@@ -45,7 +45,9 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
     let clauses = claim_state_clauses(claim)?;
     let mut in_state = Vec::new();
     let mut out_state = Vec::new();
-    for (bundle_index, (_, path)) in args.bundles.iter().enumerate() {
+    let mut instruments = Vec::new();
+    for (bundle_index, (label, path)) in args.bundles.iter().enumerate() {
+        instruments.push(bundle_instrument(label, path));
         let rows = read_readings(path, args.timeframe)?;
         let index_by_bar: BTreeMap<i64, usize> = rows
             .iter()
@@ -130,26 +132,28 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
     let effect = inside
         .zip(outside)
         .map(|(inside, outside)| inside - outside);
-    let standard_error = contrast_se(
-        &in_state.iter().collect::<Vec<_>>(),
-        &out_state.iter().collect::<Vec<_>>(),
-        target.horizon,
-    );
+    let in_refs: Vec<&Entry> = in_state.iter().collect();
+    let out_refs: Vec<&Entry> = out_state.iter().collect();
+    let standard_error = contrast_se(&in_refs, &out_refs, target.horizon);
+    let primary_cells = args.primary_cells;
+    let corrected_alpha = 0.05 / primary_cells as f64;
+    let z_corrected = inverse_normal_cdf(1.0 - corrected_alpha / 2.0);
+    let dependence =
+        metadata::hac_dependence(&in_refs, &out_refs, 1.0, target.horizon, z_corrected);
     let lcb = effect
         .zip(standard_error)
         .map(|(effect, se)| effect - 1.96 * se);
     let ucb = effect
         .zip(standard_error)
         .map(|(effect, se)| effect + 1.96 * se);
-    let primary_cells = args.primary_cells;
-    let corrected_alpha = 0.05 / primary_cells as f64;
-    let z_corrected = inverse_normal_cdf(1.0 - corrected_alpha / 2.0);
     let lcb_corrected = effect
         .zip(standard_error)
         .map(|(effect, se)| effect - z_corrected * se);
     let ucb_corrected = effect
         .zip(standard_error)
         .map(|(effect, se)| effect + z_corrected * se);
+    let replication = replication::evaluate_interaction(claim, &in_state, &out_state, &instruments);
+    let replication_ok = replication.positive_instruments >= args.min_instruments;
     let verdict = if in_state.len() + out_state.len() < 200 {
         json!("insufficient")
     } else if claim.expected_direction == "decrease" {
@@ -169,6 +173,11 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
     } else {
         json!("fail")
     };
+    let verdict = if !replication_ok && verdict == json!("pass") {
+        json!("fail")
+    } else {
+        verdict
+    };
     let campaign_verdict = if in_state.len() + out_state.len() < 200 {
         json!("insufficient")
     } else if claim.expected_direction == "decrease" {
@@ -187,6 +196,11 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
         json!("pass")
     } else {
         json!("fail")
+    };
+    let campaign_verdict = if !replication_ok && campaign_verdict == json!("pass") {
+        json!("fail")
+    } else {
+        campaign_verdict
     };
     let limitations = if direction_target {
         json!([
@@ -217,12 +231,16 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
         "corrected_alpha": corrected_alpha,
         "expected_direction": claim.expected_direction,
         "n": in_state.len() + out_state.len(),
+        "replication": replication.positive_instruments,
+        "min_instruments": args.min_instruments,
+        "instrument_effects": replication.instruments,
         "effect": effect,
         "effect_lcb": lcb,
         "effect_ucb": ucb,
         "effect_lcb_corrected": lcb_corrected,
         "effect_ucb_corrected": ucb_corrected,
         "effect_ratio": null,
+        "dependence": dependence,
         "verdict": verdict,
         "campaign_verdict": campaign_verdict,
         "limitations": limitations

@@ -94,10 +94,10 @@ grade; it never automatically accepts a claim.
 
 | Type | Evaluation |
 |---|---|
-| `direction` | Target-before-stop or forward ATR return; event `direction_code` at `available_bar_index` or indicator-state reading sign; direction-matched base; cluster-robust lower bound; random, shuffle, and back-lag controls |
-| `magnitude` | Realized absolute return, range, MFE/MAE, or continuation; conditional versus unconditional; cluster-robust difference and seeded controls; `expected_direction` applies to the signed effect and its confidence bound |
-| `risk` | Realized range, downside, tail, or drawdown; rank IC across risk buckets; top/bottom ratio; coverage; no direction hit rate |
-| `context` | The target claim inside and outside the state; effect delta, coverage, and cluster-robust interval; no side selection |
+| `direction` | Target-before-stop or forward ATR return; event `direction_code` at `available_bar_index` or indicator-state reading sign; direction-matched base; overlap-aware cluster lower bound; block-preserving random, shuffle, and back-lag controls |
+| `magnitude` | Realized absolute return, range, MFE/MAE, or continuation; conditional versus unconditional; HAC dependence-aware difference and block-preserving seeded controls; distinct-instrument replication; `expected_direction` applies to the signed effect and its confidence bound |
+| `risk` | Realized range, downside, tail, or drawdown; rank IC across risk buckets; top/bottom ratio; coverage; moving-block bootstrap bounds and block-preserving control; no direction hit rate |
+| `context` | The target claim inside and outside the state; effect delta, coverage, and HAC dependence-aware interval; `lift_delta` also uses the direction path controls; no side selection |
 | `structure` | Path reaction at the named reference; target-before-stop or hold/break; no side inferred from a neutral event |
 | `diagnostic` | Not evaluated for a tradeable claim; descriptive only |
 
@@ -130,12 +130,13 @@ direction-neutral evaluator publishes the long-side convention above.
 A risk claim's verdict requires every declared calibration criterion:
 `coverage` is `valid reading entries / outcome-valid bars` and must meet
 `target_coverage` when declared; `rank_ic` must meet `min_rank_ic` and its
-deterministic cluster-bootstrap lower bound must be positive; `top_bottom_ratio`
-must meet `min_ratio` and its deterministic cluster-bootstrap lower bound must
-exceed `1.0`. The output also reports `monotonicity` across value-ordered
-quintiles and `stability` (per-bundle rank-IC positive share). The bootstrap
-resamples `(bundle, bar / horizon)` blocks with replacement using the recorded
-seed and draw count.
+deterministic moving-block bootstrap lower bound must be positive;
+`top_bottom_ratio` must meet `min_ratio` and its deterministic moving-block
+bootstrap lower bound must exceed `1.0`. The output also reports `monotonicity`
+across value-ordered quintiles and `stability` (per-bundle rank-IC positive
+share). The moving-block bootstrap resamples circular contiguous blocks of
+time-ordered entries per bundle with block length equal to the claim horizon
+and the recorded seed and draw count.
 
 ### 5.3 Partition, continuity, and replication rules
 
@@ -151,6 +152,15 @@ seed and draw count.
   trailing year suffix (`-YYYY`/`_YYYY`) is normalized to its instrument stem
   when provenance has no identity. Year folds and provenance `regime` folds are
   reported separately and never count as independent instruments.
+- Typed reading and interaction claims enforce the declared `min_instruments`
+  count: per instrument, the effect must follow the declared direction and meet
+  the declared `min_effect` (and `min_rank_ic` when a risk claim declares it),
+  with a strict nonzero sign when the threshold is zero or absent
+  (conditional-minus-baseline for events, rank IC for risk, high-minus-low for
+  magnitude/structure, in-state-minus-out-state for interaction) before that
+  instrument counts. The claim output reports `replication`,
+  `instrument_effects`, and `min_instruments`; a pass without the required
+  distinct positive instruments is demoted to fail.
 
 ### 5.4 Correlated-event voting
 
@@ -159,6 +169,32 @@ subtype)` per bar. Correlated events in one family contribute one vote when
 they agree; opposite sides in the same family cancel that family's vote for the
 bar. Independent families still count separately, and the rule applies to both
 `vote` and `direction` prediction kinds.
+
+### 5.5 Dependence-aware inference, controls, and resolution disclosure
+
+- Typed-claim magnitude, event, structure, and context-interaction contrasts use
+  a per-bundle calendar-bar influence series with Newey-West Bartlett HAC
+  variance at primary bandwidth `3H` for `H = horizon_bars`; sensitivity is
+  reported at `H`, `2H`, and `3H` with the primary scale marked. The previous
+  fixed `bar.div_euclid(horizon)` block independence assumption is retired.
+- Linear magnitude/event/structure controls use seeded block wild sign flips on
+  centered influence block sums with block length `H`; risk controls use
+  circular block permutation of time-ordered outcomes with block `H`; the
+  directional path uses circular moving-block base-outcome bootstrap and block
+  permutation of directions. Controls preserve the declared temporal blocks
+  and are deterministic for a fixed seed.
+- `cluster_stats` fails closed when any contributing bundle has fewer than two
+  clusters; it returns no standard error and the evaluator does not substitute
+  an independence-based Wilson bound.
+- Control outputs disclose requested/effective draws, exceedance count, minimum
+  attainable p-value, and resolution-boundary flag
+  (`random_*`/`shuffle_*` fields; the claim output reports the equivalent
+  `random_valid_draws`, `random_exceedances`, `random_min_attainable_p`, and
+  `random_at_resolution_boundary`). The methodology is frozen in
+  `docs/governance/2026-12-23/evaluator-statistical-validity-methodology.md`.
+- `--shuffle-draws` is a direction/context `lift_delta` control; typed reading
+  and `interaction_delta` claims reject an explicitly supplied flag, and
+  reading claims use `--random-draws`.
 
 ## 6. Model success and baseline
 

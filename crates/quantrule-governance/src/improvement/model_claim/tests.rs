@@ -98,6 +98,25 @@ fn direction_dispatch_reuses_model_prediction() {
     assert_eq!(claim["verdict"], prediction["verdict"]);
     assert_eq!(claim["claim_type"], "direction");
     assert_eq!(claim["prediction_source"], "event:signal.ema_pair_cross");
+    for field in [
+        "random_valid_draws",
+        "random_exceedances",
+        "random_min_attainable_p",
+        "random_at_resolution_boundary",
+        "shuffle_valid_draws",
+        "shuffle_exceedances",
+        "shuffle_min_attainable_p",
+        "shuffle_at_resolution_boundary",
+        "random_draws",
+        "random_draws_requested",
+        "shuffle_draws",
+        "shuffle_draws_requested",
+    ] {
+        assert!(
+            claim["controls"].get(field).is_some(),
+            "missing control field {field}"
+        );
+    }
 }
 
 #[test]
@@ -193,6 +212,7 @@ fn expected_direction_decrease_requires_a_negative_upper_bound() {
         monotonicity: None,
         coverage: Some(0.5),
         random_p: None,
+        random_summary: None,
         lcb_method: Some("cluster_contrast"),
     };
     let entries: Vec<Entry> = (0..200)
@@ -236,7 +256,7 @@ fn risk_claim_writes_a_typed_document() {
     assert!(claim["top_bottom_ratio_lcb"].is_number() || claim["top_bottom_ratio_lcb"].is_null());
     assert!(claim["monotonicity"].is_number() || claim["monotonicity"].is_null());
     assert!(claim["stability"].is_object());
-    assert_eq!(claim["lcb_method"], "cluster_bootstrap");
+    assert_eq!(claim["lcb_method"], "moving_block_bootstrap");
 }
 
 #[test]
@@ -477,6 +497,16 @@ fn direction_target_interaction_delta_evaluates_barrier_outcomes() {
     assert_eq!(claim["claim_type"], "context");
     assert!(claim["n"].as_u64().is_some_and(|n| n > 0));
     assert!(claim["effect"].is_number() || claim["effect"].is_null());
+    assert_eq!(claim["replication"], 0);
+    assert_eq!(claim["min_instruments"], 1);
+    let effects = claim["instrument_effects"]
+        .as_array()
+        .expect("instrument effects");
+    assert_eq!(effects.len(), 1);
+    assert_eq!(effects[0]["instrument"], "BTCUSDT");
+    assert_eq!(effects[0]["positive"], false);
+    assert_eq!(claim["dependence"]["method"], "hac_bartlett");
+    assert_eq!(claim["dependence"]["bandwidth_bars"], 60);
     let limitations = claim["limitations"].as_array().expect("limitations");
     assert!(limitations.iter().any(|value| {
         value
@@ -574,7 +604,13 @@ fn contrast_se_uses_the_difference_influence() {
     let first_refs: Vec<&Entry> = first.iter().collect();
     let second_refs: Vec<&Entry> = second.iter().collect();
     let se = stats::contrast_se(&first_refs, &second_refs, 20).expect("contrast se");
-    let expected = (4.0_f64 / 3.0).sqrt();
+    // Four influence points at bars 0,20,40,60 with weights. The primary
+    // Bartlett HAC bandwidth is three horizons (60), so lags 20, 40, and 60
+    // contribute with weights 41/61, 21/61, and 1/61.
+    let bandwidth = stats::primary_bandwidth(20) as f64;
+    let weight = |lag: f64| 1.0 - lag / (bandwidth + 1.0);
+    let expected =
+        (1.0 + 2.0 * (-0.25 * weight(20.0) - 0.5 * weight(40.0) + 0.25 * weight(60.0))).sqrt();
     assert!(
         (se - expected).abs() < 1e-12,
         "se was {se}, expected {expected}"
@@ -594,6 +630,7 @@ fn risk_effect(coverage: f64, rank_ic_lcb: f64, ratio_lcb: f64) -> stats::Effect
         monotonicity: Some(0.8),
         coverage: Some(coverage),
         random_p: None,
+        random_summary: None,
         lcb_method: Some("cluster_bootstrap"),
     }
 }
@@ -737,6 +774,7 @@ fn campaign_verdict_uses_the_corrected_lower_bound_and_event_control() {
         monotonicity: None,
         coverage: Some(0.5),
         random_p: None,
+        random_summary: None,
         lcb_method: Some("cluster_contrast"),
     };
     let (lcb, ucb) = corrected_contrast_bounds(&effect, 3.587_914_672_287_961_3);
@@ -769,6 +807,7 @@ fn campaign_verdict_uses_the_corrected_lower_bound_and_event_control() {
         monotonicity: None,
         coverage: effect.coverage,
         random_p: Some(0.005),
+        random_summary: None,
         lcb_method: effect.lcb_method,
     };
     let (event_lcb, event_ucb) = corrected_contrast_bounds(&event_effect, 3.587_914_672_287_961_3);
@@ -805,9 +844,15 @@ fn random_control_uses_the_expected_direction_tail() {
             outcome: if index < 40 { -2.0 } else { 0.0 },
         })
         .collect();
-    let lower = stats::random_p(&entries, &all, 0, 200, true).expect("lower tail p");
-    let upper = stats::random_p(&entries, &all, 0, 200, false).expect("upper tail p");
+    let lower = stats::random_summary(&entries, &all, 20, 0, 200, true)
+        .map(|summary| summary.p)
+        .expect("lower tail p");
+    let upper = stats::random_summary(&entries, &all, 20, 0, 200, false)
+        .map(|summary| summary.p)
+        .expect("upper tail p");
     assert!(lower < upper, "lower={lower} upper={upper}");
 }
 
+mod calibration;
 mod gates;
+mod remediation;

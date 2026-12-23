@@ -38,12 +38,6 @@ pub(super) fn evaluate_metrics(
     let lift = hit_rate.zip(base).map(|(hit, base)| hit - base);
     let (lift_lcb, lcb_method) = if let Some(se) = stats.se {
         (eval::lower(lift, Some(se), z), "cluster")
-    } else if stats.n > 0 && base.is_some() {
-        let wilson = wilson_lower(hits, stats.n, z);
-        (
-            wilson.zip(base).map(|(wilson, base)| wilson - base),
-            "wilson",
-        )
     } else {
         (None, "cluster")
     };
@@ -71,6 +65,8 @@ pub(super) fn evaluate_metrics(
     let back_rate = (back_total > 0).then(|| back_hits as f64 / back_total as f64);
     let random_draws = random_control(bundles, args, state_only);
     let shuffle_draws = shuffle_control(&scoped, args);
+    let random_summary = hit_rate.and_then(|hit| eval::control_summary(hit, &random_draws));
+    let shuffle_summary = hit_rate.and_then(|hit| eval::control_summary(hit, &shuffle_draws));
     let raw_predictions = bundles.iter().map(|bundle| bundle.raw_predictions).sum();
     Metrics {
         scope: if state_only { "state" } else { "unconditional" },
@@ -93,10 +89,12 @@ pub(super) fn evaluate_metrics(
         cluster_se: stats.se,
         random_mean: mean_optional(&random_draws),
         random_p95: eval::percentile(&random_draws, 0.95),
-        random_p: hit_rate.and_then(|hit| eval::control_p(hit, &random_draws)),
+        random_p: random_summary.map(|summary| summary.p),
+        random_summary,
         shuffle_mean: mean_optional(&shuffle_draws),
         shuffle_p95: eval::percentile(&shuffle_draws, 0.95),
-        shuffle_p: hit_rate.and_then(|hit| eval::control_p(hit, &shuffle_draws)),
+        shuffle_p: shuffle_summary.map(|summary| summary.p),
+        shuffle_summary,
         back_lag_rate: back_rate,
         back_lag_n: back_total,
         back_lag_lift: back_rate.zip(base).map(|(rate, base)| rate - base),
@@ -121,16 +119,49 @@ fn weighted_base(entries: &[&Entry], state_only: bool) -> Option<f64> {
     (!values.is_empty()).then(|| values.iter().sum::<f64>() / values.len() as f64)
 }
 
-fn random_control(bundles: &[BundleData], args: &Args, state_only: bool) -> Vec<Option<f64>> {
+pub(super) fn random_control(
+    bundles: &[BundleData],
+    args: &Args,
+    state_only: bool,
+) -> Vec<Option<f64>> {
     if args.random_draws == 0 {
         return Vec::new();
+    }
+    let block_len = usize::try_from(args.horizon.max(1)).unwrap_or(1).max(1);
+    let mut base_hits: Vec<Vec<(i64, Vec<bool>)>> = Vec::with_capacity(bundles.len());
+    for bundle in bundles {
+        let base = if state_only {
+            bundle.state_base.as_ref()
+        } else {
+            Some(&bundle.base)
+        };
+        let mut by_direction = Vec::new();
+        if let Some(base) = base {
+            for direction in [-1_i64, 1_i64] {
+                let Some(stats) = base.get(&direction) else {
+                    continue;
+                };
+                let hits: Vec<bool> = stats
+                    .valid_indices
+                    .iter()
+                    .filter_map(|index| {
+                        outcome_for(&bundle.rows, *index, direction, args)
+                            .map(|outcome| outcome.hit)
+                    })
+                    .collect();
+                if !hits.is_empty() {
+                    by_direction.push((direction, hits));
+                }
+            }
+        }
+        base_hits.push(by_direction);
     }
     let mut rng = Random::new(args.seed);
     let mut draws = Vec::new();
     for _ in 0..args.random_draws {
         let mut hits = 0;
         let mut total = 0;
-        for bundle in bundles {
+        for (bundle, base) in bundles.iter().zip(&base_hits) {
             let mut counts = BTreeMap::new();
             for entry in bundle
                 .entries
@@ -139,26 +170,24 @@ fn random_control(bundles: &[BundleData], args: &Args, state_only: bool) -> Vec<
             {
                 *counts.entry(entry.direction).or_insert(0_usize) += 1;
             }
-            let base = if state_only {
-                bundle.state_base.as_ref()
-            } else {
-                Some(&bundle.base)
-            };
-            let Some(base) = base else {
-                continue;
-            };
-            for (direction, count) in counts {
-                let Some(stats) = base.get(&direction) else {
+            for (direction, hits_vec) in base {
+                let Some(count) = counts.get(direction).copied() else {
                     continue;
                 };
-                if count == 0 || stats.valid_indices.is_empty() {
+                if count == 0 || hits_vec.is_empty() {
                     continue;
                 }
-                for index in rng.sample(&stats.valid_indices, count.min(stats.valid_indices.len()))
-                {
-                    if let Some(outcome) = outcome_for(&bundle.rows, index, direction, args) {
-                        hits += usize::from(outcome.hit);
+                let width = block_len.min(hits_vec.len());
+                let mut sampled = 0;
+                while sampled < count {
+                    let start = rng.randbelow(hits_vec.len() as u64) as usize;
+                    for offset in 0..width {
+                        if sampled >= count {
+                            break;
+                        }
+                        hits += usize::from(hits_vec[(start + offset) % hits_vec.len()]);
                         total += 1;
+                        sampled += 1;
                     }
                 }
             }
@@ -168,22 +197,30 @@ fn random_control(bundles: &[BundleData], args: &Args, state_only: bool) -> Vec<
     draws
 }
 
-fn shuffle_control(entries: &[&Entry], args: &Args) -> Vec<Option<f64>> {
+pub(super) fn shuffle_control(entries: &[&Entry], args: &Args) -> Vec<Option<f64>> {
     if args.shuffle_draws == 0 {
         return Vec::new();
     }
+    let block_len = usize::try_from(args.horizon.max(1)).unwrap_or(1).max(1);
     let mut rng = Random::new(args.seed + 1);
     let mut by_bundle: BTreeMap<usize, Vec<&Entry>> = BTreeMap::new();
     for entry in entries {
         by_bundle.entry(entry.bundle).or_default().push(entry);
+    }
+    for values in by_bundle.values_mut() {
+        values.sort_by_key(|entry| entry.bar);
     }
     let mut draws = Vec::new();
     for _ in 0..args.shuffle_draws {
         let mut hits = 0;
         let mut total = 0;
         for values in by_bundle.values() {
-            let mut directions: Vec<i64> = values.iter().map(|entry| entry.direction).collect();
-            rng.shuffle(&mut directions);
+            let mut blocks: Vec<Vec<i64>> = values
+                .chunks(block_len)
+                .map(|chunk| chunk.iter().map(|entry| entry.direction).collect())
+                .collect();
+            rng.shuffle(&mut blocks);
+            let directions: Vec<i64> = blocks.into_iter().flatten().collect();
             for (entry, direction) in values.iter().zip(directions) {
                 if let Some(hit) = entry.hit_by_direction.get(&direction) {
                     hits += usize::from(*hit);
@@ -194,17 +231,6 @@ fn shuffle_control(entries: &[&Entry], args: &Args) -> Vec<Option<f64>> {
         draws.push((total > 0).then(|| hits as f64 / total as f64));
     }
     draws
-}
-
-fn wilson_lower(hits: usize, n: usize, z: f64) -> Option<f64> {
-    if n == 0 {
-        return None;
-    }
-    let p = hits as f64 / n as f64;
-    let denominator = 1.0 + z * z / n as f64;
-    let center = p + z * z / (2.0 * n as f64);
-    let margin = z * (p * (1.0 - p) / n as f64 + z * z / (4.0 * n as f64 * n as f64)).sqrt();
-    Some(((center - margin) / denominator).max(0.0))
 }
 
 fn mean_optional(values: &[Option<f64>]) -> Option<f64> {
