@@ -11,6 +11,40 @@ use crate::improvement::model_eval;
 
 use super::Row;
 
+/// Resolve a bundle's canonical instrument identity from provenance or its
+/// normalized label (`INSTRUMENT-YYYY`/`INSTRUMENT_YYYY` -> `INSTRUMENT`).
+pub(super) fn bundle_instrument(label: &str, path: &Path) -> String {
+    let provenance = fs::read_to_string(path.join("provenance.json"))
+        .ok()
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok());
+    if let Some(document) = provenance.as_ref() {
+        for pointer in [
+            "/instrument",
+            "/spec/instrument",
+            "/config/data/instrument",
+            "/config/instrument",
+        ] {
+            if let Some(value) = document
+                .pointer(pointer)
+                .and_then(serde_json::Value::as_str)
+                .map(str::trim)
+                .filter(|text| !text.is_empty())
+            {
+                return value.to_owned();
+            }
+        }
+    }
+    let trimmed = label.trim();
+    if let Some((stem, suffix)) = trimmed.rsplit_once(['-', '_'])
+        && !stem.is_empty()
+        && suffix.len() == 4
+        && suffix.bytes().all(|byte| byte.is_ascii_digit())
+    {
+        return stem.to_owned();
+    }
+    trimmed.to_owned()
+}
+
 pub(super) fn read_readings(path: &Path, timeframe: Option<i64>) -> Result<Vec<Row>, String> {
     let (header, rows) = read_csv(&path.join("readings.csv"))?;
     let index = |name: &str| header.iter().position(|field| field == name);

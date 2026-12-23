@@ -173,6 +173,7 @@ fn risk_event_verdict_enforces_coverage_bound_and_control() {
         monotonicity: None,
         coverage: Some(0.6),
         random_p: Some(0.0005),
+        random_summary: None,
         lcb_method: Some("cluster_contrast"),
     };
     assert_eq!(verdict_for(&base, &entries, &effect), json!("pass"));
@@ -196,6 +197,7 @@ fn risk_event_verdict_enforces_coverage_bound_and_control() {
     assert_eq!(verdict_for(&base, &entries, &low_coverage), json!("fail"));
     let bad_control = stats::Effect {
         random_p: Some(0.2),
+        random_summary: None,
         ..effect.clone()
     };
     assert_eq!(verdict_for(&base, &entries, &bad_control), json!("fail"));
@@ -333,6 +335,7 @@ fn missing_confidence_bounds_and_controls_fail_closed() {
         monotonicity: None,
         coverage: Some(0.5),
         random_p: Some(0.0001),
+        random_summary: None,
         lcb_method: Some("cluster_contrast"),
     };
     assert_eq!(
@@ -343,6 +346,7 @@ fn missing_confidence_bounds_and_controls_fail_closed() {
         lcb: Some(0.05),
         ucb: Some(0.35),
         random_p: None,
+        random_summary: None,
         ..missing_bounds
     };
     assert_eq!(verdict_for(&claim, &entries, &bounded), json!("pass"));
@@ -361,6 +365,7 @@ fn missing_confidence_bounds_and_controls_fail_closed() {
     );
     let controlled = stats::Effect {
         random_p: Some(0.0005),
+        random_summary: None,
         ..bounded
     };
     assert_eq!(
@@ -414,6 +419,7 @@ fn event_verdicts_require_a_present_random_control() {
         monotonicity: None,
         coverage: Some(0.6),
         random_p: None,
+        random_summary: None,
         lcb_method: Some("cluster_contrast"),
     };
     let risk_event = Claim {

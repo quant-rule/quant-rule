@@ -74,7 +74,7 @@ pub fn cluster_stats(entries: &[(usize, i64, bool)], horizon: i64) -> ClusterSta
         n,
         clusters,
         hit_rate: Some(probability),
-        se: (variance > 0.0).then(|| variance.sqrt()),
+        se: (singleton == 0 && variance > 0.0).then(|| variance.sqrt()),
         singleton_bundles: singleton,
     }
 }
@@ -112,15 +112,43 @@ pub fn control_draws(requested: usize, alpha: f64) -> usize {
     minimum_control_draws(alpha).map_or(requested, |minimum| requested.max(minimum))
 }
 
+/// Resolution-disclosed control summary.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ControlSummary {
+    /// One-sided plus-one Monte Carlo p-value.
+    pub p: f64,
+    /// Number of valid (non-missing) draws.
+    pub valid_draws: usize,
+    /// Draws at least as extreme as the observed statistic.
+    pub exceedances: usize,
+    /// Smallest attainable p-value at this draw count.
+    pub minimum_attainable_p: f64,
+    /// Whether the p-value is at the minimum floor or maximum boundary.
+    pub at_resolution_boundary: bool,
+}
+
+/// Compute a control p-value with complete Monte Carlo resolution metadata.
+#[must_use]
+pub fn control_summary(observed: f64, draws: &[Option<f64>]) -> Option<ControlSummary> {
+    let valid: Vec<f64> = draws.iter().filter_map(|draw| *draw).collect();
+    if valid.is_empty() || !observed.is_finite() {
+        return None;
+    }
+    let exceedances = valid.iter().filter(|draw| **draw >= observed).count();
+    let valid_draws = valid.len();
+    Some(ControlSummary {
+        p: (1 + exceedances) as f64 / (valid_draws + 1) as f64,
+        valid_draws,
+        exceedances,
+        minimum_attainable_p: 1.0 / (valid_draws + 1) as f64,
+        at_resolution_boundary: exceedances == 0 || exceedances == valid_draws,
+    })
+}
+
 /// One-sided control p-value.
 #[must_use]
 pub fn control_p(observed: f64, draws: &[Option<f64>]) -> Option<f64> {
-    let valid: Vec<f64> = draws.iter().filter_map(|draw| *draw).collect();
-    if valid.is_empty() {
-        return None;
-    }
-    let at_least = valid.iter().filter(|draw| **draw >= observed).count();
-    Some((1 + at_least) as f64 / (valid.len() + 1) as f64)
+    control_summary(observed, draws).map(|summary| summary.p)
 }
 
 /// Lower-index percentile over the valid draws.

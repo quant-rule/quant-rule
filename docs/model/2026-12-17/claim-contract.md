@@ -137,3 +137,28 @@ every model line; only the declared metric and threshold differ.
   directional conditional-versus-baseline effect with `min_effect`,
   `expected_direction`, campaign-corrected bound, randomization control, and
   calibrated `target_coverage`.
+
+## 7. Dependence-aware evaluator obligations
+
+- Typed magnitude/event/structure/context-interaction contrasts use Newey-West
+  Bartlett HAC variance on per-bundle calendar-bar influence series with
+  primary bandwidth `3H` (`H = horizon_bars`) and reported sensitivity at `H`,
+  `2H`, and `3H`. Indicator risk lower bounds use circular moving-block
+  bootstrap with block length `H`. Directional cluster inference keeps
+  overlap-aware clusters and fails closed on any contributing singleton bundle;
+  no independence-based Wilson fallback is used.
+- Linear null controls use seeded block wild sign flips on centered influence
+  blocks; risk controls use circular block permutation; directional random and
+  shuffle controls use circular moving-block base-outcome resampling and block
+  permutation of directions. All are deterministic for a fixed seed.
+- Reading and interaction verdicts enforce distinct-instrument replication
+  through `min_instruments` using canonical provenance or normalized label
+  identity, and report replication count and per-instrument effects. Each
+  instrument must meet the declared direction and practical threshold
+  (`min_effect`; `min_rank_ic` for risk when declared; strict sign otherwise).
+  A pass below `min_instruments` is demoted to fail.
+- Control outputs disclose valid draws, exceedance count, minimum attainable
+  p-value, and resolution-boundary flag as additive fields. `--shuffle-draws`
+  is rejected for reading and `interaction_delta` claims.
+- The frozen method and calibration tolerances are recorded in
+  [`evaluator-statistical-validity-methodology.md`](../../governance/2026-12-23/evaluator-statistical-validity-methodology.md).

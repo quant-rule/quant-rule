@@ -16,10 +16,11 @@ use super::{feasibility, model_prediction, store};
 use crate::research::eval;
 use crate::research::stats::inverse_normal_cdf;
 use interaction::evaluate_interaction;
+use metadata::{dependence_summary, insert_random_metadata};
 use outcomes::{READING_METRICS, outcome_for};
 use stats::{
-    Effect, cluster_count, contrast_se, mean, non_event_random_p, quintile_monotonicity, random_p,
-    risk_lcbs, spearman, top_bottom_ratio,
+    Effect, cluster_count, contrast_se, mean, non_event_random_summary, quintile_monotonicity,
+    random_summary, risk_lcbs, spearman, top_bottom_ratio,
 };
 
 const SCHEMA: &str = "quantrule.model-claim/v1";
@@ -39,6 +40,7 @@ struct Args {
     primary_cells: usize,
     random_draws: usize,
     shuffle_draws: usize,
+    shuffle_draws_given: bool,
     min_instruments: usize,
     out: PathBuf,
 }
@@ -122,6 +124,14 @@ struct Entry {
 pub fn run(args: &[String]) -> Result<(), String> {
     let parsed = parse_args(args)?;
     let claim = load_claim(&parsed)?;
+    let shuffle_supported = claim.claim_type == "direction"
+        || (claim.claim_type == "context" && claim.metric != "interaction_delta");
+    if parsed.shuffle_draws_given && !shuffle_supported {
+        return Err(format!(
+            "claim {}: --shuffle-draws is only supported for direction and lift_delta context claims; reading claims use --random-draws",
+            claim.id
+        ));
+    }
     fs::create_dir_all(&parsed.out)
         .map_err(|error| format!("cannot create {}: {error}", parsed.out.display()))?;
     let document = match claim.claim_type.as_str() {
@@ -160,6 +170,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
     let mut primary_cells = 1_usize;
     let mut random_draws = 1000_usize;
     let mut shuffle_draws = 1000_usize;
+    let mut shuffle_draws_given = false;
     let mut min_instruments = 1_usize;
     let mut out = None;
     let mut index = 0;
@@ -219,6 +230,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
                 shuffle_draws = value(&mut index)?
                     .parse()
                     .map_err(|_| "--shuffle-draws must be an integer".to_owned())?;
+                shuffle_draws_given = true;
             }
             "--min-instruments" => {
                 min_instruments = value(&mut index)?
@@ -256,6 +268,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         primary_cells,
         random_draws,
         shuffle_draws,
+        shuffle_draws_given,
         min_instruments,
         out,
     })
@@ -412,6 +425,7 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
     let event_state = claim.event_state_filter();
     let mut bundles = Vec::new();
     for (bundle_index, (name, path)) in args.bundles.iter().enumerate() {
+        let instrument = bundle_instrument(name, path);
         let rows = read_readings(path, args.timeframe)?;
         let index_by_bar: BTreeMap<i64, usize> = rows
             .iter()
@@ -455,6 +469,7 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
         )?;
         bundles.push(BundleData {
             name: name.clone(),
+            instrument,
             entries,
             all_entries,
         });
@@ -474,7 +489,18 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
     let corrected_alpha = alpha / args.primary_cells as f64;
     let random_draws = eval::control_draws(args.random_draws, corrected_alpha);
     let effect = effect_for(claim, &entries, &all_entries, args.seed, random_draws);
+    let instruments: Vec<String> = bundles
+        .iter()
+        .map(|bundle| bundle.instrument.clone())
+        .collect();
+    let replication = replication::evaluate(claim, &entries, &all_entries, &instruments);
+    let replication_ok = replication.positive_instruments >= args.min_instruments;
     let verdict = verdict_for(claim, &entries, &effect);
+    let verdict = if !replication_ok && verdict == json!("pass") {
+        json!("fail")
+    } else {
+        verdict
+    };
     let z_corrected = inverse_normal_cdf(1.0 - corrected_alpha / 2.0);
     let (effect_lcb_corrected, effect_ucb_corrected) =
         corrected_contrast_bounds(&effect, z_corrected);
@@ -500,6 +526,26 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
         top_bottom_ratio_lcb_corrected,
         corrected_alpha,
     );
+    let campaign_verdict = if !replication_ok && campaign_verdict == json!("pass") {
+        json!("fail")
+    } else {
+        campaign_verdict
+    };
+    let instrument_json: Vec<Value> = bundles
+        .iter()
+        .map(|bundle| {
+            let values: Vec<f64> = bundle.entries.iter().map(|entry| entry.value).collect();
+            let outcomes: Vec<f64> = bundle.entries.iter().map(|entry| entry.outcome).collect();
+            json!({
+                "name": bundle.name,
+                "instrument": bundle.instrument,
+                "n": bundle.entries.len(),
+                "mean": mean(&bundle.entries.iter().map(|entry| entry.outcome).collect::<Vec<_>>()),
+                "rank_ic": spearman(&values, &outcomes),
+            })
+        })
+        .collect();
+    let dependence = dependence_summary(claim, &entries, &all_entries, claim.horizon, z_corrected);
     let mut document = json!({
         "schema": SCHEMA,
         "claim_id": claim.id,
@@ -516,6 +562,8 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
         "corrected_alpha": corrected_alpha,
         "n": entries.len(),
         "clusters": cluster_count(&entries, claim.horizon),
+        "replication": replication.positive_instruments,
+        "min_instruments": args.min_instruments,
         "effect": effect.value,
         "effect_lcb": effect.lcb,
         "effect_ucb": effect.ucb,
@@ -534,16 +582,7 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
         "monotonicity": effect.monotonicity,
         "random_p": effect.random_p,
         "stability": if claim.claim_type == "risk" { risk_stability(&entries) } else { Value::Null },
-        "instruments": bundles.iter().map(|bundle| {
-            let values: Vec<f64> = bundle.entries.iter().map(|entry| entry.value).collect();
-            let outcomes: Vec<f64> = bundle.entries.iter().map(|entry| entry.outcome).collect();
-            json!({
-                "name": bundle.name,
-                "n": bundle.entries.len(),
-                "mean": mean(&bundle.entries.iter().map(|entry| entry.outcome).collect::<Vec<_>>()),
-                "rank_ic": spearman(&values, &outcomes),
-            })
-        }).collect::<Vec<_>>(),
+        "instruments": instrument_json,
         "verdict": verdict,
         "campaign_verdict": campaign_verdict,
         "criteria": {
@@ -557,11 +596,17 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
         ]
     });
     if let Some(object) = document.as_object_mut() {
+        object.insert(
+            "instrument_effects".to_owned(),
+            Value::Array(replication.instruments),
+        );
+        object.insert("dependence".to_owned(), dependence);
         object.insert("random_draws".to_owned(), json!(random_draws));
         object.insert(
             "random_draws_requested".to_owned(),
             json!(args.random_draws),
         );
+        insert_random_metadata(object, effect.random_summary);
         if random_draws != args.random_draws
             && let Some(limitations) = object.get_mut("limitations").and_then(Value::as_array_mut)
         {
@@ -575,6 +620,7 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
 
 struct BundleData {
     name: String,
+    instrument: String,
     entries: Vec<Entry>,
     all_entries: Vec<Entry>,
 }
@@ -773,9 +819,10 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
             .and_then(|(conditional, baseline)| {
                 (baseline.abs() > f64::EPSILON).then_some(conditional / baseline)
             });
-        let random_p = random_p(
+        let random_summary = random_summary(
             entries,
             all,
+            claim.horizon,
             seed,
             draws,
             claim.expected_direction == "decrease",
@@ -818,8 +865,9 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
             top_bottom_ratio_lcb: None,
             monotonicity: None,
             coverage,
-            random_p,
-            lcb_method: Some("cluster_contrast"),
+            random_p: random_summary.map(|summary| summary.p),
+            random_summary,
+            lcb_method: Some("hac_bartlett"),
         };
     }
     let values: Vec<f64> = entries.iter().map(|entry| entry.value).collect();
@@ -830,8 +878,9 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
         let (rank_ic_lcb, top_bottom_ratio_lcb) =
             risk_lcbs(entries, claim.horizon, seed, draws, 0.025);
         let monotonicity = quintile_monotonicity(entries);
-        let random_p = non_event_random_p(
+        let random_summary = non_event_random_summary(
             entries,
+            claim.horizon,
             seed,
             draws,
             claim.expected_direction == "decrease",
@@ -848,8 +897,9 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
             top_bottom_ratio_lcb,
             monotonicity,
             coverage,
-            random_p,
-            lcb_method: Some("cluster_bootstrap"),
+            random_p: random_summary.map(|summary| summary.p),
+            random_summary,
+            lcb_method: Some("moving_block_bootstrap"),
         };
     }
     let mut sorted = entries.to_vec();
@@ -877,8 +927,9 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
         .zip(contrast_se(&high_refs, &low_refs, claim.horizon))
         .map(|(value, se)| (Some(value - 1.96 * se), Some(value + 1.96 * se)))
         .unwrap_or((None, None));
-    let random_p = non_event_random_p(
+    let random_summary = non_event_random_summary(
         entries,
+        claim.horizon,
         seed,
         draws,
         claim.expected_direction == "decrease",
@@ -895,8 +946,9 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
         top_bottom_ratio_lcb: None,
         monotonicity: None,
         coverage,
-        random_p,
-        lcb_method: Some("cluster_contrast"),
+        random_p: random_summary.map(|summary| summary.p),
+        random_summary,
+        lcb_method: Some("hac_bartlett"),
     }
 }
 
@@ -916,14 +968,16 @@ fn event_code(registry: &Path, id: &str) -> Result<u64, String> {
 mod claim_loader;
 mod direction;
 mod interaction;
+mod metadata;
 mod outcomes;
 mod output;
 mod readers;
+mod replication;
 mod state;
 mod stats;
 mod verdict;
 
-use readers::{read_csv, read_readings};
+use readers::{bundle_instrument, read_csv, read_readings};
 use state::{StateFilter, validate_state_filter};
 use verdict::{corrected_contrast_bounds, risk_stability, verdict_for, verdict_for_campaign};
 

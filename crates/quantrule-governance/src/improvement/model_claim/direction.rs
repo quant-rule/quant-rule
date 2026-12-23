@@ -104,7 +104,19 @@ pub(super) fn evaluate(claim: &Claim, args: &Args) -> Result<Value, String> {
         "controls": {
             "random_p": metrics["random_p"],
             "shuffle_p": metrics["shuffle_p"],
-            "back_lag_lift": metrics["back_lag_lift"]
+            "random_valid_draws": metrics["random_valid_draws"],
+            "random_exceedances": metrics["random_exceedances"],
+            "random_min_attainable_p": metrics["random_min_attainable_p"],
+            "random_at_resolution_boundary": metrics["random_at_resolution_boundary"],
+            "shuffle_valid_draws": metrics["shuffle_valid_draws"],
+            "shuffle_exceedances": metrics["shuffle_exceedances"],
+            "shuffle_min_attainable_p": metrics["shuffle_min_attainable_p"],
+            "shuffle_at_resolution_boundary": metrics["shuffle_at_resolution_boundary"],
+            "back_lag_lift": metrics["back_lag_lift"],
+            "random_draws": result["random_draws"],
+            "random_draws_requested": result["random_draws_requested"],
+            "shuffle_draws": result["shuffle_draws"],
+            "shuffle_draws_requested": result["shuffle_draws_requested"]
         },
         "instruments": metrics["instruments"],
         "folds": metrics["folds"],
