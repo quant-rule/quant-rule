@@ -1,6 +1,6 @@
 # 22. CLI Visual Guide
 
-- Status: Current in v2.5.0
+- Status: Current in v2.5.1
 - Audience: operator or agent reading the shell
 - Scope: the shared layout, semantic colour, glyphs, views, next actions, and flags
 - Cross-interface contract: [`docs/design.md`](../design.md)

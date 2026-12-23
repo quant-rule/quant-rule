@@ -13,10 +13,20 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v2.5.0`. See
+> and records the version it was prepared as. The current tag is `v2.5.1`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
+
+## [2.5.1] - 2026-12-23
+
+### Fixed
+
+- Release workflow GLIBC compatibility: the `release-binaries` CI job is pinned to `ubuntu-24.04` so binaries require glibc no newer than the pinned Debian trixie-slim runtime's GLIBC 2.41. `v2.5.0` is withdrawn because its immutable tag's release workflow failed the composed suite with `GLIBC_2.43` missing; `v2.5.1` supersedes it with the same product scope and this compatibility fix.
+
+### Changed
+
+- The workspace, web package, client contract, generated contract hash, and model-service version-string oracle advance to `2.5.1`; `model:price-core@2026-12-13` and `MODEL-2026-12-15-01` remain frozen.
 
 ## [2.5.0] - 2026-12-23
 

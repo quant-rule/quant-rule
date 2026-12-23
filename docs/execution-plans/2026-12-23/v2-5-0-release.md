@@ -1,7 +1,13 @@
 # v2.5.0 Release — Document Export/Email Sharing and Evaluator Statistical-Validity Remediation
 
+> Superseded: release workflow runs `51409140916` (push) and `51410657585`
+> (recovery dispatch) failed on immutable tag `v2.5.0` because release binaries
+> built on `ubuntu-latest` required GLIBC 2.43 while Debian trixie-slim runtime
+> provides GLIBC 2.41. The tag was retained and superseded by
+> [`v2.5.1`](v2-5-1-release.md).
+
 - Date: 2026-12-23 (UTC)
-- Status: In Progress
+- Status: Superseded
 - Approved: Human instruction `aproved proceed then if everyhgreen tag it as the next minor release` (2026-12-23 UTC) authorizing the next minor release after the assessment-closure record was completed
 - Claim type: Behaviour Claim
 - Workflow: [Release & Operations](../../workflows/release-operations.md) + [Execution Plan](../../workflows/execution-plan.md)
@@ -53,10 +59,10 @@ Cut the next minor release `v2.5.0` from `main` containing all `Unreleased` chan
 | R-02 | Version alignment | Workspace/web/contract/generated artifacts/oracle agree on `2.5.0`; lockfile updated | `contract generate --write`; `contract check`; focused model-service oracle test; `cargo check --workspace` | All agree; tests pass | `contract generate --write` updated generated contract artifacts; `contract check` returned 111 commands, 161 views, 50 errors; focused oracle test passed 8/8 with `sha256:864769c030c3da5babeb6fff2b8fa23eca4074745066e5a7911068901dfd3ccb`; `Cargo.lock` updated to 2.5.0 | Pass | OpenCode sequential same-agent reviewer | 2026-12-23 |  |
 | R-03 | Release records | `CHANGELOG.md` has `## [2.5.0] - 2026-12-23`; release note/index/map resolve; living markers equal `2.5.0` | `release note --tag v2.5.0`; `check --all`; `check --checker current-release`; `git diff --check` | `governance check ok`; note resolves; all markers current | `release note --tag v2.5.0` resolved `docs/releases/2026-12-23/v2.5.0.md`; `check --all` and `check --checker current-release` returned `governance check ok`; `cargo fmt --all -- --check` and `git diff --check` clean | Pass | OpenCode sequential same-agent reviewer | 2026-12-23 |  |
 | R-04 | Full gate | Workspace gate passes on release branch | `tools/gate.sh` | `gate passed: full` | `tools/gate.sh` returned `gate passed: full` with worktree-local `target/gate`: fmt, workspace clippy `-D warnings`, workspace tests, rustdoc `-D warnings`, governance `check --all` ok, svelte-check 0 errors/0 warnings, 364 web tests passed, Vite build succeeded | Pass | OpenCode sequential same-agent reviewer | 2026-12-23 |  |
-| R-05 | Release PR | PR opens, CI green, merges to `main` | GitHub PR/CI | Merged | Pending | Pending | Reviewer |  |  |
-| R-06 | Tag and workflow | Annotated `v2.5.0` tag on `main`; Release workflow succeeds | `git tag`; GitHub Release workflow | Annotated tag on main; workflow success; evidence returned | Pending | Pending | Reviewer |  |  |
-| R-07 | Released evidence | Release note `Released` with commit, image digest, SBOM/CVE hashes, workflow run; evidence update merged | release note read; `check --all`; GitHub release view | Recorded and merged | Pending | Pending | Reviewer |  |  |
-| R-08 | Cleanup | Release worktrees and local/remote branches removed; main clean | `qr-governance worktree check`; `git worktree list`; `git branch -a`; `git status` | Clean; branches removed | Pending | Pending | Reviewer |  |  |
+| R-05 | Release PR | PR opens, CI green, merges to `main` | GitHub PR/CI | Merged | PR #1833 opened, CI green, merged as `3e0ff417`; main CI run `51407294305` green | Pass | OpenCode sequential same-agent reviewer | 2026-12-23 |  |
+| R-06 | Tag and workflow | Annotated `v2.5.0` tag on `main`; Release workflow succeeds | `git tag`; GitHub Release workflow | Annotated tag on main; workflow success; evidence returned | Tag pushed at `3e0ff417`; runs `51409140916` and recovery `51410657585` failed composed suite on GLIBC 2.43 vs runtime GLIBC 2.41; no image or release published | Fail | OpenCode sequential same-agent verifier | 2026-12-23 | Superseded by v2.5.1 |
+| R-07 | Released evidence | Release note `Released` with commit, image digest, SBOM/CVE hashes, workflow run; evidence update merged | release note read; `check --all`; GitHub release view | Recorded and merged | Blocked: no image/SBOM/CVE/release produced; note marked Withdrawn; v2.5.1 carries released evidence | Blocked | OpenCode sequential same-agent verifier | 2026-12-23 |  |
+| R-08 | Cleanup | Release worktrees and local/remote branches removed; main clean | `qr-governance worktree check`; `git worktree list`; `git branch -a`; `git status` | Clean; branches removed | Superseded-release cleanup occurs with v2.5.1 closure; v2.5.0 tag remains immutable | Pending | Reviewer |  | Pending v2.5.1 closure |
 
 ## 6. Risks and recovery
 
@@ -72,3 +78,9 @@ Cut the next minor release `v2.5.0` from `main` containing all `Unreleased` chan
 - The release note does not resolve, version drift remains, or a Critical/Major finding is open on the changed path.
 - The tag workflow fails after pushing the immutable tag; report and stop rather than moving/deleting/reusing it.
 - Any request to accept a claim/baseline, modify model behavior, or deploy production appears.
+
+## Outcome and supersession
+
+- PR #1833 merged to `main` at `3e0ff417` after full local gate, PR CI, and main CI (`51407294305`) passed; annotated tag `v2.5.0` was created and pushed.
+- Release workflow runs `51409140916` and manual recovery `51410657585` failed at the composed suite; local reproduction showed `qr-simulation: /lib/x86_64-linux-gnu/libm.so.6: version 'GLIBC_2.43' not found (required by qr-simulation)`, while `debian:trixie-slim` provides GLIBC 2.41. No image or GitHub release was published.
+- The immutable tag and note remain; the note is `Withdrawn; superseded by v2.5.1`. `v2.5.1` pins the release-binary CI job to `ubuntu-24.04` and carries the same product scope.
