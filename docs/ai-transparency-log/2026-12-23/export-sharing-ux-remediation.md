@@ -51,3 +51,10 @@ Close the verified gaps from the merged 2026-12-22 export/sharing refinement: un
 - Sequential same-agent implementation and review passes were used; no independent-agent review is claimed.
 - Worktree and branch are retained pending human review/acceptance and merge; no push, PR, merge, release, deployment, or tag was created. `worktree check` reports generated local artifacts (`.dev/`, `apps/web/dist/`, `apps/web/node_modules/`, `apps/web/test-results/`, `pki/`, `secrets/`) and no Docker containers running; cleanup must follow merge as required.
 - Disposable local dev stack volumes for `quantrule` and `quantrule-accounts` were reset due to stale credential mismatch; stacks are stopped.
+
+## Closure (2026-12-23)
+
+- PR #1828 merged to main at `5666f6b982313da5484daa464fd1af115e8a8461` after remote CI passed (plan_and_check, web, web-cross-browser, web-e2e, Gate; sync passed).
+- Human instruction `aprove proceed` accepted the verified result and authorized merge.
+- Task worktree generated local blockers were removed; `qr-governance worktree check` reported `status: clean`, `blockers: []`, no containers; worktree and local/remote branch `fix/export-sharing-ux-remediation` were removed. No issue or board item existed.
+- This closure update is recorded on main; plan status `Verified` with every verification row `Pass`.
