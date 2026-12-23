@@ -22,11 +22,11 @@ use tower::ServiceExt;
 /// audit remediation adds `core_total`, `extended_total`, `extended_by_type`,
 /// and `extended_by_source` to the report event block, moving the object to
 /// 67,583 bytes without changing a reading or event value. The `2.0.1` through
-/// `2.0.7`, `2.2.0`, `2.2.1`, `2.3.0`, `2.4.0`, and `2.4.1` version strings
-/// move the hash without changing the bytes or any reading/event/report value.
-/// The earlier `1.6.0`–`2.0.4` oracle hashes are recorded in Git history.
+/// `2.0.7`, `2.2.0`, `2.2.1`, `2.3.0`, `2.4.0`, `2.4.1`, and `2.5.0` version
+/// strings move the hash without changing the bytes or any reading/event/report
+/// value. The earlier `1.6.0`–`2.0.4` oracle hashes are recorded in Git history.
 const BASELINE_SHA256: &str =
-    "sha256:bf5b4fcad75dc38e2aeb4d296b70c0f39e00acd69a1b16292a32b957d13b3906";
+    "sha256:864769c030c3da5babeb6fff2b8fa23eca4074745066e5a7911068901dfd3ccb";
 const BASELINE_BYTES: u64 = 67_583;
 
 async fn compute(

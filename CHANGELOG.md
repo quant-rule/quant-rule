@@ -13,10 +13,12 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v2.4.1`. See
+> and records the version it was prepared as. The current tag is `v2.5.0`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
+
+## [2.5.0] - 2026-12-23
 
 ### Added
 
@@ -38,6 +40,8 @@ history is in Git and the pull requests.
 - Print styling hides chrome, navigation, controls, forms, and transient banners, shows surface print headers, avoids splitting tables/figures/rows, repeats table headers, and switches chart tokens to a light high-contrast palette; Print is browser-native and never a PDF renderer.
 - Report email now attaches the server run-report PDF first, then config files sorted by name, then run artifacts, and adds a mandatory deterministic `delivery-manifest.json` (`quantrule.email-delivery-manifest/v1`) when any candidate is omitted. Encoded MIME size is checked through the transport's own builder against the 10 MiB cap; the PDF and needed manifest fail closed, omitted candidates carry explicit reasons (`message_cap`, `unavailable`, `hash_mismatch`), and receipts keep `sent`/`reason` while adding `message_bytes` and typed `attachments`. `sent` now explicitly documents configured transport acceptance, not delivery or read; failed notifications omit the PDF with a body note; research decision emails stay text-only; non-2xx error envelopes and idempotency are unchanged and no `relay_accepted` field was added.
 - Updates the report-email notes, client/API/manual documentation, ADR-2026-12-22-01, execution plan, and AI transparency log; canonical run records and digests are unchanged.
+
+- The workspace, web package, client contract, generated contract hash, and model-service version-string oracle advance to `2.5.0`; `model:price-core@2026-12-13` and `MODEL-2026-12-15-01` remain frozen.
 
 ### Fixed
 

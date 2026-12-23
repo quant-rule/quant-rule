@@ -1,7 +1,7 @@
 # Tutorial — Verify Determinism
 
 - Date: 2026-11-12
-- Status: Current in v2.4.1
+- Status: Current in v2.5.0
 - Audience: reviewer
 - Related: [`ADR-2026-11-12-07`](../../adr/2026-11-12/07-canonical-digest-and-claim-boundary.md)
 
