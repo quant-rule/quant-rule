@@ -63,42 +63,29 @@
   }
 </script>
 
-{#if testId === "research-export-pdf"}
-  <button
-    type="button"
-    class="primary"
-    data-testid="research-export-pdf"
-    onclick={() => void download()}
-    disabled={busy || disabled}
-  >{busy ? "Downloading…" : "Download PDF"}</button>
-{:else if testId === "simulation-export-pdf"}
-  <button
-    type="button"
-    class="primary"
-    data-testid="simulation-export-pdf"
-    onclick={() => void download()}
-    disabled={busy || disabled}
-  >{busy ? "Downloading…" : "Download PDF"}</button>
-{:else if testId === "run-report-pdf"}
-  <button
-    type="button"
-    class="primary"
-    data-testid="run-report-pdf"
-    onclick={() => void download()}
-    disabled={busy || disabled}
-  >{busy ? "Downloading…" : "Download PDF"}</button>
-{:else}
-  <button
-    type="button"
-    class="primary"
-    onclick={() => void download()}
-    disabled={busy || disabled}
-  >{busy ? "Downloading…" : "Download PDF"}</button>
-{/if}
+<div class="export-action">
+  {#if testId === "research-export-pdf"}
+    <button type="button" class="primary document-primary" data-testid="research-export-pdf" onclick={() => void download()} disabled={busy || disabled}>{busy ? "Downloading…" : "Download PDF"}</button>
+  {:else if testId === "simulation-export-pdf"}
+    <button type="button" class="primary document-primary" data-testid="simulation-export-pdf" onclick={() => void download()} disabled={busy || disabled}>{busy ? "Downloading…" : "Download PDF"}</button>
+  {:else if testId === "run-report-pdf"}
+    <button type="button" class="primary document-primary" data-testid="run-report-pdf" onclick={() => void download()} disabled={busy || disabled}>{busy ? "Downloading…" : "Download PDF"}</button>
+  {:else}
+    <button type="button" class="primary document-primary" data-testid={testId} onclick={() => void download()} disabled={busy || disabled}>{busy ? "Downloading…" : "Download PDF"}</button>
+  {/if}
+  <span class="muted xs export-support">Server-generated, integrity verified</span>
+</div>
 
 {#if error}
   <div class="notice error export-error" role="alert" data-testid={errorTestId}>
     <strong>PDF not saved.</strong> {error}
+    <button
+      type="button"
+      class="secondary export-retry"
+      data-testid={`${testId}-retry`}
+      onclick={() => void download()}
+      disabled={busy || disabled}
+    >Try again</button>
   </div>
 {/if}
 
@@ -109,13 +96,25 @@
 {/if}
 
 <style>
+  .export-action {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .document-primary {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-base);
+  }
   .export-error {
     flex: 1 0 100%;
     margin-top: var(--space-2);
   }
-  .receipt-wrap {
-    flex: 1 0 100%;
+  .export-retry {
     margin-top: var(--space-2);
-    max-width: 58rem;
+  }
+  .receipt-wrap {
+    margin-top: var(--space-1);
+    min-width: 0;
   }
 </style>

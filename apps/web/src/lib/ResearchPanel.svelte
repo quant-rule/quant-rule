@@ -339,7 +339,7 @@
 </script>
 
 <section class="research stack">
-  <header class="intro">
+  <header class="intro" class:no-print={view.comparison !== null}>
     <div>
       <h2>Research</h2>
       <PanelGuide panel="research" />
@@ -354,7 +354,7 @@
     <p class="notice error" role="alert">{errorText(view.error)}</p>
   {/if}
 
-  <div class="rules">
+  <div class="rules" class:no-print={view.comparison !== null}>
     <p class="rule">
       An improvement run is a coupled pipeline run. The config must carry a
       strategy; a model-tier improvement run still freezes strategy and
@@ -372,7 +372,7 @@
     </p>
   </div>
 
-  <section class="card workflow" data-testid="research-create">
+  <section class="card workflow" class:no-print={view.comparison !== null} data-testid="research-create">
     <ResearchStepper
       {step}
       steps={STEPS}
@@ -442,7 +442,7 @@
     </div>
   </section>
 
-  <section class="card list-card">
+  <section class="card list-card" class:no-print={view.comparison !== null}>
     <div class="row">
       <h3>Improvement runs</h3>
       <span class="spacer"></span>
@@ -455,28 +455,30 @@
 
   {#if view.detail}
     <article class="card detail-card" data-testid="research-detail">
-      <ResearchRunDetail
-        detail={view.detail}
-        summary={selectedSummary}
-        baselines={view.baselines}
-        archiving={view.archiving}
-        erasing={view.erasing}
-        onArchive={requestArchive}
-        onErase={() => void eraseSelected()}
-        onStep={selectStep}
-      />
+      <div class:no-print={view.comparison !== null}>
+        <ResearchRunDetail
+          detail={view.detail}
+          summary={selectedSummary}
+          baselines={view.baselines}
+          archiving={view.archiving}
+          erasing={view.erasing}
+          onArchive={requestArchive}
+          onErase={() => void eraseSelected()}
+          onStep={selectStep}
+        />
+      </div>
       {#if view.comparison}
         <div data-testid="research-compare">
           <ResearchComparison comparison={view.comparison} />
         </div>
       {/if}
-      <div data-testid="research-decide">
+      <div data-testid="research-decide" class:no-print={view.comparison !== null}>
         <ResearchDecision detail={view.detail} />
       </div>
     </article>
   {/if}
 
-  <div class="grid two registries">
+  <div class="grid two registries" class:no-print={view.comparison !== null}>
     <section class="card">
       <h3>Accepted baselines</h3>
       <div data-testid="baseline-table">

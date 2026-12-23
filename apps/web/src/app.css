@@ -482,8 +482,8 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
     print-color-adjust: exact;
   }
   .masthead, .topbar, .sidebar, .primary-tabs, .screen-tabs, nav,
-  .toasts, .reconnect, .no-print, dialog, [role="dialog"],
-  button, form, input, select, textarea {
+  .toasts, .reconnect, .no-print, .action-groups, .document-output,
+  dialog, [role="dialog"], button, form, input, select, textarea {
     display: none !important;
   }
   .app { display: block; }
@@ -514,7 +514,7 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
   @page { margin: 14mm; }
 }
 
-/* Export and share action hierarchy shared by document surfaces. */
+/* Export and email action hierarchy shared by document surfaces. */
 .action-groups {
   display: grid;
   gap: var(--space-2);
@@ -522,14 +522,59 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
   background: var(--surface-raised);
   padding: var(--space-2) var(--space-3);
 }
-.action-group {
+.document-output-slot {
   display: grid;
-  gap: var(--space-1);
   min-width: 0;
 }
+.document-output {
+  display: grid;
+  gap: var(--space-3);
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  padding: var(--space-4);
+}
+.document-output-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--space-3);
+}
+.document-output-head > div {
+  display: grid;
+  gap: var(--space-1);
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.document-output-head h4 {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.document-output-head p {
+  max-width: 72ch;
+}
+.document-output-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.action-group {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  align-content: start;
+}
 .action-group + .action-group {
-  border-top: 1px solid var(--line);
-  padding-top: var(--space-2);
+  border-top: 0;
+  padding-top: 0;
+}
+.document-output .action-group + .action-group {
+  border-left: 1px solid var(--line);
+  padding-left: var(--space-4);
 }
 .action-group-label {
   color: var(--muted);
@@ -544,4 +589,35 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
 .action-group p {
   margin: 0;
   max-width: 72ch;
+}
+.secondary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.secondary-actions button {
+  flex: 1 1 5.5rem;
+  min-height: 2.75rem;
+}
+@media (max-width: 64rem) {
+  .document-output-grid {
+    grid-template-columns: 1fr;
+  }
+  .document-output .action-group + .action-group {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding-left: 0;
+    padding-top: var(--space-3);
+  }
+}
+@media (max-width: 32rem) {
+  .document-output {
+    padding: var(--space-3);
+  }
+  .document-output-head {
+    flex-direction: column;
+  }
+  .secondary-actions button {
+    flex: 1 1 100%;
+  }
 }

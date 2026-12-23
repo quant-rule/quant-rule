@@ -3,7 +3,7 @@
   import Dialog from "./Dialog.svelte";
   import EmailAttachmentTable from "./EmailAttachmentTable.svelte";
   import { exactBytes } from "./emailLabels";
-  import type { ReportEmailPreview } from "./reportEmail";
+  import type { EmailDocumentKind, ReportEmailPreview } from "./reportEmail";
 
   let {
     preview,
@@ -18,15 +18,28 @@
     onClose: () => void;
     onSend: () => void;
   } = $props();
+
+  const documentLabel: Record<EmailDocumentKind, string> = {
+    run_report: "Run report",
+    research_comparison: "Research comparison",
+    simulation_review: "Simulation review",
+  };
 </script>
 
 <Dialog
   open={preview !== null}
-  title="Preview email — not sent"
+  title="Email preview"
+  titleBadge="Not sent"
+  size="wide"
   {onClose}
   {testId}
 >
   {#if preview}
+    <div class="preview-context">
+      <span class="muted xs">Document</span>
+      <span class="small">{documentLabel[preview.document_kind]}</span>
+      <span class="mono muted xs">{preview.baseline_id ? `${preview.source_id} · ${preview.baseline_id}` : preview.source_id}</span>
+    </div>
     <dl class="meta-grid">
       <div>
         <dt>Recipient</dt>
@@ -34,7 +47,7 @@
       </div>
       <div>
         <dt>Subject</dt>
-        <dd data-testid="email-preview-subject">{preview.subject}</dd>
+        <dd class="preview-subject" data-testid="email-preview-subject">{preview.subject}</dd>
       </div>
     </dl>
     <EmailAttachmentTable
@@ -43,9 +56,11 @@
       countTestId="email-preview-attachment-counts"
       tableTestId="email-preview-attachment-table"
     />
-    <p class="mono small" data-testid="email-preview-size">
-      Encoded message size: {exactBytes(preview.message_bytes)} / 10 MiB cap
-    </p>
+    <div class="message-size" data-testid="email-preview-size">
+      <span class="small muted">Message size</span>
+      <strong class="mono">{exactBytes(preview.message_bytes)}</strong>
+      <span class="small muted">of 10 MiB maximum</span>
+    </div>
     {#if preview.already_sent}
       <div class="notice warn" role="status" data-testid="email-preview-already-sent">
         An earlier request for this document was already accepted. Sending again will not
@@ -57,8 +72,9 @@
       <pre>{preview.body_text}</pre>
     </details>
     <p class="muted xs">
-      This preview uses the server attachment planner. It has not created a send claim,
-      changed email history, or dispatched a message.
+      Preview only. No send claim, email history entry, or message dispatch has occurred.
+      Sending re-plans on the server using the same ownership, verified-email,
+      mail-configuration, and attachment rules.
     </p>
   {/if}
   {#snippet footer()}
@@ -74,6 +90,13 @@
 </Dialog>
 
 <style>
+  .preview-context {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: baseline;
+    min-width: 0;
+  }
   .meta-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -85,6 +108,9 @@
     gap: 2px;
     min-width: 0;
   }
+  .preview-subject {
+    overflow-wrap: anywhere;
+  }
   dt {
     color: var(--muted);
     font-size: var(--text-xs);
@@ -92,6 +118,29 @@
   dd {
     margin: 0;
     overflow-wrap: anywhere;
+  }
+  .message-size {
+    border: 1px solid var(--line);
+    background: var(--surface-sunken);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: baseline;
+    padding: var(--space-2) var(--space-3);
+  }
+  .message-size strong {
+    font-size: var(--text-lg);
+  }
+  details {
+    border-top: 1px solid var(--line);
+    padding-top: var(--space-1);
+  }
+  summary {
+    cursor: pointer;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
   }
   pre {
     white-space: pre-wrap;

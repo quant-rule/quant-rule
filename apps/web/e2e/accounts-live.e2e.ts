@@ -64,3 +64,81 @@ test("two browser contexts keep Alice and Bob in their own profiles", async ({
     await bobContext.close();
   }
 });
+
+interface MailpitMessage {
+  ID: string;
+  Subject?: string;
+  To?: Array<{ Address: string }>;
+}
+
+async function messagesFor(
+  request: APIRequestContext,
+  email: string,
+): Promise<MailpitMessage[]> {
+  const listing = await request.get(`${mailpit}/api/v1/messages?limit=200`);
+  const body = (await listing.json()) as { messages?: MailpitMessage[] };
+  return (body.messages ?? []).filter((row) =>
+    row.To?.some((to) => to.Address === email),
+  );
+}
+
+test("Alice previews, sends, and repeats a run-report email through Mailpit", async ({
+  page,
+  request,
+}) => {
+  test.skip(!enabled, "set QR_E2E_ACCOUNTS=1 and run make accounts-seed ARGS=--with-runs");
+  test.setTimeout(120_000);
+  await signIn(page, request, "alice@quantrule.test");
+  await page.goto(`${baseURL}/#/runs`);
+  await expect(page.getByTestId("run-table")).toBeVisible();
+  const open = page.getByRole("button", { name: /^Open sha256:/ }).first();
+  await expect(open).toBeVisible();
+  await open.click();
+  await page.getByTestId("run-report-open").click();
+  await expect(page.getByTestId("run-report")).toBeVisible();
+  await expect(page.getByTestId("report-email-recipient")).toHaveText("alice@quantrule.test");
+
+  await page.getByTestId("run-email-preview").click();
+  const dialog = page.getByTestId("report-email-preview-dialog");
+  await expect(dialog).toBeVisible();
+  await expect(page.getByTestId("email-preview-recipient")).toHaveText("alice@quantrule.test");
+  await expect(page.getByTestId("email-preview-attachments")).toContainText("run-report.pdf");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+
+  const before = (await messagesFor(request, "alice@quantrule.test")).length;
+  await page.getByTestId("report-email").getByRole("button", { name: "Email report to me" }).click();
+  await expect(page.getByTestId("report-email-status")).toContainText(
+    "Accepted by the mail transport for alice@quantrule.test",
+  );
+  await expect(page.getByTestId("report-email-attachment-table")).toContainText("run-report.pdf");
+
+  let sentId: string | null = null;
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    const messages = await messagesFor(request, "alice@quantrule.test");
+    if (messages.length > before) {
+      sentId = messages[messages.length - 1]!.ID;
+      break;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  expect(sentId, "Mailpit received the document email").not.toBeNull();
+  const detail = await request.get(`${mailpit}/api/v1/message/${sentId}`);
+  const message = (await detail.json()) as {
+    Subject?: string;
+    Attachments?: Array<{ FileName?: string; ContentType?: string }>;
+  };
+  expect(message.Subject ?? "").toContain("QuantRule run");
+  expect(
+    (message.Attachments ?? []).some(
+      (item) => item.FileName === "run-report.pdf" && item.ContentType === "application/pdf",
+    ),
+  ).toBe(true);
+  const countAfterSend = (await messagesFor(request, "alice@quantrule.test")).length;
+
+  await page.getByTestId("report-email").getByRole("button", { name: "Email report to me" }).click();
+  await expect(page.getByTestId("report-email-status")).toContainText(
+    "Already accepted; no new message sent to alice@quantrule.test",
+  );
+  await page.waitForTimeout(500);
+  expect((await messagesFor(request, "alice@quantrule.test")).length).toBe(countAfterSend);
+});

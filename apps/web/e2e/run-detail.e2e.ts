@@ -607,7 +607,8 @@ test("previews the email before sending it", async ({ page }) => {
   await page.getByTestId("run-email-preview").click();
   const dialog = page.getByTestId("report-email-preview-dialog");
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText("Preview email — not sent");
+  await expect(dialog).toContainText("Email preview");
+  await expect(dialog).toContainText("Not sent");
   await expect(page.getByTestId("email-preview-recipient")).toHaveText("operator@quantrule.test");
   await expect(page.getByTestId("email-preview-attachment-counts")).toHaveText(
     "1 included · 1 omitted · 2 considered",

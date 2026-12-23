@@ -11,6 +11,8 @@
   let {
     open,
     title,
+    titleBadge = null,
+    size = "default",
     onClose,
     children,
     footer,
@@ -18,6 +20,8 @@
   }: {
     open: boolean;
     title: string;
+    titleBadge?: string | null;
+    size?: "default" | "wide";
     onClose: () => void;
     children?: Snippet;
     footer?: Snippet;
@@ -40,6 +44,7 @@
 
 <dialog
   bind:this={dialog}
+  class:wide={size === "wide"}
   data-testid={testId}
   aria-labelledby="dialog-title"
   oncancel={(event) => {
@@ -52,6 +57,9 @@
 >
   <header class="section-head">
     <h3 id="dialog-title">{title}</h3>
+    {#if titleBadge !== null}
+      <span class="badge warn dialog-badge" data-testid="dialog-title-badge">{titleBadge}</span>
+    {/if}
     <span class="spacer"></span>
     <button type="button" class="ghost" onclick={dismiss} aria-label="Close dialog">Close</button>
   </header>
@@ -71,16 +79,65 @@
     color: var(--text);
     padding: var(--space-5);
     width: min(36rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
     box-shadow: var(--shadow-3);
+  }
+
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  dialog.wide {
+    width: min(50rem, calc(100vw - 2rem));
+    padding: 0;
+  }
+
+  dialog.wide > header {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--line);
+    flex: 0 0 auto;
+  }
+
+  dialog.wide > .body {
+    padding: var(--space-4);
+    overflow: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+
+  dialog.wide > footer {
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--line);
+    background: var(--panel);
+    flex: 0 0 auto;
   }
 
   dialog::backdrop {
     background: var(--scrim);
   }
 
+  .dialog-badge {
+    margin-left: var(--space-2);
+  }
+
   .body {
     display: grid;
     gap: var(--space-3);
     padding: var(--space-3) 0;
+    min-height: 0;
+  }
+
+  @media (max-width: 42rem) {
+    dialog.wide {
+      width: calc(100vw - 1rem);
+      max-height: calc(100dvh - 1rem);
+    }
+    dialog.wide > header,
+    dialog.wide > .body,
+    dialog.wide > footer {
+      padding-left: var(--space-3);
+      padding-right: var(--space-3);
+    }
   }
 </style>

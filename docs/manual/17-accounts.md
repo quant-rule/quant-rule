@@ -100,7 +100,7 @@ the email log and retried up to five attempts; a claim older than ten minutes
 is reclaimed after a gateway restart. A retry after the relay accepted a
 message can duplicate one email; the unique log and five-attempt cap bound the
 window. Every document has a read-only preview operation (`run email preview`,
-`research email preview`, `simulation email preview`; browser **Preview email**)
+`research email preview`, `simulation email preview`; browser **Preview email** in the **Email a copy** group)
 that uses the same attachment planner and ownership/mail checks without creating
 a claim, writing the email log, or sending. It is not a delivery guarantee; the
 send receipt is authoritative.
