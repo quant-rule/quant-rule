@@ -1,13 +1,13 @@
 # Evaluator Statistical Validity Remediation
 
 - Date: 2026-12-23 (UTC)
-- Status: In Progress — implementation and local verification complete; pending human review, PR/merge, and verifier closure
+- Status: Verified — PR #1830 merged; sequential same-agent verifier closure and cleanup complete
 - Approved: Human approval of the plan and decisions D1-D9, 2026-12-23 (UTC)
 - Claim type: Behaviour Claim
 - Issue: none assigned; plan-tracked under descriptive slug `evaluator-statistical-validity-remediation`
 - AI log: [`docs/ai-transparency-log/2026-12-23/evaluator-statistical-validity-remediation.md`](../../ai-transparency-log/2026-12-23/evaluator-statistical-validity-remediation.md)
 - Workflow: [Audit Workflow](../../workflows/audit-workflow.md) + [Execution Plan](../../workflows/execution-plan.md)
-- Source audit: [`docs/audits/2026-12-23/evaluator-statistical-validity-audit.md`](../../audits/2026-12-23/evaluator-statistical-validity-audit.md) (`Published`; findings `In progress`)
+- Source audit: [`docs/audits/2026-12-23/evaluator-statistical-validity-audit.md`](../../audits/2026-12-23/evaluator-statistical-validity-audit.md) (`Published`; findings `Verified`)
 - Source diagnosis: [`ASSESS-2026-12-23-01`](../../assessments/2026-12-23/diagnosis/ASSESS-2026-12-23-01.md)
 - Baseline: `43813992e42d47cdb76b40784b0f371c40097849` on `main`
 - Quant roles: Quant Researcher (methodology), Quant Developer (implementation), Quant Validator (independent reproduction)
@@ -46,9 +46,10 @@ attempt to turn any failed or positive exploratory premise into a baseline.
 - Execution update (2026-12-23): the approved implementation and local
   sequential same-agent verification are complete in the task worktree and
   recorded in the validation report
-  [`evaluator-statistical-validity-validation.md`](../../reports/2026-12-23/evaluator-statistical-validity-validation.md);
-  findings are `In progress`, not `Fixed` or `Verified`, until merge and
-  independent verifier closure.
+  [`evaluator-statistical-validity-validation.md`](../../reports/2026-12-23/evaluator-statistical-validity-validation.md).
+  Closure update: PR #1830 merged to `main` at `4553223f` after remote CI
+  passed; findings moved to `Verified` in a sequential same-agent Improvement
+  Verifier pass (not independent), and task worktree cleanup was completed.
 
 ## 3. Scope
 
@@ -249,10 +250,9 @@ Stop and request human direction when:
 | V17 | P5 — changelog/AI log | Unreleased changelog entry or no-entry reason; AI transparency log updated | `CHANGELOG.md`, AI log | Accurate entry/reason; log complete | Unreleased Fixed entry added; AI log updated with implementation and sequential validator passes | Pass | OpenCode sequential self-check | 2026-12-23 | Append-only log |
 | V18 | P6 — Quant Validator | Independent reproduction record covers all seven findings and synthetic matrix | Quant Validator validation report | Present; all findings mapped; independence/sequential limitation disclosed | `docs/reports/2026-12-23/evaluator-statistical-validity-validation.md` present; sequential same-agent; independence limitation disclosed | Pass | OpenCode sequential self-check | 2026-12-23 | Not independent |
 | V19 | P6 — gate | Targeted/workspace tests, fmt, clippy, rustdoc, `tools/gate.sh`, `check --all` pass | Commands listed in §8 | All pass; no test weakening/skips | `tools/gate.sh` -> `gate passed: full`; `qr-governance check --all` -> `governance check ok`; model_claim 58, model_prediction 23, governance lib 461 passed; fmt/clippy/rustdoc clean; web 364 tests passed | Pass | OpenCode sequential self-check | 2026-12-23 | Sequential same-agent; not independent |
-| V20 | P6-P7 — review/merge | PR reviewed, merged after human authorization; findings `Fixed`; verifier checks closure | PR, audit table, verification record | Merged authoritatively; findings `Fixed`/`Verified`; no unrelated diff | Not performed: commit/PR/merge/verifier require separate human authorization | Pending | Reviewer |  | Findings remain `In progress` |
-| V21 | P7 — cleanup | Worktree and local/remote task branches removed after acceptance; plan `Verified` | `qr-governance worktree check`; `git worktree list`; `git branch -a` | Clean; plan Verified | Not performed until merge/acceptance; worktree remains uncommitted for human review | Pending | Reviewer |  | Plan remains In Progress |
-Rows V01-V18 are sequential same-agent self-check evidence; V19 is filled from
-the final local gate run and V20-V21 remain pending because commit/PR/merge,
-human acceptance, improvement-verifier closure, and cleanup are separate gates.
-The implementation agent does not mark this plan `Verified`; the plan remains
-`In Progress` and the Reviewer fills closure evidence.
+| V20 | P6-P7 — review/merge | PR reviewed, merged after human authorization; findings `Fixed`; verifier checks closure | PR, audit table, verification record | Merged authoritatively; findings `Fixed`/`Verified`; no unrelated diff | PR #1830 merged to `main` at `4553223f` after remote CI passed (`plan_and_check`, `rust`, `Gate`, `sync`); human instruction `aproved proceeed` accepted and authorized merge; sequential same-agent verifier pass reran merged-main `model_claim` 58, `model_prediction` 23, governance lib 461, probe verdict `fail` (`replication=1 < 2`), and `qr-governance check --all` ok; audit findings `Verified` | Pass | Human acceptance; OpenCode sequential same-agent verifier | 2026-12-23 | Sequential verifier pass, not independent |
+| V21 | P7 — cleanup | Worktree and local/remote task branches removed after acceptance; plan `Verified` | `qr-governance worktree check`; `git worktree list`; `git branch -a` | Clean; plan Verified | Generated blockers (`apps/web/dist`, `apps/web/node_modules`, `crates/quantrule-app/target`) removed; `qr-governance worktree check` reported `status: clean`, empty blockers/local_data, no containers; local/remote task branch `docs/assess-2026-12-23-01` deleted and task worktree removed; closure branch cleanup completed after closure merge; plan `Verified` | Pass | OpenCode sequential same-agent verifier | 2026-12-23 | Cleanup completed before final closure report |
+Every row V01-V21 is `Pass` with sequential same-agent evidence, remote CI and
+human authorization recorded for PR #1830, and cleanup completed. The
+Improvement Verifier closure and cleanup passes were sequential same-agent
+passes, not independent-agent verification; the plan is `Verified`.
