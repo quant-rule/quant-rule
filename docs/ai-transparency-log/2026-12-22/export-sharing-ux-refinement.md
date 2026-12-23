@@ -49,6 +49,7 @@ Observed in the Phase 2 worktree unless noted:
 | Playwright `visual.e2e.ts --project=chromium` | 20 passed; no snapshot changes needed |
 | `bunx playwright test e2e/export-sharing.e2e.ts --project=chromium` | 5 passed |
 | Contract binding / conformance unit tests in `bun test` | passed; contract unchanged |
+| `tools/gate.sh --changed 48f546d1..HEAD` | passed web scope: checkers, `svelte-check` 0 errors/0 warnings, `bun test` 363 pass, build, Chromium e2e 203 passed / 2 skipped |
 | `tools/postgres_composed.sh` | passed: 17 targets against a disposable Postgres (including gateway `email_claim` and four-database role checks) |
 | `tools/test_tiers.sh composed` | not run: existing `quantrule` stack belongs to `/home/zantgo/Proyectos/quant-rule` and has no running gateway; no local task-worktree Compose stack configured — Blocked |
 | `make accounts*` / live Mailpit preview-send-repeat test | not run: no accounts overlay/secrets started in this worktree; live test added and opt-in — Blocked |
