@@ -37,4 +37,11 @@ remain untouched and published no image or GitHub release.
   `apt`, `libapt-pkg7.0`, `libssl3t64`, or `openssl-provider-legacy`. Local
   image build and package inspection verify the purge; no allowlist entry added.
 - `tools/gate.sh` returned `gate passed: full` with worktree-local target: fmt, workspace clippy `-D warnings`, workspace tests, rustdoc `-D warnings`, governance `check --all`, svelte-check 0 errors/0 warnings, 364 web tests passed, Vite build succeeded.
-- CI, tag, release workflow, and released-evidence results are recorded in the closure addendum after they run.
+- CI, tag, release workflow, and released-evidence results are recorded below.
+
+## Closure (2026-12-23)
+
+- PR #1835 merged to `origin/main` as `78c9dbdfff79ae9c82e79a67abc66d1378291cd0` after PR CI passed (web-cross-browser rerun after a Firefox-install timeout); main CI run `51435112505` rerun passed (attempt 2). Release binaries artifact `release-binaries-78c9dbdf...` reported version 2.5.2 and max GLIBC 2.38 (runtime 2.41).
+- Annotated tag `v2.5.2` pushed at `78c9dbdf`; Release workflow run `51438435515` succeeded: Gate, CLI Linux/Windows, browser/tooling including Firefox, image build/no-Python/contract, composed suite, staging push, SBOM, CVE gate (0 Critical, 47 High, 34 Medium, 9 Low), release evidence upload, version image digest `sha256:c1cc616b209ffcfd4f8fb7c8db0739f4c99096e03bfab932501dc5171ccf7a0e`, `/health` digest check, and GitHub release `v2.5.2` creation/verification.
+- Release note and release index updated with commit/image digest/SBOM sha256 `1c9c2b9641c63166382aab5f5396f2a263215e6d091957c01f505811bc8e625b` and CVE report sha256 `23446b35901e96e417d421ffc4c87e76e367e3b85578e7885df7bab9487db4ac`; evidence update merged.
+- Cleanup: v2.5.2, superseded v2.5.1, and superseded v2.5.0 release worktrees and local/remote branches removed; evidence worktree/branch removed after merge. Immutable tags `v2.5.0` and `v2.5.1` retained; `v2.5.2` is the released tag.
