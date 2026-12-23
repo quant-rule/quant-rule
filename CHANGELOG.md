@@ -13,10 +13,20 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v2.5.1`. See
+> and records the version it was prepared as. The current tag is `v2.5.2`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
+
+## [2.5.2] - 2026-12-23
+
+### Fixed
+
+- Release CVE-gate closure: `Dockerfile.release` purges unused `apt`, `libapt-pkg7.0`, `libssl3t64`, and `openssl-provider-legacy` after package upgrades, closing unfixed High `CVE-2026-120664` without an allowlist waiver; no service binary links OpenSSL and the runtime entrypoint does not use apt. `v2.5.1` is withdrawn because its immutable tag's release workflow passed the GLIBC fix and composed suite but failed the CVE gate on two violations; `v2.5.2` supersedes it with the same product scope, runtime package purge, and `ubuntu-24.04` release-binary pin.
+
+### Changed
+
+- The workspace, web package, client contract, generated contract hash, and model-service version-string oracle advance to `2.5.2`; `model:price-core@2026-12-13` and `MODEL-2026-12-15-01` remain frozen.
 
 ## [2.5.1] - 2026-12-23
 

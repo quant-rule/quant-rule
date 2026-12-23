@@ -36,3 +36,9 @@ baseline, data, or production-deployment change is added.
   2.41. Release workflow runs stopped before staging push/SBOM/CVE/image/release.
 - `tools/gate.sh` returned `gate passed: full` with worktree-local target: fmt, workspace clippy `-D warnings`, workspace tests, rustdoc `-D warnings`, governance `check --all`, svelte-check 0 errors/0 warnings, 364 web tests passed, Vite build succeeded.
 - CI, tag, release workflow, and released-evidence results are recorded in the closure addendum after they run.
+
+## Supersession — 2026-12-23
+
+- PR #1834 merged to `origin/main` as `83d24cc6`; full gate/PR CI/main CI rerun passed; release binaries downloaded from `51420001429` had max GLIBC_2.38 (runtime provides 2.41).
+- Release workflow run `51424641695` passed Gate, CLI Linux/Windows, browser/tooling, image contract, composed suite, staging push, and SBOM, then failed the CVE gate with `CVE-2026-120664` unfixed High in `libssl3t64` and `openssl-provider-legacy` (`critical=0 high=49 fixable_high=0 violations=2`, no allowlist waiver). No version image or GitHub release was published.
+- Immutable tag retained; note marked `Withdrawn; superseded by v2.5.2`. `v2.5.2` removes unused apt/OpenSSL packages from the runtime image.

@@ -28,9 +28,13 @@ LABEL org.opencontainers.image.title="quantrule-server" \
 # Module::Load and SQLite CLI-only advisories to perl-base/libsqlite3-0 even
 # though the affected modules/executables are absent (grype#4043, grype#3884).
 # Purge those unused base packages so the Critical/High CVE gate stays strict.
+# Also purge unused apt/libssl/openssl-provider-legacy after upgrades to close
+# the unfixed High runtime CVE-2026-120664 without an allowlist waiver; no
+# service binary links OpenSSL and the entrypoint does not use apt (2026-12-23).
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && dpkg --purge --force-all perl-base liblastlog2-2 libsqlite3-0 \
+       apt libapt-pkg7.0 libssl3t64 openssl-provider-legacy \
     && rm -rf /var/lib/apt/lists/*
 
 # The health probe is the gateway binary's `--healthcheck` mode and the private
