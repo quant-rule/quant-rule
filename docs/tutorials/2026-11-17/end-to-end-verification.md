@@ -1,7 +1,7 @@
 # Tutorial — End-to-End Verification on a Clean Stack
 
 - Date: 2026-11-17 (UTC)
-- Status: Current in v2.5.1
+- Status: Current in v2.5.2
 - Audience: operator, reviewer, Release / Operations Verifier
 - Related: [End-to-End Verification workflow](../../workflows/end-to-end-verification.md),
   [HTTP API](../../architecture/http-api.md), [Deployment](../../architecture/deployment.md),
@@ -42,7 +42,7 @@ make up
 Expected output on a clean host:
 
 ```text
-QuantRule v2.5.1 ready → http://localhost:8080
+QuantRule v2.5.2 ready → http://localhost:8080
 ```
 
 `make up` builds the image, starts the ten long-running containers, waits for
@@ -72,7 +72,7 @@ The current reference digest, recorded on 2026-12-12 from the fresh stack image
 | Replica run id | `sha256:7a1ae1346b6377b9b46fc03c46560a6c82ec7a83edbd69351feefcf6a39325ac` |
 | Canonical digest | `sha256:b2a814104f436762ba293a4d163b12f00a7c3652994a349806841f922ad8d343` |
 | Artifacts | 13 canonical artifacts and 3,875,377 bytes per run |
-| Observed product | 2.5.1 |
+| Observed product | 2.5.2 |
 
 The 2026-11-17 reference is historical:
 
@@ -111,7 +111,7 @@ tools/test_tiers.sh composed
 Expected output for the recorded image:
 
 ```text
-composed: gateway healthy, product 2.5.1, run parity verified
+composed: gateway healthy, product 2.5.2, run parity verified
 ```
 
 The tier starts nothing. It checks the running gateway, then submits the same
