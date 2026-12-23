@@ -7,12 +7,14 @@
 
   let {
     preview,
+    error = null,
     sending = false,
     testId = "email-preview-dialog",
     onClose,
     onSend,
   }: {
     preview: ReportEmailPreview | null;
+    error?: string | null;
     sending?: boolean;
     testId?: string;
     onClose: () => void;
@@ -35,6 +37,11 @@
   {testId}
 >
   {#if preview}
+    {#if error}
+      <div class="notice error" role="alert" data-testid="report-email-error" data-phase="send">
+        <strong>Email not accepted.</strong> {error} Nothing was sent.
+      </div>
+    {/if}
     <div class="preview-context">
       <span class="muted xs">Document</span>
       <span class="small">{documentLabel[preview.document_kind]}</span>
@@ -130,6 +137,9 @@
   }
   .message-size strong {
     font-size: var(--text-lg);
+  }
+  .notice.error {
+    margin: 0;
   }
   details {
     border-top: 1px solid var(--line);

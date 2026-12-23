@@ -98,14 +98,20 @@ test("Alice previews, sends, and repeats a run-report email through Mailpit", as
   await expect(page.getByTestId("run-report")).toBeVisible();
   await expect(page.getByTestId("report-email-recipient")).toHaveText("alice@quantrule.test");
 
+  const before = (await messagesFor(request, "alice@quantrule.test")).length;
   await page.getByTestId("run-email-preview").click();
   const dialog = page.getByTestId("report-email-preview-dialog");
   await expect(dialog).toBeVisible();
   await expect(page.getByTestId("email-preview-recipient")).toHaveText("alice@quantrule.test");
   await expect(page.getByTestId("email-preview-attachments")).toContainText("run-report.pdf");
+  await expect(page.getByTestId("email-preview-attachment-counts")).toContainText("included");
   await dialog.getByRole("button", { name: "Cancel" }).click();
+  await page.waitForTimeout(500);
+  expect(
+    (await messagesFor(request, "alice@quantrule.test")).length,
+    "preview must not dispatch a message",
+  ).toBe(before);
 
-  const before = (await messagesFor(request, "alice@quantrule.test")).length;
   await page.getByTestId("report-email").getByRole("button", { name: "Email report to me" }).click();
   await expect(page.getByTestId("report-email-status")).toContainText(
     "Accepted by the mail transport for alice@quantrule.test",

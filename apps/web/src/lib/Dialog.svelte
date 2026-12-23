@@ -29,12 +29,22 @@
   } = $props();
 
   let dialog = $state<HTMLDialogElement | null>(null);
+  const titleId = $props.id();
+  let returnFocus: HTMLElement | null = null;
 
   $effect(() => {
     const element = dialog;
     if (element === null) return;
-    if (open && !element.open) element.showModal();
-    if (!open && element.open) element.close();
+    if (open && !element.open) {
+      returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      element.showModal();
+    }
+    if (!open) {
+      if (element.open) element.close();
+      const target = returnFocus;
+      returnFocus = null;
+      if (target !== null && target.isConnected) target.focus();
+    }
   });
 
   function dismiss(): void {
@@ -46,7 +56,7 @@
   bind:this={dialog}
   class:wide={size === "wide"}
   data-testid={testId}
-  aria-labelledby="dialog-title"
+  aria-labelledby={titleId}
   oncancel={(event) => {
     event.preventDefault();
     dismiss();
@@ -56,7 +66,7 @@
   }}
 >
   <header class="section-head">
-    <h3 id="dialog-title">{title}</h3>
+    <h3 id={titleId}>{title}</h3>
     {#if titleBadge !== null}
       <span class="badge warn dialog-badge" data-testid="dialog-title-badge">{titleBadge}</span>
     {/if}

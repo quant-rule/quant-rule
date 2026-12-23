@@ -1,7 +1,8 @@
 # Export & Sharing UX Refinement — Combined Mockup and Production Implementation Plan
 
 - Date: 2026-12-22 (UTC)
-- Status: In Review
+- Status: Superseded
+- Superseded by: [Export & Sharing UX Remediation (2026-12-23)](../2026-12-23/export-sharing-ux-remediation.md)
 - Claim type: Problem Claim
 - Workflow: [Requirements and Design](../../workflows/requirements-design.md), [Execution Plan](../../workflows/execution-plan.md), [Change Scope](../../workflows/change-scope.md), [Recordkeeping](../../workflows/recordkeeping.md)
 - Assessment: `ASSESS-2026-12-22-04` (recorded in the assessment worktree; not yet merged into this branch)
@@ -91,3 +92,7 @@ Limitations: browser e2e uses deterministic API fixtures; composed stack and liv
 | V11 | W13 docs/records | Manuals/architecture/README/changelog/AI log current | diff + `governance check --all` | Governance ok; docs match code | Manual 10/17, architecture client, apps/web README, changelog, AI log updated | Pass | Implementer; sequential review | 2026-12-22 | Contract docs unchanged |
 | V12 | W14 scope/Git | No backend/contract/dependency changes; full diff reviewed; local commits; no push/PR/merge | `git diff --name-only`; `git log`; review | Scope exact; review findings resolved | Only presentation docs/web files changed; no backend/contract/dependency changes; local commits on task branches; no push/PR/merge | Pass | Implementer; sequential review | 2026-12-22 | Human acceptance pending |
 | V13 | W14 cleanup | Worktrees/branches retained until human acceptance/merge; cleanup per worktree check | `git worktree list`; `qr-governance worktree check` | Pending gate reported honestly | Worktrees/branches retained for review; cleanup not performed because not merged | Pending | — | — | No cleanup until acceptance/merge |
+
+## Reconciliation note (2026-12-23)
+
+This plan was superseded by the 2026-12-23 remediation plan. PR #1827 merged the 2026-12-22 implementation on main (`bfb6a5c3`), and the task worktrees and branches were removed after merge; the historical `V10` Blocked observation remains as recorded because the composed and accounts/Mailpit release gates had not run. The remediation plan carries the remaining accessibility, error-recovery, test-coverage, release-gate, and closure evidence. No historical observation is rewritten as if it had been verified earlier.

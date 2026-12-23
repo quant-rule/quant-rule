@@ -39,6 +39,10 @@ history is in Git and the pull requests.
 - Report email now attaches the server run-report PDF first, then config files sorted by name, then run artifacts, and adds a mandatory deterministic `delivery-manifest.json` (`quantrule.email-delivery-manifest/v1`) when any candidate is omitted. Encoded MIME size is checked through the transport's own builder against the 10 MiB cap; the PDF and needed manifest fail closed, omitted candidates carry explicit reasons (`message_cap`, `unavailable`, `hash_mismatch`), and receipts keep `sent`/`reason` while adding `message_bytes` and typed `attachments`. `sent` now explicitly documents configured transport acceptance, not delivery or read; failed notifications omit the PDF with a body note; research decision emails stay text-only; non-2xx error envelopes and idempotency are unchanged and no `relay_accepted` field was added.
 - Updates the report-email notes, client/API/manual documentation, ADR-2026-12-22-01, execution plan, and AI transparency log; canonical run records and digests are unchanged.
 
+### Fixed
+
+- Export and sharing UX remediation: dialog titles now use unique Svelte instance IDs so every open modal's accessible name resolves to its own heading; all buttons and disclosure summaries in the shared document output surface and wide email preview dialog meet 44 px minimum targets; preview failures and send failures are distinct, actionable states (`Preview not available` / `Email not accepted`) with correct retry controls and no false receipt; send failures stay visible inside the open preview dialog and never duplicate dispatch; accepted receipts expose transport-acceptance accessible wording. Expanded deterministic browser tests cover all three document surfaces, PDF/email errors and retries, already-sent preview, attachment SHA-256 details, recipient fallback, keyboard focus, unique dialog labels, short-viewport scrolling, and live accounts/Mailpit preview-send-repeat behavior.
+
 ## [2.4.1] - 2026-12-22
 
 ### Fixed
