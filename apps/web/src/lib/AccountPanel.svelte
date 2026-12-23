@@ -26,6 +26,12 @@
     ["research_decided", "Research decision recorded"],
   ];
 
+  const SESSION_KIND_LABELS: Record<string, string> = {
+    browser: "Browser session",
+    cli: "Command-line session",
+    api: "Agent token",
+  };
+
   let account = $state<AccountView | null>(null);
   let sessions = $state<SessionSummary[]>([]);
   let tokens = $state<SessionSummary[]>([]);
@@ -45,16 +51,45 @@
   let revokeBusy = $state(false);
   let revokeError = $state<string | null>(null);
   let revision = 0;
-  let { section = "all" }: { section?: "identity" | "sessions" | "notifications" | "all" } = $props();
+  let {
+    section = "all",
+  }: {
+    section?: "identity" | "sessions" | "tokens" | "notifications" | "all";
+  } = $props();
   const view = $derived(auth());
   const busy = $derived(
     savingPreference !== null || creatingToken || signingOut || revokeBusy,
   );
+  const sessionRows = $derived(sessions.filter((session) => session.kind !== "api"));
 
   /** A single-user gateway has no account surface; say so instead of retrying. */
   const accountsDisabled = $derived(
     view.status !== null && view.status.mode !== "accounts",
   );
+
+  function sessionKindLabel(kind: string): string {
+    return SESSION_KIND_LABELS[kind] ?? kind;
+  }
+
+  function sessionStatusLabel(session: SessionSummary): string {
+    return session.revoked_at === null ? "Active" : "Revoked";
+  }
+
+  function verificationLabel(verified: string | null): string {
+    return verified === null ? "Not verified" : "Verified";
+  }
+
+  function registrationLabel(): string {
+    if (view.status?.registration === "closed") return "Registration closed";
+    if (view.status?.registration === "open") return "Registration open";
+    return "Registration unknown";
+  }
+
+  function mailLabel(): string {
+    return view.status?.mail_configured === true
+      ? "Mail configured"
+      : "Mail disabled";
+  }
 
   async function load(): Promise<void> {
     const at = ++revision;
@@ -229,7 +264,9 @@
   }
 
   const revokeTitle = $derived(
-    revokeTarget?.kind === "api" ? "Revoke this agent token?" : "Revoke this session?",
+    revokeTarget?.kind === "api"
+      ? "Revoke this agent token?"
+      : "Revoke this session?",
   );
 
   const revokeMessage = $derived(
@@ -243,13 +280,17 @@
 
 <section class="stack" data-testid="account-show">
   <div class="row">
-    <h2>{section === "identity"
-        ? "Identity"
-        : section === "sessions"
-          ? "Sessions"
-          : section === "notifications"
-            ? "Notifications"
-            : "Account"}</h2>
+    {#if section === "identity"}
+      <span class="eyebrow">SIGNED-IN ACCOUNT</span>
+    {:else if section === "sessions"}
+      <h2>Sessions</h2>
+    {:else if section === "tokens"}
+      <h2>Agent access</h2>
+    {:else if section === "notifications"}
+      <h2>Notifications</h2>
+    {:else}
+      <h2>Account</h2>
+    {/if}
     <span class="badge" data-testid="auth-whoami">
       {view.session?.user.email ?? account?.user.email ?? "signed out"}
     </span>
@@ -275,16 +316,19 @@
     <div class="card">
       <div class="row">
         <strong>{account.user.email}</strong>
+        <span class="badge">{verificationLabel(account.user.email_verified_at)}</span>
         <span class="muted small">user {account.user.user_id}</span>
-        <span class="badge" data-testid="identity-default">default: {view.session?.default_profile ?? "—"}</span>
-        <span class="badge info" data-testid="identity-active">active: {profiles().active}</span>
+        <span class="badge" data-testid="identity-default">Default profile: {view.session?.default_profile ?? "—"}</span>
+        <span class="badge info" data-testid="identity-active">Active profile: {profiles().active}</span>
         <span
           class="badge"
           data-testid="auth-status"
           data-field="mode"
           data-value={view.status?.mode ?? "unknown"}
         >
-          {view.status?.mode ?? "unknown"}
+          {view.status?.mode === "accounts"
+            ? "Accounts mode"
+            : `${view.status?.mode ?? "unknown"} mode`}
         </span>
         <span
           class="badge"
@@ -292,7 +336,7 @@
           data-field="registration"
           data-value={view.status?.registration ?? "unknown"}
         >
-          registration: {view.status?.registration ?? "unknown"}
+          {registrationLabel()}
         </span>
         <span
           class="badge"
@@ -300,12 +344,12 @@
           data-field="mail"
           data-value={view.status?.mail_configured === true ? "configured" : "disabled"}
         >
-          mail: {view.status?.mail_configured === true ? "configured" : "disabled"}
+          {mailLabel()}
         </span>
       </div>
       <p class="muted small">
-        Verified {account.user.email_verified_at ?? "not yet"}. This browser uses
-        an HttpOnly session cookie; no token is stored in localStorage.
+        This browser keeps your session in an HttpOnly cookie. No token is stored
+        in localStorage.
       </p>
     </div>
     {/if}
@@ -362,29 +406,38 @@
     {#if section === "all" || section === "sessions"}
     <div class="card">
       <div class="row">
-        <h3>Sessions</h3>
+        {#if section === "all"}<h3>Sessions</h3>{/if}
         <span class="muted small">
-          Expiry is the server-reported UTC instant.
+          Browser and command-line sessions. Expiry is the server-reported UTC instant.
         </span>
       </div>
-      <table data-testid="auth-session-list">
+      <div class="table-scroll">
+        <table data-testid="auth-session-list">
         <thead>
           <tr>
-            <th>Id</th>
-            <th>Kind</th>
+            <th>Session</th>
+            <th>Type</th>
             <th>Label</th>
-            <th>Created</th>
-            <th>Expires</th>
-            <th>Last used</th>
+            <th>Created (UTC)</th>
+            <th>Expires (UTC)</th>
+            <th>Last used (UTC)</th>
             <th>Status</th>
             <th></th>
           </tr>
         </thead>
         <tbody>
-          {#each sessions as session (session.session_id)}
+          {#each sessionRows as session (session.session_id)}
             <tr>
-              <td class="mono">{session.session_id}</td>
-              <td>{session.kind}</td>
+              <td>
+                <span>{session.label ?? sessionKindLabel(session.kind)}</span>
+                <div class="mono small muted">
+                  session:
+                  <span data-field="session_id" data-value={jsonValue(session.session_id)}>{session.session_id}</span>
+                </div>
+              </td>
+              <td data-field="kind" data-value={jsonValue(session.kind)}>
+                <span class="badge">{sessionKindLabel(session.kind)}</span>
+              </td>
               <td>{session.label ?? "—"}</td>
               <td>
                 <span class="mono small" data-field="created_at" data-value={jsonValue(session.created_at)}>
@@ -415,12 +468,13 @@
                   data-field="status"
                   data-value={jsonValue(session.revoked_at === null ? "active" : "revoked")}
                 >
-                  {session.revoked_at === null ? "active" : "revoked"}
+                  {sessionStatusLabel(session)}
                 </span>
               </td>
               <td>
                 <button
                   data-testid="auth-session-revoke"
+                  aria-label={`Revoke session ${revokeName(session)}`}
                   onclick={() => requestRevoke(session)}
                   disabled={session.revoked_at !== null || busy}
                 >
@@ -432,33 +486,49 @@
             <tr><td colspan="8" class="muted">No sessions.</td></tr>
           {/each}
         </tbody>
-      </table>
+        </table>
+      </div>
       <p class="muted small">
-        The gateway does not report which listed session is this browser, so no
-        row is marked current. Check the creation and last-used times before
-        revoking. Agent tokens are listed here too; create one for an agent that
-        cannot read email.
+        The gateway does not identify which listed session belongs to this browser,
+        so no row is marked current. Use creation and last-used times before
+        revoking.
+      </p>
+    </div>
+    {/if}
+
+    {#if section === "all" || section === "tokens"}
+    <div class="card">
+      {#if section === "all"}<h3>Agent access</h3>{/if}
+      <p class="muted small">
+        Agent tokens let automation act as your account. Use a token only for a
+        trusted agent; it is shown once and can be revoked at any time.
       </p>
       <form
         class="row"
         data-testid="auth-token-create"
         onsubmit={(event) => void createToken(event)}
       >
-        <input
-          bind:value={tokenName}
-          placeholder="agent name"
-          aria-label="Agent token name"
-          disabled={busy}
-        />
-        <input
-          type="number"
-          min="1"
-          max="365"
-          bind:value={tokenExpiryDays}
-          placeholder="90"
-          aria-label="Expiry days"
-          disabled={busy}
-        />
+        <label class="field">
+          <span class="muted small">Agent token name</span>
+          <input
+            bind:value={tokenName}
+            placeholder="agent name"
+            aria-label="Agent token name"
+            disabled={busy}
+          />
+        </label>
+        <label class="field">
+          <span class="muted small">Expiry days</span>
+          <input
+            type="number"
+            min="1"
+            max="365"
+            bind:value={tokenExpiryDays}
+            placeholder="90"
+            aria-label="Expiry days"
+            disabled={busy}
+          />
+        </label>
         <button
           type="submit"
           disabled={tokenName.trim() === "" || busy}
@@ -466,6 +536,7 @@
           {creatingToken ? "Creating…" : "Create agent token"}
         </button>
       </form>
+      <p class="muted small">Default 90 days; allowed range 1–365 days.</p>
       <CommandPreview
         command={tokenCreateSpec}
         values={{
@@ -475,7 +546,7 @@
       />
       {#if createdToken}
         <div class="notice warn" data-testid="auth-created-token">
-          <strong>Copy this token now.</strong>
+          <strong>Copy this token now</strong>
           <div>
             <CopyableId
               value={createdToken.token}
@@ -485,7 +556,8 @@
             />
           </div>
           <div class="muted small">
-            It is stored hashed and cannot be shown again.
+            This is the only time the token is shown. It is stored hashed and
+            cannot be recovered.
           </div>
         </div>
       {/if}
@@ -494,13 +566,17 @@
         <ul data-testid="auth-token-list">
           {#each tokens as token (token.session_id)}
             <li>
-              <span class="mono">{token.session_id}</span>
-              {token.label ?? "—"}
+              <span class="badge">{token.label ?? "Agent token"}</span>
+              <span class="mono small muted">session: {token.session_id}</span>
               <span class="muted small">
                 expires {expiryText(token)} · last used {lastUsed(token)}
               </span>
+              <span class="badge {token.revoked_at === null ? "ok" : "error"}">
+                {sessionStatusLabel(token)}
+              </span>
               <button
                 data-testid="auth-token-revoke"
+                aria-label={`Revoke agent token ${revokeName(token)}`}
                 onclick={() => requestRevoke(token)}
                 disabled={token.revoked_at !== null || busy}
               >
@@ -517,7 +593,7 @@
 
     {#if section === "all"}
     <div class="card">
-      <h3>Profiles</h3>
+      <h3>Research profiles</h3>
       <ul>
         {#each account.profiles as profile (profile.profile_id)}
           <li><span class="mono">{profile.profile_id}</span> {profile.name}</li>
@@ -555,6 +631,18 @@
 
 <style>
   h3 { margin: 0; font-size: 0.95rem; }
+
+  .eyebrow {
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .field {
+    display: grid;
+    gap: var(--space-1);
+  }
 
   .preference {
     display: flex;

@@ -37,18 +37,18 @@ async function signIn(
 ): Promise<void> {
   await page.goto(baseURL);
   await expect(page.getByTestId("auth-login")).toBeVisible();
-  await page.getByLabel("Email address").fill(email);
-  await page.getByRole("button", { name: "Send sign-in link" }).click();
+  await page.getByLabel("Your email address").fill(email);
+  await page.getByRole("button", { name: "Send sign-in email" }).click();
   for (let attempt = 0; attempt < 3; attempt += 1) {
     if (await page.getByTestId("auth-verify").isVisible()) break;
     if (!(await page.getByText("auth.rate_limited").isVisible())) break;
     await page.waitForTimeout(1_100);
-    await page.getByRole("button", { name: "Send sign-in link" }).click();
+    await page.getByRole("button", { name: "Send sign-in email" }).click();
   }
   await expect(page.getByTestId("auth-verify")).toBeVisible();
   const code = await codeFor(request, email);
-  await page.getByLabel("Sign-in code").fill(code);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByLabel("Verification code").fill(code);
+  await page.getByRole("button", { name: "Verify and sign in" }).click();
   await expect(page.getByTestId("profile-use")).toBeVisible();
 }
 
