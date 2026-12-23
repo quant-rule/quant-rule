@@ -1,0 +1,654 @@
+{
+  "assessment": "ASSESS-2026-12-23-02",
+  "snapshot": "f0c62d4d5c0e5591dd5825c769f48e65e3299af7",
+  "generated_at_utc": "2026-12-23",
+  "method": "CLI figures are exact stdout/stderr from the built target/debug/quantrule binary against a deterministic loopback fixture gateway; GUI figures are Chromium captures of the built VITE_FIXTURE_HOST=1 SPA with deterministic API route fixtures; parity plates compose the matching CLI and GUI captures. No live gateway, database, queue, or external network was used.",
+  "figures": [
+    {
+      "file": "parity-01-signin-request.png",
+      "title": "Parity plate 1 — Passwordless sign-in request",
+      "view": "CLI/GUI parity plate",
+      "state": "CLI cli-01-auth-status-login.png ↔ GUI gui-01-login-email.png",
+      "client": "parity",
+      "pair": 1,
+      "caption": "CLI auth status + auth login ↔ GUI sign-in email form with generated auth login command preview",
+      "cli": "cli-01-auth-status-login.png",
+      "gui": "gui-01-login-email.png"
+    },
+    {
+      "file": "parity-02-verify-identity.png",
+      "title": "Parity plate 2 — One-time code verification and signed-in identity",
+      "view": "CLI/GUI parity plate",
+      "state": "CLI cli-02-auth-verify-whoami.png ↔ GUI gui-02-login-code.png",
+      "client": "parity",
+      "pair": 2,
+      "caption": "CLI auth verify + auth whoami ↔ GUI one-time code entry with generated auth verify command preview",
+      "cli": "cli-02-auth-verify-whoami.png",
+      "gui": "gui-02-login-code.png"
+    },
+    {
+      "file": "parity-03-owned-profiles.png",
+      "title": "Parity plate 3 — User-owned research profiles",
+      "view": "CLI/GUI parity plate",
+      "state": "CLI cli-03-profile-list.png ↔ GUI gui-03-profile-profiles.png",
+      "client": "parity",
+      "pair": 3,
+      "caption": "CLI profile list ↔ GUI Profile → Research profiles tab",
+      "cli": "cli-03-profile-list.png",
+      "gui": "gui-03-profile-profiles.png"
+    },
+    {
+      "file": "parity-04-account-identity.png",
+      "title": "Parity plate 4 — Account identity and sign out",
+      "view": "CLI/GUI parity plate",
+      "state": "CLI cli-04-account-show.png ↔ GUI gui-04-profile-identity.png",
+      "client": "parity",
+      "pair": 4,
+      "caption": "CLI account show ↔ GUI Profile → Identity tab (mode, registration, mail, signed-in email)",
+      "cli": "cli-04-account-show.png",
+      "gui": "gui-04-profile-identity.png"
+    },
+    {
+      "file": "parity-05-notification-preferences.png",
+      "title": "Parity plate 5 — Result-email notification preferences",
+      "view": "CLI/GUI parity plate",
+      "state": "CLI cli-05-account-notify.png ↔ GUI gui-05-profile-notifications.png",
+      "client": "parity",
+      "pair": 5,
+      "caption": "CLI account notify ↔ GUI Profile → Notifications tab with generated account notify preview",
+      "cli": "cli-05-account-notify.png",
+      "gui": "gui-05-profile-notifications.png"
+    },
+    {
+      "file": "parity-06-sessions.png",
+      "title": "Parity plate 6 — Browser, CLI, and agent sessions",
+      "view": "CLI/GUI parity plate",
+      "state": "CLI cli-06-sessions-revoke.png ↔ GUI gui-06-profile-sessions.png",
+      "client": "parity",
+      "pair": 6,
+      "caption": "CLI auth session list / revoke ↔ GUI Profile → Sessions table and revoke confirmation",
+      "cli": "cli-06-sessions-revoke.png",
+      "gui": "gui-06-profile-sessions.png"
+    },
+    {
+      "file": "parity-07-agent-token.png",
+      "title": "Parity plate 7 — One-time agent token for agents without a mailbox",
+      "view": "CLI/GUI parity plate",
+      "state": "CLI cli-07-agent-token.png ↔ GUI gui-07-profile-token-created.png",
+      "client": "parity",
+      "pair": 7,
+      "caption": "CLI auth token create / list / revoke ↔ GUI Sessions token form and one-time token warning",
+      "cli": "cli-07-agent-token.png",
+      "gui": "gui-07-profile-token-created.png"
+    },
+    {
+      "file": "parity-08-logout.png",
+      "title": "Parity plate 8 — Sign out",
+      "view": "CLI/GUI parity plate",
+      "state": "CLI cli-08-auth-logout.png ↔ GUI gui-08-account-menu.png",
+      "client": "parity",
+      "pair": 8,
+      "caption": "CLI auth logout ↔ GUI account menu Sign out (and Profile → Sign out)",
+      "cli": "cli-08-auth-logout.png",
+      "gui": "gui-08-account-menu.png"
+    },
+    {
+      "file": "parity-09-auth-error.png",
+      "title": "Parity plate 9 — Invalid or expired one-time code",
+      "view": "CLI/GUI parity plate",
+      "state": "CLI cli-09-auth-error.png ↔ GUI gui-09-login-error.png",
+      "client": "parity",
+      "pair": 9,
+      "caption": "CLI auth verify error auth.invalid ↔ GUI sign-in error kept on the sign-in screen",
+      "cli": "cli-09-auth-error.png",
+      "gui": "gui-09-login-error.png"
+    },
+    {
+      "file": "cli-01-auth-status-login.png",
+      "title": "CLI — auth status and passwordless sign-in request",
+      "view": "Account — auth status / auth login",
+      "state": "Signed out · accounts mode",
+      "client": "cli",
+      "pair": 1,
+      "commands": [
+        "quantrule auth status",
+        "quantrule auth login alice@quantrule.test"
+      ]
+    },
+    {
+      "file": "cli-02-auth-verify-whoami.png",
+      "title": "CLI — auth verify and signed-in identity",
+      "view": "Account — auth verify / auth whoami",
+      "state": "Signed in · CLI session stored",
+      "client": "cli",
+      "pair": 2,
+      "commands": [
+        "quantrule auth verify ABCD-EFGH",
+        "quantrule auth whoami"
+      ]
+    },
+    {
+      "file": "cli-03-profile-list.png",
+      "title": "CLI — owned research profiles",
+      "view": "Profiles — profile list",
+      "state": "Signed in · user-owned profiles",
+      "client": "cli",
+      "pair": 3,
+      "commands": [
+        "quantrule profile list"
+      ]
+    },
+    {
+      "file": "cli-04-account-show.png",
+      "title": "CLI — account, preferences, and owned profiles",
+      "view": "Account — account show",
+      "state": "Signed in · default preferences",
+      "client": "cli",
+      "pair": 4,
+      "commands": [
+        "quantrule account show"
+      ]
+    },
+    {
+      "file": "cli-05-account-notify.png",
+      "title": "CLI — result-email notification preferences",
+      "view": "Account — account notify",
+      "state": "Preferences updated",
+      "client": "cli",
+      "pair": 5,
+      "commands": [
+        "quantrule account notify --run-succeeded on --run-failed off --research-decided on"
+      ]
+    },
+    {
+      "file": "cli-06-sessions-revoke.png",
+      "title": "CLI — browser, CLI, and agent sessions; revoke one session",
+      "view": "Account — auth session list / revoke",
+      "state": "Three sessions · browser session revoked",
+      "client": "cli",
+      "pair": 6,
+      "commands": [
+        "quantrule auth session list",
+        "quantrule auth session revoke session-browser"
+      ]
+    },
+    {
+      "file": "cli-07-agent-token.png",
+      "title": "CLI — create, list, and revoke a named agent token",
+      "view": "Account — auth token create / list / revoke",
+      "state": "One-time token printed once; then revoked",
+      "client": "cli",
+      "pair": 7,
+      "commands": [
+        "quantrule auth token create claude-desktop --expires-days 30",
+        "quantrule auth token list",
+        "quantrule auth token revoke session-parity-agent"
+      ]
+    },
+    {
+      "file": "cli-08-auth-logout.png",
+      "title": "CLI — sign out and revoke the stored session",
+      "view": "Account — auth logout",
+      "state": "Signed out · session file removed",
+      "client": "cli",
+      "pair": 8,
+      "commands": [
+        "quantrule auth logout"
+      ]
+    },
+    {
+      "file": "cli-09-auth-error.png",
+      "title": "CLI — invalid one-time code error",
+      "view": "Account — auth verify error",
+      "state": "Error auth.invalid",
+      "client": "cli",
+      "pair": 9,
+      "commands": [
+        "quantrule auth login alice@quantrule.test",
+        "quantrule auth verify BAD-CODE"
+      ]
+    },
+    {
+      "file": "gui-01-login-email.png",
+      "title": "GUI — Sign in: email request (no password)",
+      "view": "Sign in — email request",
+      "state": "Accounts mode · signed out · registration closed",
+      "client": "gui",
+      "pair": 1
+    },
+    {
+      "file": "gui-02-login-code.png",
+      "title": "GUI — Sign in: one-time code entry",
+      "view": "Sign in — code verification",
+      "state": "Accounts mode · link and code requested",
+      "client": "gui",
+      "pair": 2
+    },
+    {
+      "file": "gui-03-profile-profiles.png",
+      "title": "GUI — Profile: user-owned research profiles",
+      "view": "Profile — Research profiles tab",
+      "state": "Signed in · two owned profiles",
+      "client": "gui",
+      "pair": 3
+    },
+    {
+      "file": "gui-04-profile-identity.png",
+      "title": "GUI — Profile: Identity, account mode, and sign out",
+      "view": "Profile — Identity tab",
+      "state": "Signed in · HttpOnly cookie · no browser token",
+      "client": "gui",
+      "pair": 4
+    },
+    {
+      "file": "gui-05-profile-notifications.png",
+      "title": "GUI — Profile: result-email notification preferences",
+      "view": "Profile — Notifications tab",
+      "state": "Signed in · preferences toggled with command preview",
+      "client": "gui",
+      "pair": 5
+    },
+    {
+      "file": "gui-06-profile-sessions.png",
+      "title": "GUI — Profile: sessions, agent tokens, revoke and create",
+      "view": "Profile — Sessions tab",
+      "state": "Signed in · browser, CLI, and agent sessions",
+      "client": "gui",
+      "pair": 6
+    },
+    {
+      "file": "gui-07-profile-token-created.png",
+      "title": "GUI — Profile: one-time agent token shown once",
+      "view": "Profile — Sessions tab, token created (scrolled into view)",
+      "state": "Signed in · token stored hashed; shown once",
+      "client": "gui",
+      "pair": 7
+    },
+    {
+      "file": "gui-08-account-menu.png",
+      "title": "GUI — Account menu with explicit Sign out",
+      "view": "Global masthead — account menu",
+      "state": "Accounts mode · signed in",
+      "client": "gui",
+      "pair": 8
+    },
+    {
+      "file": "gui-09-login-error.png",
+      "title": "GUI — Sign in error: invalid, expired, or used code",
+      "view": "Sign in — error state",
+      "state": "Error auth.invalid kept on the sign-in screen",
+      "client": "gui",
+      "pair": 9
+    },
+    {
+      "file": "gui-10-login-link-confirm.png",
+      "title": "GUI — Sign-in link confirmation before token use",
+      "view": "Sign in — link confirmation",
+      "state": "Fragment token not consumed by page load",
+      "client": "gui"
+    },
+    {
+      "file": "gui-11-login-mail-disabled.png",
+      "title": "GUI — Sign in blocked when no mail transport is configured",
+      "view": "Sign in — mail unavailable",
+      "state": "Accounts mode · mail_configured false",
+      "client": "gui"
+    },
+    {
+      "file": "gui-12-connection-token-required.png",
+      "title": "GUI — Legacy token mode: bearer token required (not an account password)",
+      "view": "Connection — token required",
+      "state": "Token mode · shared bearer gate, no user isolation",
+      "client": "gui"
+    }
+  ],
+  "cli_captures": [
+    {
+      "command": "quantrule auth status",
+      "args": [
+        "auth",
+        "status"
+      ],
+      "exit_code": 0,
+      "stdout": "QUANTRULE / Account / auth status\n──────────────────────────────────────────────────────────────────────────────\n  PROFILE              default\nmode: accounts\nregistration: closed\nmail: configured\nNEXT    quantrule auth login\nHELP    help auth status\n",
+      "stderr": ""
+    },
+    {
+      "command": "quantrule auth login alice@quantrule.test",
+      "args": [
+        "auth",
+        "login",
+        "alice@quantrule.test"
+      ],
+      "exit_code": 0,
+      "stdout": "QUANTRULE / Account / auth login\n──────────────────────────────────────────────────────────────────────────────\n  PROFILE              default\nrequested: true\ncheck alice@quantrule.test for the sign-in link and code, then run: auth verify <code>\nNEXT    quantrule auth status\nHELP    help auth login\n",
+      "stderr": ""
+    },
+    {
+      "command": "quantrule auth verify ABCD-EFGH",
+      "args": [
+        "auth",
+        "verify",
+        "ABCD-EFGH"
+      ],
+      "exit_code": 0,
+      "stdout": "QUANTRULE / Account / auth verify\n──────────────────────────────────────────────────────────────────────────────\n  PROFILE              default\nsigned in as alice@quantrule.test\nuser: user-alice\nprofile: default\nowned profile: default (Alice research)\nowned profile: alice-lab (Alice lab)\nprofiles: 2\nNEXT    quantrule auth status\nHELP    help auth verify\n",
+      "stderr": ""
+    },
+    {
+      "command": "quantrule auth whoami",
+      "args": [
+        "auth",
+        "whoami"
+      ],
+      "exit_code": 0,
+      "stdout": "QUANTRULE / Account / auth whoami\n──────────────────────────────────────────────────────────────────────────────\n  PROFILE              default\n  MODE                 accounts\n  SIGNED IN            alice@quantrule.test\n  USER                 user-alice\n  DEFAULT PROFILE      default\n  ACTIVE PROFILE       default\n\nRESEARCH PROFILES\n  · alice-lab Alice lab\n  ● default Alice research\n\nNEXT\n  quantrule profile use <profile_id>\n  quantrule account show\n  quantrule auth session list\nHELP    help user\n",
+      "stderr": ""
+    },
+    {
+      "command": "quantrule profile list",
+      "args": [
+        "profile",
+        "list"
+      ],
+      "exit_code": 0,
+      "stdout": "QUANTRULE / Profiles / profile list\n──────────────────────────────────────────────────────────────────────────────\n  PROFILE              default\nPROFILES\n  ID                 NAME                     DATASETS   RUNS  SIMULATIONS\n  alice-lab Alice lab                       3      1            0\n* default Alice research                 12      4            2\n  active: default\nNEXT    quantrule profile create\nHELP    help profile list\n",
+      "stderr": ""
+    },
+    {
+      "command": "quantrule account show",
+      "args": [
+        "account",
+        "show"
+      ],
+      "exit_code": 0,
+      "stdout": "QUANTRULE / Account / account show\n──────────────────────────────────────────────────────────────────────────────\n  PROFILE              default\nACCOUNT\n  EMAIL                alice@quantrule.test\n  USER                 user-alice\nPREFERENCES\n  PREFERENCE           VALUE   \n  run_succeeded        false   \n  run_failed           false   \n  research_decided     false   \nPROFILES\n  ID                   NAME\n  default Alice research\n  alice-lab Alice lab\nNEXT    quantrule auth status\nHELP    help account show\n",
+      "stderr": ""
+    },
+    {
+      "command": "quantrule account notify --run-succeeded on --run-failed off --research-decided on",
+      "args": [
+        "account",
+        "notify",
+        "--run-succeeded",
+        "on",
+        "--run-failed",
+        "off",
+        "--research-decided",
+        "on"
+      ],
+      "exit_code": 0,
+      "stdout": "QUANTRULE / Account / account notify\n──────────────────────────────────────────────────────────────────────────────\n  PROFILE              default\nrun_succeeded: true\nrun_failed: false\nresearch_decided: true\nNEXT    quantrule auth status\nHELP    help account notify\n",
+      "stderr": ""
+    },
+    {
+      "command": "quantrule auth session list",
+      "args": [
+        "auth",
+        "session",
+        "list"
+      ],
+      "exit_code": 0,
+      "stdout": "QUANTRULE / Account / auth session list\n──────────────────────────────────────────────────────────────────────────────\n  PROFILE              default\nsession-browser  browser  -  created 2026-12-04T00:00:00Z  expires 2027-01-03T00:00:00Z  last used 2026-12-04T02:00:00Z  active\nsession-cli  cli  -  created 2026-12-04T00:10:00Z  expires 2027-01-03T00:00:00Z  last used 2026-12-04T02:05:00Z  active\nsession-agent  api  agent-seed  created 2026-12-04T00:20:00Z  expires 2027-01-03T00:00:00Z  last used 2026-12-04T01:00:00Z  active\nNEXT    quantrule auth status\nHELP    help auth session list\n",
+      "stderr": ""
+    },
+    {
+      "command": "quantrule auth session revoke session-browser",
+      "args": [
+        "auth",
+        "session",
+        "revoke",
+        "session-browser"
+      ],
+      "exit_code": 0,
+      "stdout": "QUANTRULE / Account / auth session revoke\n──────────────────────────────────────────────────────────────────────────────\n  PROFILE              default\nrevoked: session-browser\nNEXT    quantrule auth status\nHELP    help auth session revoke\n",
+      "stderr": ""
+    },
+    {
+      "command": "quantrule auth token create claude-desktop --expires-days 30",
+      "args": [
+        "auth",
+        "token",
+        "create",
+        "claude-desktop",
+        "--expires-days",
+        "30"
+      ],
+      "exit_code": 0,
+      "stdout": "QUANTRULE / Account / auth token create\n──────────────────────────────────────────────────────────────────────────────\n  PROFILE              default\nname: claude-desktop\nsession: session-parity-agent\nexpires: 2027-01-22T00:00:00Z\n\ntoken: qra_fixture_agent_0123456789abcdef\ncopy this token now; it is stored hashed and cannot be shown again\nNEXT    quantrule auth status\nHELP    help auth token create\n",
+      "stderr": ""
+    },
+    {
+      "command": "quantrule auth token list",
+      "args": [
+        "auth",
+        "token",
+        "list"
+      ],
+      "exit_code": 0,
+      "stdout": "QUANTRULE / Account / auth token list\n──────────────────────────────────────────────────────────────────────────────\n  PROFILE              default\nsession-parity-agent  claude-desktop  expires 2027-01-22T00:00:00Z  last used never  active\nsession-agent  agent-seed  expires 2027-01-03T00:00:00Z  last used 2026-12-04T01:00:00Z  active\nNEXT    quantrule auth status\nHELP    help auth token list\n",
+      "stderr": ""
+    },
+    {
+      "command": "quantrule auth token revoke session-parity-agent",
+      "args": [
+        "auth",
+        "token",
+        "revoke",
+        "session-parity-agent"
+      ],
+      "exit_code": 0,
+      "stdout": "QUANTRULE / Account / auth token revoke\n──────────────────────────────────────────────────────────────────────────────\n  PROFILE              default\nrevoked: session-parity-agent\nNEXT    quantrule auth status\nHELP    help auth token revoke\n",
+      "stderr": ""
+    },
+    {
+      "command": "quantrule auth logout",
+      "args": [
+        "auth",
+        "logout"
+      ],
+      "exit_code": 0,
+      "stdout": "QUANTRULE / Account / auth logout\n──────────────────────────────────────────────────────────────────────────────\n  PROFILE              default\nsigned out\nNEXT    quantrule auth status\nHELP    help auth logout\n",
+      "stderr": ""
+    },
+    {
+      "command": "quantrule auth login alice@quantrule.test",
+      "args": [
+        "auth",
+        "login",
+        "alice@quantrule.test"
+      ],
+      "exit_code": 0,
+      "stdout": "QUANTRULE / Account / auth login\n──────────────────────────────────────────────────────────────────────────────\n  PROFILE              default\nrequested: true\ncheck alice@quantrule.test for the sign-in link and code, then run: auth verify <code>\nNEXT    quantrule auth status\nHELP    help auth login\n",
+      "stderr": ""
+    },
+    {
+      "command": "quantrule auth verify BAD-CODE",
+      "args": [
+        "auth",
+        "verify",
+        "BAD-CODE"
+      ],
+      "exit_code": 1,
+      "stdout": "QUANTRULE / Account / auth verify\n──────────────────────────────────────────────────────────────────────────────\n  PROFILE              default\n",
+      "stderr": "error: auth.invalid: the link or code is invalid, expired, or already used\n"
+    }
+  ],
+  "assertions": [
+    {
+      "check": "cli-01-auth-status-login.png exit codes",
+      "expected": "all commands exit 0",
+      "observed": "0, 0"
+    },
+    {
+      "check": "cli-02-auth-verify-whoami.png exit codes",
+      "expected": "all commands exit 0",
+      "observed": "0, 0"
+    },
+    {
+      "check": "cli-03-profile-list.png exit codes",
+      "expected": "all commands exit 0",
+      "observed": "0"
+    },
+    {
+      "check": "cli-04-account-show.png exit codes",
+      "expected": "all commands exit 0",
+      "observed": "0"
+    },
+    {
+      "check": "cli-05-account-notify.png exit codes",
+      "expected": "all commands exit 0",
+      "observed": "0"
+    },
+    {
+      "check": "cli-06-sessions-revoke.png exit codes",
+      "expected": "all commands exit 0",
+      "observed": "0, 0"
+    },
+    {
+      "check": "cli-07-agent-token.png exit codes",
+      "expected": "all commands exit 0",
+      "observed": "0, 0, 0"
+    },
+    {
+      "check": "cli-08-auth-logout.png exit codes",
+      "expected": "all commands exit 0",
+      "observed": "0"
+    },
+    {
+      "check": "cli-09-auth-error.png exit codes",
+      "expected": "last command exit 1",
+      "observed": "0, 1"
+    },
+    {
+      "check": "gui-01 mode",
+      "expected": "data-value=accounts",
+      "observed": "accounts"
+    },
+    {
+      "check": "gui-01 command preview",
+      "expected": "quantrule auth login alice@quantrule.test",
+      "observed": "present"
+    },
+    {
+      "check": "gui-02 enumeration-safe notice",
+      "expected": "If alice@quantrule.test can be used, a sign-in link and a code were sent.",
+      "observed": "present"
+    },
+    {
+      "check": "gui-02 command preview",
+      "expected": "quantrule auth verify ABCD-EFGH",
+      "observed": "present"
+    },
+    {
+      "check": "gui-04 identity email",
+      "expected": "alice@quantrule.test",
+      "observed": "present"
+    },
+    {
+      "check": "gui-04 whoami badge",
+      "expected": "alice@quantrule.test",
+      "observed": "present"
+    },
+    {
+      "check": "gui-04 mode badge",
+      "expected": "data-value=accounts",
+      "observed": "accounts"
+    },
+    {
+      "check": "gui-04 registration badge",
+      "expected": "data-value=closed",
+      "observed": "closed"
+    },
+    {
+      "check": "gui-04 mail badge",
+      "expected": "data-value=configured",
+      "observed": "configured"
+    },
+    {
+      "check": "gui-03 research profiles",
+      "expected": "alice-lab",
+      "observed": "present"
+    },
+    {
+      "check": "gui-03 default profile",
+      "expected": "Alice research",
+      "observed": "present"
+    },
+    {
+      "check": "gui-05 notify preview",
+      "expected": "quantrule account notify",
+      "observed": "present"
+    },
+    {
+      "check": "gui-05 notify preview updated",
+      "expected": "--run-succeeded on",
+      "observed": "present"
+    },
+    {
+      "check": "gui-06 browser session",
+      "expected": "session-browser",
+      "observed": "present"
+    },
+    {
+      "check": "gui-06 cli session",
+      "expected": "session-cli",
+      "observed": "present"
+    },
+    {
+      "check": "gui-06 agent token",
+      "expected": "agent-seed",
+      "observed": "present"
+    },
+    {
+      "check": "gui-07 token create preview",
+      "expected": "quantrule auth token create claude-desktop --expires-days 30",
+      "observed": "present"
+    },
+    {
+      "check": "gui-07 one-time token",
+      "expected": "qra_fixture_agent_0123456789abcdef",
+      "observed": "present"
+    },
+    {
+      "check": "gui-08 sign out menu item",
+      "expected": "Sign out",
+      "observed": "present"
+    },
+    {
+      "check": "gui-08 sessions menu item",
+      "expected": "Sessions",
+      "observed": "present"
+    },
+    {
+      "check": "gui-09 invalid code error",
+      "expected": "auth.invalid",
+      "observed": "present"
+    },
+    {
+      "check": "gui-10 link confirmation",
+      "expected": "Continue only if you requested it in this browser.",
+      "observed": "present"
+    },
+    {
+      "check": "gui-10 link not consumed on page load",
+      "expected": "nav-primary count 0",
+      "observed": "0"
+    },
+    {
+      "check": "gui-11 mail unavailable notice",
+      "expected": "no mail transport",
+      "observed": "present"
+    },
+    {
+      "check": "gui-12 token required",
+      "expected": "token required",
+      "observed": "present"
+    },
+    {
+      "check": "gui-12 bearer token field present",
+      "expected": "Gateway bearer token input",
+      "observed": "present"
+    }
+  ]
+}
