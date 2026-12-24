@@ -34,6 +34,12 @@ Live rebuilt-image verification: isolated single-host and accounts stacks starte
 
 Deviations/notes: workspace golden oracles updated only for deliberate model changes (`run-v5/golden-digest.txt`, model-service oracle hash/bytes, backtest-service coupled baseline, port-parity rendered Markdown). The `accounts-live` email case accepts the server's idempotent already-accepted response on repeated runs against the same database while still verifying no extra message is sent. No Quant Validator independence is claimed; validator reproduction records remain required for the model/strategy/research/simulation work packages before merge. The updated full-run reference digests remain pending human acceptance.
 
+## Closure verification pass — 2026-12-24
+
+The merged tree `af2f7f0a` (PR #1837, version 2.5.2) received separate read-only AI Quant Validator and Improvement Verifier role passes. The first verifier pass marked 31 findings Verified and 31 blocked. Blockers were corrected: both ignored Postgres guards (`ladder`, `retention_sweep`) were wired into `tools/postgres_composed.sh` and passed in the 19-target composed tier; the retention sweep test query was corrected to ignore the archive event; the accounts-live early return was removed and the strict suite passed 2/2 on a fresh seeded 2.5.2 accounts stack; current docs (`AGENTS.md`, `deploy/v3/README.md`, `strategy-research.md`) were corrected; the Quant Validator record was added; merged 2.5.2 live v4/v5 parity reproduced `91a7aee3…`/`adfe547a…`; PDF export was re-verified with matching headers.
+
+Records: `docs/reports/2026-12-24/quant-validator-remediation.md`, `improvement-verifier-closure.md`, `remediation-verification.md`; audit findings moved to `Verified`; plan verification table filled and plan moved to `In Review`. This was sequential AI verification, not independent human review. The earlier statements that no commit/push/PR/merge had occurred are superseded by the PR #1837 merge.
+
 ## Proposed work versus implemented work
 
 Implemented: published audit and Planner triage, proposed and approved execution plan, all 23 remediation work packages in the task worktree, full workspace gate passing, and live rebuilt-image verification. Not implemented: commits, pushes, PRs, merges, release actions, independent Quant Validator sign-off, and final finding verification by the Improvement Verifier.

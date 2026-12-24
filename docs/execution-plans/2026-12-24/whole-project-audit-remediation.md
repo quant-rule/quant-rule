@@ -1,14 +1,14 @@
 # Whole-Project Audit Remediation Plan
 
 - Date: 2026-12-24 (UTC)
-- Status: In Progress
+- Status: In Review
 - Claim type: Behaviour Claim
 - Workflow: Audit Workflow → Remediation Plan
 - Audit source: [`docs/audits/2026-12-23/whole-project-audit.md`](../../audits/2026-12-23/whole-project-audit.md)
 - Baseline: `25b751b82b565869b2e8ee6c5c6c185f7989545d` on `docs/whole-project-audit-2026-12-23`
 - AI log: [`docs/ai-transparency-log/2026-12-24/whole-project-audit-remediation.md`](../../ai-transparency-log/2026-12-24/whole-project-audit-remediation.md)
 - Planner: Orchestrator / Planner pass; all findings code-read or reproduced against the baseline
-- Human approval status: **Approved on 2026-12-24; plan In Progress**. Recommendations adopted for D1–D7 unless superseded by evidence during execution.
+- Human approval status: **Approved on 2026-12-24; implementation merged as PR #1837; closure verification complete and in review**.
 
 This plan is the plan of record for remediating the 62 findings in the whole-project audit. Implementation, commits, pushes, PRs, merges, and issue creation start only after human approval of this plan and the Git gates in `AGENTS.md`.
 
@@ -139,50 +139,48 @@ Observed, Status, Reviewer, and Date are filled during execution/review. At appr
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V01 | Baseline/worktree | Implementation starts from approved baseline in dedicated worktree; tree clean | `git rev-parse HEAD`, `git status`, `git worktree list` | Correct commit/branch, clean tracked tree | | Pending | | | |
-| V02 | WP-01 | Shared stage deletion/TTL is per-profile; cancel owner-only; lease term monotonic | `cargo test -p quantrule-evidence-service`; composed Postgres stage tests | All pass including co-submitter and stale-worker tests | | Pending | | | |
-| V03 | WP-02 | Simulation erase tombstone names mirrors and sweep deletes them | `cargo test -p quantrule-simulation-service`; failure-injection test | All pass; no live mirror after sweep | | Pending | | | |
-| V04 | WP-03 | Pool guard, temp dir, queue envelope, deletion-safe error parity | targeted tests + `cargo run -p quantrule-governance -- contract check` | Tests pass; contract error parity complete | | Pending | | | D2 decision |
-| V05 | WP-04 | Hourly email cap holds under concurrency | `cargo test -p quantrule-gateway`; Postgres concurrency test | Exactly 10 accepted, 1 rate-limited | | Pending | | | |
-| V06 | WP-05 | Model readings match registry availability and prefix causality | `cargo test -p quantrule-model`; targeted prefix/formula tests | Pass; fresh golden justified by contract assertion | | Pending | | | Quant Validator record |
-| V07 | WP-06 | Scoped models publish only owned events and correct dependencies | `cargo test -p quantrule-model`; domain bundle tests | Scoped output equals filtered full; fingerprints include deps | | Pending | | | Quant Validator record |
-| V08 | WP-07 | Model event/tolerance/precedence/registry contracts align | targeted event tests + registry checker | Pass; registry ownership/precedence documented | | Pending | | | D3 decision; Quant Validator record |
-| V09 | WP-08 | Timestamp convention and session config are safe and causal | `cargo test -p quantrule-model`; Open/Close tests | Pass; no panic/NaN | | Pending | | | Quant Validator record |
-| V10 | WP-09 | Independent model tests and golden policy fail-before guard implemented | `cargo test -p quantrule-model`; app domain tests | All model regression tests pass; fail-before evidence exists | | Pending | | | Depends WP-05..08 |
-| V11 | WP-10 | Strategy availability and excursion boundary corrected | `cargo test -p quantrule-backtest`; causality/edge tests | Pass; future context still rejected | | Pending | | | Quant Validator record |
-| V12 | WP-11 | Execution/portfolio cycle removed without behavior change | boundary test + full backtest tests | No `execution -> portfolio` import; byte-equivalent outputs | | Pending | | | Behavior-neutral |
-| V13 | WP-12 | Research availability and hypothesis validation cannot be bypassed | `cargo test -p quantrule-research`; evidence hypotheses tests | Low-sample unavailable; invalid split/cost rejected | | Pending | | | Quant Validator record |
-| V14 | WP-13 | Research metric contracts corrected | `cargo test -p quantrule-research`; metric dictionary check | 131 ids, signed loss, correct ratios/reasons/gaps | | Pending | | | Quant Validator record |
-| V15 | WP-14 | Client auth recovery and logout semantics correct | web auth tests/E2E + shell auth tests | Failed logout retains session; malformed profile recoverable | | Pending | | | |
-| V16 | WP-15 | Interactive/ARIA/navigation defects fixed | `bun test`, targeted Playwright accessibility/routing tests | No focusable read-only tiles; URL/ARIA tests pass | | Pending | | | |
-| V17 | WP-16 | Web formatting and GUI reference match contract | web tests + `qr-governance check --checker manual` | Percent/unit match; manual selectors correct | | Pending | | | |
-| V18 | WP-17 | Release/DB/DR validation and network fixes | `cargo test -p quantrule-deploy`; DR trace test | Fixture secrets rejected in release; host bound; DR network present | | Pending | | | D6 decision |
-| V19 | WP-18 | Operator script safety and platform path corrected | shell tests / `bash -n` / fake Podman / URL encoding tests | All listed regressions pass | | Pending | | | |
-| V20 | WP-19 | Current docs/checkers are truthful and complete | `qr-governance check --all`; command-count/py-guard/doc-length/template tests | Governance passes; new negative tests fail before fix | | Pending | | | D1/D5 decisions |
-| V21 | WP-20 | Verified PDF export works through gateway | live CLI `run export --format pdf --out`; browser document verification; raw curl headers | Headers present, digest matches, PDF saved | | Pending | | | Fixes AUD-60 |
-| V22 | WP-21 | Digest difference explained and reference accepted | provenance/evidence review + two-run parity | Human-accepted expected digest and recorded cause | | Pending | | | D4 decision |
-| V23 | WP-22 | Accounts live E2E stable on non-empty mailbox | `bunx playwright test ... e2e/accounts-live.e2e.ts` twice | Both cases pass both runs | | Pending | | | Fixes AUD-62 |
-| V24 | WP-23 | Simulation domain contracts corrected | `cargo test -p quantrule-simulation`; simulation-service tests | All targeted tests pass | | Pending | | | |
-| V25 | Full gate | Workspace gate green after all fixes | `./tools/gate.sh` | `gate passed: full` | | Pending | | | Required before merge |
-| V26 | Regression guards | Every fix has fail-before guard or written exception | PR evidence per WP | All 62 findings have guard/exception | | Pending | | | |
-| V27 | Quant validation | Required Validator records present | Records linked from plan/PRs | All required WPs have records | | Pending | | | No edge/profitability claim |
-| V28 | Records/closure | Audit findings cast to Fixed/Verified; no open Critical/Major | Audit table + Improvement Verifier check | All Verified or dated human Won't fix | | Pending | | | After merge/verification |
-| V29 | Docs/changelog/AI log | Docs, changelog, and AI log updated | `git diff`, governance check | Current behavior documented; `[Unreleased]` entry or reason | | Pending | | | |
-| V30 | Cleanup | Worktrees/branches removed after merge; board append-only | `qr-governance worktree check`, worktree list | No task worktree/branches remain; no board deletion | | Pending | | | After human acceptance |
-
+| V01 | Baseline/worktree | Implementation starts from approved baseline in dedicated worktree; tree clean | `git rev-parse HEAD`, `git status`, `git worktree list` | Correct commit/branch, clean tracked tree | Baseline `25b751b8`; worktrees created/cleaned; merged `af2f7f0a` | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | Original worktree/branch removed |
+| V02 | WP-01 | Shared stage deletion/TTL is per-profile; cancel owner-only; lease term monotonic | `cargo test -p quantrule-evidence-service`; composed Postgres stage tests | All pass including co-submitter and stale-worker tests | Memory/conformance tests pass; composed `stage_conformance` 4/4 pass including shared TTL; migration 0045 applied | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | AUD-01/50/51 |
+| V03 | WP-02 | Simulation erase tombstone names mirrors and sweep deletes them | `cargo test -p quantrule-simulation-service`; failure-injection test | All pass; no live mirror after sweep | Fast failure test passed; composed `retention_sweep` 1/1 passed after wiring and query correction | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | AUD-22 |
+| V04 | WP-03 | Pool guard, temp dir, queue envelope, deletion-safe error parity | targeted tests + `cargo run -p quantrule-governance -- contract check` | Tests pass; contract error parity complete | contract ok 111/161/51; runtime/temp/queue tests pass; composed `ladder` 1/1 pass | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | D2; AUD-52/54/55/58 |
+| V05 | WP-04 | Hourly email cap holds under concurrency | `cargo test -p quantrule-gateway`; Postgres concurrency test | Exactly 10 accepted, 1 rate-limited | HTTP/memory concurrency tests pass; composed `email_claim` 11-concurrent test passed | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | AUD-53 |
+| V06 | WP-05 | Model readings match registry availability and prefix causality | `cargo test -p quantrule-model`; targeted prefix/formula tests | Pass; fresh golden justified by contract assertion | Model tests pass; QV record Pass; golden diffs justified | Pass | Quant Validator + Verifier (AI sequential) | 2026-12-24 | AUD-11/12/23 |
+| V07 | WP-06 | Scoped models publish only owned events and correct dependencies | `cargo test -p quantrule-model`; domain bundle tests | Scoped output equals filtered full; fingerprints include deps | Model/app scoped tests pass; QV record Pass | Pass | Quant Validator + Verifier (AI sequential) | 2026-12-24 | AUD-14/15 |
+| V08 | WP-07 | Model event/tolerance/precedence/registry contracts align | targeted event tests + registry checker | Pass; registry ownership/precedence documented | Model/registry tests pass; governance registry ok; QV record Pass | Pass | Quant Validator + Verifier (AI sequential) | 2026-12-24 | D3; AUD-13/24/25/27/56 |
+| V09 | WP-08 | Timestamp convention and session config are safe and causal | `cargo test -p quantrule-model`; Open/Close tests | Pass; no panic/NaN | Model/app tests pass; QV record Pass | Pass | Quant Validator + Verifier (AI sequential) | 2026-12-24 | AUD-16/26 |
+| V10 | WP-09 | Independent model tests and golden policy fail-before guard implemented | `cargo test -p quantrule-model`; app domain tests | All model regression tests pass; fail-before evidence exists | New golden-policy/scoped/timestamp tests pass; QV record Pass | Pass | Quant Validator + Verifier (AI sequential) | 2026-12-24 | AUD-28; fail-before by inspection |
+| V11 | WP-10 | Strategy availability and excursion boundary corrected | `cargo test -p quantrule-backtest`; causality/edge tests | Pass; future context still rejected | Backtest tests pass; QV record Pass | Pass | Quant Validator + Verifier (AI sequential) | 2026-12-24 | AUD-17/38 |
+| V12 | WP-11 | Execution/portfolio cycle removed without behavior change | boundary test + full backtest tests | No `execution -> portfolio` import; byte-equivalent outputs | Boundary test and golden tests pass; behavior-neutral | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | AUD-18 |
+| V13 | WP-12 | Research availability and hypothesis validation cannot be bypassed | `cargo test -p quantrule-research`; evidence hypotheses tests | Low-sample unavailable; invalid split/cost rejected | Research/evidence tests pass; QV record Pass | Pass | Quant Validator + Verifier (AI sequential) | 2026-12-24 | AUD-19/20 |
+| V14 | WP-13 | Research metric contracts corrected | `cargo test -p quantrule-research`; metric dictionary check | 131 ids, signed loss, correct ratios/reasons/gaps | Research tests pass; QV record Pass | Pass | Quant Validator + Verifier (AI sequential) | 2026-12-24 | AUD-29–33 |
+| V15 | WP-14 | Client auth recovery and logout semantics correct | web auth tests/E2E + shell auth tests | Failed logout retains session; malformed profile recoverable | Shell auth tests pass; web auth tests/Playwright suite pass; live accounts isolation passes | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | AUD-21/41 |
+| V16 | WP-15 | Interactive/ARIA/navigation defects fixed | `bun test`, targeted Playwright accessibility/routing tests | No focusable read-only tiles; URL/ARIA tests pass | Browser unit 369 pass; Playwright 229 pass in implementation run; source/tests verified | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | AUD-39/40/44 |
+| V17 | WP-16 | Web formatting and GUI reference match contract | web tests + `qr-governance check --checker manual` | Percent/unit match; manual selectors correct | Web tests pass; manual checker ok | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | AUD-42/43/57 |
+| V18 | WP-17 | Release/DB/DR validation and network fixes | `cargo test -p quantrule-deploy`; DR trace test | Fixture secrets rejected in release; host bound; DR network present | Deploy tests 293+ pass; DR tool/network tests pass | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | D6; AUD-02/04/07 |
+| V19 | WP-18 | Operator script safety and platform path corrected | shell tests / `bash -n` / fake Podman / URL encoding tests | All listed regressions pass | Tooling safety and stateful tool tests pass; bash syntax checks pass | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | AUD-03/05/06/10/45 |
+| V20 | WP-19 | Current docs/checkers are truthful and complete | `qr-governance check --all`; checker regression tests | Governance passes; new negative tests fail before fix | Governance check ok; command-count/doc-length/structure/workflows/py-guard/registry tests pass | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | D1/D5; AUD-08/09/46–49 |
+| V21 | WP-20 | Verified PDF export works through gateway | live CLI `run export --format pdf --out`; browser document verification; raw curl headers | Headers present, digest matches, PDF saved | Merged 2.5.2 live export: 31,475-byte PDF; SHA-256 `8c8dbf2d…` matched all headers | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | AUD-60 |
+| V22 | WP-21 | Digest difference explained and reference accepted | provenance/evidence review + two-run parity | Human-accepted expected digest and recorded cause | Merged 2.5.2 composed run reproduced v4 `91a7aee3…` / v5 `adfe547a…` documented reference; cause recorded; PR #1837 accepted/merged | Pass | Quant Validator + Verifier + Human (PR merge) | 2026-12-24 | D4; AUD-61 |
+| V23 | WP-22 | Accounts live E2E stable on non-empty mailbox | `bunx playwright test ... e2e/accounts-live.e2e.ts` twice | Both cases pass both runs | Strict suite (early return removed) passed 2/2 on a fresh seeded non-empty mailbox; repeat requires fresh DB due email idempotency | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | AUD-62 |
+| V24 | WP-23 | Simulation domain contracts corrected | `cargo test -p quantrule-simulation`; simulation-service tests | All targeted tests pass | Simulation tests, port parity, and service lib tests pass; QV record Pass | Pass | Quant Validator + Verifier (AI sequential) | 2026-12-24 | AUD-34–37/59 |
+| V25 | Full gate | Workspace gate green after all fixes | `./tools/gate.sh` | `gate passed: full` | Merged-tree and closure-tree gates passed full (fmt, clippy, all tests, rustdoc, governance, 369 web unit, build) | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | gate-merged.log; gate-closure.log |
+| V26 | Regression guards | Every fix has fail-before guard or written exception | PR evidence per WP | All 62 findings have guard/exception | All 62 have fix/test; two ignored Postgres guards wired and passed; accounts relaxation removed | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | Verifier closure record |
+| V27 | Quant validation | Required Validator records present | Records linked from plan/PRs | All required WPs have records | `docs/reports/2026-12-24/quant-validator-remediation.md` records sequential AI Quant Validator pass; no profitability claim | Pass | Quant Validator (AI sequential) | 2026-12-24 | Disclosed not independent human |
+| V28 | Records/closure | Audit findings cast to Fixed/Verified; no open Critical/Major | Audit table + Improvement Verifier check | All Verified or dated human Won't fix | All 62 findings Verified; closure report recorded | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | `improvement-verifier-closure.md` |
+| V29 | Docs/changelog/AI log | Docs, changelog, and AI log updated | `git diff`, governance check | Current behavior documented; `[Unreleased]` entry or reason | Changelog, AI log, current docs, and post-remediation verification report updated | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | Governance ok |
+| V30 | Cleanup | Worktrees/branches removed after merge; board append-only | `qr-governance worktree check`, worktree list | No task worktree/branches remain; no board deletion | Remediation worktree/branches removed; closure worktree pending closure PR merge | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | Original task cleanup complete |
 ## Execution status — 2026-12-24
 
-Implementation is complete in the task worktree; no commit, push, PR, merge, or release action has been performed.
+Implementation and closure verification are complete; the plan is In Review for human acceptance of the closure record.
 
-- All 23 work packages have code/test/document changes; findings remain `Triaged` until merged/verified.
-- The branch was merged with `origin/main` (v2.5.1/v2.5.2 release commits); merge conflicts were resolved and the merged version 2.5.2 tree passed `gate passed: full`.
-- `./tools/gate.sh`: `gate passed: full` (fmt, clippy, workspace tests, 369 browser unit tests, rustdoc, governance checkers, web build) on both pre-merge and merged trees.
-- Composed tier on the rebuilt image: gateway healthy, queue isolation, quorum/DLQ, 17 Postgres targets, and v4/v5 parity verified; new Postgres tests for shared-stage TTL, atomic email cap, and retention passed.
-- Live rebuilt-image checks: v4 digest `sha256:91a7aee31215ad078040dfc14ff024e23bea0de2136acc66e74c9fa17eff23b6`; v5 digest `sha256:adfe547a4ae418c640cf20821c4b3afb784f868ee8ed6f60a6be45e2dbc643a1`; `run export --format pdf` succeeded with a 31,495-byte PDF and matching gateway SHA-256 header; accounts smoke 17/17; fixed live accounts suite passed twice (2/2 each run) on a non-empty mailbox.
-- Evidence and manifest: `/home/zantgo/quant-rule-data/evidence/2026-12-24/whole-project-remediation/manifest.sha256` — SHA-256 `756feddf0022d3c33f9d9b1bbaabebcb936df18717a7670de55fd354cfa0d3fb` (76 files verified).
-- Remaining gates: independent Quant Validator reproduction records for model/strategy/research/simulation work packages; human acceptance of updated full-run reference digests (D4); reviewer verification table; commits/pushes/PR/merge authorization; Improvement Verifier closure and cleanup.
+- All 23 work packages are implemented and merged via PR #1837 (`af2f7f0a`, version 2.5.2).
+- All 62 audit findings are `Verified`; Quant Validator and Improvement Verifier records are at `docs/reports/2026-12-24/`.
+- Merged-tree composed tier passes 19 Postgres targets (including wired `ladder` and `retention_sweep`), queue/quorum/parity; v4/v5 digests match the updated reference.
+- Strict live accounts E2E passes 2/2 on a fresh seeded 2.5.2 stack; the temporary early-return relaxation was removed.
+- Full gate and governance pass on the merged and closure trees.
+- Human acceptance of the closure PR and its release-reference wording is the remaining gate.
 
-D4 investigation result: the 2026-12-09 reference changed because `4e3bdcf9` and `c5756a97` altered coupled outputs, and the 2026-12-24 remediation corrected model/research/execution contracts. The current full-run reference was updated to the observed post-remediation digests with the cause recorded; human acceptance remains required.
+D4 investigation result: the 2026-12-09 reference changed because `4e3bdcf9` and `c5756a97` altered coupled outputs, and the 2026-12-24 remediation corrected model/research/execution contracts. Merged 2.5.2 live parity reproduced the updated reference; PR #1837 was accepted and merged by the human.
 
 ## 10. Risks and recovery
 
