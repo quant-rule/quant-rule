@@ -4,7 +4,7 @@
 - Tool: OpenCode agent, sequential Quant Validator pass (not an independent agent or human reviewer)
 - Audit: [whole-project-audit.md](../../audits/2026-12-24/whole-project-audit.md)
 - Plan: [whole-project-audit-2026-12-24.md](../../execution-plans/2026-12-24/whole-project-audit-2026-12-24.md)
-- Implementation tree: `fix/whole-project-audit-remediation` working tree at `/home/zantgo/Proyectos/quant-rule--audit-2026-12-24` (based on `5c082a7b`), including the D1 model-edition freeze and AUD-09 config-bundle follow-up
+- Implementation tree: `fix/whole-project-audit-remediation` commit `6a041185` at `/home/zantgo/Proyectos/quant-rule--audit-2026-12-24` (based on `5c082a7b`), including the D1 model-edition freeze and AUD-09 config-bundle follow-up
 - Boundary: read-only verification of behavior-changing engine/model/research work; no code, test, data, baseline, or release edits were made by this pass. This record makes no profitability, edge, or baseline-acceptance claim.
 
 ## Scope

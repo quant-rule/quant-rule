@@ -973,10 +973,11 @@ approves the plan.
 
 ## Remediation status update — 2026-12-24
 
-Implementation of the approved remediation plan is present in the working tree
-on branch `fix/whole-project-audit-remediation` (worktree
+Implementation of the approved remediation plan is committed on branch
+`fix/whole-project-audit-remediation` as `6a041185` (worktree
 `/home/zantgo/Proyectos/quant-rule--audit-2026-12-24`, based on `5c082a7b`).
-No implementation commit, push, PR, merge, issue creation, or release action
+The audit records are committed on `docs/audit-whole-project-2026-12-24` as
+`cd4288a1` and `98e5fd76`. No push, PR, merge, issue creation, or release action
 has been performed.
 
 - **AUD-2026-12-24-02 through -35:** fix and regression tests are present in the

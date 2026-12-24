@@ -4,7 +4,7 @@
 - Tool: OpenCode agent, sequential Security and Privacy Reviewer pass (not an independent agent or human reviewer)
 - Audit: [whole-project-audit.md](../../audits/2026-12-24/whole-project-audit.md)
 - Plan: [whole-project-audit-2026-12-24.md](../../execution-plans/2026-12-24/whole-project-audit-2026-12-24.md)
-- Implementation tree: `fix/whole-project-audit-remediation` working tree (uncommitted)
+- Implementation tree: `fix/whole-project-audit-remediation` commit `6a041185`
 - Boundary: read-only review of the security-sensitive working-tree changes; no secrets were printed or committed.
 
 ## Reviewed controls and evidence

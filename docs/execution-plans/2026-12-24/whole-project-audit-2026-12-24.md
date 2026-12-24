@@ -219,17 +219,13 @@ Excluded:
 | V08 | P7 full gate | Full workspace gate passes on merged tree | `tools/gate.sh` | `gate passed: full` | `./tools/gate.sh` exit 0: `gate passed: full`; 5,113 Rust passed, 67 ignored, 0 failed; 376 Bun passed; Svelte 0 errors/0 warnings; rustdoc clean; `governance check ok`; web build ok | Pass | Test Engineer (AI sequential) | 2026-12-24 | Working-tree gate run after model edition/config bundle changes; log `/tmp/opencode/gate-model-edition.log` |
 | V09 | P7 e2e/composed | v4/v5 verification, composed tier, applicable accounts smoke pass | `tools/verify.sh`; `tools/test_tiers.sh composed`; accounts smoke | Digests verified; composed line; accounts checks pass | `tools/verify.sh` v4/v5 verified with new configs and rebuilt image; composed tier passed queue isolation, quorum/DLQ, 20 Postgres targets including migration 0046, v4/v5 parity; accounts smoke 17/17 and live accounts Playwright 2/2 on a fresh accounts stack after the model-edition changes | Pass | Release/Operations (AI sequential) | 2026-12-24 | v4 `sha256:91a7aee3…`, v5 `sha256:adfe547a…` unchanged; stacks stopped, volumes retained |
 | V10 | P7 finding closure | Independent Improvement Verifier closes findings or human records Won't fix | Audit table statuses/links; verification records | Critical/Major Verified or dated human Won't fix; no test weakened | Sequential AI Improvement Verifier pass checked all 35 findings against diff/tests and cast them to Verified; gate, Playwright, accounts, composed and parity checks passed; no test removed/weakened | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | Not independent human/second-agent review; closure record `docs/reports/2026-12-24/whole-project-audit-improvement-verifier.md`; Git/PR/merge cleanup remains pending |
-| V11 | Closure records/cleanup | Changelog/AI log/records updated; worktree and branches removed after merge | `qr-governance worktree check <worktree>`; `git branch -a`; board item stays Done | Check passes; branches/worktree removed; records present | Audit/plan/AI log/e2e/QV/security records updated on docs branch worktree; implementation changes uncommitted on fix branch; no PR/merge/cleanup | Pending | Human review (pending) | 2026-12-24 | Commit/push/PR/merge/cleanup and board updates await human authorization; no test weakened, skipped, or removed |
+| V11 | Closure records/cleanup | Changelog/AI log/records updated; worktree and branches removed after merge | `qr-governance worktree check <worktree>`; `git branch -a`; board item stays Done | Check passes; branches/worktree removed; records present | Implementation committed as `6a041185` on fix branch; audit/plan/AI log/e2e/QV/security/verifier records committed on docs branch; no push/PR/merge/cleanup | Pending | Human review (pending) | 2026-12-24 | Commit/push/PR/merge/cleanup and board updates await human authorization; no test weakened, skipped, or removed |
 
 
 ## Implementation status — 2026-12-24
 
-Implementation of the approved plan is present in the uncommitted working tree
-of `/home/zantgo/Proyectos/quant-rule--audit-2026-12-24` on
-`fix/whole-project-audit-remediation` (base `5c082a7b`); the audit, plan, AI
-log, and verification records are on `docs/audit-whole-project-2026-12-24`.
-No commit, push, PR, merge, issue creation, release, or cleanup has been
-performed.
+Implementation of the approved plan is committed as `6a041185` on
+`fix/whole-project-audit-remediation` in `/home/zantgo/Proyectos/quant-rule--audit-2026-12-24` (base `5c082a7b`). The audit, plan, AI log, and verification records are committed on `docs/audit-whole-project-2026-12-24` (`cd4288a1`, `98e5fd76`, and this follow-up). No push, PR, merge, issue creation, release, or cleanup has been performed.
 
 - **Implemented (all 35 findings, status `Verified` in the audit):** AUD-02 through
   AUD-35, plus AUD-01 under the approved D1 recommendation (new model edition

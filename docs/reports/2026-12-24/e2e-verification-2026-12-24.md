@@ -76,8 +76,8 @@ worktree at `target/verify-shell/debug/quantrule`.
 
 ## Post-remediation working-tree verification — 2026-12-24
 
-This pass ran against the uncommitted implementation tree on
-`fix/whole-project-audit-remediation` (base `5c082a7b`) rebuilt as image digest
+This pass ran against the implementation tree on
+`fix/whole-project-audit-remediation` (commit `6a041185`, base `5c082a7b`) rebuilt as image digest
 `sha256:83e7af66776b447295450717121880ba02ebee555fb2652143425f61f129c769` on
 the isolated project `quantrule-audit-2026-12-24`. The stack and the separate
 accounts project `quantrule-accounts-audit-remediation` were stopped after

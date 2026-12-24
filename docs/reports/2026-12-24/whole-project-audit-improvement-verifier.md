@@ -4,7 +4,7 @@
 - Tool: OpenCode agent, sequential Improvement Verifier pass (not an independent agent or human reviewer)
 - Audit: [whole-project-audit.md](../../audits/2026-12-24/whole-project-audit.md)
 - Plan: [whole-project-audit-2026-12-24.md](../../execution-plans/2026-12-24/whole-project-audit-2026-12-24.md)
-- Implementation tree: `fix/whole-project-audit-remediation` working tree at `/home/zantgo/Proyectos/quant-rule--audit-2026-12-24` (uncommitted)
+- Implementation tree: `fix/whole-project-audit-remediation` commit `6a041185` at `/home/zantgo/Proyectos/quant-rule--audit-2026-12-24`
 - Boundary: read-only verification of the fixes and regression guards; no code, test, data, or release edits were made by this role pass.
 
 ## Method
@@ -72,9 +72,9 @@ Postgres guards are part of the composed tier and passed there.
 
 ## Verdict and limitations
 
-All 35 findings are **Verified** for the working tree. This is a sequential AI
+All 35 findings are **Verified** for the committed tree. This is a sequential AI
 Improvement Verifier pass, not independent human acceptance or a second-agent
-verdict. No commit, push, PR, merge, issue creation, release, or cleanup exists;
-those Git/board gates remain for human authorization. The v3/multi-host live lab
+verdict. The implementation is committed as `6a041185`; push, PR, merge, issue
+creation, release, and cleanup remain for human authorization. The v3/multi-host live lab
 was not run and remains `Unverified`; no profitability, edge, or baseline claim
 beyond the recorded revalidation is made.
