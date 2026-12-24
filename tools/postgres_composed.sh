@@ -46,6 +46,7 @@ targets=(
   "quantrule-data-service artifact_conformance"
   "quantrule-data-service catalog_conformance"
   "quantrule-data-service d1"
+  "quantrule-data-service ladder"
   "quantrule-data-service pack_conformance"
   "quantrule-data-service retention_objects"
   "quantrule-evidence-service retention_objects"
@@ -60,6 +61,7 @@ targets=(
   "quantrule-gateway session_usage"
   "quantrule-runtime migration_lock"
   "quantrule-simulation-service concurrency"
+  "quantrule-simulation-service retention_sweep"
 )
 
 index=0

@@ -33,6 +33,7 @@ history is in Git and the pull requests.
 - Evidence stages now delete/expire only the requesting profile's submission, require owner cancellation, and persist stage lease epochs; simulation erase records durable object-key tombstones with a sweep; gateway email caps are atomic; data guard reads use the transaction connection; runtime private temp directories are randomized.
 - Deploy and tooling safety: fixture secrets rejected in release validation with explicit lab opt-in, database URL host binding, scratch DR pgBackRest network attachment, safe `pki.sh --force`, Podman-compatible `remote.sh`, percent-encoded secret URLs, explicit `lab.sh --confirm`, and safe remote argument quoting.
 - Governance checks cover stale root command counts, architecture doc lengths, crate inventories, workflow template index/registry, Python-guard root Compose/data coverage, and registry event ownership.
+- The composed tier now runs the small-pool ladder guard and the simulation retention-sweep guard; the merged 2.5.2 live verification reproduced the documented v4/v5 digests and verified PDF export and strict accounts E2E.
 
 ### Security
 

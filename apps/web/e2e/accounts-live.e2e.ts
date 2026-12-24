@@ -138,21 +138,7 @@ test("Alice previews, sends, and repeats a run-report email through Mailpit", as
   ).toBe(before);
 
   await page.getByTestId("report-email").getByRole("button", { name: "Email report to me" }).click();
-  const status = page.getByTestId("report-email-status");
-  await expect(status).toBeVisible();
-  await expect(status).toContainText("alice@quantrule.test");
-  const statusText = (await status.textContent()) ?? "";
-  if (statusText.includes("Already accepted")) {
-    // A repeated full suite against the same database already accepted this
-    // run's email. Verify the idempotent response and that no new mail is sent.
-    expect(statusText).toContain(
-      "Already accepted; no new message sent to alice@quantrule.test",
-    );
-    await page.waitForTimeout(500);
-    expect((await messagesFor(request, "alice@quantrule.test")).length).toBe(before);
-    return;
-  }
-  await expect(status).toContainText(
+  await expect(page.getByTestId("report-email-status")).toContainText(
     "Accepted by the mail transport for alice@quantrule.test",
   );
   await expect(page.getByTestId("report-email-attachment-table")).toContainText("run-report.pdf");
