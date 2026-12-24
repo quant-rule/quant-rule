@@ -1,7 +1,7 @@
 # End-to-End Verification Record — 2026-12-24
 
 - Date: 2026-12-24 (UTC)
-- Status: Recorded (human acceptance pending)
+- Status: Recorded (baseline and post-remediation working-tree verification; human acceptance pending)
 - Workflow: [End-to-End Verification](../../workflows/end-to-end-verification.md)
 - Baseline: `5c082a7bb838676515d8593281e435704426d530`
 - Audit: [whole-project-audit.md](../../audits/2026-12-24/whole-project-audit.md)
@@ -73,3 +73,51 @@ worktree at `target/verify-shell/debug/quantrule`.
   it is operational verification only.
 - Human acceptance of the deployment and of the updated full-run/tutorial
   reference remains required.
+
+## Post-remediation working-tree verification — 2026-12-24
+
+This pass ran against the uncommitted implementation tree on
+`fix/whole-project-audit-remediation` (base `5c082a7b`) rebuilt as image digest
+`sha256:83e7af66776b447295450717121880ba02ebee555fb2652143425f61f129c769` on
+the isolated project `quantrule-audit-2026-12-24`. The stack and the separate
+accounts project `quantrule-accounts-audit-remediation` were stopped after
+the checks; volumes were retained.
+
+| Check | Command | Observed |
+|---|---|---|
+| Workspace gate | `./tools/gate.sh` | exit 0, `gate passed: full`; 5,109 Rust tests passed, 67 ignored, 0 failed; 376 Bun tests passed; Svelte check 0 errors/0 warnings; rustdoc clean; `governance check ok`; Vite build succeeded |
+| Governance | `cargo run -q -p quantrule-governance -- check --all --root .` | `governance check ok` (47 checkers) |
+| v4 verification | `tools/verify.sh --expected sha256:91a7aee31215ad078040dfc14ff024e23bea0de2136acc66e74c9fa17eff23b6` | `verified sha256:91a7aee3…`; 13 artifacts, 3,857,897 bytes per run; both runs equal |
+| v5 verification | `tools/verify.sh --config config/examples/verify-v5/run.json --replica config/examples/verify-v5-replica/run.json --data config/examples/verify-v5/candles.csv --expected sha256:adfe547a4ae418c640cf20821c4b3afb784f868ee8ed6f60a6be45e2dbc643a1` | `verified sha256:adfe547a…`; 13 artifacts, 3,538,189 bytes per run; both runs equal |
+| Composed tier | `COMPOSE_PROJECT_NAME=quantrule-audit-2026-12-24 tools/test_tiers.sh composed` | exit 0; queue isolation verified, quorum/DLQ verified, 20 Postgres targets passed, v4/v5 parity verified; `composed: gateway healthy, product 2.5.2, queue isolation verified, quorum/DLQ verified, v4 and v5 run parity verified` |
+| Postgres tier | `tools/postgres_composed.sh` | `postgres tier: 20 targets passed against a disposable Postgres` |
+| Accounts smoke | `QUANTRULE_API_URL=http://localhost:8081/api/v1 tools/accounts/seed.sh` then `tools/accounts/smoke.sh` against isolated project `quantrule-accounts-audit-remediation` | 17 passed, 0 failed |
+| Accounts live browser E2E | `QR_E2E_ACCOUNTS=1 QR_ACCOUNTS_PORT=8081 bunx playwright test --project=chromium e2e/accounts-live.e2e.ts` after `seed.sh --with-runs` | 2 passed (Alice/Bob profile isolation; preview, send, Mailpit attachment and repeat accepted-without-resend) |
+| Main browser E2E | `bunx playwright test --project=chromium` | 243 passed, 2 skipped (the opt-in accounts tests covered by the separate pass), 0 failed |
+| Live readiness probe | stop `data` container; `curl /health`, `curl /ready`, `quantrule health` | `/health` 200 healthy with only postgres; `/ready` 503 `state: down` naming data, model, evidence, strategy; shell `health` rendered the degraded report with `workers: 1` and service rows; data restarted and stack stopped |
+
+Limitations: these are sequential AI verification passes on an uncommitted
+working tree, not independent human review. The v3/multi-host lab was not run;
+`AUD-2026-12-24-09` uses the upload-only v3 option pending product acceptance;
+`AUD-2026-12-24-01` and `MODEL-2026-12-15-01` revalidation remain blocked on
+the D1 decision. The updated tutorial/full-run reference requires human
+acceptance. No release tag, deployment, or baseline acceptance is claimed.
+
+## Model-edition and config-bundle follow-up — 2026-12-24
+
+After the D1 model-edition freeze and AUD-09 config bundle, the isolated stack
+was rebuilt as image digest
+`sha256:c67c9a05b74717c8c12e803429f19d2fd128ddd6dc3b7e1ae0c9ddf127b5c1aa` and
+reverified:
+
+| Check | Command | Observed |
+|---|---|---|
+| Full gate | `./tools/gate.sh` | exit 0, `gate passed: full`; 5,113 Rust tests passed, 67 ignored, 0 failed; 376 Bun tests passed; Svelte 0 errors/0 warnings; `governance check ok`; Vite build succeeded |
+| v4/v5 verification | `tools/verify.sh` with updated configs | v4 `sha256:91a7aee3…` (run ids `cd485bd3…` / `79b5367d…`) and v5 `sha256:adfe547a…`; 13 artifacts each; canonical digests and byte counts unchanged |
+| Composed tier | `COMPOSE_PROJECT_NAME=quantrule-audit-2026-12-24 tools/test_tiers.sh composed` | exit 0; queue isolation, quorum/DLQ, 20 Postgres targets including migration 0046, and v4/v5 parity passed |
+| Browser regression | `bunx playwright test --project=chromium` | 243 passed, 2 opt-in accounts tests skipped, 0 failed |
+| Baseline revalidation | `qr-governance improvement model-claim` on archived validation bundles | `CELL-15` and `CELL-57` pass; effects +0.186199 / +0.276027 ATR; current HAC Bartlett corrected LCBs +0.104238 / +0.142172; see baseline revalidation report |
+| v3 config bundle | `cargo test -p quantrule-deploy` | render golden, bootstrap drift/idempotence, deterministic ustar, and entrypoint extraction/missing-bundle tests pass; live v3/multi-host lab not run |
+
+The stack was stopped after verification; volumes were retained. These remain
+sequential AI verification passes, not independent human review.

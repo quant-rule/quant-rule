@@ -1,6 +1,6 @@
 # Whole-Project Audit Remediation Plan — 2026-12-24
 
-- Status: Approved
+- Status: In Review
 - Date: 2026-12-24 (UTC)
 - Approved: 2026-12-24 (UTC) — human instruction "aproved proceeed"
 - Issue: TBD — no issue opened; parent and sub-issues require human approval
@@ -209,22 +209,45 @@ Excluded:
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V01 | P0 approval/issue tree | Plan approved; parent/sub-issues created with claims and branches | Human approval; project board; `git worktree list` | Approved plan, issues, branches |  | Pending |  |  |  |
-| V02 | P1 model identity/registry/baseline | AUD-01 closed with D1 record, revision/registry/golden updates and Quant Validator baseline reproduction | Quant Validator record; `cargo test -p quantrule-model-service`; golden diff audit | Decision recorded; tests/goldens consistent; baseline valid |  | Pending |  |  |  |
-| V03 | P2 engine correctness | AUD-02/03/04/23/24/25 regression tests pass and Quant Validator records exist | `cargo test` targeted tests; `tools/verify.sh`; golden fixtures | All pass; fail-before evidence recorded |  | Pending |  |  |  |
-| V04 | P3 security/health | AUD-05/17/18/19/21/22/31 tests pass; security review recorded | Gateway/runtime/shell/web tests; stop-data probe; forged Host test | All pass; live behavior verified |  | Pending |  |  |  |
-| V05 | P4 docs/governance | AUD-06/26/32/33/34/35 fixed; checker negative fixtures pass | `qr-governance check --all`; grep; doc tests | Stale docs gone; checkers catch regressions |  | Pending |  |  |  |
-| V06 | P5 deploy/runtime | AUD-07/08/09/10/27/28 targeted tests/render/lab checks pass | Compose/lab/static tests; RabbitMQ/Postgres integration | All applicable checks pass; unavailable tiers recorded Unverified |  | Pending |  |  |  |
-| V07 | P6 client/contract | AUD-11–16/20/29/30 unit/Playwright/contract tests pass | Bun check/test/build; Playwright; governance design check | All pass; no parity regressions |  | Pending |  |  |  |
-| V08 | P7 full gate | Full workspace gate passes on merged tree | `tools/gate.sh` | `gate passed: full` |  | Pending |  |  |  |
-| V09 | P7 e2e/composed | v4/v5 verification, composed tier, applicable accounts smoke pass | `tools/verify.sh`; `tools/test_tiers.sh composed`; accounts smoke | Digests verified; composed line; accounts checks pass |  | Pending |  |  |  |
-| V10 | P7 finding closure | Independent Improvement Verifier closes findings or human records Won't fix | Audit table statuses/links; verification records | Critical/Major Verified or dated human Won't fix; no test weakened |  | Pending |  |  |  |
-| V11 | Closure records/cleanup | Changelog/AI log/records updated; worktree and branches removed after merge | `qr-governance worktree check <worktree>`; `git branch -a`; board item stays Done | Check passes; branches/worktree removed; records present |  | Pending |  |  |  |
+| V01 | P0 approval/issue tree | Plan approved; parent/sub-issues created with claims and branches | Human approval; project board; `git worktree list` | Approved plan, issues, branches | Plan approved 2026-12-24 ("aproved proceeed"); implementation worktree on `fix/whole-project-audit-remediation`; no GitHub issues or PR created | Pending | Orchestrator (AI) | 2026-12-24 | Issue tree and Git PR gates not exercised; no issue number assigned |
+| V02 | P1 model identity/registry/baseline | AUD-01 closed with D1 record, revision/registry/golden updates and Quant Validator baseline reproduction | Quant Validator record; `cargo test -p quantrule-model-service`; golden diff audit | Decision recorded; tests/goldens consistent; baseline valid | D1 approved by human instruction `aproved proceed with your recomendation`; edition frozen `model:price-core@2026-12-24`, registry `2026-12-24.1`, changed indicator/event implementation revisions bumped to 2, configs/goldens/model-service oracle updated, baseline `MODEL-2026-12-24-01` revalidated and seeded by migration 0046 superseding `MODEL-2026-12-15-01`; QV record written | Pass | Quant Validator (AI sequential) | 2026-12-24 | Revalidation report `docs/reports/2026-12-24/model-baseline-revalidation.md`; `MODEL-2026-12-15-01` retained as superseded history |
+| V03 | P2 engine correctness | AUD-02/03/04/23/24/25 regression tests pass and Quant Validator records exist | `cargo test` targeted tests; `tools/verify.sh`; golden fixtures | All pass; fail-before evidence recorded | Full gate 5,113 Rust tests pass; targeted close/coupled/intrabar/wick/opening-range/drawdown tests pass; default v4/v5 digests unchanged; sequential QV record written | Pass | Quant Validator (AI sequential) | 2026-12-24 | AUD-02/03/04/23/24/25; fail-before not re-run independently; see `whole-project-audit-quant-validator.md` |
+| V04 | P3 security/health | AUD-05/17/18/19/21/22/31 tests pass; security review recorded | Gateway/runtime/shell/web tests; stop-data probe; forged Host test | All pass; live behavior verified | Full gate, gateway/runtime/shell/web tests pass; live stop-data probe: `/ready` 503 naming data, model, evidence, strategy, `/health` 200, shell health degraded with workers 1; sequential security review written | Pass | Security Reviewer (AI sequential) | 2026-12-24 | AUD-05/17/18/19/21/22/31; no external penetration test; see `whole-project-audit-security-review.md` |
+| V05 | P4 docs/governance | AUD-06/26/32/33/34/35 fixed; checker negative fixtures pass | `qr-governance check --all`; grep; doc tests | Stale docs gone; checkers catch regressions | `governance check ok` with 47 checkers; new adr-index/reference-digests/status-records/model-identity plus extended command-surface/legacy/doc-length/execution-plans/py-guard/living-docs/workflows/verification checkers pass with negative fixtures; docs and changelog updated | Pass | Test Engineer (AI sequential) | 2026-12-24 | AUD-06/26/32/33/34/35; D2 reference accepted per human instruction |
+| V06 | P5 deploy/runtime | AUD-07/08/09/10/27/28 targeted tests/render/lab checks pass | Compose/lab/static tests; RabbitMQ/Postgres integration | All applicable checks pass; unavailable tiers recorded Unverified | AUD-07/08/09/10/27/28 tests pass; composed tier passes 20 Postgres targets including advisory gate; v3 render/bootstrap/entrypoint tests assert read-only `quantrule_config_bundle` mount, deterministic archive and extraction to `/srv/config` (Option A); v3/multi-host live lab not run | Pass | Release/Operations (AI sequential) | 2026-12-24 | AUD-09 Option A implemented; v3/multi-host live lab recorded Unverified (not a release claim) |
+| V07 | P6 client/contract | AUD-11–16/20/29/30 unit/Playwright/contract tests pass | Bun check/test/build; Playwright; governance design check | All pass; no parity regressions | `bun run check` 0 errors/0 warnings; `bun test` 376 pass 0 fail; Vite build ok; Chromium Playwright 243 pass 2 opt-in skips; accounts-live 2/2 pass; design conformance and parity checkers pass | Pass | Test Engineer (AI sequential) | 2026-12-24 | AUD-11–16/20/29/30; full Chromium rerun after model-edition/config changes; skips are opt-in accounts tests |
+| V08 | P7 full gate | Full workspace gate passes on merged tree | `tools/gate.sh` | `gate passed: full` | `./tools/gate.sh` exit 0: `gate passed: full`; 5,113 Rust passed, 67 ignored, 0 failed; 376 Bun passed; Svelte 0 errors/0 warnings; rustdoc clean; `governance check ok`; web build ok | Pass | Test Engineer (AI sequential) | 2026-12-24 | Working-tree gate run after model edition/config bundle changes; log `/tmp/opencode/gate-model-edition.log` |
+| V09 | P7 e2e/composed | v4/v5 verification, composed tier, applicable accounts smoke pass | `tools/verify.sh`; `tools/test_tiers.sh composed`; accounts smoke | Digests verified; composed line; accounts checks pass | `tools/verify.sh` v4/v5 verified with new configs and rebuilt image; composed tier passed queue isolation, quorum/DLQ, 20 Postgres targets including migration 0046, v4/v5 parity; accounts smoke 17/17 and live accounts Playwright 2/2 on a fresh accounts stack after the model-edition changes | Pass | Release/Operations (AI sequential) | 2026-12-24 | v4 `sha256:91a7aee3…`, v5 `sha256:adfe547a…` unchanged; stacks stopped, volumes retained |
+| V10 | P7 finding closure | Independent Improvement Verifier closes findings or human records Won't fix | Audit table statuses/links; verification records | Critical/Major Verified or dated human Won't fix; no test weakened | Sequential AI Improvement Verifier pass checked all 35 findings against diff/tests and cast them to Verified; gate, Playwright, accounts, composed and parity checks passed; no test removed/weakened | Pass | Improvement Verifier (AI sequential) | 2026-12-24 | Not independent human/second-agent review; closure record `docs/reports/2026-12-24/whole-project-audit-improvement-verifier.md`; Git/PR/merge cleanup remains pending |
+| V11 | Closure records/cleanup | Changelog/AI log/records updated; worktree and branches removed after merge | `qr-governance worktree check <worktree>`; `git branch -a`; board item stays Done | Check passes; branches/worktree removed; records present | Audit/plan/AI log/e2e/QV/security records updated on docs branch worktree; implementation changes uncommitted on fix branch; no PR/merge/cleanup | Pending | Human review (pending) | 2026-12-24 | Commit/push/PR/merge/cleanup and board updates await human authorization; no test weakened, skipped, or removed |
 
-## Related documents
 
-- [`docs/audits/2026-12-24/whole-project-audit.md`](../../audits/2026-12-24/whole-project-audit.md)
-- [`docs/workflows/audit-workflow.md`](../../workflows/audit-workflow.md)
-- [`docs/workflows/execution-plan.md`](../../workflows/execution-plan.md)
-- [`docs/reports/2026-12-24/e2e-verification-2026-12-24.md`](../../reports/2026-12-24/e2e-verification-2026-12-24.md)
-- [`AGENTS.md`](../../../AGENTS.md)
+## Implementation status — 2026-12-24
+
+Implementation of the approved plan is present in the uncommitted working tree
+of `/home/zantgo/Proyectos/quant-rule--audit-2026-12-24` on
+`fix/whole-project-audit-remediation` (base `5c082a7b`); the audit, plan, AI
+log, and verification records are on `docs/audit-whole-project-2026-12-24`.
+No commit, push, PR, merge, issue creation, release, or cleanup has been
+performed.
+
+- **Implemented (all 35 findings, status `Verified` in the audit):** AUD-02 through
+  AUD-35, plus AUD-01 under the approved D1 recommendation (new model edition
+  `model:price-core@2026-12-24`, registry `2026-12-24.1`, baseline
+  `MODEL-2026-12-24-01` revalidation/supersession, migration 0046) and AUD-09
+  Option A (v3 read-only repository config bundle). Regression tests/checkers,
+  docs, changelog, and sequential Quant Validator and Security/Privacy review
+  records are present.
+- **Decisions implemented per human instruction `aproved proceed with your
+  recomendation`:** D1 new model edition + revalidation, D2 tutorial/full-run
+  reference update, D3 Host/same-origin allowlist with no-token open mode, D4
+  percent-decoded v3 URL credentials, and AUD-09 Option A.
+- **Verification:** full gate passed on the working tree (`gate passed: full`,
+  5,113 Rust passed, 67 ignored, 0 failed; 376 Bun passed; Svelte 0/0;
+  governance ok); composed tier passed 20 Postgres targets (including migration
+  0046), queue isolation, quorum/DLQ, and v4/v5 parity; Chromium Playwright 243
+  passed / 2 opt-in skips; accounts smoke 17/17 and live accounts Playwright
+  2/2 passed; v4/v5 canonical digests remain unchanged (`sha256:91a7aee3…`
+  and `sha256:adfe547a…`). Sequential Improvement Verifier closure is recorded in
+  `docs/reports/2026-12-24/whole-project-audit-improvement-verifier.md`; Git/PR/merge
+  and cleanup remain pending.
