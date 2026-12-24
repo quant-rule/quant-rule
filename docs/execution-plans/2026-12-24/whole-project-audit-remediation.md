@@ -175,10 +175,11 @@ Observed, Status, Reviewer, and Date are filled during execution/review. At appr
 Implementation is complete in the task worktree; no commit, push, PR, merge, or release action has been performed.
 
 - All 23 work packages have code/test/document changes; findings remain `Triaged` until merged/verified.
-- `./tools/gate.sh`: `gate passed: full` (fmt, clippy, workspace tests, 364→369 browser unit tests, rustdoc, governance checkers, web build).
+- The branch was merged with `origin/main` (v2.5.1/v2.5.2 release commits); merge conflicts were resolved and the merged version 2.5.2 tree passed `gate passed: full`.
+- `./tools/gate.sh`: `gate passed: full` (fmt, clippy, workspace tests, 369 browser unit tests, rustdoc, governance checkers, web build) on both pre-merge and merged trees.
 - Composed tier on the rebuilt image: gateway healthy, queue isolation, quorum/DLQ, 17 Postgres targets, and v4/v5 parity verified; new Postgres tests for shared-stage TTL, atomic email cap, and retention passed.
 - Live rebuilt-image checks: v4 digest `sha256:91a7aee31215ad078040dfc14ff024e23bea0de2136acc66e74c9fa17eff23b6`; v5 digest `sha256:adfe547a4ae418c640cf20821c4b3afb784f868ee8ed6f60a6be45e2dbc643a1`; `run export --format pdf` succeeded with a 31,495-byte PDF and matching gateway SHA-256 header; accounts smoke 17/17; fixed live accounts suite passed twice (2/2 each run) on a non-empty mailbox.
-- Evidence and manifest: `/home/zantgo/quant-rule-data/evidence/2026-12-24/whole-project-remediation/manifest.sha256` — SHA-256 `a7beb2efa415fd0f0943aadf95396b9a62d850f912a274c0cd3308be1e8cbbe9` (75 files verified).
+- Evidence and manifest: `/home/zantgo/quant-rule-data/evidence/2026-12-24/whole-project-remediation/manifest.sha256` — SHA-256 `756feddf0022d3c33f9d9b1bbaabebcb936df18717a7670de55fd354cfa0d3fb` (76 files verified).
 - Remaining gates: independent Quant Validator reproduction records for model/strategy/research/simulation work packages; human acceptance of updated full-run reference digests (D4); reviewer verification table; commits/pushes/PR/merge authorization; Improvement Verifier closure and cleanup.
 
 D4 investigation result: the 2026-12-09 reference changed because `4e3bdcf9` and `c5756a97` altered coupled outputs, and the 2026-12-24 remediation corrected model/research/execution contracts. The current full-run reference was updated to the observed post-remediation digests with the cause recorded; human acceptance remains required.
