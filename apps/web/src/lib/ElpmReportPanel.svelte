@@ -11,6 +11,7 @@
     ELPM_DISTRIBUTION_COVERAGE,
     ELPM_SIDES,
     ELPM_UNAVAILABLE_REASONS,
+    codeLabel,
   } from "./labels.generated";
   import { fetchElpmReport, type ElpmReportView } from "./models";
 
@@ -52,17 +53,15 @@
   }
 
   function coverageLabel(code: number | null): string {
-    if (code === null) return "—";
-    return ELPM_DISTRIBUTION_COVERAGE[code] ?? `coverage ${code}`;
+    return codeLabel(ELPM_DISTRIBUTION_COVERAGE, code);
   }
 
   function sideLabel(code: number): string {
-    return ELPM_SIDES[code] ?? `side ${code}`;
+    return codeLabel(ELPM_SIDES, code);
   }
 
   function reasonLabel(code: number | null): string {
-    if (code === null) return "—";
-    return ELPM_UNAVAILABLE_REASONS[code] ?? `reason ${code}`;
+    return codeLabel(ELPM_UNAVAILABLE_REASONS, code);
   }
 </script>
 

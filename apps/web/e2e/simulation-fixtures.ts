@@ -253,6 +253,78 @@ export function oracleMarks(run: RunRow): MarkRow[] {
   ];
 }
 
+function buildReview(run: RunRow): Record<string, unknown> {
+  const human = run.marks.filter((mark) => mark.origin === "human");
+  const oracle = run.marks.filter((mark) => mark.origin === "oracle");
+  const key = (mark: MarkRow) =>
+    `${mark.chart}:${mark.bar}:${mark.action}:${mark.side}`;
+  const remaining = [...oracle];
+  const matched: Array<Record<string, unknown>> = [];
+  const humanOnly: MarkRow[] = [];
+  for (const mark of human) {
+    const index = remaining.findIndex((candidate) => key(candidate) === key(mark));
+    if (index < 0) {
+      humanOnly.push(mark);
+      continue;
+    }
+    const [other] = remaining.splice(index, 1);
+    if (other === undefined) {
+      humanOnly.push(mark);
+      continue;
+    }
+    matched.push({
+      chart: mark.chart,
+      bar: mark.bar,
+      action: mark.action,
+      side: mark.side,
+      human: mark,
+      oracle: other,
+      agree: mark.quality === other.quality,
+    });
+  }
+  const oracleOnly = remaining;
+  const agreed = matched.filter((pair) => pair.agree === true);
+  const disagreed = matched.filter((pair) => pair.agree !== true);
+  const qualities: readonly Quality[] = ["good", "bad", "neutral"];
+  const cells = qualities.flatMap((humanQuality) =>
+    qualities.map((oracleQuality) => ({
+      human: humanQuality,
+      oracle: oracleQuality,
+      pairs: matched.filter(
+        (pair) =>
+          (pair.human as MarkRow).quality === humanQuality &&
+          (pair.oracle as MarkRow).quality === oracleQuality,
+      ),
+    })),
+  );
+  const charts = [
+    ...new Set([
+      ...run.windows.map((window) => window.index),
+      ...run.marks.map((mark) => mark.chart),
+    ]),
+  ].sort((left, right) => left - right);
+  const windows = charts.map((chart) => ({
+    chart,
+    human: human.filter((mark) => mark.chart === chart).length,
+    oracle: oracle.filter((mark) => mark.chart === chart).length,
+    matched: matched.filter((pair) => pair.chart === chart).length,
+    agreed: agreed.filter((pair) => pair.chart === chart).length,
+    disagreed: disagreed.filter((pair) => pair.chart === chart).length,
+    humanOnly: humanOnly.filter((mark) => mark.chart === chart).length,
+    oracleOnly: oracleOnly.filter((mark) => mark.chart === chart).length,
+  }));
+  return {
+    sim_id: run.sim_id,
+    cells,
+    matched,
+    agreed,
+    disagreed,
+    human_only: humanOnly,
+    oracle_only: oracleOnly,
+    windows,
+  };
+}
+
 async function shell(route: Route): Promise<boolean> {
   const path = new URL(route.request().url()).pathname.replace("/api/v1", "");
   if (path === "/version") {
@@ -261,7 +333,7 @@ async function shell(route: Route): Promise<boolean> {
     });
     return true;
   }
-  if (path === "/health") {
+  if (path === "/health" || path === "/ready") {
     await route.fulfill({
       json: {
         v: "quantrule.api/v1",
@@ -474,32 +546,16 @@ export async function installServer(
       return;
     }
     if (path === `${base}/review` && request.method() === "GET") {
-      await route.fulfill({
-        json: {
-          sim_id: run.sim_id,
-          cells: [
-            { human: "good", oracle: "good", pairs: [] },
-            { human: "good", oracle: "bad", pairs: [] },
-            { human: "good", oracle: "neutral", pairs: [] },
-            { human: "bad", oracle: "good", pairs: [] },
-            { human: "bad", oracle: "bad", pairs: [] },
-            { human: "bad", oracle: "neutral", pairs: [] },
-            { human: "neutral", oracle: "good", pairs: [] },
-            { human: "neutral", oracle: "bad", pairs: [] },
-            { human: "neutral", oracle: "neutral", pairs: [] },
-          ],
-          matched: [],
-          agreed: [],
-          disagreed: [],
-          human_only: [],
-          oracle_only: [],
-          windows: [],
-        },
-      });
+      await route.fulfill({ json: buildReview(run) });
       return;
     }
     if (path === `${base}/marks` && request.method() === "GET") {
-      await route.fulfill({ json: { marks: run.marks } });
+      const origin = new URL(request.url()).searchParams.get("origin");
+      const marks =
+        origin === null || origin === "all"
+          ? run.marks
+          : run.marks.filter((mark) => mark.origin === origin);
+      await route.fulfill({ json: { marks } });
       return;
     }
     if (path === `${base}/marks` && request.method() === "POST") {

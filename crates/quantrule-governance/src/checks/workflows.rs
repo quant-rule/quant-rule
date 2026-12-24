@@ -171,6 +171,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             }
         }
     }
+    check_gate_docs(root, &mut diagnostics);
     let templates = workflows.join("templates");
     if let Ok(entries) = fs::read_dir(&templates) {
         let mut paths: Vec<_> = entries
@@ -236,6 +237,52 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         }
     }
     diagnostics
+}
+
+fn check_gate_docs(root: &Path, diagnostics: &mut Vec<Diagnostic>) {
+    let Ok(script) = fs::read_to_string(root.join("tools/gate.sh")) else {
+        return;
+    };
+    let Some(start) = script.find("web_checks() {") else {
+        return;
+    };
+    let Some(end) = script[start..].find("\n}") else {
+        return;
+    };
+    let body = &script[start..start + end];
+    let commands: Vec<&str> = body
+        .lines()
+        .map(str::trim)
+        .filter(|line| line.starts_with("bun "))
+        .collect();
+    let path = root.join("docs/workflows/change-scope.md");
+    let Ok(doc) = fs::read_to_string(&path) else {
+        diagnostics.push(Diagnostic::path(
+            "workflows",
+            &path,
+            root,
+            "docs/workflows/change-scope.md is missing",
+        ));
+        return;
+    };
+    for command in commands {
+        if !doc.contains(command) {
+            diagnostics.push(Diagnostic::path(
+                "workflows",
+                &path,
+                root,
+                format!("change-scope.md does not name gate command {command:?}"),
+            ));
+        }
+    }
+    if doc.contains("not part of `tools/gate.sh`") {
+        diagnostics.push(Diagnostic::path(
+            "workflows",
+            &path,
+            root,
+            "change-scope.md says browser checks are not part of tools/gate.sh while the script runs them",
+        ));
+    }
 }
 
 fn simulation_registry_version(root: &Path) -> Option<String> {
@@ -335,6 +382,48 @@ mod tests {
         )
         .expect("criteria");
         root
+    }
+
+    #[test]
+    fn gate_commands_must_be_documented_in_change_scope() {
+        let root = template_root("gate-docs");
+        fs::create_dir_all(root.join("tools")).expect("tools");
+        fs::write(
+            root.join("tools/gate.sh"),
+            "web_checks() {\n  (\n    cd apps/web\n    bun install --frozen-lockfile\n    bun test\n  )\n}\n",
+        )
+        .expect("gate script");
+        fs::write(
+            root.join("docs/workflows/change-scope.md"),
+            "the browser suite is not part of `tools/gate.sh`\n",
+        )
+        .expect("gate doc");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("does not name gate command")),
+            "{diagnostics:?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("not part of tools/gate.sh")),
+            "{diagnostics:?}"
+        );
+        fs::write(
+            root.join("docs/workflows/change-scope.md"),
+            "runs `bun install --frozen-lockfile` and `bun test`\n",
+        )
+        .expect("updated gate doc");
+        let diagnostics = check(&root);
+        assert!(
+            !diagnostics
+                .iter()
+                .any(|d| d.message.contains("change-scope.md")),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
     }
 
     #[test]

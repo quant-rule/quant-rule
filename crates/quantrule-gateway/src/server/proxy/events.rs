@@ -39,7 +39,12 @@ fn prepare_events(
         .method(Method::GET)
         .uri(format!("/internal/v1/events{query}"))
         .body(axum::body::Body::empty())
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?;
     *forwarded.headers_mut() = headers;
     // The synthesized body is empty regardless of what the client sent. Strip
     // every framing header so the upstream cannot wait for a body the gateway

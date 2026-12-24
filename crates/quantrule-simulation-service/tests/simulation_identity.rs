@@ -75,8 +75,8 @@ async fn a_legacy_identity_is_refused() {
     let store = Arc::new(MemoryStore::default());
     let objects = Arc::new(MemoryObjects::default());
     let fixture = store_bundle_variant(&objects, 40, |body| {
-        body["provenance"]["model_version"] = json!("model:price-core@2026-12-12");
-        body["provenance"]["registry_version"] = json!("2026-12-12.2");
+        body["provenance"]["model_version"] = json!("model:price-core@2026-12-13");
+        body["provenance"]["registry_version"] = json!("2026-12-20.1");
     })
     .await;
     let service = state(store, objects);
@@ -91,7 +91,7 @@ async fn a_legacy_identity_is_refused() {
     assert_eq!(status, StatusCode::BAD_REQUEST);
     let body = String::from_utf8_lossy(&body);
     assert!(body.contains("simulation.mark_invalid"), "{body}");
-    assert!(body.contains("model:price-core@2026-12-12"), "{body}");
+    assert!(body.contains("model:price-core@2026-12-13"), "{body}");
 }
 
 #[tokio::test]
@@ -161,8 +161,8 @@ async fn the_run_detail_names_the_bundle_identity() {
     assert_eq!(status, StatusCode::OK);
     let detail = json(&body);
     assert_eq!(detail["data_version"], "fixture-btcusdt-15m");
-    assert_eq!(detail["model_version"], "model:price-core@2026-12-13");
-    assert_eq!(detail["registry_version"], "2026-12-20.1");
+    assert_eq!(detail["model_version"], "model:price-core@2026-12-24");
+    assert_eq!(detail["registry_version"], "2026-12-24.1");
     assert_eq!(detail["partition"], "strategy_dev");
 }
 

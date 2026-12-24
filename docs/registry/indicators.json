@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2026-12-20.1",
+  "version": "2026-12-24.1",
   "indicators": [
     {
       "id": "ema",
@@ -191,7 +191,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "pivots",
@@ -354,7 +354,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "dmi",
@@ -391,7 +391,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "vwap",
@@ -440,7 +440,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "volume_profile",
@@ -649,7 +649,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "cmf",
@@ -1137,7 +1137,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "candle_pattern",
@@ -1586,7 +1586,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "opening_range",
@@ -1627,7 +1627,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "overnight_intraday",
@@ -1662,7 +1662,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "session_range",
@@ -1696,7 +1696,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "calendar_bucket",
@@ -1725,7 +1725,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "pivot_sequence",
@@ -2292,7 +2292,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "rvol_time_of_day",
@@ -2367,7 +2367,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "force_index",
@@ -2524,7 +2524,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "confirmed_pivot_rejection",
@@ -2631,7 +2631,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "measured_move_targets",
@@ -2668,7 +2668,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "run_length",
@@ -2936,7 +2936,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "session_opening_gap",
@@ -2964,7 +2964,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "session_overlap",
@@ -2992,7 +2992,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "opening_range_extension",
@@ -3027,7 +3027,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "calendar_seasonality_baseline",
@@ -3059,7 +3059,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "anchored_price_activity",
@@ -3434,7 +3434,7 @@
         14
       ],
       "formula": "cross_up(MACD_line, MACD_signal) or cross_down(MACD_line, MACD_signal)",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.macd_histogram_slope_flip",
@@ -3459,7 +3459,7 @@
       ],
       "status": "active",
       "formula": "sign(hist[t] - hist[t-1]) != sign(hist[t-1] - hist[t-2])",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.macd_zero_cross",
@@ -3484,7 +3484,7 @@
       ],
       "status": "active",
       "formula": "cross_up(MACD_line, 0) or cross_down(MACD_line, 0)",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.di_cross",
@@ -3513,7 +3513,7 @@
       ],
       "status": "active",
       "formula": "cross_up(DI_plus, DI_minus) or cross_down(DI_plus, DI_minus)",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.trend_continuation",
@@ -3542,7 +3542,7 @@
       ],
       "status": "active",
       "formula": "ADX >= threshold and ADX[t] > ADX[t-slope] and DI side == EMA stack == MACD state == d",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.compression_breakout",
@@ -3645,7 +3645,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.vwap_cross",
@@ -3668,7 +3668,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.vwap_break",
@@ -3688,7 +3688,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "divergence.vwap_regular_bullish",
@@ -3708,7 +3708,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "divergence.vwap_regular_bearish",
@@ -3728,7 +3728,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "divergence.vwap_hidden_bullish",
@@ -3748,7 +3748,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "divergence.vwap_hidden_bearish",
@@ -3768,7 +3768,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.vwap_reclaim",
@@ -3791,7 +3791,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.vwap_rejection",
@@ -3814,7 +3814,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.vwap_slope",
@@ -3834,7 +3834,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.profile_poc_test",
@@ -4337,7 +4337,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "divergence.obv_regular_bearish",
@@ -4357,7 +4357,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "divergence.obv_hidden_bullish",
@@ -4377,7 +4377,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "divergence.obv_hidden_bearish",
@@ -4397,7 +4397,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.obv_cross",
@@ -4417,7 +4417,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.obv_slope",
@@ -4437,7 +4437,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "divergence.cmf_regular_bullish",
@@ -4874,7 +4874,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.gap_fill",
@@ -5380,7 +5380,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.candle_rejection",
@@ -5400,7 +5400,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.candle_doji",
@@ -5420,7 +5420,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.candle_marubozu",
@@ -5440,7 +5440,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.pattern_engulfing",
@@ -5888,7 +5888,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.session_close",
@@ -5909,7 +5909,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.opening_range_breakout",
@@ -5931,7 +5931,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.opening_range_fade",
@@ -5953,7 +5953,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.overnight_continuation",
@@ -5974,7 +5974,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.overnight_fade",
@@ -5995,7 +5995,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.session_range_expansion",
@@ -6016,7 +6016,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.session_range_contraction",
@@ -6037,7 +6037,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.bos",
@@ -6098,7 +6098,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.opening_range_test",
@@ -6119,7 +6119,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.opening_range_break",
@@ -6138,7 +6138,7 @@
         "determinism"
       ],
       "status": "retired",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.opening_range_sweep",
@@ -6162,7 +6162,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.opening_range_sweep_control",
@@ -6186,7 +6186,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.breakout_retest_hold",
@@ -6673,7 +6673,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.high_activity_limited_progress",
@@ -6696,7 +6696,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.high_activity_resolution_break",
@@ -6718,7 +6718,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.high_activity_resolution_rejection",
@@ -6740,7 +6740,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.high_activity_limited_progress_test",
@@ -6765,7 +6765,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.force_index_cross",
@@ -6875,7 +6875,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.measured_move_target_hit",
@@ -6897,7 +6897,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.measured_move_target_test",
@@ -6919,7 +6919,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.leadership_rotation",
@@ -6964,7 +6964,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     }
   ],
   "parameters": [

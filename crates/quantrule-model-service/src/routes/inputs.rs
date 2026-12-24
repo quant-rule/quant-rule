@@ -21,13 +21,15 @@ use crate::state::ModelState;
 pub(super) fn data_failure(error: ClientError) -> ApiFailure {
     match &error {
         ClientError::InvalidResponse { .. } | ClientError::InvalidBase { .. } => {
-            failure(ErrorCode::Internal, error.to_string())
+            failure(ErrorCode::Internal, error.public_message())
         }
         ClientError::Unreachable { .. }
         | ClientError::Timeout { .. }
         | ClientError::Unconfigured { .. }
         | ClientError::Interrupted { .. }
-        | ClientError::Status { .. } => failure(ErrorCode::ServiceUnavailable, error.to_string()),
+        | ClientError::Status { .. } => {
+            failure(ErrorCode::ServiceUnavailable, error.public_message())
+        }
     }
 }
 
@@ -108,6 +110,8 @@ pub(super) async fn load_inputs(
     data_version: Digest,
     config_id: String,
 ) -> Result<ModelInputs, ApiFailure> {
+    quantrule_runtime::client::validate_reference_id(&config_id)
+        .map_err(|reason| failure(ErrorCode::ConfigInvalid, format!("the config id {reason}")))?;
     let data = state.data.as_ref().ok_or_else(|| {
         failure(
             ErrorCode::ServiceUnavailable,

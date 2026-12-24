@@ -36,6 +36,10 @@ use tower::ServiceExt;
 
 const TOKEN: &str = "qrs_report_test";
 
+fn valid_run_id(index: u64) -> String {
+    format!("sha256:{index:064x}")
+}
+
 #[derive(Default)]
 struct FixedTokens {
     counter: AtomicU64,
@@ -372,12 +376,12 @@ async fn a_preview_is_read_only_and_reports_the_plan() {
     let (status, body) = get_request(
         fixture.state.clone(),
         "alice",
-        "/api/v1/runs/run-1/email/preview",
+        &format!("/api/v1/runs/{}/email/preview", valid_run_id(1)),
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{body}");
     assert_eq!(body["document_kind"], "run_report");
-    assert_eq!(body["source_id"], "run-1");
+    assert_eq!(body["source_id"], valid_run_id(1));
     assert_eq!(body["recipient"], "alice@quantrule.test");
     assert_eq!(body["already_sent"], false);
     assert!(body["message_bytes"].as_u64().is_some());
@@ -392,7 +396,7 @@ async fn a_preview_is_read_only_and_reports_the_plan() {
         0,
         "preview never claims an email"
     );
-    let (status, sent) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    let (status, sent) = request(fixture.state, Some(TOKEN), "alice", &valid_run_id(1)).await;
     assert_eq!(status, StatusCode::OK, "{sent}");
     assert_eq!(sent["sent"], true);
     assert_eq!(mailer.messages().len(), 1);
@@ -401,7 +405,13 @@ async fn a_preview_is_read_only_and_reports_the_plan() {
 #[tokio::test]
 async fn the_first_request_sends_and_a_repeat_sends_nothing() {
     let (fixture, mailer) = fixture(true, "user-1", "succeeded", false).await;
-    let (status, body) = request(fixture.state.clone(), Some(TOKEN), "alice", "run-1").await;
+    let (status, body) = request(
+        fixture.state.clone(),
+        Some(TOKEN),
+        "alice",
+        &valid_run_id(1),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK, "{body}");
     assert_eq!(body["sent"], true);
     assert_eq!(body["recipient"], "alice@quantrule.test");
@@ -415,7 +425,7 @@ async fn the_first_request_sends_and_a_repeat_sends_nothing() {
     assert_eq!(attachments[0]["included"], true);
     assert_eq!(mailer.messages().len(), 1);
     assert_eq!(mailer.messages()[0].to, "alice@quantrule.test");
-    assert!(mailer.messages()[0].subject.contains("run-1"));
+    assert!(mailer.messages()[0].subject.contains(&valid_run_id(1)));
     assert_eq!(mailer.messages()[0].attachments.len(), 1);
     assert_eq!(mailer.messages()[0].attachments[0].name, "run-report.pdf");
     assert_eq!(
@@ -423,7 +433,7 @@ async fn the_first_request_sends_and_a_repeat_sends_nothing() {
         "application/pdf"
     );
 
-    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", &valid_run_id(1)).await;
     assert_eq!(status, StatusCode::OK, "{body}");
     assert_eq!(body["sent"], false);
     assert_eq!(body["reason"], "already_sent");
@@ -453,7 +463,7 @@ async fn the_eleventh_report_email_in_an_hour_is_rate_limited() {
                 &format!("email-{index}"),
                 "user-1",
                 "report",
-                &format!("run-{index}"),
+                &valid_run_id(index),
                 &now,
                 &now,
             )
@@ -461,7 +471,7 @@ async fn the_eleventh_report_email_in_an_hour_is_rate_limited() {
             .expect("the claim");
         assert!(claimed);
     }
-    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-10").await;
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", &valid_run_id(10)).await;
     assert_eq!(status, StatusCode::TOO_MANY_REQUESTS, "{body}");
     assert_eq!(body["error"]["code"], "report.rate_limited");
     assert_eq!(mailer.messages().len(), 0);
@@ -470,12 +480,12 @@ async fn the_eleventh_report_email_in_an_hour_is_rate_limited() {
 #[tokio::test]
 async fn an_unverified_email_and_a_missing_mailer_are_mail_unavailable() {
     let (unverified, _) = fixture(false, "user-1", "succeeded", false).await;
-    let (status, body) = request(unverified.state, Some(TOKEN), "alice", "run-1").await;
+    let (status, body) = request(unverified.state, Some(TOKEN), "alice", &valid_run_id(1)).await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
     assert_eq!(body["error"]["code"], "mail.unavailable");
 
     let missing = build(true, "user-1", "succeeded", false, None).await;
-    let (status, body) = request(missing.state, Some(TOKEN), "alice", "run-1").await;
+    let (status, body) = request(missing.state, Some(TOKEN), "alice", &valid_run_id(1)).await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
     assert_eq!(body["error"]["code"], "mail.unavailable");
 }
@@ -483,7 +493,7 @@ async fn an_unverified_email_and_a_missing_mailer_are_mail_unavailable() {
 #[tokio::test]
 async fn another_users_profile_is_not_found() {
     let (fixture, _) = fixture(true, "user-2", "succeeded", false).await;
-    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", &valid_run_id(1)).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     assert_eq!(body["error"]["code"], "profile.not_found");
 }
@@ -491,12 +501,12 @@ async fn another_users_profile_is_not_found() {
 #[tokio::test]
 async fn an_unknown_run_and_a_non_succeeded_run_are_refused() {
     let (missing, _) = fixture(true, "user-1", "succeeded", true).await;
-    let (status, body) = request(missing.state, Some(TOKEN), "alice", "run-1").await;
+    let (status, body) = request(missing.state, Some(TOKEN), "alice", &valid_run_id(1)).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     assert_eq!(body["error"]["code"], "run.not_found");
 
     let (running, _) = fixture(true, "user-1", "running", false).await;
-    let (status, body) = request(running.state, Some(TOKEN), "alice", "run-1").await;
+    let (status, body) = request(running.state, Some(TOKEN), "alice", &valid_run_id(1)).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
     assert_eq!(body["error"]["code"], "run.invalid");
 }
@@ -504,7 +514,7 @@ async fn an_unknown_run_and_a_non_succeeded_run_are_refused() {
 #[tokio::test]
 async fn an_unauthenticated_request_is_401() {
     let (fixture, _) = fixture(true, "user-1", "succeeded", false).await;
-    let (status, body) = request(fixture.state, None, "alice", "run-1").await;
+    let (status, body) = request(fixture.state, None, "alice", &valid_run_id(1)).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
     assert_eq!(body["error"]["code"], "auth.required");
 }
@@ -523,12 +533,18 @@ async fn a_failed_send_can_be_reclaimed_and_sent_once() {
         Some(mailer.clone() as Arc<dyn Mailer>),
     )
     .await;
-    let (status, body) = request(fixture.state.clone(), Some(TOKEN), "alice", "run-1").await;
+    let (status, body) = request(
+        fixture.state.clone(),
+        Some(TOKEN),
+        "alice",
+        &valid_run_id(1),
+    )
+    .await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
     assert_eq!(body["error"]["code"], "mail.unavailable");
     assert_eq!(mailer.sent.messages().len(), 0);
 
-    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", &valid_run_id(1)).await;
     assert_eq!(status, StatusCode::OK, "{body}");
     assert_eq!(body["sent"], true);
     assert_eq!(
@@ -561,7 +577,7 @@ async fn the_email_attaches_pdf_configs_and_artifacts_in_priority_order() {
         Some(mailer.clone() as Arc<dyn Mailer>),
     )
     .await;
-    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", &valid_run_id(1)).await;
     assert_eq!(status, StatusCode::OK, "{body}");
     let attachments = body["attachments"].as_array().expect("attachments");
     let names: Vec<&str> = attachments
@@ -612,7 +628,7 @@ async fn an_omitted_or_mismatched_candidate_is_listed_and_manifested() {
         Some(mailer.clone() as Arc<dyn Mailer>),
     )
     .await;
-    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", &valid_run_id(1)).await;
     assert_eq!(status, StatusCode::OK, "{body}");
     let attachments = body["attachments"].as_array().expect("attachments");
     assert_eq!(attachments.len(), 3, "{body}");
@@ -667,7 +683,7 @@ async fn an_artifact_over_the_encoded_message_cap_is_omitted_with_the_manifest()
         Some(mailer.clone() as Arc<dyn Mailer>),
     )
     .await;
-    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", &valid_run_id(1)).await;
     assert_eq!(status, StatusCode::OK, "{body}");
     let attachments = body["attachments"].as_array().expect("attachments");
     assert_eq!(attachments[1]["name"], "large.bin");
@@ -700,7 +716,7 @@ async fn a_pdf_that_cannot_fit_the_message_cap_fails_closed() {
         Some(mailer.clone() as Arc<dyn Mailer>),
     )
     .await;
-    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", &valid_run_id(1)).await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{body}");
     assert_eq!(body["error"]["code"], "service.unavailable");
     assert_eq!(mailer.messages().len(), 0, "no partial message is sent");
@@ -724,7 +740,7 @@ async fn an_unavailable_artifact_is_omitted_with_its_reason_and_manifest() {
         Some(mailer.clone() as Arc<dyn Mailer>),
     )
     .await;
-    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", &valid_run_id(1)).await;
     assert_eq!(status, StatusCode::OK, "{body}");
     let attachments = body["attachments"].as_array().expect("attachments");
     assert_eq!(attachments[1]["name"], "missing.json");
@@ -745,7 +761,7 @@ async fn eleven_concurrent_report_requests_accept_exactly_ten_subjects() {
         let barrier = Arc::clone(&barrier);
         tasks.push(tokio::spawn(async move {
             barrier.wait().await;
-            let run_id = format!("run-{index}");
+            let run_id = valid_run_id(index);
             request(state, Some(TOKEN), "alice", &run_id).await
         }));
     }

@@ -361,6 +361,10 @@ async fn main() -> Result<(), RuntimeError> {
         ));
         receiver
     });
+    // One leader consumer processes the evidence queue when both the store and
+    // the lease are configured. A standby reports zero because it consumes
+    // nothing until it acquires the lease.
+    metrics.set_workers(u64::from(evidence.is_some() && leadership.is_some()));
 
     // A takeover is a recovery point: re-arm every unfinished run when this
     // replica acquires the lease, even though it may not have restarted.

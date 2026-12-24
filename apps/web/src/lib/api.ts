@@ -30,9 +30,9 @@ export const CONTRACT_MISMATCH = "client.contract_mismatch";
 /**
  * Gate data calls while the gateway contract does not match this build.
  *
- * `/version` and `/health` stay open so the Connection screen can refresh and
- * clear the gate after a matching deployment. Every other route is refused
- * before the network is touched.
+ * `/version`, `/health`, and `/ready` stay open so the Connection screen can
+ * refresh and clear the gate after a matching deployment. Every other route is
+ * refused before the network is touched.
  */
 export function setContractBlock(error: string | null): void {
   contractBlock = error;
@@ -42,7 +42,8 @@ function contractBlocked(path: string): ApiError | null {
   if (
     contractBlock === null ||
     path === "/version" ||
-    path === "/health"
+    path === "/health" ||
+    path === "/ready"
   ) {
     return null;
   }
@@ -161,12 +162,16 @@ function aborted(error: unknown): boolean {
  * returned unparsed, so an invalid body is a parse failure outside the loop and
  * is never retried.
  */
-async function exchange(path: string, init: RequestInit): Promise<Response> {
+async function exchange(
+  path: string,
+  init: RequestInit,
+  retry = true,
+): Promise<Response> {
   const blocked = contractBlocked(path);
   if (blocked !== null) {
     throw blocked;
   }
-  const retryable = retryableMethod(init.method);
+  const retryable = retry && retryableMethod(init.method);
   const headers = requestHeaders(init.headers);
   let attempt = 0;
 
@@ -217,6 +222,21 @@ async function exchange(path: string, init: RequestInit): Promise<Response> {
 export async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await exchange(path, init);
   return parse<T>(response);
+}
+
+/**
+ * Read the readiness report.
+ *
+ * `/ready` answers `503` with the same `HealthReport` body when a required
+ * dependency is down. The report is data for the Connection screen, so a `503`
+ * is accepted without retrying; any other failure still becomes an `ApiError`.
+ */
+export async function callReadiness<T>(path = "/ready"): Promise<T> {
+  const response = await exchange(path, {}, false);
+  if (response.status !== 200 && response.status !== 503) {
+    throw await failure(response);
+  }
+  return (await response.json()) as T;
 }
 
 /**

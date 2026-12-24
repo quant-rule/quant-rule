@@ -97,8 +97,9 @@ A series is valid when:
 - the instrument is declared in the partition file.
 
 The data engine owns normalization, timeframe construction, ordering, and gap
-handling. The shell performs source access; the engine never reaches for a
-source.
+handling. The data service owns source access and upload ingestion (candles are
+uploaded by content); the engine never reaches for a source and the shell never
+fetches market data.
 
 ## 6. Volume admissibility
 

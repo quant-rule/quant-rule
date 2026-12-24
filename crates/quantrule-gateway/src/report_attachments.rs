@@ -14,7 +14,7 @@ use quantrule_api::{
     Digest, EMAIL_DELIVERY_MANIFEST_SCHEMA, ErrorCode, PROFILE_HEADER, ProfileId,
     ReportEmailAttachment, ReportEmailAttachmentKind, RunDetailView,
 };
-use quantrule_runtime::client::Service;
+use quantrule_runtime::client::{Service, encode_path_segment};
 use serde::Deserialize;
 
 use crate::auth::mailer::{MailAttachment, MailMessage, encoded_message_size};
@@ -120,16 +120,23 @@ where
         data_json(
             state,
             profile,
-            &format!("/internal/v1/configs/{}", detail.run.config_id),
+            &format!(
+                "/internal/v1/configs/{}",
+                encode_path_segment(&detail.run.config_id)
+            ),
         )
         .await
         .ok()
     };
     let mut candidates = Vec::new();
     if status == "succeeded" {
-        let pdf = evidence_bytes(state, profile, &format!("/runs/{run_id}/report.pdf"))
-            .await
-            .map_err(|error| format!("the run report PDF is unavailable: {error}"))?;
+        let pdf = evidence_bytes(
+            state,
+            profile,
+            &format!("/runs/{}/report.pdf", encode_path_segment(run_id)),
+        )
+        .await
+        .map_err(|error| format!("the run report PDF is unavailable: {error}"))?;
         if !pdf.starts_with(b"%PDF-") {
             return Err("the run report endpoint returned no PDF document".to_owned());
         }
@@ -184,7 +191,16 @@ where
         match evidence_bytes(
             state,
             profile,
-            &format!("/runs/{run_id}/artifacts/{}", artifact.name),
+            &format!(
+                "/runs/{}/artifacts/{}",
+                encode_path_segment(run_id),
+                artifact
+                    .name
+                    .split('/')
+                    .map(encode_path_segment)
+                    .collect::<Vec<_>>()
+                    .join("/")
+            ),
         )
         .await
         {
@@ -351,7 +367,7 @@ async fn upstream_bytes(
     let response = upstream
         .forward_with_deadline(service, request, std::time::Duration::from_secs(30))
         .await
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| error.public_message())?;
     if !response.status().is_success() {
         return Err(format!(
             "the {} document service answered {}",
@@ -418,7 +434,7 @@ async fn data_json<T: serde::de::DeserializeOwned>(
     let response = upstream
         .forward_with_deadline(Service::Data, request, std::time::Duration::from_secs(30))
         .await
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| error.public_message())?;
     if !response.status().is_success() {
         return Err(format!("the data service answered {}", response.status()));
     }
@@ -450,7 +466,7 @@ async fn evidence_bytes(
             std::time::Duration::from_secs(30),
         )
         .await
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| error.public_message())?;
     if !response.status().is_success() {
         let status = response.status();
         let code = match status.as_u16() {

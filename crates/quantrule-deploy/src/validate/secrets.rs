@@ -305,11 +305,25 @@ pub fn validate_values(
                     "must be a postgres:// role:password@host:5432/database URL with sslmode=verify-full",
                 )
             })?;
-            if parsed.user != role {
+            let user = percent_decode(parsed.user).ok_or_else(|| {
+                rule(
+                    "deploy.secret.encoding",
+                    &field,
+                    "must use valid percent-encoding in the userinfo",
+                )
+            })?;
+            let password = percent_decode(parsed.password).ok_or_else(|| {
+                rule(
+                    "deploy.secret.encoding",
+                    &field,
+                    "must use valid percent-encoding in the userinfo",
+                )
+            })?;
+            if user != role {
                 return Err(rule(
                     "deploy.secret.role",
                     &field,
-                    format!("must use {role}; found {}", parsed.user),
+                    format!("must use {role}; found {user}"),
                 ));
             }
             if parsed.database != expected_database {
@@ -361,8 +375,8 @@ pub fn validate_values(
                     ));
                 }
             }
-            check_password(&field, parsed.password)?;
-            check_duplicate(&mut credentials, parsed.password, &field)?;
+            check_url_password(&field, &password)?;
+            check_duplicate(&mut credentials, &password, &field)?;
         }
     }
 
@@ -398,14 +412,25 @@ pub fn validate_values(
             ),
         ));
     }
-    if parsed.user != QUEUE_USER {
+    let user = percent_decode(parsed.user).ok_or_else(|| {
+        rule(
+            "deploy.secret.encoding",
+            queue_field,
+            "must use valid percent-encoding in the userinfo",
+        )
+    })?;
+    let password = percent_decode(parsed.password).ok_or_else(|| {
+        rule(
+            "deploy.secret.encoding",
+            queue_field,
+            "must use valid percent-encoding in the userinfo",
+        )
+    })?;
+    if user != QUEUE_USER {
         return Err(rule(
             "deploy.secret.queue_user",
             queue_field,
-            format!(
-                "must use the {QUEUE_USER} application user; found {}",
-                parsed.user
-            ),
+            format!("must use the {QUEUE_USER} application user; found {user}"),
         ));
     }
     if !parsed.vhost.eq_ignore_ascii_case(QUEUE_VHOST) {
@@ -415,8 +440,8 @@ pub fn validate_values(
             "must use the default vhost encoded as %2f",
         ));
     }
-    check_password(queue_field, parsed.password)?;
-    check_duplicate(&mut credentials, parsed.password, queue_field)?;
+    check_url_password(queue_field, &password)?;
+    check_duplicate(&mut credentials, &password, queue_field)?;
 
     let access_field = "secrets.files.object_store_access_key";
     let access = values.get("object_store_access_key").ok_or_else(|| {
@@ -638,6 +663,51 @@ fn check_duplicate(
         ));
     }
     Ok(())
+}
+
+/// Decode one URL userinfo component.
+///
+/// Returns `None` for a malformed percent escape or invalid UTF-8. The
+/// validator checks the decoded password's strength and duplicate identity, so
+/// the text and the driver agree on the credential.
+fn percent_decode(value: &str) -> Option<String> {
+    let bytes = value.as_bytes();
+    let mut decoded = Vec::with_capacity(bytes.len());
+    let mut index = 0;
+    while index < bytes.len() {
+        if bytes[index] == b'%' {
+            let high = bytes.get(index + 1).copied()?;
+            let low = bytes.get(index + 2).copied()?;
+            let high = hex_value(high)?;
+            let low = hex_value(low)?;
+            decoded.push(high * 16 + low);
+            index += 3;
+        } else {
+            decoded.push(bytes[index]);
+            index += 1;
+        }
+    }
+    String::from_utf8(decoded).ok()
+}
+
+fn hex_value(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
+    }
+}
+
+fn check_url_password(field: &str, value: &str) -> Result<(), Error> {
+    if value.bytes().any(|byte| byte.is_ascii_control()) {
+        return Err(rule(
+            "deploy.secret.credential",
+            field,
+            "must not contain control characters after percent-decoding",
+        ));
+    }
+    check_password(field, value)
 }
 
 fn check_password(field: &str, value: &str) -> Result<(), Error> {

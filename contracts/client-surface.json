@@ -333,7 +333,7 @@
         {
           "id": "health",
           "method": "GET",
-          "path": "/health",
+          "path": "/ready",
           "query": [],
           "body": [],
           "local": [],

@@ -311,6 +311,7 @@ done
 create_object config quantrule_database_ca pki/database-ca.crt
 create_object config quantrule_queue_ca pki/queue-ca.crt
 create_object config quantrule_object_store_ca pki/object-store-ca.crt
+create_object config quantrule_config_bundle config-bundle.tar
 create_object config quantrule_traefik quantrule_traefik.yml
 create_object config quantrule_traefik_dynamic traefik-dynamic.yml
 create_object config quantrule_ingress_cert pki/ingress.crt

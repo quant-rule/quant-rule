@@ -173,11 +173,28 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
     if path.starts_with("/auth/tokens/") && request.method == "DELETE" {
         return Response::bytes(204, "text/plain", Vec::new());
     }
-    if path == "/health" && request.method == "GET" {
+    if matches!(path, "/health" | "/ready") && request.method == "GET" {
+        if path == "/ready" && state.readiness_down {
+            return Response::json(
+                503,
+                &json!({
+                    "v": "quantrule.api/v1",
+                    "service": "gateway",
+                    "state": "down",
+                    "services": [
+                        { "name": "data", "state": "down", "detail": "connection refused" },
+                    ],
+                    "queue_depth": 0,
+                    "workers": 0,
+                    "image_digest": image_digest(),
+                }),
+            );
+        }
         return Response::json(
             200,
             &json!({
                 "v": "quantrule.api/v1",
+                "service": "gateway",
                 "state": "degraded",
                 "services": [
                     { "name": "postgres", "state": "healthy", "detail": null },
@@ -344,7 +361,7 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
             200,
             &json!({
                 "schema": "quantrule.model-portfolio-view/v1",
-                "registry_version": "2026-12-20.1",
+                "registry_version": "2026-12-24.1",
                 "models": [{
                     "line": "trend",
                     "area": "trend",
@@ -370,15 +387,16 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
                     "total_claims": 1
                 }],
                 "baselines": [{
-                    "baseline_id": "MODEL-2026-12-15-01",
+                    "baseline_id": "MODEL-2026-12-24-01",
                     "tier": "model",
-                    "run_id": null,
-                    "improvement_id": "MODEL-2026-12-15-05",
+                    "run_id": "MODEL-2026-12-24-01",
+                    "improvement_id": null,
                     "accepted_by": "Human",
-                    "accepted_on": "2026-12-15",
+                    "accepted_on": "2026-12-24",
                     "scope": "magnitude claim set",
-                    "supersedes": null,
-                    "created_at": "2026-12-15T00:00:00Z"
+                    "supersedes": "MODEL-2026-12-15-01",
+                    "model_version": "model:price-core@2026-12-24",
+                    "created_at": "2026-12-24T00:00:00Z"
                 }]
             }),
         );
@@ -492,7 +510,7 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
         );
     }
 
-    if !matches!(path, "/profiles" | "/health" | "/version") {
+    if !matches!(path, "/profiles" | "/health" | "/ready" | "/version") {
         let profile = request.header("x-quantrule-profile").unwrap_or("");
         if !state
             .profiles

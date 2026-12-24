@@ -190,6 +190,44 @@ async fn a_failed_sweep_leaves_the_event_pending_for_a_retry() {
 
 #[tokio::test]
 #[ignore = "needs QR_TEST_DATABASE_URL pointing at an empty, disposable Postgres"]
+async fn a_recreated_dataset_keeps_its_ladder_cache_during_the_sweep() {
+    let url = std::env::var("QR_TEST_DATABASE_URL").expect(
+        "QR_TEST_DATABASE_URL must name an empty, disposable Postgres database; \
+         this test is ignored in the fast gate",
+    );
+    let _sweep = SWEEP.lock().await;
+    let database = PgDatabase::connect(&url).await.expect("the Postgres pool");
+    apply(database.pool(), "catalog", &migrations::available())
+        .await
+        .expect("the catalog migrations");
+    reset(database.pool()).await;
+    let catalog = PgDatasetCatalog::new(database.pool().clone());
+    let dataset = record(b"sweep-recreated", "recreated.csv");
+    let version = dataset.summary.data_version.to_string();
+    let objects = MemoryObjects::default();
+    let keys = store_keys(&objects, &dataset).await;
+    erase_record(&catalog, profile("sweep-recreated"), dataset.clone()).await;
+    catalog
+        .insert(profile("sweep-recreated"), dataset)
+        .await
+        .expect("the re-created dataset");
+
+    let swept = object_deletions::sweep_once(database.pool(), &objects)
+        .await
+        .expect("the owner sweep");
+    assert!(swept >= 1, "the re-created dataset event was not completed");
+    for key in &keys {
+        assert!(
+            objects.exists(key).await.expect("the object"),
+            "the sweep deleted a re-created dataset's object: {key}"
+        );
+    }
+    let (_, completed) = event_state(database.pool(), &version).await;
+    assert!(completed, "the re-created dataset event was not completed");
+}
+
+#[tokio::test]
+#[ignore = "needs QR_TEST_DATABASE_URL pointing at an empty, disposable Postgres"]
 async fn a_shared_dataset_keeps_its_ladder_cache() {
     let url = std::env::var("QR_TEST_DATABASE_URL").expect(
         "QR_TEST_DATABASE_URL must name an empty, disposable Postgres database; \

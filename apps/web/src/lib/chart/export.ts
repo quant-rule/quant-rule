@@ -1,3 +1,5 @@
+import { saveDownload } from "../download";
+
 /** The minimal SVG surface the exporter needs; a real SVGSVGElement matches. */
 export interface SvgSurface {
   outerHTML: string;
@@ -270,10 +272,5 @@ export function downloadSvg(
 ): void {
   const text = svgDocument(surface, meta, readChartTheme() ?? undefined);
   const blob = new Blob([text], { type: "image/svg+xml" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
+  saveDownload(blob, filename);
 }

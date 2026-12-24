@@ -41,7 +41,7 @@ use crate::state::EvidenceState;
 pub(crate) fn data_failure(error: ClientError) -> ApiFailure {
     match &error {
         ClientError::InvalidResponse { .. } | ClientError::InvalidBase { .. } => {
-            failure(ErrorCode::Internal, error.to_string())
+            failure(ErrorCode::Internal, error.public_message())
         }
         ClientError::Status { message, .. } if message.starts_with("pack.not_found:") => {
             failure(ErrorCode::PackNotFound, message.clone())
@@ -50,7 +50,9 @@ pub(crate) fn data_failure(error: ClientError) -> ApiFailure {
         | ClientError::Timeout { .. }
         | ClientError::Unconfigured { .. }
         | ClientError::Interrupted { .. }
-        | ClientError::Status { .. } => failure(ErrorCode::ServiceUnavailable, error.to_string()),
+        | ClientError::Status { .. } => {
+            failure(ErrorCode::ServiceUnavailable, error.public_message())
+        }
     }
 }
 

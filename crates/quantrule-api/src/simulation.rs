@@ -92,8 +92,8 @@ pub enum MarkOrigin {
 pub struct Mark {
     /// Server-assigned id.
     pub mark_id: String,
-    /// The window this mark belongs to.
-    pub chart: String,
+    /// The zero-based window this mark belongs to.
+    pub chart: u64,
     /// The bar index inside the window.
     pub bar: u64,
     /// Server-assigned time; the client clock is untrusted.
@@ -624,7 +624,7 @@ mod tests {
     fn a_mark_round_trips() {
         let mark = Mark {
             mark_id: "m1".to_owned(),
-            chart: "w1".to_owned(),
+            chart: 0,
             bar: 120,
             marked_time_utc: "2026-11-12T10:00:00Z".to_owned(),
             action: MarkAction::Entry,

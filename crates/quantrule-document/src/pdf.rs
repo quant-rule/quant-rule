@@ -158,7 +158,7 @@ fn tag_group_for(span: &BlockSpan, ops: &[DrawOp]) -> TagGroup {
     match span.kind {
         "section" => {
             let title = span_title(ops);
-            let heading = Tag::Hn(NonZeroU16::new(1).expect("heading level"), Some(title));
+            let heading = Tag::Hn(NonZeroU16::MIN, Some(title));
             TagGroup::new(heading)
         }
         "table" => TagGroup::new(Tag::<kind::Table>::Table),

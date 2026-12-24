@@ -225,6 +225,7 @@ pub fn replay_resolved_with(
             timeframe: fill_timeframe.code(),
         });
     }
+    let interval = i64::try_from(u64::from(fill_timeframe.seconds())).unwrap_or(i64::MAX);
     for (index, fill) in fills.fills.iter().enumerate() {
         let Some(candle) = candles.get(fill.bar) else {
             return Err(PortfolioRunError::FillBarOutOfRange {
@@ -233,12 +234,15 @@ pub fn replay_resolved_with(
                 bars: candles.len(),
             });
         };
-        if fill.time != candle.timestamp() {
+        let open_time = metadata
+            .timestamp_convention
+            .bar_start(candle.timestamp(), interval);
+        if fill.time != open_time {
             return Err(PortfolioRunError::FillBarMismatch {
                 fill: index,
                 bar: fill.bar,
                 time: fill.time,
-                candle_time: candle.timestamp(),
+                candle_time: open_time,
             });
         }
     }
@@ -251,8 +255,11 @@ pub fn replay_resolved_with(
 
     let mut ledger = PortfolioLedger::new(config.portfolio).map_err(PortfolioRunError::Ledger)?;
     for (bar, candle) in candles.iter().enumerate() {
+        let open_time = metadata
+            .timestamp_convention
+            .bar_start(candle.timestamp(), interval);
         ledger
-            .apply_funding(bar, candle.timestamp(), candle.open(), candle.volume())
+            .apply_funding(bar, open_time, candle.open(), candle.volume())
             .map_err(PortfolioRunError::Ledger)?;
         if let Some(bar_fills) = fills_by_bar.get(&bar) {
             for fill in bar_fills {
@@ -260,7 +267,7 @@ pub fn replay_resolved_with(
             }
         }
         ledger
-            .mark(bar, candle.timestamp(), candle.close())
+            .mark(bar, open_time, candle.close())
             .map_err(PortfolioRunError::Ledger)?;
     }
 

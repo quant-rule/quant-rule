@@ -8,7 +8,12 @@
    */
   import { errorText } from "./api";
   import { formatDecimal, formatTimestamp } from "./format";
-  import { ATR_BUCKETS, EMA_STACK_STATES, RSI_ZONES } from "./labels.generated";
+  import {
+    ATR_BUCKETS,
+    EMA_STACK_STATES,
+    RSI_ZONES,
+    codeLabel,
+  } from "./labels.generated";
   import {
     fetchMeta,
     type SimulationMeta,
@@ -19,9 +24,11 @@
 
   let {
     simId,
+    revision = 0,
     onJump,
   }: {
     simId: string;
+    revision?: number;
     onJump?: (chart: number, bar: number) => void;
   } = $props();
 
@@ -29,22 +36,32 @@
   let result = $state<SimulationMeta | null>(null);
   let loading = $state(true);
   let error = $state<string | null>(null);
+  let request = 0;
 
   async function load(): Promise<void> {
+    const at = (request += 1);
     loading = true;
     error = null;
     try {
-      result = await fetchMeta(simId, origin);
+      const next = await fetchMeta(simId, origin);
+      if (at === request) {
+        result = next;
+      }
     } catch (failure) {
-      error = errorText(failure);
+      if (at === request) {
+        error = errorText(failure);
+      }
     } finally {
-      loading = false;
+      if (at === request) {
+        loading = false;
+      }
     }
   }
 
   $effect(() => {
     void simId;
     void origin;
+    void revision;
     void load();
   });
 
@@ -54,18 +71,8 @@
       : formatDecimal(value);
   }
 
-  function codeLabel(
-    value: number | null | undefined,
-    table: Readonly<Record<number, string>>,
-  ): string {
-    if (value === null || value === undefined) {
-      return "—";
-    }
-    return table[value] ?? `unknown(${value})`;
-  }
-
   function cellText(cell: SimulationMetaCell): string {
-    return `${cell.side} · ${codeLabel(cell.ema_stack, EMA_STACK_STATES)} · ${codeLabel(cell.atr_bucket, ATR_BUCKETS)} · n=${cell.n}`;
+    return `${cell.side} · ${codeLabel(EMA_STACK_STATES, cell.ema_stack)} · ${codeLabel(ATR_BUCKETS, cell.atr_bucket)} · n=${cell.n}`;
   }
 
   function statsText(stats: SimulationMetaStats): string {
@@ -165,9 +172,9 @@
                 <td class="mono">{number(row.return_50)}</td>
                 <td class="mono">{number(row.mfe_50)}</td>
                 <td class="mono">{number(row.mae_50)}</td>
-                <td>{codeLabel(row.ema_stack, EMA_STACK_STATES)}</td>
-                <td>{codeLabel(row.rsi_zone, RSI_ZONES)}</td>
-                <td>{codeLabel(row.atr_bucket, ATR_BUCKETS)}</td>
+                <td>{codeLabel(EMA_STACK_STATES, row.ema_stack)}</td>
+                <td>{codeLabel(RSI_ZONES, row.rsi_zone)}</td>
+                <td>{codeLabel(ATR_BUCKETS, row.atr_bucket)}</td>
                 <td>
                   {#if row.chart_index !== null && row.chart_index !== undefined && row.window_bar !== null && row.window_bar !== undefined}
                     <button type="button" onclick={() => jump(row)} data-testid={`meta-jump-${index}`}>

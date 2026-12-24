@@ -263,8 +263,27 @@ impl ExecutionEngine {
         bar: &Candle,
         contiguous: bool,
     ) -> Result<ExecutionBatch, ExecutionError> {
+        self.advance_at(bar, contiguous, bar.timestamp())
+    }
+
+    /// Advances one closed bar using an explicit canonical bar-open time.
+    ///
+    /// This is [`Self::advance`] with the timestamp convention normalized at
+    /// the caller: orders, fills, and the validation of a submitted decision
+    /// use `time` as the bar's open time while the candle keeps its source
+    /// timestamp. A caller with the open convention passes `bar.timestamp()`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ExecutionError`] when a validated value cannot be constructed
+    /// or a pending order cannot be represented.
+    pub fn advance_at(
+        &mut self,
+        bar: &Candle,
+        contiguous: bool,
+        time: i64,
+    ) -> Result<ExecutionBatch, ExecutionError> {
         let index = self.next_bar;
-        let time = bar.timestamp();
         self.next_bar += 1;
         self.last_bar = Some((index, time));
         self.last_close = Some(bar.close());

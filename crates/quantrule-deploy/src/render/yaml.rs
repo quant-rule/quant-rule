@@ -56,16 +56,15 @@ impl Yaml {
 
     /// Insert one mapping entry.
     ///
-    /// # Panics
-    ///
-    /// Panics only when called on a non-mapping node. The renderer builds
-    /// mappings explicitly, so this is a programming error rather than input.
+    /// A node that is not already a mapping becomes a new mapping holding the
+    /// entry. The renderer always starts a chain from [`Yaml::map`], so this
+    /// fallback keeps a malformed builder chain total instead of panicking.
     #[must_use]
     pub fn with(mut self, key: impl Into<String>, value: Yaml) -> Self {
         if let Self::Map(entries) = &mut self {
             entries.insert(key.into(), value);
         } else {
-            panic!("Yaml::with requires a mapping");
+            self = Self::Map(BTreeMap::from([(key.into(), value)]));
         }
         self
     }
@@ -215,6 +214,14 @@ mod tests {
         let first = sample().render();
         let second = sample().render();
         assert_eq!(first, second);
+    }
+
+    #[test]
+    fn with_on_a_non_mapping_node_is_total() {
+        let text = Yaml::string("not a mapping")
+            .with("key", Yaml::string("value"))
+            .render();
+        assert_eq!(text, "key: \"value\"\n");
     }
 
     #[test]

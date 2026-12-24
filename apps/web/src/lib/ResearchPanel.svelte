@@ -142,11 +142,9 @@
   );
 
   onMount(() => {
-    // The profile scope also resets and reloads this store. Its generation
-    // counter makes a mount read from an old profile stale, so the two reads
-    // cannot overwrite the active profile's rows.
-    const id = recordId();
-    if (id !== null) void select(id);
+    // The route binding opens a cold-linked record once; `onMount` must not
+    // issue a second detail GET for the same id. The profile scope also resets
+    // and reloads this store, so cleanup drops the panel's generation.
     return () => reset();
   });
 

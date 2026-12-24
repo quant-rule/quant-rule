@@ -13,7 +13,7 @@ use axum::http::{Method, Request};
 use quantrule_api::{PROFILE_HEADER, ProfileId, RunDetailView, RunReport};
 use quantrule_runtime::Shutdown;
 use quantrule_runtime::adapters::{Message, MessageHandler, QueueConsumer, QueueError};
-use quantrule_runtime::client::Service;
+use quantrule_runtime::client::{Service, encode_path_segment};
 use quantrule_runtime::metrics::Metrics;
 use quantrule_runtime::queue::{self, ROUTING_FINALIZED, ROUTING_RESEARCH_DECIDED};
 use serde::Deserialize;
@@ -131,10 +131,19 @@ async fn dispatch(state: &AppState, event: NotifyEvent) -> Result<(), String> {
     if let Some(run_id) = event.run_id.as_deref()
         && event.profile_id.is_none()
     {
-        let run: InternalRunView =
-            internal_json(state, &format!("/internal/v1/runs/{run_id}")).await?;
-        let submitters: InternalSubmitters =
-            internal_json(state, &format!("/internal/v1/runs/{run_id}/submitters")).await?;
+        let run: InternalRunView = internal_json(
+            state,
+            &format!("/internal/v1/runs/{}", encode_path_segment(run_id)),
+        )
+        .await?;
+        let submitters: InternalSubmitters = internal_json(
+            state,
+            &format!(
+                "/internal/v1/runs/{}/submitters",
+                encode_path_segment(run_id)
+            ),
+        )
+        .await?;
         let profiles = if submitters.profiles.is_empty() {
             vec![run.owner]
         } else {
@@ -161,8 +170,11 @@ async fn dispatch(state: &AppState, event: NotifyEvent) -> Result<(), String> {
             event.status.clone(),
         ),
         (None, Some(run_id)) => {
-            let record: InternalRunView =
-                internal_json(state, &format!("/internal/v1/runs/{run_id}")).await?;
+            let record: InternalRunView = internal_json(
+                state,
+                &format!("/internal/v1/runs/{}", encode_path_segment(run_id)),
+            )
+            .await?;
             (
                 ProfileId::parse(&record.owner)
                     .map_err(|error| format!("bad profile id: {error}"))?,
@@ -216,8 +228,12 @@ async fn dispatch(state: &AppState, event: NotifyEvent) -> Result<(), String> {
         if !enabled {
             return Ok(());
         }
-        let detail: RunDetailView =
-            evidence_json(state, &profile_id, &format!("/runs/{run_id}")).await?;
+        let detail: RunDetailView = evidence_json(
+            state,
+            &profile_id,
+            &format!("/runs/{}", encode_path_segment(run_id)),
+        )
+        .await?;
         let plan =
             build_run_message(state, &profile_id, &user.email, run_id, status, &detail).await?;
         (
@@ -294,20 +310,23 @@ pub(crate) async fn run_detail(
     profile: &ProfileId,
     run_id: &str,
 ) -> Result<Option<RunDetailView>, String> {
+    if quantrule_api::Digest::parse(run_id).is_err() {
+        return Ok(None);
+    }
     let upstream = state
         .evidence_upstream
         .as_ref()
         .ok_or_else(|| "the evidence service is not configured".to_owned())?;
     let request = Request::builder()
         .method(Method::GET)
-        .uri(format!("/runs/{run_id}"))
+        .uri(format!("/runs/{}", encode_path_segment(run_id)))
         .header(PROFILE_HEADER, profile.as_str())
         .body(Body::empty())
         .map_err(|error| error.to_string())?;
     let response = upstream
         .forward_with_deadline(Service::Evidence, request, Duration::from_secs(30))
         .await
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| error.public_message())?;
     if response.status() == axum::http::StatusCode::NOT_FOUND {
         return Ok(None);
     }
@@ -339,10 +358,13 @@ pub(crate) async fn build_run_message(
     status: &str,
     detail: &RunDetailView,
 ) -> Result<AttachmentPlan, String> {
-    let report: Option<RunReport> =
-        evidence_json(state, profile, &format!("/runs/{run_id}/report"))
-            .await
-            .ok();
+    let report: Option<RunReport> = evidence_json(
+        state,
+        profile,
+        &format!("/runs/{}/report", encode_path_segment(run_id)),
+    )
+    .await
+    .ok();
     let public_url = state
         .auth
         .as_ref()
@@ -406,7 +428,7 @@ async fn internal_json<T: serde::de::DeserializeOwned>(
     let response = upstream
         .forward_with_deadline(Service::Evidence, request, Duration::from_secs(30))
         .await
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| error.public_message())?;
     if !response.status().is_success() {
         return Err(format!(
             "the evidence service answered {}",
@@ -437,7 +459,7 @@ pub(crate) async fn evidence_json<T: serde::de::DeserializeOwned>(
     let response = upstream
         .forward_with_deadline(Service::Evidence, request, Duration::from_secs(30))
         .await
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| error.public_message())?;
     if !response.status().is_success() {
         return Err(format!(
             "the evidence service answered {}",

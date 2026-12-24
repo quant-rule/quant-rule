@@ -243,12 +243,10 @@ impl HttpServiceClient {
         let base = base.to_string();
         let base = base.trim_end_matches('/');
         let joined = format!("{}{}", base, if path.starts_with('/') { path } else { "/" });
-        joined
-            .parse()
-            .map_err(|error| ClientError::InvalidResponse {
-                service,
-                message: format!("the joined URL {joined:?} is invalid: {error}"),
-            })
+        joined.parse().map_err(|_| ClientError::InvalidResponse {
+            service,
+            message: "the service request path could not be joined".to_owned(),
+        })
     }
 
     fn request(

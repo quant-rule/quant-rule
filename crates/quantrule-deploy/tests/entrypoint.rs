@@ -180,3 +180,60 @@ fn the_resolution_is_only_applied_when_internal_only_is_set() {
     assert_eq!(stdout(&output), "0.0.0.0:8080|unset");
     let _ = std::fs::remove_dir_all(directory);
 }
+
+#[test]
+fn a_config_bundle_is_unpacked_before_exec() {
+    let directory = temp_dir();
+    let source = directory.join("source");
+    std::fs::create_dir_all(source.join("examples/demo")).expect("source tree");
+    std::fs::write(source.join("examples/demo/run.json"), "{\"ok\":true}\n").expect("config");
+    let bundle = directory.join("config-bundle.tar");
+    let status = Command::new("tar")
+        .args(["-cf"])
+        .arg(&bundle)
+        .arg("-C")
+        .arg(&source)
+        .arg(".")
+        .status()
+        .expect("tar create");
+    assert!(status.success(), "tar create failed");
+    let root = directory.join("srv-config");
+    let output = Command::new("sh")
+        .arg(entrypoint())
+        .arg("sh")
+        .arg("-c")
+        .arg("cat \"$QR_CONFIG_ROOT/examples/demo/run.json\"")
+        .env("PATH", fake_path(&directory, "exit 1"))
+        .env("QR_CONFIG_BUNDLE", &bundle)
+        .env("QR_CONFIG_ROOT", &root)
+        .env_remove("QR_INTERNAL_ONLY")
+        .env_remove("QR_BIND")
+        .env_remove("QR_METRICS_BIND")
+        .output()
+        .expect("run entrypoint");
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert_eq!(stdout(&output), "{\"ok\":true}\n");
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
+fn a_missing_config_bundle_fails_closed() {
+    let directory = temp_dir();
+    let output = Command::new("sh")
+        .arg(entrypoint())
+        .arg("true")
+        .env("PATH", fake_path(&directory, "exit 1"))
+        .env("QR_CONFIG_BUNDLE", directory.join("missing.tar"))
+        .env_remove("QR_INTERNAL_ONLY")
+        .env_remove("QR_BIND")
+        .env_remove("QR_METRICS_BIND")
+        .output()
+        .expect("run entrypoint");
+    assert!(!output.status.success());
+    assert!(
+        stderr(&output).contains("missing config bundle"),
+        "{}",
+        stderr(&output)
+    );
+    let _ = std::fs::remove_dir_all(directory);
+}

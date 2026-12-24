@@ -59,6 +59,7 @@ targets=(
   "quantrule-gateway email_claim"
   "quantrule-gateway profile_conformance"
   "quantrule-gateway session_usage"
+  "quantrule-runtime advisory_gate"
   "quantrule-runtime migration_lock"
   "quantrule-simulation-service concurrency"
   "quantrule-simulation-service retention_sweep"

@@ -476,7 +476,10 @@ fn code_label(value: Option<&Value>, label: fn(i32) -> &'static str) -> String {
         Some(value) => value
             .as_i64()
             .and_then(|code| i32::try_from(code).ok())
-            .map_or_else(|| String::from("unknown"), |code| label(code).to_owned()),
+            .map_or_else(
+                || format!("unknown({value})"),
+                |code| super::labels_generated::unknown_code_label(label(code), code),
+            ),
     }
 }
 

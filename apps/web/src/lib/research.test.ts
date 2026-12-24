@@ -70,6 +70,8 @@ describe("research API paths", () => {
     expect(runsPath({ tier: "model", state: "created", limit: 5 })).toBe(
       "/research/runs?tier=model&state=created&limit=5",
     );
+    expect(runsPath({ limit: -5 })).toBe("/research/runs?limit=50");
+    expect(runsPath({ limit: 9999 })).toBe("/research/runs?limit=200");
     expect(runsPath()).toBe("/research/runs");
     expect(comparePath("MODEL-2026-11-17-01", "MODEL-2026-11-04-04..05")).toBe(
       "/research/runs/MODEL-2026-11-17-01/compare?baseline=MODEL-2026-11-04-04..05",

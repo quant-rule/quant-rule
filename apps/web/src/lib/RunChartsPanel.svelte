@@ -1,6 +1,7 @@
 <script lang="ts">
   import PanelGuide from "./PanelGuide.svelte";
   import { call, errorText, fetchBytes } from "./api";
+  import { saveDownload, saveUrl } from "./download";
   import { CHART_DOCS } from "./docs";
   import type { RunChartManifest, RunChartRef } from "./types";
 
@@ -89,12 +90,7 @@
   }
 
   function save(bytes: ArrayBuffer, name: string): void {
-    const url = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = name;
-    anchor.click();
-    URL.revokeObjectURL(url);
+    saveDownload(new Blob([bytes], { type: "application/zip" }), name);
   }
 
   async function downloadAll(): Promise<void> {
@@ -108,10 +104,10 @@
   }
 
   function downloadOne(id: string): void {
-    const anchor = document.createElement("a");
-    anchor.href = urls[id] ?? "";
-    anchor.download = `${id}.svg`;
-    if (anchor.href !== "") anchor.click();
+    const url = urls[id];
+    if (url !== undefined && url !== "") {
+      saveUrl(url, `${id}.svg`);
+    }
   }
 </script>
 

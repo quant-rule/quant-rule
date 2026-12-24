@@ -62,11 +62,6 @@ async fn forward_signal_create(
     let response = upstream
         .forward_with_deadline(Service::Strategy, forwarded, LONG_REQUEST_TIMEOUT)
         .await
-        .map_err(|error| {
-            failure(
-                ErrorCode::ServiceUnavailable,
-                format!("the strategy service is unavailable: {error}"),
-            )
-        })?;
+        .map_err(|error| failure(ErrorCode::ServiceUnavailable, error.public_message()))?;
     Ok(proxy_response(response))
 }

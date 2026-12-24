@@ -154,6 +154,8 @@ struct FixtureState {
     watch_states: Vec<Value>,
     /// Appended run annotations, newest first.
     annotations: Vec<Value>,
+    /// Whether `/ready` answers 503 with a down dependency.
+    readiness_down: bool,
 }
 
 /// The response a handler builds.
@@ -330,6 +332,7 @@ impl Fixture {
             failures: Vec::new(),
             watch_states: Vec::new(),
             annotations: Vec::new(),
+            readiness_down: false,
         }));
         let stop = Arc::new(AtomicBool::new(false));
         let handle = {
@@ -498,9 +501,14 @@ impl Fixture {
 
     /// Require `Authorization: Bearer <token>` on every gated route.
     ///
-    /// `/health` and `/version` stay open, mirroring the gateway's bearer seam.
+    /// `/health`, `/ready`, and `/version` stay open, mirroring the gateway's bearer seam.
     pub fn require_token(&self, token: &str) {
         self.state.lock().expect("the fixture lock").token = Some(token.to_owned());
+    }
+
+    /// Make `/ready` answer `503` with a down `data` dependency.
+    pub fn set_readiness_down(&self, down: bool) {
+        self.state.lock().expect("the fixture lock").readiness_down = down;
     }
 
     /// Answer the next `times` matching requests with `status` instead of the route.
@@ -623,7 +631,7 @@ fn authorized(state: &FixtureState, request: &Request) -> bool {
     let Some(expected) = state.token.as_deref() else {
         return true;
     };
-    if matches!(request.path.as_str(), "/health" | "/version") {
+    if matches!(request.path.as_str(), "/health" | "/ready" | "/version") {
         return true;
     }
     let presented = format!("Bearer {expected}");

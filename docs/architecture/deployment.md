@@ -113,7 +113,7 @@ Two sources, one catalog:
 
 | Source | Purpose |
 |---|---|
-| Repository `config/`, mounted read-only | Git-tracked run configs; the research loop, unchanged |
+| Repository `config/`, mounted read-only | Git-tracked run configs; the research loop, unchanged (Compose and v2 mount the directory; v3 mounts the read-only `quantrule_config_bundle` archive, unpacked to `/srv/config` by the entrypoint) |
 | `POST /catalog/configs` | A config that is not in the repository |
 
 The mount is read-only and resolved by `data`; a path outside it is never read.

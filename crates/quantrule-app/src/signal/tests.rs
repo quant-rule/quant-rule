@@ -545,6 +545,26 @@ fn a_two_sided_bracket_chooses_the_side_at_execution() {
 }
 
 #[test]
+fn an_intrabar_bracket_fill_does_not_stop_on_the_trigger_bar() {
+    let bars = vec![
+        Bar::new(0, 100.0, 101.0, 99.0, 100.0),
+        Bar::new(1, 100.0, 101.0, 99.0, 100.0),
+        // Intrabar trigger above 105, then a low that would pierce the 2-ATR
+        // stop at 103 if the trigger bar were allowed to resolve its bracket.
+        Bar::new(2, 103.0, 106.0, 102.0, 104.0),
+        Bar::new(3, 104.0, 105.0, 101.0, 102.0),
+    ];
+    let events = vec![event(1, 3, 8, 5, 0, Some(105.0), Some(95.0))];
+    let artifact = compute_artifact(&bundle(bars, events), &bracket_pack());
+    assert_eq!(artifact.rows()[1].action, SignalAction::Bracket);
+    assert_eq!(artifact.rows()[2].action, SignalAction::Enter);
+    assert_eq!(artifact.rows()[2].reason, Some(SignalReason::BracketFill));
+    assert_eq!(artifact.rows()[2].side, Some(SignalSide::Long));
+    assert_eq!(artifact.rows()[3].action, SignalAction::Exit);
+    assert_eq!(artifact.rows()[3].reason, Some(SignalReason::StopLoss));
+}
+
+#[test]
 fn an_ambiguous_bracket_is_rejected() {
     let bars = vec![
         Bar::new(0, 100.0, 101.0, 99.0, 100.0),

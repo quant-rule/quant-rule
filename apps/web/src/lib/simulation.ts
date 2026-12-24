@@ -11,6 +11,7 @@
  */
 
 import { call, callVoid, fetchBytes } from "./api";
+import { normalizedLimit } from "./commandFilters";
 import { commandById, VIEWS } from "./generated/contract";
 import type {
   ChartMark,
@@ -42,14 +43,6 @@ export interface SimulationSummary {
   bundle: string;
   /** Windows carrying at least one mark. */
   marked_windows: number;
-  /**
-   * The recorded decision, when the list projection carries it. The list
-   * endpoint currently publishes the summary only; the browser reads the
-   * detail rather than guessing a decision from the status.
-   */
-  decision?: SimulationDecision | SimulationDecisionKind | null;
-  /** The server-assigned creation time, when the list projection carries it. */
-  created_at?: string;
   archived_at?: string | null;
   /** The server-owned actions this record allows. */
   allowed_actions?: string[];
@@ -266,6 +259,11 @@ function base(simulationId: string): string {
   return `/simulation/runs/${encodeURIComponent(simulationId)}`;
 }
 
+/** Normalize a simulation list limit to the generated command bounds. */
+export function normalizeSimulationLimit(value: unknown): number {
+  return normalizedLimit(commandById("simulation.list"), value);
+}
+
 /** The runs list path, with its optional filters. */
 export function runsPath(options: {
   status?: SimulationStatus;
@@ -276,7 +274,7 @@ export function runsPath(options: {
     query.set("status", options.status);
   }
   if (options.limit !== undefined) {
-    query.set("limit", String(options.limit));
+    query.set("limit", String(normalizeSimulationLimit(options.limit)));
   }
   const suffix = query.toString();
   return suffix === "" ? "/simulation/runs" : `/simulation/runs?${suffix}`;
@@ -468,18 +466,17 @@ export async function fetchChartSvg(
   return new Blob([bytes], { type: "image/svg+xml" });
 }
 
-type ServerMark = Omit<ChartMark, "chart"> & { chart: number | string };
+type ServerMark = ChartMark;
 type MarksBody = ServerMark[] | { marks?: ServerMark[] };
 
 function normalizeMark(row: ServerMark): ChartMark {
   if (typeof row.mark_id !== "string" || row.mark_id.length === 0) {
     throw new Error("the server returned a mark without a mark id");
   }
-  const chart = typeof row.chart === "number" ? row.chart : Number(row.chart);
-  if (!Number.isInteger(chart) || chart < 0) {
+  if (typeof row.chart !== "number" || !Number.isInteger(row.chart) || row.chart < 0) {
     throw new Error("the server returned a mark with an invalid window");
   }
-  return { ...row, chart };
+  return row;
 }
 
 function markList(body: MarksBody): ChartMark[] {

@@ -80,7 +80,12 @@ pub(crate) async fn preview_report_email(
         .store
         .email_accepted(&current.user.user_id, "report", &run_id)
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?;
     Ok(Json(ReportEmailPreview {
         document_kind: "run_report".to_owned(),
         source_id: run_id,
@@ -153,8 +158,12 @@ pub(crate) async fn send_report_email(
             REPORT_EMAILS_PER_HOUR,
         )
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
-    {
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })? {
         EmailClaimOutcome::Claimed => {}
         EmailClaimOutcome::AlreadyClaimed => {
             return Ok(Json(ReportEmailReceipt {
@@ -189,7 +198,12 @@ pub(crate) async fn send_report_email(
             auth.store
                 .finish_email(&email_id, "failed", Some(error.as_str()), &now_text)
                 .await
-                .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+                .map_err(|_error| {
+                    failure(
+                        ErrorCode::Internal,
+                        "the gateway could not complete the request",
+                    )
+                })?;
             return Err(failure(ErrorCode::ServiceUnavailable, error));
         }
     };
@@ -198,7 +212,12 @@ pub(crate) async fn send_report_email(
             auth.store
                 .finish_email(&email_id, "sent", None, &now_text)
                 .await
-                .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+                .map_err(|_error| {
+                    failure(
+                        ErrorCode::Internal,
+                        "the gateway could not complete the request",
+                    )
+                })?;
             Ok(Json(ReportEmailReceipt {
                 sent: true,
                 recipient: current.user.email.clone(),
@@ -213,7 +232,12 @@ pub(crate) async fn send_report_email(
             auth.store
                 .finish_email(&email_id, "failed", Some(error.0.as_str()), &now_text)
                 .await
-                .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+                .map_err(|_error| {
+                    failure(
+                        ErrorCode::Internal,
+                        "the gateway could not complete the request",
+                    )
+                })?;
             tracing::warn!(error = %error, "the report email was not accepted");
             Err(failure(
                 ErrorCode::MailUnavailable,

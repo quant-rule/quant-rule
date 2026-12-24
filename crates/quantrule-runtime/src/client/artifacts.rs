@@ -11,7 +11,7 @@ use quantrule_api::{ArtifactKind, ArtifactRecord, ArtifactSummary, Digest, Profi
 use quantrule_service_api::{ArtifactRegistration, ArtifactRegistrationRequest};
 
 use crate::adapters::BoxFuture;
-use crate::client::{ClientError, HttpServiceClient, Service};
+use crate::client::{ClientError, HttpServiceClient, Service, encode_path_segment};
 
 /// The data service's metadata-only artifact registration.
 pub trait ArtifactClient: Send + Sync {
@@ -51,7 +51,11 @@ impl ArtifactClient for HttpServiceClient {
                 .post_json_for(
                     Service::Data,
                     &profile,
-                    format!("/internal/v1/artifacts/{}/{}", kind.code(), artifact_id),
+                    format!(
+                        "/internal/v1/artifacts/{}/{}",
+                        kind.code(),
+                        encode_path_segment(&artifact_id.to_string())
+                    ),
                     &request,
                 )
                 .await

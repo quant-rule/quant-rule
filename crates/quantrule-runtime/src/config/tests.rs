@@ -634,6 +634,32 @@ fn a_manually_built_config_cannot_bypass_the_metrics_bind_guard() {
 
 #[cfg(unix)]
 #[test]
+fn a_world_readable_secret_file_is_refused_at_startup() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let path = std::env::temp_dir().join(format!(
+        "qr-secret-mode-{}-{}.txt",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |duration| duration.as_nanos())
+    ));
+    std::fs::write(&path, "postgres://app:secret@postgres:5432/db\n").expect("fixture");
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).expect("mode 600");
+    let reader = FileSecretReader;
+    assert!(
+        read_secret_file("QR_DATABASE_URL_FILE", &path, &reader).is_ok(),
+        "a mode-600 secret file must be accepted"
+    );
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).expect("mode 644");
+    let error = read_secret_file("QR_DATABASE_URL_FILE", &path, &reader)
+        .expect_err("a mode-644 secret file must be refused");
+    assert!(error.to_string().contains("group or others"), "{error}");
+    let _ = std::fs::remove_file(&path);
+}
+
+#[cfg(unix)]
+#[test]
 fn a_non_utf8_qr_value_is_a_typed_error_instead_of_a_panic() {
     use std::os::unix::ffi::OsStringExt;
 

@@ -2,9 +2,10 @@
 
 - Date: 2026-11-01 (UTC)
 - Updated: 2026-11-17 for the v3 research ledger and manifest
-- Status: Current; the gateway command surface, the v3 research-ledger store, and
-  the research commands and Research screen are implemented; no tiered run has
-  used v3 yet; the surface was accepted with the v1.6.0 release
+- Status: Current; the gateway command surface, the v3 research-ledger store, the
+  research commands and Research screen are implemented; v3 strategy_dev
+  submissions exist and remain undecided; no strategy or portfolio baseline is
+  accepted
 - Scope: model, strategy, and portfolio improvement runs
 - Boundary: [`docs/architecture/decision-layers.md`](../architecture/decision-layers.md)
 

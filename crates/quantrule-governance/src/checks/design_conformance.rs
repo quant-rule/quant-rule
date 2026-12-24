@@ -166,12 +166,10 @@ fn check_command(
         ));
         return;
     }
-    let needles: &[&str] = match preview {
-        "form" => &["CommandPreview", "<OptionForm"],
-        "confirmation" => &["CommandPreview", "<ConfirmDialog"],
-        _ => return,
-    };
-    if !has_preview_surface(root, component, needles) {
+    if !matches!(preview, "form" | "confirmation") {
+        return;
+    }
+    if !has_preview_surface(root, component, preview) {
         diagnostics.push(Diagnostic::path(
             "design-conformance",
             path,
@@ -197,10 +195,11 @@ fn panel_ids(value: &Value) -> BTreeSet<String> {
         .unwrap_or_default()
 }
 
-fn has_preview_surface(root: &Path, component: &str, needles: &[&str]) -> bool {
+fn has_preview_surface(root: &Path, component: &str, preview: &str) -> bool {
     let library = root.join("apps/web/src/lib");
     let mut queue = VecDeque::from([component.to_owned()]);
     let mut seen = BTreeSet::new();
+    let mut texts = Vec::new();
     while let Some(name) = queue.pop_front() {
         if !seen.insert(name.clone()) {
             continue;
@@ -208,16 +207,27 @@ fn has_preview_surface(root: &Path, component: &str, needles: &[&str]) -> bool {
         let Ok(text) = fs::read_to_string(library.join(&name)) else {
             continue;
         };
-        if needles.iter().any(|needle| text.contains(needle)) {
-            return true;
-        }
         for import in svelte_imports(&text) {
             if !seen.contains(&import) {
                 queue.push_back(import);
             }
         }
+        texts.push(text);
     }
-    false
+    match preview {
+        "form" => texts
+            .iter()
+            .any(|text| text.contains("CommandPreview") || text.contains("<OptionForm")),
+        "confirmation" => {
+            let command_preview = texts.iter().any(|text| text.contains("CommandPreview"));
+            let confirmation = texts.iter().any(|text| {
+                text.contains("<ConfirmDialog")
+                    && (text.contains("command=") || text.contains("command ="))
+            });
+            command_preview && confirmation
+        }
+        _ => true,
+    }
 }
 
 fn svelte_imports(text: &str) -> Vec<String> {
@@ -410,6 +420,52 @@ mod tests {
                 .iter()
                 .any(|diagnostic| diagnostic.message.contains("no preview surface"))
         );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_confirmation_without_a_command_preview_is_reported() {
+        let root = fixture();
+        let path = root.join("contracts/client-surface.json");
+        let mut value: Value =
+            serde_json::from_str(&fs::read_to_string(&path).expect("read")).expect("json");
+        value["commands"][0]["preview"] = json!("confirmation");
+        fs::write(&path, serde_json::to_string_pretty(&value).expect("json")).expect("write");
+        // A standalone dialog component satisfies `<ConfirmDialog` but never
+        // renders a CommandPreview or passes a command to it.
+        fs::write(
+            root.join("apps/web/src/lib/Sample.svelte"),
+            "<ConfirmDialog open={true} title=\"x\" message=\"y\" onConfirm={() => {}} onCancel={() => {}} />\n",
+        )
+        .expect("component");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("no preview surface"))
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_confirmation_with_a_command_is_accepted() {
+        let root = fixture();
+        let path = root.join("contracts/client-surface.json");
+        let mut value: Value =
+            serde_json::from_str(&fs::read_to_string(&path).expect("read")).expect("json");
+        value["commands"][0]["preview"] = json!("confirmation");
+        fs::write(&path, serde_json::to_string_pretty(&value).expect("json")).expect("write");
+        fs::write(
+            root.join("apps/web/src/lib/Sample.svelte"),
+            "<script>\n  import ConfirmDialog from \"./ConfirmDialog.svelte\";\n</script>\n<ConfirmDialog open={true} title=\"x\" message=\"y\" command={sampleSpec} previewValues={{}} onConfirm={() => {}} onCancel={() => {}} />\n",
+        )
+        .expect("component");
+        fs::write(
+            root.join("apps/web/src/lib/ConfirmDialog.svelte"),
+            "<CommandPreview command={command} values={previewValues} />\n",
+        )
+        .expect("dialog");
+        assert!(check(&root).is_empty());
         fs::remove_dir_all(&root).expect("cleanup");
     }
 

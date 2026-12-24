@@ -18,13 +18,15 @@ no run lifecycle and no queue.
 | GET | `/simulation/runs` | `status`, `limit` | simulation run summaries |
 | POST | `/simulation/runs` | premise, bundle ref, inputs, seed, criteria | `201` with `sim_id` |
 | GET | `/simulation/runs/{id}` | — | premise, bundle identity, partition, inputs digest, counts, status |
+| POST | `/simulation/runs/{id}/archive` | — | archive one simulation run |
 | POST | `/simulation/runs/{id}/windows` | — | deterministic window selection |
-| GET | `/simulation/runs/{id}/windows/{n}/series` | candles, context_bars | the continuous candle slice with context, EMAs, panel, events, levels, and window metadata |
-| GET | `/simulation/runs/{id}/windows/{n}/chart.svg` | candles, context_bars, origin | the canonical numbered SVG |
+| GET | `/simulation/runs/{id}/windows/{chart}/series` | candles, context_bars | the continuous candle slice with context, EMAs, panel, events, levels, and window metadata |
+| GET | `/simulation/runs/{id}/windows/{chart}/chart.svg` | candles, context_bars, origin | the canonical numbered SVG |
 | GET | `/simulation/runs/{id}/meta` | origin=human or all | rows, cells, candidate, check, and unmatched marks |
 | POST | `/simulation/runs/{id}/marks` | `chart`, `bar`, `action`, `quality`, `side`, `note` | `201` with `mark_id` |
 | GET | `/simulation/runs/{id}/marks` | `origin` | human and oracle marks |
 | DELETE | `/simulation/runs/{id}/marks/{mark_id}` | — | `204` |
+| GET | `/simulation/runs/{id}/review` | — | the server review matrix and human/oracle totals |
 | POST | `/simulation/runs/{id}/oracle` | — | oracle marks, deterministic |
 | GET, POST | `/simulation/runs/{id}/review.pdf`, `/simulation/runs/{id}/email/preview`, `/simulation/runs/{id}/email` | — | the research-plane review PDF (never evidence, no run id/digest), read-only email preview, and review self-email; the review PDF is the only attachment candidate |
 | GET | `/simulation/runs/{id}/check` | — | stored check table and verdict |
@@ -36,7 +38,7 @@ The series/SVG read one continuous bundle; the window is a viewport. The meta ev
 A create body carries `premise`, `bundle`, `inputs` (optional; absent records `unspecified`), `seed`, and `criteria`. The shared types live in `quantrule-api`; the service re-exports them.
 Rules:
 
-- Create refuses a bundle that is not `model:price-core@2026-12-13`/`2026-12-20.1` or leaves `strategy_dev` 2018–2022; the detail names data, model, registry, and partition.
+- Create refuses a bundle that is not `model:price-core@2026-12-24`/`2026-12-24.1` or leaves `strategy_dev` 2018–2022; the detail names data, model, registry, and partition.
 - `sim_id` is server-assigned; the client never supplies it.
 - `marked_time_utc` is assigned by the server; the client clock is untrusted.
 - `series`/`meta`/`check` publish numeric codes and structured failure codes; clients map codes to words.

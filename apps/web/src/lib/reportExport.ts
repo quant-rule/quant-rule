@@ -6,6 +6,7 @@
  * readability; CSV keeps the raw numbers so a spreadsheet can consume them.
  */
 
+import { saveDownload } from "./download";
 import { VIEWS } from "./generated/contract";
 import { formatNumber } from "./recordView";
 import type { RunReport } from "./types";
@@ -99,10 +100,8 @@ export function downloadReport(report: RunReport, format: "markdown" | "csv"): v
   const blob = new Blob([text], {
     type: format === "csv" ? "text/csv;charset=utf-8" : "text/markdown;charset=utf-8",
   });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `run-${report.run_id.slice(-12)}-report.${format === "csv" ? "csv" : "md"}`;
-  link.click();
-  URL.revokeObjectURL(url);
+  saveDownload(
+    blob,
+    `run-${report.run_id.slice(-12)}-report.${format === "csv" ? "csv" : "md"}`,
+  );
 }

@@ -122,10 +122,10 @@ aggregates across services; one command is one kind and one gateway call.
 Shell:
 
 ```text
-history list --kind <run|stage|research|simulation|dataset|config>
-             [--include-archived] [--older-than <date>] [--limit <n>]
-history archive --kind <run|research|simulation|dataset> --id <id>
-history erase   --kind <run|research|simulation|stage|dataset> --id <id> --confirm <id>
+quantrule history list --kind <run|stage|research|simulation|dataset>
+                         [--include-archived] [--limit <n>]
+quantrule history archive --kind <run|research|simulation|dataset> --id <id>
+quantrule history erase   --kind <run|stage|research|simulation|dataset> --id <id> --confirm <id>
 ```
 
 `history list` is read-only; `--dry-run` for archive/erase prints the intended

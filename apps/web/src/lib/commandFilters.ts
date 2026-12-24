@@ -26,20 +26,34 @@ export function optionText(
   return option.values.includes(raw) ? raw : undefined;
 }
 
-/** The option's positive-integer value, bounded by the contract and defaulted from it. */
-export function optionLimit(command: CommandSpec, values: FormValues): number {
-  const option = command.options.find((item) => item.name === "limit");
+/**
+ * Normalize one limit value against the command's generated bounds.
+ *
+ * The shell rejects a limit outside 1..max; a browser input cannot stop a
+ * programmatic or pasted value, so it falls back to the generated default for a
+ * value below the minimum and clamps a value above the maximum.
+ */
+export function normalizedLimit(
+  command: CommandSpec | undefined,
+  value: unknown,
+): number {
+  const option = command?.options.find((item) => item.name === "limit");
   const parsed =
-    typeof values.limit === "number"
-      ? values.limit
-      : typeof values.limit === "string"
-        ? Number(values.limit)
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value)
         : Number.NaN;
   const fallback =
     option?.default === null || option?.default === undefined
       ? 1
       : Number(option.default);
   const min = option?.min ?? 1;
-  const max = option?.max ?? Number.MAX_SAFE_INTEGER;
+  const max = option?.max ?? 200;
   return Number.isInteger(parsed) && parsed >= min ? Math.min(parsed, max) : fallback;
+}
+
+/** The option's positive-integer value, bounded by the contract and defaulted from it. */
+export function optionLimit(command: CommandSpec, values: FormValues): number {
+  return normalizedLimit(command, values.limit);
 }

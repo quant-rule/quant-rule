@@ -4,7 +4,7 @@
 - Status: Current; one port registered (PORT-001)
 - Owner: Quant Validator and Code Reviewer
 - Contract: [`AGENTS.md`](../../AGENTS.md) section 4
-- ADR: [`13-three-tier-testing.md`](../adr/2026-11-14/13-three-tier-testing.md)
+- ADR: [`five-test-tiers.md`](../adr/2026-12-03/five-test-tiers.md) (supersedes historical ADR-13)
 - Checker: `qr-governance check --checker port-parity`
 
 ## 1. Purpose
@@ -24,10 +24,13 @@ and the record the gate checks.
 |---|---|---|---|
 | Fast — unit and integration | In-process transport fake; no socket, no live market, no clock or ordering dependence | `tools/gate.sh` | Every pull request |
 | Composed | The real Compose stack: services, Postgres, MinIO, RabbitMQ | `tools/test_tiers.sh composed` | Opt-in; required before release |
+| Multi-host | The multi-host Compose harness | `tools/test_tiers.sh multi-host` | Opt-in; local/host reference |
+| HA | The v3 Swarm lab (`Simulated HA` maximum; Real HA is a non-goal) | `tools/test_tiers.sh ha` | Opt-in; lab |
 | Port parity | A golden fixture from the retired implementation, matched to `1e-9` | `tools/test_tiers.sh parity` | Registry check every pull request; comparison when a port is registered, and before release |
 
-The full policy is ADR-13. The registry check is part of every gate; the composed
-suite is opt-in and runs against a running stack (`make up`, then
+The full policy is [`ADR five-test-tiers`](../adr/2026-12-03/five-test-tiers.md);
+historical ADR-13 is superseded. The registry check is part of every gate; the
+composed suite is opt-in and runs against a running stack (`make up`, then
 `tools/test_tiers.sh composed`); the numerical comparison is required when a port
 is registered and before a release. `tools/test_tiers.sh parity` validates the
 registry; the comparison itself is the Rust test named in the entry, and it runs

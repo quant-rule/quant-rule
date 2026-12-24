@@ -35,8 +35,27 @@
     onJump?: (chart: number, bar: number) => void;
   } = $props();
 
-  const human = $derived(countMarks(marks, "human"));
-  const oracle = $derived(countMarks(marks, "oracle"));
+  // Review counts are a server-review presentation, independent of the
+  // chart/table origin filter. Fall back to the rows only while the review is
+  // not loaded yet.
+  const reviewHumanMarks = $derived(
+    review === null
+      ? marks
+      : [
+          ...review.matched.map((pair) => pair.human),
+          ...review.humanOnly,
+        ],
+  );
+  const reviewOracleMarks = $derived(
+    review === null
+      ? marks
+      : [
+          ...review.matched.map((pair) => pair.oracle),
+          ...review.oracleOnly,
+        ],
+  );
+  const human = $derived(countMarks(reviewHumanMarks, "human"));
+  const oracle = $derived(countMarks(reviewOracleMarks, "oracle"));
   const emptyReview = (): ReviewMatrix => ({
     cells: MARK_QUALITIES.flatMap((humanQuality) =>
       MARK_QUALITIES.map((oracleQuality) => ({

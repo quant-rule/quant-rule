@@ -44,6 +44,29 @@ fn a_market_entry_fills_at_the_next_open_with_costs() {
 }
 
 #[test]
+fn advance_at_uses_the_explicit_bar_open_time_for_fills() {
+    let mut engine = test_engine();
+    let first = candle(0, 1_000, 100.0, 101.0, 99.0, 100.0, Some(10.0));
+    let second = candle(1, 1_900, 100.0, 101.0, 99.0, 100.0, Some(10.0));
+    let first_batch = engine
+        .advance_at(&first, true, 900)
+        .expect("the first close-convention bar advances");
+    assert!(first_batch.is_empty());
+    let submitted = engine
+        .submit(enter(0, 900, Side::Long), Some(QUANTITY), Some(1.0))
+        .expect("the entry is submitted at the bar open time");
+    assert_eq!(submitted.orders[0].submitted_time, 900);
+    let batch = engine
+        .advance_at(&second, true, 1_800)
+        .expect("the second close-convention bar advances");
+    assert_eq!(batch.fills.len(), 1);
+    assert_eq!(batch.fills[0].time, 1_800);
+    assert_eq!(batch.orders[0].filled_time, Some(1_800));
+    let position = open_position(&engine);
+    assert_eq!(position.entry_time, 1_800);
+}
+
+#[test]
 fn a_intent_does_not_fill_on_its_own_bar() {
     let mut engine = test_engine();
     let (first, _) = entry_series();

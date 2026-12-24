@@ -83,7 +83,7 @@ upstream is `503 service.unavailable`. `/inspect/events` goes to `qr-model`; the
 data service never runs a model. `/operations` is operational metadata: retention
 days and the last cleanup; an unrun cleanup is `null`.
 
-The browser checks `/version` and `/health` and reports `connected`, `degraded`, `mismatch`, `contract_mismatch`, or `unreachable`; a different API version or client contract is a blocking mismatch, and a failed call is `unreachable`, never a stale healthy state. Both clients send `X-QuantRule-Client-Contract`; the gateway refuses a missing or stale header on every non-probe API route before authorization or a handler runs.
+Both clients check `/version` and `/ready` and report `connected`, `degraded`, `mismatch`, `contract_mismatch`, or `unreachable`; a `503` readiness body is parsed as the degraded report, a different API version or client contract is a blocking mismatch, and a failed call is `unreachable`, never a stale healthy state. Both clients send `X-QuantRule-Client-Contract`; the gateway refuses a missing or stale header on every non-probe API route before authorization or a handler runs.
 
 ## 3. Submission
 
@@ -104,7 +104,7 @@ A run detail carries `run_id`, `status`, `owner`, `stages`, optional
 `model_artifact_id`, optional `model_selection`, `provenance`, `artifacts`,
 `digest`, and `error`. `elapsed_ms` is control-plane metadata and never appears inside an artifact.
 
-`provenance.model_version` is the model identity from the run configuration (for example `model:price-core@2026-12-13`); `provenance.object_version` is the package version (`CARGO_PKG_VERSION`). The bundle manifest carries the identity; the registry version (`2026-12-20.1`) is in the report and object key. A legacy row omits `config_hash`/`image_digest` with a `*_unavailable` reason.
+`provenance.model_version` is the model identity from the run configuration (for example `model:price-core@2026-12-24`); `provenance.object_version` is the package version (`CARGO_PKG_VERSION`). The bundle manifest carries the identity; the registry version (`2026-12-24.1`) is in the report and object key. A legacy row omits `config_hash`/`image_digest` with a `*_unavailable` reason.
 
 ## 5. Error codes
 

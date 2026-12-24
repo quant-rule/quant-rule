@@ -215,17 +215,22 @@ impl Mailer for FileMailer {
                 #[cfg(unix)]
                 {
                     use std::os::unix::fs::PermissionsExt;
-                    let _ = fs::set_permissions(&directory, fs::Permissions::from_mode(0o700));
+                    fs::set_permissions(&directory, fs::Permissions::from_mode(0o700)).map_err(
+                        |_| MailError("the mail directory cannot be secured".to_owned()),
+                    )?;
                 }
                 let body = build_message(&from, &message)?;
                 let mut id = counter.fetch_add(1, Ordering::Relaxed);
                 let mut file = loop {
                     let path = directory.join(format!("mail-{id:06}.eml"));
-                    match fs::OpenOptions::new()
-                        .write(true)
-                        .create_new(true)
-                        .open(&path)
+                    let mut options = fs::OpenOptions::new();
+                    options.write(true).create_new(true);
+                    #[cfg(unix)]
                     {
+                        use std::os::unix::fs::OpenOptionsExt;
+                        options.mode(0o600);
+                    }
+                    match options.open(&path) {
                         Ok(file) => break (path, file),
                         Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
                             id = counter.fetch_add(1, Ordering::Relaxed);
@@ -236,13 +241,9 @@ impl Mailer for FileMailer {
                     }
                 };
                 let (path, handle) = &mut file;
-                handle
-                    .write_all(&body.formatted())
-                    .map_err(|_| MailError("the mail file cannot be written".to_owned()))?;
-                #[cfg(unix)]
-                {
-                    use std::os::unix::fs::PermissionsExt;
-                    let _ = fs::set_permissions(&*path, fs::Permissions::from_mode(0o600));
+                if let Err(_error) = handle.write_all(&body.formatted()) {
+                    let _ = fs::remove_file(&*path);
+                    return Err(MailError("the mail file cannot be written".to_owned()));
                 }
                 Ok(())
             })
@@ -604,6 +605,31 @@ async fn a_file_mailer_continues_after_a_restart() {
         .await
         .expect("the first send");
     assert_eq!(std::fs::read_dir(&directory).expect("dir").count(), 1);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let directory_mode = std::fs::metadata(&directory)
+            .expect("directory metadata")
+            .permissions()
+            .mode()
+            & 0o777;
+        assert_eq!(
+            directory_mode, 0o700,
+            "the mail directory must be owner-only"
+        );
+        let file = std::fs::read_dir(&directory)
+            .expect("dir")
+            .flatten()
+            .next()
+            .expect("one message file")
+            .path();
+        let file_mode = std::fs::metadata(&file)
+            .expect("file metadata")
+            .permissions()
+            .mode()
+            & 0o777;
+        assert_eq!(file_mode, 0o600, "the mail file must be owner-only");
+    }
 
     let second = FileMailer::new(directory.clone(), "quantrule@example.test".to_owned());
     second
@@ -621,4 +647,84 @@ async fn a_file_mailer_continues_after_a_restart() {
         "a restarted mailer must not overwrite an existing message"
     );
     std::fs::remove_dir_all(&directory).expect("cleanup");
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_file_mailer_secures_a_preexisting_permissive_directory() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let directory = std::env::temp_dir().join(format!(
+        "qr-file-mailer-permissive-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|duration| duration.as_nanos())
+            .unwrap_or(0)
+    ));
+    std::fs::create_dir_all(&directory).expect("directory");
+    std::fs::set_permissions(&directory, std::fs::Permissions::from_mode(0o755))
+        .expect("permissive mode");
+    let mailer = FileMailer::new(directory.clone(), "quantrule@example.test".to_owned());
+    mailer
+        .send(login_message(
+            "http://localhost",
+            "a@b.test",
+            "token-one",
+            "ABCDEFGH",
+        ))
+        .await
+        .expect("send");
+    let mode = std::fs::metadata(&directory)
+        .expect("directory metadata")
+        .permissions()
+        .mode()
+        & 0o777;
+    assert_eq!(
+        mode, 0o700,
+        "a pre-existing permissive directory is tightened"
+    );
+    let file = std::fs::read_dir(&directory)
+        .expect("dir")
+        .flatten()
+        .next()
+        .expect("one message file")
+        .path();
+    let file_mode = std::fs::metadata(&file)
+        .expect("file metadata")
+        .permissions()
+        .mode()
+        & 0o777;
+    assert_eq!(file_mode, 0o600, "the mail file is created owner-only");
+    std::fs::remove_dir_all(&directory).expect("cleanup");
+}
+
+#[tokio::test]
+async fn a_file_mailer_reports_a_directory_failure() {
+    let path = std::env::temp_dir().join(format!(
+        "qr-file-mailer-file-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|duration| duration.as_nanos())
+            .unwrap_or(0)
+    ));
+    std::fs::write(&path, b"not a directory").expect("fixture");
+    let mailer = FileMailer::new(path.clone(), "quantrule@example.test".to_owned());
+    let error = mailer
+        .send(login_message(
+            "http://localhost",
+            "a@b.test",
+            "token-one",
+            "ABCDEFGH",
+        ))
+        .await
+        .expect_err("a file at the mail directory path must fail");
+    assert!(
+        error
+            .to_string()
+            .contains("mail directory cannot be created"),
+        "{error}"
+    );
+    let _ = std::fs::remove_file(&path);
 }

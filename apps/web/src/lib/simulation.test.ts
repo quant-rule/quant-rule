@@ -16,6 +16,7 @@ import {
   fetchSeries,
   listRuns,
   marksPath,
+  normalizeSimulationLimit,
   oraclePath,
   postCheck,
   postDecision,
@@ -105,7 +106,7 @@ const VERDICT_FIXTURE = JSON.parse(
 
 const RAW_MARK = {
   mark_id: "m1",
-  chart: "1",
+  chart: 1,
   bar: 4,
   marked_time_utc: "2026-11-14T10:00:00Z",
   action: "entry" as const,
@@ -161,6 +162,10 @@ describe("simulation paths", () => {
     expect(runsPath({ status: "marking", limit: 5 })).toBe(
       "/simulation/runs?status=marking&limit=5",
     );
+    expect(runsPath({ limit: -5 })).toBe("/simulation/runs?limit=50");
+    expect(runsPath({ limit: 9999 })).toBe("/simulation/runs?limit=200");
+    expect(normalizeSimulationLimit(0)).toBe(50);
+    expect(normalizeSimulationLimit("12")).toBe(12);
     expect(SIMULATION_LIST_LIMIT).toBe(50);
     expect(SIMULATION_STATUSES).toEqual([
       "draft",
@@ -391,7 +396,7 @@ describe("fetchMarks", () => {
     capture(200, [{ ...RAW_MARK, mark_id: "" }]);
     await expect(fetchMarks("sim")).rejects.toThrow("without a mark id");
 
-    capture(200, [{ ...RAW_MARK, chart: "w1" }]);
+    capture(200, [{ ...RAW_MARK, chart: "w1" as unknown as number }]);
     await expect(fetchMarks("sim")).rejects.toThrow("invalid window");
   });
 });

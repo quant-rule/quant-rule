@@ -14,7 +14,7 @@ use quantrule_service_api::{
 };
 
 use crate::adapters::BoxFuture;
-use crate::client::{ClientError, HttpServiceClient, Service};
+use crate::client::{ClientError, HttpServiceClient, Service, encode_path_segment};
 
 /// The evidence lifecycle the backtest worker calls.
 ///
@@ -121,7 +121,7 @@ impl EvidenceClient for HttpServiceClient {
             client
                 .post_json(
                     Service::Evidence,
-                    format!("/internal/v1/runs/{run_id}/claim"),
+                    format!("/internal/v1/runs/{}/claim", encode_path_segment(&run_id)),
                     &request,
                 )
                 .await
@@ -151,7 +151,10 @@ impl EvidenceClient for HttpServiceClient {
             client
                 .post_json(
                     Service::Evidence,
-                    format!("/internal/v1/runs/{run_id}/heartbeat"),
+                    format!(
+                        "/internal/v1/runs/{}/heartbeat",
+                        encode_path_segment(&run_id)
+                    ),
                     &request,
                 )
                 .await
@@ -165,7 +168,7 @@ impl EvidenceClient for HttpServiceClient {
                 .get_json(
                     Service::Evidence,
                     None,
-                    format!("/internal/v1/runs/{run_id}"),
+                    format!("/internal/v1/runs/{}", encode_path_segment(&run_id)),
                 )
                 .await
         })
@@ -199,7 +202,10 @@ impl EvidenceClient for HttpServiceClient {
             client
                 .post_json(
                     Service::Evidence,
-                    format!("/internal/v1/runs/{run_id}/computed"),
+                    format!(
+                        "/internal/v1/runs/{}/computed",
+                        encode_path_segment(&run_id)
+                    ),
                     &computed,
                 )
                 .await
@@ -235,7 +241,10 @@ impl EvidenceClient for HttpServiceClient {
             client
                 .post_json(
                     Service::Evidence,
-                    format!("/internal/v1/runs/{run_id}/computed"),
+                    format!(
+                        "/internal/v1/runs/{}/computed",
+                        encode_path_segment(&run_id)
+                    ),
                     &computed,
                 )
                 .await
@@ -267,7 +276,7 @@ impl EvidenceClient for HttpServiceClient {
             client
                 .post_json(
                     Service::Evidence,
-                    format!("/internal/v1/runs/{run_id}/failed"),
+                    format!("/internal/v1/runs/{}/failed", encode_path_segment(&run_id)),
                     &failed,
                 )
                 .await
@@ -288,7 +297,10 @@ impl EvidenceClient for HttpServiceClient {
                 .post_json_for(
                     Service::Evidence,
                     &profile,
-                    format!("/internal/v1/stage-artifacts/{artifact_id}/references"),
+                    format!(
+                        "/internal/v1/stage-artifacts/{}/references",
+                        encode_path_segment(&artifact_id.to_string())
+                    ),
                     &request,
                 )
                 .await
@@ -311,7 +323,10 @@ impl EvidenceClient for HttpServiceClient {
                 .post_json_for(
                     Service::Evidence,
                     &profile,
-                    format!("/internal/v1/stage-artifacts/{artifact_id}/references/release"),
+                    format!(
+                        "/internal/v1/stage-artifacts/{}/references/release",
+                        encode_path_segment(&artifact_id.to_string())
+                    ),
                     &request,
                 )
                 .await

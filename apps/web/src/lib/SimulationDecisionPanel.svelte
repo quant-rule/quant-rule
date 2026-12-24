@@ -155,6 +155,12 @@
       error={view.decisionError}
       onConfirm={() => void record()}
       onCancel={() => (confirming = false)}
+      command={decideSpec}
+      previewValues={{
+        sim_id: simId,
+        decision: selectedOutcome.kind,
+        note: String(noteValues.note ?? ""),
+      }}
       testId="sim-decision-confirm"
     />
   {:else}

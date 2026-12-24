@@ -90,7 +90,13 @@ async fn authorize_accounts(state: &AppState, mut request: Request, next: Next) 
         .await
     {
         Ok(grant) => grant,
-        Err(error) => return failure(ErrorCode::Internal, error.to_string()).into_response(),
+        Err(_error) => {
+            return failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+            .into_response();
+        }
     };
     let Some(grant) = grant else {
         return unauthorized("the session is invalid or expired");

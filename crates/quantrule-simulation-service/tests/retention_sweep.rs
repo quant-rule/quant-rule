@@ -30,8 +30,8 @@ fn new_run(sim_id: &str) -> NewSimulation {
         seed: 0,
         criteria: "min_events=30".to_owned(),
         data_version: "fixture".to_owned(),
-        model_version: "model:price-core@2026-12-13".to_owned(),
-        registry_version: "2026-12-20.1".to_owned(),
+        model_version: "model:price-core@2026-12-24".to_owned(),
+        registry_version: "2026-12-24.1".to_owned(),
         partition: "strategy_dev".to_owned(),
         window_spec: WindowSpec {
             event_codes: vec![149],
@@ -105,6 +105,73 @@ async fn reset(pool: &sqlx::PgPool, sim_id: &str) {
         .execute(pool)
         .await
         .expect("the event cleanup");
+}
+
+#[tokio::test]
+#[ignore = "needs QR_TEST_DATABASE_URL pointing at a disposable Postgres"]
+async fn a_recreated_run_keeps_its_mark_mirrors_during_the_sweep() {
+    let url = std::env::var("QR_TEST_DATABASE_URL").expect(
+        "QR_TEST_DATABASE_URL must name a disposable Postgres database; \
+         this test is ignored in the fast gate",
+    );
+    let database = PgDatabase::connect(&url).await.expect("the Postgres pool");
+    apply_migrations_in(database.pool(), "simulation", &migrations::available())
+        .await
+        .expect("the simulation migrations");
+    let pool = database.pool().clone();
+    let store = PgSimulationStore::new(pool.clone());
+    let sim_id = "sim_pg_retention_recreated";
+    reset(&pool, sim_id).await;
+    store
+        .create(profile(), new_run(sim_id))
+        .await
+        .expect("the simulation run");
+    store
+        .archive(
+            profile(),
+            sim_id.to_owned(),
+            "2026-11-22T00:00:00Z".to_owned(),
+        )
+        .await
+        .expect("the archive");
+    let EraseOutcome::Erased(receipt) = store
+        .erase(profile(), sim_id.to_owned())
+        .await
+        .expect("the erase")
+    else {
+        panic!("the archived simulation was not erased");
+    };
+    store
+        .create(profile(), new_run(sim_id))
+        .await
+        .expect("the re-created simulation run");
+    let objects = MemoryObjects::default();
+    for key in &receipt.object_keys {
+        objects
+            .store(key, b"live mirror".to_vec())
+            .await
+            .expect("the re-created mirror");
+    }
+    assert_eq!(
+        sweep_once(&pool, &objects).await.expect("the owner sweep"),
+        1
+    );
+    for key in &receipt.object_keys {
+        assert!(
+            objects.exists(key).await.expect("the mirror exists"),
+            "the sweep deleted a re-created run's mirror: {key}"
+        );
+    }
+    let completed: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM simulation.retention_events
+          WHERE record_id = $1 AND object_keys IS NOT NULL AND objects_deleted_at IS NOT NULL",
+    )
+    .bind(sim_id)
+    .fetch_one(&pool)
+    .await
+    .expect("the completed count");
+    assert_eq!(completed, 1, "the re-created event was not completed");
+    reset(&pool, sim_id).await;
 }
 
 #[tokio::test]

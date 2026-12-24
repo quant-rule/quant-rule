@@ -27,7 +27,7 @@ services:
       - ./env/pki:/run/pki:ro
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://$${QR_BIND_IP}:$${QR_BIND_PORT}/health | grep -q '\"state\":\"healthy\"'"]
+      test: ["CMD-SHELL", "qr-gateway --healthcheck \"http://$${QR_BIND_IP}:$${QR_BIND_PORT}/health\" '\"state\":\"healthy\"'"]
       interval: 10s
       timeout: 5s
       retries: 6

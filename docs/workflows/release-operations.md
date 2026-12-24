@@ -2,7 +2,7 @@
 
 - Date: 2026-11-07 (UTC)
 - Status: Current
-- Scope: release readiness, tagging, rollback, source-fetch operations, data-integrity incidents, and determinism incidents
+- Scope: release readiness, tagging, rollback, dataset-upload operations, data-integrity incidents, and determinism incidents
 - Owner: Release / Operations Verifier (readiness), Incident Responder (incident), Human (authorization)
 - Contract: [`AGENTS.md`](../../AGENTS.md) sections 7 and 9
 - Claim type: release and operations process; no model, strategy, or edge claim.
@@ -14,7 +14,7 @@ to release, and if it fails, how is it recovered?**
 
 QuantRule is a self-hosted, single-operator research platform, so the operational
 surface is small but includes a distributed deployment. It still has releases,
-source fetches, data integrity, determinism, and rollback. This workflow keeps
+dataset uploads, data integrity, determinism, and rollback. This workflow keeps
 those deliberate and recorded.
 
 ## 2. When to use
@@ -24,7 +24,7 @@ Use it when:
 - preparing a release or tag;
 - changing the release notes or version;
 - rolling back a release;
-- a source fetch fails or produces a corrupt file;
+- a dataset upload fails or produces a corrupt file;
 - a data-integrity incident is found;
 - a determinism incident is found;
 - an operational assumption is invalidated.
@@ -89,12 +89,12 @@ A green CI result is evidence, not approval. The human authorizes the release.
 
 The local operational surface is:
 
-- source fetch: network failure, partial file, rejected rows, batch cap;
+- dataset upload: size limit, rejected rows, object-store failure;
 - data integrity: gap, duplicate, out-of-order row, zero volume, volume unit
   change;
 - determinism: a rerun that differs, a clock value in output, unordered
   iteration;
-- disk: a full or unwritable output root;
+- disk: a full volume or an unwritable run workspace or object store;
 - configuration: a missing or invalid file.
 
 An operational incident is recorded in `docs/reports/<date>/` or
@@ -189,7 +189,7 @@ Stop and request human direction when:
 
 The release unit is the server image; the desktop shell and its GitHub Release
 assets are retired. GitHub Releases carries the image digest, the SBOM, the CVE
-report, and the release note; there is no download page.
+report, and the release note; there is no separate download site.
 
 | Step | Evidence |
 |---|---|
@@ -215,4 +215,4 @@ rollback never reverts the schema, so the previous version must tolerate the
 newer one. For the first image release there is no earlier digest: recovery is
 `make reset` and a rebuild from a known commit.
 
-The retired static download page is recorded in `ADR-2026-11-12-08`.
+The retired static site is recorded in `ADR-2026-11-12-08`.

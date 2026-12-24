@@ -7,6 +7,7 @@
    * rows show the window bar the mark command accepts. The JSON download is the
    * series itself, so the browser and the shell expose the same numbers.
    */
+  import { saveDownload } from "./download";
   import { formatDecimal, formatTimestamp } from "./format";
   import type { ChartSeries } from "./chart/types";
 
@@ -29,12 +30,10 @@
   function downloadJson(): void {
     const text = JSON.stringify(series, null, 2);
     const blob = new Blob([text], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `simulation-${series.sim_id}-window-${series.chart}-candles.json`;
-    anchor.click();
-    URL.revokeObjectURL(url);
+    saveDownload(
+      blob,
+      `simulation-${series.sim_id}-window-${series.chart}-candles.json`,
+    );
   }
 </script>
 

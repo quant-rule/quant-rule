@@ -132,10 +132,12 @@ A skipped job that the mode required is a gate failure. The `gate` aggregator is
 the single status to watch; if branch protection is enabled, require `gate`, not
 the individual conditional jobs.
 
-The local `full` mode runs the workspace gate. The browser suite is the separate
-CI web job and is not part of `tools/gate.sh`; run the Bun commands explicitly
-before a release. The `full` classification still requires the CI web jobs, so a
-full pull request runs both the Rust job and the browser jobs.
+The local `full` mode runs the workspace gate, including
+`bun install --frozen-lockfile`, `bun run check`, `bun test`, and
+`bun run build`. The Playwright end-to-end suite remains the separate CI web
+job; run it explicitly before a release. The `full` classification still
+requires the CI web jobs, so a full pull request runs both the Rust job and the
+browser jobs.
 
 ## 8. Related documents
 

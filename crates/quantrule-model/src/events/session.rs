@@ -135,8 +135,14 @@ impl SessionEventSeries {
                     &mut events,
                 );
                 if let Some(extension) = sessions.opening_range_extension.get(bar) {
-                    let sign = if extension.abs() >= config.opening_range_extension_atr {
-                        if extension > 0.0 { 1.0 } else { -1.0 }
+                    // A zero threshold accepts every excursion, but a flat
+                    // extension has no side: never invent a bearish direction.
+                    let sign = if extension.abs() < config.opening_range_extension_atr {
+                        0.0
+                    } else if extension > 0.0 {
+                        1.0
+                    } else if extension < 0.0 {
+                        -1.0
                     } else {
                         0.0
                     };

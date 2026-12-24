@@ -69,7 +69,7 @@ fn a_trailing_slash_in_the_api_url_is_tolerated() {
         &[("QUANTRULE_API_URL", base.as_str())],
     );
     assert!(output.status.success(), "{}", text(&output));
-    assert_eq!(fixture.last_request().path, "/health");
+    assert_eq!(fixture.last_request().path, "/ready");
 }
 
 #[test]

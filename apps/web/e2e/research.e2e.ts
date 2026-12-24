@@ -123,7 +123,7 @@ async function shell(route: Route): Promise<boolean> {
     });
     return true;
   }
-  if (path === "/health") {
+  if (path === "/health" || path === "/ready") {
     await route.fulfill({
       json: {
         v: "quantrule.api/v1",
@@ -458,4 +458,68 @@ test("blocks a wrong partition and requires the holdout confirmation", async ({ 
   await page.getByRole("button", { name: "Validate preflight" }).click();
   await expect(page.getByTestId("research-preflight")).toContainText("ready");
   await expect(page.getByRole("button", { name: "Create pre-registration" })).toBeEnabled();
+});
+
+test("a cold-linked improvement run fetches its detail once", async ({ page }) => {
+  let detailGets = 0;
+  await installFixture(page, {
+    routes: async (rawPath, route) => {
+      const path = decodeURIComponent(rawPath);
+      const method = route.request().method();
+      if (path === "/research/runs" && method === "GET") {
+        await route.fulfill({ json: [] });
+        return true;
+      }
+      if (path === `/research/runs/${ID}` && method === "GET") {
+        detailGets += 1;
+        await route.fulfill({ json: detail("submitted") });
+        return true;
+      }
+      if (path === "/research/baselines" || path === "/research/invalidations") {
+        await route.fulfill({ json: [] });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto(`/#/research/${encodeURIComponent(ID)}`);
+  await expect(page.getByTestId("research-detail")).toContainText("submitted");
+  await expect.poll(() => detailGets).toBe(1);
+  await page.waitForTimeout(100);
+  expect(detailGets).toBe(1);
+});
+
+test("a route query change updates the research filters and queries", async ({ page }) => {
+  const queries: URLSearchParams[] = [];
+  await installFixture(page, {
+    routes: async (rawPath, route) => {
+      const path = decodeURIComponent(rawPath);
+      if (path === "/research/runs" && route.request().method() === "GET") {
+        queries.push(new URL(route.request().url()).searchParams);
+        await route.fulfill({ json: [] });
+        return true;
+      }
+      if (path === "/research/baselines" || path === "/research/invalidations") {
+        await route.fulfill({ json: [] });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto("/#/research?tier=model&state=submitted&limit=20");
+  await expect(page.getByLabel("Research tier filter")).toHaveValue("model");
+  await expect(page.getByLabel("Research state filter")).toHaveValue("submitted");
+  await expect(page.getByLabel("Research limit")).toHaveValue("20");
+  await expect.poll(() => queries.at(-1)?.get("tier")).toBe("model");
+  await expect.poll(() => queries.at(-1)?.get("state")).toBe("submitted");
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("20");
+
+  await page.evaluate(() => {
+    window.location.hash = "#/research?tier=strategy&state=created&limit=10";
+  });
+  await expect(page.getByLabel("Research tier filter")).toHaveValue("strategy");
+  await expect(page.getByLabel("Research state filter")).toHaveValue("created");
+  await expect(page.getByLabel("Research limit")).toHaveValue("10");
+  await expect.poll(() => queries.at(-1)?.get("tier")).toBe("strategy");
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("10");
 });

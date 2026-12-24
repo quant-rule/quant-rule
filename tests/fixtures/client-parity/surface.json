@@ -95,7 +95,7 @@
       "options": [],
       "output": "api version, aggregate state, queue depth, worker count, image digest, and one line per service",
       "routes": [
-        "GET /health"
+        "GET /ready"
       ],
       "usage": "health"
     },

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { call, errorText } from "./api";
   import { optionDefault, optionMax } from "./contractOptions";
+  import { saveDownload } from "./download";
   import { VIEWS } from "./generated/contract";
   import { formatField } from "./format";
   import RawJson from "./RawJson.svelte";
@@ -245,15 +246,7 @@
       ].map(csvField).join(","));
       const csv = `${header.join(",")}\n${body.join("\n")}${body.length === 0 ? "" : "\n"}`;
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `run-${runId.slice(-12)}-trades.csv`;
-      link.style.display = "none";
-      document.body.append(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
+      saveDownload(blob, `run-${runId.slice(-12)}-trades.csv`);
     } catch (failure) {
       exportError = failure instanceof Error ? failure.message : String(failure);
     } finally {

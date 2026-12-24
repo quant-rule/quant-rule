@@ -201,7 +201,7 @@ usage errors.
 
 | Target | Writes |
 |---|---|
-| `swarm` | `stack.yaml`, `quantrule_traefik.yml`, `traefik-dynamic.yml`, `bootstrap.sh`, `jobs/cluster-bootstrap.sh`, `jobs/db-bootstrap.sh`, `jobs/migrate.sh`, `secrets/`, `pki/`, `render.json` |
+| `swarm` | `stack.yaml`, `config-bundle.tar`, `quantrule_traefik.yml`, `traefik-dynamic.yml`, `bootstrap.sh`, `jobs/cluster-bootstrap.sh`, `jobs/db-bootstrap.sh`, `jobs/migrate.sh`, `secrets/`, `pki/`, `render.json` |
 | `infra` | `infra/<host>.yaml`, `keepalived-<host>.conf`, `patroni-<host>.yml`, `pgbackrest-<host>.conf`, `pgbackrest-backup.sh`, `etcd-<host>.conf.yml`, `haproxy-<host>.cfg`, `rabbitmq-<host>.conf`, `rabbitmq-enabled_plugins`, `minio-<host>.conf`, `minio-policy.json`, `minio-archive-policy.json`, `prometheus.yml`, `alert-rules.yml`, `alertmanager.yml`, `loki.yml`, `blackbox.yml`, `promtail-<host>.yml`, `grafana/`, `observability-manifest.json`, `stateful-manifest.json`, `secrets/`, `pki/`, `render.json` |
 | `all` | Both sets |
 
@@ -218,7 +218,7 @@ byte-identical across runs.
 `stack.yaml` contains the seven services and one ingress. Every app image is
 `reference@sha256:`; every service sets `QR_MIGRATE=0`, `QR_INTERNAL_ONLY=1`, its
 bind and metrics ports, service URLs, object-store bucket, queue generation,
-stage retention, and backtest concurrency. No secret value is present. The
+stage retention, and backtest concurrency. The v3 `data` service mounts the repository config tree as one read-only config bundle (`quantrule_config_bundle` at `/run/quantrule/config-bundle.tar`); the entrypoint unpacks it into `/srv/config` before `qr-data` starts, so `config list` serves the Git-tracked configs. The bundle is rendered deterministically as `config-bundle.tar` and created by `bootstrap.sh` from that rendered file; configs outside the repository use `POST /catalog/configs` or `quantrule config upload <directory>`. No secret value is present. The
 gateway publishes no port; the ingress is the only `ports` entry: 443/443,
 `mode: host`. External secrets and configs are mounted read-only; CA bundles
 land under `/run/quantrule/pki`. In cert mode the ingress mounts the static and

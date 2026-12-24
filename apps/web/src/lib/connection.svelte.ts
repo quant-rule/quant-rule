@@ -1,4 +1,4 @@
-import { call, errorText, setContractBlock, setToken } from "./api";
+import { call, callReadiness, errorText, setContractBlock, setToken } from "./api";
 import {
   blocksData,
   classify,
@@ -101,9 +101,11 @@ async function provesAuthorization(): Promise<void> {
  */
 export async function refresh(): Promise<void> {
   try {
+    // `/ready` is the dependency authority. Its `503` report is parsed as data
+    // so a required upstream outage renders degraded instead of unreachable.
     const [version, health] = await Promise.all([
       call<VersionInfo>("/version"),
-      call<HealthReport>("/health"),
+      callReadiness<HealthReport>("/ready"),
     ]);
     const verdict = classify(version, health);
     if (blocksData(verdict.state)) {

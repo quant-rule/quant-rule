@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 use quantrule_api::{Digest, PackRecord, ProfileId};
 
 use crate::adapters::BoxFuture;
-use crate::client::{ClientError, HttpServiceClient, Service};
+use crate::client::{ClientError, HttpServiceClient, Service, encode_path_segment};
 
 /// The data service's pack reads.
 pub trait PackClient: Send + Sync {
@@ -46,7 +46,10 @@ impl PackClient for HttpServiceClient {
                 .get_json(
                     Service::Data,
                     Some(&profile),
-                    format!("/internal/v1/packs/{pack_id}"),
+                    format!(
+                        "/internal/v1/packs/{}",
+                        encode_path_segment(&pack_id.to_string())
+                    ),
                 )
                 .await
         })
@@ -63,7 +66,10 @@ impl PackClient for HttpServiceClient {
                 .get_bytes(
                     Service::Data,
                     Some(&profile),
-                    format!("/internal/v1/packs/{pack_id}/bytes"),
+                    format!(
+                        "/internal/v1/packs/{}/bytes",
+                        encode_path_segment(&pack_id.to_string())
+                    ),
                 )
                 .await
         })

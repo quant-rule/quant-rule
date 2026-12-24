@@ -30,7 +30,10 @@ const FILES: Record<string, string> = {
   "execution/provenance.json":
     '{"schema":"quantrule.stage-provenance/v1","stage":"execution","artifact":"fills"}\n',
   "portfolio/trades.csv": "trade_id,side\n0,long\n",
-  "portfolio/equity.csv": "date,equity\n0,10000\n",
+  "portfolio/equity.csv":
+    "date,cash,position_value,equity,peak_equity,drawdown\n" +
+    "1704067200,5000,5000,10000,10000,0.0\n" +
+    "1704153600,4000,6020,10020,10020,0.0\n",
   "portfolio/funding.csv": "bar,amount\n",
   "portfolio/risk_events.csv": "bar,drawdown\n",
   "portfolio/metrics.json": METRICS,
@@ -78,7 +81,7 @@ async function shell(route: Route): Promise<boolean> {
     });
     return true;
   }
-  if (path === "/health") {
+  if (path === "/health" || path === "/ready") {
     await route.fulfill({
       json: {
         v: "quantrule.api/v1",
@@ -184,6 +187,15 @@ test("submits, reads the published bundles, and downloads a nested artifact", as
   await expect(page.getByTestId("portfolio-fills")).toContainText("buy");
   await expect(page.getByTestId("portfolio-orders")).toContainText("filled");
   await expect(page.getByTestId("portfolio-rejections")).toContainText("Reason");
+  await expect(page.getByTestId("portfolio-equity-svg")).toBeVisible();
+  await expect(page.getByTestId("portfolio-equity-line")).toHaveAttribute(
+    "d",
+    /M.*L/,
+  );
+  await expect(page.getByTestId("portfolio-exposure-area")).toHaveAttribute(
+    "d",
+    /Z/,
+  );
 
   const pending = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download portfolio/metrics.json" }).click();

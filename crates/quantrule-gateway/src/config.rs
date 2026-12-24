@@ -222,6 +222,51 @@ pub fn validate_auth_bind(mode: AuthMode, bind: &str) -> Result<(), ConfigError>
     }
 }
 
+/// Resolve the bind address used for the open/accounts startup guard.
+///
+/// A container process binds the container's unspecified address while Compose
+/// publishes only a loopback host port. That explicit container shape must be
+/// declared with `QR_CONTAINER_PUBLISHED_BIND=1`; otherwise a direct binary
+/// cannot hide a public actual bind behind a loopback `QR_AUTH_PUBLIC_BIND`.
+///
+/// # Errors
+///
+/// Returns [`ConfigError::Invalid`] when the override disagrees with a
+/// non-container bind, or when the container marker is used with a specific
+/// non-unspecified actual bind.
+pub fn resolve_public_bind(
+    actual_bind: &str,
+    override_bind: Option<&str>,
+    container_published: bool,
+) -> Result<String, ConfigError> {
+    let Some(public_bind) = override_bind else {
+        return Ok(actual_bind.to_owned());
+    };
+    if public_bind == actual_bind {
+        return Ok(public_bind.to_owned());
+    }
+    if !container_published {
+        return Err(ConfigError::Invalid {
+            name: "QR_AUTH_PUBLIC_BIND",
+            value: public_bind.to_owned(),
+            reason: "differs from QR_BIND without QR_CONTAINER_PUBLISHED_BIND=1",
+        });
+    }
+    let actual_host = actual_bind
+        .rsplit_once(':')
+        .map(|(host, _)| host)
+        .unwrap_or(actual_bind)
+        .trim_matches(['[', ']']);
+    if !matches!(actual_host, "0.0.0.0" | "::") {
+        return Err(ConfigError::Invalid {
+            name: "QR_CONTAINER_PUBLISHED_BIND",
+            value: actual_bind.to_owned(),
+            reason: "container bind override requires an unspecified actual bind",
+        });
+    }
+    Ok(public_bind.to_owned())
+}
+
 /// Refuse a token-mode deployment that has no bearer token to compare against.
 ///
 /// Token mode is a shared-secret gate. Starting it with no source would leave
@@ -672,6 +717,26 @@ mod tests {
         assert!(validate_accounts_origin("http://127.0.0.1@evil.example").is_err());
         assert!(validate_accounts_origin("http://localhost.evil.example").is_err());
         assert!(validate_accounts_origin("http://localhost:8081/path").is_err());
+    }
+
+    #[test]
+    fn a_public_bind_override_requires_the_container_shape() {
+        assert_eq!(
+            resolve_public_bind("127.0.0.1:8080", None, false).expect("actual bind"),
+            "127.0.0.1:8080"
+        );
+        assert!(
+            resolve_public_bind("0.0.0.0:8080", Some("127.0.0.1"), false).is_err(),
+            "a direct binary cannot hide a public bind behind a loopback override"
+        );
+        assert!(
+            resolve_public_bind("0.0.0.0:8080", Some("127.0.0.1"), true).is_ok(),
+            "the declared container shape is accepted"
+        );
+        assert!(
+            resolve_public_bind("10.0.0.5:8080", Some("127.0.0.1"), true).is_err(),
+            "the container marker only accepts an unspecified container bind"
+        );
     }
 
     #[test]

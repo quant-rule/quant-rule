@@ -50,6 +50,25 @@ test("the generated glossary, workflow, and layout tabs render", async ({ page }
   await expect(page.getByTestId("help-layout")).toContainText("--plain forces ASCII");
 });
 
+test("the panel guide modal traps focus, closes on Escape, and restores focus", async ({ page }) => {
+  await installFixture(page);
+  await page.goto("/#/overview");
+  const trigger = page.getByTestId("panel-guide-overview");
+  await trigger.focus();
+  await trigger.click();
+
+  const drawer = page.getByRole("dialog");
+  await expect(drawer).toBeVisible();
+  await expect(drawer).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect.poll(() => drawer.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press("Shift+Tab");
+  await expect.poll(() => drawer.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(drawer).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
 test("the guide search filters panels and metrics from the generated tables", async ({ page }) => {
   await installFixture(page);
   await page.goto("/#/help?tab=metrics");
@@ -73,4 +92,21 @@ test("the guide search filters panels and metrics from the generated tables", as
   await page.getByTestId("help-guide-search").fill("research context");
   await expect(page.getByTestId("help-panels")).toContainText("Dashboard");
   await expect(page.getByTestId("help-panels")).toContainText("context-first view");
+});
+
+test("Back and Forward synchronize the help tab query", async ({ page }) => {
+  await installFixture(page);
+  await page.goto("/#/help?tab=glossary");
+  await expect(page.getByTestId("help-glossary")).toBeVisible();
+
+  await page.getByRole("tab", { name: "Workflows" }).click();
+  await expect(page.getByTestId("help-workflows")).toBeVisible();
+  await expect(page).toHaveURL(/tab=workflows/);
+
+  await page.goBack();
+  await expect(page.getByTestId("help-glossary")).toBeVisible();
+  await expect(page.getByTestId("help-workflows")).toHaveCount(0);
+
+  await page.goForward();
+  await expect(page.getByTestId("help-workflows")).toBeVisible();
 });

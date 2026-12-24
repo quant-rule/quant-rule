@@ -377,6 +377,65 @@ fn cross_events(len: usize, metric: &str) -> Vec<EventRecord> {
     .to_vec()
 }
 
+fn leadership_rotation_events(len: usize, values: &[(usize, f64)]) -> Vec<EventRecord> {
+    let candles = flat_candles(len);
+    let timestamps = candles.iter().map(Candle::timestamp).collect();
+    let mut readings = PanelInstrumentReadings {
+        relative_strength: vec![None; len],
+        leader_return: vec![None; len],
+        lead_lag: vec![None; len],
+        breadth: vec![None; len],
+        co_movement: vec![None; len],
+        dispersion: vec![None; len],
+        relative_strength_slope: vec![None; len],
+        leadership_rotation: vec![None; len],
+        cross_asset_spread: vec![None; len],
+    };
+    for (index, value) in values {
+        if *index < len {
+            readings.leadership_rotation[*index] = Some(*value);
+        }
+    }
+    let mut instruments = BTreeMap::new();
+    instruments.insert("BTC".to_string(), readings);
+    let readings = PanelReadings {
+        timestamps,
+        instruments,
+        staleness_secs: Default::default(),
+    };
+    super::PanelEventSeries::compute(
+        &[PanelInstrument {
+            name: "BTC",
+            candles: &candles,
+        }],
+        &readings,
+        3_600,
+    )
+    .events("BTC")
+    .to_vec()
+}
+
+#[test]
+fn signal_leadership_rotation_row_contract() {
+    assert_contract(
+        "leadership rotation",
+        codes::SIGNAL_LEADERSHIP_ROTATION,
+        30,
+        &[28, 29, 30],
+        Expected {
+            event_type: EventType::Signal,
+            subtype: 22,
+            source: 88,
+            direction: 1,
+            occurred: 29,
+            available: 29,
+            primary: 1.0,
+            reference: 0.0,
+        },
+        |len| leadership_rotation_events(len, &[(28, 0.0), (29, 1.0)]),
+    );
+}
+
 #[test]
 fn signal_relative_strength_cross_row_contract() {
     assert_contract(

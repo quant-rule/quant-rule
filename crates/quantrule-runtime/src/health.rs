@@ -90,6 +90,7 @@ impl HealthRegistry {
     /// must not start new upstream work.
     #[must_use]
     pub fn draining_report(&self, image_digest: Option<quantrule_api::Digest>) -> HealthReport {
+        let (queue_depth, workers) = self.metrics_counters();
         HealthReport {
             v: API_VERSION.to_owned(),
             service: self.service.clone(),
@@ -99,10 +100,16 @@ impl HealthRegistry {
                 state: ServiceState::Down,
                 detail: Some("draining".to_owned()),
             }],
-            queue_depth: 0,
-            workers: 0,
+            queue_depth,
+            workers,
             image_digest,
         }
+    }
+
+    fn metrics_counters(&self) -> (u64, u64) {
+        self.metrics.as_ref().map_or((0, 0), |metrics| {
+            (metrics.queue_depth_total(), metrics.workers())
+        })
     }
 
     /// Build the `/ready` answer.
@@ -164,13 +171,14 @@ impl HealthRegistry {
             });
         }
         let state = HealthReport::aggregate(services.clone());
+        let (queue_depth, workers) = self.metrics_counters();
         HealthReport {
             v: API_VERSION.to_owned(),
             service: self.service.clone(),
             state,
             services,
-            queue_depth: 0,
-            workers: 0,
+            queue_depth,
+            workers,
             image_digest,
         }
     }
@@ -211,7 +219,7 @@ pub async fn probe_upstream(client: &HttpServiceClient, service: Service) -> Res
             service.name(),
             report.state
         )),
-        Err(error) => Err(error.to_string()),
+        Err(error) => Err(error.public_message()),
     }
 }
 
@@ -286,6 +294,19 @@ mod tests {
         let (ready, report) = registry.readiness(None).await;
         assert!(!ready);
         assert_eq!(report.state, ServiceState::Down);
+    }
+
+    #[tokio::test]
+    async fn a_report_exposes_the_recorded_queue_depth_and_workers() {
+        let metrics = crate::metrics::Metrics::new("backtest", "1.5.2", None);
+        metrics.set_queue_depth("run", 3);
+        metrics.set_queue_depth("stage", 2);
+        metrics.set_workers(2);
+        let mut registry = HealthRegistry::named("backtest").with_metrics(metrics);
+        registry.register("queue", || async { Ok(()) });
+        let report = registry.report(None).await;
+        assert_eq!(report.queue_depth, 5);
+        assert_eq!(report.workers, 2);
     }
 
     #[tokio::test]

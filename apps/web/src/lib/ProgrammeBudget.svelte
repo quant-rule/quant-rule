@@ -15,7 +15,7 @@
     iterationsUsed,
   }: {
     budget: ProgrammeBudget;
-    iterationsUsed: number;
+    iterationsUsed: number | null;
   } = $props();
 
   const cap = $derived(
@@ -24,12 +24,12 @@
       : 0,
   );
   const used = $derived(
-    Math.max(0, Math.trunc(Number.isFinite(iterationsUsed) ? iterationsUsed : 0)),
+    iterationsUsed === null ? null : Math.max(0, Math.trunc(iterationsUsed)),
   );
-  const over = $derived(cap > 0 && used > cap);
+  const over = $derived(used !== null && cap > 0 && used > cap);
   const open = $derived(budget.holdout !== "closed");
-  const progressMax = $derived(cap === 0 ? 1 : Math.max(cap, used));
-  const progressValue = $derived(cap === 0 ? 0 : used);
+  const progressMax = $derived(cap === 0 ? 1 : Math.max(cap, used ?? 0));
+  const progressValue = $derived(cap === 0 || used === null ? 0 : used);
 </script>
 
 <section class="card" data-testid="programme-budget">
@@ -56,7 +56,7 @@
     <div>
       <dt>Iterations used</dt>
       <dd class="mono" class:warn={over} data-testid="programme-iteration-count">
-        {formatInteger(used)} / {formatInteger(cap)}
+        {used === null ? "unavailable" : formatInteger(used)} / {formatInteger(cap)}
       </dd>
     </div>
   </dl>
@@ -76,13 +76,17 @@
       max={progressMax}
       value={progressValue}
     >
-      {used} of {cap}
+      {used === null ? "unavailable" : used} of {cap}
     </progress>
     <p class="muted xs">
-      {formatInteger(used)} of {formatInteger(cap)} iterations used. The bar
-      counts the improvement runs linked to this programme tier against the
-      pre-registered iteration cap. One linked run is one iteration; the client
-      does not infer a run that the evidence service has not published.
+      {#if used === null}
+        The server did not publish an iteration count. The client does not infer
+        one from the capped linked-run list.
+      {:else}
+        {formatInteger(used)} of {formatInteger(cap)} iterations used. The count
+        comes from the server-published `iterations_used` field, never from the
+        capped linked-run list.
+      {/if}
     </p>
   </div>
 

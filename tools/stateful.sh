@@ -621,10 +621,22 @@ user=${userinfo%%:*}
 password=${userinfo#*:}
 vhost=${hostpart#*/}
 vhost=${vhost%%/*}
-case "$vhost" in
-  %2f|%2F) vhost=/ ;;
-  *) vhost=$(printf "%s" "$vhost" | sed "s/%2[fF]/\\//g") ;;
-esac
+decode_url_component() {
+  LC_ALL=C awk -v s="$1" "BEGIN {
+    hex=\"0123456789ABCDEF\"; out=\"\";
+    while ((i = index(s, \"%\")) > 0) {
+      h1 = index(hex, toupper(substr(s, i + 1, 1))) - 1;
+      h2 = index(hex, toupper(substr(s, i + 2, 1))) - 1;
+      if (h1 < 0 || h2 < 0 || i + 2 > length(s)) exit 2;
+      out = out substr(s, 1, i - 1) sprintf(\"%c\", h1 * 16 + h2);
+      s = substr(s, i + 3);
+    }
+    printf \"%s%s\", out, s;
+  }"
+}
+user=$(decode_url_component "$user") || exit 2
+password=$(decode_url_component "$password") || exit 2
+vhost=$(decode_url_component "$vhost") || exit 2
 [ -n "$user" ] && [ -n "$password" ] && [ -n "$vhost" ] || exit 2
 rabbitmqctl -q add_vhost "$vhost" >/dev/null 2>&1 || true
 hash=$(printf "%s" "$password" | rabbitmqctl -q hash_password 2>/dev/null)

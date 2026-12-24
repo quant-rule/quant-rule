@@ -321,11 +321,20 @@ impl AdvisoryGateGuard {
                 Ok(())
             }
             Some(GuardInner::Postgres(mut connection)) => {
-                sqlx::query("SELECT pg_advisory_unlock($1)")
+                // Mark before the await: if this future is cancelled, dropping
+                // the connection closes the session and releases the lock
+                // instead of returning it to the pool while still held.
+                connection.close_on_drop();
+                let unlocked: bool = sqlx::query_scalar("SELECT pg_advisory_unlock($1)")
                     .bind(self.key)
-                    .execute(&mut *connection)
+                    .fetch_one(&mut *connection)
                     .await
                     .map_err(|error| AdvisoryGateError(error.to_string()))?;
+                if !unlocked {
+                    return Err(AdvisoryGateError(
+                        "the advisory gate session did not hold the lock".to_owned(),
+                    ));
+                }
                 Ok(())
             }
             None => Ok(()),
@@ -337,14 +346,34 @@ impl Drop for AdvisoryGateGuard {
     fn drop(&mut self) {
         if let Some(GuardInner::Postgres(mut connection)) = self.inner.take() {
             let key = self.key;
-            // A dropped guard still releases the lock. The unlock runs on the
-            // same session; closing the connection is the fallback.
-            std::mem::drop(tokio::spawn(async move {
-                let _ = sqlx::query("SELECT pg_advisory_unlock($1)")
-                    .bind(key)
-                    .execute(&mut *connection)
-                    .await;
-            }));
+            // Closing on drop is the fallback: if the spawned unlock fails,
+            // returns false, or is cancelled, the session closes and Postgres
+            // releases the advisory lock with it.
+            connection.close_on_drop();
+            if let Ok(handle) = tokio::runtime::Handle::try_current() {
+                handle.spawn(async move {
+                    match sqlx::query_scalar::<_, bool>("SELECT pg_advisory_unlock($1)")
+                        .bind(key)
+                        .fetch_one(&mut *connection)
+                        .await
+                    {
+                        Ok(true) => {}
+                        Ok(false) => {
+                            tracing::warn!(
+                                key,
+                                "advisory gate drop unlock did not hold the lock; closing session"
+                            );
+                        }
+                        Err(error) => {
+                            tracing::warn!(
+                                key,
+                                %error,
+                                "advisory gate drop unlock failed; closing session"
+                            );
+                        }
+                    }
+                });
+            }
         }
     }
 }

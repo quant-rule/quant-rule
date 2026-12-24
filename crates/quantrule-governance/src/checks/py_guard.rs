@@ -5,7 +5,9 @@ use std::path::{Path, PathBuf};
 
 use crate::report::Diagnostic;
 
-const SOURCE_ROOTS: [&str; 6] = ["crates", "apps", "docker", "tools", "deploy", ".github"];
+const SOURCE_ROOTS: [&str; 8] = [
+    "crates", "apps", "docker", "tools", "deploy", ".github", "tests", "config",
+];
 const SOURCE_EXTENSIONS: [&str; 10] = [
     "rs", "sh", "ts", "js", "svelte", "css", "yml", "yaml", "json", "toml",
 ];
@@ -367,6 +369,40 @@ mod tests {
             diagnostics
                 .iter()
                 .any(|diagnostic| diagnostic.path.ends_with("compose.yaml")),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn root_tests_and_config_interpreter_references_are_reported() {
+        let runtime = ["py", "thon"].concat();
+        let runtime3 = format!("{runtime}3");
+        let root = std::env::temp_dir().join(format!("qr-py-guard-root-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("tests")).expect("tests tree");
+        fs::create_dir_all(root.join("config")).expect("config tree");
+        fs::write(
+            root.join("tests/run.sh"),
+            format!("{runtime3} tests/run.py\n"),
+        )
+        .expect("test fixture");
+        fs::write(
+            root.join("config/run.json"),
+            format!("{{\"command\": \"{runtime3}\"}}\n"),
+        )
+        .expect("config fixture");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.path.ends_with("tests/run.sh")),
+            "{diagnostics:?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.path.ends_with("config/run.json")),
             "{diagnostics:?}"
         );
         fs::remove_dir_all(&root).expect("cleanup");

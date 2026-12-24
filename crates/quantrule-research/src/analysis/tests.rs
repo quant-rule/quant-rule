@@ -696,6 +696,33 @@ fn an_unrecovered_drawdown_publishes_a_distinct_reason() {
     assert_close(recovery.value.unwrap(), 1.0, "recovery days");
 }
 
+#[test]
+fn an_open_underwater_run_counts_its_last_date_inclusively() {
+    const DAY: i64 = 86_400;
+    let base = 100 * DAY;
+    let point = |day: i64, drawdown: f64| EquityPoint {
+        date: base + day * DAY,
+        equity: 10_000.0,
+        peak_equity: 10_000.0,
+        drawdown,
+        position_value: 0.0,
+    };
+    let open = evaluate(&AnalysisInput {
+        equity: vec![point(0, 0.0), point(1, 0.1), point(2, 0.2), point(3, 0.15)],
+        ..AnalysisInput::default()
+    });
+    let duration = metric(&open, "max_drawdown_duration_days");
+    assert_eq!(duration.status, "available");
+    assert_close(duration.value.unwrap(), 3.0, "open underwater duration");
+
+    let recovered = evaluate(&AnalysisInput {
+        equity: vec![point(0, 0.0), point(1, 0.1), point(2, 0.2), point(3, 0.0)],
+        ..AnalysisInput::default()
+    });
+    let duration = metric(&recovered, "max_drawdown_duration_days");
+    assert_close(duration.value.unwrap(), 2.0, "recovered duration");
+}
+
 fn equity_point(date: i64, equity: f64) -> EquityPoint {
     EquityPoint {
         date,

@@ -16,7 +16,7 @@ use quantrule_api::{
     ErrorCode, ImprovementComparison, PROFILE_HEADER, ProfileId, ReportEmailAttachmentKind,
     ReportEmailPreview, ReportEmailReceipt, SimulationReview,
 };
-use quantrule_runtime::client::Service;
+use quantrule_runtime::client::{Service, encode_path_segment};
 use serde::Deserialize;
 
 use crate::auth::mailer::{MailAttachment, MailMessage, sender_address};
@@ -110,34 +110,21 @@ pub(crate) fn document_email_key(
     }
 }
 
-fn encode_component(value: &str) -> String {
-    let mut encoded = String::new();
-    for byte in value.bytes() {
-        let keep = byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~');
-        if keep {
-            encoded.push(char::from(byte));
-        } else {
-            encoded.push_str(&format!("%{byte:02X}"));
-        }
-    }
-    encoded
-}
-
 fn comparison_path(id: &str, baseline: Option<&str>) -> String {
-    let base = format!("/research/runs/{}/compare", encode_component(id));
+    let base = format!("/research/runs/{}/compare", encode_path_segment(id));
     match baseline {
         Some(baseline) if !baseline.is_empty() => {
-            format!("{base}?baseline={}", encode_component(baseline))
+            format!("{base}?baseline={}", encode_path_segment(baseline))
         }
         _ => base,
     }
 }
 
 fn comparison_pdf_path(id: &str, baseline: Option<&str>) -> String {
-    let base = format!("/research/runs/{}/comparison.pdf", encode_component(id));
+    let base = format!("/research/runs/{}/comparison.pdf", encode_path_segment(id));
     match baseline {
         Some(baseline) if !baseline.is_empty() => {
-            format!("{base}?baseline={}", encode_component(baseline))
+            format!("{base}?baseline={}", encode_path_segment(baseline))
         }
         _ => base,
     }
@@ -173,7 +160,7 @@ async fn fetch_simulation_review(
             "the simulation service is not configured",
         )
     })?;
-    let path = format!("/simulation/runs/{}/review", encode_component(id));
+    let path = format!("/simulation/runs/{}/review", encode_path_segment(id));
     let request = axum::http::Request::builder()
         .method(axum::http::Method::GET)
         .uri(&path)
@@ -187,7 +174,7 @@ async fn fetch_simulation_review(
             std::time::Duration::from_secs(30),
         )
         .await
-        .map_err(|error| failure(ErrorCode::ServiceUnavailable, error.to_string()))?;
+        .map_err(|error| failure(ErrorCode::ServiceUnavailable, error.public_message()))?;
     let status = response.status();
     if !status.is_success() {
         let code = if status.as_u16() == 404 {
@@ -288,7 +275,7 @@ async fn build_simulation_plan(
     actor: &EmailActor,
     id: &str,
 ) -> Result<AttachmentPlan, ApiFailure> {
-    let pdf_path = format!("/simulation/runs/{}/review.pdf", encode_component(id));
+    let pdf_path = format!("/simulation/runs/{}/review.pdf", encode_path_segment(id));
     plan_single_document(
         state,
         &actor.profile,
@@ -387,16 +374,24 @@ pub(crate) async fn send_research_comparison_email(
     })?;
     let comparison = fetch_comparison(&state, &actor, &id, query.baseline.as_deref()).await?;
     let baseline = comparison.baseline_id.clone();
-    let plan = build_comparison_plan(&state, &actor, &id, &comparison).await?;
-    send_plan(
-        &state,
-        &actor,
-        "research_comparison",
-        &id,
-        baseline.as_deref(),
-        plan,
-    )
-    .await
+    let claim =
+        match claim_document(&actor, "research_comparison", &id, baseline.as_deref()).await? {
+            ClaimOutcome::Claimed(claim) => claim,
+            ClaimOutcome::AlreadySent(receipt) => return Ok(Json(receipt)),
+        };
+    let plan = match build_comparison_plan(&state, &actor, &id, &comparison).await {
+        Ok(plan) => plan,
+        Err(error) => {
+            mark_failed(
+                &actor,
+                &claim,
+                &format!("attachment build failed with status {}", error.0),
+            )
+            .await?;
+            return Err(error);
+        }
+    };
+    send_with_plan(&actor, claim, plan).await
 }
 
 /// Preview a simulation review email without side effects.
@@ -429,18 +424,47 @@ pub(crate) async fn send_simulation_review_email(
 ) -> Result<Json<ReportEmailReceipt>, ApiFailure> {
     let actor = email_actor(&state, &headers, user).await?;
     let _review = fetch_simulation_review(&state, &actor, &id).await?;
-    let plan = build_simulation_plan(&state, &actor, &id).await?;
-    send_plan(&state, &actor, "simulation_review", &id, None, plan).await
+    let claim = match claim_document(&actor, "simulation_review", &id, None).await? {
+        ClaimOutcome::Claimed(claim) => claim,
+        ClaimOutcome::AlreadySent(receipt) => return Ok(Json(receipt)),
+    };
+    let plan = match build_simulation_plan(&state, &actor, &id).await {
+        Ok(plan) => plan,
+        Err(error) => {
+            mark_failed(
+                &actor,
+                &claim,
+                &format!("attachment build failed with status {}", error.0),
+            )
+            .await?;
+            return Err(error);
+        }
+    };
+    send_with_plan(&actor, claim, plan).await
 }
 
-async fn send_plan(
-    state: &AppState,
+struct EmailClaim {
+    email_id: String,
+    now_text: String,
+}
+
+enum ClaimOutcome {
+    Claimed(EmailClaim),
+    AlreadySent(ReportEmailReceipt),
+}
+
+async fn claim_document(
     actor: &EmailActor,
     document_kind: &str,
     source_id: &str,
     baseline_id: Option<&str>,
-    plan: AttachmentPlan,
-) -> Result<Json<ReportEmailReceipt>, ApiFailure> {
+) -> Result<ClaimOutcome, ApiFailure> {
+    actor.auth.mailer.as_ref().ok_or_else(|| {
+        failure(
+            ErrorCode::MailUnavailable,
+            "the mail transport is not configured",
+        )
+    })?;
     let (kind, subject) = document_email_key(document_kind, source_id, baseline_id);
     let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
     let since = shifted(now, -REPORT_RATE_WINDOW_SECONDS);
@@ -463,25 +487,41 @@ async fn send_plan(
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
     {
-        EmailClaimOutcome::Claimed => {}
-        EmailClaimOutcome::AlreadyClaimed => {
-            return Ok(Json(ReportEmailReceipt {
-                sent: false,
-                recipient: actor.recipient.clone(),
-                email_id: None,
-                sent_at: None,
-                reason: Some("already_sent".to_owned()),
-                message_bytes: None,
-                attachments: Vec::new(),
-            }));
-        }
-        EmailClaimOutcome::RateLimited => {
-            return Err(failure(
-                ErrorCode::ReportRateLimited,
-                format!("at most {REPORT_EMAILS_PER_HOUR} report emails per hour"),
-            ));
-        }
+        EmailClaimOutcome::Claimed => Ok(ClaimOutcome::Claimed(EmailClaim { email_id, now_text })),
+        EmailClaimOutcome::AlreadyClaimed => Ok(ClaimOutcome::AlreadySent(ReportEmailReceipt {
+            sent: false,
+            recipient: actor.recipient.clone(),
+            email_id: None,
+            sent_at: None,
+            reason: Some("already_sent".to_owned()),
+            message_bytes: None,
+            attachments: Vec::new(),
+        })),
+        EmailClaimOutcome::RateLimited => Err(failure(
+            ErrorCode::ReportRateLimited,
+            format!("at most {REPORT_EMAILS_PER_HOUR} report emails per hour"),
+        )),
     }
+}
+
+async fn mark_failed(
+    actor: &EmailActor,
+    claim: &EmailClaim,
+    detail: &str,
+) -> Result<(), ApiFailure> {
+    actor
+        .auth
+        .store
+        .finish_email(&claim.email_id, "failed", Some(detail), &claim.now_text)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))
+}
+
+async fn send_with_plan(
+    actor: &EmailActor,
+    claim: EmailClaim,
+    plan: AttachmentPlan,
+) -> Result<Json<ReportEmailReceipt>, ApiFailure> {
     let mailer = actor.auth.mailer.as_ref().ok_or_else(|| {
         failure(
             ErrorCode::MailUnavailable,
@@ -493,14 +533,14 @@ async fn send_plan(
             actor
                 .auth
                 .store
-                .finish_email(&email_id, "sent", None, &now_text)
+                .finish_email(&claim.email_id, "sent", None, &claim.now_text)
                 .await
                 .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
             Ok(Json(ReportEmailReceipt {
                 sent: true,
                 recipient: actor.recipient.clone(),
-                email_id: Some(email_id),
-                sent_at: Some(now_text),
+                email_id: Some(claim.email_id),
+                sent_at: Some(claim.now_text),
                 reason: None,
                 message_bytes: Some(plan.message_bytes),
                 attachments: plan.audit,
@@ -510,10 +550,14 @@ async fn send_plan(
             actor
                 .auth
                 .store
-                .finish_email(&email_id, "failed", Some(error.0.as_str()), &now_text)
+                .finish_email(
+                    &claim.email_id,
+                    "failed",
+                    Some(error.0.as_str()),
+                    &claim.now_text,
+                )
                 .await
                 .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-            let _ = state;
             Err(failure(
                 ErrorCode::MailUnavailable,
                 "the mail transport did not accept the message",

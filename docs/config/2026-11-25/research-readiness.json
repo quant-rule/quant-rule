@@ -38,7 +38,7 @@
       ],
       "status": "Current",
       "tier": "Fast",
-      "boundary": "The contract and validators are current; no tiered run has used v3 yet, so the first live pre-registration remains a research action, not evidence of an edge.",
+      "boundary": "The contract and validators are current; v3 strategy_dev records exist and remain undecided, so validation and holdout remain research actions, not evidence of an edge.",
       "recorded_on": "2026-11-25",
       "notes": "holdout_access is none except final for portfolio_holdout; a public create is immutable."
     },

@@ -88,3 +88,20 @@ test("searches panels and metrics, not only commands", async ({ page }) => {
   await metric.click();
   await expect.poll(() => new URL(page.url()).hash).toContain("#/help?tab=metrics");
 });
+
+test("a palette jump updates a mounted help tab from the query", async ({ page }) => {
+  await mock(page);
+  await page.goto("/#/help?tab=glossary");
+  await expect(page.getByTestId("help-glossary")).toBeVisible();
+  await page.keyboard.press("Control+k");
+  await page.getByTestId("command-palette-search").fill("sharpe");
+  const metric = page
+    .getByTestId("command-palette-item")
+    .filter({ hasText: "Metric · Risk-adjusted" })
+    .first();
+  await expect(metric).toBeVisible();
+  await metric.click();
+  await expect.poll(() => new URL(page.url()).hash).toContain("#/help?tab=metrics");
+  await expect(page.getByTestId("help-metrics")).toContainText("wins / total_trades");
+  await expect(page.getByTestId("help-glossary")).toHaveCount(0);
+});

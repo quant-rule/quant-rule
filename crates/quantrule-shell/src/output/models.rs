@@ -4,6 +4,8 @@ use std::io::{self, Write};
 
 use quantrule_api::{ElpmReportView, ModelPortfolioView, ModelSelectionView};
 
+use super::labels_generated::unknown_code_label;
+
 pub(crate) fn models(writer: &mut dyn Write, view: &ModelPortfolioView) -> io::Result<()> {
     writeln!(writer, "schema: {}", view.schema)?;
     writeln!(writer, "registry_version: {}", view.registry_version)?;
@@ -100,11 +102,21 @@ pub(crate) fn elpm_report(writer: &mut dyn Write, view: &ElpmReportView) -> io::
         },
         view.unavailable_reason_code.map_or_else(
             || "none".to_owned(),
-            |code| super::labels_generated::elpm_unavailable_reason_label(code).to_owned()
+            |code| {
+                unknown_code_label(
+                    super::labels_generated::elpm_unavailable_reason_label(code),
+                    code,
+                )
+            }
         ),
         view.distribution_coverage_code.map_or_else(
             || "none".to_owned(),
-            |code| super::labels_generated::elpm_distribution_coverage_label(code).to_owned()
+            |code| {
+                unknown_code_label(
+                    super::labels_generated::elpm_distribution_coverage_label(code),
+                    code,
+                )
+            }
         ),
         view.reference_close
             .map_or_else(|| "none".to_owned(), |value| value.to_string()),
@@ -150,7 +162,10 @@ pub(crate) fn elpm_report(writer: &mut dyn Write, view: &ElpmReportView) -> io::
         writeln!(
             writer,
             "  side={} leverage={} price_bin_index={} pressure_mass_units={}",
-            super::labels_generated::elpm_side_label(row.side_code),
+            unknown_code_label(
+                super::labels_generated::elpm_side_label(row.side_code),
+                row.side_code,
+            ),
             row.leverage_scenario_id,
             row.price_bin_index,
             row.pressure_mass_units

@@ -7,6 +7,7 @@
  */
 
 import { call } from "./api";
+import { normalizedLimit } from "./commandFilters";
 import { commandById } from "./generated/contract";
 
 export type ImprovementTier = "model" | "strategy" | "portfolio";
@@ -197,7 +198,10 @@ export function runsPath(
     query.set("state", options.state);
   }
   if (options.limit !== undefined) {
-    query.set("limit", String(options.limit));
+    query.set(
+      "limit",
+      String(normalizedLimit(commandById("research.list"), options.limit)),
+    );
   }
   const suffix = query.toString();
   return suffix === "" ? "/research/runs" : `/research/runs?${suffix}`;

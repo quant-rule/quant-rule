@@ -20,10 +20,16 @@ const CURRENT_FROM: &str = "2026-11-12";
 
 /// Documents that are still current but exceed the reference cap. Each entry is
 /// a recorded exception under AUD-2026-12-12-104 option C.
-const EXCEPTIONS: &[(&str, &str)] = &[(
-    "docs/config/2026-11-06/engine-artifacts.md",
-    "one stage-by-stage artifact contract; splitting it would duplicate the shared input/output tables with the gateway and worker references",
-)];
+const EXCEPTIONS: &[(&str, &str)] = &[
+    (
+        "docs/config/2026-11-06/engine-artifacts.md",
+        "one stage-by-stage artifact contract; splitting it would duplicate the shared input/output tables with the gateway and worker references",
+    ),
+    (
+        "docs/registry/indicators.md",
+        "one generated indicator, event, and parameter table; splitting it would break the one-row-per-entry generated index",
+    ),
+];
 
 /// Check the living document set and every current reference document.
 #[must_use]
@@ -34,6 +40,21 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         ("docs/releases/README.md", INDEX_CAP),
         ("docs/design.md", REFERENCE_CAP),
         ("docs/workflows/run-contract.md", REFERENCE_CAP),
+        ("docs/registry/README.md", REFERENCE_CAP),
+        ("docs/registry/history.md", REFERENCE_CAP),
+        ("docs/registry/indicators.md", REFERENCE_CAP),
+        ("docs/port-parity/README.md", REFERENCE_CAP),
+        ("docs/improvement/README.md", REFERENCE_CAP),
+        ("docs/improvement/baselines.md", REFERENCE_CAP),
+        ("docs/improvement/INVALIDATIONS.md", REFERENCE_CAP),
+        ("docs/improvement/programmes.md", REFERENCE_CAP),
+        ("docs/audits/README.md", INDEX_CAP),
+        ("docs/refactors/README.md", INDEX_CAP),
+        ("docs/roles/README.md", INDEX_CAP),
+        ("docs/model/README.md", INDEX_CAP),
+        ("docs/config/README.md", INDEX_CAP),
+        ("docs/assessments/README.md", INDEX_CAP),
+        ("docs/adr/README.md", INDEX_CAP),
     ] {
         let path = root.join(reference);
         if path.is_file() {
@@ -287,6 +308,34 @@ mod tests {
                 "- Status: Historical\n{}",
                 "line\n".repeat(REFERENCE_CAP + 1)
             ),
+        )
+        .expect("fixture");
+        assert!(check(&root).is_empty());
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_living_reference_document_over_the_cap_is_reported() {
+        let root = root("living");
+        fs::create_dir_all(root.join("docs/port-parity")).expect("tree");
+        fs::write(
+            root.join("docs/port-parity/README.md"),
+            "line\n".repeat(REFERENCE_CAP + 1),
+        )
+        .expect("fixture");
+        let diagnostics = check(&root);
+        assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
+        assert!(diagnostics[0].message.contains("cap 330"));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn the_generated_registry_table_has_a_recorded_exception() {
+        let root = root("registry-table");
+        fs::create_dir_all(root.join("docs/registry")).expect("tree");
+        fs::write(
+            root.join("docs/registry/indicators.md"),
+            "line\n".repeat(REFERENCE_CAP + 1),
         )
         .expect("fixture");
         assert!(check(&root).is_empty());

@@ -52,7 +52,37 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     check_workflow_index(root, &mut violations);
     check_crate_inventories(root, &mut violations);
     check_data_allowlist(root, &mut violations);
+    check_library_panics(root, &mut violations);
     violations
+}
+
+fn is_binary_entry(path: &Path) -> bool {
+    let name = path
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    name == "main.rs" || path.components().any(|part| part.as_os_str() == "bin")
+}
+
+/// Library code returns errors instead of panicking on invalid input.
+fn check_library_panics(root: &Path, violations: &mut Vec<Diagnostic>) {
+    for path in rust_sources(root) {
+        if is_test_file(&path) || is_binary_entry(&path) {
+            continue;
+        }
+        let text = read(&path);
+        for line in scan::panic_line_numbers(&text) {
+            push(
+                violations,
+                root,
+                &path,
+                "library-panic",
+                &format!(
+                    "non-test library source line {line} uses unwrap/expect/panic; return an error instead"
+                ),
+            );
+        }
+    }
 }
 
 /// Render the structural scorecard.
@@ -926,6 +956,35 @@ mod tests {
             report.contains("| `unwrap`/`expect` lines in non-test source | 0 |"),
             "{report}"
         );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_library_panic_is_reported_and_binary_entry_points_are_allowed() {
+        let root = std::env::temp_dir().join(format!("qr-structure-panic-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("crates/demo/src")).expect("tree");
+        fs::write(
+            root.join("crates/demo/src/lib.rs"),
+            concat!(
+                "//! demo\n",
+                "#![forbid(unsafe_code)]\n",
+                "pub fn parse(value: Option<u8>) -> u8 { value.expect(\"input\") }\n",
+            ),
+        )
+        .expect("fixture");
+        fs::write(
+            root.join("crates/demo/src/main.rs"),
+            "fn main() { let value = Some(1).expect(\"unrecoverable\"); }\n",
+        )
+        .expect("binary fixture");
+        let diagnostics = check(&root);
+        let panics: Vec<&Diagnostic> = diagnostics
+            .iter()
+            .filter(|diagnostic| diagnostic.message.contains("library-panic"))
+            .collect();
+        assert_eq!(panics.len(), 1, "{panics:?}");
+        assert!(panics[0].message.contains("line 3"), "{panics:?}");
         fs::remove_dir_all(&root).expect("cleanup");
     }
 }

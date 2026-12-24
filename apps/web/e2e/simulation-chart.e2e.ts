@@ -228,6 +228,12 @@ test("captures a mark with a key, renders it, and undoes it", async ({ page }) =
   await expect(page.getByTestId("mark-layer").locator("[data-mark-id]")).toHaveCount(2);
 
   await page.keyboard.press("z");
+  const confirm = page.getByTestId("sim-mark-undo-confirm");
+  await expect(confirm).toBeVisible();
+  await expect(confirm.getByTestId("command-preview")).toContainText(
+    "quantrule simulation unmark",
+  );
+  await confirm.getByRole("button", { name: "Confirm" }).click();
   await expect(page.getByTestId("mark-layer").locator("[data-mark-id]")).toHaveCount(1);
   expect(harness.deletes).toEqual(["m2"]);
   await expect(page.locator('[data-mark-id="m1"]')).toHaveCount(1);
