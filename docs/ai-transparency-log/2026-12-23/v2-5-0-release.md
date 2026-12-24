@@ -31,3 +31,8 @@ move or reuse any published tag.
 - `qr-governance release note --tag v2.5.0` resolved `docs/releases/2026-12-23/v2.5.0.md`; `qr-governance check --all` and `--checker current-release` returned `governance check ok`; `cargo fmt --all -- --check` and `git diff --check` clean.
 - `tools/gate.sh` returned `gate passed: full` with worktree-local target: fmt, workspace clippy `-D warnings`, workspace tests, rustdoc `-D warnings`, governance `check --all`, svelte-check 0 errors/0 warnings, 364 web tests passed, Vite build succeeded.
 - CI, tag, release workflow, and released-evidence results are recorded in the closure addendum after they run.
+
+## Supersession — 2026-12-23
+
+- Release workflow runs `51409140916` (tag push) and `51410657585` (manual recovery dispatch) both failed after the image build and contract checks at the composed suite: `simulation-migrate` exited 1. Local reproduction from the main CI release-binary artifact showed `qr-simulation: /lib/x86_64-linux-gnu/libm.so.6: version 'GLIBC_2.43' not found (required by qr-simulation)`; the pinned Debian trixie-slim runtime provides GLIBC 2.41. No staging push, SBOM, CVE gate, version image, or GitHub release was produced.
+- The immutable `v2.5.0` tag on `3e0ff417` is retained; the release note is withdrawn; `v2.5.1` supersedes it with the release-binary CI job pinned to `ubuntu-24.04`.

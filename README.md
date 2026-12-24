@@ -5,9 +5,12 @@ evidence — and keeps that evidence auditable after the client that submitted i
 has closed. It is candles-only, rule-based, and deterministic. There is no
 multi-tenancy, no cloud provider, and no live trading.
 
-> **Status.** The current release tag is **v2.5.0** (2026-12-23), the
-> document export/email sharing and evaluator statistical-validity remediation
-> release. **v2.4.0** is withdrawn because
+> **Status.** The current release tag is **v2.5.2** (2026-12-23), the
+> release CVE-gate closure for the document export/email sharing and evaluator
+> statistical-validity remediation release. **v2.5.1** is withdrawn because its
+> release workflow failed the CVE gate on unfixed High `CVE-2026-120664`;
+> **v2.5.0** is withdrawn because its release workflow failed on GLIBC 2.43
+> versus the runtime GLIBC 2.41. **v2.4.0** is withdrawn because
 > its release workflow failed the Windows CLI and composed-tier gates;
 > **v2.3.0** is the ELPM production integration and ten-premise research
 > release; **v2.2.1** is the release CVE gate closure for the multi-model domain
@@ -24,11 +27,15 @@ multi-tenancy, no cloud provider, and no live trading.
 > in-app documentation surface. The release adds the deterministic document/PDF
 > engine, server and shell/browser PDF export and email-sharing surfaces with UX
 > refinement, and the evaluator statistical-validity remediation with
-> assessment/audit closure; `v2.4.1` is the previous release-workflow fix for the
-> frontend UX evolution, whole-project audit remediation, and structural
-> refactor release. The accepted model baseline is `MODEL-2026-12-15-01`;
+> assessment/audit closure; `v2.5.0` is withdrawn because its release binaries
+> required GLIBC 2.43 while the runtime provides GLIBC 2.41, and `v2.5.1` is
+> withdrawn because its immutable tag failed the CVE gate on `CVE-2026-120664`;
+> `v2.5.2` pins the release-binary build to `ubuntu-24.04` and purges unused
+> apt/OpenSSL runtime packages without an allowlist waiver;
+> `v2.4.1` is the previous release-workflow fix for the frontend UX evolution,
+> whole-project audit remediation, and structural refactor release. The accepted model baseline is `MODEL-2026-12-15-01`;
 > `model:price-core@2026-12-13` and `MODEL-2026-12-15-01` remain frozen;
-> no strategy or portfolio baseline is accepted; forward-only migrations `0043`–`0044`
+> no strategy or portfolio baseline is accepted; forward-only migrations `0043`–`0045`
 > belong to the release. The current tree exposes the 111-command client surface.
 > The final boundary is research-only: the image is published by digest and
 > unsigned, HA evidence stops at `Simulated HA` on the single-host lab, the soak
@@ -43,7 +50,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > supported browser and CLI platforms; macOS is unsupported. The browser client
 > and command shell share one `quantrule.api/v1` contract.
 > Current note:
-> [`docs/releases/2026-12-23/v2.5.0.md`](docs/releases/2026-12-23/v2.5.0.md);
+> [`docs/releases/2026-12-23/v2.5.2.md`](docs/releases/2026-12-23/v2.5.2.md);
 > boundary: [`ADR-PC-001`](docs/adr/2026-11-29/1230-programme-boundary.md);
 > remote accounts: [`ADR-2026-12-07-01`](docs/adr/2026-12-07/remote-accounts-client-boundary.md);
 > mapping: [`docs/releases/README.md`](docs/releases/README.md). The
@@ -77,7 +84,7 @@ make up
 the stack, waits for health, and prints:
 
 ```text
-QuantRule v2.5.0 ready → http://localhost:8080
+QuantRule v2.5.2 ready → http://localhost:8080
 ```
 
 `make` is the Linux path. Windows runs the same Compose file directly,

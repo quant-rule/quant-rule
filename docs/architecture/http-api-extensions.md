@@ -1,6 +1,6 @@
 # HTTP API — Simulation, Profiles, Prohibitions, and Accounts
 
-- Status: Current; released as v1.3.0 on 2026-11-17; current in v2.5.0; extends [`http-api.md`](http-api.md)
+- Status: Current; released as v1.3.0 on 2026-11-17; current in v2.5.2; extends [`http-api.md`](http-api.md)
 - Part of: [`README.md`](README.md)
 - Claim type: Behaviour Claim
 
