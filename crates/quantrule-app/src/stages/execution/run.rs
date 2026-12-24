@@ -280,13 +280,17 @@ fn run_with(
             candles: candles.len(),
         });
     }
+    let interval = i64::try_from(fill_secs).unwrap_or(i64::MAX);
     for (index, (decision, candle)) in decisions.decisions.iter().zip(candles.iter()).enumerate() {
-        if decision.bar_index != index || decision.open_time != candle.timestamp() {
+        let open_time = metadata
+            .timestamp_convention
+            .bar_start(candle.timestamp(), interval);
+        if decision.bar_index != index || decision.open_time != open_time {
             return Err(ExecutionRunError::DecisionBarMismatch {
                 index,
                 decision_bar: decision.bar_index,
                 decision_time: decision.open_time,
-                candle_time: candle.timestamp(),
+                candle_time: open_time,
             });
         }
     }
@@ -313,13 +317,16 @@ fn run_with(
     for (index, (decision, candle)) in decisions.decisions.iter().zip(candles.iter()).enumerate() {
         let contiguous =
             index > 0 && candle.timestamp() - candles[index - 1].timestamp() == fill_secs as i64;
+        let open_time = metadata
+            .timestamp_convention
+            .bar_start(candle.timestamp(), interval);
         if let Some(ledger) = &mut ledger {
             ledger
-                .apply_funding(index, candle.timestamp(), candle.open(), candle.volume())
+                .apply_funding(index, open_time, candle.open(), candle.volume())
                 .map_err(ExecutionRunError::Ledger)?;
         }
         let batch = engine
-            .advance(candle, contiguous)
+            .advance_at(candle, contiguous, open_time)
             .map_err(ExecutionRunError::Execution)?;
         if let Some(ledger) = &mut ledger {
             for fill in &batch.fills {
@@ -333,7 +340,7 @@ fn run_with(
         let equity = match &mut ledger {
             Some(ledger) => {
                 ledger
-                    .mark(index, candle.timestamp(), candle.close())
+                    .mark(index, open_time, candle.close())
                     .map_err(ExecutionRunError::Ledger)?;
                 ledger.state().equity
             }

@@ -558,7 +558,7 @@ fn the_example_config_loads_and_resolves() {
     assert_eq!(config.name, "btcusd-2024");
     assert_eq!(
         config.model_id.as_deref(),
-        Some("model:price-core@2026-12-13")
+        Some("model:price-core@2026-12-24")
     );
     assert_eq!(
         config.execution_id.as_deref(),

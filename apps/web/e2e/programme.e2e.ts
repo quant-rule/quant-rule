@@ -45,6 +45,7 @@ const PROGRAMME = {
         created_at: "2026-11-04T00:00:00Z",
       },
     ],
+    iterations_used: 1,
   },
 };
 
@@ -55,7 +56,7 @@ async function mock(page: import("@playwright/test").Page, links = true): Promis
         await route.fulfill({
           json: {
             ...PROGRAMME,
-            links: links ? PROGRAMME.links : { runs: [], baselines: [] },
+            links: links ? PROGRAMME.links : { runs: [], baselines: [], iterations_used: 0 },
           },
         });
         return true;
@@ -215,4 +216,33 @@ test("renders the shared ELPM report and unavailable bars without recalculating"
     "No data for this bar",
   );
   await expect(panel).not.toContainText("In-grid distribution");
+});
+
+test("a missing iterations_used stays unavailable without inferring from runs", async ({
+  page,
+}) => {
+  await installFixture(page, {
+    routes: async (path, route) => {
+      if (path === "/programme") {
+        await route.fulfill({
+          json: {
+            ...PROGRAMME,
+            links: {
+              runs: PROGRAMME.links.runs,
+              baselines: PROGRAMME.links.baselines,
+            },
+          },
+        });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto("/");
+  await openScreen(page, "Programme");
+  await expect(page.getByTestId("programme-iteration-count")).toHaveText("unavailable / 1");
+  await expect(page.getByTestId("programme-budget")).toContainText(
+    "does not infer one from the capped linked-run list",
+  );
+  await expect(page.getByTestId("programme-iteration-progress")).toHaveAttribute("value", "0");
 });

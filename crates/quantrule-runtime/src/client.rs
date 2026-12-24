@@ -269,6 +269,91 @@ impl std::fmt::Display for ClientError {
 
 impl std::error::Error for ClientError {}
 
+impl ClientError {
+    /// A client-safe description: stable service and status, no transport
+    /// message, upstream body, or internal URL.
+    #[must_use]
+    pub fn public_message(&self) -> String {
+        match self {
+            Self::Unreachable { service, .. } => {
+                format!("the {} service is unreachable", service.name())
+            }
+            Self::Timeout { service } => {
+                format!("the {} service did not answer in time", service.name())
+            }
+            Self::Unconfigured { service } => {
+                format!("the {} service is not configured", service.name())
+            }
+            Self::Status {
+                service, status, ..
+            } => format!("the {} service answered HTTP {status}", service.name()),
+            Self::InvalidResponse { service, .. } => {
+                format!(
+                    "the {} service returned an invalid response",
+                    service.name()
+                )
+            }
+            Self::InvalidBase { service, .. } => {
+                format!("the {} service is misconfigured", service.name())
+            }
+            Self::Interrupted { service } => {
+                format!("the {} call was interrupted by shutdown", service.name())
+            }
+        }
+    }
+}
+
+/// Percent-encode one identifier as a single URL path segment.
+///
+/// Every byte outside the RFC 3986 unreserved set is encoded. A dot is kept
+/// only between alphanumerics, so `..`, a leading dot, and path-like dot
+/// segments never become traversal segments while an ordinary `.json` name
+/// stays readable to its route.
+#[must_use]
+pub fn encode_path_segment(value: &str) -> String {
+    let bytes = value.as_bytes();
+    let mut encoded = String::with_capacity(value.len());
+    for (index, &byte) in bytes.iter().enumerate() {
+        let safe_dot = byte == b'.'
+            && index > 0
+            && index + 1 < bytes.len()
+            && bytes[index - 1].is_ascii_alphanumeric()
+            && bytes[index + 1].is_ascii_alphanumeric();
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'~') || safe_dot {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push('%');
+            encoded.push_str(&format!("{byte:02X}"));
+        }
+    }
+    encoded
+}
+
+/// Validate one client-supplied reference identifier before it enters an
+/// internal path or a lookup.
+///
+/// A reference is a short opaque token, never a path: empty values, path
+/// separators, parent segments, whitespace, control characters, and lengths
+/// above 256 bytes are refused.
+///
+/// # Errors
+///
+/// Returns a stable reason when the value is not a reference identifier.
+pub fn validate_reference_id(value: &str) -> Result<(), &'static str> {
+    if value.is_empty() || value.len() > 256 {
+        return Err("must be 1 to 256 bytes");
+    }
+    if value.bytes().any(|byte| {
+        byte.is_ascii_control() || byte.is_ascii_whitespace() || matches!(byte, b'/' | b'\\')
+    }) {
+        return Err("must not contain paths or whitespace");
+    }
+    if value == ".." || value.contains("..") || value.starts_with('.') {
+        return Err("must not contain a parent path segment");
+    }
+    Ok(())
+}
+
 /// The one seam through which a service calls another.
 pub trait ServiceClient: Send + Sync {
     /// Send one request to one service.
@@ -371,7 +456,7 @@ impl DataClient for HttpServiceClient {
                 .get_config_json(
                     Service::Data,
                     Some(&profile),
-                    format!("/internal/v1/configs/{config_id}"),
+                    format!("/internal/v1/configs/{}", encode_path_segment(&config_id)),
                 )
                 .await
         })
@@ -388,7 +473,10 @@ impl DataClient for HttpServiceClient {
                 .get_json(
                     Service::Data,
                     Some(&profile),
-                    format!("/internal/v1/datasets/{data_version}"),
+                    format!(
+                        "/internal/v1/datasets/{}",
+                        encode_path_segment(&data_version)
+                    ),
                 )
                 .await
         })
@@ -425,7 +513,10 @@ impl DataClient for HttpServiceClient {
                 .get_bytes(
                     Service::Data,
                     Some(&profile),
-                    format!("/internal/v1/packs/{pack_id}/bytes"),
+                    format!(
+                        "/internal/v1/packs/{}/bytes",
+                        encode_path_segment(&pack_id.to_string())
+                    ),
                 )
                 .await
         })
@@ -442,7 +533,10 @@ impl DataClient for HttpServiceClient {
                 .get_signal_bytes(
                     Service::Data,
                     Some(&profile),
-                    format!("/internal/v1/artifacts/signal/{artifact_id}/bytes"),
+                    format!(
+                        "/internal/v1/artifacts/signal/{}/bytes",
+                        encode_path_segment(&artifact_id.to_string())
+                    ),
                 )
                 .await
         })
@@ -479,7 +573,10 @@ impl DataClient for HttpServiceClient {
                 .post_json_for_retryable(
                     Service::Data,
                     &profile,
-                    format!("/internal/v1/datasets/{data_version}/references"),
+                    format!(
+                        "/internal/v1/datasets/{}/references",
+                        encode_path_segment(&data_version.to_string())
+                    ),
                     &request,
                 )
                 .await
@@ -499,7 +596,10 @@ impl DataClient for HttpServiceClient {
                 .post_json_for_retryable(
                     Service::Data,
                     &profile,
-                    format!("/internal/v1/datasets/{data_version}/references/release"),
+                    format!(
+                        "/internal/v1/datasets/{}/references/release",
+                        encode_path_segment(&data_version.to_string())
+                    ),
                     &request,
                 )
                 .await
@@ -525,8 +625,9 @@ impl DataClient for HttpServiceClient {
                     Service::Data,
                     &profile,
                     format!(
-                        "/internal/v1/artifacts/{}/{artifact_id}/references",
-                        kind.code()
+                        "/internal/v1/artifacts/{}/{}/references",
+                        kind.code(),
+                        encode_path_segment(&artifact_id.to_string())
                     ),
                     &request,
                 )
@@ -549,8 +650,9 @@ impl DataClient for HttpServiceClient {
                     Service::Data,
                     &profile,
                     format!(
-                        "/internal/v1/artifacts/{}/{artifact_id}/references/release",
-                        kind.code()
+                        "/internal/v1/artifacts/{}/{}/references/release",
+                        kind.code(),
+                        encode_path_segment(&artifact_id.to_string())
                     ),
                     &request,
                 )
@@ -849,102 +951,7 @@ impl DataClient for MemoryDataClient {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[tokio::test]
-    async fn a_request_reaches_the_named_service() {
-        let client = MemoryClient::new();
-        client.respond(
-            Service::Data,
-            "/internal/v1/datasets/sha256:x",
-            ServiceResponse::json(200, b"{}".to_vec()),
-        );
-        let response = client
-            .send(
-                Service::Data,
-                ServiceRequest::get("/internal/v1/datasets/sha256:x"),
-            )
-            .await
-            .expect("response");
-        assert_eq!(response.status, 200);
-        assert_eq!(response.content_type.as_deref(), Some("application/json"));
-        assert_eq!(client.calls().len(), 1);
-        assert_eq!(client.calls()[0].0, Service::Data);
-        assert_eq!(client.calls()[0].1.method, Method::Get);
-    }
-
-    #[tokio::test]
-    async fn a_path_on_another_service_is_not_found() {
-        let client = MemoryClient::new();
-        client.respond(
-            Service::Evidence,
-            "/runs",
-            ServiceResponse::json(200, b"[]".to_vec()),
-        );
-        let error = client
-            .send(Service::Data, ServiceRequest::get("/runs"))
-            .await
-            .expect_err("no data route");
-        assert_eq!(
-            error,
-            ClientError::Unconfigured {
-                service: Service::Data
-            }
-        );
-    }
-
-    #[test]
-    fn every_service_has_one_name_and_one_variable() {
-        let services = [
-            Service::Data,
-            Service::Model,
-            Service::Evidence,
-            Service::Simulation,
-            Service::Backtest,
-            Service::Strategy,
-        ];
-        for (index, service) in services.iter().enumerate() {
-            assert!(!service.name().is_empty());
-            assert!(service.url_variable().starts_with("QR_"));
-            assert!(service.url_variable().ends_with("_URL"));
-            assert!(
-                !services[..index]
-                    .iter()
-                    .any(|other| other.name() == service.name())
-            );
-        }
-    }
-
-    #[test]
-    fn a_missing_url_names_the_service_and_the_variable() {
-        let message = ClientError::Unconfigured {
-            service: Service::Model,
-        }
-        .to_string();
-        assert!(message.contains("model"), "{message}");
-        assert!(message.contains("QR_MODEL_URL"), "{message}");
-    }
-}
+mod tests;
 
 #[cfg(test)]
-mod poison_tests {
-    use super::*;
-
-    #[tokio::test]
-    async fn a_poisoned_data_client_lock_returns_a_typed_error() {
-        let client = MemoryDataClient::default();
-        let configs = std::sync::Arc::clone(&client.configs);
-        let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
-            let _guard = configs.lock().expect("lock for poison");
-            panic!("poison the data client lock");
-        }));
-        assert!(poisoned.is_err());
-        let profile = ProfileId::parse("default").expect("profile");
-        let error = client
-            .config_bundle(profile, "cfg".to_owned())
-            .await
-            .expect_err("a poisoned data lock must fail closed");
-        assert!(matches!(error, ClientError::InvalidResponse { .. }));
-    }
-}
+mod poison_tests;

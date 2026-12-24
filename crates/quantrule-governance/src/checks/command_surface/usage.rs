@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 
 use crate::report::Diagnostic;
 
-use super::lines::fenced_blocks;
+use super::invoke::command_tail;
+use super::lines::{backticked, fenced_blocks};
 use super::{Help, problem};
 
 #[derive(Default)]
@@ -104,128 +105,225 @@ pub(super) fn invocation_errors(
     files: &[PathBuf],
 ) -> Result<Vec<Diagnostic>, String> {
     let mut problems = Vec::new();
-    let global_value_options = ["profile", "token"];
-    let global_flags = ["json"];
     for path in files {
         for block in fenced_blocks(root, path)? {
-            let mut logical = Vec::new();
-            let mut pending = String::new();
-            for line in block.split('\n') {
-                let part = line.trim();
-                if pending.is_empty() {
-                    pending = part.to_owned();
-                } else {
-                    pending.push(' ');
-                    pending.push_str(part);
-                }
-                if pending.ends_with('\\') {
-                    pending.pop();
-                    pending = pending.trim_end().to_owned();
-                    continue;
-                }
-                logical.push(std::mem::take(&mut pending));
-            }
-            if !pending.is_empty() {
-                logical.push(pending);
-            }
-            for stripped in logical {
-                if !stripped.starts_with("quantrule ") {
-                    continue;
-                }
-                let words = match shlex_split(&stripped) {
-                    Ok(words) => words,
-                    Err(error) => {
-                        problems.push(problem(
-                            root,
-                            path,
-                            format!("cannot parse {stripped:?}: {error}"),
-                        ));
-                        continue;
-                    }
-                };
-                if words.len() < 2 {
-                    continue;
-                }
-                let Some((matched, help)) = match_command(commands, &words) else {
-                    continue;
-                };
-                let shape = usage_shape(&help.usage, matched);
-                let args = &words[1 + matched.split_whitespace().count()..];
-                let mut positionals = 0;
-                let mut found_options = BTreeSet::new();
-                let mut index = 0;
-                while index < args.len() {
-                    let token = &args[index];
-                    if let Some(option) = token.strip_prefix("--") {
-                        let option = option.split('=').next().unwrap_or("");
-                        if global_flags.contains(&option) {
-                            index += 1;
-                            continue;
-                        }
-                        if global_value_options.contains(&option) {
-                            if !token.contains('=') {
-                                if index + 1 >= args.len() {
-                                    problems.push(problem(
-                                        root,
-                                        path,
-                                        format!("--{option} has no value in {stripped:?}"),
-                                    ));
-                                }
-                                index += 2;
-                            } else {
-                                index += 1;
-                            }
-                            continue;
-                        }
-                        if !shape.required_options.contains(option)
-                            && !shape.optional_options.contains(option)
-                        {
-                            problems.push(problem(
-                                root,
-                                path,
-                                format!("unknown option '--{option}' in {stripped:?}"),
-                            ));
-                            index += 1;
-                            continue;
-                        }
-                        found_options.insert(option.to_owned());
-                        let takes_value =
-                            index + 1 < args.len() && !args[index + 1].starts_with("--");
-                        index += if takes_value { 2 } else { 1 };
-                        continue;
-                    }
-                    positionals += 1;
-                    index += 1;
-                }
-                if positionals < shape.required_positionals || positionals > shape.max_positionals {
-                    problems.push(problem(
+            for stripped in logical_lines(&block) {
+                if let Some(tail) = command_tail(&stripped) {
+                    validate_command(
                         root,
                         path,
-                        format!(
-                            "{stripped:?} has {positionals} positional(s); expected {}..{}",
-                            shape.required_positionals, shape.max_positionals
-                        ),
-                    ));
-                }
-                let missing: Vec<String> = shape
-                    .required_options
-                    .difference(&found_options)
-                    .map(|name| format!("--{name}"))
-                    .collect();
-                if !missing.is_empty() {
-                    problems.push(problem(
-                        root,
-                        path,
-                        format!(
-                            "{stripped:?} is missing required option(s) {}",
-                            missing.join(", ")
-                        ),
-                    ));
+                        &format!("quantrule {tail}"),
+                        commands,
+                        &mut problems,
+                    );
                 }
             }
         }
     }
     Ok(problems)
+}
+
+/// Validate inline backticked command examples outside fenced blocks.
+pub(super) fn inline_invocation_errors(
+    root: &Path,
+    commands: &BTreeMap<String, Help>,
+    files: &[PathBuf],
+) -> Result<Vec<Diagnostic>, String> {
+    let mut problems = Vec::new();
+    for path in files {
+        let text = std::fs::read_to_string(path)
+            .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
+        let mut fenced = false;
+        for line in text.lines() {
+            if line.trim_start().starts_with("```") {
+                fenced = !fenced;
+                continue;
+            }
+            if fenced {
+                continue;
+            }
+            for span in backticked(line) {
+                let trimmed = span.trim();
+                if let Some(tail) = command_tail(trimmed) {
+                    validate_command(
+                        root,
+                        path,
+                        &format!("quantrule {tail}"),
+                        commands,
+                        &mut problems,
+                    );
+                }
+            }
+        }
+    }
+    Ok(problems)
+}
+
+fn logical_lines(block: &str) -> Vec<String> {
+    let mut logical = Vec::new();
+    let mut pending = String::new();
+    for line in block.split('\n') {
+        let part = line.trim();
+        if pending.is_empty() {
+            pending = part.to_owned();
+        } else {
+            pending.push(' ');
+            pending.push_str(part);
+        }
+        if pending.ends_with('\\') {
+            pending.pop();
+            pending = pending.trim_end().to_owned();
+            continue;
+        }
+        logical.push(std::mem::take(&mut pending));
+    }
+    if !pending.is_empty() {
+        logical.push(pending);
+    }
+    logical
+}
+
+fn validate_command(
+    root: &Path,
+    path: &Path,
+    stripped: &str,
+    commands: &BTreeMap<String, Help>,
+    problems: &mut Vec<Diagnostic>,
+) {
+    let global_value_options = ["profile", "token"];
+    let global_flags = ["json", "color", "plain"];
+    let words = match shlex_split(stripped) {
+        Ok(words) => words,
+        Err(error) => {
+            problems.push(problem(
+                root,
+                path,
+                format!("cannot parse {stripped:?}: {error}"),
+            ));
+            return;
+        }
+    };
+    if words.len() < 2 {
+        return;
+    }
+    let mut cursor = 1;
+    while cursor < words.len() {
+        let word = &words[cursor];
+        if let Some(option) = word.strip_prefix("--") {
+            let option = option.split('=').next().unwrap_or("");
+            if global_flags.contains(&option) {
+                cursor += 1;
+                continue;
+            }
+            if global_value_options.contains(&option) {
+                if !word.contains('=') {
+                    if cursor + 1 >= words.len() {
+                        problems.push(problem(
+                            root,
+                            path,
+                            format!("--{option} has no value in {stripped:?}"),
+                        ));
+                        cursor += 1;
+                    } else {
+                        cursor += 2;
+                    }
+                } else {
+                    cursor += 1;
+                }
+                continue;
+            }
+        }
+        break;
+    }
+    if cursor >= words.len() {
+        problems.push(problem(root, path, format!("{stripped:?} has no command")));
+        return;
+    }
+    let synthetic: Vec<String> = std::iter::once("quantrule".to_owned())
+        .chain(words[cursor..].iter().cloned())
+        .collect();
+    let Some((matched, help)) = match_command(commands, &synthetic) else {
+        problems.push(problem(
+            root,
+            path,
+            format!("unknown command in {stripped:?}"),
+        ));
+        return;
+    };
+    let shape = usage_shape(&help.usage, matched);
+    let args = &synthetic[1 + matched.split_whitespace().count()..];
+    let mut positionals = 0;
+    let mut found_options = BTreeSet::new();
+    let mut index = 0;
+    while index < args.len() {
+        let token = args[index].trim_start_matches('[').trim_end_matches(']');
+        if let Some(option) = token.strip_prefix("--") {
+            let option = option.split('=').next().unwrap_or("");
+            if global_flags.contains(&option) {
+                index += 1;
+                continue;
+            }
+            if global_value_options.contains(&option) {
+                if !token.contains('=') {
+                    if index + 1 >= args.len() {
+                        problems.push(problem(
+                            root,
+                            path,
+                            format!("--{option} has no value in {stripped:?}"),
+                        ));
+                    }
+                    index += 2;
+                } else {
+                    index += 1;
+                }
+                continue;
+            }
+            if !shape.required_options.contains(option) && !shape.optional_options.contains(option)
+            {
+                problems.push(problem(
+                    root,
+                    path,
+                    format!("unknown option '--{option}' in {stripped:?}"),
+                ));
+                index += 1;
+                continue;
+            }
+            found_options.insert(option.to_owned());
+            let next = args
+                .get(index + 1)
+                .map(|value| value.trim_start_matches('[').trim_end_matches(']'));
+            let takes_value = next.is_some_and(|value| !value.starts_with("--"));
+            index += if takes_value { 2 } else { 1 };
+            continue;
+        }
+        positionals += 1;
+        index += 1;
+    }
+    if positionals < shape.required_positionals || positionals > shape.max_positionals {
+        problems.push(problem(
+            root,
+            path,
+            format!(
+                "{stripped:?} has {positionals} positional(s); expected {}..{}",
+                shape.required_positionals, shape.max_positionals
+            ),
+        ));
+    }
+    let missing: Vec<String> = shape
+        .required_options
+        .difference(&found_options)
+        .map(|name| format!("--{name}"))
+        .collect();
+    if !missing.is_empty() {
+        problems.push(problem(
+            root,
+            path,
+            format!(
+                "{stripped:?} is missing required option(s) {}",
+                missing.join(", ")
+            ),
+        ));
+    }
 }
 
 fn shlex_split(text: &str) -> Result<Vec<String>, String> {

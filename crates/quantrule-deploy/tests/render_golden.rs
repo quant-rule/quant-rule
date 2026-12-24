@@ -484,6 +484,7 @@ fn regenerate_the_golden_fixture() {
         for path in rendered {
             let relative = path.strip_prefix(&out).expect("relative");
             if relative == Path::new("render.json")
+                || relative == Path::new("config-bundle.tar")
                 || relative
                     .extension()
                     .is_some_and(|extension| extension == "key")

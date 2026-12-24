@@ -134,6 +134,55 @@ fn two_roles_cannot_share_one_credential() {
 }
 
 #[test]
+fn encoded_userinfo_passwords_are_decoded_before_validation() {
+    let (descriptor, directory) = stage(&mut sample());
+    write_mode_600(
+        &directory.join("gateway_database_url"),
+        "postgres://qr_gateway_app:correct%3Ahorse%2Dbattery@postgres:5432/qr_gateway?sslmode=verify-full",
+    );
+    validate_files(&descriptor).expect("a percent-encoded reserved password is valid");
+
+    // The encoded form and its literal-decoded duplicate denote one password.
+    write_mode_600(
+        &directory.join("gateway_owner_database_url"),
+        "postgres://qr_gateway_owner:correct:horse-battery@postgres:5432/qr_gateway?sslmode=verify-full",
+    );
+    let error = validate_files(&descriptor).expect_err("a duplicate after decoding");
+    assert!(
+        error
+            .to_string()
+            .contains("deploy.secret.duplicate_credential"),
+        "{error}"
+    );
+    let _ = std::fs::remove_dir_all(directory);
+
+    let (descriptor, directory) = stage(&mut sample());
+    write_mode_600(
+        &directory.join("gateway_database_url"),
+        "postgres://qr_gateway_app:%41%41%41%41%41b@postgres:5432/qr_gateway?sslmode=verify-full",
+    );
+    let error =
+        validate_files(&descriptor).expect_err("encoded length must not hide a short password");
+    assert!(
+        error.to_string().contains("deploy.secret.weak_credential"),
+        "{error}"
+    );
+    let _ = std::fs::remove_dir_all(directory);
+
+    let (descriptor, directory) = stage(&mut sample());
+    write_mode_600(
+        &directory.join("queue_url"),
+        "amqps://qr_queue:queue%ZZ1a3c5e7b9d2f4a60@rabbitmq:5671/%2f",
+    );
+    let error = validate_files(&descriptor).expect_err("malformed percent encoding");
+    assert!(
+        error.to_string().contains("deploy.secret.encoding"),
+        "{error}"
+    );
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
 fn a_malformed_or_plaintext_url_is_refused() {
     let (descriptor, directory) = stage(&mut sample());
     write_mode_600(

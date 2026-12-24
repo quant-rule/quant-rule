@@ -163,5 +163,5 @@ contract change reserved to the human.
 `strategy explain`, `strategy run`, `execution run`, `portfolio replay`,
 `backtest run`, `qualify`, `analytics evaluate`, `run check`, and `memory` are
 removed from the shell. Their capability moves into the run and into read-only
-inspection. Local source fetch and local stage execution are gone; the shell has
+inspection. Direct local data ingestion and local stage execution are gone; the shell has
 no engine dependency. The retirement is recorded by `DIST-018`.

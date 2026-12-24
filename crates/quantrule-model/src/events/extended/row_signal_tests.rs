@@ -366,6 +366,47 @@ fn wick_test_events(len: usize) -> Vec<EventRecord> {
     events
 }
 
+fn lower_wick_test_events(len: usize, wick: f64, ratio: f64) -> Vec<EventRecord> {
+    let candles = flat_series(len);
+    let readings = Readings::compute(&candles);
+    let mut extended = ExtendedReadings::compute(&candles, &readings, &ExtendedConfig::DEFAULT);
+    if len > 29 {
+        extended.lower_wick_ratio = series_at(len, &[(29, ratio)]);
+        extended.last_pivot_low = series_at(len, &[(29, 99.0)]);
+    }
+    let config = event_config().with_candle_wick(wick);
+    let mut events = Vec::new();
+    if len > 0 {
+        super::levels::level_extended_events(
+            &candles,
+            &readings,
+            &extended,
+            &config,
+            len - 1,
+            &mut events,
+        );
+    }
+    events
+}
+
+#[test]
+fn level_wick_test_lower_uses_the_configured_threshold() {
+    let below = lower_wick_test_events(30, 0.8, 0.7);
+    assert!(
+        !below
+            .iter()
+            .any(|event| event.event_code == codes::LEVEL_WICK_TEST),
+        "a lower wick below the configured threshold must not emit"
+    );
+    let above = lower_wick_test_events(30, 0.8, 0.85);
+    assert!(
+        above
+            .iter()
+            .any(|event| event.event_code == codes::LEVEL_WICK_TEST),
+        "a lower wick at or above the configured threshold must emit"
+    );
+}
+
 #[test]
 fn level_wick_test_row_contract() {
     assert_contract(

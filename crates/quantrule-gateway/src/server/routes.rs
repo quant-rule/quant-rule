@@ -4,13 +4,15 @@
 //! that owns its upstream family; the handler and its allowlist live in that
 //! family's proxy module.
 
+use std::net::IpAddr;
 use std::sync::Arc;
 
 use axum::Router;
 use axum::extract::{Request, State};
-use axum::http::{HeaderValue, Uri, header};
+use axum::http::uri::Authority;
+use axum::http::{HeaderValue, Method, Uri, header};
 use axum::middleware::{self, Next};
-use axum::response::Response;
+use axum::response::{IntoResponse, Response};
 use axum::routing::{any, delete, get, post};
 
 use super::AppState;
@@ -135,12 +137,131 @@ pub fn router(state: Arc<AppState>) -> Router {
         .merge(api)
         .fallback(static_client)
         .with_state(Arc::clone(&state))
+        .layer(middleware::from_fn_with_state(
+            Arc::clone(&state),
+            host_origin_gate,
+        ))
         .layer(middleware::from_fn(security_headers));
     quantrule_runtime::observability::instrument(
         router,
         state.metrics.clone(),
         state.request_ids.clone(),
     )
+}
+
+/// Refuse a request whose Host is not served by this gateway and a browser
+/// mutation whose Origin disagrees with its Host.
+///
+/// This is the DNS-rebinding boundary for the unauthenticated loopback profile
+/// and the accounts/token proxies: loopback names, IP literals, the configured
+/// public origin, and explicit `QR_ALLOWED_HOSTS` entries are served; an
+/// arbitrary attacker hostname is not.
+async fn host_origin_gate(
+    State(state): State<Arc<AppState>>,
+    request: Request,
+    next: Next,
+) -> Response {
+    let headers = request.headers();
+    let public_url = state
+        .auth
+        .as_ref()
+        .and_then(|auth| auth.config.public_url.as_deref());
+    let allowed = std::env::var("QR_ALLOWED_HOSTS").unwrap_or_default();
+    let host = headers
+        .get(header::HOST)
+        .and_then(|value| value.to_str().ok());
+    if let Some(host) = host
+        && !host_header_allowed(host, public_url, &allowed)
+    {
+        return super::failure(
+            quantrule_api::ErrorCode::RouteNotFound,
+            "the requested host is not served by this gateway",
+        )
+        .into_response();
+    }
+    let mutation = !matches!(
+        *request.method(),
+        Method::GET | Method::HEAD | Method::OPTIONS
+    );
+    if mutation
+        && let Some(origin) = headers
+            .get(header::ORIGIN)
+            .and_then(|value| value.to_str().ok())
+        && let Some(host) = host
+        && !origin_matches_host(origin, host)
+    {
+        return super::failure(
+            quantrule_api::ErrorCode::AuthInvalid,
+            "the request origin does not match the host",
+        )
+        .into_response();
+    }
+    next.run(request).await
+}
+
+fn host_without_port(host: &str) -> Option<String> {
+    let authority: Authority = host.trim().parse().ok()?;
+    Some(
+        authority
+            .host()
+            .trim_matches(['[', ']'])
+            .to_ascii_lowercase(),
+    )
+}
+
+fn host_header_allowed(host: &str, public_url: Option<&str>, allowed_hosts: &str) -> bool {
+    let Some(host) = host_without_port(host) else {
+        return false;
+    };
+    if host == "localhost" || host.parse::<IpAddr>().is_ok() {
+        return true;
+    }
+    if let Some(public) = public_url
+        && let Ok(uri) = public.parse::<Uri>()
+        && let Some(authority) = uri.authority()
+        && authority
+            .host()
+            .trim_matches(['[', ']'])
+            .eq_ignore_ascii_case(&host)
+    {
+        return true;
+    }
+    allowed_hosts
+        .split(',')
+        .map(|entry| entry.trim().trim_matches(['[', ']']).to_ascii_lowercase())
+        .filter(|entry| !entry.is_empty())
+        .any(|entry| entry == host)
+}
+
+fn origin_matches_host(origin: &str, host: &str) -> bool {
+    let Ok(origin_uri) = origin.parse::<Uri>() else {
+        return false;
+    };
+    let Some(origin_authority) = origin_uri.authority() else {
+        return false;
+    };
+    let Ok(request_authority) = host.trim().parse::<Authority>() else {
+        return false;
+    };
+    let origin_host = origin_authority
+        .host()
+        .trim_matches(['[', ']'])
+        .to_ascii_lowercase();
+    let request_host = request_authority
+        .host()
+        .trim_matches(['[', ']'])
+        .to_ascii_lowercase();
+    if origin_host != request_host {
+        return false;
+    }
+    // Compare ports only when the Origin carries one; default ports are
+    // normalized by the browser origin, and an omitted Host port cannot be
+    // distinguished from the scheme default here.
+    match (origin_authority.port_u16(), request_authority.port_u16()) {
+        (Some(left), Some(right)) => left == right,
+        (Some(_), None) => false,
+        _ => true,
+    }
 }
 
 /// Refuse framing and sniffing on every gateway response.
@@ -189,4 +310,40 @@ async fn static_client(
         );
     }
     response
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{host_header_allowed, origin_matches_host};
+
+    #[test]
+    fn local_and_ip_literal_hosts_are_allowed_but_rebinding_names_are_not() {
+        assert!(host_header_allowed("127.0.0.1:8080", None, ""));
+        assert!(host_header_allowed("localhost:8080", None, ""));
+        assert!(host_header_allowed("[::1]:8080", None, ""));
+        assert!(host_header_allowed("10.0.0.5:8080", None, ""));
+        assert!(!host_header_allowed("attacker.example:8080", None, ""));
+        assert!(host_header_allowed(
+            "quantrule.example",
+            Some("https://quantrule.example"),
+            ""
+        ));
+        assert!(host_header_allowed("lan.example", None, "lan.example"));
+    }
+
+    #[test]
+    fn a_cross_site_origin_does_not_match_the_host() {
+        assert!(origin_matches_host(
+            "http://localhost:8080",
+            "localhost:8080"
+        ));
+        assert!(!origin_matches_host(
+            "https://attacker.example",
+            "localhost:8080"
+        ));
+        assert!(!origin_matches_host(
+            "http://localhost:9999",
+            "localhost:8080"
+        ));
+    }
 }

@@ -1,7 +1,7 @@
 # Indicator and Parameter Registry
 
 - Date: 2026-11-03 (UTC)
-- Updated: 2026-12-24 for audit remediation: event-level dependency inputs, explicit VWAP precedence, diagnostic claim/ownership rules, and indicator-event ownership; 2026-12-20 for ELPM: registry `2026-12-20.1`, 87 indicators, 174 active events, 448 validation claims and 448 claim-contract records, 152 parameters, diagnostic claim `CLM-0448`, and the additive typed sparse indicator output contract; 2026-12-19 for the gap-closure contracts: 86 indicators, 174 active events, 447 validation claims and 447 claim-contract records, six contract schemas (indicator, event, claim, evidence, model-portfolio, computation-identity), and complete four-dimensional claim relationships; 2026-12-18 for the remaining 14 model-wave protocols and 147 registered typed protocol/support claims (`CLM-0301`..`CLM-0447`); 2026-12-17 for wave-two candidate-model indicators and 145 fixed/configurable parameters; 2026-12-16 for immutable validation-claim identities and history
+- Updated: 2026-12-24 for registry `2026-12-24.1` and the `model:price-core@2026-12-24` edition: event-level dependency inputs, explicit VWAP precedence, diagnostic claim/ownership rules, indicator-event ownership, and revised changed-indicator implementation revisions; 2026-12-20 for ELPM: registry `2026-12-20.1`, 87 indicators, 174 active events, 448 validation claims and 448 claim-contract records, 152 parameters, diagnostic claim `CLM-0448`, and the additive typed sparse indicator output contract; 2026-12-19 for the gap-closure contracts: 86 indicators, 174 active events, 447 validation claims and 447 claim-contract records, six contract schemas (indicator, event, claim, evidence, model-portfolio, computation-identity), and complete four-dimensional claim relationships; 2026-12-18 for the remaining 14 model-wave protocols and 147 registered typed protocol/support claims (`CLM-0301`..`CLM-0447`); 2026-12-17 for wave-two candidate-model indicators and 145 fixed/configurable parameters; 2026-12-16 for immutable validation-claim identities and history
 - Status: Current; populated 2026-11-03; CI check: `qr-governance check --checker registry`
 - Contract: [`docs/model/2026-12-17/multi-model-contracts.md`](../model/2026-12-17/multi-model-contracts.md) and [`docs/model/2026-12-17/claim-contract.md`](../model/2026-12-17/claim-contract.md)
 - ADR: [`docs/adr/2026-11-03/flat-indicator-event-model.md`](../adr/2026-11-03/flat-indicator-event-model.md)
@@ -36,6 +36,7 @@ docs/registry/
   indicator.schema.json, event.schema.json, claim.schema.json, evidence.schema.json
   model-portfolio.schema.json, computation-identity.schema.json
   indicators.md      generated human-readable table
+  model-golden-lock.json  model identity, registry version, and golden fixture digest lock
   history.md         current-vs-history boundary after the 2026-12-12 reset
 ```
 

@@ -293,7 +293,7 @@ async function install(page: Page, server: Server): Promise<void> {
         },
       });
     }
-    if (path === "/health") {
+    if (path === "/health" || path === "/ready") {
       return route.fulfill({
         json: {
           v: "quantrule.api/v1",

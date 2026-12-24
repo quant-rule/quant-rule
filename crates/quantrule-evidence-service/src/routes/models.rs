@@ -45,6 +45,8 @@ pub(crate) async fn selection(
     Path(config_id): Path<String>,
 ) -> Result<Json<ModelSelectionView>, ApiFailure> {
     let profile = request_profile(&headers)?;
+    quantrule_runtime::client::validate_reference_id(&config_id)
+        .map_err(|reason| failure(ErrorCode::ConfigInvalid, format!("the config id {reason}")))?;
     let catalog = model_catalog::catalog()
         .map_err(|message| failure(ErrorCode::Internal, message.clone()))?;
     let data = state.data.as_ref().ok_or_else(|| {

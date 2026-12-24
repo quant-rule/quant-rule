@@ -35,6 +35,8 @@ pub(crate) async fn validated_config(
     profile: &ProfileId,
     request: &SubmitRunRequest,
 ) -> Result<ConfigBundle, ApiFailure> {
+    quantrule_runtime::client::validate_reference_id(&request.config_id)
+        .map_err(|reason| failure(ErrorCode::ConfigInvalid, format!("the config id {reason}")))?;
     let data = state.data.as_ref().ok_or_else(|| {
         failure(
             ErrorCode::ServiceUnavailable,

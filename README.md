@@ -33,10 +33,11 @@ multi-tenancy, no cloud provider, and no live trading.
 > `v2.5.2` pins the release-binary build to `ubuntu-24.04` and purges unused
 > apt/OpenSSL runtime packages without an allowlist waiver;
 > `v2.4.1` is the previous release-workflow fix for the frontend UX evolution,
-> whole-project audit remediation, and structural refactor release. The accepted model baseline is `MODEL-2026-12-15-01`;
-> `model:price-core@2026-12-13` and `MODEL-2026-12-15-01` remain frozen;
-> no strategy or portfolio baseline is accepted; forward-only migrations `0043`–`0045`
-> belong to the release. The current tree exposes the 111-command client surface.
+> whole-project audit remediation, and structural refactor release. The accepted model baseline is `MODEL-2026-12-24-01`;
+> `model:price-core@2026-12-24` and `MODEL-2026-12-24-01` remain frozen;
+> no strategy or portfolio baseline is accepted; `v2.5.2` carries forward-only
+> migrations `0043`–`0044`, and the unreleased tree adds `0045`. The current
+> tree exposes the 111-command client surface.
 > The final boundary is research-only: the image is published by digest and
 > unsigned, HA evidence stops at `Simulated HA` on the single-host lab, the soak
 > is 48 hours, the supported deployment is single-host, and accounts mode
@@ -276,8 +277,8 @@ gateway call; `run fetch`, `stage fetch`, `stage explain`, and `stage events`
 read more than one. It depends only on the contract crate and its HTTP
 transport, and it holds no engine. Every command accepts `--token`, `--json`, `--color`, and `--plain`;
 `--profile` is the global selection flag except on `profile use`, which names
-the profile as its argument. Local source fetch and local stage execution were
-removed in the distributed release (v0.9.0, prepared as v1.0.0).
+the profile as its argument. Direct local data ingestion and local stage
+execution were removed in the distributed release (v0.9.0, prepared as v1.0.0).
 
 The [user manual](docs/manual/README.md) teaches each journey and lists the
 browser control for every command; the table below is the command index.
@@ -449,7 +450,7 @@ as presentation-only). The canonical record and digest are unchanged. The contra
 | [Stage to backtest tutorial](docs/tutorials/2026-11-17/stage-to-backtest.md) | Diagnostic stages to a promoted evidence run |
 | [End-to-end verification tutorial](docs/tutorials/2026-11-17/end-to-end-verification.md) | Clean-stack proof and the two-run digest |
 | [`docs/workflows/README.md`](docs/workflows/README.md) | Workflow index |
-| [`docs/model/2026-12-13/price-core.md`](docs/model/2026-12-13/price-core.md) | Current model contract |
+| [`docs/model/2026-12-24/price-core.md`](docs/model/2026-12-24/price-core.md) | Current model contract |
 | [`CHANGELOG.md`](CHANGELOG.md) | Grouped release history |
 | [`AGENTS.md`](AGENTS.md) | Repository rules and approval gates |
 

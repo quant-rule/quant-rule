@@ -141,6 +141,8 @@ pub(super) async fn internal_config(
     Path(config_id): Path<String>,
 ) -> Result<Json<ConfigBundle>, ApiFailure> {
     let profile = request_profile(&headers)?;
+    quantrule_runtime::client::validate_reference_id(&config_id)
+        .map_err(|reason| failure(ErrorCode::ConfigInvalid, format!("the config id {reason}")))?;
     sync_configs(&state, &profile).await?;
     let store = state
         .configs
@@ -179,6 +181,8 @@ pub(super) async fn inspect_config(
     Path(config_id): Path<String>,
 ) -> Result<Json<ConfigDetail>, ApiFailure> {
     let profile = request_profile(&headers)?;
+    quantrule_runtime::client::validate_reference_id(&config_id)
+        .map_err(|reason| failure(ErrorCode::ConfigInvalid, format!("the config id {reason}")))?;
     sync_configs(&state, &profile).await?;
     let store = state
         .configs

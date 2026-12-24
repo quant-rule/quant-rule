@@ -8,47 +8,12 @@
   import ElpmReportPanel from "./ElpmReportPanel.svelte";
   import ProgrammeMethod from "./ProgrammeMethod.svelte";
   import ProgrammePartitions from "./ProgrammePartitions.svelte";
-  import {
-    fetchProgramme,
-    type Programme,
-    type ProgrammeBudget as ProgrammeBudgetRecord,
-    type ProgrammeCell,
-  } from "./programme";
+  import { fetchProgramme, type Programme } from "./programme";
   import { profiles } from "./profiles.svelte";
   import { scopeRevision } from "./profileScope.svelte";
   import { navigate } from "./router.svelte";
 
-  type BudgetView = ProgrammeBudgetRecord & {
-    iterations_used?: number | string | null;
-    iteration_count?: number | string | null;
-    iterations?: number | string | null;
-    costs?: unknown;
-    cost_assumptions?: unknown;
-    correction?: unknown;
-    multiple_testing?: unknown;
-  };
-
-  type CellView = ProgrammeCell & {
-    state?: string | null;
-    cell_state?: string | null;
-    status?: string | null;
-    result?: string | null;
-    family_state?: string | null;
-  };
-
-  type ProgrammeView = Omit<Programme, "budget" | "cells"> & {
-    budget: BudgetView;
-    cells: CellView[];
-    cost?: unknown;
-    costs?: unknown;
-    cost_assumptions?: unknown;
-    correction?: unknown;
-    multiple_testing?: unknown;
-    multiple_testing_correction?: unknown;
-    iterations_used?: number | string | null;
-  };
-
-  let data = $state<ProgrammeView | null>(null);
+  let data = $state<Programme | null>(null);
   let loading = $state(true);
   let error = $state<string | null>(null);
   let loadedProfile = $state<string | null>(null);
@@ -56,25 +21,15 @@
   let readGeneration = 0;
   const active = $derived(profiles().active);
 
-  const iterationsUsed = $derived(
-    data === null ? 0 : iterationCount(data),
-  );
-  const costs = $derived(
-    data?.costs ??
-      data?.cost ??
-      data?.cost_assumptions ??
-      data?.budget.costs ??
-      data?.budget.cost_assumptions ??
-      null,
-  );
-  const correction = $derived(
-    data?.correction ??
-      data?.multiple_testing ??
-      data?.multiple_testing_correction ??
-      data?.budget.correction ??
-      data?.budget.multiple_testing ??
-      null,
-  );
+  const iterationsUsed = $derived.by(() => {
+    if (data === null) {
+      return null;
+    }
+    const value = data.links.iterations_used;
+    return typeof value === "number" && Number.isFinite(value) && value >= 0
+      ? value
+      : null;
+  });
 
   $effect(() => {
     const profile = active;
@@ -113,30 +68,6 @@
         loading = false;
       }
     }
-  }
-
-  /**
-   * The iteration count the record publishes, or the linked-run count when the
-   * record carries no explicit field. The count is never invented from a clock
-   * or a hidden default.
-   */
-  function iterationCount(value: ProgrammeView): number {
-    const explicit =
-      value.budget.iterations_used ??
-      value.budget.iteration_count ??
-      value.budget.iterations ??
-      value.iterations_used ??
-      value.links.iterations_used;
-    if (typeof explicit === "number" && Number.isFinite(explicit)) {
-      return explicit;
-    }
-    if (typeof explicit === "string") {
-      const parsed = Number(explicit);
-      if (Number.isFinite(parsed)) {
-        return parsed;
-      }
-    }
-    return value.links.runs.length;
   }
 
   function submittedAt(value: string | null | undefined): string {
@@ -243,8 +174,6 @@
         frozen={data.frozen}
         charter={data.charter}
         adr={data.adr}
-        {costs}
-        {correction}
       />
     </div>
   {/if}

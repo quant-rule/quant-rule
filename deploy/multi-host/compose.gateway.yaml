@@ -51,7 +51,7 @@ services:
       # which carries no per-service bind when several services share a host.
       # /ready reports dependency state and answers 503 when a dependency is
       # unhealthy, so -f is the whole assertion.
-      test: ["CMD-SHELL", "curl -fsS http://$${QR_BIND_IP}:$${QR_BIND_PORT}/ready | grep -q '\"state\":\"healthy\"'"]
+      test: ["CMD-SHELL", "qr-gateway --healthcheck \"http://$${QR_BIND_IP}:$${QR_BIND_PORT}/ready\" '\"state\":\"healthy\"'"]
       interval: 10s
       timeout: 5s
       retries: 6

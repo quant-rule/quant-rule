@@ -139,8 +139,7 @@ fn assert_close(left: f64, right: f64, label: &str) {
     );
 }
 
-#[test]
-fn the_retest_events_match_the_golden_fixture() {
+fn check_golden_fixture() {
     let events = compute(&candles());
     let expected = load_events();
     assert_eq!(events.events().len(), expected.len());
@@ -171,8 +170,7 @@ fn the_retest_events_match_the_golden_fixture() {
     }
 }
 
-#[test]
-fn appending_bars_does_not_change_an_earlier_retest() {
+fn check_prefix_causality() {
     let candles = candles();
     let full = compute(&candles);
     for cutoff in [21, 22, 24, 27, 28, 29] {
@@ -189,6 +187,29 @@ fn appending_bars_does_not_change_an_earlier_retest() {
             "the prefix of length {cutoff} changed an earlier retest"
         );
     }
+}
+
+#[test]
+fn the_retest_events_match_the_golden_fixture() {
+    check_golden_fixture();
+}
+
+#[test]
+fn appending_bars_does_not_change_an_earlier_retest() {
+    check_prefix_causality();
+}
+
+#[test]
+fn signal_breakout_retest_hold_golden() {
+    check_golden_fixture();
+    check_prefix_causality();
+    let first = compute(&candles());
+    let second = compute(&candles());
+    assert_eq!(
+        first.events(),
+        second.events(),
+        "breakout retest hold is not deterministic"
+    );
 }
 
 fn render(events: &[EventRecord]) -> String {

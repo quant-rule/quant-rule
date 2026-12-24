@@ -5,15 +5,84 @@
 //! test modules, and whole-line comments are excluded so the baseline measures
 //! the code it claims to measure.
 
-/// Count `.unwrap()` and `.expect(` lines in production source.
+/// Count panic sites (`.unwrap()`, `.expect(`, `panic!(`, and friends) in production source.
 #[must_use]
 pub(super) fn panic_lines(text: &str) -> usize {
-    production_lines(text)
-        .into_iter()
-        .filter(|line| line.contains(".unwrap()") || line.contains(".expect("))
-        .count()
+    panic_line_numbers(text).len()
 }
 
+/// The one-based line numbers of panic sites in production source.
+#[must_use]
+pub(super) fn panic_line_numbers(text: &str) -> Vec<usize> {
+    let lines: Vec<&str> = text.lines().collect();
+    let mut production = Vec::new();
+    let mut index = 0;
+    while index < lines.len() {
+        let line = lines[index];
+        let trimmed = line.trim_start();
+        if let Some(rest) = test_item_rest(trimmed) {
+            index = skip_test_item(&lines, index, rest);
+            continue;
+        }
+        if !trimmed.starts_with("//") && is_panic_line(line) {
+            production.push(index + 1);
+        }
+        index += 1;
+    }
+    production
+}
+
+fn is_panic_line(line: &str) -> bool {
+    let code = code_without_literals(line);
+    [
+        ".unwrap()",
+        ".expect(",
+        "panic!(",
+        "unreachable!(",
+        "unimplemented!(",
+        "todo!(",
+    ]
+    .iter()
+    .any(|needle| code.contains(needle))
+}
+
+/// Remove string literals, char literals, and a trailing line comment so a
+/// panic token inside a diagnostic message is not counted as a panic site.
+fn code_without_literals(line: &str) -> String {
+    let bytes = line.as_bytes();
+    let mut code = String::with_capacity(line.len());
+    let mut index = 0;
+    while index < bytes.len() {
+        if bytes[index..].starts_with(b"//") {
+            break;
+        }
+        if bytes[index] == b'"' {
+            index += 1;
+            while index < bytes.len() {
+                if bytes[index] == b'\\' {
+                    index += 2;
+                } else if bytes[index] == b'"' {
+                    index += 1;
+                    break;
+                } else {
+                    index += 1;
+                }
+            }
+            continue;
+        }
+        if bytes[index] == b'\''
+            && let Some(consumed) = char_literal_len(bytes, index)
+        {
+            index += consumed;
+            continue;
+        }
+        code.push(bytes[index] as char);
+        index += 1;
+    }
+    code
+}
+
+#[cfg(test)]
 fn production_lines(text: &str) -> Vec<&str> {
     let lines: Vec<&str> = text.lines().collect();
     let mut production = Vec::new();
@@ -291,6 +360,31 @@ mod tests {
             "pub fn production() -> char { '{' }\n",
         );
         assert_eq!(panic_lines(sample), 0);
+    }
+
+    #[test]
+    fn panic_macros_are_counted_outside_tests() {
+        let sample = concat!(
+            "pub fn production() {\n",
+            "    if false { panic!(\"unreachable\"); }\n",
+            "}\n",
+            "#[cfg(test)]\n",
+            "mod tests {\n",
+            "    #[test]\n",
+            "    fn a_test() { panic!(\"test\"); }\n",
+            "}\n",
+        );
+        assert_eq!(panic_line_numbers(sample), vec![2]);
+    }
+
+    #[test]
+    fn panic_tokens_inside_string_literals_are_not_sites() {
+        let sample = concat!(
+            "pub const NEEDLES: [&str; 2] = [\".unwrap()\", \".expect(\"];\n",
+            "pub fn production() { let _ = \"panic!(\"; }\n",
+            "pub fn real(value: Option<u8>) -> u8 { value.unwrap() }\n",
+        );
+        assert_eq!(panic_line_numbers(sample), vec![3]);
     }
 
     #[test]

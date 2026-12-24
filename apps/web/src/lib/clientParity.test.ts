@@ -9,7 +9,7 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 
-import { ApiError, DEFAULT_PROFILE, call, callVoid, currentProfile, errorText, setProfile, uploadDataset } from "./api";
+import { ApiError, DEFAULT_PROFILE, call, callReadiness, callVoid, currentProfile, errorText, setProfile, uploadDataset } from "./api";
 import { downloadArtifact, sha256Hex } from "./artifacts";
 import { COMMANDS as GENERATED_COMMANDS, CONTRACT_HASH } from "./generated/contract";
 import type { CommandSpec } from "./generated/contract";
@@ -105,7 +105,7 @@ async function browserView(fixture: ApiFixture): Promise<View> {
   setProfile(fixture.profile);
 
   const commands = GENERATED_COMMANDS.map((item) => item.name);
-  const health = await call<HealthReport>("/health");
+  const health = await callReadiness<HealthReport>("/ready");
   const datasets = await call<DatasetSummary[]>("/catalog/datasets");
   const dataset = await call<DatasetRecord>(`/catalog/datasets/${fixture.dataset_id}`);
   const configs = await call<ConfigSummary[]>("/catalog/configs");
@@ -371,7 +371,7 @@ describe("client parity", () => {
     expect(difference(view, EXPECTED)).toBeNull();
     expect(seen).toHaveLength(51);
     expect(seen.map((request) => request.path)).toEqual([
-      "/health",
+      "/ready",
       "/catalog/datasets",
       `/catalog/datasets/${API.dataset_id}`,
       "/catalog/configs",

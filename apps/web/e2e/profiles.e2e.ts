@@ -67,7 +67,7 @@ async function mockApi(page: Page, mock: Mock): Promise<void> {
         },
       });
     }
-    if (path === "/health") {
+    if (path === "/health" || path === "/ready") {
       return route.fulfill({
         json: {
           v: "quantrule.api/v1",

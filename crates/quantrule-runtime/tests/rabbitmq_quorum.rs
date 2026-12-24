@@ -56,6 +56,18 @@ async fn run(publish_url: &str, consume_url: &str, names: &QueueNames) -> Result
     let publisher = RabbitQueue::connect(publish_url, names.clone())
         .await
         .map_err(|error| format!("publisher connect: {error}"))?;
+    // A passive declare of a missing queue errors on its short-lived probe
+    // channel; the shared publisher channel and connection must stay healthy.
+    assert!(
+        publisher
+            .depth(&format!("quantrule-missing-{}", names.generation()))
+            .await
+            .is_err(),
+        "the missing queue probe should report an error"
+    );
+    publisher
+        .check()
+        .map_err(|error| format!("publisher check after depth error: {error}"))?;
     let payload = br#"{"run_id":"sha256:quorum-integration"}"#.to_vec();
     publisher
         .publish(ROUTING_REQUESTED, payload.clone())

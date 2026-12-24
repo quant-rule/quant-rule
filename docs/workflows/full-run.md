@@ -156,14 +156,17 @@ reference (`sha256:7b52e4c9…` / `sha256:f018e7df…`). The change is explained
 two deliberate coupled-output changes after that reference: `4e3bdcf9`
 (line@date identity and model families) and `c5756a97` (opening-range signals
 promoted into the coupled model), plus the 2026-12-24 audit-remediation model,
-research, and execution contract corrections. The `verify-mini` data version is
-unchanged; both replica pairs still produce one digest each. Human acceptance of
+research, and execution contract corrections. The `model:price-core@2026-12-24`
+edition freeze and v3 config-bundle rendering leave both canonical digests
+unchanged. The `verify-mini` data version is unchanged; both replica pairs still
+produce one digest each. Human acceptance of
 this updated reference remains required during remediation plan review.
 
-Baselines are profile-scoped. The `default` profile carries the three seeded
-model baselines; a fresh run profile legitimately has none. Record both the
-active profile's registry and the default reference. Do not seed a fresh profile
-to make its count match the default.
+Baselines are profile-scoped. The `default` profile carries five seeded model
+baselines: three historical seeds, superseded `MODEL-2026-12-15-01`, and the
+current accepted `MODEL-2026-12-24-01`; a fresh run profile legitimately has none. Record both
+the active profile's registry and the default reference. Do not seed a fresh
+profile to make its count match the default.
 
 ## 8. Verification checklist
 
@@ -200,7 +203,7 @@ without evidence is not a pass.
 | P20 | Coupled | Promoted run | Succeeded with the same canonical digest |
 | P21 | Coupled | Artifact hashes | Every artifact verifies |
 | P22 | Coupled | Large fetch | A named artifact larger than 10 MB downloads and verifies |
-| P23 | Improvement | Registry snapshot | The active profile's registry is recorded; the default profile's three seeded model baselines are the reference; a fresh profile's 0 is not a failure |
+| P23 | Improvement | Registry snapshot | The active profile's registry is recorded; the default profile's five seeded model baselines (three historical, superseded `MODEL-2026-12-15-01`, and `MODEL-2026-12-24-01`) are the reference; a fresh profile's 0 is not a failure |
 | P24 | Improvement | One-cell control | `research validate` passes before create |
 | P25 | End to end | v4 verify | Two configs produce the expected digest |
 | P26 | End to end | v5 verify | Two configs produce the expected digest |

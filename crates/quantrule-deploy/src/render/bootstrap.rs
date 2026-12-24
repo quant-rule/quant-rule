@@ -9,6 +9,7 @@ use crate::descriptor::v3::{Descriptor, IngressTls, Profile};
 use crate::validate::secrets::scope;
 
 use super::ingress::{TRAEFIK_CONFIG, TRAEFIK_DYNAMIC_CONFIG};
+use super::swarm::CONFIG_BUNDLE_CONFIG;
 use super::{APP_SERVICES, app_image, pinned, shell_quote, stack_name};
 
 /// One host labelled by the bootstrap script.
@@ -93,6 +94,9 @@ pub(super) fn bootstrap_script(descriptor: &Descriptor) -> String {
          create_object config quantrule_queue_ca pki/queue-ca.crt\n\
          create_object config quantrule_object_store_ca pki/object-store-ca.crt\n",
     );
+    config_creates.push_str(&format!(
+        "create_object config {CONFIG_BUNDLE_CONFIG} config-bundle.tar\n"
+    ));
     config_creates.push_str(&format!(
         "create_object config {TRAEFIK_CONFIG} quantrule_traefik.yml\n"
     ));

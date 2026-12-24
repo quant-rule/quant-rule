@@ -170,7 +170,7 @@ async function shell(route: Route): Promise<boolean> {
     });
     return true;
   }
-  if (path === "/health") {
+  if (path === "/health" || path === "/ready") {
     await route.fulfill({
       json: {
         v: "quantrule.api/v1",
@@ -245,6 +245,57 @@ async function mockDetail(
           message: null,
           config_hash: CONFIG,
         }],
+      });
+    }
+    if (path === `/runs/${RUN}/analysis`) {
+      return route.fulfill({
+        json: {
+          schema: "quantrule.analysis/v1",
+          run_id: RUN,
+          status: "succeeded",
+          available: false,
+          note: "no_trades",
+          source_digest: null,
+          sources: [],
+          period: { from: null, to: null, days: 0, observations: 0 },
+          assumptions: {
+            risk_free_rate: 0,
+            confidence: 0.95,
+            bootstrap_resamples: 5000,
+            monte_carlo_paths: 0,
+            seed: 0,
+            periods_per_year: null,
+            benchmark_basis: "none",
+            regime_rule: "none",
+          },
+          metrics: [],
+          checks: [],
+          monthly_returns: [],
+          yearly_returns: [],
+          regimes: [],
+        },
+      });
+    }
+    if (path === `/catalog/configs/cfg_abc`) {
+      return route.fulfill({
+        json: {
+          summary: {
+            config_id: "cfg_abc",
+            name: "run",
+            origin: "repository",
+            valid: true,
+            message: null,
+            config_hash: CONFIG,
+          },
+          created_at: "2026-11-13T12:00:00Z",
+          run: null,
+          data: null,
+          model: null,
+          execution: null,
+          portfolio: null,
+          strategy: null,
+          references: [],
+        },
       });
     }
     if (path === `/runs/${RUN}/annotations`) {

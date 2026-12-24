@@ -474,6 +474,52 @@ mod tests {
     }
 
     #[test]
+    fn level_high_activity_limited_progress_test_row_contract() {
+        use crate::readings::ReadingSeries;
+
+        fn run(len: usize) -> Vec<crate::events::EventRecord> {
+            let candles = flat_candles(len);
+            let mut readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+            readings.atr14 = ReadingSeries::new(vec![Some(1.0); len]);
+            let mut extended = ExtendedReadings::empty(len);
+            extended.high_activity_limited_progress_flag = ReadingSeries::new(vec![Some(1.0); len]);
+            extended.high_activity_limited_progress_direction =
+                ReadingSeries::new(vec![Some(1.0); len]);
+            extended.vwap = ReadingSeries::new(vec![Some(100.0); len]);
+            let config = ExtendedEventConfig::from_secs(3_600).expect("timeframe");
+            let mut events = Vec::new();
+            compute(&candles, &readings, &extended, &config, &mut events);
+            events
+                .into_iter()
+                .filter(|event| {
+                    event.event_code == codes::LEVEL_HIGH_ACTIVITY_LIMITED_PROGRESS_TEST
+                })
+                .collect()
+        }
+
+        let full = run(3);
+        let event = *full.first().expect("the observation test event");
+        assert_eq!(event.event_type, EventType::Level);
+        assert_eq!(event.event_subtype_code, 1);
+        assert_eq!(event.source_code, 72);
+        assert_eq!(event.direction_code, 0);
+        assert_eq!(event.occurred_bar_index, 0);
+        assert_eq!(event.available_bar_index, 0);
+        assert_eq!(event.primary_value, Some(1.0));
+        assert_eq!(event.reference_value, Some(100.0));
+        assert_eq!(full, run(3), "the observation test event is deterministic");
+        for cutoff in [1, 2] {
+            let prefix = run(cutoff);
+            let expected: Vec<_> = full
+                .iter()
+                .filter(|event| event.available_bar_index < cutoff)
+                .copied()
+                .collect();
+            assert_eq!(prefix, expected, "the prefix changed at {cutoff}");
+        }
+    }
+
+    #[test]
     fn high_activity_resolution_requires_positive_finite_atr() {
         use crate::readings::ReadingSeries;
         let candles = flat_candles(5);

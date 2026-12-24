@@ -83,7 +83,7 @@ services:
       - ${QR_CONFIG_HOST_DIR:-../../config}:/srv/config:ro
       - ./env/pki:/run/pki:ro
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://$${QR_BIND_IP}:$${QR_BIND_PORT}/health | grep -q '\"state\":\"healthy\"'"]
+      test: ["CMD-SHELL", "qr-gateway --healthcheck \"http://$${QR_BIND_IP}:$${QR_BIND_PORT}/health\" '\"state\":\"healthy\"'"]
       interval: 10s
       timeout: 5s
       retries: 6
@@ -111,7 +111,7 @@ services:
       evidence-migrate:
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://$${QR_BIND_IP}:$${QR_BIND_PORT}/health | grep -q '\"state\":\"healthy\"'"]
+      test: ["CMD-SHELL", "qr-gateway --healthcheck \"http://$${QR_BIND_IP}:$${QR_BIND_PORT}/health\" '\"state\":\"healthy\"'"]
       interval: 10s
       timeout: 5s
       retries: 6
@@ -138,7 +138,7 @@ services:
       simulation-migrate:
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://$${QR_BIND_IP}:$${QR_BIND_PORT}/health | grep -q '\"state\":\"healthy\"'"]
+      test: ["CMD-SHELL", "qr-gateway --healthcheck \"http://$${QR_BIND_IP}:$${QR_BIND_PORT}/health\" '\"state\":\"healthy\"'"]
       interval: 10s
       timeout: 5s
       retries: 6

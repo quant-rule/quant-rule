@@ -384,7 +384,11 @@
       />
     </section>
 
-    <SimulationMetaPanel {simId} onJump={(targetChart, bar) => void jumpTo(targetChart, bar)} />
+    <SimulationMetaPanel
+      {simId}
+      revision={view.marksRevision}
+      onJump={(targetChart, bar) => void jumpTo(targetChart, bar)}
+    />
 
     <SimulationCheckPanel {simId} />
 

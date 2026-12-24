@@ -209,7 +209,10 @@ pub(super) fn longest_underwater(equity: &[EquityPoint]) -> Option<f64> {
         }
     }
     if let Some(start) = start {
-        longest = longest.max(last.date - start);
+        // Open-ended: every date in the run (including the last) is underwater,
+        // so the duration is inclusive of the last date, matching the closed
+        // branch where the recovery date is the exclusive end.
+        longest = longest.max(last.date - start + 86_400);
     }
     (last.date >= first.date).then_some(longest as f64 / 86_400.0)
 }

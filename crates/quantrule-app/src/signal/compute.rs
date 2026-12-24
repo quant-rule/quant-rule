@@ -91,7 +91,9 @@ pub fn compute(request: &SignalComputeRequest<'_>) -> Result<SignalArtifact, Sig
             .ok_or(SignalError::MissingBar { bar_index: row.bar })?;
         rows.push(machine.step(position, row, contiguous, &input)?);
     }
-    let (period_from, period_to) = period(request.bundle, bars);
+    let interval = i64::try_from(execution).unwrap_or(i64::MAX);
+    let convention = request.bundle.timestamp_convention();
+    let (period_from, period_to) = period(request.bundle, bars, convention, interval);
     Ok(SignalArtifact::new(
         request.pack.id().clone(),
         request.model_artifact_id.clone(),
@@ -105,17 +107,23 @@ pub fn compute(request: &SignalComputeRequest<'_>) -> Result<SignalArtifact, Sig
 
 /// The artifact period: the model's requested period when it is recorded, and
 /// the execution series' first and last UTC dates otherwise.
-fn period(bundle: &ModelBundle, bars: &[BarRow]) -> (String, String) {
+fn period(
+    bundle: &ModelBundle,
+    bars: &[BarRow],
+    convention: quantrule_data::TimestampConvention,
+    interval: i64,
+) -> (String, String) {
+    let start = |row: &BarRow| convention.bar_start(row.timestamp, interval);
     let from = bundle
         .period_from
         .clone()
         .filter(|value| !value.is_empty())
-        .unwrap_or_else(|| date(bars.first().map_or(0, |row| row.timestamp)));
+        .unwrap_or_else(|| date(bars.first().map_or(0, start)));
     let to = bundle
         .period_to
         .clone()
         .filter(|value| !value.is_empty())
-        .unwrap_or_else(|| date(bars.last().map_or(0, |row| row.timestamp)));
+        .unwrap_or_else(|| date(bars.last().map_or(0, start)));
     (from, to)
 }
 

@@ -38,6 +38,12 @@ pub const DATABASE_CA_CONFIG: &str = "quantrule_database_ca";
 pub const QUEUE_CA_CONFIG: &str = "quantrule_queue_ca";
 /// The external config name for the object-store CA.
 pub const OBJECT_STORE_CA_CONFIG: &str = "quantrule_object_store_ca";
+/// The external config name for the repository config bundle.
+pub const CONFIG_BUNDLE_CONFIG: &str = "quantrule_config_bundle";
+/// The in-container path of the repository config bundle.
+pub const CONFIG_BUNDLE_PATH: &str = "/run/quantrule/config-bundle.tar";
+/// The in-container directory the entrypoint unpacks the config bundle into.
+pub const CONFIG_ROOT_PATH: &str = "/srv/config";
 
 /// Write the Swarm stack, its bootstrap script, and the ordered job scripts.
 pub fn render(
@@ -48,6 +54,13 @@ pub fn render(
     let stack = stack_yaml(descriptor)?;
     let path = out.join("stack.yaml");
     write_public(&path, stack.as_bytes())?;
+    written.push(path);
+
+    let path = out.join("config-bundle.tar");
+    write_public(
+        &path,
+        include_bytes!(concat!(env!("OUT_DIR"), "/config_bundle.tar")),
+    )?;
     written.push(path);
 
     let bootstrap = super::bootstrap::bootstrap_script(descriptor);
@@ -100,6 +113,7 @@ pub fn stack_yaml(descriptor: &Descriptor) -> Result<String, Error> {
         DATABASE_CA_CONFIG,
         QUEUE_CA_CONFIG,
         OBJECT_STORE_CA_CONFIG,
+        CONFIG_BUNDLE_CONFIG,
         TRAEFIK_CONFIG,
         TRAEFIK_DYNAMIC_CONFIG,
     ] {
@@ -245,8 +259,12 @@ fn service_plan(
                 .push(config(DATABASE_CA_CONFIG, DATABASE_CA_PATH));
         }
         "data" => {
+            // Swarm configs mount single files; the repository config tree is
+            // rendered as one read-only bundle and unpacked by the entrypoint.
             plan.env
-                .insert("QR_CONFIG_ROOT".to_owned(), "/srv/config".to_owned());
+                .insert("QR_CONFIG_ROOT".to_owned(), CONFIG_ROOT_PATH.to_owned());
+            plan.env
+                .insert("QR_CONFIG_BUNDLE".to_owned(), CONFIG_BUNDLE_PATH.to_owned());
             plan.env.insert(
                 "QR_DATABASE_URL_FILE".to_owned(),
                 container_secret("data_database_url"),
@@ -262,6 +280,8 @@ fn service_plan(
                 .push(config(DATABASE_CA_CONFIG, DATABASE_CA_PATH));
             plan.configs
                 .push(config(OBJECT_STORE_CA_CONFIG, OBJECT_STORE_CA_PATH));
+            plan.configs
+                .push(config(CONFIG_BUNDLE_CONFIG, CONFIG_BUNDLE_PATH));
         }
         "model" => {
             plan.env
@@ -767,6 +787,30 @@ mod tests {
         assert!(text.contains("max_replicas_per_node: 1"), "{text}");
         assert!(text.contains("network_encrypted: true"), "{text}");
         assert!(text.contains("network_attachable: true"), "{text}");
+    }
+
+    #[test]
+    fn the_data_service_mounts_the_repository_config_bundle() {
+        let text = stack_yaml(&descriptor()).expect("stack");
+        assert!(text.contains(CONFIG_BUNDLE_CONFIG), "{text}");
+        let data = text.find("\n  data:\n").expect("data");
+        let model = text.find("\n  model:\n").expect("model");
+        let block = &text[data..model];
+        assert!(block.contains("QR_CONFIG_ROOT"), "{block}");
+        assert!(block.contains("/srv/config"), "{block}");
+        assert!(block.contains("QR_CONFIG_BUNDLE"), "{block}");
+        assert!(block.contains(CONFIG_BUNDLE_PATH), "{block}");
+        assert!(block.contains(CONFIG_BUNDLE_CONFIG), "{block}");
+        assert!(block.contains("quantrule_database_ca"), "{block}");
+        assert!(block.contains("quantrule_object_store_ca"), "{block}");
+    }
+
+    #[test]
+    fn the_embedded_config_bundle_is_a_deterministic_ustar() {
+        let bundle = include_bytes!(concat!(env!("OUT_DIR"), "/config_bundle.tar"));
+        assert!(bundle.len() > 1024);
+        assert_eq!(&bundle[257..263], b"ustar\0");
+        assert!(String::from_utf8_lossy(bundle).contains("examples/verify-mini/run.json"));
     }
 
     #[test]

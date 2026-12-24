@@ -13,8 +13,11 @@
     ChartMark,
     ChartSeries,
   } from "./chart/types";
+  import ConfirmDialog from "./ConfirmDialog.svelte";
+  import { saveDownload } from "./download";
   import { formatDecimal, formatTimestamp } from "./format";
   import { jsonValue } from "./recordView";
+  import { requireCommand } from "./screens";
   import { fetchChartSvg } from "./simulation";
   import SimulationCandleTable from "./SimulationCandleTable.svelte";
   import SimulationChartLegend from "./SimulationChartLegend.svelte";
@@ -64,6 +67,8 @@
     onApplyWindow,
   }: Props = $props();
 
+  const unmarkSpec = requireCommand("simulation.unmark");
+  let pendingUndo = $state<ChartMark | null>(null);
   const visibleMarks = $derived(
     marks.filter((mark) => mark.chart === series.chart),
   );
@@ -203,12 +208,7 @@
         contextBars: series.context_bars,
         origin,
       });
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = svgFilename(simulationId, series.chart);
-      anchor.click();
-      URL.revokeObjectURL(url);
+      saveDownload(blob, svgFilename(simulationId, series.chart));
     } catch (failure) {
       downloadError = errorText(failure);
     } finally {
@@ -335,8 +335,23 @@
     }
     if (event.key === "z" || event.key === "Z") {
       event.preventDefault();
-      void markSession.undo();
+      requestUndo();
     }
+  }
+
+  function requestUndo(): void {
+    if (markSession.busy || !markSession.canUnmark) {
+      return;
+    }
+    const mark = markSession.undoable;
+    if (mark !== null) {
+      pendingUndo = mark;
+    }
+  }
+
+  async function confirmUndo(): Promise<void> {
+    pendingUndo = null;
+    await markSession.undo();
   }
 
   function onMarkerKeyDown(event: KeyboardEvent, bar: number): void {
@@ -406,7 +421,7 @@
     </button>
     <span hidden data-option="stdout">The browser download is the shell's --stdout equivalent.</span>
     <button
-      onclick={() => void markSession.undo()}
+      onclick={requestUndo}
       disabled={markSession.busy || !markSession.canUnmark || markSession.undoable === null}
       data-testid="mark-undo"
     >
@@ -516,6 +531,25 @@
     </p>
   {/if}
   <SimulationCandleTable {series} />
+
+  <ConfirmDialog
+    open={pendingUndo !== null}
+    title="Delete this mark?"
+    message={pendingUndo === null
+      ? ""
+      : `Delete ${pendingUndo.mark_id} from window ${pendingUndo.chart}, bar ${pendingUndo.bar}? The server removes the record; this cannot be undone.`}
+    confirmLabel="Confirm"
+    busy={markSession.busy}
+    error={markSession.error}
+    command={unmarkSpec}
+    previewValues={{
+      sim_id: simulationId,
+      mark_id: pendingUndo?.mark_id ?? "",
+    }}
+    onConfirm={() => void confirmUndo()}
+    onCancel={() => (pendingUndo = null)}
+    testId="sim-mark-undo-confirm"
+  />
 </div>
 
 <style>

@@ -172,6 +172,48 @@
     offset = 0;
   });
 
+  let seenRouteQuery = route().query.toString();
+  $effect(() => {
+    const query = route().query;
+    const key = query.toString();
+    if (key === seenRouteQuery) {
+      return;
+    }
+    seenRouteQuery = key;
+    if (route().section !== "runs") {
+      return;
+    }
+    const parsed = readTableState(query, {
+      sort: "submitted_at",
+      pageSize: 50,
+      columns: ALL_COLUMNS,
+    });
+    const status = query.get("status") as RunState | null;
+    const nextFilters: FormValues =
+      status === null
+        ? { limit: String(parsed.pageSize) }
+        : { status, limit: String(parsed.pageSize) };
+    const changed =
+      JSON.stringify(nextFilters) !== JSON.stringify(filters) ||
+      parsed.sort.field !== sort.field ||
+      parsed.sort.direction !== sort.direction ||
+      parsed.pageSize !== pageSize ||
+      parsed.offset !== offset ||
+      parsed.columns.join(",") !== visible.join(",");
+    if (!changed) {
+      return;
+    }
+    filters = nextFilters;
+    sort = parsed.sort;
+    pageSize = parsed.pageSize;
+    offset = parsed.offset;
+    visible = [...parsed.columns];
+    setFilters({
+      ...(status === null ? {} : { status }),
+      limit: parsed.pageSize,
+    });
+  });
+
   function syncUrl(): void {
     const status = optionText(listSpec, filters, "status");
     const next = writeTableState(route().query, {

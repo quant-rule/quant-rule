@@ -8,7 +8,7 @@ mod common;
 
 use std::net::SocketAddr;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::time::Duration;
 
 use axum::body::Body;
@@ -74,17 +74,25 @@ struct FakeUpstream {
     comparison_missing: bool,
     simulation_missing: bool,
     non_pdf: bool,
+    non_pdf_once: Option<Arc<AtomicBool>>,
+    compare_barrier: Option<Arc<tokio::sync::Barrier>>,
     hits: Arc<AtomicUsize>,
+    pdf_hits: Arc<AtomicUsize>,
 }
 
 async fn evidence(State(fake): State<FakeUpstream>, uri: Uri) -> Response {
     fake.hits.fetch_add(1, Ordering::SeqCst);
     let path = uri.path();
     if path.ends_with("/comparison.pdf") {
+        fake.pdf_hits.fetch_add(1, Ordering::SeqCst);
         if fake.comparison_missing {
             return StatusCode::NOT_FOUND.into_response();
         }
-        let bytes: &[u8] = if fake.non_pdf {
+        let once_bad = fake
+            .non_pdf_once
+            .as_ref()
+            .is_some_and(|flag| flag.swap(false, Ordering::SeqCst));
+        let bytes: &[u8] = if fake.non_pdf || once_bad {
             b"not a pdf"
         } else {
             PDF_BYTES
@@ -96,6 +104,9 @@ async fn evidence(State(fake): State<FakeUpstream>, uri: Uri) -> Response {
             .into_response();
     }
     if path.ends_with("/compare") {
+        if let Some(barrier) = &fake.compare_barrier {
+            barrier.wait().await;
+        }
         if fake.comparison_missing {
             return StatusCode::NOT_FOUND.into_response();
         }
@@ -130,10 +141,15 @@ async fn simulation(State(fake): State<FakeUpstream>, uri: Uri) -> Response {
     fake.hits.fetch_add(1, Ordering::SeqCst);
     let path = uri.path();
     if path.ends_with("/review.pdf") {
+        fake.pdf_hits.fetch_add(1, Ordering::SeqCst);
         if fake.simulation_missing {
             return StatusCode::NOT_FOUND.into_response();
         }
-        let bytes: &[u8] = if fake.non_pdf {
+        let once_bad = fake
+            .non_pdf_once
+            .as_ref()
+            .is_some_and(|flag| flag.swap(false, Ordering::SeqCst));
+        let bytes: &[u8] = if fake.non_pdf || once_bad {
             b"not a pdf"
         } else {
             PDF_BYTES
@@ -719,8 +735,90 @@ async fn preview_and_send_share_mail_ownership_and_planner_checks() {
             .count_recent_emails("user-1", "report", "1970-01-01T00:00:00Z", None)
             .await
             .expect("count"),
-        0,
-        "a failed plan never claims an email"
+        1,
+        "a failed plan records a failed claim"
+    );
+    assert!(
+        !fixture
+            .store
+            .email_accepted("user-1", "report", "research_comparison:MODEL-1:-")
+            .await
+            .expect("accepted"),
+        "a failed claim is not accepted"
+    );
+}
+
+#[tokio::test]
+async fn a_failed_document_build_records_failure_and_retries_once() {
+    let fake = FakeUpstream {
+        non_pdf_once: Some(Arc::new(AtomicBool::new(true))),
+        ..FakeUpstream::default()
+    };
+    let mailer = Arc::new(MemoryMailer::default());
+    let fixture = build(true, "user-1", Some(mailer.clone()), fake).await;
+    let path = "/api/v1/research/runs/MODEL-1/email";
+    let (status, body) = send_request(fixture.state.clone(), Some(TOKEN), "alice", path).await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{body}");
+    assert_eq!(body["error"]["code"], "service.unavailable");
+    assert_eq!(mailer.messages().len(), 0);
+    assert_eq!(
+        fixture
+            .store
+            .count_recent_emails("user-1", "report", "1970-01-01T00:00:00Z", None)
+            .await
+            .expect("count"),
+        1
+    );
+    let (status, sent) = send_request(fixture.state.clone(), Some(TOKEN), "alice", path).await;
+    assert_eq!(status, StatusCode::OK, "{sent}");
+    assert_eq!(sent["sent"], true);
+    assert_eq!(mailer.messages().len(), 1);
+    assert_eq!(
+        fixture
+            .store
+            .count_recent_emails("user-1", "report", "1970-01-01T00:00:00Z", None)
+            .await
+            .expect("count"),
+        1,
+        "a retry reclaims the failed claim"
+    );
+}
+
+#[tokio::test]
+async fn concurrent_document_sends_build_the_pdf_once() {
+    let barrier = Arc::new(tokio::sync::Barrier::new(2));
+    let fake = FakeUpstream {
+        compare_barrier: Some(Arc::clone(&barrier)),
+        ..FakeUpstream::default()
+    };
+    let pdf_hits = Arc::clone(&fake.pdf_hits);
+    let mailer = Arc::new(MemoryMailer::default());
+    let fixture = build(true, "user-1", Some(mailer.clone()), fake).await;
+    let path = "/api/v1/research/runs/MODEL-1/email";
+    let first_state = fixture.state.clone();
+    let second_state = fixture.state.clone();
+    let (first, second) = tokio::join!(
+        send_request(first_state, Some(TOKEN), "alice", path),
+        send_request(second_state, Some(TOKEN), "alice", path)
+    );
+    assert_eq!(first.0, StatusCode::OK, "{}", first.1);
+    assert_eq!(second.0, StatusCode::OK, "{}", second.1);
+    let sent = [first.1["sent"].as_bool(), second.1["sent"].as_bool()];
+    assert_eq!(
+        sent.iter().filter(|value| **value == Some(true)).count(),
+        1,
+        "{sent:?}"
+    );
+    assert_eq!(
+        sent.iter().filter(|value| **value == Some(false)).count(),
+        1,
+        "{sent:?}"
+    );
+    assert_eq!(mailer.messages().len(), 1);
+    assert_eq!(
+        pdf_hits.load(Ordering::SeqCst),
+        1,
+        "a concurrent duplicate must not build the PDF twice"
     );
 }
 

@@ -37,88 +37,75 @@ pub(super) fn invocations(
 }
 
 pub(super) fn contains_invocation(block: &str, command: &str) -> bool {
-    let tokens: Vec<&str> = command.split_whitespace().collect();
-    let needle = "quantrule";
-    let mut search = 0;
-    while let Some(index) = block[search..].find(needle) {
-        let absolute = search + index;
-        let before = block[..absolute].chars().next_back();
-        if before.is_some_and(|ch| ch.is_alphanumeric() || ch == '_' || ch == '-') {
-            search = absolute + needle.len();
-            continue;
-        }
-        let mut rest = &block[absolute + needle.len()..];
-        let Some(trimmed) = strip_whitespace(rest) else {
-            search = absolute + needle.len();
-            continue;
-        };
-        if trimmed.len() == rest.len() {
-            search = absolute + needle.len();
-            continue;
-        }
-        rest = trimmed;
-        let mut matched = true;
-        for (position, token) in tokens.iter().enumerate() {
-            if !rest.starts_with(token) {
-                matched = false;
-                break;
-            }
-            rest = &rest[token.len()..];
-            let after = if position + 1 == tokens.len() {
-                rest.is_empty() || rest.chars().next().is_some_and(|ch| ch.is_whitespace())
-            } else {
-                let Some(next) = strip_whitespace(rest) else {
-                    matched = false;
-                    break;
-                };
-                if next.len() == rest.len() {
-                    matched = false;
-                    break;
-                }
-                rest = next;
-                true
-            };
-            if !after {
-                matched = false;
-                break;
-            }
-        }
-        if matched {
-            return true;
-        }
-        search = absolute + needle.len();
-    }
-    false
+    let expected: Vec<&str> = command.split_whitespace().collect();
+    block.lines().filter_map(command_tail).any(|tail| {
+        let stripped = strip_leading_globals(&tail);
+        let words: Vec<&str> = stripped.split_whitespace().collect();
+        words.starts_with(&expected)
+    })
 }
 
 pub(super) fn invocations_text(block: &str) -> Vec<String> {
-    let mut found = Vec::new();
+    block
+        .lines()
+        .filter_map(command_tail)
+        .map(|tail| strip_leading_globals(&tail))
+        .filter(|tail| !tail.is_empty())
+        .collect()
+}
+
+pub(super) fn strip_leading_globals(tail: &str) -> String {
+    let words: Vec<&str> = tail.split_whitespace().collect();
+    let mut cursor = 0;
+    while cursor < words.len() {
+        let word = words[cursor];
+        if matches!(word, "--profile" | "--token") {
+            cursor += 2;
+        } else if word.starts_with("--profile=")
+            || word.starts_with("--token=")
+            || matches!(word, "--json" | "--color" | "--plain")
+        {
+            cursor += 1;
+        } else {
+            break;
+        }
+    }
+    words[cursor.min(words.len())..].join(" ")
+}
+
+/// The command tail after a standalone `quantrule` (or `quantrule.exe`) token.
+pub(super) fn command_tail(line: &str) -> Option<String> {
     let needle = "quantrule";
     let mut search = 0;
-    while let Some(index) = block[search..].find(needle) {
+    while let Some(index) = line[search..].find(needle) {
         let absolute = search + index;
-        let before = block[..absolute].chars().next_back();
-        if before.is_some_and(|ch| ch.is_alphanumeric() || ch == '_' || ch == '-') {
+        let before = line[..absolute].chars().next_back();
+        let boundary =
+            before.is_none_or(|ch| ch.is_whitespace() || matches!(ch, '/' | '\\' | '$' | '>'));
+        if !boundary {
             search = absolute + needle.len();
             continue;
         }
-        let rest = &block[absolute + needle.len()..];
+        let mut end = absolute + needle.len();
+        if line[end..].starts_with(".exe") {
+            end += 4;
+        }
+        let rest = &line[end..];
         let Some(trimmed) = strip_whitespace(rest) else {
-            search = absolute + needle.len();
+            search = end;
             continue;
         };
         if trimmed.len() == rest.len() {
-            search = absolute + needle.len();
+            search = end;
             continue;
         }
-        let end = trimmed.find('\n').unwrap_or(trimmed.len());
-        let value = trimmed[..end].trim();
+        let value = trimmed.trim_end();
         if !value.is_empty() {
-            found.push(value.to_owned());
+            return Some(value.to_owned());
         }
-        search = absolute + needle.len();
+        search = end;
     }
-    found
+    None
 }
 
 fn strip_whitespace(text: &str) -> Option<&str> {

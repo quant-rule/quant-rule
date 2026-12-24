@@ -1,7 +1,7 @@
 {
   "schema": "quantrule.run/v4",
   "name": "verify-mini",
-  "model_id": "model:price-core@2026-12-13",
+  "model_id": "model:price-core@2026-12-24",
   "execution_id": "execution:next-open@2026-12-12",
   "portfolio_id": "portfolio:fixed-risk@2026-12-12",
   "data": "data.json",

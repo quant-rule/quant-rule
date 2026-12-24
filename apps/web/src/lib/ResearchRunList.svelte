@@ -94,6 +94,48 @@
     sortedRows.length === 0 ? 0 : Math.floor((sortedRows.length - 1) / listLimit) + 1,
   );
 
+  let seenRouteQuery = route().query.toString();
+  $effect(() => {
+    const query = route().query;
+    const key = query.toString();
+    if (key === seenRouteQuery) {
+      return;
+    }
+    seenRouteQuery = key;
+    if (route().section !== "research") {
+      return;
+    }
+    const parsed = readTableState(query, {
+      sort: "created_at",
+      pageSize: defaultLimit,
+      columns: ALL_COLUMNS,
+    });
+    const tier = (query.get("tier") as ImprovementTier | null) ?? "";
+    const state = (query.get("state") as "created" | "submitted" | "decided" | null) ?? "";
+    const changed =
+      tier !== tierFilter ||
+      state !== stateFilter ||
+      parsed.pageSize !== listLimit ||
+      parsed.sort.field !== sort.field ||
+      parsed.sort.direction !== sort.direction ||
+      parsed.offset !== offset ||
+      parsed.columns.join(",") !== visible.join(",");
+    if (!changed) {
+      return;
+    }
+    tierFilter = tier;
+    stateFilter = state;
+    listLimit = parsed.pageSize;
+    sort = parsed.sort;
+    offset = parsed.offset;
+    visible = [...parsed.columns];
+    void load({
+      ...(tier === "" ? {} : { tier }),
+      ...(state === "" ? {} : { state }),
+      limit: Math.max(1, Math.min(200, Number(listLimit) || 50)),
+    });
+  });
+
   onMount(() => {
     changeFilters();
   });

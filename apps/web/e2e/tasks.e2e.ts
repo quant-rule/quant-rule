@@ -125,7 +125,7 @@ const DETAIL = {
     { name: "evidence", state: "done", elapsed_ms: 120 },
   ],
   model_artifact_id: null,
-  provenance: { data_version: DATA, config_hash: CONFIG, model_version: "model:price-core@2026-12-13", image_digest: null },
+  provenance: { data_version: DATA, config_hash: CONFIG, model_version: "model:price-core@2026-12-24", image_digest: null },
   artifacts: [],
   digest: DIGEST,
   error: null,

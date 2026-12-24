@@ -40,6 +40,7 @@ pub const SECRET_VARIABLES: [(&str, &str); 8] = [
 /// deployment variable would be treated as a typo.
 const KNOWN_VARIABLES: &[&str] = &[
     "QR_AGENT_TOKEN_TTL_DAYS",
+    "QR_ALLOWED_HOSTS",
     "QR_AUTH_MODE",
     "QR_AUTH_PUBLIC_BIND",
     "QR_BACKTEST_CONCURRENCY",
@@ -52,6 +53,7 @@ const KNOWN_VARIABLES: &[&str] = &[
     "QR_CODE_PEPPER",
     "QR_CODE_PEPPER_FILE",
     "QR_CONFIG_ROOT",
+    "QR_CONTAINER_PUBLISHED_BIND",
     "QR_DATA_URL",
     "QR_DATABASE_OWNER_URL",
     "QR_DATABASE_OWNER_URL_FILE",

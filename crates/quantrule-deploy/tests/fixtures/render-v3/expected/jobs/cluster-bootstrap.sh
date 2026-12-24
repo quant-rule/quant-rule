@@ -45,14 +45,127 @@ docker run --rm -i --network "$OVERLAY" \
         chmod 600 "$PGPASSFILE"
         exec psql -v ON_ERROR_STOP=1 -q -f -
     ' <<'SQL'
-\set gateway_owner_password `sed -n 's|^[^:]*://[^:]*:\([^@]*\)@.*$|\1|p' /run/secrets/gateway_owner_database_url | tr -d '\n'`
-\set gateway_app_password `sed -n 's|^[^:]*://[^:]*:\([^@]*\)@.*$|\1|p' /run/secrets/gateway_database_url | tr -d '\n'`
-\set catalog_owner_password `sed -n 's|^[^:]*://[^:]*:\([^@]*\)@.*$|\1|p' /run/secrets/data_owner_database_url | tr -d '\n'`
-\set catalog_app_password `sed -n 's|^[^:]*://[^:]*:\([^@]*\)@.*$|\1|p' /run/secrets/data_database_url | tr -d '\n'`
-\set evidence_owner_password `sed -n 's|^[^:]*://[^:]*:\([^@]*\)@.*$|\1|p' /run/secrets/evidence_owner_database_url | tr -d '\n'`
-\set evidence_app_password `sed -n 's|^[^:]*://[^:]*:\([^@]*\)@.*$|\1|p' /run/secrets/evidence_database_url | tr -d '\n'`
-\set simulation_owner_password `sed -n 's|^[^:]*://[^:]*:\([^@]*\)@.*$|\1|p' /run/secrets/simulation_owner_database_url | tr -d '\n'`
-\set simulation_app_password `sed -n 's|^[^:]*://[^:]*:\([^@]*\)@.*$|\1|p' /run/secrets/simulation_database_url | tr -d '\n'`
+\set gateway_owner_password `LC_ALL=C awk '{
+    s=$0;
+    sub(/^[^:]*:\/\/[^:]*:/, "", s);
+    sub(/@.*$/, "", s);
+    hex="0123456789ABCDEF";
+    out="";
+    while (match(s, /%[0-9A-Fa-f][0-9A-Fa-f]/)) {
+        out = out substr(s, 1, RSTART - 1);
+        h1 = index(hex, toupper(substr(s, RSTART + 1, 1))) - 1;
+        h2 = index(hex, toupper(substr(s, RSTART + 2, 1))) - 1;
+        out = out sprintf("%c", h1 * 16 + h2);
+        s = substr(s, RSTART + 3);
+    }
+    printf "%s%s", out, s;
+}' /run/secrets/gateway_owner_database_url`
+\set gateway_password `LC_ALL=C awk '{
+    s=$0;
+    sub(/^[^:]*:\/\/[^:]*:/, "", s);
+    sub(/@.*$/, "", s);
+    hex="0123456789ABCDEF";
+    out="";
+    while (match(s, /%[0-9A-Fa-f][0-9A-Fa-f]/)) {
+        out = out substr(s, 1, RSTART - 1);
+        h1 = index(hex, toupper(substr(s, RSTART + 1, 1))) - 1;
+        h2 = index(hex, toupper(substr(s, RSTART + 2, 1))) - 1;
+        out = out sprintf("%c", h1 * 16 + h2);
+        s = substr(s, RSTART + 3);
+    }
+    printf "%s%s", out, s;
+}' /run/secrets/gateway_database_url`
+\set catalog_owner_password `LC_ALL=C awk '{
+    s=$0;
+    sub(/^[^:]*:\/\/[^:]*:/, "", s);
+    sub(/@.*$/, "", s);
+    hex="0123456789ABCDEF";
+    out="";
+    while (match(s, /%[0-9A-Fa-f][0-9A-Fa-f]/)) {
+        out = out substr(s, 1, RSTART - 1);
+        h1 = index(hex, toupper(substr(s, RSTART + 1, 1))) - 1;
+        h2 = index(hex, toupper(substr(s, RSTART + 2, 1))) - 1;
+        out = out sprintf("%c", h1 * 16 + h2);
+        s = substr(s, RSTART + 3);
+    }
+    printf "%s%s", out, s;
+}' /run/secrets/data_owner_database_url`
+\set catalog_password `LC_ALL=C awk '{
+    s=$0;
+    sub(/^[^:]*:\/\/[^:]*:/, "", s);
+    sub(/@.*$/, "", s);
+    hex="0123456789ABCDEF";
+    out="";
+    while (match(s, /%[0-9A-Fa-f][0-9A-Fa-f]/)) {
+        out = out substr(s, 1, RSTART - 1);
+        h1 = index(hex, toupper(substr(s, RSTART + 1, 1))) - 1;
+        h2 = index(hex, toupper(substr(s, RSTART + 2, 1))) - 1;
+        out = out sprintf("%c", h1 * 16 + h2);
+        s = substr(s, RSTART + 3);
+    }
+    printf "%s%s", out, s;
+}' /run/secrets/data_database_url`
+\set evidence_owner_password `LC_ALL=C awk '{
+    s=$0;
+    sub(/^[^:]*:\/\/[^:]*:/, "", s);
+    sub(/@.*$/, "", s);
+    hex="0123456789ABCDEF";
+    out="";
+    while (match(s, /%[0-9A-Fa-f][0-9A-Fa-f]/)) {
+        out = out substr(s, 1, RSTART - 1);
+        h1 = index(hex, toupper(substr(s, RSTART + 1, 1))) - 1;
+        h2 = index(hex, toupper(substr(s, RSTART + 2, 1))) - 1;
+        out = out sprintf("%c", h1 * 16 + h2);
+        s = substr(s, RSTART + 3);
+    }
+    printf "%s%s", out, s;
+}' /run/secrets/evidence_owner_database_url`
+\set evidence_password `LC_ALL=C awk '{
+    s=$0;
+    sub(/^[^:]*:\/\/[^:]*:/, "", s);
+    sub(/@.*$/, "", s);
+    hex="0123456789ABCDEF";
+    out="";
+    while (match(s, /%[0-9A-Fa-f][0-9A-Fa-f]/)) {
+        out = out substr(s, 1, RSTART - 1);
+        h1 = index(hex, toupper(substr(s, RSTART + 1, 1))) - 1;
+        h2 = index(hex, toupper(substr(s, RSTART + 2, 1))) - 1;
+        out = out sprintf("%c", h1 * 16 + h2);
+        s = substr(s, RSTART + 3);
+    }
+    printf "%s%s", out, s;
+}' /run/secrets/evidence_database_url`
+\set simulation_owner_password `LC_ALL=C awk '{
+    s=$0;
+    sub(/^[^:]*:\/\/[^:]*:/, "", s);
+    sub(/@.*$/, "", s);
+    hex="0123456789ABCDEF";
+    out="";
+    while (match(s, /%[0-9A-Fa-f][0-9A-Fa-f]/)) {
+        out = out substr(s, 1, RSTART - 1);
+        h1 = index(hex, toupper(substr(s, RSTART + 1, 1))) - 1;
+        h2 = index(hex, toupper(substr(s, RSTART + 2, 1))) - 1;
+        out = out sprintf("%c", h1 * 16 + h2);
+        s = substr(s, RSTART + 3);
+    }
+    printf "%s%s", out, s;
+}' /run/secrets/simulation_owner_database_url`
+\set simulation_password `LC_ALL=C awk '{
+    s=$0;
+    sub(/^[^:]*:\/\/[^:]*:/, "", s);
+    sub(/@.*$/, "", s);
+    hex="0123456789ABCDEF";
+    out="";
+    while (match(s, /%[0-9A-Fa-f][0-9A-Fa-f]/)) {
+        out = out substr(s, 1, RSTART - 1);
+        h1 = index(hex, toupper(substr(s, RSTART + 1, 1))) - 1;
+        h2 = index(hex, toupper(substr(s, RSTART + 2, 1))) - 1;
+        out = out sprintf("%c", h1 * 16 + h2);
+        s = substr(s, RSTART + 3);
+    }
+    printf "%s%s", out, s;
+}' /run/secrets/simulation_database_url`
+
 
 SELECT format('CREATE ROLE %I LOGIN', 'qr_gateway_owner')
 WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'qr_gateway_owner')

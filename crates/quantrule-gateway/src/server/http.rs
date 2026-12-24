@@ -25,13 +25,15 @@ use super::AppState;
 pub(crate) fn service_failure(error: ClientError) -> ApiFailure {
     match &error {
         ClientError::InvalidResponse { .. } | ClientError::InvalidBase { .. } => {
-            failure(ErrorCode::Internal, error.to_string())
+            failure(ErrorCode::Internal, error.public_message())
         }
         ClientError::Unreachable { .. }
         | ClientError::Timeout { .. }
         | ClientError::Unconfigured { .. }
         | ClientError::Interrupted { .. }
-        | ClientError::Status { .. } => failure(ErrorCode::ServiceUnavailable, error.to_string()),
+        | ClientError::Status { .. } => {
+            failure(ErrorCode::ServiceUnavailable, error.public_message())
+        }
     }
 }
 
@@ -78,7 +80,10 @@ pub(crate) async fn request_profile(
             ErrorCode::ProfileNotFound,
             format!("profile {profile} is unknown"),
         )),
-        Err(error) => Err(failure(ErrorCode::Internal, error.to_string())),
+        Err(_error) => Err(failure(
+            ErrorCode::Internal,
+            "the gateway could not complete the request",
+        )),
     }
 }
 

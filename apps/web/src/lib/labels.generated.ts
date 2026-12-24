@@ -493,3 +493,15 @@ export const INDICATORS: Readonly<Record<number, string>> = {
   86: "Calendar seasonality baseline",
   87: "Anchored price activity",
 };
+
+export function unknownCode(code: number): string {
+  return `unknown(${code})`;
+}
+
+export function codeLabel(
+  table: Readonly<Record<number, string>>,
+  code: number | null | undefined,
+): string {
+  if (code === null || code === undefined) return "—";
+  return table[code] ?? unknownCode(code);
+}

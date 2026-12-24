@@ -20,13 +20,15 @@ history is in Git and the pull requests.
 
 ### Added
 
+- Two-step passwordless email sign-in (email request, code/link confirmation) and the Account hub (account, sessions, agent access, notifications, research profiles).
 - Shared `quantrule.queue/v1` envelope encode/decode helpers; `route.not_found` in the client contract and regenerated client artifacts; independent model golden-policy, scoped-artifact, timestamp-convention, and regression tests; new architecture reference documents split from the HTTP API and command-surface contracts.
+- The v3 Swarm renderer packages the read-only repository `config/` tree as one deterministic `quantrule_config_bundle` config; the data entrypoint unpacks it to `/srv/config` so `config list` serves repository configs.
 
 ### Changed
 
-- Model contracts: DI short-series availability/causality, `volume_per_range` and `obv_slope` availability, MACD zero-cross warm-up, high-activity ATR/tolerance handling, explicit VWAP event precedence, scoped event ownership/dependency closure, Close timestamp convention in spec/sessions, and safe session configuration.
+- Model contracts: DI short-series availability/causality, `volume_per_range` and `obv_slope` availability, MACD zero-cross warm-up, high-activity ATR/tolerance handling, explicit VWAP event precedence, scoped event ownership/dependency closure, Close timestamp convention in spec/sessions, and safe session configuration; the corrected implementation is frozen as `model:price-core@2026-12-24` with registry `2026-12-24.1`, and `MODEL-2026-12-24-01` supersedes `MODEL-2026-12-15-01` after revalidation.
 - Strategy, execution, research, and simulation contracts: context measurement availability, intrabar excursion boundaries, research availability and split/cost validation, metric definitions, simulation check/meta/chart/review behavior, and the full-run reference digests with recorded cause.
-- Clients and docs: masthead sign-out failure handling, auth recovery with malformed local profiles, URL-backed profile tabs and ARIA/keyboard tabs, non-interactive stat tiles, shared exposure/percent formatting, corrected GUI/template/crate/command/baseline docs, and current full-run reference values.
+- Clients and docs: two-step passwordless email sign-in (email request, code/link confirmation) and the Account hub (account, sessions, agent access, notifications, research profiles); masthead sign-out failure handling, auth recovery with malformed local profiles, URL-backed profile tabs and ARIA/keyboard tabs, non-interactive stat tiles, shared exposure/percent formatting, corrected GUI/template/crate/command/baseline docs, and current full-run reference values.
 
 ### Fixed
 

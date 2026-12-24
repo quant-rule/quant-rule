@@ -10,6 +10,7 @@ mod common;
 
 use std::net::SocketAddr;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use axum::body::Body;
 use axum::extract::State;
@@ -103,6 +104,95 @@ async fn fake_service(service: &'static str) -> (SocketAddr, tokio::task::JoinHa
         axum::serve(listener, app).await.expect("health upstream");
     });
     (address, handle)
+}
+
+#[derive(Clone)]
+struct CountingReady {
+    service: &'static str,
+    calls: Arc<AtomicUsize>,
+}
+
+async fn counting_ready(
+    State(counting): State<CountingReady>,
+) -> (StatusCode, Json<serde_json::Value>) {
+    counting.calls.fetch_add(1, Ordering::SeqCst);
+    (
+        StatusCode::OK,
+        Json(serde_json::json!({
+            "v": "quantrule.api/v1",
+            "service": counting.service,
+            "state": "healthy",
+            "services": [],
+            "queue_depth": 0,
+            "workers": 0,
+            "image_digest": null
+        })),
+    )
+}
+
+async fn counting_health() -> Json<serde_json::Value> {
+    Json(serde_json::json!({
+        "v": "quantrule.api/v1",
+        "service": "data",
+        "state": "healthy",
+        "services": [],
+        "queue_depth": 0,
+        "workers": 0,
+        "image_digest": null
+    }))
+}
+
+async fn counting_service(
+    service: &'static str,
+) -> (SocketAddr, Arc<AtomicUsize>, tokio::task::JoinHandle<()>) {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let app = Router::new()
+        .route("/health", get(counting_health))
+        .route("/ready", get(counting_ready))
+        .with_state(CountingReady {
+            service,
+            calls: Arc::clone(&calls),
+        });
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("listener");
+    let address = listener.local_addr().expect("address");
+    let handle = tokio::spawn(async move {
+        axum::serve(listener, app).await.expect("counting upstream");
+    });
+    (address, calls, handle)
+}
+
+#[tokio::test]
+async fn a_ready_burst_coalesces_into_one_upstream_probe() {
+    let (data, data_calls, data_handle) = counting_service("data").await;
+    let (model, model_handle) = fake_service("model").await;
+    let (evidence, evidence_handle) = fake_service("evidence").await;
+    let (simulation, simulation_handle) = fake_service("simulation").await;
+    let state = ready_state([data, model, evidence, simulation]);
+    let mut tasks = Vec::new();
+    for _ in 0..8 {
+        let state = Arc::clone(&state);
+        tasks.push(tokio::spawn(async move {
+            router(state)
+                .oneshot(Request::get("/ready").body(Body::empty()).expect("request"))
+                .await
+                .expect("response")
+                .status()
+        }));
+    }
+    for task in tasks {
+        assert_eq!(task.await.expect("probe task"), StatusCode::OK);
+    }
+    assert_eq!(
+        data_calls.load(Ordering::SeqCst),
+        1,
+        "a burst of /ready requests must coalesce into one upstream probe"
+    );
+    data_handle.abort();
+    model_handle.abort();
+    evidence_handle.abort();
+    simulation_handle.abort();
 }
 
 async fn fake_draining_service(service: &'static str) -> (SocketAddr, tokio::task::JoinHandle<()>) {
@@ -573,7 +663,11 @@ async fn a_missing_profile_count_route_fails_the_list_visibly() {
     assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
     let text = String::from_utf8(body_bytes(response).await).expect("utf8");
     assert!(text.contains("service.unavailable"), "{text}");
-    assert!(text.contains("run count route"), "{text}");
+    assert!(
+        text.contains("the evidence service answered HTTP 404"),
+        "{text}"
+    );
+    assert!(!text.contains("run count route"), "{text}");
 }
 
 #[tokio::test]

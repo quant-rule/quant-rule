@@ -41,6 +41,7 @@ export interface SimulationRunView {
   seriesLoading: boolean;
   seriesError: string | null;
   marks: ChartMark[];
+  marksRevision: number;
   marksLoading: boolean;
   marksError: string | null;
   review: ReviewMatrix | null;
@@ -69,6 +70,7 @@ function initial(): SimulationRunView {
     seriesLoading: false,
     seriesError: null,
     marks: [],
+    marksRevision: 0,
     marksLoading: false,
     marksError: null,
     review: null,
@@ -129,7 +131,7 @@ export function locked(): boolean {
 
 /** Replace the mark list after the chart appended or removed one. */
 export function setMarks(marks: ChartMark[]): void {
-  current = { ...current, marks };
+  current = { ...current, marks, marksRevision: current.marksRevision + 1 };
 }
 
 /** Read the run, then its windows and marks. */
@@ -253,7 +255,11 @@ export async function loadMarks(simId: string, origin?: MarkOrigin): Promise<voi
   try {
     const next = await fetchMarks(simId, origin);
     if (request === marksRequest && isCurrent(simId, run)) {
-      current = { ...current, marks: next };
+      current = {
+        ...current,
+        marks: next,
+        marksRevision: current.marksRevision + 1,
+      };
     }
   } catch (error) {
     if (request === marksRequest && isCurrent(simId, run)) {

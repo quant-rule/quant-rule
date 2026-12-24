@@ -4,6 +4,7 @@
 //! one name-to-function map; `check --all` is the gate once every active checker
 //! has a port.
 
+pub mod adr_index;
 pub mod assessments;
 pub mod audit_backlog;
 pub mod board_permanence;
@@ -33,17 +34,20 @@ pub mod manual;
 pub mod markdown;
 pub mod model_contract_alignment;
 pub mod model_contracts;
+pub mod model_identity;
 pub mod partitions;
 pub mod port_parity;
 pub mod private_keys;
 pub mod programme_boundary;
 pub mod py_guard;
+pub mod reference_digests;
 pub mod registry;
 pub mod release_audit;
 pub mod releases;
 pub mod research_contracts;
 pub mod research_readiness;
 pub mod rust_tests;
+pub mod status_records;
 pub mod structure;
 pub mod terms;
 pub mod validation;
@@ -67,6 +71,10 @@ pub struct Checker {
 
 /// Every checker implemented in Rust so far.
 pub const CHECKERS: &[Checker] = &[
+    Checker {
+        name: "adr-index",
+        run: adr_index::check,
+    },
     Checker {
         name: "assessments",
         run: assessments::check,
@@ -180,6 +188,10 @@ pub const CHECKERS: &[Checker] = &[
         run: model_contracts::check,
     },
     Checker {
+        name: "model-identity",
+        run: model_identity::check,
+    },
+    Checker {
         name: "partitions",
         run: partitions::check,
     },
@@ -198,6 +210,14 @@ pub const CHECKERS: &[Checker] = &[
     Checker {
         name: "py-guard",
         run: py_guard::check,
+    },
+    Checker {
+        name: "reference-digests",
+        run: reference_digests::check,
+    },
+    Checker {
+        name: "status-records",
+        run: status_records::check,
     },
     Checker {
         name: "structure",
@@ -284,7 +304,7 @@ mod tests {
 
     #[test]
     fn the_registry_has_one_unique_name_per_checker() {
-        assert_eq!(CHECKERS.len(), 43);
+        assert_eq!(CHECKERS.len(), 47);
         let names: BTreeSet<_> = CHECKERS.iter().map(|checker| checker.name).collect();
         assert_eq!(names.len(), CHECKERS.len());
     }

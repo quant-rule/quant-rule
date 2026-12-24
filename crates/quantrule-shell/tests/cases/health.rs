@@ -18,6 +18,21 @@ fn health_prints_the_aggregate_and_sorted_services() {
     );
     let request = fixture.last_request();
     assert_eq!(request.method, "GET");
-    assert_eq!(request.path, "/health");
+    assert_eq!(request.path, "/ready");
     assert_eq!(request.header("x-quantrule-profile"), Some("default"));
+}
+
+#[test]
+fn health_renders_a_503_readiness_body_as_down() {
+    let fixture = Fixture::start();
+    fixture.set_readiness_down(true);
+    let output = fixture.run(&["health"]);
+    assert_success(&output);
+    let printed = body(&output);
+    assert!(printed.contains("state: down\n"), "{printed}");
+    assert!(
+        printed.contains("service data: down (connection refused)\n"),
+        "{printed}"
+    );
+    assert_eq!(fixture.last_request().path, "/ready");
 }

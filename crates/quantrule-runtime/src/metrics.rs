@@ -291,6 +291,20 @@ impl Metrics {
         self.inner.workers.store(workers, Ordering::Relaxed);
     }
 
+    /// The total depth of every declared queue observed by this process.
+    #[must_use]
+    pub fn queue_depth_total(&self) -> u64 {
+        lock(&self.inner.queue_depth)
+            .values()
+            .fold(0_u64, |total, depth| total.saturating_add(*depth))
+    }
+
+    /// The number of workers this process runs.
+    #[must_use]
+    pub fn workers(&self) -> u64 {
+        self.inner.workers.load(Ordering::Relaxed)
+    }
+
     /// Count one run outcome.
     pub fn record_run(&self, state: &str) {
         let mut runs = lock(&self.inner.runs);

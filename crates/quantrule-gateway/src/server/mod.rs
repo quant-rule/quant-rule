@@ -119,6 +119,14 @@ pub struct AppState {
     pub request_ids: RequestIds,
     /// The gateway's drain state, shared with `/ready` and the server.
     pub drain: Drain,
+    /// The coalesced readiness answer and the instant it was computed.
+    pub(crate) readiness: tokio::sync::Mutex<
+        Option<(
+            std::time::Instant,
+            axum::http::StatusCode,
+            quantrule_api::HealthReport,
+        )>,
+    >,
 }
 
 impl std::fmt::Debug for AppState {
@@ -221,6 +229,7 @@ impl AppState {
             metrics,
             request_ids,
             drain,
+            readiness: tokio::sync::Mutex::new(None),
         }
     }
 }

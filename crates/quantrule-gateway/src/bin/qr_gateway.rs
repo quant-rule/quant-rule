@@ -69,9 +69,16 @@ async fn main() -> Result<(), RuntimeError> {
     let bearer_configured = config.bearer_token.is_some() || config.bearer_token_file.is_some();
     let auth_config = AuthConfig::from_env(bearer_configured)?;
     // A container binds 0.0.0.0 and publishes a host loopback port. The
-    // Compose file declares that host bind; a direct binary has no container
-    // mapping and is checked against its real bind.
-    let public_bind = std::env::var("QR_AUTH_PUBLIC_BIND").unwrap_or_else(|_| config.bind.clone());
+    // Compose file declares that host bind and the container marker; a direct
+    // binary is checked against its real bind and cannot use the override.
+    let override_bind = std::env::var("QR_AUTH_PUBLIC_BIND").ok();
+    let container_published =
+        std::env::var("QR_CONTAINER_PUBLISHED_BIND").is_ok_and(|value| value == "1");
+    let public_bind = quantrule_gateway::config::resolve_public_bind(
+        &config.bind,
+        override_bind.as_deref(),
+        container_published,
+    )?;
     quantrule_gateway::config::validate_auth_bind(auth_config.mode, &public_bind)?;
     quantrule_gateway::config::validate_accounts_bind(
         auth_config.mode,

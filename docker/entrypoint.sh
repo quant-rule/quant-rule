@@ -82,6 +82,19 @@ if [ "$#" -eq 0 ]; then
     set -- qr-gateway
 fi
 
+if [ -n "${QR_CONFIG_BUNDLE:-}" ]; then
+    [ -f "$QR_CONFIG_BUNDLE" ] || fail "missing config bundle $QR_CONFIG_BUNDLE"
+    config_root="${QR_CONFIG_ROOT:-/srv/config}"
+    case "$config_root" in
+        /|"" ) fail "QR_CONFIG_ROOT must be a non-root absolute directory" ;;
+        /*) ;;
+        *) fail "QR_CONFIG_ROOT must be absolute" ;;
+    esac
+    command -v tar >/dev/null 2>&1 || fail "tar is required to unpack the config bundle"
+    mkdir -p "$config_root"
+    tar --no-same-owner --no-same-permissions -xf "$QR_CONFIG_BUNDLE" -C "$config_root"
+fi
+
 if [ "$(id -u)" -eq 0 ] && [ -d /run/secrets ]; then
     stage=/run/quantrule-secrets
     rm -rf "$stage"

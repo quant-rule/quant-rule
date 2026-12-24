@@ -7,6 +7,7 @@
  */
 
 import { call, callVoid } from "./api";
+import { normalizedLimit } from "./commandFilters";
 import { commandById } from "./generated/contract";
 import type { DatasetSummary, RunSummary, StageRunSummary } from "./types";
 import type { ImprovementRunSummary } from "./research";
@@ -95,10 +96,11 @@ export async function list(
   includeArchived: boolean,
   limit = HISTORY_LIST_LIMIT,
 ): Promise<HistoryEntry[]> {
+  const safeLimit = normalizedLimit(commandById("history.list"), limit);
   switch (kind) {
     case "run": {
       const rows = await call<RunSummary[]>(
-        `/runs?limit=${limit}${includeArchived ? "&include_archived=true" : ""}`,
+        `/runs?limit=${safeLimit}${includeArchived ? "&include_archived=true" : ""}`,
       );
       return rows.map((row) => ({
         kind,
@@ -111,7 +113,7 @@ export async function list(
       }));
     }
     case "stage": {
-      const rows = await call<StageRunSummary[]>(`/stages/runs?limit=${limit}`);
+      const rows = await call<StageRunSummary[]>(`/stages/runs?limit=${safeLimit}`);
       return rows.map((row) => ({
         kind,
         id: row.stage_run_id,
@@ -124,7 +126,7 @@ export async function list(
     }
     case "research": {
       const rows = await call<ImprovementRunSummary[]>(
-        `/research/runs?limit=${limit}${includeArchived ? "&include_archived=true" : ""}`,
+        `/research/runs?limit=${safeLimit}${includeArchived ? "&include_archived=true" : ""}`,
       );
       return rows.map((row) => ({
         kind,
@@ -138,7 +140,7 @@ export async function list(
     }
     case "simulation": {
       const rows = await call<SimulationSummary[]>(
-        `/simulation/runs?limit=${limit}${includeArchived ? "&include_archived=true" : ""}`,
+        `/simulation/runs?limit=${safeLimit}${includeArchived ? "&include_archived=true" : ""}`,
       );
       return rows.map((row) => ({
         kind,
@@ -155,8 +157,8 @@ export async function list(
         `/catalog/datasets${includeArchived ? "?include_archived=true" : ""}`,
       );
       // The dataset list has no limit parameter, so the shell truncates
-      // locally; the browser applies the same declared limit.
-      return rows.slice(0, limit).map((row) => ({
+      // locally; the browser applies the same declared, bounded limit.
+      return rows.slice(0, safeLimit).map((row) => ({
         kind,
         id: row.data_version,
         state: row.name,

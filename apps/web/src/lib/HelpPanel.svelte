@@ -106,6 +106,13 @@
   ];
   const initialTab = (route().query.get("tab") ?? "") as HelpTab;
   let tab = $state<HelpTab>(tabs.some((item) => item.id === initialTab) ? initialTab : "commands");
+  $effect(() => {
+    const fromUrl = (route().query.get("tab") ?? "") as HelpTab;
+    const wanted = tabs.some((item) => item.id === fromUrl) ? fromUrl : "commands";
+    if (wanted !== tab) {
+      tab = wanted;
+    }
+  });
   let query = $state("");
   let guideQuery = $state("");
   const guide = $derived.by(() => {

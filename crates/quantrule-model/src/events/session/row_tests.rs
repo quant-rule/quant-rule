@@ -320,6 +320,61 @@ fn signal_session_range_contraction_row_contract() {
 }
 
 #[test]
+fn a_zero_opening_range_extension_threshold_never_invents_a_flat_direction() {
+    use crate::readings::ReadingSeries;
+
+    let candles = (0..3)
+        .map(|index| {
+            Candle::new(
+                index,
+                index as i64 * 3_600,
+                100.0,
+                101.0,
+                99.0,
+                100.0,
+                Some(1.0),
+            )
+            .expect("valid candle")
+        })
+        .collect::<Vec<_>>();
+    let readings = Readings::compute(&candles);
+    let series = |values: Vec<Option<f64>>| ReadingSeries::new(values);
+    let sessions = SessionReadings {
+        session_code: series(vec![Some(1.0); 3]),
+        session_age: series(vec![Some(2.0), Some(3.0), Some(4.0)]),
+        opening_range_high: series(vec![None; 3]),
+        opening_range_low: series(vec![None; 3]),
+        opening_range_atr: series(vec![None; 3]),
+        session_range_atr: series(vec![Some(1.0); 3]),
+        session_vwap: series(vec![None; 3]),
+        overnight_return: series(vec![None; 3]),
+        intraday_return: series(vec![None; 3]),
+        calendar_bucket: series(vec![None; 3]),
+        time_of_day_baseline: series(vec![None; 3]),
+        session_opening_gap: series(vec![None; 3]),
+        session_overlap: series(vec![None; 3]),
+        // Flat, positive, then negative: the flat bar has no side, the next
+        // two publish their sign on a change from the prior sign.
+        opening_range_extension: series(vec![Some(0.0), Some(0.5), Some(-0.5)]),
+        calendar_seasonality_baseline: series(vec![None; 3]),
+    };
+    let mut config = SessionConfig::utc();
+    config.opening_range_extension_atr = 0.0;
+    let events = SessionEventSeries::compute(&candles, &readings, &sessions, &config, 3_600);
+    let extension: Vec<EventRecord> = events
+        .events()
+        .iter()
+        .filter(|event| event.event_code == codes::SIGNAL_OPENING_RANGE_EXTENSION)
+        .copied()
+        .collect();
+    assert_eq!(extension.len(), 2, "{extension:?}");
+    assert_eq!(extension[0].occurred_bar_index, 1);
+    assert_eq!(extension[0].direction_code, 1);
+    assert_eq!(extension[1].occurred_bar_index, 2);
+    assert_eq!(extension[1].direction_code, -1);
+}
+
+#[test]
 fn a_new_session_does_not_compare_the_prior_range() {
     use crate::readings::ReadingSeries;
 

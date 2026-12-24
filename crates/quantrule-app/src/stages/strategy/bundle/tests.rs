@@ -80,7 +80,7 @@ static PROJECTION_CLAIM: quantrule_backtest::strategy::ClaimMeta =
         units: Some("ratio"),
         timeframes: &["5m"],
         horizon_bars: Some(20),
-        model_version: "model:price-core@2026-12-13",
+        model_version: "model:price-core@2026-12-24",
         source_version: "test",
         definition_sha256: "test",
         owner_model: "participation",
@@ -173,9 +173,17 @@ timeframe_secs,bar,timestamp,open,high,low,close,volume,ema_stack,rsi_zone,macd_
     let input = bundle
         .input(300, 0, 5, &[3600, 900])
         .expect("the input is built");
+    assert_eq!(input.execution_open_time, 1_704_067_200);
+    assert_eq!(
+        input
+            .timeframe(3600)
+            .expect("the hour context view")
+            .open_time,
+        1_704_063_600
+    );
     let hour = input.timeframe(3600).expect("the hour context view");
     assert_eq!(hour.bar_index, 0);
-    assert_eq!(hour.open_time, 1_704_067_200);
+    assert_eq!(hour.open_time, 1_704_063_600);
     let quarter = input.timeframe(900).expect("the 15m context view");
     assert_eq!(quarter.bar_index, 0);
 
@@ -249,7 +257,7 @@ fn a_typed_measurement_is_projected_with_metadata_and_availability() {
     assert_eq!(measurement.units, Some("ratio"));
     assert_eq!(measurement.horizon_bars, Some(20));
     assert_eq!(measurement.availability_bar_index, 1);
-    assert_eq!(measurement.model_version, "model:price-core@2026-12-13");
+    assert_eq!(measurement.model_version, "model:price-core@2026-12-24");
 }
 
 #[test]

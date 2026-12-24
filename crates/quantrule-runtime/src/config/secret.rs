@@ -34,6 +34,8 @@ pub enum SecretError {
     Whitespace,
     /// The value contains an embedded newline or carriage return.
     EmbeddedNewline,
+    /// The file is accessible by group or others.
+    Permissions,
 }
 
 impl SecretError {
@@ -49,6 +51,7 @@ impl SecretError {
             Self::Empty => "must not be empty",
             Self::Whitespace => "must not have leading or trailing whitespace",
             Self::EmbeddedNewline => "must not contain an embedded newline",
+            Self::Permissions => "must not be accessible by group or others",
         }
     }
 }
@@ -72,8 +75,25 @@ pub trait SecretFileReader: Send + Sync {
 #[derive(Debug, Clone, Copy, Default)]
 pub struct FileSecretReader;
 
+/// The stable I/O error marker for a secret file with group/other permissions.
+#[cfg(unix)]
+fn permissions_denied() -> io::Error {
+    io::Error::new(
+        io::ErrorKind::PermissionDenied,
+        SecretError::Permissions.reason(),
+    )
+}
+
 impl SecretFileReader for FileSecretReader {
     fn read(&self, path: &Path) -> io::Result<Vec<u8>> {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let metadata = std::fs::metadata(path)?;
+            if metadata.permissions().mode() & 0o077 != 0 {
+                return Err(permissions_denied());
+            }
+        }
         std::fs::read(path)
     }
 }
@@ -138,9 +158,13 @@ pub fn read_secret_file(
             reason: SecretError::NotAbsolute.reason(),
         });
     }
-    let contents = reader.read(path).map_err(|_| ConfigError::Secret {
+    let contents = reader.read(path).map_err(|error| ConfigError::Secret {
         name,
-        reason: SecretError::Unreadable.reason(),
+        reason: if error.kind() == io::ErrorKind::PermissionDenied {
+            SecretError::Permissions.reason()
+        } else {
+            SecretError::Unreadable.reason()
+        },
     })?;
     parse_secret_contents(&contents).map_err(|error| ConfigError::Secret {
         name,

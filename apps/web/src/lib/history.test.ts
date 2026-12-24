@@ -67,6 +67,25 @@ describe("history list", () => {
     ]);
   });
 
+  it("bounds every list limit and never slices a negative dataset limit", async () => {
+    const requested: string[] = [];
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      requested.push(String(input));
+      return new Response(JSON.stringify([]), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }) as unknown as typeof fetch;
+    await list("run", false, -5);
+    await list("simulation", false, 0);
+    await list("run", false, 9999);
+    const rows = await list("dataset", false, -5);
+    expect(rows).toEqual([]);
+    expect(requested[0]).toContain("/runs?limit=50");
+    expect(requested[1]).toContain("/simulation/runs?limit=50");
+    expect(requested[2]).toContain("/runs?limit=200");
+  });
+
   it("reads the dataset history filter", async () => {
     let requested = "";
     globalThis.fetch = (async (input: RequestInfo | URL) => {

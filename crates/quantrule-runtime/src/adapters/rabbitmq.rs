@@ -288,21 +288,26 @@ impl RabbitQueue {
 
     /// Read a declared queue's message count with a passive declare.
     ///
-    /// The publish channel is reused; a passive declare does not change the
-    /// queue. The caller labels the result with a fixed queue kind, never the
+    /// A short-lived channel is opened from the shared connection so a
+    /// channel-level declare error can never close the confirmed publisher
+    /// channel. The caller labels the result with a fixed queue kind, never the
     /// generated name.
     ///
     /// # Errors
     ///
     /// Returns the broker error when the queue is absent or the channel fails.
     pub async fn depth(&self, queue: &str) -> Result<u64, QueueError> {
-        let channel = self
+        let connection = self
             .shared
             .state
             .read()
             .map_err(|_| QueueError("the queue connection state is poisoned".to_owned()))?
-            .channel
+            .connection
             .clone();
+        let channel = connection
+            .create_channel()
+            .await
+            .map_err(|error| QueueError(error.to_string()))?;
         let declared = channel
             .queue_declare(
                 queue.into(),
@@ -314,7 +319,11 @@ impl RabbitQueue {
             )
             .await
             .map_err(|error| QueueError(error.to_string()))?;
-        Ok(u64::from(declared.message_count()))
+        let count = u64::from(declared.message_count());
+        if let Ok(text) = lapin::types::ShortString::try_new("depth probe complete") {
+            let _ = channel.close(200, text).await;
+        }
+        Ok(count)
     }
 
     /// The live connection for a new consumer channel.
@@ -325,6 +334,81 @@ impl RabbitQueue {
             .read()
             .map_err(|_| QueueError("the queue connection state is poisoned".to_owned()))?;
         Ok(Arc::clone(&state.connection))
+    }
+}
+
+/// Send one publish and wait for its broker confirmation.
+async fn publish_once(
+    channel: Channel,
+    routing_key: &str,
+    payload: &[u8],
+) -> Result<(), QueueError> {
+    let confirmation = channel
+        .basic_publish(
+            EXCHANGE.into(),
+            routing_key.into(),
+            BasicPublishOptions::default(),
+            payload,
+            lapin::BasicProperties::default().with_delivery_mode(2),
+        )
+        .await
+        .map_err(|error| QueueError(error.to_string()))?;
+    match tokio::time::timeout(PUBLISH_CONFIRM_TIMEOUT, confirmation).await {
+        Ok(result) => confirmed(result),
+        Err(_) => Err(QueueError(
+            "the broker did not confirm the message in time".to_owned(),
+        )),
+    }
+}
+
+impl RabbitShared {
+    /// Return a live confirmed publisher channel, rebuilding it on demand.
+    async fn publisher_channel(&self, replace: bool) -> Result<Channel, QueueError> {
+        let snapshot = {
+            let state = self
+                .state
+                .read()
+                .map_err(|_| QueueError("the queue connection state is poisoned".to_owned()))?;
+            (
+                Arc::clone(&state.connection),
+                state.connection.status().connected(),
+                state.channel.clone(),
+                state.channel.status().connected(),
+            )
+        };
+        let (connection, connection_connected, channel, channel_connected) = snapshot;
+        if connection_connected && channel_connected && !replace {
+            return Ok(channel);
+        }
+        if !connection_connected {
+            let state = connect_state(&self.url, self.ca.as_deref(), &self.names).await?;
+            let channel = state.channel.clone();
+            let mut current = self
+                .state
+                .write()
+                .map_err(|_| QueueError("the queue connection state is poisoned".to_owned()))?;
+            *current = state;
+            return Ok(channel);
+        }
+        let rebuilt = connection
+            .create_channel()
+            .await
+            .map_err(|error| QueueError(error.to_string()))?;
+        rebuilt
+            .confirm_select(ConfirmSelectOptions::default())
+            .await
+            .map_err(|error| QueueError(error.to_string()))?;
+        declare_topology(&rebuilt, &self.names).await?;
+        let mut current = self
+            .state
+            .write()
+            .map_err(|_| QueueError("the queue connection state is poisoned".to_owned()))?;
+        if Arc::ptr_eq(&current.connection, &connection) {
+            current.channel = rebuilt.clone();
+            Ok(rebuilt)
+        } else {
+            Ok(current.channel.clone())
+        }
     }
 }
 
@@ -354,33 +438,25 @@ impl Queue for RabbitQueue {
     }
 
     fn publish(&self, routing_key: &str, payload: Vec<u8>) -> BoxFuture<Result<(), QueueError>> {
-        let channel = match self.shared.state.read() {
-            Ok(state) => state.channel.clone(),
-            Err(_) => {
-                return Box::pin(async {
-                    Err(QueueError(
-                        "the queue connection state is poisoned".to_owned(),
-                    ))
-                });
-            }
-        };
+        let shared = Arc::clone(&self.shared);
         let routing_key = routing_key.to_owned();
         Box::pin(async move {
-            let confirmation = channel
-                .basic_publish(
-                    EXCHANGE.into(),
-                    routing_key.as_str().into(),
-                    BasicPublishOptions::default(),
-                    &payload,
-                    lapin::BasicProperties::default().with_delivery_mode(2),
-                )
-                .await
-                .map_err(|error| QueueError(error.to_string()))?;
-            match tokio::time::timeout(PUBLISH_CONFIRM_TIMEOUT, confirmation).await {
-                Ok(result) => confirmed(result),
-                Err(_) => Err(QueueError(
-                    "the broker did not confirm the message in time".to_owned(),
-                )),
+            let channel = shared.publisher_channel(false).await?;
+            let was_connected = channel.status().connected();
+            match publish_once(channel, &routing_key, &payload).await {
+                Ok(()) => Ok(()),
+                Err(error) => {
+                    // A channel-level failure (for example a broker error on a
+                    // shared channel) leaves the connection alive while the
+                    // publisher channel is dead. Rebuild it and retry once
+                    // when the old channel was no longer connected.
+                    if was_connected && shared.publisher_channel(true).await.is_ok() {
+                        let channel = shared.publisher_channel(false).await?;
+                        publish_once(channel, &routing_key, &payload).await
+                    } else {
+                        Err(error)
+                    }
+                }
             }
         })
     }
@@ -699,272 +775,7 @@ fn confirmed(result: Result<Confirmation, lapin::Error>) -> Result<(), QueueErro
 }
 
 #[cfg(test)]
-mod tls_tests {
-    use std::path::{Path, PathBuf};
-    use std::sync::Arc;
-    use std::time::Duration;
-
-    use rcgen::{
-        BasicConstraints, Certificate, CertificateParams, IsCa, Issuer, KeyPair, KeyUsagePurpose,
-        date_time_ymd,
-    };
-    use tokio::net::TcpListener;
-    use tokio_rustls::TlsAcceptor;
-    use tokio_rustls::rustls::ServerConfig;
-    use tokio_rustls::rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
-
-    use super::RabbitQueue;
-    use crate::queue::QueueNames;
-
-    #[tokio::test]
-    async fn a_missing_queue_ca_fails_before_connecting() {
-        let error = RabbitQueue::connect_with_tls(
-            "amqps://quantrule:secret@rabbitmq:5671/%2f",
-            QueueNames::new(1),
-            Some(Path::new("/nonexistent/quantrule-ca.crt")),
-        )
-        .await
-        .expect_err("a missing CA must not fall back");
-        assert!(error.to_string().contains("CA bundle"), "{error}");
-    }
-
-    struct Ca {
-        pem: String,
-        params: CertificateParams,
-        key: KeyPair,
-    }
-
-    impl Ca {
-        fn new() -> Self {
-            let mut params = CertificateParams::new(vec!["quantrule-queue-test-ca".to_owned()])
-                .expect("CA parameters");
-            params.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
-            params.key_usages = vec![KeyUsagePurpose::KeyCertSign, KeyUsagePurpose::CrlSign];
-            let key = KeyPair::generate().expect("CA key");
-            let cert = params.self_signed(&key).expect("CA certificate");
-            Self {
-                pem: cert.pem(),
-                params,
-                key,
-            }
-        }
-
-        fn leaf(&self) -> (Certificate, KeyPair) {
-            let mut params =
-                CertificateParams::new(vec!["127.0.0.1".to_owned()]).expect("leaf parameters");
-            params.not_before = date_time_ymd(2024, 1, 1);
-            params.not_after = date_time_ymd(2030, 1, 1);
-            params.extended_key_usages = vec![rcgen::ExtendedKeyUsagePurpose::ServerAuth];
-            let key = KeyPair::generate().expect("leaf key");
-            let issuer = Issuer::from_params(&self.params, &self.key);
-            let cert = params.signed_by(&key, &issuer).expect("signed leaf");
-            (cert, key)
-        }
-    }
-
-    fn ca_file(pem: &str) -> PathBuf {
-        use std::sync::atomic::{AtomicU64, Ordering};
-        static NEXT: AtomicU64 = AtomicU64::new(0);
-        let path = std::env::temp_dir().join(format!(
-            "qr-queue-tls-ca-{}-{}.crt",
-            std::process::id(),
-            NEXT.fetch_add(1, Ordering::Relaxed)
-        ));
-        std::fs::write(&path, pem).expect("CA fixture");
-        path
-    }
-
-    async fn serve(cert: Certificate, key: KeyPair) -> (u16, tokio::task::JoinHandle<()>) {
-        let certificate = CertificateDer::from(cert.der().to_vec());
-        let private_key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(key.serialize_der()));
-        let config = ServerConfig::builder()
-            .with_no_client_auth()
-            .with_single_cert(vec![certificate], private_key)
-            .expect("server config");
-        let acceptor = TlsAcceptor::from(Arc::new(config));
-        let listener = TcpListener::bind("127.0.0.1:0").await.expect("listener");
-        let port = listener.local_addr().expect("address").port();
-        let task = tokio::spawn(async move {
-            let Ok((stream, _peer)) = listener.accept().await else {
-                return;
-            };
-            let _ = acceptor.accept(stream).await;
-        });
-        (port, task)
-    }
-
-    async fn connect(port: u16, ca: &Path) -> String {
-        let url = format!("amqps://guest:guest@127.0.0.1:{port}/%2f");
-        let result = tokio::time::timeout(
-            Duration::from_secs(10),
-            RabbitQueue::connect_with_tls(&url, QueueNames::new(1), Some(ca)),
-        )
-        .await
-        .expect("the queue connect timed out");
-        match result {
-            Ok(_) => panic!("the TLS fixture is not an AMQP broker"),
-            Err(error) => error.to_string(),
-        }
-    }
-
-    #[tokio::test]
-    async fn the_private_ca_is_the_only_queue_root() {
-        let _ = tokio_rustls::rustls::crypto::ring::default_provider().install_default();
-        let trusted = Ca::new();
-        let trusted_ca = ca_file(&trusted.pem);
-        let (cert, key) = trusted.leaf();
-        let (port, server) = serve(cert, key).await;
-        let accepted = connect(port, &trusted_ca).await;
-        assert!(
-            !accepted.to_lowercase().contains("certificate"),
-            "the private CA was rejected: {accepted}"
-        );
-        server.abort();
-        let _ = std::fs::remove_file(trusted_ca);
-
-        let unrelated = Ca::new();
-        let unrelated_ca = ca_file(&unrelated.pem);
-        let (cert, key) = trusted.leaf();
-        let (port, server) = serve(cert, key).await;
-        let rejected = connect(port, &unrelated_ca).await;
-        assert!(
-            rejected.to_lowercase().contains("certificate"),
-            "an unrelated CA was not rejected as a certificate error: {rejected}"
-        );
-        server.abort();
-        let _ = std::fs::remove_file(unrelated_ca);
-    }
-}
+mod tls_tests;
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn text_argument<'a>(arguments: &'a FieldTable, key: &str) -> Option<&'a str> {
-        match arguments.inner().get(key)? {
-            AMQPValue::LongString(value) => std::str::from_utf8(value.as_bytes()).ok(),
-            _ => None,
-        }
-    }
-
-    fn int_argument(arguments: &FieldTable, key: &str) -> Option<i32> {
-        match arguments.inner().get(key)? {
-            AMQPValue::LongInt(value) => Some(*value),
-            AMQPValue::LongUInt(value) => i32::try_from(*value).ok(),
-            AMQPValue::LongLongInt(value) => i32::try_from(*value).ok(),
-            _ => None,
-        }
-    }
-
-    fn bound_keys(exchange: &str, queue: QueueKind) -> Vec<&'static str> {
-        MAIN_BINDINGS
-            .iter()
-            .chain(DEAD_LETTER_BINDINGS)
-            .filter(|binding| binding.exchange == exchange && binding.queue == queue)
-            .map(|binding| binding.key)
-            .collect()
-    }
-
-    #[test]
-    fn an_ack_is_success() {
-        assert!(confirmed(Ok(Confirmation::Ack(None))).is_ok());
-    }
-
-    #[test]
-    fn a_nack_is_an_error() {
-        let error = confirmed(Ok(Confirmation::Nack(None))).expect_err("a nack is an error");
-        assert!(error.0.contains("rejected"), "{error}");
-    }
-
-    #[test]
-    fn a_channel_without_confirms_is_an_error() {
-        let error =
-            confirmed(Ok(Confirmation::NotRequested)).expect_err("a missing confirm is an error");
-        assert!(error.0.contains("confirm"), "{error}");
-    }
-
-    #[test]
-    fn work_queues_are_quorum_with_a_delivery_limit_and_dead_letter_exchange() {
-        for kind in [QueueKind::Backtest, QueueKind::Evidence, QueueKind::Stage] {
-            let arguments = queue_arguments(kind);
-            assert_eq!(text_argument(&arguments, "x-queue-type"), Some("quorum"));
-            assert_eq!(
-                int_argument(&arguments, "x-delivery-limit"),
-                Some(DELIVERY_LIMIT)
-            );
-            assert_eq!(
-                text_argument(&arguments, "x-dead-letter-exchange"),
-                Some(DEAD_LETTER_EXCHANGE)
-            );
-        }
-    }
-
-    #[test]
-    fn the_dead_letter_queue_is_quorum_and_has_no_dead_letter_target() {
-        let arguments = queue_arguments(QueueKind::DeadLetter);
-        assert_eq!(text_argument(&arguments, "x-queue-type"), Some("quorum"));
-        assert_eq!(int_argument(&arguments, "x-delivery-limit"), None);
-        assert_eq!(text_argument(&arguments, "x-dead-letter-exchange"), None);
-    }
-
-    #[test]
-    fn the_notification_queue_has_its_own_limit_and_no_dead_letter_target() {
-        let arguments = queue_arguments(QueueKind::Notify);
-        assert_eq!(text_argument(&arguments, "x-queue-type"), Some("quorum"));
-        assert_eq!(
-            int_argument(&arguments, "x-delivery-limit"),
-            Some(NOTIFY_DELIVERY_LIMIT)
-        );
-        assert_eq!(text_argument(&arguments, "x-dead-letter-exchange"), None);
-    }
-
-    #[test]
-    fn every_work_queue_is_bound_to_its_routing_keys() {
-        assert_eq!(
-            bound_keys(EXCHANGE, QueueKind::Backtest),
-            vec![ROUTING_REQUESTED, ROUTING_CANCELLED]
-        );
-        assert_eq!(
-            bound_keys(EXCHANGE, QueueKind::Evidence),
-            vec![ROUTING_COMPUTED]
-        );
-        assert_eq!(
-            bound_keys(EXCHANGE, QueueKind::Stage),
-            vec![ROUTING_STAGE_REQUESTED, ROUTING_STAGE_CANCELLED]
-        );
-        assert_eq!(
-            bound_keys(EXCHANGE, QueueKind::Notify),
-            vec![ROUTING_FINALIZED, ROUTING_RESEARCH_DECIDED]
-        );
-    }
-
-    #[test]
-    fn the_dead_letter_queue_receives_explicit_and_exhausted_work() {
-        assert_eq!(
-            bound_keys(EXCHANGE, QueueKind::DeadLetter),
-            vec![ROUTING_DEAD]
-        );
-        assert_eq!(
-            bound_keys(DEAD_LETTER_EXCHANGE, QueueKind::DeadLetter),
-            vec![
-                ROUTING_REQUESTED,
-                ROUTING_CANCELLED,
-                ROUTING_COMPUTED,
-                ROUTING_STAGE_REQUESTED,
-                ROUTING_STAGE_CANCELLED,
-                ROUTING_FINALIZED,
-                ROUTING_RESEARCH_DECIDED,
-            ]
-        );
-    }
-
-    #[test]
-    fn every_generation_binds_the_same_routing_keys_to_new_names() {
-        let first = QueueNames::new(1);
-        let second = QueueNames::new(2);
-        for binding in MAIN_BINDINGS.iter().chain(DEAD_LETTER_BINDINGS) {
-            assert!(first.kind(first.name(binding.queue)).is_some());
-            assert_ne!(first.name(binding.queue), second.name(binding.queue));
-        }
-    }
-}
+mod tests;

@@ -146,6 +146,10 @@ fn run(root: &Path) -> Result<Vec<Diagnostic>, String> {
     for problem in usage::invocation_errors(root, &implemented, &all)? {
         diagnostics.push(problem);
     }
+    let inline = current_documents(root)?;
+    for problem in usage::inline_invocation_errors(root, &implemented, &inline)? {
+        diagnostics.push(problem);
+    }
 
     for problem in retired_config_commands(root)? {
         diagnostics.push(problem);
@@ -489,12 +493,22 @@ fn current_documents(root: &Path) -> Result<Vec<PathBuf>, String> {
             }
         }
     }
-    let config = root.join("docs/config");
-    if config.is_dir() {
-        let mut found = Vec::new();
-        collect(&config, "md", &mut found);
-        found.sort();
-        files.extend(found);
+    let architecture = root.join("docs/architecture");
+    if architecture.is_dir() {
+        for entry in fs::read_dir(&architecture).map_err(|error| error.to_string())? {
+            let path = entry.map_err(|error| error.to_string())?.path();
+            if path.extension().is_some_and(|extension| extension == "md") && path.is_file() {
+                files.push(path);
+            }
+        }
+    }
+    for directory in [root.join("docs/config"), root.join("docs/manual")] {
+        if directory.is_dir() {
+            let mut found = Vec::new();
+            collect(&directory, "md", &mut found);
+            found.sort();
+            files.extend(found);
+        }
     }
     files.retain(|path| path.is_file() && current_status(root, path));
     Ok(files)
@@ -587,6 +601,53 @@ mod tests {
         assert_eq!(shape.max_positionals, 1);
         assert!(shape.required_options.is_empty());
         assert!(shape.optional_options.contains("name"));
+    }
+
+    #[test]
+    fn a_prefixed_or_executable_quantrule_invocation_is_parsed() {
+        assert!(contains_invocation(
+            "./target/release/quantrule health --json\n",
+            "health"
+        ));
+        assert!(contains_invocation(
+            "NEXT    quantrule run charts abc ./charts\n",
+            "run charts"
+        ));
+        assert!(contains_invocation(
+            ".\\target\\release\\quantrule.exe health --json\n",
+            "health"
+        ));
+        assert!(!contains_invocation(
+            "pgbackrest --stanza=quantrule archive-push %p\n",
+            "health"
+        ));
+    }
+
+    #[test]
+    fn an_inline_manual_example_with_an_unknown_option_is_reported() {
+        let root =
+            std::env::temp_dir().join(format!("qr-command-surface-inline-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("docs/manual")).expect("tree");
+        let path = root.join("docs/manual/example.md");
+        std::fs::write(&path, "Run `quantrule health --not-a-real-option` now.\n")
+            .expect("fixture");
+        let mut commands = std::collections::BTreeMap::new();
+        commands.insert(
+            "health".to_owned(),
+            super::Help {
+                usage: "health".to_owned(),
+            },
+        );
+        let diagnostics = super::usage::inline_invocation_errors(&root, &commands, &[path])
+            .expect("inline diagnostics");
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("unknown option")),
+            "{diagnostics:?}"
+        );
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

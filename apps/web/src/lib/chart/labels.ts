@@ -15,21 +15,19 @@ import {
   SCALES,
   SIGNAL_SUBTYPES,
   SOURCES,
+  codeLabel,
+  unknownCode,
 } from "../labels.generated";
 import type { ChartEvent } from "./types";
 
-function unknown(code: number): string {
-  return `unknown(${code})`;
-}
-
 /** The registry event name for a code, or its unknown form. */
 export function eventName(code: number): string {
-  return EVENTS[code] ?? unknown(code);
+  return codeLabel(EVENTS, code);
 }
 
 /** The event type word for a code, or its unknown form. */
 export function eventType(eventTypeCode: number): string {
-  return EVENT_TYPES[eventTypeCode] ?? unknown(eventTypeCode);
+  return codeLabel(EVENT_TYPES, eventTypeCode);
 }
 
 /** The subtype word for one event type and subtype code. */
@@ -39,13 +37,13 @@ export function eventSubtypeWord(
 ): string {
   switch (eventTypeCode) {
     case 1:
-      return LEVEL_SUBTYPES[subtypeCode] ?? unknown(subtypeCode);
+      return codeLabel(LEVEL_SUBTYPES, subtypeCode);
     case 2:
-      return DIVERGENCE_SUBTYPES[subtypeCode] ?? unknown(subtypeCode);
+      return codeLabel(DIVERGENCE_SUBTYPES, subtypeCode);
     case 3:
-      return SIGNAL_SUBTYPES[subtypeCode] ?? unknown(subtypeCode);
+      return codeLabel(SIGNAL_SUBTYPES, subtypeCode);
     default:
-      return unknown(subtypeCode);
+      return unknownCode(subtypeCode);
   }
 }
 
@@ -69,13 +67,13 @@ export function directionName(code: number): string {
     case 1:
       return "up";
     default:
-      return unknown(code);
+      return unknownCode(code);
   }
 }
 
 /** The source reading word for a code, or its unknown form. */
 export function sourceName(code: number): string {
-  return SOURCES[code] ?? unknown(code);
+  return codeLabel(SOURCES, code);
 }
 
 /** One line naming the event type, subtype, and source. */
@@ -85,10 +83,10 @@ export function eventDetail(event: ChartEvent): string {
 
 /** The indicator name for the one panel, or its unknown form. */
 export function indicatorName(code: number): string {
-  return INDICATORS[code] ?? unknown(code);
+  return INDICATORS[code] ?? unknownCode(code);
 }
 
 /** The pivot scale word for a confirmed level, or its unknown form. */
 export function scaleName(code: number): string {
-  return SCALES[code] ?? unknown(code);
+  return SCALES[code] ?? unknownCode(code);
 }

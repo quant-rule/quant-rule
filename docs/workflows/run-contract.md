@@ -3,8 +3,8 @@
 - Date: 2026-11-01 (UTC)
 - Updated: 2026-11-17 for the v3 research ledger and gateway-reference manifest
 - Status: Current; `quantrule.improvement-run/v3` is current and `v2` is
-  historical; the v3 store and schema are implemented, and the research commands
-  that reach them are a #857 deliverable
+  historical; the v3 store, schema, research commands, and Research screen are
+  implemented
 - Scope: model, strategy, and portfolio runs
 - Tooling: Rust evidence service for the current record; `tools/improvement/`
   (Python) is historical v2 tooling
@@ -44,7 +44,7 @@ A stage artifact is not a pipeline run and cannot be linked as one. The evidence
 service accepts a pipeline `RunId`; the digest is linked separately because a
 queued run does not have one at submission. A failed run that never produces a
 digest can still be `rejected`, `no-edge`, `new-hypothesis`, or `invalidated`,
-but it cannot be `accepted`. The baseline-link validation is a #857 deliverable.
+but it cannot be `accepted`. The baseline-link validation is implemented.
 The committed `docs/improvement/` registry remains the human-owned snapshot. The
 evidence service appends a baseline or invalidation row only on an explicit human
 acceptance or invalidation; a duplicate id is refused and an existing row is
@@ -279,9 +279,9 @@ the reset tombstone `RESET-2026-12-12` records their retirement. Strategy and
 portfolio have no accepted baseline. The committed registry remains
 the human-owned source of truth and the append-only evidence rows mirror it;
 when they disagree, the committed registry wins and the row is corrected by a
-new decision, never by a rewrite. The evidence service appends a baseline row
-only on an explicit human acceptance; a duplicate id is refused, and an existing
-row is never updated or deleted.
+new decision, never by a rewrite. Migrations `0044` and `0046` seed `MODEL-2026-12-15-01` and its revalidated successor `MODEL-2026-12-24-01` for the `default` profile, so the fresh ledger lists five rows.
+The evidence service appends a baseline row only on an explicit human acceptance; a
+duplicate id is refused, and an existing row is never updated or deleted.
 
 The manifest's optional `baseline` field names the comparison run.
 

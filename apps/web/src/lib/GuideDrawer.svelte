@@ -9,11 +9,71 @@
   }: { panel: string; open: boolean; onClose: () => void } = $props();
 
   const guide = $derived(panelGuide(panel));
+  let drawer = $state<HTMLDivElement | null>(null);
+  let restoreFocus: HTMLElement | null = null;
+
+  $effect(() => {
+    if (open && guide) {
+      if (restoreFocus === null && document.activeElement instanceof HTMLElement) {
+        restoreFocus = document.activeElement;
+      }
+      queueMicrotask(() => drawer?.focus());
+    } else if (restoreFocus !== null) {
+      restoreFocus.focus();
+      restoreFocus = null;
+    }
+  });
+
+  function onDrawerKeyDown(event: KeyboardEvent): void {
+    event.stopPropagation();
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onClose();
+      return;
+    }
+    if (event.key !== "Tab" || drawer === null) {
+      return;
+    }
+    const focusable = Array.from(
+      drawer.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((element) => element.offsetParent !== null);
+    if (focusable.length === 0) {
+      event.preventDefault();
+      drawer.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === drawer)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  function openFullGuide(): void {
+    onClose();
+    navigate("help");
+  }
 </script>
 
 {#if open && guide}
   <div class="scrim" role="presentation" onclick={onClose}>
-    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="guide-title" tabindex="-1" onclick={(event) => event.stopPropagation()} onkeydown={(event) => event.stopPropagation()}>
+    <div
+      bind:this={drawer}
+      class="drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="guide-title"
+      tabindex="-1"
+      onclick={(event) => event.stopPropagation()}
+      onkeydown={onDrawerKeyDown}
+    >
       <div class="row">
         <span class="badge info">{guide.group}</span>
         <span class="spacer"></span>
@@ -34,7 +94,7 @@
         <p class="small">{guide.evidence}</p>
       </section>
       <div class="row">
-        <button type="button" onclick={() => navigate("help")}>Open the full guide</button>
+        <button type="button" onclick={openFullGuide}>Open the full guide</button>
         <button type="button" class="ghost" onclick={onClose}>Close</button>
       </div>
       <p class="muted xs">Press ? outside an input to reopen this panel’s guide.</p>

@@ -5,6 +5,7 @@
 //! returns `503` when a required service is down, draining, or unreachable.
 
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use axum::Json;
 use axum::extract::State;
@@ -13,6 +14,10 @@ use quantrule_api::{HealthReport, ServiceHealth, ServiceState, VersionInfo};
 use quantrule_runtime::client::{HttpServiceClient, Service};
 
 use super::AppState;
+
+/// How long one coalesced readiness answer is reused for an unauthenticated
+/// burst before the gateway probes the upstreams again.
+const READINESS_CACHE_TTL: Duration = Duration::from_secs(1);
 
 pub(super) async fn health(State(state): State<Arc<AppState>>) -> Json<HealthReport> {
     let digest = state.version.image_digest.clone();
@@ -23,13 +28,30 @@ pub(super) async fn health(State(state): State<Arc<AppState>>) -> Json<HealthRep
 ///
 /// `/health` is the local liveness probe; `/ready` is the dependency authority
 /// and returns `503` when a required service is down, draining or unreachable.
-/// A drain answers immediately without probing an upstream.
+/// A drain answers immediately without probing an upstream. The expensive
+/// fan-out is coalesced and cached briefly so an unauthenticated burst cannot
+/// multiply upstream probes.
 pub(super) async fn ready(State(state): State<Arc<AppState>>) -> (StatusCode, Json<HealthReport>) {
     let digest = state.version.image_digest.clone();
     if state.health.is_draining() {
         let (_, report) = state.health.readiness(digest).await;
         return (StatusCode::SERVICE_UNAVAILABLE, Json(report));
     }
+    let mut cached = state.readiness.lock().await;
+    if let Some((computed_at, status, report)) = cached.as_ref()
+        && computed_at.elapsed() < READINESS_CACHE_TTL
+    {
+        return (*status, Json(report.clone()));
+    }
+    let (status, report) = compute_ready(&state, digest).await;
+    *cached = Some((Instant::now(), status, report.clone()));
+    (status, Json(report))
+}
+
+async fn compute_ready(
+    state: &AppState,
+    digest: Option<quantrule_api::Digest>,
+) -> (StatusCode, HealthReport) {
     let mut report = state.health.report(digest).await;
     for (name, client, service) in [
         ("data", state.upstream.as_ref(), Service::Data),
@@ -86,7 +108,7 @@ pub(super) async fn ready(State(state): State<Arc<AppState>>) -> (StatusCode, Js
     } else {
         StatusCode::OK
     };
-    (status, Json(report))
+    (status, report)
 }
 
 /// Probe one upstream's `/ready` and return its queue depth, worker count and
@@ -142,7 +164,7 @@ async fn probe(
                 ServiceHealth {
                     name: name.to_owned(),
                     state: ServiceState::Down,
-                    detail: Some(error.to_string()),
+                    detail: Some(error.public_message()),
                 },
             ),
         },

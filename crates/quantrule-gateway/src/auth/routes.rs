@@ -64,6 +64,33 @@ pub async fn request_login(
     let email = normalize_email(&request.email)
         .map_err(|error| failure(ErrorCode::AuthEmailInvalid, error.to_string()))?;
     let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
+    let existing = auth
+        .store
+        .find_user_by_email(&email.0)
+        .await
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?;
+    let allowed = match existing.as_ref() {
+        Some(user) => {
+            user.is_active()
+                && (auth.config.registration == Registration::Open
+                    || user.email_verified_at.is_some())
+        }
+        None => auth.config.registration == Registration::Open,
+    };
+    if !allowed {
+        // The response is deliberately indistinguishable from a delivered one.
+        // An unknown or closed-registration address must not consume the shared
+        // global bucket and lock out real users.
+        return Ok((
+            StatusCode::ACCEPTED,
+            Json(LoginResponse { requested: true }),
+        ));
+    }
     let global_since = shifted(now, -60);
     let since = shifted(now, -(auth.config.login_cooldown.as_secs() as i64));
     match auth
@@ -76,8 +103,12 @@ pub async fn request_login(
             u64::from(auth.config.login_global_per_minute),
         )
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
-    {
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })? {
         LoginRequestOutcome::Recorded => {}
         LoginRequestOutcome::RateLimited => {
             return Err(failure(
@@ -85,26 +116,6 @@ pub async fn request_login(
                 "too many sign-in requests; try again shortly",
             ));
         }
-    }
-    let existing = auth
-        .store
-        .find_user_by_email(&email.0)
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    let allowed = match existing.as_ref() {
-        Some(user) => {
-            user.is_active()
-                && (auth.config.registration == Registration::Open
-                    || user.email_verified_at.is_some())
-        }
-        None => auth.config.registration == Registration::Open,
-    };
-    if !allowed {
-        // The response is deliberately indistinguishable from a delivered one.
-        return Ok((
-            StatusCode::ACCEPTED,
-            Json(LoginResponse { requested: true }),
-        ));
     }
     let user = match existing {
         Some(user) => user,
@@ -119,7 +130,12 @@ pub async fn request_login(
             auth.store
                 .create_user(user.clone())
                 .await
-                .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+                .map_err(|_error| {
+                    failure(
+                        ErrorCode::Internal,
+                        "the gateway could not complete the request",
+                    )
+                })?;
             user
         }
     };
@@ -137,10 +153,12 @@ pub async fn request_login(
         consumed_at: None,
         attempts: 0,
     };
-    auth.store
-        .create_login(login)
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    auth.store.create_login(login).await.map_err(|_error| {
+        failure(
+            ErrorCode::Internal,
+            "the gateway could not complete the request",
+        )
+    })?;
     let Some(mailer) = auth.mailer.as_ref() else {
         return Err(failure(
             ErrorCode::MailUnavailable,
@@ -250,22 +268,25 @@ pub async fn verify_login(
     // otherwise a rotating invalid-token burst would lock out legitimate links
     // at the code-verification global cap.
     let global_limit = auth.config.login_global_per_minute.max(1) as usize;
-    let verify_key = if code_hash.is_some() {
+    // Keep an emergency replica-global backstop high enough that an
+    // unauthenticated burst of distinct addresses or tokens cannot exhaust it
+    // and lock out legitimate sign-ins. The per-address/per-token key and the
+    // store's five-attempt code budget remain the primary bounds.
+    let backstop = global_limit.saturating_mul(100).max(100);
+    let (global_key, verify_key) = if code_hash.is_some() {
         (
-            "verify:code:global",
-            global_limit,
+            ("verify:code:global", backstop),
             format!("verify:code:{}", email.as_deref().unwrap_or("missing")),
         )
     } else {
         (
-            "verify:link:global",
-            global_limit.saturating_mul(10),
+            ("verify:link:global", backstop),
             format!("verify:link:{}", link_hash.as_deref().unwrap_or("missing")),
         )
     };
     if !auth
         .verify_limiter
-        .allow(&[(verify_key.0, verify_key.1), (&verify_key.2, 10)])
+        .allow(&[(global_key.0, global_key.1), (&verify_key, 10)])
     {
         return Err(failure(
             ErrorCode::AuthRateLimited,
@@ -283,7 +304,12 @@ pub async fn verify_login(
             &now_text,
         )
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?
         .ok_or_else(|| {
             failure(
                 ErrorCode::AuthInvalid,
@@ -300,7 +326,12 @@ pub async fn verify_login(
         .store
         .find_user_by_id(&user_id)
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?
         .ok_or_else(|| failure(ErrorCode::AuthInvalid, "the user no longer exists"))?;
     if !user.is_active() {
         return Err(failure(ErrorCode::AuthInvalid, "the account is disabled"));
@@ -308,7 +339,12 @@ pub async fn verify_login(
     auth.store
         .verify_user(&user.user_id, &now_text)
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?;
     if user.email_verified_at.is_none() {
         user.email_verified_at = Some(now_text.clone());
     }
@@ -318,7 +354,12 @@ pub async fn verify_login(
         profile_store
             .claim_unowned(&user.user_id)
             .await
-            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+            .map_err(|_error| {
+                failure(
+                    ErrorCode::Internal,
+                    "the gateway could not complete the request",
+                )
+            })?;
     }
     let profiles = profiles_for_user(&state, &user).await?;
     let default_profile = profiles
@@ -342,10 +383,12 @@ pub async fn verify_login(
         expires_at: shifted(now, auth.config.session_ttl.as_secs() as i64),
         revoked_at: None,
     };
-    auth.store
-        .create_session(session)
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    auth.store.create_session(session).await.map_err(|_error| {
+        failure(
+            ErrorCode::Internal,
+            "the gateway could not complete the request",
+        )
+    })?;
     let body = VerifyLoginResponse {
         user: user_summary(&user),
         profiles,
@@ -400,7 +443,12 @@ pub async fn logout(
             &rfc3339(now),
         )
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?;
     let mut response = StatusCode::NO_CONTENT.into_response();
     response
         .headers_mut()
@@ -422,7 +470,12 @@ pub async fn account(
         .store
         .preferences(&current.user.user_id)
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?;
     let profiles = profiles_for_user(&state, &current.user).await?;
     let profiles = profile_summaries(&state, profiles).await?;
     Ok(Json(AccountView {
@@ -453,7 +506,12 @@ pub async fn update_account(
         .store
         .preferences(&current.user.user_id)
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?;
     if let Some(value) = request.run_succeeded {
         preferences.run_succeeded = value;
     }
@@ -467,7 +525,12 @@ pub async fn update_account(
     auth.store
         .set_preferences(&current.user.user_id, preferences, &rfc3339(now))
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?;
     let profiles = profiles_for_user(&state, &current.user).await?;
     let profiles = profile_summaries(&state, profiles).await?;
     Ok(Json(AccountView {
@@ -491,7 +554,12 @@ pub async fn list_sessions(
         .store
         .list_sessions(&current.user.user_id)
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?;
     Ok(Json(SessionList {
         sessions: sessions.iter().map(session_summary).collect(),
     }))
@@ -513,7 +581,12 @@ pub async fn revoke_session(
         .store
         .revoke_session(&session_id, &current.user.user_id, &rfc3339(now))
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?;
     if revoked {
         Ok(StatusCode::NO_CONTENT)
     } else {
@@ -570,7 +643,12 @@ pub async fn create_token(
     auth.store
         .create_session(session.clone())
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?;
     Ok((
         StatusCode::CREATED,
         Json(CreatedToken {
@@ -594,7 +672,12 @@ pub async fn list_tokens(
         .store
         .list_sessions(&current.user.user_id)
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?;
     Ok(Json(SessionList {
         sessions: sessions
             .iter()
@@ -619,7 +702,12 @@ pub async fn revoke_token(
         .store
         .list_sessions(&current.user.user_id)
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?;
     if !sessions
         .iter()
         .any(|session| session.session_id == session_id && session.kind == SessionKind::Api)
@@ -631,7 +719,12 @@ pub async fn revoke_token(
         .store
         .revoke_session(&session_id, &current.user.user_id, &rfc3339(now))
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+        .map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?;
     if revoked {
         Ok(StatusCode::NO_CONTENT)
     } else {
@@ -660,10 +753,12 @@ async fn profiles_for_user(
     let Some(store) = state.profiles.as_ref() else {
         return Ok(Vec::new());
     };
-    let mut records = store
-        .list_owned(&user.user_id)
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    let mut records = store.list_owned(&user.user_id).await.map_err(|_error| {
+        failure(
+            ErrorCode::Internal,
+            "the gateway could not complete the request",
+        )
+    })?;
     if records.is_empty() {
         let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
         let id = personal_profile_id(&user.user_id);
@@ -677,14 +772,17 @@ async fn profiles_for_user(
         // the first list and this write. Re-read and only fail when the store
         // reported an error and the profile is still absent.
         let create_error = store.create(record).await.err();
-        records = store
-            .list_owned(&user.user_id)
-            .await
-            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-        if records.is_empty()
-            && let Some(error) = create_error
-        {
-            return Err(failure(ErrorCode::Internal, error.to_string()));
+        records = store.list_owned(&user.user_id).await.map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?;
+        if records.is_empty() && create_error.is_some() {
+            return Err(failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            ));
         }
     }
     Ok(records)

@@ -63,16 +63,25 @@ checks each size and SHA-256, and prints one line:
 canonical digest sha256:<64 lowercase hex characters>
 ```
 
-The current reference digest, recorded on 2026-12-12 from the fresh stack image
-`sha256:7bdf293b1180661772601c92e11ac0899c6c6ae94d293f4e8c9c04ae44b60683`, is:
+The current reference digest, updated on 2026-12-24 from the isolated
+single-host audit stack and revalidated on the rebuilt remediation tree
+(image digest `sha256:c67c9a05b74717c8c12e803429f19d2fd128ddd6dc3b7e1ae0c9ddf127b5c1aa`;
+the canonical digest and byte count are unchanged by the
+`model:price-core@2026-12-24` edition freeze), is:
 
 | Reference | Value |
 |---|---|
-| Primary run id | `sha256:b5777dafba49c57b52072785b885d24e01ccc2d8c33f76b0369308edf399d6f8` |
-| Replica run id | `sha256:7a1ae1346b6377b9b46fc03c46560a6c82ec7a83edbd69351feefcf6a39325ac` |
-| Canonical digest | `sha256:b2a814104f436762ba293a4d163b12f00a7c3652994a349806841f922ad8d343` |
-| Artifacts | 13 canonical artifacts and 3,875,377 bytes per run |
+| Primary run id | `sha256:cd485bd3298a4fd4f940eded09da7bf4da524799dbaeb796a109d02cbd3b5722` |
+| Replica run id | `sha256:79b5367da378fa1ad304e3f2980e028c6c29d6428f0fd254b6b0a74c729b60e3` |
+| Canonical digest | `sha256:91a7aee31215ad078040dfc14ff024e23bea0de2136acc66e74c9fa17eff23b6` |
+| Artifacts | 13 canonical artifacts and 3,857,897 bytes per run |
 | Observed product | 2.5.2 |
+
+The earlier 2026-12-12 reference digest `sha256:b2a814…` (3,875,377 bytes)
+is historical; the changed model/execution contract outputs are recorded in
+[`docs/workflows/full-run.md`](../../workflows/full-run.md) §7. A different
+image digest is a different execution; the canonical digest must remain equal
+for equivalent inputs under the same code and configuration.
 
 The 2026-11-17 reference is historical:
 
@@ -91,13 +100,13 @@ digest must match because it covers only `results.json`, `*.csv`, and
 To compare against the current reference:
 
 ```bash
-make verify EXPECTED=sha256:b2a814104f436762ba293a4d163b12f00a7c3652994a349806841f922ad8d343
+make verify EXPECTED=sha256:91a7aee31215ad078040dfc14ff024e23bea0de2136acc66e74c9fa17eff23b6
 ```
 
 Expected output:
 
 ```text
-verified sha256:b2a814104f436762ba293a4d163b12f00a7c3652994a349806841f922ad8d343
+verified sha256:91a7aee31215ad078040dfc14ff024e23bea0de2136acc66e74c9fa17eff23b6
 ```
 
 A different digest exits nonzero and prints both values.

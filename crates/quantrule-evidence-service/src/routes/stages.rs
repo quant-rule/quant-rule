@@ -239,6 +239,8 @@ pub(crate) async fn submit_stage(
             "the stage input is not canonical",
         ));
     }
+    quantrule_runtime::client::validate_reference_id(&body.config_id)
+        .map_err(|reason| failure(ErrorCode::ConfigInvalid, format!("the config id {reason}")))?;
     let multi_model_strategy = matches!(body.input, StageInput::ModelArtifacts { .. });
 
     let data = state.data.as_ref().ok_or_else(|| {

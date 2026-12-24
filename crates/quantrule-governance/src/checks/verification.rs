@@ -220,6 +220,19 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                         ));
                     }
                 }
+                if kind == "events"
+                    && matches!(class, "causality" | "determinism" | "golden")
+                    && scope != "row"
+                {
+                    diagnostics.push(Diagnostic::path(
+                        "verification",
+                        &manifest_path,
+                        root,
+                        format!(
+                            "{ident}.{class}: active event requires row-level evidence, found {scope:?}"
+                        ),
+                    ));
+                }
                 if kind == "events" && class == "edge" && scope != "tool" {
                     for test in &tests {
                         let name = test.rsplit("::").next().unwrap_or(test);
@@ -353,6 +366,51 @@ mod tests {
             diagnostics
                 .iter()
                 .any(|d| d.message.contains("math") && d.message.contains("cannot be n/a")),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn an_active_event_with_family_only_causality_is_reported() {
+        let root = std::env::temp_dir().join(format!("qr-verification-row-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/registry")).expect("tree");
+        fs::write(
+            root.join("docs/registry/indicators.json"),
+            r#"{"indicators":[],"events":[{"id":"signal.alpha","status":"active"}]}"#,
+        )
+        .expect("registry fixture");
+        let mut evidence = serde_json::Map::new();
+        for class in CLASSES {
+            let (scope, tests) = match class {
+                "formula" | "determinism" | "golden" | "availability" => {
+                    ("row", serde_json::json!(["signal_alpha_row_contract"]))
+                }
+                "causality" => ("family", serde_json::json!(["family_test"])),
+                "math" | "emitter" => ("tool", serde_json::json!([TOOLS[0]])),
+                "precedence" | "no_double_count" => ("n/a", serde_json::json!([])),
+                _ => ("family", serde_json::json!(["family_test"])),
+            };
+            evidence.insert(
+                class.to_owned(),
+                serde_json::json!({"scope": scope, "tests": tests}),
+            );
+        }
+        fs::write(
+            root.join("docs/registry/verification.json"),
+            serde_json::json!({
+                "schema": "quantrule.verification/v1",
+                "indicators": [],
+                "events": [{"id": "signal.alpha", "kind": "event", "evidence": evidence}]
+            })
+            .to_string(),
+        )
+        .expect("manifest fixture");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics.iter().any(|d| d.message.contains("causality")
+                && d.message.contains("requires row-level evidence")),
             "{diagnostics:?}"
         );
         fs::remove_dir_all(&root).expect("cleanup");

@@ -16,8 +16,9 @@ The 2026-12-12 reset retired the pre-`price-core` model and strategy evidence.
 The reset is recorded as one append-only tombstone (`RESET-2026-12-12`) in
 migration 0035; it retires the three seeded model baselines without rewriting
 them. At the reset the reset model had no accepted baseline; on 2026-12-15 the
-human accepted `MODEL-2026-12-15-01`, which is now the current model baseline
-and has not been invalidated.
+human accepted `MODEL-2026-12-15-01`, and on 2026-12-24 the revalidated
+baseline `MODEL-2026-12-24-01` superseded it for `model:price-core@2026-12-24`.
+Neither accepted baseline is invalidated.
 
 The evidence service also seeds the earlier pre-reset tombstones for the
 `default` profile (2026-11-01 through 2026-11-10) so the append-only history
@@ -38,7 +39,7 @@ cited as acceptance evidence until the evaluator is remediated and rerun under
 a new pre-registration.
 
 The 2026-12-17 RVOL advisory is append-only and does not invalidate
-`MODEL-2026-12-15-01`, which was not produced by this RVOL evaluator. It
+`MODEL-2026-12-15-01` or `MODEL-2026-12-24-01`, which were not produced by this RVOL evaluator. It
 preserves the 26-cell artifacts and the historical `no_edge` closeout while
 qualifying what the failed/underpowered cells do and do not establish; the
 v2 evaluator does not retroactively convert old results into passing evidence.

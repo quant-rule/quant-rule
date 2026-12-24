@@ -488,23 +488,44 @@ pub(super) async fn erase_dataset(
         )
         .await;
         // The source is unshared, so no profile can still need its derived
-        // cache. The guard is the same one a cache write holds; a stale read
-        // that loaded the dataset before this erase rechecks ownership under it
-        // and refuses to write.
+        // cache. The guard is the same one a cache write holds; a concurrent
+        // re-upload can insert its row after the erase transaction commits, so
+        // recheck ownership under the guard before deleting or a live upload's
+        // ladder cache would be removed.
         let data_version = outcome.record.summary.data_version.clone();
         match catalog
             .object_guard(ladder_cache::guard_key(&data_version))
             .await
         {
             Ok(guard) => {
-                for timeframe in Timeframe::DERIVED {
-                    if let Err(error) =
-                        ladder_cache::remove(objects.as_ref(), &data_version, timeframe).await
-                    {
+                match guard
+                    .object_referenced(outcome.record.object_key.clone())
+                    .await
+                {
+                    Ok(true) => {
+                        tracing::debug!(
+                            data_version = %data_version,
+                            "erased dataset was re-uploaded; keeping its ladder cache"
+                        );
+                    }
+                    Ok(false) => {
+                        for timeframe in Timeframe::DERIVED {
+                            if let Err(error) =
+                                ladder_cache::remove(objects.as_ref(), &data_version, timeframe)
+                                    .await
+                            {
+                                tracing::warn!(
+                                    %error,
+                                    timeframe = timeframe.code(),
+                                    "erased dataset left a derived ladder object"
+                                );
+                            }
+                        }
+                    }
+                    Err(error) => {
                         tracing::warn!(
                             %error,
-                            timeframe = timeframe.code(),
-                            "erased dataset left a derived ladder object"
+                            "erased dataset left its ladder cache for the sweep"
                         );
                     }
                 }

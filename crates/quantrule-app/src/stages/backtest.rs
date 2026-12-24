@@ -168,23 +168,22 @@ pub(super) fn run_stages(
             && feed.candle(position - 1).is_some_and(|previous| {
                 candle.timestamp() - previous.timestamp() == execution as i64
             });
-        first_open_time
-            .get_or_insert(timestamp_convention.bar_start(candle.timestamp(), execution_interval));
-        last_open_time =
-            Some(timestamp_convention.bar_start(candle.timestamp(), execution_interval));
+        let open_time = timestamp_convention.bar_start(candle.timestamp(), execution_interval);
+        first_open_time.get_or_insert(open_time);
+        last_open_time = Some(open_time);
 
         ledger
-            .apply_funding(bar, candle.timestamp(), candle.open(), candle.volume())
+            .apply_funding(bar, open_time, candle.open(), candle.volume())
             .map_err(BacktestRunError::Ledger)?;
         let batch = engine
-            .advance(&candle, contiguous)
+            .advance_at(&candle, contiguous, open_time)
             .map_err(BacktestRunError::Execution)?;
         for fill in &batch.fills {
             ledger.apply_fill(fill).map_err(BacktestRunError::Ledger)?;
         }
         collect(batch, &mut orders, &mut fills, &mut rejections);
         ledger
-            .mark(bar, candle.timestamp(), candle.close())
+            .mark(bar, open_time, candle.close())
             .map_err(BacktestRunError::Ledger)?;
 
         let input = feed
@@ -200,15 +199,10 @@ pub(super) fn run_stages(
 
         let position_state = engine.position_view();
         let observed = match signal_rows {
-            Some(rows) => signal_replay::decision(
-                rows,
-                position,
-                bar,
-                candle.timestamp(),
-                execution,
-                position_state,
-            )
-            .map_err(BacktestRunError::SignalReplay)?,
+            Some(rows) => {
+                signal_replay::decision(rows, position, bar, open_time, execution, position_state)
+                    .map_err(BacktestRunError::SignalReplay)?
+            }
             None => strategy_config.decide(&input, position_state),
         };
         let decision = gate_decision(
@@ -268,7 +262,7 @@ pub(super) fn run_stages(
                     OrderIntent::Enter {
                         intent: entry.intent,
                         bar_index: bar,
-                        open_time: candle.timestamp(),
+                        open_time,
                         max_notional: Some(max_notional),
                     },
                     quantity.quantity,
@@ -300,7 +294,7 @@ pub(super) fn run_stages(
                     OrderIntent::EnterBracket {
                         intent: entry.intent,
                         bar_index: bar,
-                        open_time: candle.timestamp(),
+                        open_time,
                         max_notional: Some(max_notional),
                     },
                     quantity.quantity,
@@ -312,7 +306,7 @@ pub(super) fn run_stages(
                 OrderIntent::Exit {
                     side: exit.side,
                     bar_index: bar,
-                    open_time: candle.timestamp(),
+                    open_time,
                 },
                 None,
                 None,
@@ -459,9 +453,74 @@ fn collect(
 mod tests {
     use super::{BacktestFeed, RunFeed};
     use crate::fingerprint::fnv1a;
+    use quantrule_backtest::strategy::{ClaimMeta, ClaimRequest};
     use quantrule_data::{Candle, TimestampConvention};
     use quantrule_model::input::{MarketStateConfig, TimeframeInput};
     use quantrule_model::run::ModelRun;
+
+    static RVOL_CLAIM: ClaimMeta = ClaimMeta {
+        claim_id: "CLM-0038",
+        subject: "rvol",
+        kind: "indicator",
+        claim_type: "magnitude",
+        eligible: true,
+        trust_grade: Some("B"),
+        acceptance_status: "accepted",
+        predictive_status: "pass",
+        source_column: Some("rvol_fast"),
+        units: Some("ratio"),
+        timeframes: &["5m"],
+        horizon_bars: Some(20),
+        model_version: "model:price-core@2026-12-24",
+        source_version: "test",
+        definition_sha256: "test",
+        owner_model: "participation",
+    };
+
+    #[test]
+    fn coupled_feed_projects_an_unavailable_measurement_as_none() {
+        let candles: Vec<Candle> = (0..8)
+            .map(|index| {
+                Candle::new(
+                    index,
+                    200 + index as i64 * 300,
+                    100.0,
+                    101.0,
+                    99.0,
+                    100.0,
+                    Some(1.0),
+                )
+                .expect("candle")
+            })
+            .collect();
+        let run = ModelRun::compute(
+            &[TimeframeInput::new(300, &candles)],
+            &MarketStateConfig::default(),
+        );
+        let timeframe = run.timeframe(300).expect("execution timeframe");
+        let feed = RunFeed {
+            run: &run,
+            timeframe,
+            execution: 300,
+            timestamp_convention: TimestampConvention::Open,
+        };
+        let input = feed
+            .input(
+                0,
+                5,
+                &[],
+                &[ClaimRequest {
+                    claim: &RVOL_CLAIM,
+                    timeframe_secs: 300,
+                }],
+            )
+            .expect("the coupled feed accepts an unavailable known column")
+            .expect("the bar exists");
+        let view = input.timeframe(300).expect("execution view");
+        assert_eq!(view.measurements.len(), 1);
+        assert_eq!(view.measurements[0].claim_id, "CLM-0038");
+        assert_eq!(view.measurements[0].value, None);
+    }
 
     #[test]
     fn the_provenance_fingerprint_is_stable() {

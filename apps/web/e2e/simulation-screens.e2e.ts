@@ -106,7 +106,14 @@ test("creates a run and walks premise, mark, oracle, review, check, decision", a
     .getByLabel("Note")
     .fill("The boundary holds; send it to Strategy Research.");
   await page.getByTestId("sim-decision-submit").click();
-  await page.getByTestId("sim-decision-confirm").getByRole("button", { name: "Confirm" }).click();
+  const decisionConfirm = page.getByTestId("sim-decision-confirm");
+  await expect(decisionConfirm.getByTestId("command-preview")).toContainText(
+    "quantrule simulation decide",
+  );
+  await expect(decisionConfirm.getByTestId("command-preview")).toContainText(
+    "The boundary holds",
+  );
+  await decisionConfirm.getByRole("button", { name: "Confirm" }).click();
 
   await expect(page.getByTestId("sim-status")).toHaveText("decided");
   await expect(page.getByTestId("sim-decision-record")).toContainText("test");
@@ -360,6 +367,31 @@ test("deletes a human mark loaded from the server", async ({ page }) => {
   expect(server.run?.marks).toHaveLength(0);
 });
 
+test("chart undo previews and confirms before unmarking", async ({ page }) => {
+  const run = seededRun("marking");
+  const server = await installServer(page, run);
+  await openRun(page, run);
+  await markBarOne(page, "posted in this session");
+  await expect(page.getByTestId("sim-marks").locator("tbody tr")).toHaveCount(1);
+
+  await page.getByTestId("mark-undo").click();
+  const confirm = page.getByTestId("sim-mark-undo-confirm");
+  await expect(confirm.getByTestId("command-preview")).toContainText(
+    "quantrule simulation unmark",
+  );
+  await confirm.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByTestId("sim-marks").locator("tbody tr")).toHaveCount(1);
+  expect(server.run?.marks).toHaveLength(1);
+
+  await page.getByTestId("mark-undo").click();
+  await page
+    .getByTestId("sim-mark-undo-confirm")
+    .getByRole("button", { name: "Confirm" })
+    .click();
+  await expect(page.getByTestId("sim-marks").locator("tbody tr")).toHaveCount(0);
+  expect(server.run?.marks).toHaveLength(0);
+});
+
 test("does not offer delete on an oracle mark", async ({ page }) => {
   const run = seededRun("reviewed");
   run.marks = oracleMarks(run);
@@ -591,4 +623,182 @@ test("a simulation route change opens the second run", async ({ page }) => {
   }, second.sim_id);
   await expect(page.getByTestId("sim-run-meta")).toContainText("premise B");
   await expect(page.getByTestId("sim-run-meta")).not.toContainText("premise A");
+});
+
+test("the meta panel reloads after a mark mutation", async ({ page }) => {
+  const run = seededRun("marking");
+  const server = await installServer(page, run);
+  await openRun(page, run);
+  await expect(page.getByTestId("meta-no-rows")).toBeVisible();
+  server.metaRows = true;
+  await markBarOne(page, "refresh meta");
+  await expect(page.getByTestId("meta-row-0")).toBeVisible();
+});
+
+test("a deferred meta response cannot replace the second run's meta", async ({ page }) => {
+  const first = seededRun("marking");
+  first.sim_id = "sim_meta_a";
+  first.premise = "premise A";
+  const second = seededRun("marking");
+  second.sim_id = "sim_meta_b";
+  second.premise = "premise B";
+  let releaseFirst!: () => void;
+  const firstGate = new Promise<void>((resolve) => {
+    releaseFirst = resolve;
+  });
+  let firstMetaStarted = false;
+
+  await installFixture(page, {
+    routes: async (path: string, route: Route) => {
+      const decoded = decodeURIComponent(path);
+      const method = route.request().method();
+      if (decoded === "/simulation/runs" && method === "GET") {
+        await route.fulfill({ json: [summary(first), summary(second)] });
+        return true;
+      }
+      const run =
+        decoded === `/simulation/runs/${first.sim_id}` ||
+        decoded.startsWith(`/simulation/runs/${first.sim_id}/`)
+          ? first
+          : decoded === `/simulation/runs/${second.sim_id}` ||
+              decoded.startsWith(`/simulation/runs/${second.sim_id}/`)
+            ? second
+            : null;
+      if (run === null) {
+        return false;
+      }
+      const suffix = decoded.slice(`/simulation/runs/${run.sim_id}`.length);
+      if (suffix === "" && method === "GET") {
+        await route.fulfill({ json: detail(run) });
+        return true;
+      }
+      if (suffix === "/windows" && method === "POST") {
+        await route.fulfill({ json: { windows: run.windows } });
+        return true;
+      }
+      if (suffix.startsWith("/windows/") && suffix.endsWith("/series")) {
+        const chart = Number(decoded.split("/").at(-2));
+        await route.fulfill({ json: series(run, chart) });
+        return true;
+      }
+      if (suffix === "/marks" && method === "GET") {
+        await route.fulfill({ json: { marks: run.marks } });
+        return true;
+      }
+      if (suffix === "/check" && method === "GET") {
+        await route.fulfill({
+          status: 404,
+          json: {
+            error: { code: "simulation.check_absent", message: "the run has no stored check" },
+          },
+        });
+        return true;
+      }
+      if (suffix === "/meta" && method === "GET") {
+        if (run === first) {
+          firstMetaStarted = true;
+          await firstGate;
+        }
+        await route.fulfill({
+          json: {
+            sim_id: run.sim_id,
+            timeframe_secs: run === first ? 900 : 1800,
+            horizon_bars: 20,
+            min_cell: 30,
+            origin: "human",
+            label_window: { from: "2018-01-01T00:00:00Z", to: "2019-12-31T23:59:59Z" },
+            check_window: { from: "2020-01-01T00:00:00Z", to: "2022-12-31T23:59:59Z" },
+            rows: [],
+            unmatched: 0,
+            cells: [],
+            candidate: null,
+            check: null,
+            claim: `meta for ${run.sim_id}`,
+          },
+        });
+        return true;
+      }
+      return false;
+    },
+  });
+
+  await openSimulation(page);
+  await page.getByRole("button", { name: `Open ${first.sim_id}` }).click();
+  await expect(page.getByTestId("simulation-run")).toBeVisible();
+  await expect.poll(() => firstMetaStarted).toBe(true);
+
+  await page.evaluate((id) => {
+    window.location.hash = `#/simulation/${encodeURIComponent(id)}`;
+  }, second.sim_id);
+  await expect(page.getByTestId("meta-claim")).toContainText("meta for sim_meta_b");
+  releaseFirst();
+  await page.waitForTimeout(100);
+  await expect(page.getByTestId("meta-claim")).toContainText("meta for sim_meta_b");
+  await expect(page.getByTestId("meta-claim")).not.toContainText("meta for sim_meta_a");
+});
+
+test("the run list renders summaries without per-row detail reads", async ({ page }) => {
+  const first = seededRun("draft");
+  first.sim_id = "sim_list_a";
+  first.premise = "list A";
+  const second = seededRun("marking");
+  second.sim_id = "sim_list_b";
+  second.premise = "list B";
+  const detailReads: string[] = [];
+
+  await installFixture(page, {
+    routes: async (path: string, route: Route) => {
+      const decoded = decodeURIComponent(path);
+      const method = route.request().method();
+      if (decoded === "/simulation/runs" && method === "GET") {
+        await route.fulfill({ json: [summary(first), summary(second)] });
+        return true;
+      }
+      if (decoded.startsWith("/simulation/runs/") && method === "GET") {
+        detailReads.push(decoded);
+        return false;
+      }
+      return false;
+    },
+  });
+
+  await openSimulation(page);
+  await expect(page.getByTestId("simulation-table")).toContainText("list A");
+  await expect(page.getByTestId("simulation-table")).toContainText("list B");
+  await page.waitForTimeout(100);
+  expect(detailReads).toEqual([]);
+});
+
+test("the mark-origin filter keeps the server review counts and matrix", async ({ page }) => {
+  const run = seededRun("reviewed");
+  run.marks = [
+    {
+      mark_id: "human-1",
+      chart: 0,
+      bar: 2,
+      marked_time_utc: STAMP,
+      action: "entry",
+      quality: "good",
+      side: "long",
+      origin: "human",
+      note: "paired with the oracle",
+    },
+    ...oracleMarks(run),
+  ];
+  await installServer(page, run);
+  await openRun(page, run);
+
+  await expect(page.getByTestId("sim-review-human-total")).toHaveText("1");
+  await expect(page.getByTestId("sim-review-oracle-total")).toHaveText("2");
+  await expect(page.getByTestId("sim-review-matrix")).toBeVisible();
+  await expect(page.getByTestId("sim-review-cell-good-good")).toHaveAttribute("data-count", "1");
+  await expect(page.getByTestId("sim-review-oracle-only")).toContainText("1 oracle only");
+
+  await page.getByLabel("Mark origin filter").selectOption("human");
+  await expect(page.getByTestId("sim-marks").locator('[data-origin="human"]')).toHaveCount(1);
+  await expect(page.getByTestId("sim-marks").locator('[data-origin="oracle"]')).toHaveCount(0);
+  await expect(page.getByTestId("sim-review-human-total")).toHaveText("1");
+  await expect(page.getByTestId("sim-review-oracle-total")).toHaveText("2");
+  await expect(page.getByTestId("sim-review-matrix")).toBeVisible();
+  await expect(page.getByTestId("sim-review-cell-good-good")).toHaveAttribute("data-count", "1");
 });

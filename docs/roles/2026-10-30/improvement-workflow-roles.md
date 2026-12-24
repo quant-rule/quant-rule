@@ -1,8 +1,8 @@
 # Improvement Workflow Roles
 
 - Date: 2026-10-30 (UTC)
-- Updated: 2026-11-07 for the S3 command surface
-- Status: Current; the S3 command surface is implemented, no tiered run has used it yet, and human acceptance is pending
+- Updated: 2026-12-24 for the v3 research ledger
+- Status: Current; role guidance for v3 improvement records; no strategy or portfolio baseline is accepted
 - Work item: `audit-improvement-workflow`
 - Workflow: [`docs/workflows/improvement-workflow.md`](../../workflows/improvement-workflow.md)
 - Contract: [`docs/workflows/run-contract.md`](../../workflows/run-contract.md)
@@ -50,10 +50,12 @@ next action. It does not implement, approve, or validate.
 
 ## Outputs
 
-- `data/improvement/<date>/<run-id>/` with `manifest.json`, `config/`,
-  `artifacts/`, `results.json`, `review.md`, and `decision.md`.
-- A regenerated `data/improvement/index.json` and `index.md`.
-- An updated baseline registry and, when needed, an invalidation tombstone.
+- An immutable v3 pre-registration and evidence ledger record in
+  `research.improvement_runs` via `research create`, `research submit`, and
+  `research decide`, with gateway references, linked run digest, state,
+  decision, and note.
+- An updated committed registry (`docs/improvement/baselines.md`) and, when
+  needed, an invalidation tombstone in `docs/improvement/INVALIDATIONS.md`.
 - A route: program defect, model hypothesis, strategy hypothesis, portfolio
   hypothesis, data fix, or stop/no-edge.
 

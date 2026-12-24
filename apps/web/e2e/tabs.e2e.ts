@@ -185,17 +185,29 @@ test("run detail tabs expose ARIA relationships and roving keyboard focus", asyn
       if (path === `/runs/${RUN}/analysis`) {
         await route.fulfill({
           json: {
+            schema: "quantrule.analysis/v1",
             run_id: RUN,
             status: "succeeded",
             available: false,
-            reason: "no_trades",
+            note: "no_trades",
+            source_digest: null,
+            sources: [],
+            period: { from: null, to: null, days: 0, observations: 0 },
             assumptions: {
               risk_free_rate: 0,
               confidence: 0.95,
-              resamples: 5000,
+              bootstrap_resamples: 5000,
+              monte_carlo_paths: 0,
               seed: 0,
+              periods_per_year: null,
+              benchmark_basis: "none",
+              regime_rule: "none",
             },
-            sections: [],
+            metrics: [],
+            checks: [],
+            monthly_returns: [],
+            yearly_returns: [],
+            regimes: [],
           },
         });
         return true;
@@ -210,6 +222,22 @@ test("run detail tabs expose ARIA relationships and roving keyboard focus", asyn
             message: null,
             config_hash: CONFIG,
             sections: {},
+            summary: {
+              config_id: "cfg_abc",
+              name: "run.json",
+              origin: "repository",
+              valid: true,
+              message: null,
+              config_hash: CONFIG,
+            },
+            created_at: "2026-11-13T12:00:00Z",
+            data: {},
+            run: {},
+            model: {},
+            execution: {},
+            portfolio: {},
+            strategy: {},
+            references: [],
           },
         });
         return true;
@@ -307,4 +335,37 @@ test("history tabs expose ARIA relationships and roving keyboard focus", async (
   });
   await page.goto("/#/history");
   await expectTablist(page, "History kinds", HISTORY_TABS, "history", "run");
+});
+
+test("workbench tab follows a route query change", async ({ page }) => {
+  await installFixture(page, {
+    routes: async (path, route) => {
+      if (
+        path === "/catalog/datasets" ||
+        path === "/catalog/configs" ||
+        path === "/stages/runs"
+      ) {
+        await route.fulfill({ json: [] });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto("/#/workbench?tab=model");
+  await expect(page.getByRole("tab", { name: "Model" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await page.evaluate(() => {
+    window.location.hash = "#/workbench?tab=strategy";
+  });
+  await expect(page.getByRole("tab", { name: "Strategy" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await page.goBack();
+  await expect(page.getByRole("tab", { name: "Model" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
 });

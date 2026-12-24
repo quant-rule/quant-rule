@@ -375,9 +375,13 @@ impl ModelBundle {
             .timestamp_convention
             .bar_end(row.timestamp, execution_interval);
 
+        let execution_open_time = self
+            .timestamp_convention
+            .bar_start(row.timestamp, execution_interval);
         let mut timeframes = Vec::with_capacity(1 + context_timeframes.len());
         timeframes.push(view(
             row,
+            execution_open_time,
             window_bars,
             self.events_for(execution_timeframe_secs, row.bar, window_bars),
             self.measurements_for(row, claims)?,
@@ -401,8 +405,12 @@ impl ModelBundle {
             let context_row = &context_bars[position - 1];
             let context_window =
                 context_window_bars(window_bars, execution_timeframe_secs, context);
+            let context_open_time = self
+                .timestamp_convention
+                .bar_start(context_row.timestamp, context_interval);
             timeframes.push(view(
                 context_row,
+                context_open_time,
                 context_window,
                 self.events_for(context, context_row.bar, context_window),
                 self.measurements_for(context_row, claims)?,
@@ -412,7 +420,7 @@ impl ModelBundle {
         Ok(Some(EventStrategyInput {
             execution_timeframe_secs,
             execution_bar_index,
-            execution_open_time: row.timestamp,
+            execution_open_time,
             execution_contiguous,
             timeframes,
         }))
@@ -491,6 +499,7 @@ impl ModelBundle {
 
 fn view(
     row: &BarRow,
+    open_time: i64,
     _window_bars: usize,
     events: Vec<EventView>,
     measurements: Vec<quantrule_backtest::strategy::TypedMeasurement>,
@@ -498,7 +507,7 @@ fn view(
     EventTimeframeView {
         timeframe_secs: row.timeframe_secs,
         bar_index: row.bar,
-        open_time: row.timestamp,
+        open_time,
         states: row.states,
         progression_stage: row.progression_stage,
         progression_leg_direction: row.progression_leg_direction,

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { openScreen } from "./navigation";
 import type { Page, Route } from "@playwright/test";
+import { installFixture } from "./fixtures";
 
 type RunState = "queued" | "running" | "succeeded" | "failed" | "cancelled";
 
@@ -52,7 +53,7 @@ async function shell(route: Route): Promise<boolean> {
     });
     return true;
   }
-  if (path === "/health") {
+  if (path === "/health" || path === "/ready") {
     await route.fulfill({
       json: {
         v: "quantrule.api/v1",
@@ -379,4 +380,40 @@ test("sorts, pages, restores filters, hides columns, and acts on a selection", a
   await page.getByRole("button", { name: "Archive selected" }).click();
   await expect.poll(() => archives.length).toBe(2);
   await expect(page.getByTestId("run-bulk")).toContainText("Archived 2 runs");
+});
+
+test("a route query change updates run filters and survives Back and Forward", async ({
+  page,
+}) => {
+  const queries: URLSearchParams[] = [];
+  await installFixture(page, {
+    routes: async (path, route) => {
+      if (path === "/runs" && route.request().method() === "GET") {
+        queries.push(new URL(route.request().url()).searchParams);
+        await route.fulfill({ json: [run("failed"), run("succeeded")] });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto("/#/runs?status=failed&limit=20");
+  await expect(page.getByLabel("Run status")).toHaveValue("failed");
+  await expect(page.getByLabel("Run limit")).toHaveValue("20");
+  await expect.poll(() => queries.at(-1)?.get("status")).toBe("failed");
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("20");
+
+  await page.evaluate(() => {
+    window.location.hash = "#/runs?status=succeeded&limit=10";
+  });
+  await expect(page.getByLabel("Run status")).toHaveValue("succeeded");
+  await expect(page.getByLabel("Run limit")).toHaveValue("10");
+  await expect.poll(() => queries.at(-1)?.get("status")).toBe("succeeded");
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("10");
+
+  await page.goBack();
+  await expect(page.getByLabel("Run status")).toHaveValue("failed");
+  await expect(page.getByLabel("Run limit")).toHaveValue("20");
+  await page.goForward();
+  await expect(page.getByLabel("Run status")).toHaveValue("succeeded");
+  await expect(page.getByLabel("Run limit")).toHaveValue("10");
 });

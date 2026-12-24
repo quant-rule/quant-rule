@@ -7,6 +7,7 @@ use std::path::Path;
 use crate::report::Diagnostic;
 
 const BASELINE: &str = "2026-11-11";
+const AI_LOG_FIELDS_FROM: &str = "2026-12-24";
 const EXEMPT: [&str; 1] = ["docs/execution-plans/2026-11-11/simulation-data-recovery.md"];
 const PLAN_STATUSES: [&str; 6] = [
     "Proposed",
@@ -84,17 +85,45 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             .file_stem()
             .and_then(|stem| stem.to_str())
             .unwrap_or("");
-        let log = root
-            .join("docs/ai-transparency-log")
-            .join(directory.as_ref())
-            .join(format!("{stem}.md"));
-        if !log.is_file() && !text.contains("AI log:") {
+        let log = ai_log_path(root, directory.as_ref(), stem, &text);
+        if log.as_ref().is_none_or(|log| !log.is_file()) && !text.contains("AI log:") {
             diagnostics.push(Diagnostic::path(
                 "execution-plans",
                 &path,
                 root,
                 "no same-name AI log and no recorded '- AI log:' link",
             ));
+        }
+        if directory.as_ref() >= AI_LOG_FIELDS_FROM
+            && let Some(log) = log.as_ref().filter(|log| log.is_file())
+            && let Ok(log_text) = fs::read_to_string(log)
+        {
+            let lower = log_text.to_lowercase();
+            let required = [
+                ("date", "date"),
+                ("tool", "tool"),
+                ("intent", "intent"),
+                ("boundary", "boundary"),
+                ("verification", "verification"),
+                ("evidence", "evidence"),
+                ("learning", "learning"),
+            ];
+            let missing: Vec<&str> = required
+                .iter()
+                .filter(|(keyword, _)| !lower.contains(keyword))
+                .map(|(_, label)| *label)
+                .collect();
+            if !missing.is_empty() {
+                diagnostics.push(Diagnostic::path(
+                    "execution-plans",
+                    log,
+                    root,
+                    format!(
+                        "AI log is missing required record content: {}",
+                        missing.join(", ")
+                    ),
+                ));
+            }
         }
         let status = line_value(&text, "- Status:");
         let plan_status = match status {
@@ -296,6 +325,21 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     diagnostics
 }
 
+fn ai_log_path(root: &Path, date: &str, stem: &str, plan: &str) -> Option<std::path::PathBuf> {
+    let same_name = root
+        .join("docs/ai-transparency-log")
+        .join(date)
+        .join(format!("{stem}.md"));
+    if same_name.is_file() {
+        return Some(same_name);
+    }
+    let line = line_value(plan, "- AI log:")?;
+    let start = line.find("ai-transparency-log/")?;
+    let rest = &line[start..];
+    let end = rest.find(".md")? + 3;
+    Some(root.join("docs").join(&rest[..end]))
+}
+
 fn line_value<'a>(text: &'a str, prefix: &str) -> Option<&'a str> {
     text.lines()
         .find_map(|line| line.strip_prefix(prefix).map(str::trim))
@@ -361,6 +405,40 @@ fn is_date(value: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_current_plan_ai_log_without_required_content_is_reported() {
+        let root = std::env::temp_dir().join(format!("qr-plans-log-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/execution-plans/2026-12-24")).expect("tree");
+        fs::create_dir_all(root.join("docs/ai-transparency-log/2026-12-24")).expect("logs");
+        fs::write(
+            root.join("docs/execution-plans/2026-12-24/test.md"),
+            "# Test\n\n- Date: 2026-12-24\n- Status: In Review\n- Claim type: Behaviour Claim\n\n## Verification table\n\n| ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |\n|---|---|---|---|---|---|---|---|---|---|\n| V01 | P | C | E | X | X | Pass | R | 2026-12-24 |  |\n",
+        )
+        .expect("fixture");
+        fs::write(
+            root.join("docs/ai-transparency-log/2026-12-24/test.md"),
+            "# AI\n\n- Date: 2026-12-24\n- Tool: agent\n\n## Intent and boundary\n\nBoundary.\n",
+        )
+        .expect("log");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("missing required record content")
+                    && d.message.contains("learning")),
+            "{diagnostics:?}"
+        );
+        fs::write(
+            root.join("docs/ai-transparency-log/2026-12-24/test.md"),
+            "# AI\n\n- Date: 2026-12-24\n- Tool: agent\n\n## Intent and boundary\n\nBoundary.\n\n## Verification and evidence\n\nEvidence.\n\n## Learning\n\nLearned.\n",
+        )
+        .expect("complete log");
+        let diagnostics = check(&root);
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
 
     #[test]
     fn a_plan_without_status_is_reported() {

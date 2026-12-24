@@ -4,6 +4,7 @@ import { get } from "svelte/store";
 import {
   ApiError,
   call,
+  callReadiness,
   fetchBytes,
   setContractBlock,
   setProfile,
@@ -235,7 +236,37 @@ describe("connection state", () => {
     expect(get(transport)).toEqual({ reconnecting: false, lastError: null });
   });
 
-  it("gates data routes while leaving version and health open", async () => {
+  it("parses a 503 readiness body once instead of retrying an error", async () => {
+    let calls = 0;
+    globalThis.fetch = (async () => {
+      calls += 1;
+      return new Response(
+        JSON.stringify({ state: "down", services: [{ name: "data", state: "down" }] }),
+        { status: 503, headers: { "content-type": "application/json" } },
+      );
+    }) as unknown as typeof fetch;
+
+    await expect(callReadiness("/ready")).resolves.toMatchObject({
+      state: "down",
+      services: [{ name: "data", state: "down" }],
+    });
+    expect(calls).toBe(1);
+  });
+
+  it("still rejects a readiness response that is not a health report status", async () => {
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ error: { code: "internal", message: "boom" } }), {
+        status: 500,
+        headers: { "content-type": "application/json" },
+      })) as unknown as typeof fetch;
+
+    await expect(callReadiness("/ready")).rejects.toMatchObject({
+      status: 500,
+      code: "internal",
+    });
+  });
+
+  it("gates data routes while leaving version and health probes open", async () => {
     const seen: string[] = [];
     globalThis.fetch = (async (input: Parameters<typeof fetch>[0]) => {
       seen.push(String(input));
@@ -248,16 +279,22 @@ describe("connection state", () => {
 
     await expect(call("/version")).resolves.toEqual({ ok: true });
     await expect(call("/health")).resolves.toEqual({ ok: true });
+    await expect(call("/ready")).resolves.toEqual({ ok: true });
     await expect(call("/profiles")).rejects.toMatchObject({
       code: "client.contract_mismatch",
     });
-    expect(seen).toEqual(["/api/v1/version", "/api/v1/health"]);
+    expect(seen).toEqual([
+      "/api/v1/version",
+      "/api/v1/health",
+      "/api/v1/ready",
+    ]);
 
     setContractBlock(null);
     await expect(call("/profiles")).resolves.toEqual({ ok: true });
     expect(seen).toEqual([
       "/api/v1/version",
       "/api/v1/health",
+      "/api/v1/ready",
       "/api/v1/profiles",
     ]);
   });

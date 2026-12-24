@@ -45,7 +45,7 @@ quantrule-simulation-service ──> quantrule-simulation
 | `quantrule-deploy` | `qr-deploy`: v3 descriptor validation, secret/PKI file checks, render, check, and v2 compatibility | Runtime service, database schema, engine dependency |
 | `quantrule-document` | Deterministic in-memory document model and tagged PDF renderer: layout, charts, embedded fonts | I/O, clock, runtime font discovery, market reading, strategy |
 | `quantrule-evidence-service` | `runs`, `research`, and `stage` schemas, run records, stage lifecycle, provenance, digest, memory, hypotheses, research ledger, run lineage, leader lease | An engine or `quantrule-app` |
-| `quantrule-simulation-service` | `simulation` schema, research objects, thirteen research routes | A model, run artifact, strategy, or queue message |
+| `quantrule-simulation-service` | `simulation` schema, research objects, fifteen research paths | A model, run artifact, strategy, or queue message |
 | `quantrule-strategy-service` | Internal signal route, pack/model resolution, object-store write, metadata-only artifact registration | A database, queue, migration, run, research, or fold |
 | `quantrule-governance` | Repository governance, structural and documentation checks, historical evidence | Product runtime, engine dependency, database schema |
 | `quantrule-shell` | Parsing, terminal rendering, HTTP calls | Domain logic, engine dependency |

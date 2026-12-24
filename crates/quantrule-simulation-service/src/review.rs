@@ -229,7 +229,7 @@ fn pair(human: &MarkRecord, oracle: &MarkRecord, agree: bool) -> SimulationRevie
 fn mark_view(mark: &MarkRecord) -> Mark {
     Mark {
         mark_id: mark.mark_id.clone(),
-        chart: mark.chart.to_string(),
+        chart: mark.chart,
         bar: mark.bar,
         marked_time_utc: mark.marked_time_utc.clone(),
         action: mark.action,

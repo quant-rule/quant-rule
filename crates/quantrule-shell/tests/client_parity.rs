@@ -593,7 +593,7 @@ fn the_shell_view_matches_the_shared_client_parity_view() {
     assert_eq!(
         paths,
         vec![
-            String::from("/health"),
+            String::from("/ready"),
             String::from("/catalog/datasets"),
             format!("/catalog/datasets/{dataset_id}"),
             String::from("/catalog/configs"),

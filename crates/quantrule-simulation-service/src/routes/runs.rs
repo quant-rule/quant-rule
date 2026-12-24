@@ -129,33 +129,46 @@ pub(crate) async fn erase_run(
         ));
     }
     match store(&state)?
-        .erase(profile, sim_id.clone())
+        .erase(profile.clone(), sim_id.clone())
         .await
         .map_err(store_failure)?
     {
         EraseOutcome::Erased(receipt) => {
             // The erase transaction wrote a durable tombstone naming both mark
-            // mirrors. Delete them now; a failure leaves the event pending for
-            // the sweep and the caller sees the incomplete cleanup, not a silent
-            // success.
+            // mirrors. A deterministic sim_id can be re-created before this
+            // cleanup runs, and the live run owns the mirrors again: recheck
+            // ownership before deleting, exactly like the retention sweep, and
+            // complete the event without touching the re-created run's files.
+            let recreated = store(&state)?
+                .get(profile, receipt.sim_id.clone())
+                .await
+                .map_err(store_failure)?
+                .is_some();
             if let Some(objects) = state.objects.as_ref() {
-                let mut failed = false;
-                for key in &receipt.object_keys {
-                    if let Err(error) = objects.delete(key).await {
-                        tracing::warn!(
-                            %error,
-                            sim_id = %receipt.sim_id,
-                            %key,
-                            "erased simulation left a mark mirror; the sweep will retry"
-                        );
-                        failed = true;
+                if recreated {
+                    tracing::debug!(
+                        sim_id = %receipt.sim_id,
+                        "erased simulation was re-created; keeping its mark mirrors"
+                    );
+                } else {
+                    let mut failed = false;
+                    for key in &receipt.object_keys {
+                        if let Err(error) = objects.delete(key).await {
+                            tracing::warn!(
+                                %error,
+                                sim_id = %receipt.sim_id,
+                                %key,
+                                "erased simulation left a mark mirror; the sweep will retry"
+                            );
+                            failed = true;
+                        }
                     }
-                }
-                if failed {
-                    return Err(failure(
-                        ErrorCode::ServiceUnavailable,
-                        "the erased simulation's mark mirrors could not be deleted; the sweep will retry",
-                    ));
+                    if failed {
+                        return Err(failure(
+                            ErrorCode::ServiceUnavailable,
+                            "the erased simulation's mark mirrors could not be deleted; the sweep will retry",
+                        ));
+                    }
                 }
                 store(&state)?
                     .complete_erase_objects(receipt.event_id)

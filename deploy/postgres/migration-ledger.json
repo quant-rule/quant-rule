@@ -349,6 +349,12 @@
           "name": "stage-lease-epochs",
           "file": "crates/quantrule-evidence-service/migrations/0045_stage_lease_epochs.sql",
           "checksum": "1282ee689ba11a1e"
+        },
+        {
+          "version": 46,
+          "name": "seed-revalidated-model-baseline",
+          "file": "crates/quantrule-evidence-service/migrations/0046_seed_revalidated_model_baseline.sql",
+          "checksum": "07d223cf1375872e"
         }
       ]
     },

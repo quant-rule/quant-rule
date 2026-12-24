@@ -102,7 +102,20 @@ impl BacktestFeed for RunFeed<'_> {
             }
             input = input.with_view(self.run, *timeframe_secs, context_position - 1, window_bars);
         }
+        let execution_interval = i64::try_from(self.execution).unwrap_or(i64::MAX);
+        input.execution_open_time = self
+            .timestamp_convention
+            .bar_start(candle.timestamp(), execution_interval);
         for view in &mut input.timeframes {
+            if let Some(interval) = i64::try_from(view.timeframe_secs).ok()
+                && let Some(raw_open) = self
+                    .run
+                    .timeframe(view.timeframe_secs)
+                    .and_then(|timeframe| timeframe.open_times().get(view.bar_index))
+                    .copied()
+            {
+                view.open_time = self.timestamp_convention.bar_start(raw_open, interval);
+            }
             for request in claims {
                 if request.timeframe_secs != view.timeframe_secs {
                     continue;
@@ -120,12 +133,15 @@ impl BacktestFeed for RunFeed<'_> {
                         claim.claim_id, view.timeframe_secs
                     ));
                 };
-                let Some(value) = timeframe.reading_column(column, view.bar_index) else {
+                if quantrule_backtest::strategy::registry::measurement_column_index(column)
+                    .is_none()
+                {
                     return Err(format!(
                         "claim {} requires reading column '{column}', which the model does not publish",
                         claim.claim_id
                     ));
-                };
+                }
+                let value = timeframe.reading_column(column, view.bar_index);
                 view.measurements
                     .push(quantrule_backtest::strategy::TypedMeasurement {
                         claim_id: claim.claim_id,
@@ -138,7 +154,7 @@ impl BacktestFeed for RunFeed<'_> {
                         source_version: claim.source_version,
                         definition_sha256: claim.definition_sha256,
                         timeframe_secs: view.timeframe_secs,
-                        value: Some(value),
+                        value,
                         availability_bar_index: view.bar_index,
                     });
             }

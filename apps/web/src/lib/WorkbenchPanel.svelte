@@ -13,6 +13,13 @@
   const TAB_IDS: readonly WorkbenchTab[] = ["data", "model", "strategy", "portfolio"];
   const initialTab = (route().query.get("tab") ?? "") as WorkbenchTab;
   let tab = $state<WorkbenchTab>(TAB_IDS.includes(initialTab) ? initialTab : "data");
+  $effect(() => {
+    const fromUrl = (route().query.get("tab") ?? "") as WorkbenchTab;
+    const wanted = TAB_IDS.includes(fromUrl) ? fromUrl : "data";
+    if (wanted !== tab) {
+      tab = wanted;
+    }
+  });
   let stageId = $state("");
   let tablist = $state<HTMLDivElement | null>(null);
 

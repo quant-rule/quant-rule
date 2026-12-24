@@ -227,7 +227,7 @@ const DENSE_DETAIL = {
     { name: "evidence", state: "done", elapsed_ms: 120 },
   ],
   model_artifact_id: null,
-  provenance: { data_version: DENSE_DATA, config_hash: DENSE_DIGEST, model_version: "model:price-core@2026-12-13", image_digest: null },
+  provenance: { data_version: DENSE_DATA, config_hash: DENSE_DIGEST, model_version: "model:price-core@2026-12-24", image_digest: null },
   artifacts: [{ name: "results.json", bytes: 12, sha256: DENSE_DIGEST }],
   digest: DENSE_DIGEST,
   error: null,
@@ -280,7 +280,7 @@ async function denseRoutes(rawPath: string, route: Route, screen: string): Promi
     return true;
   }
   if (path === `/stages/runs/${DENSE_STAGE}`) {
-    await route.fulfill({ json: { stage_run_id: DENSE_STAGE, kind: "model", state: "succeeded", owner: "default", config_id: "cfg_valid", input: { kind: "data_version", data_version: DENSE_DATA }, provenance: { data_version: DENSE_DATA, config_hash: DENSE_DIGEST, model_version: "model:price-core@2026-12-13", image_digest: null }, artifact: null, submitted_at: "2026-11-17T00:00:00Z", error: null, attempts: 1, evidence: false, allowed_actions: ["delete"] } });
+    await route.fulfill({ json: { stage_run_id: DENSE_STAGE, kind: "model", state: "succeeded", owner: "default", config_id: "cfg_valid", input: { kind: "data_version", data_version: DENSE_DATA }, provenance: { data_version: DENSE_DATA, config_hash: DENSE_DIGEST, model_version: "model:price-core@2026-12-24", image_digest: null }, artifact: null, submitted_at: "2026-11-17T00:00:00Z", error: null, attempts: 1, evidence: false, allowed_actions: ["delete"] } });
     return true;
   }
   if (path === "/runs") {

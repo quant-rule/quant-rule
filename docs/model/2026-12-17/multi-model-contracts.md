@@ -3,8 +3,8 @@
 - Date: 2026-12-17 (UTC)
 - Status: Current for Phase 0/1 contracts and the 16 executable domain model artifacts (15 single-series including diagnostic ELPM, plus the panel cross-asset line)
 - Model portfolio contract: [`docs/architecture/model-portfolio.md`](../../architecture/model-portfolio.md)
-- Registry: [`docs/registry/indicators.json`](../../registry/indicators.json), version `2026-12-20.1`
-- Current legacy model: `model:price-core@2026-12-13` (frozen; accepted baseline `MODEL-2026-12-15-01` unchanged)
+- Registry: [`docs/registry/indicators.json`](../../registry/indicators.json), version `2026-12-24.1`
+- Current legacy model: `model:price-core@2026-12-24` (frozen; accepted baseline `MODEL-2026-12-24-01` revalidates `MODEL-2026-12-15-01`)
 - Claim type: Behaviour Claim / architecture contract
 
 ## 1. Contract boundaries
@@ -127,7 +127,7 @@ filtered to owned event codes only. Unrelated readings and detectors remain
 all-null or empty and are never evaluated. The legacy `absorption` indicator and its three
 events remain registered as `diagnostic` aliases for frozen `price-core`
 compatibility only; they are excluded from the new participation artifact and
-cannot enter a strategy. `model:price-core@2026-12-13` and non-candidate
+cannot enter a strategy. `model:price-core@2026-12-24` and non-candidate
 legacy lines keep the full computation and their published bytes unchanged.
 Scoped output is tested against the filtered full-run output, repeated and
 reordered execution, and a shortened-series causality prefix for every

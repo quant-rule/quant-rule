@@ -22,18 +22,42 @@ const SCAN: [&str; 13] = [
     "config/research",
     "crates",
 ];
-const ALLOWLIST: [&str; 9] = [
-    "docs/registry/history.md",
-    "crates/quantrule-shell/tests/architecture.rs",
-    "crates/quantrule-app/src/config/tests.rs",
-    "crates/quantrule-shell/tests/fixtures/config-run/model-v3.json",
-    "crates/quantrule-evidence-service/migrations/0016_research_ledger.sql",
-    "crates/quantrule-evidence-service/migrations/sqlite/0004_research_ledger.sql",
-    "docs/workflows/deprecation-retirement.md",
-    "docs/workflows/release-operations.md",
-    "crates/quantrule-governance/src/checks/legacy.rs",
+const SELF: &str = "crates/quantrule-governance/src/checks/legacy.rs";
+const LINE_EXCEPTIONS: &[(&str, &str)] = &[
+    (
+        "crates/quantrule-app/src/config/tests.rs",
+        "\"quantrule.model/v1\",",
+    ),
+    (
+        "crates/quantrule-app/src/config/tests.rs",
+        "\"quantrule.model/v2\",",
+    ),
+    (
+        "crates/quantrule-app/src/config/tests.rs",
+        "\"quantrule.model/v3\",",
+    ),
+    (
+        "crates/quantrule-shell/tests/fixtures/config-run/model-v3.json",
+        "\"schema\": \"quantrule.model/v3\"",
+    ),
+    (
+        "crates/quantrule-evidence-service/migrations/0016_research_ledger.sql",
+        "Invalidated by the model v3 flat contract",
+    ),
+    (
+        "crates/quantrule-evidence-service/migrations/0016_research_ledger.sql",
+        "Invalidated by the model v3 contract and the 10% policy",
+    ),
+    (
+        "docs/workflows/deprecation-retirement.md",
+        "| Static download site (`site/`) |",
+    ),
+    (
+        "docs/workflows/deprecation-retirement.md",
+        "| Shell-only source fetch |",
+    ),
 ];
-const PENDING: [&str; 1] = ["config/research/"];
+const DOC_RETIRED: [&str; 1] = ["output root"];
 const TOKENS: [&str; 33] = [
     "model v3",
     "model v4",
@@ -69,7 +93,7 @@ const TOKENS: [&str; 33] = [
     "AxisContext",
     "AgreementCode",
 ];
-const ARCH_TOKENS: [&str; 12] = [
+const ARCH_TOKENS: [&str; 14] = [
     "download page",
     "static download",
     "Linux installer",
@@ -81,6 +105,8 @@ const ARCH_TOKENS: [&str; 12] = [
     "local only",
     "single process",
     "shell-only fetch",
+    "source fetch",
+    "source-fetch",
     "SQLite memory",
 ];
 const RETIRED_PATHS: [&str; 4] = [
@@ -89,14 +115,29 @@ const RETIRED_PATHS: [&str; 4] = [
     "tools/oracle",
     "tools/trades",
 ];
-const RETIRED_ALLOWLIST: [&str; 7] = [
-    "CHANGELOG.md",
-    "docs/port-parity/registry.json",
-    "docs/port-parity/PORT-001.golden.json",
-    "docs/registry/history.md",
-    "tools/check_legacy.py",
-    "tools/test_check_legacy.py",
-    "crates/quantrule-governance/src/checks/legacy.rs",
+const RETIRED_LINE_EXCEPTIONS: &[(&str, &str)] = &[
+    (
+        "CHANGELOG.md",
+        "trade-context exporter under `tools/simulation`",
+    ),
+    ("CHANGELOG.md", "`tools/oracle`, and `tools/trades`"),
+    ("CHANGELOG.md", "The `tools/trades/` context exporter"),
+    (
+        "CHANGELOG.md",
+        "The `tools/trades/annotation_zones.py` zone extractor",
+    ),
+    (
+        "CHANGELOG.md",
+        "The simulation-run harness (`tools/simulation/`)",
+    ),
+    (
+        "docs/port-parity/registry.json",
+        "\"source\": \"tools/simulation/",
+    ),
+    (
+        "docs/port-parity/PORT-001.golden.json",
+        "\"source\": \"tools/simulation/",
+    ),
 ];
 const PATH_HISTORY: [&str; 8] = [
     "docs/adr/",
@@ -129,15 +170,17 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     label_files.dedup();
     for path in label_files {
         let name = relative(&path, root);
-        if ALLOWLIST.contains(&name.as_str())
-            || PENDING.iter().any(|prefix| name.starts_with(prefix))
-        {
+        if name == SELF {
             continue;
         }
         let Ok(text) = fs::read_to_string(&path) else {
             continue;
         };
+        let doc = name.ends_with(".md");
         for (index, line) in text.lines().enumerate() {
+            if line_excepted(&name, line) {
+                continue;
+            }
             if let Some(token) = TOKENS
                 .iter()
                 .find(|token| line.to_lowercase().contains(&token.to_lowercase()))
@@ -162,19 +205,36 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                     index + 1,
                     format!("retired architecture term {token:?}"),
                 ));
+                continue;
+            }
+            if doc
+                && let Some(token) = DOC_RETIRED
+                    .iter()
+                    .find(|token| line.to_lowercase().contains(&token.to_lowercase()))
+            {
+                diagnostics.push(Diagnostic::line(
+                    "legacy",
+                    &path,
+                    root,
+                    index + 1,
+                    format!("retired architecture term {token:?}"),
+                ));
             }
         }
     }
     let current = current_files(root);
     for path in current {
         let name = relative(&path, root);
-        if RETIRED_ALLOWLIST.contains(&name.as_str()) {
+        if name == SELF {
             continue;
         }
         let Ok(text) = fs::read_to_string(&path) else {
             continue;
         };
         for (index, line) in text.lines().enumerate() {
+            if retired_line_excepted(&name, line) {
+                continue;
+            }
             if let Some(token) = RETIRED_PATHS
                 .iter()
                 .find(|token| contains_path(line, token))
@@ -294,6 +354,18 @@ fn contains_path(line: &str, path: &str) -> bool {
     false
 }
 
+fn line_excepted(path: &str, line: &str) -> bool {
+    LINE_EXCEPTIONS
+        .iter()
+        .any(|(file, needle)| *file == path && line.contains(needle))
+}
+
+fn retired_line_excepted(path: &str, line: &str) -> bool {
+    RETIRED_LINE_EXCEPTIONS
+        .iter()
+        .any(|(file, needle)| *file == path && line.contains(needle))
+}
+
 fn relative(path: &Path, root: &Path) -> String {
     path.strip_prefix(root)
         .unwrap_or(path)
@@ -339,13 +411,42 @@ mod tests {
     }
 
     #[test]
-    fn an_allowlisted_label_file_is_skipped() {
+    fn a_line_scoped_exception_skips_only_that_line() {
         let root = fixture("allow");
         let allowlisted = root.join("crates/quantrule-app/src/config/tests.rs");
         fs::create_dir_all(allowlisted.parent().expect("parent")).expect("tree");
-        fs::write(allowlisted, "model v3\n").expect("fixture");
+        fs::write(
+            allowlisted,
+            "\"quantrule.model/v1\",\n\"model v3 in a new line\",\n",
+        )
+        .expect("fixture");
         let diagnostics = check(&root);
-        assert!(diagnostics.is_empty());
+        assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
+        assert_eq!(diagnostics[0].line, Some(2));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_retired_source_fetch_or_output_root_term_is_reported() {
+        let root = fixture("terms");
+        fs::create_dir_all(root.join("docs/workflows")).expect("tree");
+        fs::write(
+            root.join("docs/workflows/current.md"),
+            "source-fetch operations\nunwritable output root\n",
+        )
+        .expect("fixture");
+        let diagnostics = check(&root);
+        assert_eq!(diagnostics.len(), 2, "{diagnostics:?}");
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("source-fetch"))
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("output root"))
+        );
         fs::remove_dir_all(&root).expect("cleanup");
     }
 }

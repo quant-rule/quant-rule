@@ -4,7 +4,7 @@
 - Status: Current; approved 2026-12-14
 - Part of: [`README.md`](README.md)
 - Contract: [`AGENTS.md`](../../AGENTS.md) section 2 and section 3
-- Related: [Model contract](../model/2026-12-13/price-core.md),
+- Related: [Model contract](../model/2026-12-24/price-core.md),
   [engine artifacts](../config/2026-11-06/engine-artifacts.md),
   [Improvement Workflow](../workflows/improvement-workflow.md),
   [Model Research](../workflows/model-research.md),
@@ -122,7 +122,7 @@ retried as a variant.
 
 | Question | Authority |
 |---|---|
-| What does the model publish? | [Model contract](../model/2026-12-13/price-core.md); [engine artifacts](../config/2026-11-06/engine-artifacts.md) |
+| What does the model publish? | [Model contract](../model/2026-12-24/price-core.md); [engine artifacts](../config/2026-11-06/engine-artifacts.md) |
 | What may a strategy read? | [Strategy configuration](../config/2026-11-06/strategy-config.md); [Strategy Research](../workflows/strategy-research.md) |
 | How is a run identified and recorded? | [Run contract](../workflows/run-contract.md) |
 | How is a model baseline accepted? | [Model Research](../workflows/model-research.md); [Improvement Workflow](../workflows/improvement-workflow.md) |

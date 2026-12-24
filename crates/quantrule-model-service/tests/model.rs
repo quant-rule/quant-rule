@@ -26,10 +26,13 @@ use tower::ServiceExt;
 /// `2.5.2` version strings move the hash without changing the bytes or any
 /// reading/event/report value. The 2026-12-24 audit remediation deliberately
 /// corrects model readings and events (AUD-2026-12-23-11/12/13/23/24/25/27),
-/// moving this oracle to 67,593 bytes and updating the hash. The earlier
-/// `1.6.0`–`2.0.4` oracle hashes are recorded in Git history.
+/// moving this oracle to 67,593 bytes and updating the hash. The 2026-12-24
+/// model-edition/registry freeze advances the model identity to
+/// `model:price-core@2026-12-24` / registry `2026-12-24.1`, moving the hash again
+/// without changing the reading or event values; the earlier `1.6.0`–`2.0.4`
+/// oracle hashes are recorded in Git history.
 const BASELINE_SHA256: &str =
-    "sha256:3aac9df73ef1bc0100f9010f40c2e630157f322cb94b00ff9ea91ed925d2f95c";
+    "sha256:1b23f2288f0561ba3c19184b26bfcade63938c764ece1172aaa40ce4f53f6380";
 const BASELINE_BYTES: u64 = 67_593;
 
 async fn compute(
@@ -70,13 +73,13 @@ async fn the_full_ladder_is_stored_and_reused() {
         ]
     );
     assert_eq!(object.data_version, seed.data_version);
-    assert_eq!(object.model_version, "model:price-core@2026-12-13");
+    assert_eq!(object.model_version, "model:price-core@2026-12-24");
     assert_eq!(
         object.object_key,
         format!(
             "model/c39ffbe3a18015ef81c33173615167b1ca7d8aeddf31df589f670868ac496d71/\
              ec654fac9599f62e79e2706abef23dfb7c07c08185aa86db4d8695f0b718d1b3/\
-             2026-12-20.1/{}/no-image/1m-5m-15m-1h.json",
+             2026-12-24.1/{}/no-image/1m-5m-15m-1h.json",
             env!("CARGO_PKG_VERSION")
         )
     );

@@ -7,15 +7,14 @@
     connection,
     refresh as refreshConnection,
   } from "./connection.svelte";
-  import { formatEpochSeconds, formatTimestamp } from "./format";
-  import { VIEWS, type ViewSpec } from "./generated/contract";
+  import { VIEWS } from "./generated/contract";
   import { shortId } from "./runs";
   import {
     canCreate,
     SIMULATION_LIST_LIMIT,
     SIMULATION_STATUSES,
+    normalizeSimulationLimit,
     type SimulationCreate,
-    type SimulationDecision,
     type SimulationStatus,
     type SimulationSummary,
   } from "./simulation";
@@ -44,12 +43,10 @@
     sim_id: "Simulation",
     premise: "Premise",
     status: "Status",
-    decision: "Decision",
     windows: "Windows",
     marks: "Marks",
     bundle: "Bundle",
     marked_windows: "Marked windows",
-    created_at: "Created (UTC)",
     archived_at: "Archived",
     allowed_actions: "Allowed actions",
   };
@@ -57,49 +54,6 @@
   const formatters: Formatters = {
     sim_id: (value) => shortId(String(value)),
     bundle: (value) => shortId(String(value)),
-    decision: (value) => {
-      if (value === null || value === undefined) {
-        return "—";
-      }
-      if (typeof value === "object" && "decision" in value) {
-        return String((value as SimulationDecision).decision);
-      }
-      return String(value);
-    },
-    created_at: (value) =>
-      typeof value === "number" ? formatEpochSeconds(value) : formatTimestamp(value),
-  };
-
-  // The list shows every generated summary field plus the decision and
-  // creation columns. The generated summary declares neither of the latter,
-  // so the screen-local view adds them from the published detail fields.
-  const decisionField = {
-    name: "decision",
-    type: "string",
-    nullable: true,
-    values: [],
-    format: null,
-    direction: null,
-    item_view: null,
-    view: null,
-  } as const;
-  const createdField = {
-    name: "created_at",
-    type: "string",
-    nullable: true,
-    values: [],
-    format: "rfc3339",
-    direction: null,
-    item_view: null,
-    view: null,
-  } as const;
-  const summaryView: ViewSpec = {
-    ...VIEWS.SimulationSummary,
-    fields: [
-      ...VIEWS.SimulationSummary.fields,
-      decisionField,
-      createdField,
-    ],
   };
 
   let selected = $state<string | null>(null);
@@ -124,6 +78,7 @@
   let seenActive = $state(profiles().active);
 
   function applyFilters(): void {
+    limit = normalizeSimulationLimit(limit);
     setFilters({ ...(status === "" ? {} : { status }), limit });
   }
 
@@ -299,7 +254,7 @@
       {:else if view.items.length > 0}
         <div data-testid="simulation-table" aria-busy={view.loading}>
           <RecordTable
-            view={summaryView}
+            view={VIEWS.SimulationSummary}
             rows={view.items}
             labels={labels}
             formatters={formatters}

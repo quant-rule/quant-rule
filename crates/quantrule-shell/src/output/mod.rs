@@ -157,6 +157,10 @@ mod tests {
         assert_eq!(elpm_unavailable_reason_label(1), "window incomplete");
         assert_eq!(elpm_unavailable_reason_label(7), "conservation mismatch");
         assert_eq!(elpm_unavailable_reason_label(99), "unknown");
+        assert_eq!(
+            super::labels_generated::unknown_code_label(elpm_unavailable_reason_label(99), 99),
+            "unknown(99)"
+        );
         assert_eq!(elpm_distribution_coverage_label(1), "complete");
         assert_eq!(elpm_distribution_coverage_label(2), "partial");
         assert_eq!(elpm_side_label(1), "long");

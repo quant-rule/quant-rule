@@ -93,6 +93,7 @@ export async function installFixture(page: Page, fixture: Fixture = {}): Promise
     const open =
       path === "/version" ||
       path === "/health" ||
+      path === "/ready" ||
       path === "/auth/status" ||
       path === "/auth/request" ||
       path === "/auth/verify";
@@ -234,17 +235,20 @@ export async function installFixture(page: Page, fixture: Fixture = {}): Promise
       });
       return;
     }
-    if (path === "/health") {
+    if (path === "/health" || path === "/ready") {
+      const health = {
+        v: API,
+        service: "gateway",
+        state: "healthy" as const,
+        services: [],
+        queue_depth: 0,
+        workers: 1,
+        image_digest: DIGEST,
+        ...fixture.health,
+      };
       await route.fulfill({
-        json: {
-          v: API,
-          state: "healthy",
-          services: [],
-          queue_depth: 0,
-          workers: 1,
-          image_digest: DIGEST,
-          ...fixture.health,
-        },
+        status: path === "/ready" && health.state === "down" ? 503 : 200,
+        json: health,
       });
       return;
     }

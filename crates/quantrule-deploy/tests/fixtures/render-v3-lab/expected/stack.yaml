@@ -1,4 +1,7 @@
 configs:
+  quantrule_config_bundle:
+    external: true
+    name: "quantrule_config_bundle"
   quantrule_database_ca:
     external: true
     name: "quantrule_database_ca"
@@ -182,6 +185,10 @@ services:
         mode: 292
         source: "quantrule_object_store_ca"
         target: "/run/quantrule/pki/object-store-ca.crt"
+      -
+        mode: 292
+        source: "quantrule_config_bundle"
+        target: "/run/quantrule/config-bundle.tar"
     deploy:
       labels:
         quantrule.evidence: "Simulated HA"
@@ -221,6 +228,7 @@ services:
         parallelism: 1
     environment:
       QR_BIND: "0.0.0.0:8080"
+      QR_CONFIG_BUNDLE: "/run/quantrule/config-bundle.tar"
       QR_CONFIG_ROOT: "/srv/config"
       QR_DATABASE_TLS_CA_PATH: "/run/quantrule/pki/database-ca.crt"
       QR_DATABASE_URL_FILE: "/run/secrets/data_database_url"

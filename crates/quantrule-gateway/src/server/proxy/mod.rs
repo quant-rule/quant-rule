@@ -62,15 +62,6 @@ impl ProxyTarget {
         }
     }
 
-    fn label(self) -> &'static str {
-        match self {
-            Self::Data => "data",
-            Self::Model => "model",
-            Self::Evidence => "evidence",
-            Self::Simulation => "simulation",
-        }
-    }
-
     fn not_configured(self) -> &'static str {
         match self {
             Self::Data => "the data service is not configured",
@@ -174,12 +165,7 @@ async fn forward_family(
     let forwarded = prepare(request, &profile)?;
     let response = forward_upstream(upstream.as_ref(), target.service(), forwarded)
         .await
-        .map_err(|error| {
-            failure(
-                ErrorCode::ServiceUnavailable,
-                format!("the {} service is unavailable: {error}", target.label()),
-            )
-        })?;
+        .map_err(|error| failure(ErrorCode::ServiceUnavailable, error.public_message()))?;
     Ok(proxy_response(response))
 }
 

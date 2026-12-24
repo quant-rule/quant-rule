@@ -5,9 +5,10 @@
 //! reference position: a market entry scheduled on bar `N` opens at bar `N + 1`
 //! at that bar's open; a two-sided bracket is live on the next bar and the
 //! first boundary reached chooses the side; an open position carries the pack's
-//! ATR stop and reward target, evaluated from the entry bar onward with the
-//! stop-first tie rule; an exit scheduled on bar `N` closes at bar `N + 1` at
-//! that bar's open.
+//! ATR stop and reward target, evaluated from the entry bar onward for a
+//! market or gap entry and from the next bar onward for an intrabar bracket
+//! trigger, with the stop-first tie rule; an exit scheduled on bar `N` closes at
+//! bar `N + 1` at that bar's open.
 //!
 //! The reference is deliberately not a fill simulator. It records no price,
 //! quantity, fee, or P&L, and it never reads an execution or portfolio pack.
@@ -44,6 +45,7 @@ struct ReferencePosition {
     entry_atr: Option<f64>,
     stop_price: f64,
     target_price: f64,
+    entry_intrabar: bool,
 }
 
 /// An action scheduled by the previous bar.
@@ -87,7 +89,11 @@ struct ReferenceExit {
 }
 
 enum BracketResolution {
-    Fill { side: Side, price: f64 },
+    Fill {
+        side: Side,
+        price: f64,
+        intrabar: bool,
+    },
     Ambiguous,
     None,
 }
@@ -190,7 +196,7 @@ impl<'a> ReferenceMachine<'a> {
 
         Ok(SignalRow {
             bar_index: row.bar,
-            open_time: row.timestamp,
+            open_time: input.execution_open_time,
             available_bar_index: row.bar,
             action,
             side,
@@ -222,6 +228,7 @@ impl<'a> ReferenceMachine<'a> {
                             entry_atr: atr,
                             stop_price,
                             target_price,
+                            entry_intrabar: false,
                         });
                     } else {
                         events.entry_rejected = true;
@@ -243,7 +250,11 @@ impl<'a> ReferenceMachine<'a> {
                         events.bracket_rejected = true;
                     } else {
                         match bracket_trigger(&intent, candle) {
-                            BracketResolution::Fill { side, price } => {
+                            BracketResolution::Fill {
+                                side,
+                                price,
+                                intrabar,
+                            } => {
                                 if let Some((stop_price, target_price)) =
                                     reference_levels(side, price, atr, intent.stop, intent.target)
                                 {
@@ -254,6 +265,7 @@ impl<'a> ReferenceMachine<'a> {
                                         entry_atr: atr,
                                         stop_price,
                                         target_price,
+                                        entry_intrabar: intrabar,
                                     });
                                     events.bracket_fill = Some(BracketFill {
                                         side,
@@ -305,6 +317,14 @@ impl<'a> ReferenceMachine<'a> {
             return StrategyPosition::flat();
         };
         let (unrealized_atr, mfe_atr, mae_atr) = excursions(open, candle);
+        // An intrabar stop entry did not exist before its trigger; OHLC cannot
+        // order the trigger against the entry bar's range, so its excursion
+        // measurement starts on the next bar, matching the execution engine.
+        let (mfe_atr, mae_atr) = if open.entry_intrabar && position == open.entry_position {
+            (Some(0.0), Some(0.0))
+        } else {
+            (mfe_atr, mae_atr)
+        };
         StrategyPosition {
             side: Some(open.side),
             entry_bar: Some(open.entry_position),
@@ -437,12 +457,14 @@ fn bracket_trigger(intent: &BracketIntent, candle: &Candle) -> BracketResolution
         return BracketResolution::Fill {
             side: Side::Long,
             price: open,
+            intrabar: false,
         };
     }
     if open <= lower {
         return BracketResolution::Fill {
             side: Side::Short,
             price: open,
+            intrabar: false,
         };
     }
     let long_hit = candle.high() >= upper;
@@ -452,10 +474,12 @@ fn bracket_trigger(intent: &BracketIntent, candle: &Candle) -> BracketResolution
         (true, false) => BracketResolution::Fill {
             side: Side::Long,
             price: upper,
+            intrabar: true,
         },
         (false, true) => BracketResolution::Fill {
             side: Side::Short,
             price: lower,
+            intrabar: true,
         },
         (false, false) => BracketResolution::None,
     }
@@ -467,6 +491,9 @@ fn bracket_hit(
     candle: &Candle,
 ) -> Option<SignalReason> {
     let entry_bar = bar_position == position.entry_position;
+    if entry_bar && position.entry_intrabar {
+        return None;
+    }
     match position.side {
         Side::Long => {
             if entry_bar {

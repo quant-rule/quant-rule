@@ -37,8 +37,9 @@ were retired with them.
   validation and baseline acceptance remain human-only.
 - A validation or holdout run is one-shot per hypothesis.
 - A failed hypothesis is not re-pre-registered as a variant.
-- The current model baseline `MODEL-2026-12-15-01` is accepted as a magnitude
-  claim set; the strategy tier may start only with a human-owned hypothesis and
+- The current model baseline `MODEL-2026-12-24-01` revalidates the magnitude
+  claim set under `model:price-core@2026-12-24`; `MODEL-2026-12-15-01` is
+  retained as superseded history; the strategy tier may start only with a human-owned hypothesis and
   pre-registration, and the portfolio tier stays closed until a strategy
   baseline is accepted.
 - The first post-baseline strategy hypothesis `STRATEGY-2026-12-15-01`

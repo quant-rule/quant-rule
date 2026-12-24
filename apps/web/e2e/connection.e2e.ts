@@ -68,7 +68,7 @@ test("a stale client contract gates app content and data calls", async ({ page }
     const path = new URL(request.url()).pathname;
     if (!path.startsWith("/api/v1/")) return;
     const route = path.slice("/api/v1".length);
-    if (route !== "/version" && route !== "/health") {
+    if (route !== "/version" && route !== "/health" && route !== "/ready") {
       dataCalls.push(route);
     }
   });
@@ -137,4 +137,21 @@ test("shows degraded and names the down dependency", async ({ page }) => {
   await expect(page.getByText("degraded", { exact: true })).toBeVisible();
   await expect(page.getByText("postgres", { exact: true })).toBeVisible();
   await expect(page.getByText("connection refused", { exact: true })).toBeVisible();
+});
+
+test("parses a 503 readiness report as degraded and names the down service", async ({ page }) => {
+  await installFixture(page, {
+    health: {
+      state: "down",
+      services: [{ name: "data", state: "down", detail: "connection refused" }],
+    },
+  });
+  await page.goto("/#/connection");
+
+  await expect(page.getByText("degraded", { exact: true })).toBeVisible();
+  await expect(page.getByText("data", { exact: true })).toBeVisible();
+  await expect(page.getByText("connection refused", { exact: true })).toBeVisible();
+  await expect(
+    page.locator('[data-testid="health-report"] [data-field="services.name"]').filter({ hasText: "data" }),
+  ).toBeVisible();
 });

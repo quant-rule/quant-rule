@@ -9,6 +9,7 @@
  * random source is involved, so the same series renders the same path bytes.
  */
 
+import { saveDownload } from "./download";
 import { formatCurrency, formatPercent, formatTimestamp } from "./format";
 import type { RunEquityPoint, RunTrade } from "./types";
 
@@ -298,15 +299,7 @@ export function chartGeometry(
 export function downloadChart(svg: SVGSVGElement, runId: string): void {
   const bytes = new XMLSerializer().serializeToString(standaloneChart(svg));
   const blob = new Blob([bytes], { type: "image/svg+xml;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `run-${runId.slice(-12)}-chart.svg`;
-  link.style.display = "none";
-  document.body.append(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  saveDownload(blob, `run-${runId.slice(-12)}-chart.svg`);
 }
 
 /** The visual properties a standalone export must carry itself. */

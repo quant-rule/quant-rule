@@ -590,11 +590,12 @@ fn bootstrap_labels_nodes_migrates_before_deploying_and_never_prints_a_secret() 
     let secrets = std::fs::read_to_string(state.join("secrets.tsv")).expect("secrets");
     assert_eq!(secrets.lines().count(), 13, "{secrets}");
     let configs = std::fs::read_to_string(state.join("configs.tsv")).expect("configs");
-    assert_eq!(configs.lines().count(), 6, "{configs}");
+    assert_eq!(configs.lines().count(), 7, "{configs}");
     for name in [
         "quantrule_traefik",
         "quantrule_traefik_dynamic",
         "quantrule_ingress_cert",
+        "quantrule_config_bundle",
     ] {
         assert!(
             configs
@@ -743,7 +744,7 @@ fn a_second_bootstrap_is_idempotent() {
     let second_creates = log_text(&log).matches("secret create").count();
     let second_configs = log_text(&log).matches("config create").count();
     assert_eq!(first_creates, 13);
-    assert_eq!(first_configs, 6);
+    assert_eq!(first_configs, 7);
     assert_eq!(second_creates, first_creates, "a rerun recreated an object");
     assert_eq!(second_configs, first_configs, "a rerun recreated a config");
     let _ = std::fs::remove_dir_all(directory);

@@ -21,7 +21,7 @@ use quantrule_service_api::{
 };
 
 use crate::adapters::BoxFuture;
-use crate::client::{ClientError, HttpServiceClient, Service};
+use crate::client::{ClientError, HttpServiceClient, Service, encode_path_segment};
 
 /// The evidence stage lifecycle the backtest worker calls.
 pub trait StageClient: Send + Sync {
@@ -101,7 +101,10 @@ impl StageClient for HttpServiceClient {
             client
                 .post_json(
                     Service::Evidence,
-                    format!("/internal/v1/stages/{stage_run_id}/claim"),
+                    format!(
+                        "/internal/v1/stages/{}/claim",
+                        encode_path_segment(&stage_run_id)
+                    ),
                     &request,
                 )
                 .await
@@ -124,7 +127,10 @@ impl StageClient for HttpServiceClient {
             client
                 .post_json(
                     Service::Evidence,
-                    format!("/internal/v1/stages/{stage_run_id}/heartbeat"),
+                    format!(
+                        "/internal/v1/stages/{}/heartbeat",
+                        encode_path_segment(&stage_run_id)
+                    ),
                     &request,
                 )
                 .await
@@ -141,7 +147,7 @@ impl StageClient for HttpServiceClient {
                 .get_json(
                     Service::Evidence,
                     None,
-                    format!("/internal/v1/stages/{stage_run_id}"),
+                    format!("/internal/v1/stages/{}", encode_path_segment(&stage_run_id)),
                 )
                 .await
         })
@@ -162,7 +168,7 @@ impl StageClient for HttpServiceClient {
                     format!(
                         "/internal/v1/stages/by-artifact/{}/{}",
                         kind.as_str(),
-                        artifact_id
+                        encode_path_segment(&artifact_id.to_string())
                     ),
                 )
                 .await
@@ -185,7 +191,10 @@ impl StageClient for HttpServiceClient {
             client
                 .post_json_with_deadline(
                     Service::Evidence,
-                    format!("/internal/v1/stages/{stage_run_id}/computed"),
+                    format!(
+                        "/internal/v1/stages/{}/computed",
+                        encode_path_segment(&stage_run_id)
+                    ),
                     &computed,
                     STAGE_COMPLETE_TIMEOUT,
                 )
@@ -209,7 +218,10 @@ impl StageClient for HttpServiceClient {
             client
                 .post_json(
                     Service::Evidence,
-                    format!("/internal/v1/stages/{stage_run_id}/failed"),
+                    format!(
+                        "/internal/v1/stages/{}/failed",
+                        encode_path_segment(&stage_run_id)
+                    ),
                     &failed,
                 )
                 .await

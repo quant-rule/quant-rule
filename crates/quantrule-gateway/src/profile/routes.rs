@@ -77,8 +77,12 @@ pub async fn create_profile(
     let record = ProfileRecord {
         profile_id: profile_id.clone(),
         name: name.to_owned(),
-        created_at: clock::now_utc()
-            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?,
+        created_at: clock::now_utc().map_err(|_error| {
+            failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )
+        })?,
         owner_user_id: owner.clone(),
     };
     match store.create(record.clone()).await {
@@ -99,9 +103,15 @@ pub async fn create_profile(
                 ErrorCode::Internal,
                 "the profile store refused a duplicate but holds no record",
             )),
-            Err(error) => Err(failure(ErrorCode::Internal, error.to_string())),
+            Err(_error) => Err(failure(
+                ErrorCode::Internal,
+                "the gateway could not complete the request",
+            )),
         },
-        Err(ProfileError::Store(error)) => Err(failure(ErrorCode::Internal, error)),
+        Err(ProfileError::Store(_error)) => Err(failure(
+            ErrorCode::Internal,
+            "the gateway could not complete the request",
+        )),
     }
 }
 
@@ -118,7 +128,12 @@ pub async fn list_profiles(
         Some(Extension(current)) => store.list_owned(&current.user.user_id).await,
         None => store.list().await,
     }
-    .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    .map_err(|_error| {
+        failure(
+            ErrorCode::Internal,
+            "the gateway could not complete the request",
+        )
+    })?;
     let mut summaries = Vec::with_capacity(records.len());
     for record in records {
         summaries.push(summary(&state, record).await?);

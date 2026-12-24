@@ -176,6 +176,24 @@ impl Client {
     /// Returns [`RunError::Transport`] when every attempt fails and
     /// [`RunError::Api`] when the gateway refuses the call.
     pub(crate) fn get(&self, path: &str) -> Result<Response, RunError> {
+        self.get_inner(path, false)
+    }
+
+    /// GET the readiness report.
+    ///
+    /// `/ready` answers `503` with the same `HealthReport` shape when a
+    /// dependency is down. That body is data, not an error envelope, so the
+    /// readiness call accepts both `200` and `503` without retrying them.
+    ///
+    /// # Errors
+    ///
+    /// Returns the same failures as [`Client::get`] for any other status or a
+    /// transport failure.
+    pub(crate) fn get_readiness(&self, path: &str) -> Result<Response, RunError> {
+        self.get_inner(path, true)
+    }
+
+    fn get_inner(&self, path: &str, readiness: bool) -> Result<Response, RunError> {
         let url = self.url(path);
         let started = Instant::now();
         let mut last_attempt = 1;
@@ -194,6 +212,9 @@ impl Client {
                 .timeout_global(Some(remaining.min(REQUEST_TIMEOUT)))
                 .build();
             match exchange(self.common_headers(builder).call()) {
+                Ok(response) if readiness && matches!(response.status, 200 | 503) => {
+                    return Ok(response);
+                }
                 Ok(response) if retry::is_retryable_status(response.status) => {
                     last_rejection = Some(response);
                 }

@@ -290,7 +290,7 @@ export function install(fixture: ApiFixture): Seen[] {
     if (path === `/runs/${fixture.run_id}/lineage` && method === "GET") {
       return respond(fixture.responses.lineage);
     }
-    if (path === "/health") {
+    if (path === "/health" || path === "/ready") {
       return respond(fixture.responses.health);
     }
     if (path === "/catalog/datasets") {

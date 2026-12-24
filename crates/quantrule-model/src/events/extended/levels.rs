@@ -160,7 +160,7 @@ pub(super) fn level_extended_events(
         extended.lower_wick_ratio.get(bar),
         extended.last_pivot_low.get(bar),
         atr,
-    ) && lower_wick >= 0.6
+    ) && lower_wick >= config.candle_wick()
         && (candle.low() - low).abs() <= config.level_atr * atr
     {
         push(

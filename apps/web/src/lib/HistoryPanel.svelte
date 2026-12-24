@@ -3,7 +3,8 @@
   import { onMount } from "svelte";
   import { errorText } from "./api";
   import type { Section } from "./capabilities";
-  import { VIEWS } from "./generated/contract";
+  import { normalizedLimit } from "./commandFilters";
+  import { VIEWS, commandById } from "./generated/contract";
   import HistoryTabs from "./HistoryTabs.svelte";
   import {
     HISTORY_KINDS,
@@ -127,6 +128,7 @@
     const requested = kind;
     const requestedProfile = active;
     const request = (generation += 1);
+    limit = normalizedLimit(commandById("history.list"), limit);
     loading = true;
     error = null;
     try {
