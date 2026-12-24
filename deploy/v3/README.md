@@ -80,11 +80,14 @@ the browser uses the OS trust store. v2 output is unchanged.
 
 `deploy/v3/lab.sh` is the lab harness. `--preview` is Docker/SSH/jq/secret-free;
 `--reference three-az|single-az|lab` selects the descriptor; `--confirm` gates
-the failure phase; `--dr` runs the in-place DR drill after that phase, and
+provisioning and the failure phase; `--dr` runs the in-place DR drill after that phase, and
 `--skip-dr` leaves the DR row `Unverified`. The preflight runs `qr-deploy validate <descriptor> --release` and stops at
 `image.digest`, `images.minio.digest`, `images.minio_client.digest`, or
 `images.patroni.digest` with `Unverified` before any host is contacted; there is
-no bypass. With a resolved
+no bypass. `qr-deploy validate --files --release` and `check --release` refuse the
+checked-in fixture secret values with `deploy.secret.fixture`; the disposable
+lab/test path must opt in explicitly with `--allow-fixture-secrets` or
+`QR_DEPLOY_ALLOW_FIXTURE_SECRETS=1`. With a resolved
 image it runs stateful `network`/`copy`/`start`/`wait`/`queue-bootstrap`/
 `object-bootstrap`, `tools/swarm.sh --allow-unverified bootstrap`, observability
 `copy`/`start`/`wait`/`verify`, and `qr-deploy check --remote docker --overlay

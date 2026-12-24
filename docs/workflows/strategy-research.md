@@ -37,7 +37,7 @@ Use it when:
 
 Do not use it when:
 
-- there is no accepted model baseline; the strategy tier is closed;
+- the strategy tier is closed (no eligible baseline or accepted strategy baseline);
 - the change is an indicator or event: use Model Change;
 - the change is execution or portfolio mechanics: use Portfolio Research;
 - the change is a defect in the strategy engine: use the Audit Workflow.
@@ -230,7 +230,7 @@ A strategy run is green when:
 
 Stop and record the reason when:
 
-- there is no accepted model baseline;
+- the strategy tier is closed (no eligible baseline or accepted strategy baseline);
 - the rule reads a diagnostic or an unregistered event;
 - the rule needs a new engine or condition language;
 - the feasibility preflight fails or the hypothesis needs a win rate above 50%;

@@ -160,7 +160,7 @@ async fn the_postgres_erase_tombstone_survives_a_failed_delete_and_the_sweep_com
     );
     let pending: i64 = sqlx::query_scalar(
         "SELECT count(*) FROM simulation.retention_events
-          WHERE record_id = $1 AND objects_deleted_at IS NULL",
+          WHERE record_id = $1 AND object_keys IS NOT NULL AND objects_deleted_at IS NULL",
     )
     .bind(sim_id)
     .fetch_one(&pool)
@@ -180,7 +180,7 @@ async fn the_postgres_erase_tombstone_survives_a_failed_delete_and_the_sweep_com
     }
     let completed: i64 = sqlx::query_scalar(
         "SELECT count(*) FROM simulation.retention_events
-          WHERE record_id = $1 AND objects_deleted_at IS NOT NULL",
+          WHERE record_id = $1 AND object_keys IS NOT NULL AND objects_deleted_at IS NOT NULL",
     )
     .bind(sim_id)
     .fetch_one(&pool)
