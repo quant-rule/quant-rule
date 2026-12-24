@@ -78,6 +78,10 @@ pub struct DatasetInsert {
 /// decides the order, and the caller releases the guard after the object and
 /// row are consistent.
 pub trait ObjectGuard: Send {
+    /// Whether any dataset row still names this object key, read on the
+    /// guard's own transaction connection.
+    fn object_referenced(&self, object_key: String) -> BoxFuture<Result<bool, CatalogError>>;
+
     /// Release the guard. A dropped guard must also be safe; releasing is the
     /// explicit path that reports a database failure.
     fn release(self: Box<Self>) -> BoxFuture<Result<(), CatalogError>>;
@@ -213,10 +217,23 @@ pub struct MemoryCatalog {
 
 /// The in-memory counterpart of a database object guard.
 struct MemoryObjectGuard {
+    inner: Arc<Mutex<MemoryInner>>,
     _gate: tokio::sync::OwnedMutexGuard<()>,
 }
 
 impl ObjectGuard for MemoryObjectGuard {
+    fn object_referenced(&self, object_key: String) -> BoxFuture<Result<bool, CatalogError>> {
+        let inner = Arc::clone(&self.inner);
+        Box::pin(async move {
+            Ok(inner
+                .lock()
+                .map_err(|_| CatalogError::Store("the catalog lock is poisoned".to_owned()))?
+                .datasets
+                .values()
+                .any(|record| record.object_key == object_key))
+        })
+    }
+
     fn release(self: Box<Self>) -> BoxFuture<Result<(), CatalogError>> {
         Box::pin(async move {
             drop(self);
@@ -342,9 +359,13 @@ impl DatasetCatalog for MemoryCatalog {
         _object_key: String,
     ) -> BoxFuture<Result<Box<dyn ObjectGuard>, CatalogError>> {
         let gate = Arc::clone(&self.object_gate);
+        let inner = Arc::clone(&self.inner);
         Box::pin(async move {
             let guard = gate.lock_owned().await;
-            Ok(Box::new(MemoryObjectGuard { _gate: guard }) as Box<dyn ObjectGuard>)
+            Ok(Box::new(MemoryObjectGuard {
+                inner,
+                _gate: guard,
+            }) as Box<dyn ObjectGuard>)
         })
     }
 

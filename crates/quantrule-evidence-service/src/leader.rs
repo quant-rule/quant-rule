@@ -14,6 +14,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, SystemTime};
 
 use quantrule_runtime::adapters::{BoxFuture, Message, MessageHandler, QueueConsumer, QueueError};
+use quantrule_runtime::queue::{self, ROUTING_COMPUTED};
 
 use crate::evidence::{EvidenceError, EvidenceServices, finalize};
 
@@ -390,16 +391,11 @@ async fn handle_computed(
     services: Arc<EvidenceServices>,
     leadership: tokio::sync::watch::Receiver<Leadership>,
 ) -> Result<(), QueueError> {
-    let Some(run_id) = serde_json::from_slice::<serde_json::Value>(&message.payload)
+    let Some(run_id) = queue::decode_for(ROUTING_COMPUTED, &message.payload)
         .ok()
-        .and_then(|value| {
-            value
-                .get("run_id")
-                .and_then(serde_json::Value::as_str)
-                .map(str::to_owned)
-        })
+        .and_then(|envelope| envelope.field_str("run_id").map(str::to_owned))
     else {
-        tracing::error!("run.computed carries no run_id; acknowledging");
+        tracing::error!("run.computed is not a valid queue envelope with a run_id; acknowledging");
         return Ok(());
     };
     let term = match *leadership.borrow() {

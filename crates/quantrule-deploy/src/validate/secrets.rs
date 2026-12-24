@@ -15,6 +15,65 @@ use crate::error::Error;
 
 use super::v3::{is_secret_name, rule};
 
+/// Public fixture credentials checked into `deploy/v3/secrets`.
+///
+/// Release validation refuses any loaded secret that carries one of these
+/// values unless the operator passes the explicit disposable lab/test opt-in.
+/// The list names the fixture credentials, not a production allowlist: it is a
+/// denylist so a copied fixture directory or a fixture password pasted into a
+/// new URL cannot pass `--release`.
+pub const FIXTURE_SECRET_CREDENTIALS: [&str; 27] = [
+    "c072930d97e9c567607092bb8cae9a1b3d7304b297b82ab30c8d8c7cdb12f6a7",
+    "qr-root-5f3a9c1e",
+    "minio-root-secret-4b7d2e9f6a1c3e80",
+    "b7d1c9e3f5a24c6081d2e4f6a8b0c2d4",
+    "object-secret-7c5e3a1f9b8d2e40",
+    "cb0520d237c36eb094ac6742564d4b115c7f60518314a156",
+    "4fc898a6cbfe15ec0269e4b0fb462324f47bbf7d46061960",
+    "300b699b81ee10ae6ebe4ad4731b25a4e37f44ac134213bf",
+    "backup-cipher-3f7a1c9e5b2d8046",
+    "qr_pgbackrest_repo",
+    "pgbackrest-repo-secret-8a4c2e6f1b9d3057",
+    "6ecae0156e3a7935bb13382e846c3b7207ea1c93f50e74fc",
+    "8f3c1a9e7b2d4f60a5c8e1b3d7f9a2c4e6b8d0f2a4c6e8b0",
+    "queue-1a3c5e7b9d2f4a60",
+    "data-app-2e6c8a0f4b7d9e13",
+    "data-owner-9a1c3e5f7b2d4f68",
+    "evidence-app-6b8d0f2a4c6e8a15",
+    "evidence-owner-3d5f7b9a1c2e4f60",
+    "gateway-app-4f8c2a1e6d9b7c30",
+    "gateway-owner-7b3d5f9a1c2e4d60",
+    "simulation-app-8c0e2a4f6b8d0e17",
+    "simulation-owner-5f7b9d1c3e5a7c82",
+    "amqps://qr_queue:queue-1a3c5e7b9d2f4a60@rabbitmq:5671/%2f",
+    "postgres://qr_catalog_app:data-app-2e6c8a0f4b7d9e13@postgres:5432/qr_catalog?sslmode=verify-full",
+    "postgres://qr_evidence_app:evidence-app-6b8d0f2a4c6e8a15@postgres:5432/qr_evidence?sslmode=verify-full",
+    "postgres://qr_gateway_app:gateway-app-4f8c2a1e6d9b7c30@postgres:5432/qr_gateway?sslmode=verify-full",
+    "postgres://qr_simulation_app:simulation-app-8c0e2a4f6b8d0e17@postgres:5432/qr_simulation?sslmode=verify-full",
+];
+
+/// Refuse public fixture credentials in a release-mode secret map.
+///
+/// # Errors
+///
+/// Returns `deploy.secret.fixture` at the first `secrets.files.<name>` entry
+/// whose value carries a checked-in fixture credential.
+pub fn validate_release_values(values: &BTreeMap<String, String>) -> Result<(), Error> {
+    for (name, value) in values {
+        if FIXTURE_SECRET_CREDENTIALS
+            .iter()
+            .any(|credential| value == *credential || value.contains(*credential))
+        {
+            return Err(rule(
+                "deploy.secret.fixture",
+                format!("secrets.files.{name}"),
+                "is a public checked-in fixture credential; generate real secrets or pass --allow-fixture-secrets for a disposable lab/test",
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// The service to logical database mapping used by the four role pairs.
 const SERVICE_DATABASES: [(&str, &str); 4] = [
     ("gateway", "gateway"),
@@ -106,11 +165,11 @@ pub fn validate_structure(descriptor: &Descriptor) -> Result<(), Error> {
                 "must be an absolute host path, never an inline value",
             ));
         }
-        if path.chars().any(char::is_whitespace) {
+        if !path.bytes().all(is_safe_path_byte) {
             return Err(rule(
                 "deploy.secrets.path",
                 format!("secrets.files.{name}"),
-                "must not contain whitespace",
+                "must not contain whitespace, quotes, or shell metacharacters",
             ));
         }
     }
@@ -258,6 +317,16 @@ pub fn validate_values(
                     "deploy.secret.database",
                     &field,
                     format!("must name {expected_database}; found {}", parsed.database),
+                ));
+            }
+            if parsed.host != descriptor.endpoints.database.host {
+                return Err(rule(
+                    "deploy.secret.database_host",
+                    &field,
+                    format!(
+                        "must use the shared {} alias; found {}",
+                        descriptor.endpoints.database.host, parsed.host
+                    ),
                 ));
             }
             if parsed.port != "5432" {
@@ -649,9 +718,15 @@ fn check_access_key(field: &str, value: &str) -> Result<(), Error> {
     Ok(())
 }
 
+/// Safe path bytes for a descriptor path that tools copy through SSH.
+pub(crate) fn is_safe_path_byte(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || matches!(byte, b'/' | b'.' | b'_' | b'-' | b'+')
+}
+
 struct PostgresUrl<'a> {
     user: &'a str,
     password: &'a str,
+    host: &'a str,
     port: &'a str,
     database: &'a str,
     query: &'a str,
@@ -675,6 +750,7 @@ fn parse_postgres_url(value: &str) -> Option<PostgresUrl<'_>> {
     Some(PostgresUrl {
         user,
         password,
+        host,
         port,
         database,
         query,

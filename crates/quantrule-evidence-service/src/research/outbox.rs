@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use quantrule_runtime::adapters::Queue;
-use quantrule_runtime::queue::ROUTING_RESEARCH_DECIDED;
+use quantrule_runtime::queue::{self, ROUTING_RESEARCH_DECIDED};
 
 use super::ledger::store::{ImprovementStore, ImprovementStoreError, ResearchNotification};
 
@@ -66,13 +66,14 @@ pub async fn drain(
 }
 
 fn payload(notification: &ResearchNotification) -> Vec<u8> {
-    serde_json::json!({
-        "improvement_id": notification.improvement_id,
-        "profile_id": notification.profile.as_str(),
-        "decision": notification.decision,
-    })
-    .to_string()
-    .into_bytes()
+    queue::encode(
+        ROUTING_RESEARCH_DECIDED,
+        serde_json::json!({
+            "improvement_id": notification.improvement_id,
+            "profile_id": notification.profile.as_str(),
+            "decision": notification.decision,
+        }),
+    )
 }
 
 /// Drain now and repeat on the interval until shutdown.
@@ -207,7 +208,28 @@ mod tests {
         let queue = RecordingQueue::default();
         let report = drain(&store, &queue, DRAIN_LIMIT).await.expect("drain");
         assert_eq!(report.published, 1);
-        assert_eq!(queue.published.lock().expect("queue").len(), 1);
+        {
+            let published = queue.published.lock().expect("queue");
+            assert_eq!(published.len(), 1);
+            assert_eq!(published[0].0, ROUTING_RESEARCH_DECIDED);
+            let body: serde_json::Value =
+                serde_json::from_slice(&published[0].1).expect("envelope");
+            assert_eq!(body["v"], serde_json::json!(1));
+            assert_eq!(body["type"], serde_json::json!(ROUTING_RESEARCH_DECIDED));
+            assert_eq!(body["payload"], serde_json::json!({}));
+            assert_eq!(
+                body["improvement_id"],
+                serde_json::json!("MODEL-2026-12-04-01")
+            );
+            assert_eq!(body["profile_id"], serde_json::json!("default"));
+            let decoded =
+                quantrule_runtime::queue::decode_for(ROUTING_RESEARCH_DECIDED, &published[0].1)
+                    .expect("documented envelope");
+            assert_eq!(
+                decoded.field_str("improvement_id"),
+                Some("MODEL-2026-12-04-01")
+            );
+        }
         let report = drain(&store, &queue, DRAIN_LIMIT).await.expect("drain");
         assert_eq!(report.published, 0);
     }

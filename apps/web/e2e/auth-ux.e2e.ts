@@ -247,6 +247,41 @@ test("account hub organizes identity, sessions, agent access, notifications, and
   await expect(page.getByTestId("profile-table")).toBeVisible();
 });
 
+test("account hub tabs are URL-backed across reload, back, deep links, and menu navigation", async ({
+  page,
+}) => {
+  await signedIn(page);
+  const account = page.getByRole("tab", { name: "Account" });
+  const sessions = page.getByRole("tab", { name: "Sessions" });
+  await expect(account).toHaveAttribute("aria-selected", "true");
+
+  await sessions.click();
+  await expect(page).toHaveURL(/#\/profile\?tab=sessions$/);
+  await expect(sessions).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("auth-session-list")).toBeVisible();
+
+  await page.reload();
+  await expect(sessions).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("auth-session-list")).toBeVisible();
+
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/profile$/);
+  await expect(account).toHaveAttribute("aria-selected", "true");
+
+  await page.goForward();
+  await expect(page).toHaveURL(/#\/profile\?tab=sessions$/);
+  await expect(sessions).toHaveAttribute("aria-selected", "true");
+
+  await page.goto("/#/profile?tab=agent-access");
+  const agentAccess = page.getByRole("tab", { name: "Agent access" });
+  await expect(agentAccess).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("auth-token-list")).toBeAttached();
+
+  await page.getByTestId("user-chip").click();
+  await expect(page).toHaveURL(/#\/profile$/);
+  await expect(account).toHaveAttribute("aria-selected", "true");
+});
+
 test("agent token creation explains one-time display and remains revocable", async ({ page }) => {
   await signedIn(page);
   await page.getByRole("tab", { name: "Agent access" }).click();

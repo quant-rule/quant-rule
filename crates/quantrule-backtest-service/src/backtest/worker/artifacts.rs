@@ -11,6 +11,7 @@ use std::sync::Arc;
 
 use quantrule_api::{ArtifactRef, Digest, StageName, StageProgress, StageStatus};
 use quantrule_runtime::adapters::{ObjectStore, Queue};
+use quantrule_runtime::queue;
 use quantrule_service_api::RunManifest;
 
 use super::WorkerError;
@@ -93,8 +94,7 @@ pub(super) async fn publish(
     queue
         .publish(
             routing_key,
-            serde_json::to_vec(&serde_json::json!({ "run_id": run_id }))
-                .map_err(|error| WorkerError(error.to_string()))?,
+            queue::encode(routing_key, serde_json::json!({ "run_id": run_id })),
         )
         .await
         .map_err(|error| WorkerError(error.to_string()))

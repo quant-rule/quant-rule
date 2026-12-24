@@ -33,6 +33,7 @@
   import { fetchOverview, type OverviewCounts } from "./lib/overview";
   import { guideFor } from "./lib/docs";
   import { load as loadProfiles, profiles, select as selectProfile } from "./lib/profiles.svelte";
+  import { notify } from "./lib/toast.svelte";
   import { rememberToken } from "./lib/token";
   import { navigate, route } from "./lib/router.svelte";
   import { transport } from "./lib/transport";
@@ -115,7 +116,14 @@
   }
 
   async function signOut(): Promise<void> {
-    await logout();
+    const confirmed = await logout();
+    if (!confirmed) {
+      notify(
+        "Sign-out was not confirmed; the session is still active. Try again.",
+        "error",
+      );
+      return;
+    }
     clearAuth();
     clearProfileScope();
     accountMenu = false;

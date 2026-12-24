@@ -154,7 +154,7 @@ function report(status: string) {
           profit_factor: 2,
           average_trade: 100,
           average_hold_bars: 4,
-          exposure: null,
+          exposure: 0.5,
           halted: false,
           monthly_returns: [{ year: 2026, month: 12, return_fraction: 0.02 }],
         }
@@ -569,6 +569,7 @@ test("renders the published portfolio report without downloading", async ({ page
   await expect(page.getByTestId("run-report")).toBeVisible();
   await expect(page.locator('[data-field="metrics.total_return"]')).toHaveText("2.00%");
   await expect(page.locator('[data-field="metrics.profit_factor"]')).toHaveText("2");
+  await expect(page.locator('[data-field="metrics.exposure"]')).toHaveText("50.00%");
   await expect(page.getByTestId("run-report-monthly")).toContainText("2026-12");
   await expect(page.locator('[data-field="report.image_digest"]')).toHaveText(
     `Image digest ${IMAGE}`,

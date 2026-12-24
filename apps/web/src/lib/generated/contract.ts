@@ -6863,6 +6863,7 @@ export const ERRORS: Readonly<Record<string, ErrorSpec>> = {
   "session.not_found": { code: "session.not_found", status: 404, message: "the session is unknown to this user", hint: "refresh the account screen" },
   "token.not_found": { code: "token.not_found", status: 404, message: "the agent token is unknown to this user", hint: "refresh the token list" },
   "chart.not_found": { code: "chart.not_found", status: 404, message: "the chart id is unknown", hint: "use a chart id from the run chart manifest" },
+  "route.not_found": { code: "route.not_found", status: 404, message: "the path is not a route this surface serves", hint: "check the command usage and path against the command reference" },
   "client.contract_mismatch": { code: "client.contract_mismatch", status: 409, message: "the client contract hash does not match the gateway contract", hint: "use the client built for this gateway contract; run version to compare both hashes" },
 };
 
@@ -7153,7 +7154,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:7c5e4abe44184d4c08f7c6bc20fb1cabd6cb33e3d3726b1c2196cfed4668033a";
+export const CONTRACT_HASH = "sha256:03660b6ac0059de4f66a41a4da7ff6f6f2af4971ecd8fbec993a94ff68e95faf";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

@@ -22,20 +22,14 @@ const SKIP: [&str; 10] = [
     "blob-report",
     ".git",
 ];
-const REFERENCES: [&str; 3] = [
-    "docker/check-no-python.sh",
-    "apps/web/src/lib/labels.generated.ts",
-    ".github/workflows/release.yml",
-];
-
 /// Check the repository source, tooling, and CI trees for `.py` files and
-/// interpreter references. Documentation is excluded by extension; the three
-/// intentional image/guard checks are allowlisted.
+/// interpreter references. Documentation is excluded by extension, and only
+/// the specific no-Python guard lines are line-exempt.
 #[must_use]
 pub fn check(root: &Path) -> Vec<Diagnostic> {
     let mut diagnostics = Vec::new();
     let mut python_files = Vec::new();
-    collect_python(root, root, &mut python_files);
+    collect_python(root, &mut python_files);
     python_files.sort();
     for path in python_files {
         diagnostics.push(Diagnostic::path(
@@ -55,6 +49,24 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             source_files.push(path);
         }
     }
+    if let Ok(entries) = fs::read_dir(root) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let name = path
+                .file_name()
+                .and_then(|name| name.to_str())
+                .unwrap_or("");
+            if path.is_file()
+                && name.starts_with("compose.")
+                && path
+                    .extension()
+                    .and_then(|extension| extension.to_str())
+                    .is_some_and(|extension| matches!(extension, "yml" | "yaml"))
+            {
+                source_files.push(path);
+            }
+        }
+    }
     source_files.retain(|path| is_source(path));
     source_files.sort();
     source_files.dedup();
@@ -64,9 +76,6 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             .unwrap_or(&path)
             .to_string_lossy()
             .replace('\\', "/");
-        if REFERENCES.contains(&name.as_str()) {
-            continue;
-        }
         let Ok(metadata) = fs::metadata(&path) else {
             continue;
         };
@@ -84,6 +93,9 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         };
         for (index, line) in text.lines().enumerate() {
             if let Some(found) = interpreter_reference(line) {
+                if line_exception(&name, line) {
+                    continue;
+                }
                 diagnostics.push(Diagnostic::line(
                     "py-guard",
                     &path,
@@ -97,7 +109,26 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     diagnostics
 }
 
-fn collect_python(root: &Path, directory: &Path, found: &mut Vec<PathBuf>) {
+/// Only exact guard statements in the no-Python image checks are exempt.
+/// Any new interpreter invocation in those files is reported.
+fn line_exception(path: &str, line: &str) -> bool {
+    let runtime = ["py", "thon"].concat();
+    let runtime3 = format!("{runtime}3");
+    match path {
+        "docker/check-no-python.sh" => {
+            line.trim_start().starts_with('#')
+                || line.contains(&format!("for name in {runtime} {runtime3}; do"))
+                || line.contains(&format!("-name '{runtime}*'"))
+                || line.contains(&format!("image {runtime} gate ok"))
+        }
+        ".github/workflows/release.yml" => {
+            line.contains(&format!("command -v {runtime3} || command -v bun"))
+        }
+        _ => false,
+    }
+}
+
+fn collect_python(directory: &Path, found: &mut Vec<PathBuf>) {
     let Ok(entries) = fs::read_dir(directory) else {
         return;
     };
@@ -108,10 +139,8 @@ fn collect_python(root: &Path, directory: &Path, found: &mut Vec<PathBuf>) {
             .and_then(|name| name.to_str())
             .unwrap_or("");
         if path.is_dir() {
-            // `data/` holds large local run artifacts that are not repository
-            // content; a tracked Python file there is caught by `git ls-files`.
-            if !SKIP.contains(&name) && !(directory == root && name == "data") {
-                collect_python(root, &path, found);
+            if !SKIP.contains(&name) {
+                collect_python(&path, found);
             }
         } else if name.ends_with(".py") {
             found.push(path);
@@ -264,7 +293,7 @@ mod tests {
     }
 
     #[test]
-    fn documentation_and_allowlisted_guards_are_not_reported() {
+    fn documentation_and_line_scoped_guards_are_not_reported() {
         let runtime = ["py", "thon"].concat();
         let runtime3 = format!("{runtime}3");
         let root = std::env::temp_dir().join(format!("qr-py-guard-allow-{}", std::process::id()));
@@ -283,17 +312,79 @@ mod tests {
             format!("qr-governance guard {runtime}\n"),
         )
         .expect("readme fixture");
+        let release_guard = format!(
+            "if docker run --rm \"$REF\" sh -c 'command -v {runtime3} || command -v bun'; then\n"
+        );
+        let script_guard = format!("for name in {runtime} {runtime3}; do\n");
+        std::fs::write(root.join(".github/workflows/release.yml"), &release_guard)
+            .expect("ci fixture");
+        std::fs::write(root.join("docker/check-no-python.sh"), &script_guard)
+            .expect("guard fixture");
+        assert!(check(&root).is_empty());
+
         std::fs::write(
             root.join(".github/workflows/release.yml"),
-            format!("run: command -v {runtime3}\n"),
+            format!("{release_guard}run: {runtime3} tools/run.py\n"),
         )
-        .expect("ci fixture");
+        .expect("ci regression");
         std::fs::write(
             root.join("docker/check-no-python.sh"),
-            format!("command -v {runtime3}\n"),
+            format!("{script_guard}{runtime3} tools/run.py\n"),
         )
-        .expect("guard fixture");
-        assert!(check(&root).is_empty());
+        .expect("script regression");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics.iter().any(|diagnostic| diagnostic
+                .path
+                .ends_with(".github/workflows/release.yml")
+                && diagnostic.message.contains(&runtime3)),
+            "{diagnostics:?}"
+        );
+        assert!(
+            diagnostics.iter().any(|diagnostic| diagnostic
+                .path
+                .ends_with("docker/check-no-python.sh")
+                && diagnostic.message.contains(&runtime3)),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_python_invocation_in_a_root_compose_file_is_reported() {
+        let runtime = ["py", "thon"].concat();
+        let runtime3 = format!("{runtime}3");
+        let root = std::env::temp_dir().join(format!("qr-py-guard-compose-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).expect("tree");
+        std::fs::write(
+            root.join("compose.yaml"),
+            format!("services:\n  demo:\n    command: {runtime3} tools/run.py\n"),
+        )
+        .expect("compose fixture");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.path.ends_with("compose.yaml")),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_python_file_under_data_is_reported() {
+        let root = std::env::temp_dir().join(format!("qr-py-guard-data-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("data/scratch")).expect("tree");
+        std::fs::write(root.join("data/scratch/bad.py"), "print('x')\n").expect("fixture");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.path.ends_with("bad.py")),
+            "{diagnostics:?}"
+        );
         fs::remove_dir_all(&root).expect("cleanup");
     }
 }

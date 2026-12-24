@@ -234,20 +234,15 @@ impl DomainExtraReadings {
                 }
                 history.push(volume);
             }
-            if (need_close_location || need_price_impact || need_volume_per_range)
+            if (need_close_location || need_price_impact)
                 && let Some(volume) = volume(&candle)
                 && let Some(mean) = mean_volume(candles, bar, config.rvol_fast)
                 && mean > 0.0
             {
-                if range > 0.0 {
-                    if need_close_location {
-                        let location = (candle.close() - candle.low()) / range;
-                        close_location_volume_pressure[bar] =
-                            Some((2.0 * location - 1.0) * volume / mean);
-                    }
-                    if need_volume_per_range {
-                        volume_per_range[bar] = Some(volume / range);
-                    }
+                if range > 0.0 && need_close_location {
+                    let location = (candle.close() - candle.low()) / range;
+                    close_location_volume_pressure[bar] =
+                        Some((2.0 * location - 1.0) * volume / mean);
                 }
                 if need_price_impact
                     && volume > 0.0
@@ -261,6 +256,12 @@ impl DomainExtraReadings {
                     };
                     price_impact_proxy[bar] = Some(displacement);
                 }
+            }
+            if need_volume_per_range
+                && let Some(volume) = volume(&candle)
+                && range > 0.0
+            {
+                volume_per_range[bar] = Some(volume / range);
             }
             if need_confirmed_rejection
                 && let Some(atr) = atr
@@ -297,7 +298,7 @@ impl DomainExtraReadings {
                 Vec::new()
             };
             if need_equal_highs_lows && let (Some(atr), true) = (atr, confirmed.len() >= 2) {
-                let tolerance = config.band_atr * atr;
+                let tolerance = config.equal_highs_tolerance_atr * atr;
                 let highs: Vec<f64> = confirmed
                     .iter()
                     .filter(|pivot| pivot.kind == PivotKind::High)

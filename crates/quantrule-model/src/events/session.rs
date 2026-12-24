@@ -52,6 +52,9 @@ impl SessionEventSeries {
         config: &SessionConfig,
         timeframe_secs: u64,
     ) -> Self {
+        if config.validate().is_err() {
+            return Self { events: Vec::new() };
+        }
         let mut events = Vec::new();
         let mut last_inside_range: Option<f64> = None;
         let mut previous_extension_sign = 0.0_f64;
@@ -327,11 +330,13 @@ fn opening_range_events(
     if let (Some(high), Some(low)) = (
         sessions.opening_range_high.get(bar),
         sessions.opening_range_low.get(bar),
-    ) && let (Some(previous), Some(previous_high), Some(previous_low)) = (
-        candles.get(bar - 1).map(Candle::close),
-        sessions.opening_range_high.get(bar - 1),
-        sessions.opening_range_low.get(bar - 1),
-    ) {
+    ) && let Some(previous_index) = bar.checked_sub(1)
+        && let (Some(previous), Some(previous_high), Some(previous_low)) = (
+            candles.get(previous_index).map(Candle::close),
+            sessions.opening_range_high.get(previous_index),
+            sessions.opening_range_low.get(previous_index),
+        )
+    {
         let close = candles[bar].close();
         if close > high && previous <= previous_high {
             push(
@@ -702,6 +707,43 @@ mod tests {
     fn repeated_session_event_computation_is_identical() {
         let candles = series(3);
         assert_eq!(events(&candles), events(&candles));
+    }
+
+    #[test]
+    fn session_events_are_safe_on_single_and_invalid_configs() {
+        let single = vec![
+            Candle::new(
+                0,
+                timestamp(2024, 1, 15, 8),
+                100.0,
+                101.0,
+                99.0,
+                100.5,
+                Some(10.0),
+            )
+            .expect("the single session candle is valid"),
+        ];
+        let readings = Readings::compute_with_config(&single, &ReadingsConfig::DEFAULT);
+        let sessions = SessionReadings::compute(&single, &readings, &SessionConfig::london());
+        let events = SessionEventSeries::compute(
+            &single,
+            &readings,
+            &sessions,
+            &SessionConfig::london(),
+            3_600,
+        );
+        assert!(
+            events
+                .events()
+                .iter()
+                .all(|event| { event.occurred_bar_index == 0 && event.available_bar_index == 0 })
+        );
+
+        let mut invalid = SessionConfig::london();
+        invalid.opening_range_bars = 0;
+        let sessions = SessionReadings::compute(&single, &readings, &invalid);
+        let events = SessionEventSeries::compute(&single, &readings, &sessions, &invalid, 3_600);
+        assert!(events.is_empty());
     }
 
     #[test]

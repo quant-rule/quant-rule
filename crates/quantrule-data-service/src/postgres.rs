@@ -6,6 +6,7 @@
 //! implements the same trait operations rather than a guessed subset.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use quantrule_api::{ConfigOrigin, DatasetReference, DatasetReferenceKind, ProfileId};
 use quantrule_runtime::adapters::BoxFuture;
@@ -114,13 +115,37 @@ async fn load_dataset_row(
 
 /// A transaction-level advisory lock for one object key.
 struct PgObjectGuard {
-    transaction: Option<sqlx::Transaction<'static, sqlx::Postgres>>,
+    transaction: Arc<tokio::sync::Mutex<Option<sqlx::Transaction<'static, sqlx::Postgres>>>>,
 }
 
 impl ObjectGuard for PgObjectGuard {
-    fn release(mut self: Box<Self>) -> BoxFuture<Result<(), CatalogError>> {
+    fn object_referenced(&self, object_key: String) -> BoxFuture<Result<bool, CatalogError>> {
+        let transaction = Arc::clone(&self.transaction);
         Box::pin(async move {
-            if let Some(transaction) = self.transaction.take() {
+            let mut guard = transaction.lock().await;
+            let Some(transaction) = guard.as_mut() else {
+                return Err(CatalogError::Store(
+                    "the object guard transaction is closed".to_owned(),
+                ));
+            };
+            let row: (bool,) = sqlx::query_as(
+                "SELECT EXISTS (
+                     SELECT 1 FROM catalog.datasets WHERE object_key = $1
+                 )",
+            )
+            .bind(&object_key)
+            .fetch_one(&mut **transaction)
+            .await
+            .map_err(|error| CatalogError::Store(error.to_string()))?;
+            Ok(row.0)
+        })
+    }
+
+    fn release(self: Box<Self>) -> BoxFuture<Result<(), CatalogError>> {
+        let transaction = Arc::clone(&self.transaction);
+        Box::pin(async move {
+            let mut guard = transaction.lock().await;
+            if let Some(transaction) = guard.take() {
                 transaction
                     .commit()
                     .await
@@ -223,7 +248,7 @@ impl crate::catalog::DatasetCatalog for PgDatasetCatalog {
                 .await
                 .map_err(|error| CatalogError::Store(error.to_string()))?;
             Ok(Box::new(PgObjectGuard {
-                transaction: Some(transaction),
+                transaction: Arc::new(tokio::sync::Mutex::new(Some(transaction))),
             }) as Box<dyn ObjectGuard>)
         })
     }

@@ -1,8 +1,8 @@
 bar,stochastic_k,stochastic_d,cci,tsi,historical_extreme_range_ratio,adverse_close_streak,anchored_vwap,rvol_time_of_day,high_activity_limited_progress_flag,high_activity_limited_progress_direction,force_index,chaikin_oscillator,close_location_volume_pressure,price_impact_proxy,volume_per_range,confirmed_pivot_rejection,chart_pattern_code,chart_pattern_direction,equal_highs_lows_flag,equal_highs_lows_level,measured_move_target,measured_move_target_state,run_length,pullback_depth,bar_overlap_ratio,range_compression_ratio,choppiness_index,time_of_day_baseline,session_opening_gap,session_overlap,opening_range_extension,calendar_seasonality_baseline
-0,,,,,,0,,,,,,,,,,,,,,,,,,,,,,,,,,
-1,,,,,,0,,,,,,,,,,,,,,,,,1,,0.551282051282041,,,,,,,
-2,,,,,,1,,,,,,,,,,,,,,,,,-1,,0.8076923076923007,,,,,,,
-3,,,,,,2,,,,,,,,,,,,,,,,,-2,,0.5542168674698731,,,,,,,
+0,,,,,,0,,,,,,,,,6494.827586206916,,,,,,,,,,,,,,,,,
+1,,,,,,0,,,,,,,,,5152.38095238099,,,,,,,,1,,0.551282051282041,,,,,,,
+2,,,,,,1,,,,,,,,,5282.051282051274,,,,,,,,-1,,0.8076923076923007,,,,,,,
+3,,,,,,2,,,,,,,,,9523.529411764875,,,,,,,,-2,,0.5542168674698731,,,,,,,
 4,,,,,,3,,,,,,,-0.11096777649324309,,4780.769230769398,,,,,,,,-3,,0.5098039215686188,,,,,,,
 5,,,,,,4,,,,,,,-1.1785804210537358,,20478.571428571344,,,,,,,,-4,,0.37142857142855695,,,,,,,
 6,,,,,,5,,,,,,,-0.24949825075949056,,4747.619047619029,,,,,,,,-5,,0.4259259259259152,,,,,,,

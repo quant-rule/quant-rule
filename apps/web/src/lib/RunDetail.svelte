@@ -23,6 +23,7 @@
   import type { Formatters, Labels } from "./recordView";
   import { bytes, shortId } from "./runs";
   import StatusBadge from "./StatusBadge.svelte";
+  import { nextTabIndex } from "./tabKeyboard";
   import type {
     ArtifactRef,
     RunDetail,
@@ -46,8 +47,18 @@
 
   const record = $derived(detail as RunDetailRow | null);
   const TAB_IDS: readonly RunTab[] = ["record", "report", "analysis", "charts", "trades", "equity", "compare"];
+  const TABS: readonly { id: RunTab; label: string }[] = [
+    { id: "record", label: "Record" },
+    { id: "report", label: "Report" },
+    { id: "analysis", label: "Analysis" },
+    { id: "charts", label: "Charts" },
+    { id: "trades", label: "Trades" },
+    { id: "equity", label: "Equity" },
+    { id: "compare", label: "Compare" },
+  ];
   const initialTab = (route().query.get("tab") ?? "") as RunTab;
   let tab = $state<RunTab>(TAB_IDS.includes(initialTab) ? initialTab : "record");
+  let tablist = $state<HTMLDivElement | null>(null);
   let shownRun: string | null = null;
   let copied = $state(false);
   let copyError = $state<string | null>(null);
@@ -111,6 +122,17 @@
     if (next === "record") query.delete("tab");
     else query.set("tab", next);
     if (detail !== null) navigate("runs", detail.run_id, query);
+  }
+
+  function moveTab(event: KeyboardEvent, index: number): void {
+    const next = nextTabIndex(event.key, index, TABS.length);
+    if (next === null) return;
+    event.preventDefault();
+    const target = TABS[next];
+    if (target === undefined) return;
+    setTab(target.id);
+    const buttons = tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    buttons?.[next]?.focus();
   }
 
   // A tab named by the URL wins even when the run is already open, so a
@@ -370,19 +392,25 @@
     <div class="no-print">
       <RunContextLoader {detail} />
     </div>
-    <div class="row no-print" role="tablist" aria-label="Run views">
-      {#each [["record", "Record"], ["report", "Report"], ["analysis", "Analysis"], ["charts", "Charts"], ["trades", "Trades"], ["equity", "Equity"], ["compare", "Compare"]] as [value, label] (value)}
+    <div class="row no-print" role="tablist" aria-label="Run views" bind:this={tablist}>
+      {#each TABS as item, index (item.id)}
         <button
+          type="button"
           role="tab"
-          aria-selected={tab === value}
-          data-testid={`run-${value}-open`}
-          onclick={() => setTab(value as RunTab)}
+          id={`tab-${item.id}`}
+          aria-selected={tab === item.id}
+          aria-controls={`run-view-${item.id}`}
+          tabindex={tab === item.id ? 0 : -1}
+          data-testid={`run-${item.id}-open`}
+          onclick={() => setTab(item.id)}
+          onkeydown={(event) => moveTab(event, index)}
         >
-          {label}
+          {item.label}
         </button>
       {/each}
     </div>
 
+    <div id={`run-view-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} class="tab-panel">
     {#if tab === "report"}
       <div class="stack">
         <RunReportView
@@ -484,12 +512,18 @@
 
       <RawJson value={detail} label="Raw run record" testId="run-raw" />
     {/if}
+    </div>
   {/if}
 </section>
 
 <style>
   section {
     max-width: 80rem;
+    gap: 0.8rem;
+  }
+
+  .tab-panel {
+    display: grid;
     gap: 0.8rem;
   }
 

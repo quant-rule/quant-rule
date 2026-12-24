@@ -39,7 +39,7 @@ const INDICATOR_KEYS: [&str; 16] = [
     "implementation_revision",
     "output_contract",
 ];
-const EVENT_KEYS: [&str; 16] = [
+const EVENT_KEYS: [&str; 17] = [
     "id",
     "code",
     "event_type",
@@ -49,6 +49,7 @@ const EVENT_KEYS: [&str; 16] = [
     "role",
     "claim",
     "formula",
+    "inputs",
     "parameters",
     "tests",
     "status",
@@ -212,6 +213,7 @@ fn validate(root: &Path, path: &Path, registry: &Value, diagnostics: &mut Vec<Di
     model_codes::check_kernel_constants(root, path, parameters, diagnostics);
 
     let mut indicator_ids = BTreeSet::new();
+    let mut active_indicator_ids = BTreeSet::new();
     let mut indicator_codes = BTreeSet::new();
     let mut indicator_events: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for (index, indicator) in indicators.iter().enumerate() {
@@ -247,6 +249,9 @@ fn validate(root: &Path, path: &Path, registry: &Value, diagnostics: &mut Vec<Di
                         format!("{label}.id duplicate: {ident}"),
                     ));
                 } else {
+                    if indicator.get("status").and_then(Value::as_str) == Some("active") {
+                        active_indicator_ids.insert(ident.to_owned());
+                    }
                     let listed = indicator
                         .get("events")
                         .and_then(Value::as_array)
@@ -299,6 +304,15 @@ fn validate(root: &Path, path: &Path, registry: &Value, diagnostics: &mut Vec<Di
                     format!("{label}.{field} must be a non-empty string"),
                 ));
             }
+        }
+        if indicator.get("claim").and_then(Value::as_str) == Some("none") {
+            diagnostics.push(finding(
+                path,
+                root,
+                format!(
+                    "{label}.claim must be a descriptive measurement claim; \"none\" is only for diagnostic events"
+                ),
+            ));
         }
         for field in ["inputs", "parameters", "outputs", "events", "tests"] {
             let values = indicator.get(field).and_then(Value::as_array);
@@ -417,6 +431,7 @@ fn validate(root: &Path, path: &Path, registry: &Value, diagnostics: &mut Vec<Di
     }
 
     let mut event_codes = BTreeSet::new();
+    let mut event_owners: BTreeMap<String, String> = BTreeMap::new();
     for (index, event) in events.iter().enumerate() {
         let label = format!("events[{index}]");
         let Some(event) = event.as_object() else {
@@ -428,7 +443,7 @@ fn validate(root: &Path, path: &Path, registry: &Value, diagnostics: &mut Vec<Di
             root,
             &label,
             event,
-            &required_keys(&EVENT_KEYS, &["sources", "precedence", "scope"]),
+            &required_keys(&EVENT_KEYS, &["sources", "precedence", "scope", "inputs"]),
             &EVENT_KEYS,
             diagnostics,
         );
@@ -489,6 +504,9 @@ fn validate(root: &Path, path: &Path, registry: &Value, diagnostics: &mut Vec<Di
                             ident.unwrap_or("")
                         ),
                     ));
+                }
+                if let Some(ident) = ident {
+                    event_owners.insert(ident.to_owned(), owner.to_owned());
                 }
             }
             _ => diagnostics.push(finding(path, root, format!("{label}.indicator is unknown"))),
@@ -562,6 +580,50 @@ fn validate(root: &Path, path: &Path, registry: &Value, diagnostics: &mut Vec<Di
                 }
             }
         }
+        if let Some(inputs) = event.get("inputs") {
+            if let Some(values) = inputs.as_array() {
+                if values.is_empty() {
+                    diagnostics.push(finding(
+                        path,
+                        root,
+                        format!("{label}.inputs must be a non-empty array"),
+                    ));
+                }
+                let mut seen = BTreeSet::new();
+                for input in values {
+                    let Some(input_id) = input.as_str().filter(|value| !value.is_empty()) else {
+                        diagnostics.push(finding(
+                            path,
+                            root,
+                            format!("{label}.inputs contains an invalid value"),
+                        ));
+                        continue;
+                    };
+                    if !seen.insert(input_id) {
+                        diagnostics.push(finding(
+                            path,
+                            root,
+                            format!("{label}.inputs repeats {input_id}"),
+                        ));
+                    }
+                    if !active_indicator_ids.contains(input_id) {
+                        diagnostics.push(finding(
+                            path,
+                            root,
+                            format!(
+                                "{label}.inputs references unknown active indicator {input_id}"
+                            ),
+                        ));
+                    }
+                }
+            } else {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("{label}.inputs must be an array"),
+                ));
+            }
+        }
         if let Some(items) = event.get("parameters").and_then(Value::as_array) {
             for parameter_id in items.iter().filter_map(Value::as_str) {
                 if !parameter_ids.contains(parameter_id) {
@@ -599,6 +661,19 @@ fn validate(root: &Path, path: &Path, registry: &Value, diagnostics: &mut Vec<Di
         }
     }
 
+    for (indicator_id, listed) in &indicator_events {
+        for event_id in listed {
+            if let Some(owner) = event_owners.get(event_id)
+                && owner != indicator_id
+            {
+                diagnostics.push(finding(
+                    path,
+                    root,
+                    format!("indicator {indicator_id} lists event {event_id} owned by {owner}"),
+                ));
+            }
+        }
+    }
     defaults::check_defaults(root, path, parameters, diagnostics);
     check_markdown(root, registry, diagnostics);
 }
@@ -708,7 +783,7 @@ fn check_schema_file(root: &Path, diagnostics: &mut Vec<Diagnostic>) {
         ),
         (
             "event",
-            required_keys(&EVENT_KEYS, &["sources", "precedence", "scope"]),
+            required_keys(&EVENT_KEYS, &["sources", "precedence", "scope", "inputs"]),
         ),
     ] {
         let actual = defs
@@ -897,57 +972,4 @@ fn finding(path: &Path, root: &Path, message: impl Into<String>) -> Diagnostic {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_missing_registry_is_reported() {
-        let root = std::env::temp_dir().join(format!("qr-registry-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&root);
-        fs::create_dir_all(&root).expect("tree");
-        let diagnostics = check(&root);
-        assert_eq!(diagnostics.len(), 1);
-        fs::remove_dir_all(&root).expect("cleanup");
-    }
-
-    #[test]
-    fn a_stale_table_is_reported() {
-        let root = std::env::temp_dir().join(format!("qr-registry-stale-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&root);
-        fs::create_dir_all(root.join("docs/registry")).expect("tree");
-        fs::create_dir_all(root.join("crates/quantrule-model/src/events")).expect("tree");
-        fs::write(
-            root.join("docs/registry/indicators.json"),
-            r#"{"schema":"quantrule.registry/v1","version":"1","indicators":[],"events":[],"parameters":[],"codes":{"event_types":{},"level_subtypes":{},"divergence_subtypes":{},"signal_subtypes":{},"sources":{},"roles":{},"scales":{},"target_bases":{},"lifecycles":{},"stages":{},"unavailable_reasons":{},"elpm_unavailable_reasons":{},"elpm_distribution_coverage":{},"elpm_sides":{},"ema_stack_states":{},"rsi_zones":{},"atr_buckets":{}}}"#,
-        )
-        .expect("fixture");
-        fs::write(
-            root.join("docs/registry/schema.json"),
-            r#"{"required":["schema","version","indicators","events","parameters","codes"],"properties":{"schema":{},"version":{},"indicators":{},"events":{},"parameters":{},"codes":{}},"additionalProperties":false,"$defs":{"indicator":{"required":["id","code","name","taxonomy","role","claim","formula","inputs","parameters","outputs","availability","events","tests","status"]},"event":{"required":["id","code","event_type","subtype","source","indicator","role","claim","formula","parameters","tests","status"]},"parameter":{"required":["id","path","type","default","unit","configurable","affects","status"]}}}"#,
-        )
-        .expect("fixture");
-        fs::write(
-            root.join("crates/quantrule-model/src/events/codes.rs"),
-            "pub const COUNT: usize = 0;\n",
-        )
-        .expect("fixture");
-        fs::write(
-            root.join("crates/quantrule-model/src/events/source_codes.rs"),
-            "pub const EXAMPLE_SOURCE_CODE: u16 = 1;\n",
-        )
-        .expect("fixture");
-        fs::write(
-            root.join("crates/quantrule-model/src/lib.rs"),
-            "pub const REGISTRY_VERSION: &str = \"1\";\n",
-        )
-        .expect("fixture");
-        fs::write(root.join("docs/registry/indicators.md"), "stale\n").expect("fixture");
-        let diagnostics = check(&root);
-        assert!(
-            diagnostics
-                .iter()
-                .any(|diagnostic| diagnostic.message.contains("stale"))
-        );
-        fs::remove_dir_all(&root).expect("cleanup");
-    }
-}
+mod tests;

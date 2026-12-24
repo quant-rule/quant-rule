@@ -4,7 +4,8 @@
 //! expressed in basis points of notional and converted to R by the risk the
 //! trade carried, so a wide stop pays less per trade than a tight one.
 
-use serde::{Deserialize, Serialize};
+use serde::de::Error as _;
+use serde::{Deserialize, Deserializer, Serialize};
 
 /// Why a cost could not be applied.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -31,15 +32,27 @@ impl std::fmt::Display for CostError {
 impl std::error::Error for CostError {}
 
 /// The costs that apply to one side of a trade, in basis points.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 pub struct CostModel {
-    /// Half the bid-ask spread, paid on each side.
-    pub spread_bps: f64,
-    /// Commission, paid on each side.
-    pub commission_bps: f64,
-    /// Assumed slippage, paid on each side.
-    pub slippage_bps: f64,
+    spread_bps: f64,
+    commission_bps: f64,
+    slippage_bps: f64,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CostModelRepr {
+    spread_bps: f64,
+    commission_bps: f64,
+    slippage_bps: f64,
+}
+
+impl<'de> Deserialize<'de> for CostModel {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let repr = CostModelRepr::deserialize(deserializer)?;
+        CostModel::new(repr.spread_bps, repr.commission_bps, repr.slippage_bps)
+            .map_err(D::Error::custom)
+    }
 }
 
 impl Default for CostModel {
@@ -67,6 +80,24 @@ impl CostModel {
         };
         model.validate()?;
         Ok(model)
+    }
+
+    /// Half the bid-ask spread, paid on each side, in basis points.
+    #[must_use]
+    pub const fn spread_bps(&self) -> f64 {
+        self.spread_bps
+    }
+
+    /// Commission, paid on each side, in basis points.
+    #[must_use]
+    pub const fn commission_bps(&self) -> f64 {
+        self.commission_bps
+    }
+
+    /// Assumed slippage, paid on each side, in basis points.
+    #[must_use]
+    pub const fn slippage_bps(&self) -> f64 {
+        self.slippage_bps
     }
 
     /// The round-trip cost, both sides, in basis points.
@@ -127,7 +158,7 @@ impl CostModel {
         Ok(gross.iter().map(|value| value - cost).collect())
     }
 
-    fn validate(&self) -> Result<(), CostError> {
+    pub(crate) fn validate(&self) -> Result<(), CostError> {
         let valid = |value: f64| value.is_finite() && value >= 0.0;
         if valid(self.spread_bps) && valid(self.commission_bps) && valid(self.slippage_bps) {
             Ok(())
@@ -191,5 +222,22 @@ mod tests {
         let text = serde_json::to_string(&model()).expect("encode");
         let back: CostModel = serde_json::from_str(&text).expect("decode");
         assert_eq!(back, model());
+        assert_eq!(back.spread_bps(), 2.0);
+        assert_eq!(back.commission_bps(), 1.0);
+        assert_eq!(back.slippage_bps(), 2.0);
+    }
+
+    #[test]
+    fn deserializing_an_invalid_cost_is_refused() {
+        for json in [
+            r#"{"spread_bps":-1.0,"commission_bps":0.0,"slippage_bps":0.0}"#,
+            r#"{"spread_bps":0.0,"commission_bps":-0.5,"slippage_bps":0.0}"#,
+            r#"{"spread_bps":0.0,"commission_bps":0.0,"slippage_bps":-2.0}"#,
+        ] {
+            assert!(
+                serde_json::from_str::<CostModel>(json).is_err(),
+                "accepted {json}"
+            );
+        }
     }
 }

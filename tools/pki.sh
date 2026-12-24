@@ -9,7 +9,7 @@
 # Usage:
 #   tools/pki.sh                 create missing certificates under ./pki
 #   tools/pki.sh --out DIR       write to DIR instead
-#   tools/pki.sh --force         regenerate the whole directory (explicit)
+#   tools/pki.sh --force         regenerate generated children (requires the PKI marker)
 #
 # Environment:
 #   PKI_EXTRA_SANS   comma-separated DNS names or IP addresses added to every
@@ -52,6 +52,40 @@ done
 
 command -v openssl >/dev/null 2>&1 || { echo "pki: openssl is required" >&2; exit 1; }
 
+# The marker identifies a directory this script owns. `--force` never removes
+# the directory itself and never deletes arbitrary contents: it refuses an
+# unmarked non-empty directory and removes only the generated children below.
+marker="$out/.quantrule-pki"
+marker_value='quantrule-pki/v1'
+if [ -z "$out" ]; then
+  echo "pki: --out must not be empty" >&2
+  exit 2
+fi
+canonical_out="$(realpath -m -- "$out" 2>/dev/null || printf '%s' "$out")"
+if [ "$canonical_out" = "/" ]; then
+  echo "pki: refusing --out /; choose a dedicated PKI directory" >&2
+  exit 1
+fi
+if [ -n "${HOME:-}" ]; then
+  canonical_home="$(realpath -m -- "$HOME" 2>/dev/null || printf '%s' "$HOME")"
+  if [ "$canonical_out" = "$canonical_home" ]; then
+    echo "pki: refusing --out $out; choose a dedicated PKI directory, not the home directory" >&2
+    exit 1
+  fi
+fi
+if [ "$force" -eq 1 ] && { [ -e "$out" ] || [ -L "$out" ]; }; then
+  if [ -L "$out" ] || [ ! -d "$out" ]; then
+    echo "pki: refusing --force: $out is not a real directory" >&2
+    exit 1
+  fi
+  if [ ! -f "$marker" ]; then
+    echo "pki: refusing --force: $out is not a QuantRule PKI directory (missing .quantrule-pki marker)" >&2
+    exit 1
+  fi
+  rm -rf -- "$out/ca" "$out/postgres" "$out/etcd" "$out/rabbitmq" "$out/minio"
+  rm -f -- "$out/ca.crt" "$marker"
+fi
+
 required="$out/ca.crt $out/ca/root.key $out/ca/intermediate.key $out/postgres/server.crt $out/postgres/server.key $out/etcd/server.crt $out/etcd/server.key $out/etcd/peer.crt $out/etcd/peer.key $out/etcd/client.crt $out/etcd/client.key $out/rabbitmq/server.crt $out/rabbitmq/server.key $out/minio/public.crt $out/minio/private.key $out/minio/CAs/ca.crt"
 if [ "$force" -eq 0 ]; then
   missing=0
@@ -62,8 +96,6 @@ if [ "$force" -eq 0 ]; then
     echo "pki: ready in $out (root 10y, intermediate 5y, leaves 180d)"
     exit 0
   fi
-else
-  rm -rf "$out"
 fi
 
 umask 077
@@ -173,6 +205,8 @@ for dir in "$out/postgres" "$out/etcd" "$out/rabbitmq" "$out/minio" "$out/minio/
   chmod 700 "$dir"
 done
 rm -f "$out/ca/root.srl" "$out/ca/intermediate.srl"
+printf '%s\n' "$marker_value" > "$marker"
+chmod 644 "$marker"
 
 echo "pki: ready in $out (root 10y, intermediate 5y, leaves 180d)"
 echo "pki: mount ca.crt only; the root and intermediate keys stay on this host"

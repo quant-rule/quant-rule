@@ -603,3 +603,81 @@ async fn the_gateway_has_no_run_or_research_store() {
         }
     }
 }
+
+const PDF_BODY: &[u8] = b"%PDF-1.7\ngateway document identity\n";
+
+async fn report_pdf(Path(id): Path<String>) -> Response {
+    assert_eq!(id, "sha256:abc");
+    let digest = format!(
+        "sha256:{}",
+        quantrule_api::Digest::sha256(PDF_BODY).as_hex()
+    );
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, "application/pdf")
+        .header(
+            header::CONTENT_DISPOSITION,
+            "attachment; filename=\"run-report.pdf\"",
+        )
+        .header("x-quantrule-document-schema", "quantrule.run-report-pdf/v1")
+        .header("x-quantrule-renderer-version", "0.1.0")
+        .header("x-quantrule-document-sha256", digest)
+        .body(Body::from(PDF_BODY.to_vec()))
+        .expect("the report response")
+}
+
+#[tokio::test]
+async fn a_pdf_document_keeps_its_identity_headers_through_the_proxy() {
+    let app = Router::new().route("/api/v1/runs/{id}/report.pdf", get(report_pdf));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("listener");
+    let address = listener.local_addr().expect("address");
+    let handle = tokio::spawn(async move {
+        axum::serve(listener, app).await.expect("upstream");
+    });
+    let response = router(gateway(address).await)
+        .oneshot(
+            Request::get("/api/v1/runs/sha256:abc/report.pdf")
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(
+        response
+            .headers()
+            .get("x-quantrule-document-schema")
+            .and_then(|value| value.to_str().ok()),
+        Some("quantrule.run-report-pdf/v1")
+    );
+    assert_eq!(
+        response
+            .headers()
+            .get("x-quantrule-renderer-version")
+            .and_then(|value| value.to_str().ok()),
+        Some("0.1.0")
+    );
+    let digest = format!(
+        "sha256:{}",
+        quantrule_api::Digest::sha256(PDF_BODY).as_hex()
+    );
+    assert_eq!(
+        response
+            .headers()
+            .get("x-quantrule-document-sha256")
+            .and_then(|value| value.to_str().ok()),
+        Some(digest.as_str())
+    );
+    assert_eq!(
+        response
+            .headers()
+            .get(header::CONTENT_DISPOSITION)
+            .and_then(|value| value.to_str().ok()),
+        Some("attachment; filename=\"run-report.pdf\"")
+    );
+    assert_eq!(body_bytes(response).await, PDF_BODY);
+    handle.abort();
+}

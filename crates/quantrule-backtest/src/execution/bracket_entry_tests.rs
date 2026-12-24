@@ -392,12 +392,44 @@ fn an_intrabar_stop_entry_bracket_starts_on_the_next_bar() {
     assert_eq!(batch.fills.len(), 1);
     assert_eq!(batch.fills[0].reason, FillReason::Entry);
     assert!(matches!(engine.position(), PositionState::Open(_)));
+    let view = engine.position_view();
+    assert_eq!(
+        view.mfe_atr,
+        Some(0.0),
+        "the entry bar's high precedes entry"
+    );
+    assert_eq!(
+        view.mae_atr,
+        Some(0.0),
+        "the entry bar's low precedes entry"
+    );
 
     let third = candle(2, 1_800, 104.5, 106.0, 103.9, 104.5, Some(10.0));
     let batch = step(&mut engine, &third, Some(1.0), OrderIntent::Hold);
     assert_eq!(batch.fills.len(), 1);
     assert_eq!(batch.fills[0].reason, FillReason::StopLoss);
     assert_eq!(engine.position(), PositionState::Flat);
+}
+
+#[test]
+fn an_intrabar_stop_entry_starts_excursions_on_the_next_bar() {
+    let mut engine = test_engine();
+    let first = first_bar();
+    let second = candle(1, 900, 104.5, 106.0, 103.9, 104.5, Some(10.0));
+    step(&mut engine, &first, Some(1.0), bracket(2));
+    let batch = step(&mut engine, &second, Some(1.0), OrderIntent::Hold);
+    assert_eq!(batch.fills.len(), 1);
+    let entry_price = batch.fills[0].price;
+    let view = engine.position_view();
+    assert_eq!(view.mfe_atr, Some(0.0));
+    assert_eq!(view.mae_atr, Some(0.0));
+
+    let third = candle(2, 1_800, 105.0, 106.5, 104.5, 105.5, Some(10.0));
+    let batch = step(&mut engine, &third, Some(1.0), OrderIntent::Hold);
+    assert!(batch.fills.is_empty());
+    let view = engine.position_view();
+    approx(view.mfe_atr.expect("mfe"), (106.5 - entry_price) / 1.0);
+    approx(view.mae_atr.expect("mae"), (entry_price - 104.5) / 1.0);
 }
 
 #[test]

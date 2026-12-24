@@ -975,3 +975,5 @@ fn direction_changes_counts_a_zero_delta_as_a_sign_side() {
     let extended = ExtendedReadings::compute(&candles, &readings, &ExtendedConfig::DEFAULT);
     assert_eq!(extended.direction_changes.get(19), Some(0.15));
 }
+
+mod volume_flow;

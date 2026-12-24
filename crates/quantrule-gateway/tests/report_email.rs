@@ -734,3 +734,45 @@ async fn an_unavailable_artifact_is_omitted_with_its_reason_and_manifest() {
     let message = &mailer.messages()[0];
     assert_eq!(message.attachments.len(), 2);
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn eleven_concurrent_report_requests_accept_exactly_ten_subjects() {
+    let (fixture, mailer) = fixture(true, "user-1", "succeeded", false).await;
+    let barrier = Arc::new(tokio::sync::Barrier::new(11));
+    let mut tasks = Vec::new();
+    for index in 0..11 {
+        let state = Arc::clone(&fixture.state);
+        let barrier = Arc::clone(&barrier);
+        tasks.push(tokio::spawn(async move {
+            barrier.wait().await;
+            let run_id = format!("run-{index}");
+            request(state, Some(TOKEN), "alice", &run_id).await
+        }));
+    }
+    let mut accepted = 0;
+    let mut rate_limited = 0;
+    for task in tasks {
+        let (status, body) = task.await.expect("the request task");
+        if status == StatusCode::OK {
+            accepted += 1;
+            assert_eq!(body["sent"], true, "{body}");
+        } else if status == StatusCode::TOO_MANY_REQUESTS {
+            rate_limited += 1;
+            assert_eq!(body["error"]["code"], "report.rate_limited", "{body}");
+        } else {
+            panic!("unexpected status {status}: {body}");
+        }
+    }
+    assert_eq!(accepted, 10, "the hourly cap did not admit ten subjects");
+    assert_eq!(rate_limited, 1, "the eleventh subject was not rate limited");
+    assert_eq!(mailer.messages().len(), 10);
+    let since = shifted(now_seconds().expect("the clock"), -3_600);
+    assert_eq!(
+        fixture
+            .store
+            .count_recent_emails("user-1", "report", &since, None)
+            .await
+            .expect("the count"),
+        10
+    );
+}

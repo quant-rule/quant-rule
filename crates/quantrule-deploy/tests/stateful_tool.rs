@@ -398,8 +398,12 @@ fn the_optional_data_owner_is_env_gated() {
     let text = std::fs::read_to_string(repo("tools/stateful.sh")).expect("tool");
     assert!(text.contains("QR_STATEFUL_DATA_OWNER"), "{text}");
     assert!(
-        text.contains("chown $QR_STATEFUL_DATA_OWNER"),
-        "the owner change must be an explicit optional step: {text}"
+        text.contains("chown $(shell_quote \"$QR_STATEFUL_DATA_OWNER\")"),
+        "the owner change must be an explicit, safely quoted optional step: {text}"
+    );
+    assert!(
+        !text.contains("chown $QR_STATEFUL_DATA_OWNER $owned"),
+        "the owner must not be interpolated unquoted: {text}"
     );
 }
 

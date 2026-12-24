@@ -138,8 +138,8 @@ of the release under test.
 |---|---|
 | Product | The release under test (the annotated tag and workspace version) |
 | Image digest | The published digest for that annotated tag; a local fallback records the published digest `UNVERIFIED` and its own local image id separately |
-| v4 canonical digest | `sha256:7b52e4c9…`, unchanged when the release changes only tooling or docs |
-| v5 canonical digest | `sha256:f018e7df…`, under the same condition |
+| v4 canonical digest | `sha256:91a7aee3…`, unchanged when the release changes only tooling or docs |
+| v5 canonical digest | `sha256:adfe547a…`, under the same condition |
 | `verify-mini` data version | `sha256:83640c89…` |
 | Full versus promoted | The same 29 artifact names and hashes, and the same canonical digest |
 | Composed | `composed: gateway healthy, product <version>, queue isolation verified, quorum/DLQ verified, v4 and v5 run parity verified` |
@@ -150,6 +150,15 @@ of the release under test.
 
 A value that differs is a finding, not a new expectation. The report names the
 phase, the expected value, the observed value, and the disposition.
+
+Reference update 2026-12-24: the v4/v5 digests above replace the 2026-12-09
+reference (`sha256:7b52e4c9…` / `sha256:f018e7df…`). The change is explained by
+two deliberate coupled-output changes after that reference: `4e3bdcf9`
+(line@date identity and model families) and `c5756a97` (opening-range signals
+promoted into the coupled model), plus the 2026-12-24 audit-remediation model,
+research, and execution contract corrections. The `verify-mini` data version is
+unchanged; both replica pairs still produce one digest each. Human acceptance of
+this updated reference remains required during remediation plan review.
 
 Baselines are profile-scoped. The `default` profile carries the three seeded
 model baselines; a fresh run profile legitimately has none. Record both the

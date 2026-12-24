@@ -19731,6 +19731,12 @@
       "hint": "use a chart id from the run chart manifest"
     },
     {
+      "code": "route.not_found",
+      "status": 404,
+      "message": "the path is not a route this surface serves",
+      "hint": "check the command usage and path against the command reference"
+    },
+    {
       "code": "client.contract_mismatch",
       "status": 409,
       "message": "the client contract hash does not match the gateway contract",

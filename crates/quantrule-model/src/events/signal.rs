@@ -341,30 +341,29 @@ fn macd_events(
     else {
         return;
     };
-    let (Some(previous_signal), Some(current_signal)) =
+    if let (Some(previous_signal), Some(current_signal)) =
         (macd.signal.get(bar - 1), macd.signal.get(bar))
-    else {
-        return;
-    };
-    let cross = if previous_line <= previous_signal && current_line > current_signal {
-        1
-    } else if previous_line >= previous_signal && current_line < current_signal {
-        -1
-    } else {
-        0
-    };
-    if cross != 0 && config.settings().macd_line_signal_cross {
-        events.push(signal_event(
-            crate::events::codes::SIGNAL_MACD_LINE_SIGNAL_CROSS,
-            SignalSubtype::SeriesCrossover,
-            MACD_LINE_SOURCE_CODE,
-            Some(u32::from(MACD_SIGNAL_SOURCE_CODE)),
-            Some(current_line),
-            Some(current_signal),
-            cross,
-            bar,
-            config,
-        ));
+    {
+        let cross = if previous_line <= previous_signal && current_line > current_signal {
+            1
+        } else if previous_line >= previous_signal && current_line < current_signal {
+            -1
+        } else {
+            0
+        };
+        if cross != 0 && config.settings().macd_line_signal_cross {
+            events.push(signal_event(
+                crate::events::codes::SIGNAL_MACD_LINE_SIGNAL_CROSS,
+                SignalSubtype::SeriesCrossover,
+                MACD_LINE_SOURCE_CODE,
+                Some(u32::from(MACD_SIGNAL_SOURCE_CODE)),
+                Some(current_line),
+                Some(current_signal),
+                cross,
+                bar,
+                config,
+            ));
+        }
     }
     let zero_cross = if previous_line <= 0.0 && current_line > 0.0 {
         1

@@ -83,6 +83,52 @@ test("a failed sign-out keeps the session and shows a retryable error", async ({
   await expect(page.getByText(/sign-out was not confirmed/)).toBeVisible();
 });
 
+test("a failed masthead sign-out keeps the session and shows a retryable error", async ({
+  page,
+}) => {
+  await installFixture(page, {
+    auth: { mode: "accounts", registration: "open", signedIn: true },
+    profiles: [
+      {
+        profile_id: "alice-research",
+        name: "Alice research",
+        datasets: 0,
+        runs: 0,
+        simulations: 0,
+      },
+    ],
+  });
+  await page.goto("/");
+  await expect(page.getByTestId("nav-primary")).toBeVisible();
+  await page.getByTestId("user-menu-open").click();
+  await expect(page.getByTestId("user-menu")).toBeVisible();
+
+  await page.route("**/api/v1/auth/logout", (route) => route.abort());
+  await page.getByTestId("user-signout").click();
+  await expect(page.getByText(/sign-out was not confirmed/i).first()).toBeVisible();
+  await expect(page.getByTestId("nav-primary")).toBeVisible();
+  await expect(page.getByTestId("auth-login")).toHaveCount(0);
+  await expect(page.getByTestId("user-menu")).toBeVisible();
+
+  await page.unroute("**/api/v1/auth/logout");
+  await page.route("**/api/v1/auth/logout", (route) =>
+    route.fulfill({
+      status: 500,
+      json: {
+        v: "quantrule.api/v1",
+        error: { code: "internal", message: "sign-out failed" },
+      },
+    }),
+  );
+  await page.getByTestId("user-signout").click();
+  await expect(page.getByTestId("nav-primary")).toBeVisible();
+  await expect(page.getByTestId("auth-login")).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.getByTestId("nav-primary")).toBeVisible();
+  await expect(page.getByTestId("auth-login")).toHaveCount(0);
+});
+
 test("a link fragment completes the sign-in without a code", async ({
   page,
 }) => {

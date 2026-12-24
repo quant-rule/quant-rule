@@ -405,7 +405,7 @@ fn retired_architecture_commands(root: &Path) -> Result<Vec<Diagnostic>, String>
             && path.is_file()
             && !matches!(
                 path.file_name().and_then(|name| name.to_str()),
-                Some("command-surface.md" | "client.md")
+                Some("command-surface.md" | "command-surface-reference.md" | "client.md")
             )
         {
             files.push(path);

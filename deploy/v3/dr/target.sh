@@ -324,9 +324,10 @@ dr_pgbackrest_run() {
     --env-file "$env_file"
     -v "$config:/etc/pgbackrest/pgbackrest.conf:ro"
   )
-  if [ "$DR_MODE" = "in-place" ]; then
-    args+=(--network "$DR_OVERLAY")
-  fi
+  # Both scratch and in-place read the repository through the stack overlay:
+  # the lab repository is MinIO at minio:9000, and a scratch helper container
+  # without this network cannot resolve or reach it.
+  args+=(--network "$DR_OVERLAY")
   if [ "$DR_REPO_KIND" = "posix" ]; then
     args+=(-v "$DR_REPO_PATH:$DR_REPO_PATH")
   elif [ -n "$DR_REPO_CA" ] && [ -r "$DR_REPO_CA" ]; then
@@ -386,7 +387,8 @@ dr_restore_pgdata() {
   elif [ -n "$DR_REPO_CA" ] && [ -r "$DR_REPO_CA" ]; then
     mounts+=(-v "$DR_REPO_CA:$DR_REPO_CA:ro")
   fi
-  docker run --rm --env-file "$env_file" "${user_args[@]}" "${mounts[@]}" \
+  docker run --rm --network "$DR_OVERLAY" --env-file "$env_file" "${user_args[@]}" \
+    "${mounts[@]}" \
     --entrypoint pgbackrest "$DR_PATRONI_IMAGE" --stanza=quantrule "${args[@]}" \
     || dr_unverified "pgBackRest restore failed; no artifact was published"
   end=$(dr_now_epoch)

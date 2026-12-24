@@ -15,6 +15,7 @@ use quantrule_runtime::Shutdown;
 use quantrule_runtime::adapters::{Message, MessageHandler, QueueConsumer, QueueError};
 use quantrule_runtime::client::Service;
 use quantrule_runtime::metrics::Metrics;
+use quantrule_runtime::queue::{self, ROUTING_FINALIZED, ROUTING_RESEARCH_DECIDED};
 use serde::Deserialize;
 
 use crate::auth::mailer::{RunEmail, research_message, run_result_message, sender_address};
@@ -92,8 +93,8 @@ pub fn spawn(
 }
 
 async fn handle(state: &AppState, payload: &[u8]) -> Result<(), String> {
-    let event: NotifyEvent = match serde_json::from_slice(payload) {
-        Ok(event) => event,
+    let envelope = match queue::decode(payload) {
+        Ok(envelope) => envelope,
         Err(error) => {
             // A malformed event can never become a valid one. Acknowledge it so
             // the notification queue does not spin on a poison message; the
@@ -102,6 +103,28 @@ async fn handle(state: &AppState, payload: &[u8]) -> Result<(), String> {
             return Ok(());
         }
     };
+    if !matches!(
+        envelope.message_type.as_str(),
+        ROUTING_FINALIZED | ROUTING_RESEARCH_DECIDED
+    ) {
+        tracing::warn!(
+            message_type = %envelope.message_type,
+            "dropping an unexpected notification message type"
+        );
+        return Ok(());
+    }
+    let event: NotifyEvent =
+        match serde_json::from_value(serde_json::Value::Object(envelope.fields)) {
+            Ok(event) => event,
+            Err(error) => {
+                tracing::warn!(error = %error, "dropping a malformed notification event");
+                return Ok(());
+            }
+        };
+    dispatch(state, event).await
+}
+
+async fn dispatch(state: &AppState, event: NotifyEvent) -> Result<(), String> {
     // A terminal outbox row carries only the run id. A shared run may have
     // several submitting profiles, so fan out to each profile's owner; the
     // email log then dedupes a user who submitted through two profiles.
@@ -118,13 +141,14 @@ async fn handle(state: &AppState, payload: &[u8]) -> Result<(), String> {
             submitters.profiles
         };
         for profile in profiles {
-            let payload = serde_json::json!({
-                "run_id": run_id,
-                "profile_id": profile,
-                "status": run.status,
-            })
-            .to_string();
-            Box::pin(handle(state, payload.as_bytes())).await?;
+            let event = NotifyEvent {
+                run_id: Some(run_id.to_owned()),
+                improvement_id: None,
+                profile_id: Some(profile),
+                status: Some(run.status.clone()),
+                decision: None,
+            };
+            Box::pin(dispatch(state, event)).await?;
         }
         return Ok(());
     }
@@ -445,8 +469,7 @@ mod tests {
     use quantrule_runtime::Config;
     use quantrule_runtime::adapters::BoxFuture;
 
-    const EVENT: &[u8] =
-        br#"{"improvement_id":"MODEL-2026-12-05-01","profile_id":"alice","decision":"accepted"}"#;
+    const EVENT: &[u8] = br#"{"v":1,"type":"research.decided","improvement_id":"MODEL-2026-12-05-01","profile_id":"alice","decision":"accepted","payload":{}}"#;
 
     #[derive(Default)]
     struct FixedIds {
@@ -635,6 +658,9 @@ mod tests {
         handle(&state, b"{")
             .await
             .expect("a malformed event is dropped");
+        handle(&state, br#"{"run_id":"run-1"}"#)
+            .await
+            .expect("a flat event is not the documented envelope");
         assert_eq!(mailer.sent(), 0);
     }
     async fn start_auto_evidence(status: &'static str, pdf: Vec<u8>, allow_pdf: bool) -> String {
@@ -714,7 +740,7 @@ mod tests {
             Some(upstream),
         )
         .await;
-        let event = br#"{"run_id":"run-1","profile_id":"alice","status":"succeeded"}"#;
+        let event = br#"{"v":1,"type":"run.finalized","run_id":"run-1","profile_id":"alice","status":"succeeded","payload":{}}"#;
         handle(&state, event).await.expect("the notification");
         assert_eq!(mailer.sent(), 1);
         let message = mailer.last().expect("the sent message");
@@ -744,7 +770,7 @@ mod tests {
             Some(upstream),
         )
         .await;
-        let event = br#"{"run_id":"run-1","profile_id":"alice","status":"failed"}"#;
+        let event = br#"{"v":1,"type":"run.finalized","run_id":"run-1","profile_id":"alice","status":"failed","payload":{}}"#;
         handle(&state, event).await.expect("the notification");
         assert_eq!(mailer.sent(), 1);
         let message = mailer.last().expect("the sent message");

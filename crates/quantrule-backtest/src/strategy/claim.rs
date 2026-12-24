@@ -167,7 +167,7 @@ impl ClaimCondition {
                         || !is_direction_claim(event.claim_id))
             }),
             Self::State { field, value, .. } => state_value(field, view) == Some(value),
-            Self::Measurement(measurement) => measurement_matches(measurement, view, input),
+            Self::Measurement(measurement) => measurement_matches(measurement, view),
         }
     }
 
@@ -226,11 +226,7 @@ fn state_value(field: StateField, view: &EventTimeframeView) -> Option<i8> {
     }
 }
 
-fn measurement_matches(
-    condition: MeasurementCondition,
-    view: &EventTimeframeView,
-    input: &EventStrategyInput,
-) -> bool {
+fn measurement_matches(condition: MeasurementCondition, view: &EventTimeframeView) -> bool {
     let Some(meta) = registered_claim(condition.claim_id) else {
         return false;
     };
@@ -247,9 +243,11 @@ fn measurement_matches(
     if measurement.timeframe_secs != u64::from(condition.timeframe_secs) {
         return false;
     }
-    if measurement.availability_bar_index > input.execution_bar_index
-        || measurement.availability_bar_index > view.bar_index
-    {
+    // Bar indices are timeframe-local: a context view and the execution view
+    // count bars on different grids. Availability is causal against the view
+    // the measurement was published in; comparing it with the execution bar
+    // index would reject every faster context measurement.
+    if measurement.availability_bar_index > view.bar_index {
         return false;
     }
     let Some(value) = measurement.value else {

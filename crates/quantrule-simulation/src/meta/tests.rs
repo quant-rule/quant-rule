@@ -311,6 +311,47 @@ fn a_non_finite_bar_is_refused() {
     );
 }
 
+fn timed_bar(index: u64, timestamp: i64) -> Bar {
+    Bar {
+        atr: Some(1.0),
+        ..Bar::from_prices(index, timestamp, 100.0, 100.5, 99.5, 100.0)
+    }
+}
+
+#[test]
+fn nearest_tolerance_is_half_the_bundle_timeframe() {
+    let base = 1_514_764_800;
+    let bars60 = vec![timed_bar(0, base), timed_bar(1, base + 10_000)];
+    let entry = mark("chart", &at(base + 450), Side::Long);
+    let (rows, unmatched) = label_marks(&Bundle::new(60, bars60, Vec::new()), &[entry], 1);
+    assert!(rows.is_empty(), "a 60s bundle must reject a 450s offset");
+    assert_eq!(unmatched, 1);
+
+    let bars3600 = vec![timed_bar(0, base), timed_bar(1, base + 10_000)];
+    let accepted = mark("chart", &at(base + 1_800), Side::Long);
+    let (rows, unmatched) = label_marks(
+        &Bundle::new(3_600, bars3600.clone(), Vec::new()),
+        &[accepted],
+        1,
+    );
+    assert_eq!(rows.len(), 1, "a 3600s bundle accepts a 1800s offset");
+    assert_eq!(unmatched, 0);
+    let rejected = mark("chart", &at(base + 1_801), Side::Long);
+    let (rows, unmatched) = label_marks(&Bundle::new(3_600, bars3600, Vec::new()), &[rejected], 1);
+    assert!(rows.is_empty(), "a 3600s bundle rejects a 1801s offset");
+    assert_eq!(unmatched, 1);
+}
+
+#[test]
+fn a_zero_meta_horizon_is_refused() {
+    let config = Config::new(0, i64::MAX, 0, i64::MAX, 0);
+    assert!(matches!(config.validate(), Err(MetaError::InvalidSpec(_))));
+    assert!(matches!(
+        build(&bundle(bars(80)), &[], &config),
+        Err(MetaError::InvalidSpec(_))
+    ));
+}
+
 #[test]
 fn an_extreme_meta_horizon_is_refused_without_panicking() {
     let bars = bars(80);

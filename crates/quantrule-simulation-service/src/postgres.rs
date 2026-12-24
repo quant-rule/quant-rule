@@ -17,7 +17,7 @@ use crate::records::{
     action_text, origin_text, parse_action, parse_origin, parse_quality, parse_side, parse_status,
     quality_text, side_text, status_text,
 };
-use crate::store::{ArchiveOutcome, EraseOutcome, SimulationStore, StoreError};
+use crate::store::{ArchiveOutcome, EraseOutcome, EraseReceipt, SimulationStore, StoreError};
 
 /// A simulation repository backed by Postgres.
 #[derive(Debug, Clone)]
@@ -610,24 +610,47 @@ impl SimulationStore for PgSimulationStore {
                 transaction.rollback().await.map_err(backend)?;
                 return Ok(EraseOutcome::Protected(status));
             }
+            let object_keys = crate::retention::object_keys(&sim_id);
             sqlx::query("DELETE FROM simulation.runs WHERE profile_id = $1 AND sim_id = $2")
                 .bind(profile.as_str())
                 .bind(&sim_id)
                 .execute(&mut *transaction)
                 .await
                 .map_err(backend)?;
-            sqlx::query(
+            let event_id: i64 = sqlx::query_scalar(
                 "INSERT INTO simulation.retention_events
-                     (profile_id, kind, record_id, action, reason, bytes)
-                 VALUES ($1, 'simulation', $2, 'erase', 'operator.erase', 0)",
+                     (profile_id, kind, record_id, action, reason, bytes, object_keys)
+                 VALUES ($1, 'simulation', $2, 'erase', 'operator.erase', 0, $3)
+                 RETURNING event_id",
             )
             .bind(profile.as_str())
             .bind(&sim_id)
-            .execute(&mut *transaction)
+            .bind(&object_keys)
+            .fetch_one(&mut *transaction)
             .await
             .map_err(backend)?;
             transaction.commit().await.map_err(backend)?;
-            Ok(EraseOutcome::Erased(sim_id))
+            Ok(EraseOutcome::Erased(EraseReceipt {
+                sim_id,
+                event_id,
+                object_keys,
+            }))
+        })
+    }
+
+    fn complete_erase_objects(&self, event_id: i64) -> BoxFuture<Result<(), StoreError>> {
+        let pool = self.pool.clone();
+        Box::pin(async move {
+            sqlx::query(
+                "UPDATE simulation.retention_events
+                    SET objects_deleted_at = now()
+                  WHERE event_id = $1 AND objects_deleted_at IS NULL",
+            )
+            .bind(event_id)
+            .execute(&pool)
+            .await
+            .map_err(backend)?;
+            Ok(())
         })
     }
 

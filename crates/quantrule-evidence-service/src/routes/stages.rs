@@ -800,10 +800,10 @@ pub(crate) async fn cancel_stage(
             // The stage row is authoritative; the message is an observation for
             // the worker's queue. A publish failure must not undo the cancel.
             if let Some(queue) = state.queue.as_ref() {
-                let payload = serde_json::to_vec(&serde_json::json!({
-                    "stage_run_id": record.stage_run_id.to_string(),
-                }))
-                .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+                let payload = quantrule_runtime::queue::encode(
+                    ROUTING_STAGE_CANCELLED,
+                    serde_json::json!({ "stage_run_id": record.stage_run_id.to_string() }),
+                );
                 if let Err(error) = queue.publish(ROUTING_STAGE_CANCELLED, payload).await {
                     tracing::warn!(stage_run_id = %record.stage_run_id, %error, "stage cancel message was not published");
                 }
@@ -881,12 +881,11 @@ pub(crate) async fn delete_stage(
     // A cancelled publish is best effort: the row is gone, so a pending worker
     // delivery finds nothing and stops.
     if let Some(queue) = state.queue.as_ref() {
-        let payload = serde_json::json!({
-            "stage_run_id": deletion.stage_run_id.to_string(),
-        });
-        if let Ok(payload) = serde_json::to_vec(&payload)
-            && let Err(error) = queue.publish(ROUTING_STAGE_CANCELLED, payload).await
-        {
+        let payload = quantrule_runtime::queue::encode(
+            ROUTING_STAGE_CANCELLED,
+            serde_json::json!({ "stage_run_id": deletion.stage_run_id.to_string() }),
+        );
+        if let Err(error) = queue.publish(ROUTING_STAGE_CANCELLED, payload).await {
             tracing::warn!(stage_run_id = %deletion.stage_run_id, %error, "stage cleanup message was not published");
         }
     }

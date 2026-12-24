@@ -12,7 +12,9 @@ use crate::auth::model::{
     LoginGrant, LoginRecord, MAX_EMAIL_ATTEMPTS, MAX_LOGIN_ATTEMPTS, SessionGrant, SessionRecord,
     UserRecord, attempt_limit_i32,
 };
-use crate::auth::store::{AuthStore, AuthStoreError, AuthSweep, LoginRequestOutcome};
+use crate::auth::store::{
+    AuthStore, AuthStoreError, AuthSweep, EmailClaimOutcome, LoginRequestOutcome,
+};
 
 /// An account store backed by Postgres.
 #[derive(Debug, Clone)]
@@ -723,6 +725,89 @@ impl AuthStore for PgAuthStore {
             .await
             .map_err(store_error)?;
             Ok(result.rows_affected() > 0)
+        })
+    }
+
+    fn claim_email_limited(
+        &self,
+        email_id: &str,
+        user_id: &str,
+        kind: &str,
+        subject_id: &str,
+        now: &str,
+        stale_before: &str,
+        since: &str,
+        max_per_hour: u64,
+    ) -> BoxFuture<Result<EmailClaimOutcome, AuthStoreError>> {
+        let pool = self.pool.clone();
+        let email_id = email_id.to_owned();
+        let user_id = user_id.to_owned();
+        let kind = kind.to_owned();
+        let subject_id = subject_id.to_owned();
+        let now = now.to_owned();
+        let stale_before = stale_before.to_owned();
+        let since = since.to_owned();
+        Box::pin(async move {
+            let mut transaction = pool.begin().await.map_err(store_error)?;
+            // Serialize the count and claim for one user and kind across
+            // replicas; the advisory lock is transaction-scoped and released on
+            // commit or rollback.
+            let lock_key = format!("gateway.email_log:{user_id}:{kind}");
+            sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
+                .bind(&lock_key)
+                .execute(&mut *transaction)
+                .await
+                .map_err(store_error)?;
+            let recent: i64 = sqlx::query_scalar(
+                "SELECT COUNT(*)
+                   FROM gateway.email_log
+                  WHERE user_id = $1 AND kind = $2 AND created_at >= $3::timestamptz
+                    AND subject_id <> $4",
+            )
+            .bind(&user_id)
+            .bind(&kind)
+            .bind(&since)
+            .bind(&subject_id)
+            .fetch_one(&mut *transaction)
+            .await
+            .map_err(store_error)?;
+            let recent = u64::try_from(recent).unwrap_or(u64::MAX);
+            if recent >= max_per_hour {
+                transaction.rollback().await.map_err(store_error)?;
+                return Ok(EmailClaimOutcome::RateLimited);
+            }
+            let result = sqlx::query(
+                "INSERT INTO gateway.email_log
+                    (email_id, user_id, kind, subject_id, status, attempts, claimed_at, created_at)
+                 VALUES ($1, $2, $3, $4, 'pending', 1, $5::timestamptz, $5::timestamptz)
+                 ON CONFLICT (user_id, kind, subject_id) DO UPDATE
+                    SET status = 'pending',
+                        email_id = EXCLUDED.email_id,
+                        attempts = gateway.email_log.attempts + 1,
+                        claimed_at = EXCLUDED.claimed_at
+                  WHERE gateway.email_log.attempts < $7
+                    AND (gateway.email_log.status = 'failed'
+                         OR (gateway.email_log.status = 'pending'
+                             AND (gateway.email_log.claimed_at IS NULL
+                                  OR gateway.email_log.claimed_at < $6::timestamptz)))",
+            )
+            .bind(&email_id)
+            .bind(&user_id)
+            .bind(&kind)
+            .bind(&subject_id)
+            .bind(&now)
+            .bind(&stale_before)
+            .bind(attempt_limit_i32(MAX_EMAIL_ATTEMPTS))
+            .execute(&mut *transaction)
+            .await
+            .map_err(store_error)?;
+            let claimed = result.rows_affected() > 0;
+            transaction.commit().await.map_err(store_error)?;
+            Ok(if claimed {
+                EmailClaimOutcome::Claimed
+            } else {
+                EmailClaimOutcome::AlreadyClaimed
+            })
         })
     }
 

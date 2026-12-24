@@ -176,10 +176,27 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         let mut paths: Vec<_> = entries
             .flatten()
             .map(|entry| entry.path())
-            .filter(|path| path.extension().is_some_and(|extension| extension == "md"))
+            .filter(|path| path.is_file())
             .collect();
         paths.sort();
+        let registry = simulation_registry_version(root);
         for path in paths {
+            let name = path
+                .file_name()
+                .and_then(|name| name.to_str())
+                .unwrap_or("")
+                .to_owned();
+            if !index_text.contains(&name) {
+                diagnostics.push(Diagnostic::path(
+                    "workflows",
+                    &path,
+                    root,
+                    format!("template {name} is not listed in docs/workflows/README.md"),
+                ));
+            }
+            if path.extension().is_none_or(|extension| extension != "md") {
+                continue;
+            }
             let text = fs::read_to_string(&path).unwrap_or_default();
             if !text.trim_start().starts_with("# ") {
                 diagnostics.push(Diagnostic::path(
@@ -189,9 +206,54 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                     "must start with a level-1 heading",
                 ));
             }
+            if name == "simulation-run.md" {
+                match &registry {
+                    Some(version) => match template_registry(&text) {
+                        Some(value) if value == version.as_str() => {}
+                        Some(value) => diagnostics.push(Diagnostic::path(
+                            "workflows",
+                            &path,
+                            root,
+                            format!(
+                                "simulation template registry is {value}, service requires {version}"
+                            ),
+                        )),
+                        None => diagnostics.push(Diagnostic::path(
+                            "workflows",
+                            &path,
+                            root,
+                            "simulation template is missing a '- Registry:' line",
+                        )),
+                    },
+                    None => diagnostics.push(Diagnostic::path(
+                        "workflows",
+                        &root.join("crates/quantrule-simulation-service/src/criteria.rs"),
+                        root,
+                        "cannot read ENTRY_REGISTRY_VERSION for the simulation template check",
+                    )),
+                }
+            }
         }
     }
     diagnostics
+}
+
+fn simulation_registry_version(root: &Path) -> Option<String> {
+    let source =
+        fs::read_to_string(root.join("crates/quantrule-simulation-service/src/criteria.rs"))
+            .ok()?;
+    source.lines().find_map(|line| {
+        (line.contains("ENTRY_REGISTRY_VERSION") && line.contains("&str"))
+            .then(|| line.split('"').nth(1).map(str::to_owned))
+            .flatten()
+    })
+}
+
+fn template_registry(text: &str) -> Option<String> {
+    text.lines().find_map(|line| {
+        line.strip_prefix("- Registry:")
+            .map(|value| value.trim().trim_matches('`').to_owned())
+    })
 }
 
 fn status_line(text: &str) -> Option<String> {
@@ -248,6 +310,87 @@ mod tests {
         .expect("fixture");
         let diagnostics = check(&root);
         assert!(diagnostics.iter().any(|d| d.message.contains("Status")));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    fn template_root(name: &str) -> PathBuf {
+        let root = std::env::temp_dir().join(format!("qr-workflows-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/workflows/templates")).expect("tree");
+        fs::create_dir_all(root.join("crates/quantrule-simulation-service/src")).expect("tree");
+        fs::write(root.join("docs/README.md"), "# Docs\n").expect("fixture");
+        fs::write(
+            root.join("docs/workflows/README.md"),
+            "| templates/workflow-template.md |\n| templates/simulation-run.md |\n",
+        )
+        .expect("fixture");
+        fs::write(
+            root.join("docs/workflows/a.md"),
+            "# A\n\n- Status: Current\n\n## Purpose\n\n## Related documents\n",
+        )
+        .expect("fixture");
+        fs::write(
+            root.join("crates/quantrule-simulation-service/src/criteria.rs"),
+            "pub const ENTRY_REGISTRY_VERSION: &str = \"2026-12-20.1\";\n",
+        )
+        .expect("criteria");
+        root
+    }
+
+    #[test]
+    fn an_unindexed_template_is_reported() {
+        let root = template_root("unindexed");
+        for name in ["workflow-template.md", "extra.md"] {
+            fs::write(
+                root.join("docs/workflows/templates").join(name),
+                "# Template\n",
+            )
+            .expect("template");
+        }
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics.iter().any(|diagnostic| {
+                diagnostic
+                    .message
+                    .contains("template extra.md is not listed")
+            }),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_stale_simulation_template_registry_is_reported() {
+        let root = template_root("registry");
+        for name in ["workflow-template.md", "simulation-run.md"] {
+            fs::write(
+                root.join("docs/workflows/templates").join(name),
+                "# Template\n\n- Registry: `2026-12-17.2`\n",
+            )
+            .expect("template");
+        }
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics.iter().any(|diagnostic| {
+                diagnostic
+                    .message
+                    .contains("simulation template registry is 2026-12-17.2")
+                    && diagnostic.message.contains("2026-12-20.1")
+            }),
+            "{diagnostics:?}"
+        );
+        fs::write(
+            root.join("docs/workflows/templates/simulation-run.md"),
+            "# Template\n\n- Registry: `2026-12-20.1`\n",
+        )
+        .expect("updated template");
+        let diagnostics = check(&root);
+        assert!(
+            !diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("simulation template registry")),
+            "{diagnostics:?}"
+        );
         fs::remove_dir_all(&root).expect("cleanup");
     }
 }

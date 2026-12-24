@@ -3,9 +3,11 @@
   import {
     formatCurrency,
     formatDecimal,
+    formatField,
     formatInteger,
     formatPercent,
   } from "./format";
+  import { VIEWS } from "./generated/contract";
   import OptionForm from "./OptionForm.svelte";
   import type { FormPayload, FormValues } from "./optionForm";
   import PortfolioEquityChart from "./PortfolioEquityChart.svelte";
@@ -38,28 +40,9 @@
     submitting = false;
   }
 
-  const CURRENCY_METRICS = new Set([
-    "initial_cash",
-    "final_equity",
-    "realized_pnl",
-    "unrealized_pnl",
-    "gross_pnl",
-    "net_pnl",
-    "execution_fees",
-    "commission",
-    "funding_paid",
-    "funding_received",
-    "average_trade",
-  ]);
-
-  const PERCENT_METRICS = new Set(["total_return", "max_drawdown", "win_rate"]);
-  const INTEGER_METRICS = new Set([
-    "max_drawdown_duration_bars",
-    "trades",
-    "wins",
-    "losses",
-    "average_hold_bars",
-  ]);
+  const METRIC_FIELDS = new Map(
+    VIEWS.RunMetrics.fields.map((field) => [field.name, field]),
+  );
 
   const METRIC_LABELS: Readonly<Record<string, string>> = {
     initial_cash: "Initial cash",
@@ -97,10 +80,8 @@
       return value ? "true" : "false";
     }
     if (typeof value === "number") {
-      if (CURRENCY_METRICS.has(key)) return formatCurrency(value);
-      if (PERCENT_METRICS.has(key)) return formatPercent(value);
-      if (INTEGER_METRICS.has(key)) return formatInteger(value);
-      return formatDecimal(value);
+      const field = METRIC_FIELDS.get(key);
+      return field === undefined ? formatDecimal(value) : formatField(field, value);
     }
     return defaultDisplay(value);
   }
@@ -165,7 +146,7 @@
             <StatTile label="Final equity" value={headlineValue("final_equity", formatCurrency)} />
             <StatTile label="Net P&L" value={headlineValue("net_pnl", formatCurrency)} />
             <StatTile label="Max drawdown" value={headlineValue("max_drawdown", formatPercent)} />
-            <StatTile label="Exposure" value={headlineValue("exposure", formatDecimal)} />
+            <StatTile label="Exposure" value={headlineValue("exposure", formatPercent)} />
             <StatTile label="Trades" value={headlineValue("trades", formatInteger)} />
           </div>
 

@@ -4,7 +4,7 @@
 //! the run orchestration and the assembled state. They live here so neither
 //! module has to import the other, and so the input shape has one owner.
 
-use quantrule_data::{Candle, Timeframe};
+use quantrule_data::{Candle, Timeframe, TimestampConvention};
 
 use crate::activity::{ActivityConfig, ActivityConfigError};
 use crate::elpm::{ElpmConfig, ElpmError, ElpmSeriesConfig, ElpmSeriesConfigError};
@@ -415,6 +415,7 @@ pub struct MarketStateConfig {
     macd_enabled: [bool; Timeframe::ALL.len()],
     max_timeframe_secs: u64,
     elpm: Option<ElpmSettings>,
+    timestamp_convention: TimestampConvention,
 }
 
 impl MarketStateConfig {
@@ -431,6 +432,7 @@ impl MarketStateConfig {
             macd_enabled: [true; Timeframe::ALL.len()],
             max_timeframe_secs: 14_400,
             elpm: None,
+            timestamp_convention: TimestampConvention::Open,
         }
     }
 
@@ -594,6 +596,21 @@ impl MarketStateConfig {
             .iter()
             .position(|candidate| *candidate == timeframe)
             .is_some_and(|index| self.overridden[index])
+    }
+
+    /// The declared candle timestamp convention used by the run.
+    ///
+    /// The model defaults to the open convention. A close-convention dataset
+    /// sets this explicitly so session clocks and spec as-of checks derive the
+    /// same bar boundaries and availability as the data boundary.
+    #[must_use]
+    pub const fn timestamp_convention(&self) -> TimestampConvention {
+        self.timestamp_convention
+    }
+
+    /// Sets the declared candle timestamp convention for the run.
+    pub const fn set_timestamp_convention(&mut self, convention: TimestampConvention) {
+        self.timestamp_convention = convention;
     }
 }
 

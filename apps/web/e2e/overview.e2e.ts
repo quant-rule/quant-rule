@@ -137,6 +137,9 @@ test("lands on the overview and opens the work it names", async ({ page }) => {
   await expect(page.getByTestId("overview-baselines")).toContainText(BASELINE);
   await expect(page.getByTestId("overview-data")).toContainText("candles.csv");
   await expect(page.getByTestId("overview-data")).toContainText("2024-01-01 00:00:00Z");
+  await expect(
+    page.getByRole("button", { name: /^active backtests:/ }),
+  ).toBeVisible();
 
   await page.getByTestId("overview-active").getByRole("button").first().click();
   await expect.poll(() => new URL(page.url()).hash).toBe(`#/runs/${encodeURIComponent(RUN)}`);

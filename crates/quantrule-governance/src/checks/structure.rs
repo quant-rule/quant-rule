@@ -50,6 +50,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     check_naming(root, &mut violations);
     check_dated_docs(root, &mut violations);
     check_workflow_index(root, &mut violations);
+    check_crate_inventories(root, &mut violations);
     check_data_allowlist(root, &mut violations);
     violations
 }
@@ -474,6 +475,44 @@ fn check_workflow_index(root: &Path, violations: &mut Vec<Diagnostic>) {
     }
 }
 
+fn check_crate_inventories(root: &Path, violations: &mut Vec<Diagnostic>) {
+    let manifest = read(&root.join("Cargo.toml"));
+    let Some(start) = manifest.find("members = [") else {
+        return;
+    };
+    let rest = &manifest[start..];
+    let Some(end) = rest.find(']') else {
+        return;
+    };
+    let block = &rest[..end];
+    let members: Vec<String> = block
+        .split('"')
+        .skip(1)
+        .step_by(2)
+        .map(|value| value.trim().to_owned())
+        .filter(|value| value.starts_with("crates/"))
+        .collect();
+    if members.is_empty() {
+        return;
+    }
+    for inventory in ["AGENTS.md", "README.md", "docs/architecture/module-map.md"] {
+        let path = root.join(inventory);
+        let text = read(&path);
+        for member in &members {
+            let crate_name = member.rsplit('/').next().unwrap_or(member);
+            if !text.contains(member) && !text.contains(crate_name) {
+                push(
+                    violations,
+                    root,
+                    &path,
+                    "crate-inventory",
+                    &format!("workspace member {member} is not listed in {inventory}"),
+                );
+            }
+        }
+    }
+}
+
 fn check_data_allowlist(root: &Path, violations: &mut Vec<Diagnostic>) {
     let output = Command::new("git")
         .arg("-C")
@@ -820,6 +859,39 @@ mod tests {
                 .iter()
                 .any(|diagnostic| diagnostic.message.contains("module-doc"))
         );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_workspace_member_missing_from_an_inventory_is_reported() {
+        let root =
+            std::env::temp_dir().join(format!("qr-structure-inventory-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/architecture")).expect("tree");
+        fs::write(
+            root.join("Cargo.toml"),
+            "[workspace]\nmembers = [\n    \"crates/quantrule-demo\",\n]\n",
+        )
+        .expect("manifest");
+        fs::write(root.join("AGENTS.md"), "crates/quantrule-demo\n").expect("agents");
+        fs::write(root.join("README.md"), "quantrule-demo\n").expect("readme");
+        let mut violations = Vec::new();
+        check_crate_inventories(&root, &mut violations);
+        assert_eq!(violations.len(), 1, "{violations:?}");
+        assert!(
+            violations[0]
+                .message
+                .contains("docs/architecture/module-map.md"),
+            "{violations:?}"
+        );
+        fs::write(
+            root.join("docs/architecture/module-map.md"),
+            "| `quantrule-demo` | owns | must not own |\n",
+        )
+        .expect("module map");
+        let mut violations = Vec::new();
+        check_crate_inventories(&root, &mut violations);
+        assert!(violations.is_empty(), "{violations:?}");
         fs::remove_dir_all(&root).expect("cleanup");
     }
 

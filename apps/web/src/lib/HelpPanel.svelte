@@ -215,7 +215,7 @@
     </div>
   </section>
 
-  <Tabs {tabs} active={tab} onSelect={selectTab} panel={`help-${tab}`} label="Help sections" />
+  <Tabs {tabs} active={tab} onSelect={selectTab} panelPrefix="help" label="Help sections" />
 
   {#if tab !== "commands" && tab !== "shortcuts"}
     <div class="row search-row">

@@ -42,7 +42,9 @@ pub struct ExtendedEventConfig {
     gap_atr: f64,
     structure_scale: PivotScale,
     high_activity_response_bars: usize,
+    equal_highs_tolerance_atr: f64,
     measured_move_test_atr: f64,
+    absorption_level_atr: f64,
 }
 
 impl ExtendedEventConfig {
@@ -63,7 +65,9 @@ impl ExtendedEventConfig {
             gap_atr: 0.5,
             structure_scale: PivotScale::Major,
             high_activity_response_bars: 3,
+            equal_highs_tolerance_atr: 0.25,
             measured_move_test_atr: 0.25,
+            absorption_level_atr: 0.25,
         }
     }
 
@@ -80,6 +84,19 @@ impl ExtendedEventConfig {
         self
     }
 
+    /// Frozen equal-highs/lows cluster tolerance.
+    #[must_use]
+    pub const fn equal_highs_tolerance_atr(self) -> f64 {
+        self.equal_highs_tolerance_atr
+    }
+
+    /// Uses the configured equal-highs/lows cluster tolerance.
+    #[must_use]
+    pub const fn with_equal_highs_tolerance_atr(mut self, atr: f64) -> Self {
+        self.equal_highs_tolerance_atr = atr;
+        self
+    }
+
     /// Frozen measured-move test tolerance.
     #[must_use]
     pub const fn measured_move_test_atr(self) -> f64 {
@@ -90,6 +107,19 @@ impl ExtendedEventConfig {
     #[must_use]
     pub const fn with_measured_move_test_atr(mut self, atr: f64) -> Self {
         self.measured_move_test_atr = atr;
+        self
+    }
+
+    /// Frozen absorption/observation level tolerance.
+    #[must_use]
+    pub const fn absorption_level_atr(self) -> f64 {
+        self.absorption_level_atr
+    }
+
+    /// Uses the configured absorption/observation level tolerance.
+    #[must_use]
+    pub const fn with_absorption_level_atr(mut self, atr: f64) -> Self {
+        self.absorption_level_atr = atr;
         self
     }
 
@@ -384,6 +414,11 @@ impl ExtendedEventSeries {
         if domain_events {
             domain_events::compute(candles, readings, extended, config, &mut events);
         }
+        // A bound model scope may only publish its owned event codes. The
+        // family-level gates above avoid unrelated computation, and this filter
+        // guarantees a shared detector battery cannot leak another model's
+        // events into a domain artifact.
+        events.retain(|event| scope.needs_event(event.event_code));
         deduplicate_occurrences(&mut events);
         Self { events }
     }

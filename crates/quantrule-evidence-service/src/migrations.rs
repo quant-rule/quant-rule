@@ -200,6 +200,11 @@ pub fn available() -> Vec<Migration> {
             name: "seed-current-model-baseline",
             sql: include_str!("../migrations/0044_seed_current_model_baseline.sql"),
         },
+        Migration {
+            version: 45,
+            name: "stage-lease-epochs",
+            sql: include_str!("../migrations/0045_stage_lease_epochs.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -244,8 +249,25 @@ mod tests {
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
             vec![
                 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-                31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44
+                31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45
             ]
+        );
+    }
+
+    #[test]
+    fn the_stage_lease_epochs_migration_is_registered() {
+        let available = available();
+        let migration = available
+            .iter()
+            .find(|migration| migration.version == 45)
+            .expect("migration 45");
+        assert_eq!(migration.name, "stage-lease-epochs");
+        assert!(migration.sql.contains("stage.lease_epochs"));
+        assert!(migration.sql.contains("last_term"));
+        assert!(
+            migration
+                .sql
+                .contains("SELECT stage_run_id, lease_term FROM stage.runs")
         );
     }
 
@@ -282,7 +304,7 @@ mod tests {
             versions,
             vec![
                 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-                30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44
+                30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45
             ]
         );
     }

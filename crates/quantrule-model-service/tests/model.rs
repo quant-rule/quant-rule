@@ -24,10 +24,13 @@ use tower::ServiceExt;
 /// 67,583 bytes without changing a reading or event value. The `2.0.1` through
 /// `2.0.7`, `2.2.0`, `2.2.1`, `2.3.0`, `2.4.0`, `2.4.1`, and `2.5.0` version
 /// strings move the hash without changing the bytes or any reading/event/report
-/// value. The earlier `1.6.0`–`2.0.4` oracle hashes are recorded in Git history.
+/// value. The 2026-12-24 audit remediation deliberately corrects model readings
+/// and events (AUD-2026-12-23-11/12/13/23/24/25/27), moving this oracle to
+/// 67,593 bytes and updating the hash. The earlier `1.6.0`–`2.0.4` oracle
+/// hashes are recorded in Git history.
 const BASELINE_SHA256: &str =
-    "sha256:864769c030c3da5babeb6fff2b8fa23eca4074745066e5a7911068901dfd3ccb";
-const BASELINE_BYTES: u64 = 67_583;
+    "sha256:09a3fdb2aa72cbbbb1d9fa3d0a8685e701644aab6d1a99e68e17868de3f6b1f7";
+const BASELINE_BYTES: u64 = 67_593;
 
 async fn compute(
     state: Arc<quantrule_model_service::ModelState>,

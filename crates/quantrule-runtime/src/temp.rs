@@ -1,6 +1,8 @@
 //! Temporary-directory retention helpers for the service entry points.
 
+use std::collections::hash_map::RandomState;
 use std::fs;
+use std::hash::{BuildHasher, Hasher};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -8,24 +10,52 @@ use std::time::{Duration, SystemTime};
 
 static NEXT: AtomicU64 = AtomicU64::new(1);
 
+/// How many names the helper tries before giving up on a collision.
+const CREATE_ATTEMPTS: u32 = 16;
+
 /// Create a private directory with mode 0700 under `parent`.
 ///
 /// `create_dir` is the atomic `O_EXCL` step: a pre-created file or symlink at
-/// the generated name is refused instead of followed. The generated name uses
-/// the process id and a process-local counter, so two services do not collide.
+/// the generated name is refused instead of followed. The suffix mixes a
+/// process-local counter with a `RandomState` token, so a local user cannot
+/// predict and pre-create the next path. An existing collision is retried a
+/// bounded number of times.
 ///
 /// # Errors
 ///
 /// Returns the parent-creation or directory-creation error.
 pub fn private_directory(parent: &Path, prefix: &str) -> io::Result<PathBuf> {
     fs::create_dir_all(parent)?;
-    let path = parent.join(format!(
-        "{prefix}-{}-{}",
-        std::process::id(),
-        NEXT.fetch_add(1, Ordering::Relaxed)
-    ));
-    create_private_directory(&path)?;
-    Ok(path)
+    let mut last_collision = None;
+    for _ in 0..CREATE_ATTEMPTS {
+        let counter = NEXT.fetch_add(1, Ordering::Relaxed);
+        let path = parent.join(format!(
+            "{prefix}-{}-{counter}-{:016x}",
+            std::process::id(),
+            random_token(counter)
+        ));
+        match create_private_directory(&path) {
+            Ok(()) => return Ok(path),
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
+                last_collision = Some(error);
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    Err(last_collision.unwrap_or_else(|| {
+        io::Error::new(
+            io::ErrorKind::AlreadyExists,
+            "the private staging directory name collided repeatedly",
+        )
+    }))
+}
+
+/// A per-call token seeded from the standard library's randomized hasher state.
+fn random_token(counter: u64) -> u64 {
+    let mut hasher = RandomState::new().build_hasher();
+    hasher.write_u32(std::process::id());
+    hasher.write_u64(counter);
+    hasher.finish()
 }
 
 /// Create exactly one private directory at `path`.
@@ -198,6 +228,25 @@ mod tests {
             assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
             assert_eq!(fs::read(&target_file).expect("target file"), b"keep");
         }
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_precreated_predictable_path_does_not_block_a_private_directory() {
+        let root = root("predictable");
+        let next = super::NEXT.load(Ordering::Relaxed);
+        let predicted = root.join(format!("staging-{}-{}", std::process::id(), next));
+        fs::create_dir_all(&predicted).expect("the pre-created predicted path");
+        let directory = super::private_directory(&root, "staging")
+            .expect("the randomized helper must not use the predictable path");
+        assert_ne!(directory, predicted);
+        let name = directory
+            .file_name()
+            .and_then(|name| name.to_str())
+            .expect("the directory name");
+        let token = name.rsplit('-').next().expect("the random token");
+        assert_eq!(token.len(), 16, "{name}");
+        assert!(token.chars().all(|character| character.is_ascii_hexdigit()));
         fs::remove_dir_all(&root).expect("cleanup");
     }
 

@@ -223,11 +223,7 @@
       "events": [
         "level.test",
         "level.cross",
-        "level.break",
-        "divergence.rsi_regular_bullish",
-        "divergence.rsi_regular_bearish",
-        "divergence.rsi_hidden_bullish",
-        "divergence.rsi_hidden_bearish"
+        "level.break"
       ],
       "tests": [
         "golden",
@@ -1088,8 +1084,7 @@
       "availability": "confirmed pivots at the configured structure scale (default major)",
       "events": [
         "level.bos",
-        "level.choch",
-        "signal.structure_change"
+        "level.choch"
       ],
       "tests": [
         "causality",
@@ -3663,6 +3658,9 @@
       "claim": "A close crossing the VWAP marks a change in side relative to the volume-weighted price.",
       "formula": "cross_up(C, VWAP) or cross_down(C, VWAP)",
       "parameters": [],
+      "precedence": [
+        "signal.vwap_rejection"
+      ],
       "tests": [
         "event",
         "causality",
@@ -3783,6 +3781,9 @@
       "claim": "A reclaim after six bars on the other side continues.",
       "formula": "cross_up(C,VWAP) and count(C < VWAP, 6) >= 6; mirror cross_down",
       "parameters": [],
+      "precedence": [
+        "level.vwap_cross"
+      ],
       "tests": [
         "event",
         "causality",
@@ -3803,6 +3804,9 @@
       "claim": "A rejection at VWAP reverses away from it.",
       "formula": "H >= VWAP and C < VWAP and C < O; mirror L <= VWAP and C > VWAP and C > O",
       "parameters": [],
+      "precedence": [
+        "level.vwap_break"
+      ],
       "tests": [
         "event",
         "causality",
@@ -3982,6 +3986,9 @@
       "role": "signal",
       "claim": "A value-area breakout with volume continues.",
       "formula": "(C > VAH or C < VAL) and RV20 >= 1.5",
+      "inputs": [
+        "rvol"
+      ],
       "parameters": [],
       "tests": [
         "event",
@@ -6702,8 +6709,7 @@
       "claim": "A high-activity resolution breaking the observation range continues in the break direction.",
       "formula": "at observation+3 bars: close outside observation high/low +/-0.2 ATR; direction is the break side",
       "parameters": [
-        "model.high_activity.response_bars",
-        "model.absorption.level_atr"
+        "model.high_activity.response_bars"
       ],
       "tests": [
         "event",
@@ -6725,8 +6731,7 @@
       "claim": "A high-activity resolution closing back inside the observation range reverses.",
       "formula": "at observation+3 bars: close inside observation high/low +/-0.2 ATR; direction is opposite observation direction",
       "parameters": [
-        "model.high_activity.response_bars",
-        "model.absorption.level_atr"
+        "model.high_activity.response_bars"
       ],
       "tests": [
         "event",
@@ -6747,6 +6752,9 @@
       "role": "context",
       "claim": "A high-activity observation near VWAP or POC tests that reconstructed level.",
       "formula": "observation bar close within 0.25 ATR of VWAP or POC",
+      "inputs": [
+        "volume_profile"
+      ],
       "parameters": [
         "model.absorption.level_atr"
       ],

@@ -131,6 +131,23 @@ render() {
   qr_deploy render "$descriptor" --out "$out" --target all
 }
 
+# Single-quote a value for the remote POSIX shell so descriptor paths and
+# identifiers are passed literally, never parsed as syntax.
+shell_quote() {
+  local value=$1 escaped
+  escaped=$(printf '%s' "$value" | sed "s/'/'\\\\''/g")
+  printf "'%s'" "$escaped"
+}
+
+# Quote a list of already-safe values as separate remote shell words.
+quote_args() {
+  local quoted="" item
+  for item in "$@"; do
+    quoted="$quoted $(shell_quote "$item")"
+  done
+  printf '%s' "${quoted# }"
+}
+
 descriptor_list() {
   jq -r "$1[]" "$descriptor"
 }
@@ -225,8 +242,13 @@ copy_one() {
   # Docker creates a missing bind source as a directory. Replace it, and stage
   # the write so a failed copy exits non-zero instead of reporting success.
   remote='set -eu; umask 077; mkdir -p "$1"; if [ -d "$2" ]; then rmdir "$2"; fi; tmp="$2.tmp.$$"; if cat > "$tmp"; then chmod "$3" "$tmp"; mv "$tmp" "$2"; else rm -f "$tmp"; exit 1; fi; [ -f "$2" ]'
+  local quoted_remote quoted_directory quoted_target quoted_mode
+  quoted_remote=$(shell_quote "$remote")
+  quoted_directory=$(shell_quote "$directory")
+  quoted_target=$(shell_quote "$target")
+  quoted_mode=$(shell_quote "$mode")
   # shellcheck disable=SC2086
-  $ssh_bin "$host" "$sudo_bin sh -c '$remote' sh '$directory' '$target' '$mode'" < "$source" || \
+  $ssh_bin "$host" "$sudo_bin sh -c $quoted_remote sh $quoted_directory $quoted_target $quoted_mode" < "$source" || \
     die "cannot copy $source to $host:$target"
   printf 'stateful: copied %s -> %s:%s\n' "$source" "$host" "$target"
 }
@@ -270,12 +292,29 @@ copy() {
         owned="$owned /srv/quantrule/minio/$host/drive$drive"
       done
     fi
+    local directories_list=() private_list=() directory
+    for directory in $directories; do
+      directories_list+=("$directory")
+    done
+    for directory in $private_dirs; do
+      private_list+=("$directory")
+    done
+    mkdir_script='set -eu; umask 077; while [ "$#" -gt 0 ] && [ "$1" != "--" ]; do mkdir -p "$1"; shift; done; [ "$#" -eq 0 ] || shift; for directory do chmod 700 "$directory"; done'
+    mkdir_args=$(quote_args "${directories_list[@]}")
+    remote_dirs="$sudo_bin sh -c $(shell_quote "$mkdir_script") sh $mkdir_args --"
+    if [ "${#private_list[@]}" -gt 0 ]; then
+      remote_dirs="$remote_dirs $(quote_args "${private_list[@]}")"
+    fi
     # shellcheck disable=SC2086
-    $ssh_bin "$host" "$sudo_bin sh -c 'umask 077; mkdir -p $directories; [ -z \"$private_dirs\" ] || chmod 700 $private_dirs'" || \
+    $ssh_bin "$host" "$remote_dirs" || \
       die "cannot create the data directories on $host"
     if [ -n "${QR_STATEFUL_DATA_OWNER:-}" ]; then
+      local owned_list=()
+      for directory in $owned; do
+        owned_list+=("$directory")
+      done
       # shellcheck disable=SC2086
-      $ssh_bin "$host" "$sudo_bin chown $QR_STATEFUL_DATA_OWNER $owned" || \
+      $ssh_bin "$host" "$sudo_bin chown $(shell_quote "$QR_STATEFUL_DATA_OWNER") $(quote_args "${owned_list[@]}")" || \
         die "cannot set the data directory owner on $host"
     fi
     if [ "${QR_STATEFUL_RELAX_PERMISSIONS:-0}" = "1" ]; then
@@ -292,7 +331,7 @@ start_phase() {
   for host in $hosts; do
     printf 'stateful: starting %s on %s\n' "$phase" "$host"
     # shellcheck disable=SC2086
-    $ssh_bin "$host" "cd /etc/quantrule/infra && $sudo_bin $docker_bin compose -f $host.yaml up -d $phase" || \
+    $ssh_bin "$host" "cd /etc/quantrule/infra && $sudo_bin $docker_bin compose -f $(shell_quote "${host}.yaml") up -d $(shell_quote "$phase")" || \
       die "cannot start $phase on $host"
   done
 }
@@ -451,7 +490,7 @@ printf "{\"version\":\"10\",\"aliases\":{\"local\":{\"url\":\"%s\",\"accessKey\"
 chmod 600 "$directory/config.json"
 '
   # shellcheck disable=SC2086
-  printf '%s\n' "$script" | $ssh_bin "$host" "$sudo_bin sh -s -- '$directory' '$user_file' '$secret_file' '$endpoint'" || \
+  printf '%s\n' "$script" | $ssh_bin "$host" "$sudo_bin sh -s -- $(shell_quote "$directory") $(shell_quote "$user_file") $(shell_quote "$secret_file") $(shell_quote "$endpoint")" || \
     die "cannot write the MinIO client config on $host"
 }
 
@@ -468,12 +507,12 @@ minio_mc() {
     die "cannot resolve the HAProxy alias for $host"
   [ -n "$minio_ip" ] || die "HAProxy has no overlay address on $host"
   # shellcheck disable=SC2086
-  $ssh_bin "$host" "$sudo_bin $docker_bin run --rm --network $overlay \
+  $ssh_bin "$host" "$sudo_bin $docker_bin run --rm --network $(shell_quote "$overlay") \
     --add-host minio:$minio_ip \
-    -v $directory:/mc \
+    -v $(shell_quote "$directory:/mc") \
     -v /etc/quantrule/pki/minio/CAs/ca.crt:/certs/ca.crt:ro \
     -e SSL_CERT_FILE=/certs/ca.crt \
-    $image --config-dir /mc $*"
+    $(shell_quote "$image") --config-dir /mc $*"
 }
 
 # Run a shell script inside the pinned mc client; used only where the mc CLI
@@ -490,13 +529,13 @@ minio_mc_shell() {
     die "cannot resolve the HAProxy alias for $host"
   [ -n "$minio_ip" ] || die "HAProxy has no overlay address on $host"
   # shellcheck disable=SC2086
-  $ssh_bin "$host" "$sudo_bin $docker_bin run --rm --network $overlay \
+  $ssh_bin "$host" "$sudo_bin $docker_bin run --rm --network $(shell_quote "$overlay") \
     --add-host minio:$minio_ip \
     --entrypoint /bin/sh $mounts \
-    -v $directory:/mc \
+    -v $(shell_quote "$directory:/mc") \
     -v /etc/quantrule/pki/minio/CAs/ca.crt:/certs/ca.crt:ro \
     -e SSL_CERT_FILE=/certs/ca.crt \
-    $image -c '$script'"
+    $(shell_quote "$image") -c $(shell_quote "$script")"
 }
 
 minio_ready() {
@@ -596,7 +635,7 @@ rabbitmqctl -q set_permissions -p "$vhost" "$user" ".*" ".*" ".*" >/dev/null
 printf "stateful: queue user %s is ready on vhost %s\n" "$user" "$vhost"
 '
   # shellcheck disable=SC2086
-  printf '%s\n' "$url" | $ssh_bin "$host" "$sudo_bin $docker_bin exec -i -u rabbitmq $(rabbitmq_container "$host") sh -c '$script'" || \
+  printf '%s\n' "$url" | $ssh_bin "$host" "$sudo_bin $docker_bin exec -i -u rabbitmq $(rabbitmq_container "$host") sh -c $(shell_quote "$script")" || \
     die "cannot bootstrap the queue application user on $host"
 }
 
@@ -677,7 +716,7 @@ status() {
   for host in $(all_hosts); do
     printf '\n== %s ==\n' "$host"
     # shellcheck disable=SC2086
-    $ssh_bin "$host" "cd /etc/quantrule/infra && $sudo_bin $docker_bin compose -f $host.yaml ps" || true
+    $ssh_bin "$host" "cd /etc/quantrule/infra && $sudo_bin $docker_bin compose -f $(shell_quote "${host}.yaml") ps" || true
   done
   printf '\n== MinIO ==\n'
   minio_host=$(minio_hosts | head -n 1)

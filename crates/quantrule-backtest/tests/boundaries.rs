@@ -82,6 +82,17 @@ fn execution_and_portfolio_do_not_import_strategy() {
 }
 
 #[test]
+fn execution_does_not_import_portfolio() {
+    for (path, source) in sources("execution") {
+        assert!(
+            !imports_prefix(&source, "crate::portfolio"),
+            "{} must not import the portfolio module; share neutral arithmetic below both",
+            path.display()
+        );
+    }
+}
+
+#[test]
 fn the_strategy_does_not_import_execution_or_portfolio() {
     for (path, source) in sources("strategy") {
         for forbidden in ["crate::execution", "crate::portfolio"] {

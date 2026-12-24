@@ -408,9 +408,7 @@ impl ModelSpecV2 {
             return Err(SpecV2Error::PanelStalenessWithoutPanel);
         }
         if let Some(session) = self.session
-            && (session.start_hour >= session.end_hour
-                || session.end_hour > 24
-                || session.opening_range_bars == 0)
+            && session.validate().is_err()
         {
             return Err(SpecV2Error::InvalidSession);
         }
@@ -539,7 +537,13 @@ impl SpecRun {
                 ))?;
         let bars = timeframe.len();
         let session_readings = spec.session.map(|config| {
-            SessionReadings::compute(timeframe.candles(), timeframe.readings(), &config)
+            SessionReadings::compute_with_convention(
+                timeframe.candles(),
+                timeframe.readings(),
+                &config,
+                spec.evaluation_timeframe_secs,
+                timeframe.timestamp_convention(),
+            )
         });
         let session_events = match (&session_readings, spec.session) {
             (Some(sessions), Some(config)) => SessionEventSeries::compute(

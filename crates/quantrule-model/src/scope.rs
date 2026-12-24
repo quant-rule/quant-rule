@@ -148,4 +148,16 @@ mod tests {
         assert!(!scope.owns_event_type(2));
         assert!(ComputeScope::for_model("price-core").is_none());
     }
+
+    #[test]
+    fn a_scope_includes_event_level_dependencies_and_excludes_absorption() {
+        let volume = ComputeScope::for_model("volume").expect("volume scope");
+        assert!(volume.needs_indicator("rvol"));
+        assert!(volume.needs_event(crate::events::codes::SIGNAL_PROFILE_VA_BREAKOUT));
+        assert!(!volume.owns_indicator("rvol"));
+        let participation = ComputeScope::for_model("participation").expect("participation scope");
+        assert!(participation.needs_indicator("volume_profile"));
+        assert!(!participation.needs_indicator("absorption"));
+        assert!(!participation.needs_event(crate::events::codes::LEVEL_ABSORPTION_TEST));
+    }
 }

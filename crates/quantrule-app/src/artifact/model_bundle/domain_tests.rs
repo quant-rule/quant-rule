@@ -905,6 +905,40 @@ fn scoped_domain_computation_is_deterministic_and_causal() {
     }
 }
 
+#[test]
+fn close_convention_model_run_uses_declared_convention() {
+    use quantrule_data::TimestampConvention;
+
+    let fixture = Fixture::new("convention", "model:price-core@2026-12-13");
+    let mut config = fixture.load();
+    let open_run = pipeline::run_model(&config).expect("open model run");
+    let source = fs::read_to_string(fixture.root.join("candles.csv")).expect("candles");
+    let mut shifted = source.lines().next().expect("header").to_owned();
+    shifted.push('\n');
+    for line in source.lines().skip(1) {
+        let fields: Vec<&str> = line.split(',').collect();
+        let date = &fields[0][..10];
+        let hour: u32 = fields[0][11..13].parse().expect("hour");
+        let minute: u32 = fields[0][14..16].parse().expect("minute");
+        let total = hour * 60 + minute + 1;
+        shifted.push_str(&format!(
+            "{date} {:02}:{:02}:00+00:00,{}\n",
+            total / 60,
+            total % 60,
+            fields[1..].join(",")
+        ));
+    }
+    fs::write(fixture.root.join("candles.csv"), shifted).expect("shifted candles");
+    config.data.timestamp_convention = "close".to_owned();
+    let close_run = pipeline::run_model(&config).expect("close model run");
+    let open = open_run.timeframe(60).expect("open timeframe");
+    let close = close_run.timeframe(60).expect("close timeframe");
+    assert_eq!(open.timestamp_convention(), TimestampConvention::Open);
+    assert_eq!(close.timestamp_convention(), TimestampConvention::Close);
+    assert_eq!(open.session_readings(), close.session_readings());
+    assert_eq!(open.session_events(), close.session_events());
+}
+
 fn take_reading_rows(csv: &str, prefix_bars: &BTreeMap<u64, usize>) -> String {
     let mut lines = csv.lines();
     let header = lines.next().expect("header");

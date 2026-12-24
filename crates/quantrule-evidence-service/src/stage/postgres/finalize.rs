@@ -115,7 +115,9 @@ impl PgStageStore {
             else {
                 return Ok(StageCancelOutcome::Missing);
             };
-            if !record.state.is_cancellable() {
+            // Only the stage owner may cancel a shared stage. A co-submitter
+            // receives a conflict just like a run co-submitter.
+            if record.owner != profile.as_str() || !record.state.is_cancellable() {
                 return Ok(StageCancelOutcome::Conflict(record));
             }
             let mut transaction = pool

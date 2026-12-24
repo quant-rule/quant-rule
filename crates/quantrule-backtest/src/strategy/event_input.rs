@@ -69,7 +69,7 @@ pub struct TypedMeasurement {
     pub timeframe_secs: u64,
     /// Published value, or `None` when the reading is unavailable.
     pub value: Option<f64>,
-    /// First bar on which the value was knowable.
+    /// First bar on which the value was knowable, in this measurement's timeframe.
     pub availability_bar_index: usize,
 }
 

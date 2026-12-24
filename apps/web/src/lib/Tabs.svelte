@@ -3,38 +3,47 @@
    * The one tab strip.
    *
    * The strip owns the WAI-ARIA tabs pattern: one tablist, one selected tab,
-   * arrow-key movement, and a panel id the screen points at. The screen keeps
-   * the panel, so a tab can be URL-backed without the strip knowing the route.
+   * arrow-key movement, a tab id and a matching panel id per tab, and roving
+   * tabindex. The screen keeps the panel, so a tab can be URL-backed without
+   * the strip knowing the route.
    */
+  import { nextTabIndex } from "./tabKeyboard";
+
   let {
     tabs,
     active,
     onSelect,
     label = "Sections",
-    panel,
+    panelPrefix,
+    tabIdPrefix = "tab",
+    testId,
   }: {
     tabs: readonly { id: string; label: string }[];
     active: string;
     onSelect: (id: string) => void;
     label?: string;
-    panel?: string;
+    /** Prefix of each tab's panel id: `${panelPrefix}-${tab.id}`. */
+    panelPrefix: string;
+    /** Prefix of each tab button id: `${tabIdPrefix}-${tab.id}`. */
+    tabIdPrefix?: string;
+    /** Optional stable test id for each tab button. */
+    testId?: (id: string) => string;
   } = $props();
 
   let strip = $state<HTMLDivElement | null>(null);
 
+  function tabId(id: string): string {
+    return `${tabIdPrefix}-${id}`;
+  }
+
+  function panelId(id: string): string {
+    return `${panelPrefix}-${id}`;
+  }
+
   function move(event: KeyboardEvent, index: number): void {
-    const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
-    if (!keys.includes(event.key)) return;
+    const next = nextTabIndex(event.key, index, tabs.length);
+    if (next === null) return;
     event.preventDefault();
-    const last = tabs.length - 1;
-    const next =
-      event.key === "Home"
-        ? 0
-        : event.key === "End"
-          ? last
-          : event.key === "ArrowRight"
-            ? (index + 1) % tabs.length
-            : (index - 1 + tabs.length) % tabs.length;
     const target = tabs[next];
     if (target === undefined) return;
     onSelect(target.id);
@@ -48,11 +57,12 @@
     <button
       type="button"
       role="tab"
-      id={`tab-${tab.id}`}
+      id={tabId(tab.id)}
       aria-selected={active === tab.id}
-      aria-controls={panel}
+      aria-controls={panelId(tab.id)}
       tabindex={active === tab.id ? 0 : -1}
       class:active={active === tab.id}
+      data-testid={testId?.(tab.id)}
       onclick={() => onSelect(tab.id)}
       onkeydown={(event) => move(event, index)}
     >

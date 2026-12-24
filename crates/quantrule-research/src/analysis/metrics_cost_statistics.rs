@@ -42,7 +42,13 @@ pub(super) fn add_cost_metrics(builder: &mut Builder, input: &AnalysisInput) {
         });
     let cost_drag =
         average_equity.and_then(|equity| (equity > 0.0).then_some(net_costs / equity * 10_000.0));
-    let cost_share = (costs.gross_pnl > 0.0).then(|| net_costs / costs.gross_pnl);
+    let gross_profit: f64 = input
+        .trades
+        .iter()
+        .map(|trade| trade.net_pnl)
+        .filter(|value| *value > 0.0)
+        .sum();
+    let cost_share = (gross_profit > 0.0).then(|| net_costs / gross_profit);
     let slippage_bps = costs
         .slippage_cost
         .zip(costs.turnover_notional)
@@ -284,6 +290,16 @@ pub(super) fn add_statistics(builder: &mut Builder, input: &AnalysisInput) -> St
         .filter_map(|trade| trade.return_fraction)
         .collect();
     if returns.is_empty() {
+        builder.add(
+            "observations_trades",
+            "statistics",
+            Some(0.0),
+            "count",
+            "higher",
+            "derived",
+            None,
+            Some(0),
+        );
         for (id, unit, direction) in [
             ("standard_error_trade_return", "fraction", "lower"),
             ("confidence_interval_low", "fraction", "higher"),

@@ -16,7 +16,7 @@ use std::time::Duration;
 
 use quantrule_api::StageRunId;
 use quantrule_runtime::adapters::{BoxFuture, Queue};
-use quantrule_runtime::queue::ROUTING_STAGE_REQUESTED;
+use quantrule_runtime::queue::{self, ROUTING_STAGE_REQUESTED};
 
 use crate::leader::Leadership;
 use crate::outbox::{DrainReport, EnsureOutcome, OutboxError, ReconcileMode, ReconcileReport};
@@ -108,7 +108,10 @@ pub async fn drain(
     let mut report = DrainReport::default();
     for notification in pending {
         match queue
-            .publish(ROUTING_STAGE_REQUESTED, payload(&notification.stage_run_id))
+            .publish(
+                ROUTING_STAGE_REQUESTED,
+                payload(ROUTING_STAGE_REQUESTED, &notification.stage_run_id),
+            )
             .await
         {
             Ok(()) => {
@@ -129,12 +132,14 @@ pub async fn drain(
     Ok(report)
 }
 
-/// The wire payload of every stage request: the stage run id and nothing else.
+/// The wire payload of every stage request: the `quantrule.queue/v1` envelope
+/// carrying only the stage run id.
 #[must_use]
-pub fn payload(stage_run_id: &StageRunId) -> Vec<u8> {
-    serde_json::json!({ "stage_run_id": stage_run_id.to_string() })
-        .to_string()
-        .into_bytes()
+pub fn payload(message_type: &str, stage_run_id: &StageRunId) -> Vec<u8> {
+    queue::encode(
+        message_type,
+        serde_json::json!({ "stage_run_id": stage_run_id.to_string() }),
+    )
 }
 
 /// Run one reconcile-then-drain pass now, and repeat it on the interval.

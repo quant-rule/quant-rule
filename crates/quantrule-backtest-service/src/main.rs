@@ -40,14 +40,13 @@ use quantrule_runtime::client::{
 };
 use quantrule_runtime::metrics::{self, Metrics};
 use quantrule_runtime::queue::{
-    QueueKind, ROUTING_CANCELLED, ROUTING_REQUESTED, ROUTING_STAGE_CANCELLED,
+    self, QueueKind, ROUTING_CANCELLED, ROUTING_REQUESTED, ROUTING_STAGE_CANCELLED,
     ROUTING_STAGE_REQUESTED,
 };
 use quantrule_runtime::{
     Config, Drain, HealthRegistry, RuntimeError, Shutdown, client_config_error, logging, reconnect,
     watch_signal,
 };
-use serde_json::Value;
 
 #[tokio::main]
 async fn main() -> Result<(), RuntimeError> {
@@ -347,10 +346,13 @@ fn make_run_handler(services: Arc<WorkerServices>, metrics: Metrics) -> MessageH
         let services = Arc::clone(&services);
         let metrics = metrics.clone();
         Box::pin(async move {
-            let Some(run_id) = run_id(&message.payload) else {
+            let Some(run_id) = queue::decode_for(&message.routing_key, &message.payload)
+                .ok()
+                .and_then(|envelope| envelope.field_str("run_id").map(str::to_owned))
+            else {
                 tracing::error!(
                     routing_key = %message.routing_key,
-                    "a control message carries no run_id; acknowledging"
+                    "a control message is not a valid queue envelope with a run_id; acknowledging"
                 );
                 return Ok(());
             };
@@ -401,10 +403,13 @@ fn make_stage_handler(
         let dispatch = Arc::clone(&dispatch);
         let metrics = metrics.clone();
         Box::pin(async move {
-            let Some(stage_run_id) = id(&message.payload, "stage_run_id") else {
+            let Some(stage_run_id) = queue::decode_for(&message.routing_key, &message.payload)
+                .ok()
+                .and_then(|envelope| envelope.field_str("stage_run_id").map(str::to_owned))
+            else {
                 tracing::error!(
                     routing_key = %message.routing_key,
-                    "a stage control message carries no stage_run_id; acknowledging"
+                    "a stage control message is not a valid queue envelope with a stage_run_id; acknowledging"
                 );
                 return Ok(());
             };
@@ -473,16 +478,6 @@ fn stage_outcome(outcome: StageProcessOutcome) -> &'static str {
         StageProcessOutcome::Exhausted => "exhausted",
         StageProcessOutcome::Skipped => "skipped",
     }
-}
-
-fn run_id(payload: &[u8]) -> Option<String> {
-    id(payload, "run_id")
-}
-
-fn id(payload: &[u8], field: &str) -> Option<String> {
-    serde_json::from_slice::<Value>(payload)
-        .ok()
-        .and_then(|value| value.get(field).and_then(Value::as_str).map(str::to_owned))
 }
 
 /// The worker identity recorded in a run lease.

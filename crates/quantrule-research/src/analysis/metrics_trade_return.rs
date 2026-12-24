@@ -26,8 +26,8 @@ pub(super) fn add_trade_metrics(builder: &mut Builder, input: &AnalysisInput, da
         _ => None,
     };
     let gross_profit = wins.iter().sum::<f64>();
-    let gross_loss = losses.iter().sum::<f64>().abs();
-    let profit_factor = (gross_loss > 0.0).then_some(gross_profit / gross_loss);
+    let gross_loss = losses.iter().sum::<f64>();
+    let profit_factor = (gross_loss < 0.0).then_some(gross_profit / gross_loss.abs());
     let expectancy =
         (total > 0).then(|| trades.iter().map(|trade| trade.net_pnl).sum::<f64>() / total as f64);
     let returns: Vec<f64> = trades

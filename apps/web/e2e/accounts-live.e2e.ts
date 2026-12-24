@@ -4,18 +4,34 @@ const enabled = process.env.QR_E2E_ACCOUNTS === "1";
 const baseURL = `http://localhost:${process.env.QR_ACCOUNTS_PORT ?? "8081"}`;
 const mailpit = process.env.QR_MAILPIT_URL ?? "http://localhost:8025";
 
+interface MailpitMessage {
+  ID: string;
+  Subject?: string;
+  To?: Array<{ Address: string }>;
+}
+
 // Both cases sign in as Alice against the same loopback gateway; run them in
 // order so the gateway's sign-in cooldown cannot rate-limit the parallel case.
 test.describe.configure({ mode: "serial" });
 
-async function codeFor(request: APIRequestContext, email: string): Promise<string> {
+async function messageIds(request: APIRequestContext): Promise<Set<string>> {
+  const listing = await request.get(`${mailpit}/api/v1/messages?limit=200`);
+  const body = (await listing.json()) as { messages?: MailpitMessage[] };
+  return new Set((body.messages ?? []).map((message) => message.ID));
+}
+
+async function codeFor(
+  request: APIRequestContext,
+  email: string,
+  beforeIds: ReadonlySet<string>,
+): Promise<string> {
   for (let attempt = 0; attempt < 30; attempt += 1) {
-    const listing = await request.get(`${mailpit}/api/v1/messages?limit=50`);
-    const body = (await listing.json()) as {
-      messages?: Array<{ ID: string; To?: Array<{ Address: string }> }>;
-    };
-    const message = body.messages?.find((row) =>
-      row.To?.some((to) => to.Address === email),
+    const listing = await request.get(`${mailpit}/api/v1/messages?limit=200`);
+    const body = (await listing.json()) as { messages?: MailpitMessage[] };
+    const message = body.messages?.find(
+      (row) =>
+        !beforeIds.has(row.ID) &&
+        row.To?.some((to) => to.Address === email),
     );
     if (message !== undefined) {
       const detail = await request.get(`${mailpit}/api/v1/message/${message.ID}`);
@@ -27,7 +43,7 @@ async function codeFor(request: APIRequestContext, email: string): Promise<strin
     }
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
-  throw new Error(`no sign-in code for ${email}`);
+  throw new Error(`no new sign-in code for ${email}`);
 }
 
 async function signIn(
@@ -37,6 +53,9 @@ async function signIn(
 ): Promise<void> {
   await page.goto(baseURL);
   await expect(page.getByTestId("auth-login")).toBeVisible();
+  // A seeded mailbox already holds an earlier sign-in email for Alice. Wait
+  // for a message created after this request instead of reusing that code.
+  const beforeIds = await messageIds(request);
   await page.getByLabel("Your email address").fill(email);
   await page.getByRole("button", { name: "Send sign-in email" }).click();
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -46,7 +65,7 @@ async function signIn(
     await page.getByRole("button", { name: "Send sign-in email" }).click();
   }
   await expect(page.getByTestId("auth-verify")).toBeVisible();
-  const code = await codeFor(request, email);
+  const code = await codeFor(request, email, beforeIds);
   await page.getByLabel("Verification code").fill(code);
   await page.getByRole("button", { name: "Verify and sign in" }).click();
   await expect(page.getByTestId("profile-use")).toBeVisible();
@@ -74,12 +93,6 @@ test("two browser contexts keep Alice and Bob in their own profiles", async ({
     await bobContext.close();
   }
 });
-
-interface MailpitMessage {
-  ID: string;
-  Subject?: string;
-  To?: Array<{ Address: string }>;
-}
 
 async function messagesFor(
   request: APIRequestContext,
@@ -125,7 +138,21 @@ test("Alice previews, sends, and repeats a run-report email through Mailpit", as
   ).toBe(before);
 
   await page.getByTestId("report-email").getByRole("button", { name: "Email report to me" }).click();
-  await expect(page.getByTestId("report-email-status")).toContainText(
+  const status = page.getByTestId("report-email-status");
+  await expect(status).toBeVisible();
+  await expect(status).toContainText("alice@quantrule.test");
+  const statusText = (await status.textContent()) ?? "";
+  if (statusText.includes("Already accepted")) {
+    // A repeated full suite against the same database already accepted this
+    // run's email. Verify the idempotent response and that no new mail is sent.
+    expect(statusText).toContain(
+      "Already accepted; no new message sent to alice@quantrule.test",
+    );
+    await page.waitForTimeout(500);
+    expect((await messagesFor(request, "alice@quantrule.test")).length).toBe(before);
+    return;
+  }
+  await expect(status).toContainText(
     "Accepted by the mail transport for alice@quantrule.test",
   );
   await expect(page.getByTestId("report-email-attachment-table")).toContainText("run-report.pdf");

@@ -31,8 +31,9 @@ use crate::runs::DatasetReferenceRelease;
 #[derive(Debug, Default)]
 struct MemoryState {
     runs: BTreeMap<String, StageRecord>,
-    submissions: BTreeSet<(String, String)>,
+    submissions: BTreeMap<(String, String), String>,
     leases: BTreeMap<String, MemoryLease>,
+    lease_epochs: BTreeMap<String, u64>,
     notifications: BTreeMap<String, MemoryNotification>,
     artifact_references: BTreeMap<(String, String, String), StageArtifactReferenceKind>,
     next_event_id: i64,
@@ -102,12 +103,16 @@ impl MemoryState {
     }
 
     fn take_lease(&mut self, stage_run_id: &str, holder: &str, ttl: Duration) {
-        let record = self.runs.get_mut(stage_run_id);
-        let Some(record) = record else {
+        let Some(record) = self.runs.get(stage_run_id) else {
             return;
         };
-        record.lease_term = record.lease_term.saturating_add(1);
-        let term = record.lease_term;
+        let current = record.lease_term;
+        let epoch = self.lease_epochs.get(stage_run_id).copied().unwrap_or(0);
+        let term = current.max(epoch).saturating_add(1);
+        if let Some(record) = self.runs.get_mut(stage_run_id) {
+            record.lease_term = term;
+        }
+        self.lease_epochs.insert(stage_run_id.to_owned(), term);
         self.leases.insert(
             stage_run_id.to_owned(),
             MemoryLease {
@@ -159,25 +164,33 @@ fn artifact_cited(state: &MemoryState, record: &StageRecord) -> bool {
     })
 }
 
-fn stage_releases(
+fn stage_release(
+    profile: &str,
+    record: &StageRecord,
+) -> Result<DatasetReferenceRelease, StageStoreError> {
+    let stage_run_id = record.stage_run_id.to_string();
+    Ok(DatasetReferenceRelease {
+        profile: ProfileId::parse(profile).map_err(|error| {
+            StageStoreError(format!("a stored stage profile is malformed: {error}"))
+        })?,
+        data_version: record.provenance.data_version.clone(),
+        reference_id: format!("stage:{stage_run_id}"),
+        kind: DatasetReferenceKind::Stage,
+    })
+}
+
+fn stage_releases_for(
     state: &MemoryState,
     record: &StageRecord,
+    profiles: &BTreeSet<String>,
 ) -> Result<Vec<DatasetReferenceRelease>, StageStoreError> {
     let stage_run_id = record.stage_run_id.to_string();
     let mut releases = Vec::new();
-    for (profile, submitted) in &state.submissions {
-        if submitted != &stage_run_id {
+    for (profile, submitted) in state.submissions.keys() {
+        if submitted != &stage_run_id || !profiles.contains(profile) {
             continue;
         }
-        let profile = ProfileId::parse(profile).map_err(|error| {
-            StageStoreError(format!("a stored stage profile is malformed: {error}"))
-        })?;
-        releases.push(DatasetReferenceRelease {
-            profile,
-            data_version: record.provenance.data_version.clone(),
-            reference_id: format!("stage:{stage_run_id}"),
-            kind: DatasetReferenceKind::Stage,
-        });
+        releases.push(stage_release(profile, record)?);
     }
     releases.sort_by(|left, right| left.profile.as_str().cmp(right.profile.as_str()));
     Ok(releases)
@@ -196,7 +209,10 @@ impl StageStore for MemoryStages {
             let key = run.stage_run_id.to_string();
             let profile = profile.as_str().to_owned();
             let existing = state.runs.get(&key).cloned();
-            state.submissions.insert((profile, key.clone()));
+            state
+                .submissions
+                .entry((profile, key.clone()))
+                .or_insert_with(|| run.submitted_at.clone());
             match existing {
                 Some(record) => {
                     // A repeated submission re-arms an unfinished stage so a
@@ -240,7 +256,7 @@ impl StageStore for MemoryStages {
                 .filter(|(key, record)| {
                     state
                         .submissions
-                        .contains(&(profile.to_owned(), (*key).clone()))
+                        .contains_key(&(profile.to_owned(), (*key).clone()))
                         && kind.is_none_or(|wanted| wanted == record.kind)
                         && status.is_none_or(|wanted| wanted == record.state)
                 })
@@ -274,7 +290,7 @@ impl StageStore for MemoryStages {
             let state = lock(&inner)?;
             if !state
                 .submissions
-                .contains(&(profile.as_str().to_owned(), stage_run_id.clone()))
+                .contains_key(&(profile.as_str().to_owned(), stage_run_id.clone()))
             {
                 return Ok(None);
             }
@@ -312,7 +328,7 @@ impl StageStore for MemoryStages {
                             .artifact
                             .as_ref()
                             .is_some_and(|artifact| artifact.artifact_id == artifact_id)
-                        && state.submissions.contains(&(
+                        && state.submissions.contains_key(&(
                             profile.as_str().to_owned(),
                             record.stage_run_id.to_string(),
                         ))
@@ -486,17 +502,21 @@ impl StageStore for MemoryStages {
             let mut state = lock(&inner)?;
             if !state
                 .submissions
-                .contains(&(profile.as_str().to_owned(), stage_run_id.clone()))
+                .contains_key(&(profile.as_str().to_owned(), stage_run_id.clone()))
             {
                 return Ok(StageCancelOutcome::Missing);
             }
-            let Some(record) = state.runs.get_mut(&stage_run_id) else {
+            let Some(record) = state.runs.get(&stage_run_id).cloned() else {
                 return Ok(StageCancelOutcome::Missing);
             };
-            if !record.state.is_cancellable() {
-                return Ok(StageCancelOutcome::Conflict(record.clone()));
+            // Only the stage owner may cancel a shared stage. A co-submitter
+            // sees the same row and receives a conflict, not a cancellation.
+            if record.owner != profile.as_str() || !record.state.is_cancellable() {
+                return Ok(StageCancelOutcome::Conflict(record));
             }
-            record.state = StageState::Cancelled;
+            if let Some(record) = state.runs.get_mut(&stage_run_id) {
+                record.state = StageState::Cancelled;
+            }
             state.clear_lease(&stage_run_id);
             state.notifications.remove(&stage_run_id);
             let record = state
@@ -516,9 +536,10 @@ impl StageStore for MemoryStages {
         let inner = Arc::clone(&self.inner);
         Box::pin(async move {
             let mut state = lock(&inner)?;
+            let profile_key = profile.as_str().to_owned();
             if !state
                 .submissions
-                .contains(&(profile.as_str().to_owned(), stage_run_id.clone()))
+                .contains_key(&(profile_key.clone(), stage_run_id.clone()))
             {
                 return Ok(StageDeleteOutcome::Missing);
             }
@@ -528,13 +549,29 @@ impl StageStore for MemoryStages {
             if artifact_cited(&state, &record) {
                 return Ok(StageDeleteOutcome::Protected);
             }
-            let releases = stage_releases(&state, &record)?;
+            let mut affected = BTreeSet::new();
+            affected.insert(profile_key.clone());
+            let releases = stage_releases_for(&state, &record, &affected)?;
+            state
+                .submissions
+                .remove(&(profile_key, stage_run_id.clone()));
+            let remaining = state
+                .submissions
+                .keys()
+                .any(|(_, submitted)| submitted == &stage_run_id);
+            if remaining {
+                // The shared row and artifacts stay; the requester's submission
+                // and dataset reference are all this profile owns.
+                return Ok(StageDeleteOutcome::Deleted(StageDeletion {
+                    artifact_hashes: Vec::new(),
+                    lease_term: record.lease_term,
+                    stage_run_id: record.stage_run_id,
+                    releases,
+                }));
+            }
             state.runs.remove(&stage_run_id);
             state.leases.remove(&stage_run_id);
             state.notifications.remove(&stage_run_id);
-            state
-                .submissions
-                .retain(|(_, stage_run_id)| stage_run_id != &record.stage_run_id.to_string());
             Ok(StageDeleteOutcome::Deleted(StageDeletion {
                 artifact_hashes: artifact_hashes(&record),
                 lease_term: record.lease_term,
@@ -549,36 +586,63 @@ impl StageStore for MemoryStages {
         let cutoff = cutoff.to_owned();
         Box::pin(async move {
             let mut state = lock(&inner)?;
-            let expired: Vec<StageRecord> = state
-                .runs
-                .values()
-                .filter(|record| record.submitted_at < cutoff && !artifact_cited(&state, record))
-                .cloned()
+            let candidate_ids: Vec<String> = state
+                .submissions
+                .iter()
+                .filter(|((_, stage_run_id), submitted)| {
+                    submitted.as_str() < cutoff.as_str()
+                        && state
+                            .runs
+                            .get(stage_run_id)
+                            .is_some_and(|record| !artifact_cited(&state, record))
+                })
+                .map(|((_, stage_run_id), _)| stage_run_id.clone())
                 .collect();
-            let mut stages = Vec::with_capacity(expired.len());
+            let mut candidate_ids = candidate_ids;
+            candidate_ids.sort();
+            candidate_ids.dedup();
+            let mut stages = Vec::new();
             let mut artifact_hashes = Vec::new();
             let mut releases = Vec::new();
-            for record in &expired {
-                let key = record.stage_run_id.to_string();
+            for stage_run_id in candidate_ids {
+                let Some(record) = state.runs.get(&stage_run_id).cloned() else {
+                    continue;
+                };
+                let expired_profiles: BTreeSet<String> = state
+                    .submissions
+                    .iter()
+                    .filter(|((_, id), submitted)| {
+                        id == &stage_run_id && submitted.as_str() < cutoff.as_str()
+                    })
+                    .map(|((profile, _), _)| profile.clone())
+                    .collect();
+                if expired_profiles.is_empty() {
+                    continue;
+                }
+                releases.extend(stage_releases_for(&state, &record, &expired_profiles)?);
+                for profile in &expired_profiles {
+                    state
+                        .submissions
+                        .remove(&(profile.clone(), stage_run_id.clone()));
+                }
+                let remaining = state
+                    .submissions
+                    .keys()
+                    .any(|(_, submitted)| submitted == &stage_run_id);
+                if remaining {
+                    continue;
+                }
                 stages.push(StageManifestRef {
                     stage_run_id: record.stage_run_id.clone(),
                     lease_term: record.lease_term,
                 });
-                artifact_hashes.extend(artifact_hashes_of(record));
-                releases.extend(stage_releases(&state, record)?);
-                state.runs.remove(&key);
-                state.leases.remove(&key);
-                state.notifications.remove(&key);
+                artifact_hashes.extend(artifact_hashes_of(&record));
+                state.runs.remove(&stage_run_id);
+                state.leases.remove(&stage_run_id);
+                state.notifications.remove(&stage_run_id);
             }
             stages.sort();
             stages.dedup();
-            let expired_ids: std::collections::BTreeSet<String> = stages
-                .iter()
-                .map(|stage| stage.stage_run_id.to_string())
-                .collect();
-            state
-                .submissions
-                .retain(|(_, stage_run_id)| !expired_ids.contains(stage_run_id));
             artifact_hashes.sort();
             artifact_hashes.dedup();
             releases.sort_by(|left, right| {
@@ -627,7 +691,7 @@ impl StageStore for MemoryStages {
         Box::pin(async move {
             let state = lock(&inner)?;
             let mut references = Vec::new();
-            for (profile, stage_run_id) in &state.submissions {
+            for (profile, stage_run_id) in state.submissions.keys() {
                 if references.len() >= limit {
                     break;
                 }
@@ -687,7 +751,7 @@ impl StageStore for MemoryStages {
         let inner = Arc::clone(&self.inner);
         Box::pin(async move {
             let mut state = lock(&inner)?;
-            let owns_artifact = state.submissions.iter().any(|(owner, stage_run_id)| {
+            let owns_artifact = state.submissions.keys().any(|(owner, stage_run_id)| {
                 owner == profile.as_str()
                     && state
                         .runs
@@ -934,20 +998,3 @@ fn artifact_hashes_of(record: &StageRecord) -> Vec<Digest> {
 
 #[cfg(test)]
 mod tests;
-
-#[cfg(test)]
-mod poison_tests {
-    use super::*;
-
-    #[test]
-    fn a_poisoned_stage_store_lock_recovers_for_expire_lease() {
-        let stages = MemoryStages::default();
-        let inner = std::sync::Arc::clone(&stages.inner);
-        let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
-            let _guard = inner.lock().expect("lock for poison");
-            panic!("poison the stage store lock");
-        }));
-        assert!(poisoned.is_err());
-        stages.expire_lease("missing");
-    }
-}

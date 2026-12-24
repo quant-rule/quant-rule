@@ -464,6 +464,34 @@ mod tests {
     }
 
     #[test]
+    fn the_client_contract_lists_every_error_code() {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../contracts/client-surface.json"
+        );
+        let text = std::fs::read_to_string(path).expect("the client contract file");
+        let value: serde_json::Value = serde_json::from_str(&text).expect("the contract json");
+        let listed: std::collections::BTreeSet<String> = value["errors"]
+            .as_array()
+            .expect("the contract errors array")
+            .iter()
+            .map(|entry| {
+                entry["code"]
+                    .as_str()
+                    .expect("an error code string")
+                    .to_owned()
+            })
+            .collect();
+        let expected: std::collections::BTreeSet<String> =
+            ALL.iter().map(|code| code.as_str().to_owned()).collect();
+        assert_eq!(listed.len(), ALL.len(), "the contract error count differs");
+        assert_eq!(
+            listed, expected,
+            "the client contract and ErrorCode enum disagree"
+        );
+    }
+
+    #[test]
     fn tokens_are_unique() {
         let mut seen = std::collections::BTreeSet::new();
         for code in ALL {

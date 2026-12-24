@@ -229,6 +229,163 @@ pub fn is_stage_routing_key(key: &str) -> bool {
     )
 }
 
+/// The version carried by the control-plane message envelope.
+pub const QUEUE_ENVELOPE_VERSION: u64 = 1;
+
+/// One decoded `quantrule.queue/v1` message.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QueueMessage {
+    /// The message type, equal to the routing key.
+    pub message_type: String,
+    /// The reserved payload object carried by the envelope.
+    pub payload: serde_json::Value,
+    /// The message-specific fields carried alongside the envelope header.
+    pub fields: serde_json::Map<String, serde_json::Value>,
+}
+
+impl QueueMessage {
+    /// Read one message-specific field.
+    #[must_use]
+    pub fn field(&self, key: &str) -> Option<&serde_json::Value> {
+        self.fields.get(key)
+    }
+
+    /// Read one string message-specific field.
+    #[must_use]
+    pub fn field_str(&self, key: &str) -> Option<&str> {
+        self.field(key).and_then(serde_json::Value::as_str)
+    }
+}
+
+/// Why a queue message could not be decoded as `quantrule.queue/v1`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QueueMessageError(pub String);
+
+impl std::fmt::Display for QueueMessageError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for QueueMessageError {}
+
+/// Whether a routing key belongs to the declared control-plane surface.
+#[must_use]
+pub fn is_known_routing_key(key: &str) -> bool {
+    matches!(
+        key,
+        ROUTING_REQUESTED
+            | ROUTING_COMPUTED
+            | ROUTING_FAILED
+            | ROUTING_CANCELLED
+            | ROUTING_DEAD
+            | ROUTING_STAGE_REQUESTED
+            | ROUTING_STAGE_COMPUTED
+            | ROUTING_STAGE_FAILED
+            | ROUTING_STAGE_CANCELLED
+            | ROUTING_FINALIZED
+            | ROUTING_RESEARCH_DECIDED
+    )
+}
+
+/// Encode one message as the documented `quantrule.queue/v1` envelope.
+///
+/// The body fields are carried alongside the envelope header and an empty
+/// `payload` object, matching the published example:
+/// `{ "v": 1, "type": "run.requested", "run_id": "…", "payload": {} }`.
+#[must_use]
+pub fn encode(message_type: &str, body: serde_json::Value) -> Vec<u8> {
+    let mut envelope = serde_json::Map::new();
+    envelope.insert(
+        "v".to_owned(),
+        serde_json::Value::from(QUEUE_ENVELOPE_VERSION),
+    );
+    envelope.insert(
+        "type".to_owned(),
+        serde_json::Value::from(message_type.to_owned()),
+    );
+    if let serde_json::Value::Object(body) = body {
+        for (key, value) in body {
+            if !matches!(key.as_str(), "v" | "type" | "payload") {
+                envelope.insert(key, value);
+            }
+        }
+    }
+    envelope.insert(
+        "payload".to_owned(),
+        serde_json::Value::Object(serde_json::Map::new()),
+    );
+    serde_json::to_vec(&serde_json::Value::Object(envelope)).unwrap_or_default()
+}
+
+/// Decode one `quantrule.queue/v1` message without checking its type.
+///
+/// # Errors
+///
+/// Returns [`QueueMessageError`] when the bytes are not a JSON object, the
+/// envelope version is not 1, the type is unknown, or the payload is not an
+/// object.
+pub fn decode(bytes: &[u8]) -> Result<QueueMessage, QueueMessageError> {
+    let value: serde_json::Value = serde_json::from_slice(bytes)
+        .map_err(|error| QueueMessageError(format!("the message is not JSON: {error}")))?;
+    let serde_json::Value::Object(mut object) = value else {
+        return Err(QueueMessageError(
+            "the message is not a JSON object".to_owned(),
+        ));
+    };
+    let version = object
+        .remove("v")
+        .ok_or_else(|| QueueMessageError("the message has no envelope version".to_owned()))?;
+    if version.as_u64() != Some(QUEUE_ENVELOPE_VERSION) {
+        return Err(QueueMessageError(format!(
+            "the message envelope version is not {QUEUE_ENVELOPE_VERSION}"
+        )));
+    }
+    let message_type = match object.remove("type") {
+        Some(serde_json::Value::String(message_type)) => message_type,
+        _ => {
+            return Err(QueueMessageError(
+                "the message has no string type".to_owned(),
+            ));
+        }
+    };
+    if !is_known_routing_key(&message_type) {
+        return Err(QueueMessageError(format!(
+            "the message type {message_type:?} is not declared"
+        )));
+    }
+    let payload = object
+        .remove("payload")
+        .ok_or_else(|| QueueMessageError("the message has no payload object".to_owned()))?;
+    if !payload.is_object() {
+        return Err(QueueMessageError(
+            "the message payload is not an object".to_owned(),
+        ));
+    }
+    Ok(QueueMessage {
+        message_type,
+        payload,
+        fields: object,
+    })
+}
+
+/// Decode one message and require its type to match the routing key.
+///
+/// # Errors
+///
+/// Returns [`QueueMessageError`] when the message is invalid or its type does
+/// not equal `expected_type`.
+pub fn decode_for(expected_type: &str, bytes: &[u8]) -> Result<QueueMessage, QueueMessageError> {
+    let message = decode(bytes)?;
+    if message.message_type != expected_type {
+        return Err(QueueMessageError(format!(
+            "the message type {} does not match routing key {expected_type}",
+            message.message_type
+        )));
+    }
+    Ok(message)
+}
+
 /// One claimed message and the lease that owns it.
 ///
 /// The bytes are the producer's, unchanged. A redelivery carries the same
@@ -368,6 +525,35 @@ mod tests {
         ] {
             assert!(!is_stage_routing_key(key), "{key}");
         }
+    }
+
+    #[test]
+    fn the_envelope_round_trips_and_rejects_flat_messages() {
+        let bytes = encode(ROUTING_REQUESTED, serde_json::json!({"run_id": "run-1"}));
+        let value: serde_json::Value = serde_json::from_slice(&bytes).expect("json");
+        assert_eq!(value["v"], serde_json::json!(1));
+        assert_eq!(value["type"], serde_json::json!("run.requested"));
+        assert_eq!(value["run_id"], serde_json::json!("run-1"));
+        assert_eq!(value["payload"], serde_json::json!({}));
+        let decoded = decode_for(ROUTING_REQUESTED, &bytes).expect("decode");
+        assert_eq!(decoded.field_str("run_id"), Some("run-1"));
+        assert!(decode_for(ROUTING_CANCELLED, &bytes).is_err());
+        assert!(
+            decode(br#"{"run_id":"run-1"}"#).is_err(),
+            "a flat message decoded as the documented envelope"
+        );
+        assert!(
+            decode(br#"{"v":2,"type":"run.requested","payload":{}}"#).is_err(),
+            "another envelope version was accepted"
+        );
+        assert!(
+            decode(br#"{"v":1,"type":"not.a.key","payload":{}}"#).is_err(),
+            "an undeclared message type was accepted"
+        );
+        assert!(
+            decode(br#"{"v":1,"type":"run.requested","payload":[]}"#).is_err(),
+            "a non-object payload was accepted"
+        );
     }
 
     #[test]

@@ -61,6 +61,7 @@ The Rust workspace holds one crate per pipeline stage, a shared application serv
 - `crates/quantrule-gateway` — the gateway: profiles in the `gateway` schema, the static client, the proxy table, and health. It links no app, engine, or domain service crate.
 - `crates/quantrule-data-service` — `qr-data`: the `catalog` schema, ingest, datasets, configs, inspection, and ladder.
 - `crates/quantrule-deploy` — `qr-deploy`: the multi-host descriptor validator, env renderer, and deployment checker.
+- `crates/quantrule-document` — deterministic, domain-neutral document model and tagged PDF renderer; no I/O, clock, or market readings.
 - `crates/quantrule-governance` — `qr-governance`: repository governance and historical evidence; developer tooling, not a product service.
 - `crates/quantrule-model-service` — `qr-model`: model compute and model bundles.
 - `crates/quantrule-backtest-service` — `qr-backtest`: the run worker, the diagnostic stage worker and executor seam, strategy, execution, portfolio, and artifact objects.
@@ -71,7 +72,7 @@ The Rust workspace holds one crate per pipeline stage, a shared application serv
 
 The analytics research engine was retired in P3. Historical research output contracts remain under `docs/analytics/` as history; `quantrule-research` is the current research-domain crate, not the retired analytics engine.
 
-The distributed platform was first released as v0.9.0 (prepared as v1.0.0) under `DIST-000`; the current release is v2.5.0. The current tree implements the 104-command gateway surface in `docs/architecture/command-surface.md` section 3, which the shell `help` renders from the same registry. `run submit` also accepts the optional `--model-artifact <id>` flag for a promoted run. The stage contract and the discovery gate are in the same document.
+The distributed platform was first released as v0.9.0 (prepared as v1.0.0) under `DIST-000`; the current release is v2.5.0. The current tree implements the 111-command gateway surface in `docs/architecture/command-surface.md` section 3, which the shell `help` renders from the same registry. `run submit` also accepts the optional `--model-artifact <id>` flag for a promoted run. The stage contract and the discovery gate are in the same document.
 
 The research artifact surface is implemented: `pack create`, `pack list`, `pack show`, `pack validate`, `pack freeze`, `pack retire`, `pack fetch`, `signal create`, `signal list`, `signal show`, `signal fetch`, and `run lineage`. Packs are definitions, signals are computed alpha, and neither is evidence. A deployment without the strategy service answers signal create with `503 service.unavailable`; pack and signal reads still work.
 

@@ -26,9 +26,10 @@ multi-tenancy, no cloud provider, and no live trading.
 > refinement, and the evaluator statistical-validity remediation with
 > assessment/audit closure; `v2.4.1` is the previous release-workflow fix for the
 > frontend UX evolution, whole-project audit remediation, and structural
-> refactor release. No claim or baseline is accepted; `model:price-core@2026-12-13`
-> and `MODEL-2026-12-15-01` remain frozen, and forward-only migrations `0043`–`0044`
-> belong to the release. The current tree exposes the 106-command client surface.
+> refactor release. The accepted model baseline is `MODEL-2026-12-15-01`;
+> `model:price-core@2026-12-13` and `MODEL-2026-12-15-01` remain frozen;
+> no strategy or portfolio baseline is accepted; forward-only migrations `0043`–`0044`
+> belong to the release. The current tree exposes the 111-command client surface.
 > The final boundary is research-only: the image is published by digest and
 > unsigned, HA evidence stops at `Simulated HA` on the single-host lab, the soak
 > is 48 hours, the supported deployment is single-host, and accounts mode
@@ -467,6 +468,7 @@ as presentation-only). The canonical record and digest are unchanged. The contra
 | `crates/quantrule-strategy-service` | Strategy service (`qr-strategy`) |
 | `crates/quantrule-shell` | Command shell |
 | `crates/quantrule-deploy` | Deployment descriptor validator, environment renderer, and checker (`qr-deploy`) |
+| `crates/quantrule-document` | Deterministic in-memory document model and tagged PDF renderer |
 | `crates/quantrule-governance` | Repository governance and historical evidence (`qr-governance`) |
 | `apps/web` | Svelte 5 browser client, built with Bun |
 | `docs/` | Contracts, workflows, plans, releases, course |

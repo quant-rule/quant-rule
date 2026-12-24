@@ -123,19 +123,23 @@ pub struct CheckConfig {
 }
 
 impl CheckConfig {
-    /// Reject a criterion that would walk an unbounded path.
+    /// Reject a criterion that would walk an unbounded path or name an
+    /// unusable side filter.
     ///
     /// # Errors
     ///
-    /// Returns [`CheckError::InvalidSpec`] when the horizon or confirmation
-    /// delay is above its documented maximum, or the side list is empty.
+    /// Returns [`CheckError::InvalidSpec`] when the horizon is outside
+    /// `1..=MAX_CHECK_HORIZON_BARS`, the confirmation delay is above its
+    /// documented maximum, the cost proxy is not a finite non-negative value,
+    /// or a side key or filter value is not recognised. Returns
+    /// [`CheckError::NoSides`] when the side list is empty.
     pub fn validate(&self) -> Result<(), CheckError> {
         if self.sides.is_empty() {
             return Err(CheckError::NoSides);
         }
-        if self.horizon_bars > MAX_CHECK_HORIZON_BARS {
+        if self.horizon_bars == 0 || self.horizon_bars > MAX_CHECK_HORIZON_BARS {
             return Err(CheckError::InvalidSpec(
-                "horizon_bars is above the documented maximum",
+                "horizon_bars must be between 1 and the documented maximum",
             ));
         }
         if self.confirmation_bars > MAX_CONFIRMATION_BARS {
@@ -143,8 +147,79 @@ impl CheckConfig {
                 "confirmation_bars is above the documented maximum",
             ));
         }
+        if !self.cost_bps.is_finite() || self.cost_bps < 0.0 {
+            return Err(CheckError::InvalidSpec(
+                "cost_bps must be a finite non-negative number",
+            ));
+        }
+        for (side, filter) in &self.sides {
+            validate_side_filter(side, filter)?;
+        }
         Ok(())
     }
+}
+
+fn validate_side_filter(side: &str, filter: &SideFilter) -> Result<(), CheckError> {
+    if side != "long" && side != "short" {
+        return Err(CheckError::InvalidSpec(
+            "a side must be named long or short",
+        ));
+    }
+    if let Some(bucket) = &filter.atr_bucket
+        && bucket != "ge1"
+        && bucket != "lt1"
+    {
+        return Err(CheckError::InvalidSpec("an ATR bucket must be ge1 or lt1"));
+    }
+    if let Some(column) = &filter.wick_column
+        && !matches!(
+            column.as_str(),
+            "close_position"
+                | "upper_wick_ratio"
+                | "lower_wick_ratio"
+                | "body_ratio"
+                | "last_pivot_low"
+                | "last_pivot_high"
+                | "rsi"
+                | "rvol"
+                | "adx"
+                | "atr_ratio"
+        )
+    {
+        return Err(CheckError::InvalidSpec(
+            "the wick column is not a published reading",
+        ));
+    }
+    for value in [
+        filter.rvol_min,
+        filter.wick_min,
+        filter.close_min,
+        filter.close_max,
+    ]
+    .into_iter()
+    .flatten()
+    {
+        if !value.is_finite() {
+            return Err(CheckError::InvalidSpec(
+                "a side filter must be a finite number",
+            ));
+        }
+    }
+    if filter
+        .close_min
+        .zip(filter.close_max)
+        .is_some_and(|(min, max)| min > max)
+    {
+        return Err(CheckError::InvalidSpec(
+            "the close-position minimum is above its maximum",
+        ));
+    }
+    if filter.direction_only == Some(true) && filter.opposite_direction == Some(true) {
+        return Err(CheckError::InvalidSpec(
+            "a side cannot require both agreeing and opposite direction",
+        ));
+    }
+    Ok(())
 }
 
 /// One forward-path row, either from an event or from a bar.
@@ -800,7 +875,10 @@ impl CheckRecord {
                 result.control.n,
                 format_net(result.control.mean_net),
                 format_hit(result.control.hit_rate),
-                result.filtered.positive_half_years.unwrap_or(0),
+                result
+                    .filtered
+                    .positive_half_years
+                    .map_or_else(|| "—".to_owned(), |value| value.to_string()),
                 result.verdict.as_str()
             ));
         }

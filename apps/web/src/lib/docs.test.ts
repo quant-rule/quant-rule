@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import {
   CHART_DOCS,
   COLOR_LEGEND,
@@ -54,6 +54,36 @@ describe("the generated reference", () => {
     const unknown = metricDoc("not_a_metric");
     expect(unknown.id).toBe("not_a_metric");
     expect(unknown.definition).toContain("no entry");
+  });
+
+  it("names existing browser test ids in the GUI reference profile row", () => {
+    const manual = readFileSync(
+      new URL("../../../../docs/manual/10-gui-reference.md", import.meta.url),
+      "utf8",
+    );
+    const row = manual
+      .split("\n")
+      .find((line) => line.startsWith("| Profile |"));
+    expect(row).toBeDefined();
+    const controls = row!.split("|").map((cell) => cell.trim())[4] ?? "";
+    const ids = [...controls.matchAll(/`([^`]+)`/g)].map((match) => match[1]!);
+    expect(ids.length).toBeGreaterThan(0);
+    const sources = [
+      "../App.svelte",
+      "./ProfileHubPanel.svelte",
+      "./ProfileSwitcher.svelte",
+    ]
+      .map((file) => readFileSync(new URL(file, import.meta.url), "utf8"))
+      .join("\n");
+    const declared = new Set(
+      [...sources.matchAll(/data-testid=(?:"([^"]+)"|\{`([^`]+)`\})/g)].map(
+        (match) => match[1] ?? match[2],
+      ),
+    );
+    for (const id of ids) {
+      expect(declared.has(id), id).toBe(true);
+    }
+    expect(row).not.toMatch(/profile switcher open/i);
   });
 
   it("resolves every command docs link to an existing repository document", () => {

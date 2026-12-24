@@ -299,13 +299,7 @@ impl Criteria {
                 ("short".to_owned(), SideFilter::default()),
             ])
         });
-        validate_sides(&sides)?;
         let cost_bps = check.cost_bps.unwrap_or(DEFAULT_COST_BPS);
-        if !cost_bps.is_finite() || cost_bps < 0.0 {
-            return Err(CriteriaError::Check(
-                "the cost proxy must be a finite, non-negative number".to_owned(),
-            ));
-        }
         let config = CheckConfig {
             run_id: run_id.to_owned(),
             event_code,
@@ -324,79 +318,6 @@ impl Criteria {
             .map_err(|error| CriteriaError::Check(error.to_string()))?;
         Ok(config)
     }
-}
-
-/// Refuse a side key or filter value the check cannot interpret.
-fn validate_sides(sides: &BTreeMap<String, SideFilter>) -> Result<(), CriteriaError> {
-    if sides.is_empty() {
-        return Err(CriteriaError::Check(
-            "the check must name long or short".to_owned(),
-        ));
-    }
-    for (side, filter) in sides {
-        if side != "long" && side != "short" {
-            return Err(CriteriaError::Check(format!(
-                "the side {side:?} is not long or short"
-            )));
-        }
-        if let Some(bucket) = &filter.atr_bucket
-            && bucket != "ge1"
-            && bucket != "lt1"
-        {
-            return Err(CriteriaError::Check(format!(
-                "the ATR bucket {bucket:?} is not ge1 or lt1"
-            )));
-        }
-        if let Some(column) = &filter.wick_column
-            && !matches!(
-                column.as_str(),
-                "close_position"
-                    | "upper_wick_ratio"
-                    | "lower_wick_ratio"
-                    | "body_ratio"
-                    | "last_pivot_low"
-                    | "last_pivot_high"
-                    | "rsi"
-                    | "rvol"
-                    | "adx"
-                    | "atr_ratio"
-            )
-        {
-            return Err(CriteriaError::Check(format!(
-                "the wick column {column:?} is not a published reading"
-            )));
-        }
-        for value in [
-            filter.rvol_min,
-            filter.wick_min,
-            filter.close_min,
-            filter.close_max,
-        ]
-        .into_iter()
-        .flatten()
-        {
-            if !value.is_finite() {
-                return Err(CriteriaError::Check(
-                    "a side filter must be a finite number".to_owned(),
-                ));
-            }
-        }
-        if filter
-            .close_min
-            .zip(filter.close_max)
-            .is_some_and(|(min, max)| min > max)
-        {
-            return Err(CriteriaError::Check(
-                "the close-position minimum is above its maximum".to_owned(),
-            ));
-        }
-        if filter.direction_only == Some(true) && filter.opposite_direction == Some(true) {
-            return Err(CriteriaError::Check(
-                "a side cannot require both agreeing and opposite direction".to_owned(),
-            ));
-        }
-    }
-    Ok(())
 }
 
 impl Criteria {
@@ -629,6 +550,21 @@ mod validation_tests {
             ..Criteria::default()
         };
         assert!(criteria.check_config("sim", &spec()).is_err());
+    }
+
+    #[test]
+    fn a_zero_check_horizon_is_refused() {
+        let criteria = Criteria {
+            check: Some(CheckCriteria {
+                horizon_bars: Some(0),
+                ..CheckCriteria::default()
+            }),
+            ..Criteria::default()
+        };
+        assert!(matches!(
+            criteria.check_config("sim", &spec()),
+            Err(CriteriaError::Check(_))
+        ));
     }
 
     #[test]

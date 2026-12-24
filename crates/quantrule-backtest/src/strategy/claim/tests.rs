@@ -303,6 +303,65 @@ fn a_state_condition_is_a_filter_only() {
     );
 }
 
+fn context_measurement_condition() -> ClaimCondition {
+    ClaimCondition::Measurement(MeasurementCondition {
+        claim_id: "CLM-0038",
+        timeframe_secs: 300,
+        operator: Comparison::Gte,
+        threshold: 1.5,
+    })
+}
+
+fn context_measurement(value: Option<f64>, availability: usize) -> TypedMeasurement {
+    let mut measurement = measurement(value, availability);
+    measurement.timeframe_secs = 300;
+    measurement
+}
+
+fn context_input(value: Option<f64>, availability: usize) -> EventStrategyInput {
+    EventStrategyInput {
+        execution_timeframe_secs: 3600,
+        execution_bar_index: 1,
+        execution_open_time: 3600,
+        execution_contiguous: true,
+        timeframes: vec![
+            EventTimeframeView {
+                timeframe_secs: 3600,
+                bar_index: 1,
+                open_time: 3600,
+                states: states(),
+                progression_stage: None,
+                progression_leg_direction: None,
+                events: vec![event_view()],
+                measurements: Vec::new(),
+            },
+            EventTimeframeView {
+                timeframe_secs: 300,
+                bar_index: 12,
+                open_time: 3600,
+                states: states(),
+                progression_stage: None,
+                progression_leg_direction: None,
+                events: Vec::new(),
+                measurements: vec![context_measurement(value, availability)],
+            },
+        ],
+    }
+}
+
+#[test]
+fn a_faster_context_measurement_matches_at_the_same_instant() {
+    assert!(
+        context_measurement_condition().matches(&context_input(Some(1.6), 12)),
+        "a 5m measurement available at its own view bar must be usable by a 1h rule"
+    );
+}
+
+#[test]
+fn a_future_context_measurement_holds() {
+    assert!(!context_measurement_condition().matches(&context_input(Some(1.6), 13)));
+}
+
 #[test]
 fn later_bars_do_not_change_an_earlier_decision() {
     let strategy = ClaimCompositeStrategy::new(config(), RiskPolicy::default(), true);

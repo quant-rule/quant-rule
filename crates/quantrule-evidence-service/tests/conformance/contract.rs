@@ -10,7 +10,7 @@ use quantrule_evidence_service::stage::{
     StageHeartbeatOutcome, StageStore,
 };
 
-use super::support::{artifacts, digest, new_run, profile};
+use super::support::{artifacts, digest, new_run, owned, profile};
 
 /// The identifiers and profiles the later phases share.
 struct Created {
@@ -28,13 +28,20 @@ pub(crate) async fn run_conformance(store: &dyn StageStore, token: &str) {
     let artifact = complete_and_lookup(store, &created).await;
     cancel_and_fail(store, token, &created, &artifact).await;
     delete_and_references(store, token, &created).await;
+    super::shared::shared_stage_delete_keeps_co_submitter(store, token).await;
+    super::shared::shared_stage_ttl_expires_per_submission(store, token).await;
+    super::shared::only_the_owner_cancels_a_shared_stage(store, token).await;
+    super::shared::lease_epoch_survives_delete_and_recreate(store, token).await;
 }
 
 async fn create_and_list(store: &dyn StageStore, token: &str) -> Created {
     let alpha = profile("alpha", token);
     let beta = profile("beta", token);
     let gamma = profile("gamma", token);
-    let first = new_run(token, "first", StageKind::Model, "2026-11-17T00:00:00Z");
+    let first = owned(
+        new_run(token, "first", StageKind::Model, "2026-11-17T00:00:00Z"),
+        &alpha,
+    );
 
     let created = store
         .create(alpha.clone(), first.clone())
@@ -47,7 +54,7 @@ async fn create_and_list(store: &dyn StageStore, token: &str) -> Created {
     assert_eq!(record.artifact, None);
     assert_eq!(record.error, None);
     assert_eq!(record.kind, StageKind::Model);
-    assert_eq!(record.owner, "conformance");
+    assert_eq!(record.owner, alpha.as_str());
     assert_eq!(
         record.provenance.model_version,
         "model:price-core@2026-12-12"
@@ -139,7 +146,10 @@ async fn create_and_list(store: &dyn StageStore, token: &str) -> Created {
             .is_empty()
     );
 
-    let second = new_run(token, "second", StageKind::Strategy, "2026-11-17T00:00:01Z");
+    let second = owned(
+        new_run(token, "second", StageKind::Strategy, "2026-11-17T00:00:01Z"),
+        &alpha,
+    );
     let second = store
         .create(alpha.clone(), second)
         .await
@@ -424,7 +434,10 @@ async fn cancel_and_fail(
         None
     );
 
-    let third = new_run(token, "third", StageKind::Portfolio, "2026-11-17T00:00:02Z");
+    let third = owned(
+        new_run(token, "third", StageKind::Portfolio, "2026-11-17T00:00:02Z"),
+        &alpha,
+    );
     let third = store
         .create(alpha.clone(), third)
         .await
@@ -500,7 +513,10 @@ async fn cancel_and_fail(
 async fn delete_and_references(store: &dyn StageStore, token: &str, created: &Created) {
     let alpha = created.alpha.clone();
     let beta = created.beta.clone();
-    let fourth = new_run(token, "fourth", StageKind::Model, "2026-11-17T00:00:03Z");
+    let fourth = owned(
+        new_run(token, "fourth", StageKind::Model, "2026-11-17T00:00:03Z"),
+        &alpha,
+    );
     let fourth = store
         .create(alpha.clone(), fourth)
         .await

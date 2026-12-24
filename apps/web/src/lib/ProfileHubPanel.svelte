@@ -3,7 +3,7 @@
   import PanelGuide from "./PanelGuide.svelte";
   import ProfilesPanel from "./ProfilesPanel.svelte";
   import Tabs from "./Tabs.svelte";
-  import { route } from "./router.svelte";
+  import { navigate, route } from "./router.svelte";
 
   type ProfileTab =
     | "account"
@@ -30,14 +30,25 @@
     profiles: "profiles",
   };
 
-  let tab = $state<ProfileTab>("account");
+  function tabFromRoute(): ProfileTab {
+    const requested = route().query.get("tab");
+    return requested === null ? "account" : (ALIASES[requested] ?? "account");
+  }
+
+  let tab = $state<ProfileTab>(tabFromRoute());
 
   $effect(() => {
-    const requested = route().query.get("tab");
-    if (requested !== null && ALIASES[requested] !== undefined) {
-      tab = ALIASES[requested];
-    }
+    tab = tabFromRoute();
   });
+
+  function selectTab(next: ProfileTab): void {
+    if (next === tab) return;
+    tab = next;
+    const query = new URLSearchParams(route().query);
+    if (next === "account") query.delete("tab");
+    else query.set("tab", next);
+    navigate("profile", undefined, query);
+  }
 </script>
 
 <section class="stack" data-testid="profile-hub">
@@ -55,11 +66,11 @@
   <Tabs
     tabs={TABS}
     active={tab}
-    onSelect={(id) => (tab = id as ProfileTab)}
-    panel={`profile-${tab}`}
+    onSelect={(id) => selectTab(id as ProfileTab)}
+    panelPrefix="profile"
     label="Account views"
   />
-  <div id={`profile-${tab}`} role="tabpanel">
+  <div id={`profile-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
     {#if tab === "account"}
       <AccountPanel section="identity" />
     {:else if tab === "sessions"}

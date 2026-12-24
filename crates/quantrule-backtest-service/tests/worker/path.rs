@@ -55,7 +55,15 @@ async fn a_queued_run_computes_artifacts_and_digest() {
     let messages = fixture.queue.payloads("run.computed");
     assert_eq!(messages.len(), 1);
     let payload: serde_json::Value = serde_json::from_slice(&messages[0]).expect("payload");
-    assert_eq!(payload, serde_json::json!({ "run_id": fixture.run_id }));
+    assert_eq!(
+        payload,
+        serde_json::json!({
+            "v": 1,
+            "type": "run.computed",
+            "run_id": fixture.run_id,
+            "payload": {},
+        })
+    );
 }
 
 #[tokio::test]
@@ -317,7 +325,15 @@ async fn a_stage_failure_retries_then_dead_letters() {
     let messages = fixture.queue.payloads("run.dead");
     assert_eq!(messages.len(), 1);
     let payload: serde_json::Value = serde_json::from_slice(&messages[0]).expect("payload");
-    assert_eq!(payload, serde_json::json!({ "run_id": fixture.run_id }));
+    assert_eq!(
+        payload,
+        serde_json::json!({
+            "v": 1,
+            "type": "run.dead",
+            "run_id": fixture.run_id,
+            "payload": {},
+        })
+    );
 }
 
 #[tokio::test]
@@ -426,7 +442,15 @@ async fn a_missing_dataset_fails_the_run() {
     let messages = fixture.queue.payloads("run.failed");
     assert_eq!(messages.len(), 1);
     let payload: serde_json::Value = serde_json::from_slice(&messages[0]).expect("payload");
-    assert_eq!(payload, serde_json::json!({ "run_id": run_id }));
+    assert_eq!(
+        payload,
+        serde_json::json!({
+            "v": 1,
+            "type": "run.failed",
+            "run_id": run_id,
+            "payload": {},
+        })
+    );
 }
 
 #[tokio::test]
@@ -546,10 +570,11 @@ async fn a_queued_run_matches_the_coupled_baseline() {
     let fixture = fixture().await;
     // The coupled `backtest run` digest for the 250-minute fixture. It is the
     // regression oracle: a stage rule, a reading, or an artifact change fails
-    // this line before it can reach a run.
+    // this line before it can reach a run. Updated deliberately on 2026-12-24
+    // for the model contract corrections from AUD-2026-12-23-11/12/13/23/24/25/27.
     assert_eq!(
         fixture.baseline_digest.to_string(),
-        "sha256:9232bbff7361ae549885262fe9f2f1aa3b9ab86f0b0c48972d0dbcfccac12ca4"
+        "sha256:f3b03f6bc9e34e25c9b4fafe87a59ea298116c42f762219ab50958f2661ce88d"
     );
     assert_eq!(
         process(fixture.run_id.clone(), None, &fixture.services)

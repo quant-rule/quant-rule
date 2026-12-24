@@ -38,7 +38,10 @@ A completed candle is not usable before its explicit `available_at`; that value
 is never inferred from an undocumented timestamp convention. Multi-timeframe
 consumers use the row's declared `timeframe_secs` for `bar_end` and
 `available_at`; provenance records the canonical convention rather than a
-single global bar interval. Panel consumers use the same canonical bar identity
+single global bar interval. The model receives the same declaration through
+`MarketStateConfig::timestamp_convention`; session clocks use `bar_start` and
+spec as-of selection compares declared `bar_end`, so open and close copies of
+the same logical bars select the same sessions and as-of bars. Panel consumers use the same canonical bar identity
 and no forward fill, with exact common closed-timestamp alignment and
 `max_staleness_secs = 0`; a differing source calendar is rejected at Data
 Lifecycle admission rather than silently aligned. Cross-asset alignment pins
@@ -117,8 +120,11 @@ A domain artifact is computed through its bound `ComputeScope`: the run
 computes only the model line's owned indicators, their active-indicator input
 closure, and its owned event detectors. Shared base/event dependencies needed
 by a bound detector (for example EMA and pivots for base level events) are
-included in the closure; unrelated readings and detectors remain all-null or
-empty and are never evaluated. The legacy `absorption` indicator and its three
+included in the closure; event-level registry `inputs` (for example `rvol` for
+the value-area breakout and `volume_profile` for the POC level test) are also
+part of the closure and dependency fingerprint, and scoped event output is
+filtered to owned event codes only. Unrelated readings and detectors remain
+all-null or empty and are never evaluated. The legacy `absorption` indicator and its three
 events remain registered as `diagnostic` aliases for frozen `price-core`
 compatibility only; they are excluded from the new participation artifact and
 cannot enter a strategy. `model:price-core@2026-12-13` and non-candidate

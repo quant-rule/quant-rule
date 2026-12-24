@@ -230,3 +230,85 @@ async fn an_unknown_timeframe_is_refused() {
         .expect("response");
     assert_eq!(response.status(), StatusCode::BAD_REQUEST);
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs QR_TEST_DATABASE_URL pointing at an empty, disposable Postgres"]
+async fn a_small_pool_concurrent_ladder_cache_miss_completes() {
+    use quantrule_data_service::postgres::PgDatasetCatalog;
+    use quantrule_data_service::{DataServices, DataState};
+    use quantrule_runtime::adapters::postgres::{PgDatabase, apply_migrations_in};
+    use quantrule_runtime::{Config, HealthRegistry};
+
+    let url = std::env::var("QR_TEST_DATABASE_URL").expect(
+        "QR_TEST_DATABASE_URL must name a disposable Postgres database; \
+         this test is ignored in the fast gate",
+    );
+    let database = PgDatabase::connect(&url).await.expect("the Postgres pool");
+    apply_migrations_in(
+        database.pool(),
+        "catalog",
+        &quantrule_data_service::migrations::available(),
+    )
+    .await
+    .expect("the catalog migrations");
+    let profile = format!("ladder-pool-{}", std::process::id());
+    sqlx::query("DELETE FROM catalog.datasets WHERE profile_id = $1")
+        .bind(&profile)
+        .execute(database.pool())
+        .await
+        .expect("the prior rows");
+    let objects = common::MemoryObjects::default();
+    let state = Arc::new(DataState::with_services(
+        &Config::default(),
+        HealthRegistry::new(),
+        DataServices {
+            catalog: Some(Arc::new(PgDatasetCatalog::new(database.pool().clone()))),
+            objects: Some(Arc::new(objects)),
+            ..DataServices::default()
+        },
+    ));
+    let response = router(Arc::clone(&state))
+        .oneshot(
+            Request::post("/catalog/datasets?name=candles.csv")
+                .header(PROFILE_HEADER, &profile)
+                .body(Body::from(minutes(12)))
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let record = read_dataset(&body_bytes(response).await);
+    let version = record.summary.data_version.to_string();
+    let barrier = Arc::new(tokio::sync::Barrier::new(8));
+    let mut tasks = Vec::new();
+    for _ in 0..8 {
+        let state = Arc::clone(&state);
+        let barrier = Arc::clone(&barrier);
+        let profile = profile.clone();
+        let version = version.clone();
+        tasks.push(tokio::spawn(async move {
+            barrier.wait().await;
+            let response = tokio::time::timeout(
+                std::time::Duration::from_secs(10),
+                router(state).oneshot(
+                    Request::get(format!("/datasets/{version}/ladder/5m"))
+                        .header(PROFILE_HEADER, &profile)
+                        .body(Body::empty())
+                        .expect("request"),
+                ),
+            )
+            .await
+            .expect("the small pool stalled")
+            .expect("response");
+            assert_eq!(response.status(), StatusCode::OK);
+        }));
+    }
+    for task in tasks {
+        task.await.expect("the ladder request");
+    }
+    sqlx::query("DELETE FROM catalog.datasets WHERE profile_id = $1")
+        .bind(&profile)
+        .execute(database.pool())
+        .await
+        .expect("the cleanup");
+}

@@ -7,6 +7,7 @@
    * word. It never prints a bare boolean as the verdict.
    */
   import { actionState } from "./actions";
+  import { formatPercent } from "./format";
   import { VIEWS } from "./generated/contract";
   import RecordDetail from "./RecordDetail.svelte";
   import type { Formatters, Labels } from "./recordView";
@@ -55,10 +56,10 @@
     cost_bps: "Cost (bps)",
     control_mode: "Control mode",
     events: "Filtered events",
-    mean_net: "Mean net (R)",
+    mean_net: "Mean net",
     hit_rate: "Hit rate",
     control: "Control events",
-    control_mean_net: "Control mean (R)",
+    control_mean_net: "Control mean",
     control_hit_rate: "Control hit rate",
     positive_half_years: "Positive half-years",
     passed: "Passed",
@@ -78,11 +79,11 @@
     filter: "Filter",
     filtered: "Filtered",
     "filtered.n": "Filtered events",
-    "filtered.mean_net": "Filtered mean (R)",
+    "filtered.mean_net": "Filtered mean",
     "filtered.hit_rate": "Filtered hit rate",
     "filtered.positive_half_years": "Filtered positive half-years",
     "control.n": "Control events",
-    "control.mean_net": "Control mean (R)",
+    "control.mean_net": "Control mean",
     "control.hit_rate": "Control hit rate",
     "control.positive_half_years": "Control positive half-years",
     underpowered: "Underpowered",
@@ -92,30 +93,22 @@
   // nested stats object, so the side detail overrides that one label.
   const sideLabels: Labels = { ...labels, control: "Control" };
 
-  function percent(value: unknown): string {
-    return typeof value === "number" ? `${(value * 100).toFixed(2)}%` : "none";
-  }
-
-  function decimal(value: unknown): string {
-    return typeof value === "number" ? value.toFixed(4) : "none";
-  }
-
   const formatters: Formatters = {
-    mean_net: decimal,
-    hit_rate: percent,
-    control_mean_net: decimal,
-    control_hit_rate: percent,
+    mean_net: formatPercent,
+    hit_rate: formatPercent,
+    control_mean_net: formatPercent,
+    control_hit_rate: formatPercent,
     passed: (value) => (value ? "Thresholds met." : "Thresholds not met."),
     underpowered: (value) => (value ? "Underpowered" : "Powered"),
-    "sides.filtered.mean_net": decimal,
-    "sides.filtered.hit_rate": percent,
-    "sides.control.mean_net": decimal,
-    "sides.control.hit_rate": percent,
+    "sides.filtered.mean_net": formatPercent,
+    "sides.filtered.hit_rate": formatPercent,
+    "sides.control.mean_net": formatPercent,
+    "sides.control.hit_rate": formatPercent,
     "sides.filter": (value) => JSON.stringify(value),
-    "filtered.mean_net": decimal,
-    "filtered.hit_rate": percent,
-    "control.mean_net": decimal,
-    "control.hit_rate": percent,
+    "filtered.mean_net": formatPercent,
+    "filtered.hit_rate": formatPercent,
+    "control.mean_net": formatPercent,
+    "control.hit_rate": formatPercent,
     filter: (value) => JSON.stringify(value),
   };
 

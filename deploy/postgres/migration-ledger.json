@@ -343,6 +343,12 @@
           "name": "seed-current-model-baseline",
           "file": "crates/quantrule-evidence-service/migrations/0044_seed_current_model_baseline.sql",
           "checksum": "975f3af6fb86f8de"
+        },
+        {
+          "version": 45,
+          "name": "stage-lease-epochs",
+          "file": "crates/quantrule-evidence-service/migrations/0045_stage_lease_epochs.sql",
+          "checksum": "1282ee689ba11a1e"
         }
       ]
     },
@@ -376,6 +382,12 @@
           "name": "simulation-identity",
           "file": "crates/quantrule-simulation-service/migrations/0017_simulation_identity.sql",
           "checksum": "114d2a4ab9d88cb4"
+        },
+        {
+          "version": 18,
+          "name": "simulation-retention-objects",
+          "file": "crates/quantrule-simulation-service/migrations/0018_simulation_retention_objects.sql",
+          "checksum": "017ba30f784cbf65"
         }
       ]
     }

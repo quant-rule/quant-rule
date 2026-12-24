@@ -11,7 +11,7 @@ use quantrule_simulation_service::records::{
     origin_text, side_text,
 };
 use quantrule_simulation_service::store::{
-    ArchiveOutcome, EraseOutcome, SimulationStore, StoreError as RepositoryError,
+    ArchiveOutcome, EraseOutcome, EraseReceipt, SimulationStore, StoreError as RepositoryError,
 };
 
 #[derive(Default)]
@@ -240,8 +240,16 @@ impl SimulationStore for MemoryStore {
             inner
                 .marks
                 .retain(|(profile_id, sid, _), _| profile_id != &key.0 || sid != &sim_id);
-            Ok(EraseOutcome::Erased(sim_id))
+            Ok(EraseOutcome::Erased(EraseReceipt {
+                object_keys: quantrule_simulation_service::retention::object_keys(&sim_id),
+                sim_id,
+                event_id: 0,
+            }))
         })
+    }
+
+    fn complete_erase_objects(&self, _event_id: i64) -> BoxFuture<Result<(), RepositoryError>> {
+        Box::pin(async { Ok(()) })
     }
 
     fn save_windows(

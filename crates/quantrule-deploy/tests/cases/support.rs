@@ -123,10 +123,14 @@ pub fn stage_pki(directory: &Path) -> PathBuf {
 
 /// Create a descriptor whose secret and CA paths are local, mode-600 copies.
 pub fn local_descriptor(directory: &Path) -> PathBuf {
-    let mut value: Value = serde_json::from_str(
-        &std::fs::read_to_string(repo("deploy/v3/deploy.example.json")).expect("v3 example"),
-    )
-    .expect("v3 JSON");
+    local_descriptor_from("deploy/v3/deploy.example.json", directory)
+}
+
+/// Stage local secret, PKI, and ingress copies for one descriptor source.
+pub fn local_descriptor_from(source: &str, directory: &Path) -> PathBuf {
+    let mut value: Value =
+        serde_json::from_str(&std::fs::read_to_string(repo(source)).expect("descriptor"))
+            .expect("JSON");
     let files = value["secrets"]["files"].as_object_mut().expect("files");
     for (name, path) in files.iter_mut() {
         let content = std::fs::read_to_string(repo(&format!("deploy/v3/secrets/{name}")))

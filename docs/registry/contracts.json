@@ -2846,7 +2846,9 @@
       "source_indicator_bindings": [
         "vwap"
       ],
-      "precedence": [],
+      "precedence": [
+        "signal.vwap_rejection"
+      ],
       "source_version": "docs/registry/indicators.json@2026-12-17.2",
       "owner": "volume",
       "created_date": "2026-12-17",
@@ -2978,7 +2980,9 @@
       "source_indicator_bindings": [
         "vwap"
       ],
-      "precedence": [],
+      "precedence": [
+        "level.vwap_cross"
+      ],
       "source_version": "docs/registry/indicators.json@2026-12-17.2",
       "owner": "volume",
       "created_date": "2026-12-17",
@@ -3000,7 +3004,9 @@
       "source_indicator_bindings": [
         "vwap"
       ],
-      "precedence": [],
+      "precedence": [
+        "level.vwap_break"
+      ],
       "source_version": "docs/registry/indicators.json@2026-12-17.2",
       "owner": "volume",
       "created_date": "2026-12-17",

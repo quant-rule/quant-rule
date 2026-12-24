@@ -21,6 +21,7 @@ use serde::Deserialize;
 
 use crate::auth::mailer::{MailAttachment, MailMessage, sender_address};
 use crate::auth::routes::require_user;
+use crate::auth::store::EmailClaimOutcome;
 use crate::auth::{AuthState, CurrentUser, now_seconds, shifted};
 use crate::notify::evidence_json;
 use crate::report_attachments::{AttachmentPlan, SingleDocument, plan_single_document};
@@ -443,49 +444,43 @@ async fn send_plan(
     let (kind, subject) = document_email_key(document_kind, source_id, baseline_id);
     let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
     let since = shifted(now, -REPORT_RATE_WINDOW_SECONDS);
-    let recent = actor
-        .auth
-        .store
-        .count_recent_emails(
-            &actor.current.user.user_id,
-            kind,
-            &since,
-            Some(subject.as_str()),
-        )
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    if recent >= REPORT_EMAILS_PER_HOUR {
-        return Err(failure(
-            ErrorCode::ReportRateLimited,
-            format!("at most {REPORT_EMAILS_PER_HOUR} report emails per hour"),
-        ));
-    }
     let email_id = actor.auth.tokens.id();
     let now_text = shifted(now, 0);
     let stale_before = shifted(now, -600);
-    let claimed = actor
+    match actor
         .auth
         .store
-        .claim_email(
+        .claim_email_limited(
             &email_id,
             &actor.current.user.user_id,
             kind,
             &subject,
             &now_text,
             &stale_before,
+            &since,
+            REPORT_EMAILS_PER_HOUR,
         )
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    if !claimed {
-        return Ok(Json(ReportEmailReceipt {
-            sent: false,
-            recipient: actor.recipient.clone(),
-            email_id: None,
-            sent_at: None,
-            reason: Some("already_sent".to_owned()),
-            message_bytes: None,
-            attachments: Vec::new(),
-        }));
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+    {
+        EmailClaimOutcome::Claimed => {}
+        EmailClaimOutcome::AlreadyClaimed => {
+            return Ok(Json(ReportEmailReceipt {
+                sent: false,
+                recipient: actor.recipient.clone(),
+                email_id: None,
+                sent_at: None,
+                reason: Some("already_sent".to_owned()),
+                message_bytes: None,
+                attachments: Vec::new(),
+            }));
+        }
+        EmailClaimOutcome::RateLimited => {
+            return Err(failure(
+                ErrorCode::ReportRateLimited,
+                format!("at most {REPORT_EMAILS_PER_HOUR} report emails per hour"),
+            ));
+        }
     }
     let mailer = actor.auth.mailer.as_ref().ok_or_else(|| {
         failure(

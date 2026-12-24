@@ -211,6 +211,15 @@ fn validate_absolute_path(value: &str, field: &str) -> Result<(), Error> {
             "must be an absolute path, not the filesystem root, without whitespace",
         ));
     }
+    if !value.bytes().all(super::secrets::is_safe_path_byte)
+        || value.split('/').any(|part| part == "..")
+    {
+        return Err(rule(
+            "deploy.backup.path",
+            field,
+            "must contain only letters, digits, slash, dot, underscore, hyphen, and plus; no quotes or shell metacharacters",
+        ));
+    }
     Ok(())
 }
 

@@ -2,8 +2,8 @@
 //!
 //! It connects to Postgres and the object store, applies only the `simulation`
 //! migration ledger, and serves the ten research routes. It runs no queue
-//! consumer and no worker loop: the research plane is synchronous and
-//! interactive.
+//! consumer and no run worker; a background sweep retries pending mark-mirror
+//! deletions left by an erase.
 
 #![forbid(unsafe_code)]
 
@@ -50,11 +50,12 @@ async fn main() -> Result<(), RuntimeError> {
     metrics::start(&config, &metrics).await?;
     let mut health = HealthRegistry::named("simulation")
         .with_metrics(metrics.clone())
-        .with_shutdown(shutdown);
+        .with_shutdown(shutdown.clone());
     let opened = open_service_database(&config, &mut health).await?;
-    let store: Option<Arc<dyn SimulationStore>> = opened.map(|database| {
-        Arc::new(PgSimulationStore::new(database.pool().clone())) as Arc<dyn SimulationStore>
-    });
+    let pool = opened.as_ref().map(|database| database.pool().clone());
+    let store: Option<Arc<dyn SimulationStore>> = pool
+        .as_ref()
+        .map(|pool| Arc::new(PgSimulationStore::new(pool.clone())) as Arc<dyn SimulationStore>);
 
     let backend = Objects::open(&config).await?;
     let objects: Arc<dyn ObjectStore> = Arc::new(backend.clone());
@@ -62,6 +63,14 @@ async fn main() -> Result<(), RuntimeError> {
         let backend = backend.clone();
         async move { backend.check().await.map_err(|error| error.to_string()) }
     });
+    if let Some(pool) = pool {
+        let _sweep = quantrule_simulation_service::retention::spawn(
+            pool,
+            Arc::clone(&objects),
+            quantrule_simulation_service::retention::SWEEP_INTERVAL,
+            shutdown,
+        );
+    }
 
     let state = Arc::new(SimulationState::with_services(
         &config,

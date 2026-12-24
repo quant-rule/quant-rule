@@ -27,11 +27,11 @@
     {#if hint}<span class="stat-hint">{hint}</span>{/if}
   </button>
 {:else}
-  <button type="button" class="stat {tone}" title={hint} aria-label={`${label}: ${value}${hint ? ` — ${hint}` : ""}`}>
+  <div class="stat {tone}" title={hint}>
     <span class="stat-value">{value}</span>
     <span class="stat-label">{label}</span>
     {#if hint}<span class="stat-hint">{hint}</span>{/if}
-  </button>
+  </div>
 {/if}
 
 <style>

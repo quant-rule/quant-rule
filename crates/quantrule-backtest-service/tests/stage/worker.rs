@@ -74,11 +74,14 @@ async fn a_stage_succeeds_and_is_idempotent() {
     assert_eq!(messages.len(), 1);
     assert_eq!(fixture.queue.keys(), vec!["stage.computed".to_owned()]);
     let value: serde_json::Value = serde_json::from_slice(&messages[0]).expect("payload");
+    assert_eq!(value["v"], serde_json::json!(1));
+    assert_eq!(value["type"], serde_json::json!("stage.computed"));
+    assert_eq!(value["payload"], serde_json::json!({}));
     assert_eq!(
         value["stage_run_id"].as_str(),
         Some(fixture.stage_run_id.as_str())
     );
-    assert_eq!(value.as_object().map(serde_json::Map::len), Some(1));
+    assert_eq!(value.as_object().map(serde_json::Map::len), Some(4));
 
     // A second delivery does not execute the stage again; it only republishes
     // the notification to close a lost publish.
@@ -134,11 +137,14 @@ async fn an_executor_failure_records_the_error_and_publishes_the_failure() {
     let messages = fixture.queue.payloads("stage.failed");
     assert_eq!(messages.len(), 1);
     let value: serde_json::Value = serde_json::from_slice(&messages[0]).expect("payload");
+    assert_eq!(value["v"], serde_json::json!(1));
+    assert_eq!(value["type"], serde_json::json!("stage.failed"));
+    assert_eq!(value["payload"], serde_json::json!({}));
     assert_eq!(
         value["stage_run_id"].as_str(),
         Some(fixture.stage_run_id.as_str())
     );
-    assert_eq!(value.as_object().map(serde_json::Map::len), Some(1));
+    assert_eq!(value.as_object().map(serde_json::Map::len), Some(4));
 }
 
 #[tokio::test]

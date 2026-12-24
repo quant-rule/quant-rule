@@ -292,10 +292,10 @@
     tabs={HISTORY_KINDS}
     active={kind}
     onSelect={selectTab}
-    panel="history-kinds-panel"
+    panelPrefix="history"
   />
 
-  <div id="history-kinds-panel" class="stack" role="tabpanel" aria-labelledby={`tab-${kind}`}>
+  <div id={`history-${kind}`} class="stack" role="tabpanel" aria-labelledby={`tab-${kind}`}>
     {#if kind !== "stage"}
       <label class="row">
         <input

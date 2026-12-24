@@ -248,7 +248,7 @@ pub(super) async fn erase_object(
             return 0;
         }
     };
-    let referenced = match catalog.object_referenced(key.to_owned()).await {
+    let referenced = match guard.object_referenced(key.to_owned()).await {
         Ok(referenced) => referenced,
         Err(error) => {
             tracing::warn!(object_key = key, %error, "erased dataset kept an orphan object");

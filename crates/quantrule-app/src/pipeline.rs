@@ -226,6 +226,9 @@ pub fn apply_model_config_gates(config: &RunConfig, model: &mut MarketStateConfi
 pub fn model_config_for_run(config: &RunConfig) -> MarketStateConfig {
     let mut model = config.model;
     apply_model_config_gates(config, &mut model);
+    if let Ok(convention) = config.data.canonical_timestamp_convention() {
+        model.set_timestamp_convention(convention);
+    }
     model
 }
 

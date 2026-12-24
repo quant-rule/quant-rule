@@ -7,12 +7,25 @@
   import { navigate, recordId, route } from "./router.svelte";
   import { useRecordRoute } from "./recordRoute.svelte";
   import { clearSelection, select, stages } from "./stages.svelte";
+  import { nextTabIndex } from "./tabKeyboard";
 
   type WorkbenchTab = "data" | "model" | "strategy" | "portfolio";
   const TAB_IDS: readonly WorkbenchTab[] = ["data", "model", "strategy", "portfolio"];
   const initialTab = (route().query.get("tab") ?? "") as WorkbenchTab;
   let tab = $state<WorkbenchTab>(TAB_IDS.includes(initialTab) ? initialTab : "data");
   let stageId = $state("");
+  let tablist = $state<HTMLDivElement | null>(null);
+
+  function moveTab(event: KeyboardEvent, index: number): void {
+    const next = nextTabIndex(event.key, index, TAB_IDS.length);
+    if (next === null) return;
+    event.preventDefault();
+    const target = TAB_IDS[next];
+    if (target === undefined) return;
+    switchTab(target);
+    const buttons = tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    buttons?.[next]?.focus();
+  }
 
   async function openStage(explicit?: string): Promise<void> {
     const id = explicit ?? (stageId.trim() === "" ? recordId() : stageId.trim());
@@ -40,36 +53,56 @@
 
 <section class="stack">
   <div class="row"><h2>Diagnostics</h2><span class="spacer"></span><PanelGuide panel="workbench" /></div>
-  <div class="row" role="tablist" aria-label="Diagnostic stage tabs">
+  <div class="row" role="tablist" aria-label="Diagnostic stage tabs" bind:this={tablist}>
     <button
+      type="button"
       role="tab"
+      id="tab-data"
       aria-selected={tab === "data"}
+      aria-controls="workbench-data"
+      tabindex={tab === "data" ? 0 : -1}
       class:active={tab === "data"}
       onclick={() => switchTab("data")}
+      onkeydown={(event) => moveTab(event, 0)}
     >
       Data
     </button>
     <button
+      type="button"
       role="tab"
+      id="tab-model"
       aria-selected={tab === "model"}
+      aria-controls="workbench-model"
+      tabindex={tab === "model" ? 0 : -1}
       class:active={tab === "model"}
       onclick={() => switchTab("model")}
+      onkeydown={(event) => moveTab(event, 1)}
     >
       Model
     </button>
     <button
+      type="button"
       role="tab"
+      id="tab-strategy"
       aria-selected={tab === "strategy"}
+      aria-controls="workbench-strategy"
+      tabindex={tab === "strategy" ? 0 : -1}
       class:active={tab === "strategy"}
       onclick={() => switchTab("strategy")}
+      onkeydown={(event) => moveTab(event, 2)}
     >
       Strategy
     </button>
     <button
+      type="button"
       role="tab"
+      id="tab-portfolio"
       aria-selected={tab === "portfolio"}
+      aria-controls="workbench-portfolio"
+      tabindex={tab === "portfolio" ? 0 : -1}
       class:active={tab === "portfolio"}
       onclick={() => switchTab("portfolio")}
+      onkeydown={(event) => moveTab(event, 3)}
     >
       Portfolio
     </button>
@@ -96,15 +129,17 @@
     <button type="submit" disabled={stageId.trim() === ""}>Open stage</button>
   </form>
 
-  {#if tab === "data"}
-    <DatasetsPanel />
-  {:else if tab === "model"}
-    <ModelStagePanel />
-  {:else if tab === "strategy"}
-    <StrategyStagePanel />
-  {:else}
-    <PortfolioStagePanel />
-  {/if}
+  <div id={`workbench-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} class="tab-panel">
+    {#if tab === "data"}
+      <DatasetsPanel />
+    {:else if tab === "model"}
+      <ModelStagePanel />
+    {:else if tab === "strategy"}
+      <StrategyStagePanel />
+    {:else}
+      <PortfolioStagePanel />
+    {/if}
+  </div>
 </section>
 
 <style>
@@ -114,6 +149,11 @@
     background: var(--panel);
     border-color: var(--accent);
     color: var(--accent);
+  }
+
+  .tab-panel {
+    display: grid;
+    gap: 0.8rem;
   }
 
   .stage-pipeline {

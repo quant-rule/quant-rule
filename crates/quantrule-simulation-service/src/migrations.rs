@@ -31,6 +31,11 @@ pub fn available() -> Vec<Migration> {
             name: "simulation-identity",
             sql: include_str!("../migrations/0017_simulation_identity.sql"),
         },
+        Migration {
+            version: 18,
+            name: "simulation-retention-objects",
+            sql: include_str!("../migrations/0018_simulation_retention_objects.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -53,7 +58,7 @@ mod tests {
 
     fn an_empty_database_gets_the_migration() {
         let available = available();
-        assert_eq!(plan(&[], &available).expect("plan").len(), 4);
+        assert_eq!(plan(&[], &available).expect("plan").len(), 5);
     }
 
     #[test]
@@ -70,6 +75,23 @@ mod tests {
         let mut applied = vec![applied(&available()[0])];
         applied[0].checksum = "0000000000000000".to_owned();
         assert!(plan(&applied, &available()).is_err());
+    }
+
+    #[test]
+    fn the_retention_objects_migration_is_registered() {
+        let available = available();
+        let migration = available
+            .iter()
+            .find(|migration| migration.version == 18)
+            .expect("migration 18");
+        assert_eq!(migration.name, "simulation-retention-objects");
+        for column in ["object_keys", "objects_deleted_at"] {
+            assert!(
+                migration.sql.contains(column),
+                "migration 18 must add {column}"
+            );
+        }
+        assert!(migration.sql.contains("simulation.retention_events"));
     }
 
     #[test]

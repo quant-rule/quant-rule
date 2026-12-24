@@ -604,3 +604,136 @@ fn the_analysis_publishes_the_documented_metric_count_and_new_metrics() {
     let p95 = metric(&analysis, "trade_return_p95").value.expect("p95");
     assert!(p05 <= p50 && p50 <= p95);
 }
+
+#[test]
+fn explicit_unavailable_reasons_force_unavailable_metrics() {
+    let analysis = evaluate(&fixture());
+    for id in [
+        "var_95_daily",
+        "cvar_95_daily",
+        "var_99_daily",
+        "cvar_99_daily",
+    ] {
+        let row = metric(&analysis, id);
+        assert_eq!(row.status, "unavailable", "{id}");
+        assert_eq!(row.value, None, "{id}");
+        assert_eq!(row.reason, Some("insufficient_observations"), "{id}");
+    }
+}
+
+#[test]
+fn an_empty_run_publishes_all_metrics_including_observations_trades() {
+    let analysis = evaluate(&AnalysisInput::default());
+    assert_eq!(analysis.metrics.len(), 131);
+    let observations = metric(&analysis, "observations_trades");
+    assert_eq!(observations.status, "available");
+    assert_eq!(observations.value, Some(0.0));
+    assert_eq!(observations.observations, Some(0));
+}
+
+#[test]
+fn gross_loss_is_signed_and_profit_factor_uses_its_magnitude() {
+    let analysis = evaluate(&fixture());
+    assert_close(
+        metric(&analysis, "gross_loss").value.unwrap(),
+        -150.0,
+        "gross_loss",
+    );
+    assert_close(
+        metric(&analysis, "profit_factor").value.unwrap(),
+        2.0,
+        "profit_factor",
+    );
+}
+
+#[test]
+fn cost_share_uses_winning_trade_gross_profit() {
+    let mut input = fixture();
+    input.costs.gross_pnl = -100.0;
+    let analysis = evaluate(&input);
+    let share = metric(&analysis, "cost_share_of_gross_profit");
+    assert_eq!(share.status, "available");
+    assert_close(share.value.unwrap(), 10.0 / 300.0, "cost_share");
+}
+
+#[test]
+fn an_unrecovered_drawdown_publishes_a_distinct_reason() {
+    let mut input = AnalysisInput {
+        equity: vec![
+            EquityPoint {
+                date: 1_699_920_000,
+                equity: 10_000.0,
+                peak_equity: 10_000.0,
+                drawdown: 0.0,
+                position_value: 0.0,
+            },
+            EquityPoint {
+                date: 1_700_006_400,
+                equity: 9_000.0,
+                peak_equity: 10_000.0,
+                drawdown: 0.1,
+                position_value: 0.0,
+            },
+        ],
+        ..AnalysisInput::default()
+    };
+    let analysis = evaluate(&input);
+    let recovery = metric(&analysis, "max_drawdown_recovery_days");
+    assert_eq!(recovery.status, "unavailable");
+    assert_eq!(recovery.value, None);
+    assert_eq!(recovery.reason, Some("not_recovered"));
+
+    input.equity.push(EquityPoint {
+        date: 1_700_092_800,
+        equity: 10_001.0,
+        peak_equity: 10_001.0,
+        drawdown: 0.0,
+        position_value: 0.0,
+    });
+    let recovered = evaluate(&input);
+    let recovery = metric(&recovered, "max_drawdown_recovery_days");
+    assert_eq!(recovery.status, "available");
+    assert_close(recovery.value.unwrap(), 1.0, "recovery days");
+}
+
+fn equity_point(date: i64, equity: f64) -> EquityPoint {
+    EquityPoint {
+        date,
+        equity,
+        peak_equity: equity,
+        drawdown: 0.0,
+        position_value: 0.0,
+    }
+}
+
+#[test]
+fn weekly_returns_do_not_span_missing_utc_weeks() {
+    const WEEK: i64 = 604_800;
+    let base = 10 * WEEK;
+    let input = AnalysisInput {
+        equity: vec![
+            equity_point(base, 10_000.0),
+            equity_point(base + WEEK, 11_000.0),
+            equity_point(base + 3 * WEEK, 13_200.0),
+        ],
+        ..AnalysisInput::default()
+    };
+    let analysis = evaluate(&input);
+    let mean = metric(&analysis, "weekly_return_mean");
+    assert_eq!(mean.status, "available");
+    assert_eq!(mean.observations, Some(1));
+    assert_close(mean.value.unwrap(), 0.10, "weekly_return_mean");
+
+    let gap = AnalysisInput {
+        equity: vec![
+            equity_point(base, 10_000.0),
+            equity_point(base + 2 * WEEK, 11_000.0),
+        ],
+        ..AnalysisInput::default()
+    };
+    let analysis = evaluate(&gap);
+    let mean = metric(&analysis, "weekly_return_mean");
+    assert_eq!(mean.status, "unavailable");
+    assert_eq!(mean.value, None);
+    assert_eq!(mean.reason, Some("no_weekly_returns"));
+}

@@ -15,6 +15,7 @@ use std::time::Duration;
 
 use quantrule_api::RunId;
 use quantrule_runtime::adapters::{BoxFuture, Queue};
+use quantrule_runtime::queue;
 
 use crate::leader::Leadership;
 use crate::runs::{NotificationKind, RunNotification};
@@ -163,7 +164,7 @@ pub async fn drain(
         match queue
             .publish(
                 notification.kind.routing_key(),
-                payload(&notification.run_id),
+                payload(notification.kind.routing_key(), &notification.run_id),
             )
             .await
         {
@@ -185,12 +186,14 @@ pub async fn drain(
     Ok(report)
 }
 
-/// The wire payload of every run message: the run id and nothing else.
+/// The wire payload of every run message: the `quantrule.queue/v1` envelope
+/// carrying only the run id.
 #[must_use]
-pub fn payload(run_id: &RunId) -> Vec<u8> {
-    serde_json::json!({ "run_id": run_id.to_string() })
-        .to_string()
-        .into_bytes()
+pub fn payload(message_type: &str, run_id: &RunId) -> Vec<u8> {
+    queue::encode(
+        message_type,
+        serde_json::json!({ "run_id": run_id.to_string() }),
+    )
 }
 
 /// Run one reconcile-then-drain pass now, and repeat it on the interval.
@@ -405,11 +408,19 @@ mod tests {
         assert_eq!(messages.len(), 1);
         assert_eq!(messages[0].0, "run.requested");
         let body: serde_json::Value = serde_json::from_slice(&messages[0].1).expect("payload");
+        assert_eq!(body["v"], serde_json::json!(1));
+        assert_eq!(body["type"], serde_json::json!("run.requested"));
+        assert_eq!(body["payload"], serde_json::json!({}));
         assert_eq!(
             body["run_id"].as_str(),
             Some(submitted.record().run_id.to_string().as_str())
         );
-        assert_eq!(body.as_object().map(serde_json::Map::len), Some(1));
+        assert_eq!(body.as_object().map(serde_json::Map::len), Some(4));
+        let decoded = queue::decode_for("run.requested", &messages[0].1).expect("envelope");
+        assert_eq!(
+            decoded.field_str("run_id"),
+            Some(submitted.record().run_id.to_string().as_str())
+        );
 
         let report = drain(&store, &queue, DRAIN_LIMIT).await.expect("drain");
         assert_eq!(report.published, 0);
