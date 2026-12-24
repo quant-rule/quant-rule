@@ -187,6 +187,41 @@ test("a checked run opens with the stored check without rerunning", async ({ pag
   expect(server.checkCalls).toBe(0);
 });
 
+test("the check panel formats mean net as a percentage without an R label", async ({
+  page,
+}) => {
+  const run = seededRun("checked");
+  const server = await installServer(page, run);
+  const side = CHECK.sides[0]!;
+  server.check = {
+    ...CHECK,
+    mean_net: 0.01,
+    control_mean_net: -0.005,
+    sides: [
+      {
+        ...side,
+        filtered: { ...side.filtered, mean_net: 0.01 },
+        control: { ...side.control, mean_net: -0.005 },
+      },
+    ],
+  };
+  await openRun(page, run);
+
+  const table = page.getByTestId("sim-check-table");
+  await expect(table).toContainText("Mean net");
+  await expect(table).toContainText("Control mean");
+  await expect(table).not.toContainText("(R)");
+  await expect(table.locator('[data-field="mean_net"]')).toHaveText("1.00%");
+  await expect(table.locator('[data-field="control_mean_net"]')).toHaveText("-0.50%");
+
+  const sidePanel = page.getByTestId("sim-check-side-long");
+  await expect(sidePanel).toContainText("Filtered mean");
+  await expect(sidePanel).toContainText("Control mean");
+  await expect(sidePanel).not.toContainText("(R)");
+  await expect(sidePanel.locator('[data-field="filtered.mean_net"]')).toHaveText("1.00%");
+  await expect(sidePanel.locator('[data-field="control.mean_net"]')).toHaveText("-0.50%");
+});
+
 test("an underpowered check is not rendered as failed", async ({ page }) => {
   const run = seededRun("checked");
   const server = await installServer(page, run);

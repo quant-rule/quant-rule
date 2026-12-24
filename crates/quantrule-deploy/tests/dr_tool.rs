@@ -210,6 +210,91 @@ dr_scratch_prepare
 }
 
 #[test]
+fn scratch_pgbackrest_info_and_restore_attach_to_the_repository_network() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let directory =
+        std::env::temp_dir().join(format!("qr-dr-scratch-network-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&directory);
+    let render = directory.join("render");
+    let work = directory.join("work");
+    let bin = directory.join("bin");
+    let log = directory.join("docker.log");
+    for path in [render.join("secrets"), work.join("pgdata"), bin.clone()] {
+        std::fs::create_dir_all(path).expect("tree");
+    }
+    for name in [
+        "pgbackrest_cipher_pass",
+        "pgbackrest_s3_access_key",
+        "pgbackrest_s3_secret_key",
+    ] {
+        std::fs::write(render.join("secrets").join(name), "fixture-value\n").expect("secret");
+    }
+    std::fs::write(render.join("pgbackrest-infra-1.conf"), "conf\n").expect("config");
+    let docker = bin.join("docker");
+    std::fs::write(
+        &docker,
+        "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"$FAKE_DOCKER_LOG\"\nexit 0\n",
+    )
+    .expect("fake docker");
+    std::fs::set_permissions(&docker, std::fs::Permissions::from_mode(0o755))
+        .expect("fake docker mode");
+    let script = r#"
+set -euo pipefail
+dr_now_epoch() { echo 1; }
+dr_elapsed() { echo 0; }
+dr_fact_num() { :; }
+dr_fact() { :; }
+dr_die() { echo "die: $*" >&2; exit 2; }
+dr_unverified() { echo "unverified: $*" >&2; exit 1; }
+dr_say() { :; }
+source "$1"
+DR_MODE=scratch
+DR_OVERLAY=quantrule
+DR_NODE=infra-1
+DR_RENDER=$2
+DR_WORK=$3
+DR_REPO_KIND=s3
+DR_REPO_CA=
+DR_PATRONI_IMAGE=patroni@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+DR_TARGET_TYPE=time
+DR_TARGET_TIME=2026-11-24T02:00:00Z
+dr_pgbackrest_run "$DR_WORK/pgbackrest.env" info --output=json
+dr_restore_pgdata "$3/pgdata" scratch
+"#;
+    let path = format!(
+        "{}:{}",
+        bin.display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
+    let output = Command::new("bash")
+        .arg("-c")
+        .arg(script)
+        .arg("dr-scratch-network-test")
+        .arg(repo("deploy/v3/dr/target.sh"))
+        .arg(&render)
+        .arg(&work)
+        .env("PATH", path)
+        .env("FAKE_DOCKER_LOG", &log)
+        .output()
+        .expect("run scratch pgBackRest helpers");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let logged = std::fs::read_to_string(&log).expect("docker log");
+    let lines: Vec<&str> = logged.lines().collect();
+    assert_eq!(lines.len(), 2, "{logged}");
+    for line in &lines {
+        assert!(line.contains("--network quantrule"), "{line}");
+    }
+    assert!(lines[0].contains("info"), "{logged}");
+    assert!(lines[1].contains("restore"), "{logged}");
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
 fn an_unknown_target_is_refused() {
     let output = Command::new(tool())
         .args(["--target", "production"])

@@ -177,11 +177,9 @@ pub fn pairs(marks: &[Mark]) -> Vec<Pair> {
         let mut exits = exits;
         exits.sort_by_key(|row| row.bar);
         let entry = entries[0];
-        let exit = exits
-            .iter()
-            .copied()
-            .find(|row| row.bar >= entry.bar)
-            .unwrap_or(exits[0]);
+        let Some(exit) = exits.iter().copied().find(|row| row.bar >= entry.bar) else {
+            continue;
+        };
         pairs.push(Pair {
             chart: chart.clone(),
             side: entry.side,
@@ -614,6 +612,31 @@ mod tests {
         assert_eq!(pairs.len(), 1);
         let stats = trade_stats(&bundle(), &pairs[0]).expect("stats");
         assert!((stats.return_pct.expect("return") - 0.01).abs() < 1e-12);
+    }
+
+    #[test]
+    fn an_exit_before_the_entry_does_not_form_a_pair() {
+        let marks = vec![
+            Mark {
+                chart: "sim-w001.png".to_owned(),
+                bar: 5,
+                marked_time_utc: "2018-01-01T01:15:00Z".to_owned(),
+                action: MarkAction::Entry,
+                quality: MarkQuality::Good,
+                side: Side::Long,
+                note: String::new(),
+            },
+            Mark {
+                chart: "sim-w001.png".to_owned(),
+                bar: 1,
+                marked_time_utc: "2018-01-01T00:15:00Z".to_owned(),
+                action: MarkAction::Exit,
+                quality: MarkQuality::Good,
+                side: Side::Long,
+                note: String::new(),
+            },
+        ];
+        assert!(pairs(&marks).is_empty());
     }
 
     #[test]

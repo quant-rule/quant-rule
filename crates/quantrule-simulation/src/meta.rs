@@ -32,8 +32,15 @@ pub const CHECK_HORIZON: usize = 20;
 pub const MAX_META_HORIZON_BARS: usize = 10_000;
 /// The round-trip cost proxy, in basis points.
 pub const COST_BPS: f64 = 6.0;
-/// How far a mark may sit from a bar timestamp, in seconds.
-pub const MAX_NEAREST_SECONDS: i64 = 450;
+
+/// The largest distance a mark may sit from a bar timestamp, in seconds.
+///
+/// The tolerance is half the bundle timeframe, so a 15-minute bundle keeps its
+/// historical 450-second window while shorter and longer timeframes scale.
+#[must_use]
+pub fn nearest_tolerance(timeframe_secs: u64) -> i64 {
+    i64::try_from(timeframe_secs / 2).unwrap_or(i64::MAX)
+}
 
 /// Why a meta result cannot be produced.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -237,9 +244,12 @@ impl Config {
     ///
     /// # Errors
     ///
-    /// Returns [`MetaError::InvalidSpec`] when the horizon is above the
-    /// documented maximum.
+    /// Returns [`MetaError::InvalidSpec`] when the horizon is zero or above
+    /// the documented maximum.
     pub fn validate(&self) -> Result<(), MetaError> {
+        if self.horizon == 0 {
+            return Err(MetaError::InvalidSpec("horizon must be positive"));
+        }
         if self.horizon > MAX_META_HORIZON_BARS {
             return Err(MetaError::InvalidSpec(
                 "horizon is above the documented maximum",
@@ -258,6 +268,7 @@ impl Config {
 pub fn label_marks(bundle: &Bundle, marks: &[Mark], horizon: usize) -> (Vec<Row>, usize) {
     let mut rows = Vec::new();
     let mut unmatched = 0;
+    let tolerance = nearest_tolerance(bundle.timeframe_secs);
     for mark in marks {
         if mark.action != MarkAction::Entry {
             continue;
@@ -266,7 +277,7 @@ pub fn label_marks(bundle: &Bundle, marks: &[Mark], horizon: usize) -> (Vec<Row>
             unmatched += 1;
             continue;
         };
-        let Some(index) = nearest_bar(&bundle.bars, moment, MAX_NEAREST_SECONDS) else {
+        let Some(index) = nearest_bar(&bundle.bars, moment, tolerance) else {
             unmatched += 1;
             continue;
         };

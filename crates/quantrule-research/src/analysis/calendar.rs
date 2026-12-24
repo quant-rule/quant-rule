@@ -119,15 +119,24 @@ fn civil_from_days(days: i64) -> (i32, u32, u32) {
 }
 
 /// Weekly returns from the last published equity point of each UTC week.
+///
+/// Only consecutive UTC weeks produce a return; a missing week is a gap, not
+/// a return spanning the gap.
 pub(super) fn weekly_returns(equity: &[EquityPoint]) -> Vec<f64> {
     let mut weeks: BTreeMap<i64, f64> = BTreeMap::new();
     for point in equity {
         weeks.insert(point.date.div_euclid(604_800), point.equity);
     }
-    weeks
-        .values()
-        .collect::<Vec<_>>()
-        .windows(2)
-        .filter_map(|window| (window[0] > &0.0).then_some(window[1] / window[0] - 1.0))
-        .collect()
+    let mut returns = Vec::new();
+    let mut previous: Option<(i64, f64)> = None;
+    for (&week, &equity) in &weeks {
+        if let Some((prior_week, prior_equity)) = previous
+            && week == prior_week + 1
+            && prior_equity > 0.0
+        {
+            returns.push(equity / prior_equity - 1.0);
+        }
+        previous = Some((week, equity));
+    }
+    returns
 }

@@ -48,11 +48,13 @@ impl AdxSeries {
     /// The first true range and directional movement are at bar 1. The seed uses
     /// bars `1..=period`, so DI and DX first appear at bar `period`. ADX needs
     /// `period` DX values and first appears at bar `2 * period - 1`. A period of
-    /// zero, or a series shorter than `2 * period`, returns all-null series.
+    /// zero, or a series of at most `period` bars, returns all-null series;
+    /// shorter series between `period + 1` and `2 * period - 1` still publish
+    /// their causal DI values while ADX remains null.
     #[must_use]
     pub fn compute(candles: &[Candle], period: usize) -> Self {
         let len = candles.len();
-        if period == 0 || len < period.saturating_mul(2) {
+        if period == 0 || len <= period {
             return Self::empty(len);
         }
 
@@ -361,6 +363,59 @@ mod tests {
         assert!(series.adx.get(27).is_some());
         assert_eq!(series.di_plus.get(13), None);
         assert!(series.di_plus.get(14).is_some());
+    }
+
+    #[test]
+    fn di_starts_at_period_and_adx_waits_for_twice_period() {
+        let candles = vec![
+            candle(0, 10.0, 10.0, 10.0, 10.0),
+            candle(1, 10.0, 12.0, 10.0, 11.0),
+            candle(2, 11.0, 13.0, 11.0, 12.0),
+            candle(3, 12.0, 14.0, 12.0, 13.0),
+            candle(4, 13.0, 15.0, 13.0, 14.0),
+        ];
+        let series = AdxSeries::compute(&candles, 2);
+
+        assert_eq!(series.di_plus.get(1), None);
+        assert_eq!(series.di_plus.get(2), Some(75.0));
+        assert_eq!(series.di_minus.get(2), Some(0.0));
+        assert_eq!(series.adx.get(2), None);
+        assert_eq!(series.adx.get(3), Some(100.0));
+
+        for length in [3_usize, 4, 5] {
+            let prefix = AdxSeries::compute(&candles[..length], 2);
+            assert_eq!(prefix.di_plus.get(2), series.di_plus.get(2), "{length}");
+            assert_eq!(prefix.di_minus.get(2), series.di_minus.get(2), "{length}");
+            for bar in 0..length {
+                assert_eq!(prefix.adx.get(bar), series.adx.get(bar), "{length}/{bar}");
+            }
+        }
+
+        let short = AdxSeries::compute(&candles[..3], 2);
+        assert_eq!(short.adx.get(2), None);
+        assert_eq!(short.di_plus.get(2), Some(75.0));
+        assert_eq!(short.di_minus.get(2), Some(0.0));
+    }
+
+    #[test]
+    fn a_short_series_still_publishes_di() {
+        let candles = trend(15, 1.0);
+        let series = AdxSeries::compute(&candles, 14);
+        assert_eq!(series.di_plus.get(13), None);
+        assert!(series.di_plus.get(14).is_some());
+        assert!(series.di_minus.get(14).is_some());
+        assert!(series.adx.get(14).is_none());
+
+        let longer = trend(28, 1.0);
+        let full = AdxSeries::compute(&longer, 14);
+        let prefix = AdxSeries::compute(&longer[..15], 14);
+        for bar in 0..15 {
+            assert_eq!(full.di_plus.get(bar), prefix.di_plus.get(bar), "{bar}");
+            assert_eq!(full.di_minus.get(bar), prefix.di_minus.get(bar), "{bar}");
+            assert_eq!(full.adx.get(bar), prefix.adx.get(bar), "{bar}");
+        }
+        assert!(full.adx.get(26).is_none());
+        assert!(full.adx.get(27).is_some());
     }
 
     #[test]

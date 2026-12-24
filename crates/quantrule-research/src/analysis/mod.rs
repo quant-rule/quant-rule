@@ -274,16 +274,20 @@ impl Builder {
         reason: Option<&'static str>,
         observations: Option<u64>,
     ) {
-        let (status, reason) = match (value, reason) {
-            (Some(value), _) if value.is_finite() => ("available", None),
-            (Some(_), _) => ("unavailable", Some("non_finite")),
-            (None, Some(reason)) => ("unavailable", Some(reason)),
-            (None, None) => ("unavailable", Some("missing_measurement")),
+        let (status, value, reason) = match reason {
+            Some(reason) => ("unavailable", None, Some(reason)),
+            None => match value {
+                Some(value) if value.is_finite() => {
+                    ("available", Some(normalize_zero(value)), None)
+                }
+                Some(_) => ("unavailable", None, Some("non_finite")),
+                None => ("unavailable", None, Some("missing_measurement")),
+            },
         };
         self.metrics.push(Metric {
             id,
             section,
-            value: value.filter(|value| value.is_finite()).map(normalize_zero),
+            value,
             unit,
             direction,
             source,

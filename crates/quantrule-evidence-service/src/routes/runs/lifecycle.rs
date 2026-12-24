@@ -364,10 +364,10 @@ pub(crate) async fn cancel_run(
             // The run row is authoritative; the message is an observation for
             // the worker's queue. A publish failure must not undo the cancel.
             if let Some(queue) = state.queue.as_ref() {
-                let payload = serde_json::to_vec(&serde_json::json!({
-                    "run_id": record.run_id.to_string(),
-                }))
-                .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+                let payload = quantrule_runtime::queue::encode(
+                    ROUTING_CANCELLED,
+                    serde_json::json!({ "run_id": record.run_id.to_string() }),
+                );
                 if let Err(error) = queue.publish(ROUTING_CANCELLED, payload).await {
                     tracing::warn!(run_id = %record.run_id, %error, "cancel message was not published");
                 }

@@ -112,6 +112,11 @@ test("inspects candles, timeframes, and events", async ({ page }) => {
     "data-value",
     "1704067200",
   );
+  const candleTile = candles.locator(".stat", { hasText: "Candles" });
+  await expect(candleTile).toHaveJSProperty("tagName", "DIV");
+  await expect(candleTile).not.toHaveAttribute("role", "button");
+  await expect(candleTile).not.toHaveAttribute("tabindex");
+  await expect(candles.getByRole("button", { name: /^Candles:/ })).toHaveCount(0);
 
   await page.getByLabel("Inspection").selectOption("timeframes");
   await page.locator("form.controls").getByRole("button", { name: "Inspect" }).click();

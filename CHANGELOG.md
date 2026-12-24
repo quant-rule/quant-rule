@@ -18,6 +18,26 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Added
+
+- Shared `quantrule.queue/v1` envelope encode/decode helpers; `route.not_found` in the client contract and regenerated client artifacts; independent model golden-policy, scoped-artifact, timestamp-convention, and regression tests; new architecture reference documents split from the HTTP API and command-surface contracts.
+
+### Changed
+
+- Model contracts: DI short-series availability/causality, `volume_per_range` and `obv_slope` availability, MACD zero-cross warm-up, high-activity ATR/tolerance handling, explicit VWAP event precedence, scoped event ownership/dependency closure, Close timestamp convention in spec/sessions, and safe session configuration.
+- Strategy, execution, research, and simulation contracts: context measurement availability, intrabar excursion boundaries, research availability and split/cost validation, metric definitions, simulation check/meta/chart/review behavior, and the full-run reference digests with recorded cause.
+- Clients and docs: masthead sign-out failure handling, auth recovery with malformed local profiles, URL-backed profile tabs and ARIA/keyboard tabs, non-interactive stat tiles, shared exposure/percent formatting, corrected GUI/template/crate/command/baseline docs, and current full-run reference values.
+
+### Fixed
+
+- Evidence stages now delete/expire only the requesting profile's submission, require owner cancellation, and persist stage lease epochs; simulation erase records durable object-key tombstones with a sweep; gateway email caps are atomic; data guard reads use the transaction connection; runtime private temp directories are randomized.
+- Deploy and tooling safety: fixture secrets rejected in release validation with explicit lab opt-in, database URL host binding, scratch DR pgBackRest network attachment, safe `pki.sh --force`, Podman-compatible `remote.sh`, percent-encoded secret URLs, explicit `lab.sh --confirm`, and safe remote argument quoting.
+- Governance checks cover stale root command counts, architecture doc lengths, crate inventories, workflow template index/registry, Python-guard root Compose/data coverage, and registry event ownership.
+
+### Security
+
+- Release mode rejects checked-in fixture credentials unless the explicit lab/test opt-in is set; destructive PKI rotation and lab provisioning require validated destinations/explicit confirmation; remote descriptor values are restricted and quoted; PDF document identity headers are forwarded through the gateway for verified exports.
+
 ## [2.5.2] - 2026-12-23
 
 ### Fixed

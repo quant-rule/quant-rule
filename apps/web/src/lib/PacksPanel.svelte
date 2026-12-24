@@ -41,11 +41,28 @@
   import SignalInputs from "./SignalInputs.svelte";
   import SignalList from "./SignalList.svelte";
   import SignalPreview from "./SignalPreview.svelte";
+  import { nextTabIndex } from "./tabKeyboard";
 
+  const ARTIFACT_TABS: readonly { id: Tab; label: string }[] = [
+    { id: "packs", label: "Packs" },
+    { id: "signals", label: "Signals" },
+  ];
   const downloads = new PanelDownloadState();
   const packPanel = new PackPanelController(downloads);
   const signalPanel = new SignalPanelController(downloads);
   let tab = $state<Tab>("packs");
+  let tablist = $state<HTMLDivElement | null>(null);
+
+  function moveTab(event: KeyboardEvent, index: number): void {
+    const next = nextTabIndex(event.key, index, ARTIFACT_TABS.length);
+    if (next === null) return;
+    event.preventDefault();
+    const target = ARTIFACT_TABS[next];
+    if (target === undefined) return;
+    tab = target.id;
+    const buttons = tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    buttons?.[next]?.focus();
+  }
 
   const routeState = useRecordRoute("packs", (id) => void selectPack(id));
 
@@ -79,25 +96,25 @@
     <span class="badge">signals are computed alpha · not evidence</span>
   </div>
 
-  <div class="row" role="tablist" aria-label="Research artifact tabs">
-    <button
-      role="tab"
-      aria-selected={tab === "packs"}
-      class:active={tab === "packs"}
-      onclick={() => (tab = "packs")}
-    >
-      Packs
-    </button>
-    <button
-      role="tab"
-      aria-selected={tab === "signals"}
-      class:active={tab === "signals"}
-      onclick={() => (tab = "signals")}
-    >
-      Signals
-    </button>
+  <div class="row" role="tablist" aria-label="Research artifact tabs" bind:this={tablist}>
+    {#each ARTIFACT_TABS as item, index (item.id)}
+      <button
+        type="button"
+        role="tab"
+        id={`tab-${item.id}`}
+        aria-selected={tab === item.id}
+        aria-controls={`packs-${item.id}`}
+        tabindex={tab === item.id ? 0 : -1}
+        class:active={tab === item.id}
+        onclick={() => (tab = item.id)}
+        onkeydown={(event) => moveTab(event, index)}
+      >
+        {item.label}
+      </button>
+    {/each}
   </div>
 
+  <div id={`packs-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} class="stack">
   {#if tab === "packs"}
     <p class="muted small">
       A pack is an immutable definition. Freeze is a human decision backed by a
@@ -400,6 +417,7 @@
       </div>
     {/if}
   {/if}
+  </div>
 </section>
 
 <ConfirmDialog
@@ -448,6 +466,11 @@
     gap: var(--space-3);
   }
 
+  button.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
   .link {
     background: transparent;
     border: none;
@@ -455,10 +478,5 @@
     color: var(--accent);
     font-family: var(--mono);
     cursor: pointer;
-  }
-
-  button.active {
-    border-color: var(--accent);
-    color: var(--accent);
   }
 </style>

@@ -10,7 +10,9 @@ use quantrule_gateway::adapters::postgres::auth::PgAuthStore;
 use quantrule_gateway::auth::model::{
     LoginRecord, MAX_EMAIL_ATTEMPTS, MAX_LOGIN_ATTEMPTS, SessionRecord, UserRecord,
 };
-use quantrule_gateway::auth::store::{AuthStore, LoginRequestOutcome, MemoryAuthStore};
+use quantrule_gateway::auth::store::{
+    AuthStore, EmailClaimOutcome, LoginRequestOutcome, MemoryAuthStore,
+};
 use quantrule_gateway::auth::token::hash_secret;
 use quantrule_runtime::adapters::postgres::{
     PgDatabase, apply_migrations_in as apply_postgres_migrations,
@@ -263,6 +265,46 @@ async fn conformance(store: &dyn AuthStore) {
             .await
             .expect("the excluded email count"),
         0
+    );
+
+    for (index, expected) in [
+        (0, EmailClaimOutcome::Claimed),
+        (1, EmailClaimOutcome::Claimed),
+        (2, EmailClaimOutcome::RateLimited),
+    ] {
+        assert_eq!(
+            store
+                .claim_email_limited(
+                    &format!("auth-conformance-report-{index}"),
+                    USER_ID,
+                    "report",
+                    &format!("auth-report-{index}"),
+                    "2030-01-01T00:30:00Z",
+                    "2030-01-01T00:00:00Z",
+                    "2029-01-01T00:00:00Z",
+                    2,
+                )
+                .await
+                .expect("the capped claim"),
+            expected,
+            "capped claim {index}"
+        );
+    }
+    assert_eq!(
+        store
+            .claim_email_limited(
+                "auth-conformance-report-0-again",
+                USER_ID,
+                "report",
+                "auth-report-0",
+                "2030-01-01T00:31:00Z",
+                "2030-01-01T00:00:00Z",
+                "2029-01-01T00:00:00Z",
+                2,
+            )
+            .await
+            .expect("the duplicate capped claim"),
+        EmailClaimOutcome::AlreadyClaimed
     );
 
     store

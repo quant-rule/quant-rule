@@ -49,12 +49,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             .collect();
         paths.sort();
         for path in paths {
-            let cap = match path.file_name().and_then(|name| name.to_str()) {
-                Some("command-surface.md") => 330,
-                Some("http-api.md") => 230,
-                _ => DEFAULT_ARCHITECTURE,
-            };
-            targets.push((path, cap));
+            targets.push((path, DEFAULT_ARCHITECTURE));
         }
     }
     for (kind, cap) in [("config", REFERENCE_CAP), ("model", REFERENCE_CAP)] {
@@ -215,6 +210,23 @@ mod tests {
         assert_eq!(diagnostics.len(), 1);
         assert!(diagnostics[0].message.contains("cap 170"));
         fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn the_former_reference_overrides_no_longer_apply_to_architecture_docs() {
+        for name in ["http-api.md", "command-surface.md"] {
+            let root = root(&format!("override-{name}"));
+            fs::create_dir_all(root.join("docs/architecture")).expect("tree");
+            fs::write(
+                root.join("docs/architecture").join(name),
+                "line\n".repeat(DEFAULT_ARCHITECTURE + 1),
+            )
+            .expect("fixture");
+            let diagnostics = check(&root);
+            assert_eq!(diagnostics.len(), 1, "{name}: {diagnostics:?}");
+            assert!(diagnostics[0].message.contains("cap 170"), "{name}");
+            fs::remove_dir_all(&root).expect("cleanup");
+        }
     }
 
     #[test]

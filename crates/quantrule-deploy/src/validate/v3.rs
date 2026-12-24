@@ -226,6 +226,28 @@ pub fn validate_release(descriptor: &Descriptor) -> Result<(), Error> {
     Ok(())
 }
 
+/// Refuse fixture digests and public fixture credentials in release mode.
+///
+/// The disposable lab/test opt-in is explicit and separate from release mode;
+/// it skips only the fixture-credential denylist, never the image or cipher
+/// rules.
+///
+/// # Errors
+///
+/// Returns the same [`Error::Rule`] as [`validate_release`] and
+/// [`validate_files`], or `deploy.secret.fixture` for a checked-in credential.
+pub fn validate_release_files(
+    descriptor: &Descriptor,
+    allow_fixture_secrets: bool,
+) -> Result<(), Error> {
+    validate_release(descriptor)?;
+    let files = load_files(descriptor)?;
+    if !allow_fixture_secrets {
+        secrets::validate_release_values(&files.secrets)?;
+    }
+    Ok(())
+}
+
 fn fixture_reason(digest: &str) -> Option<&'static str> {
     FIXTURE_IMAGE_DIGESTS
         .iter()
@@ -306,6 +328,15 @@ fn validate_image(pin: &ImagePin, prefix: &str) -> Result<(), Error> {
             "deploy.image.reference",
             format!("{prefix}.reference"),
             "must name a registry/repository path, not a bare image name",
+        ));
+    }
+    if !pin.reference.bytes().all(|byte| {
+        byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'/' | b':' | b'@' | b'-')
+    }) {
+        return Err(rule(
+            "deploy.image.reference",
+            format!("{prefix}.reference"),
+            "must contain only letters, digits, dot, underscore, slash, colon, at-sign, and hyphen",
         ));
     }
     validate_digest(&format!("{prefix}.digest"), &pin.digest)

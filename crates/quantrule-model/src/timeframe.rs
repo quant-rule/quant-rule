@@ -172,7 +172,7 @@ fn di_reason(
     if value.is_some() || !config.adx_active {
         return None;
     }
-    if config.adx == 0 || candles.len() < 2 * config.adx || bar < config.adx {
+    if config.adx == 0 || candles.len() <= config.adx || bar < config.adx {
         Some(UnavailableReason::InsufficientBars)
     } else {
         Some(UnavailableReason::InvalidDenominator)
@@ -258,6 +258,7 @@ pub struct ModelBar {
 #[derive(Debug, Clone, PartialEq)]
 pub struct TimeframeModel {
     timeframe_secs: u64,
+    timestamp_convention: quantrule_data::TimestampConvention,
     candles: Vec<Candle>,
     open_times: Vec<i64>,
     readings: Readings,
@@ -308,6 +309,12 @@ impl TimeframeModel {
     #[must_use]
     pub const fn timeframe_secs(&self) -> u64 {
         self.timeframe_secs
+    }
+
+    /// The declared candle timestamp convention of the model run.
+    #[must_use]
+    pub const fn timestamp_convention(&self) -> quantrule_data::TimestampConvention {
+        self.timestamp_convention
     }
 
     /// The number of closed bars.
@@ -393,7 +400,10 @@ impl TimeframeModel {
         self.progression.legs()
     }
 
-    /// The bar open times, for the as-of search.
+    /// The raw candle timestamps, in bar order, for the as-of search.
+    ///
+    /// Their meaning is declared by [`Self::timestamp_convention`]: bar start
+    /// under the open convention and bar end under the close convention.
     #[must_use]
     pub fn open_times(&self) -> &[i64] {
         &self.open_times
@@ -700,6 +710,74 @@ mod scoped;
 #[cfg(test)]
 mod tests {
     use super::{rvol_regime_code, structure_state_code, volatility_state_code};
+    use crate::input::{MarketStateConfig, TimeframeInput};
+    use crate::kernel::UnavailableReason;
+    use quantrule_data::Candle;
+
+    fn model_candles(len: usize, flat: bool) -> Vec<Candle> {
+        (0..len)
+            .map(|index| {
+                let close = if flat { 100.0 } else { 100.0 + index as f64 };
+                let (high, low) = if flat {
+                    (close, close)
+                } else {
+                    (close + 0.5, close - 0.5)
+                };
+                Candle::new(
+                    index as u64,
+                    index as i64 * 3_600,
+                    close,
+                    high,
+                    low,
+                    close,
+                    Some(1.0),
+                )
+                .expect("the test candle is valid")
+            })
+            .collect()
+    }
+
+    #[test]
+    fn di_reason_uses_the_period_availability_not_the_adx_warmup() {
+        let candles = model_candles(15, false);
+        let model = super::TimeframeModel::compute(
+            &TimeframeInput {
+                timeframe_secs: 3_600,
+                candles: &candles,
+            },
+            &MarketStateConfig::default(),
+        )
+        .expect("the short series produces a model");
+        let bar = model.bar(14).expect("bar 14");
+        assert!(bar.readings.di_plus.is_some());
+        assert_eq!(bar.readings.unavailable_reasons.di_plus, None);
+        assert!(bar.readings.adx.is_none());
+        assert_eq!(
+            bar.readings.unavailable_reasons.adx,
+            Some(UnavailableReason::InsufficientBars)
+        );
+        let earlier = model.bar(13).expect("bar 13");
+        assert_eq!(
+            earlier.readings.unavailable_reasons.di_plus,
+            Some(UnavailableReason::InsufficientBars)
+        );
+
+        let flat = model_candles(15, true);
+        let flat_model = super::TimeframeModel::compute(
+            &TimeframeInput {
+                timeframe_secs: 3_600,
+                candles: &flat,
+            },
+            &MarketStateConfig::default(),
+        )
+        .expect("the flat series produces a model");
+        let flat_bar = flat_model.bar(14).expect("bar 14");
+        assert!(flat_bar.readings.di_plus.is_none());
+        assert_eq!(
+            flat_bar.readings.unavailable_reasons.di_plus,
+            Some(UnavailableReason::InvalidDenominator)
+        );
+    }
 
     #[test]
     fn the_volatility_state_mapping_rejects_non_codes() {

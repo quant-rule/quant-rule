@@ -138,9 +138,10 @@ fn finalizer(runs: &Arc<MemoryRuns>, objects: &Arc<MemoryObjects>) -> FinalizerS
 fn message(run_id: &str) -> Message {
     Message {
         routing_key: "run.computed".to_owned(),
-        payload: serde_json::json!({ "run_id": run_id })
-            .to_string()
-            .into_bytes(),
+        payload: quantrule_runtime::queue::encode(
+            "run.computed",
+            serde_json::json!({ "run_id": run_id }),
+        ),
         redelivered: false,
     }
 }

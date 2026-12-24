@@ -7,9 +7,53 @@
 
 use std::collections::BTreeMap;
 
-use quantrule_data::Candle;
+use quantrule_data::{Candle, TimestampConvention};
 
 use crate::readings::{ReadingSeries, Readings};
+
+/// Why a session configuration is invalid.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SessionConfigError {
+    /// The local session hours are outside `start < end <= 24`.
+    InvalidHours {
+        /// Local start hour.
+        start_hour: u32,
+        /// Local end hour.
+        end_hour: u32,
+    },
+    /// The opening range must contain at least one bar.
+    ZeroOpeningRangeBars,
+    /// A rolling baseline window must be positive.
+    ZeroWindow(&'static str),
+    /// A minimum observation count must be positive.
+    ZeroMinimum(&'static str),
+    /// A threshold must be finite and non-negative.
+    InvalidThreshold(&'static str),
+}
+
+impl std::fmt::Display for SessionConfigError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidHours {
+                start_hour,
+                end_hour,
+            } => write!(
+                formatter,
+                "session hours must satisfy start_hour < end_hour <= 24, got {start_hour}..{end_hour}"
+            ),
+            Self::ZeroOpeningRangeBars => {
+                formatter.write_str("session opening_range_bars must be positive")
+            }
+            Self::ZeroWindow(field) => write!(formatter, "session {field} must be positive"),
+            Self::ZeroMinimum(field) => write!(formatter, "session {field} must be positive"),
+            Self::InvalidThreshold(field) => {
+                write!(formatter, "session {field} must be finite and non-negative")
+            }
+        }
+    }
+}
+
+impl std::error::Error for SessionConfigError {}
 
 /// A session zone with explicit DST rules.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -48,6 +92,45 @@ pub struct SessionConfig {
 }
 
 impl SessionConfig {
+    /// Validates the session configuration before use.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SessionConfigError`] when the hours, opening-range length,
+    /// baseline windows, minimum observation counts, or thresholds are invalid.
+    pub fn validate(&self) -> Result<(), SessionConfigError> {
+        if self.start_hour >= self.end_hour || self.end_hour > 24 {
+            return Err(SessionConfigError::InvalidHours {
+                start_hour: self.start_hour,
+                end_hour: self.end_hour,
+            });
+        }
+        if self.opening_range_bars == 0 {
+            return Err(SessionConfigError::ZeroOpeningRangeBars);
+        }
+        if self.time_of_day_window == 0 {
+            return Err(SessionConfigError::ZeroWindow("time_of_day_window"));
+        }
+        if self.time_of_day_min == 0 {
+            return Err(SessionConfigError::ZeroMinimum("time_of_day_min"));
+        }
+        if self.seasonality_window == 0 {
+            return Err(SessionConfigError::ZeroWindow("seasonality_window"));
+        }
+        if self.seasonality_min == 0 {
+            return Err(SessionConfigError::ZeroMinimum("seasonality_min"));
+        }
+        if !self.sweep_atr.is_finite() || self.sweep_atr < 0.0 {
+            return Err(SessionConfigError::InvalidThreshold("sweep_atr"));
+        }
+        if !self.opening_range_extension_atr.is_finite() || self.opening_range_extension_atr < 0.0 {
+            return Err(SessionConfigError::InvalidThreshold(
+                "opening_range_extension_atr",
+            ));
+        }
+        Ok(())
+    }
+
     /// London 08:00–16:00 local, two-bar opening range.
     #[must_use]
     pub const fn london() -> Self {
@@ -159,10 +242,32 @@ impl SessionReadings {
         }
     }
 
-    /// Computes the session and calendar readings.
+    /// Computes the session and calendar readings under the open convention.
     #[must_use]
     pub fn compute(candles: &[Candle], readings: &Readings, config: &SessionConfig) -> Self {
+        Self::compute_with_convention(candles, readings, config, 0, TimestampConvention::Open)
+    }
+
+    /// Computes the session and calendar readings under an explicit timestamp
+    /// convention.
+    ///
+    /// `timeframe_secs` is the bar interval; a close-convention timestamp is
+    /// converted to the bar start before the local session clock is derived,
+    /// so open- and close-convention copies of the same bars select the same
+    /// session membership and baselines.
+    #[must_use]
+    pub fn compute_with_convention(
+        candles: &[Candle],
+        readings: &Readings,
+        config: &SessionConfig,
+        timeframe_secs: u64,
+        convention: TimestampConvention,
+    ) -> Self {
         let len = candles.len();
+        if config.validate().is_err() {
+            return Self::empty(len);
+        }
+        let interval = i64::try_from(timeframe_secs).unwrap_or(i64::MAX);
         let mut session_code = vec![Some(0.0); len];
         let mut session_age = vec![None; len];
         let mut opening_range_high = vec![None; len];
@@ -186,7 +291,8 @@ impl SessionReadings {
         let mut bucket_ranges: BTreeMap<i64, Vec<f64>> = BTreeMap::new();
         for bar in 0..len {
             let candle = candles[bar];
-            let local = candle.timestamp() + offset_seconds(candle.timestamp(), config.zone);
+            let bar_start = convention.bar_start(candle.timestamp(), interval);
+            let local = bar_start + offset_seconds(bar_start, config.zone);
             let day = local.div_euclid(86_400);
             let hour = (local.rem_euclid(86_400) / 3_600) as u32;
             let (_, month, _) = civil_from_days(day);
@@ -201,17 +307,22 @@ impl SessionReadings {
                 if slot_history.len() >= config.time_of_day_min {
                     let window = config.time_of_day_window.max(1);
                     let start = slot_history.len().saturating_sub(window);
-                    let sum: f64 = slot_history[start..].iter().sum();
-                    time_of_day_baseline[bar] = Some(sum / (slot_history.len() - start) as f64);
+                    let count = slot_history.len() - start;
+                    if count > 0 {
+                        let sum: f64 = slot_history[start..].iter().sum();
+                        time_of_day_baseline[bar] = Some(sum / count as f64);
+                    }
                 }
                 slot_history.push(range_atr);
                 let bucket_history = bucket_ranges.entry(bucket).or_default();
                 if bucket_history.len() >= config.seasonality_min {
                     let window = config.seasonality_window.max(1);
                     let start = bucket_history.len().saturating_sub(window);
-                    let sum: f64 = bucket_history[start..].iter().sum();
-                    calendar_seasonality_baseline[bar] =
-                        Some(sum / (bucket_history.len() - start) as f64);
+                    let count = bucket_history.len() - start;
+                    if count > 0 {
+                        let sum: f64 = bucket_history[start..].iter().sum();
+                        calendar_seasonality_baseline[bar] = Some(sum / count as f64);
+                    }
                 }
                 bucket_history.push(range_atr);
             }
@@ -443,7 +554,7 @@ pub(crate) fn days_from_civil(year: i64, month: u32, day: u32) -> i64 {
 mod tests {
     use super::{SessionConfig, SessionReadings, SessionZone, days_from_civil, offset_seconds};
     use crate::readings::{Readings, ReadingsConfig};
-    use quantrule_data::Candle;
+    use quantrule_data::{Candle, TimestampConvention};
 
     fn timestamp(year: i64, month: u32, day: u32, hour: u32) -> i64 {
         days_from_civil(year, month, day) * 86_400 + i64::from(hour) * 3_600
@@ -638,5 +749,87 @@ mod tests {
             sessions.time_of_day_baseline.get(last).is_some(),
             "the local-noon baseline must publish after the DST shift"
         );
+    }
+
+    #[test]
+    fn invalid_session_config_is_rejected_and_computes_nulls_without_nan() {
+        let mut zero_range = SessionConfig::london();
+        assert_eq!(zero_range.validate(), Ok(()));
+        zero_range.opening_range_bars = 0;
+        assert!(zero_range.validate().is_err());
+        let mut zero_min = SessionConfig::london();
+        zero_min.time_of_day_min = 0;
+        assert!(zero_min.validate().is_err());
+        let mut zero_seasonality = SessionConfig::london();
+        zero_seasonality.seasonality_min = 0;
+        assert!(zero_seasonality.validate().is_err());
+        let mut bad_hours = SessionConfig::london();
+        bad_hours.start_hour = 16;
+        bad_hours.end_hour = 8;
+        assert!(bad_hours.validate().is_err());
+        let mut nan_sweep = SessionConfig::london();
+        nan_sweep.sweep_atr = f64::NAN;
+        assert!(nan_sweep.validate().is_err());
+
+        let candles = vec![candle(
+            0,
+            timestamp(2024, 1, 15, 8),
+            100.0,
+            101.0,
+            99.0,
+            100.5,
+        )];
+        let readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+        for config in [zero_range, zero_min, zero_seasonality, bad_hours] {
+            let sessions = SessionReadings::compute(&candles, &readings, &config);
+            for series in [
+                &sessions.session_code,
+                &sessions.session_age,
+                &sessions.time_of_day_baseline,
+                &sessions.calendar_seasonality_baseline,
+                &sessions.session_vwap,
+            ] {
+                assert_eq!(series.len(), 1);
+                assert!(
+                    series.get(0).is_none_or(f64::is_finite),
+                    "an invalid session config published a non-finite value"
+                );
+            }
+            assert_eq!(sessions.session_code.get(0), None);
+        }
+    }
+
+    #[test]
+    fn close_convention_session_readings_match_open_convention() {
+        let start = timestamp(2024, 1, 15, 0);
+        let mut open_candles = Vec::new();
+        let mut close_candles = Vec::new();
+        for index in 0..72_usize {
+            let open = 100.0 + (index as f64 * 0.2).sin();
+            let close = open + 0.25;
+            let high = open.max(close) + 0.4;
+            let low = open.min(close) - 0.4;
+            let ts = start + index as i64 * 3_600;
+            open_candles.push(candle(index, ts, open, high, low, close));
+            close_candles.push(candle(index, ts + 3_600, open, high, low, close));
+        }
+        let open_readings = Readings::compute_with_config(&open_candles, &ReadingsConfig::DEFAULT);
+        let close_readings =
+            Readings::compute_with_config(&close_candles, &ReadingsConfig::DEFAULT);
+        let open_sessions = SessionReadings::compute_with_convention(
+            &open_candles,
+            &open_readings,
+            &SessionConfig::london(),
+            3_600,
+            TimestampConvention::Open,
+        );
+        let close_sessions = SessionReadings::compute_with_convention(
+            &close_candles,
+            &close_readings,
+            &SessionConfig::london(),
+            3_600,
+            TimestampConvention::Close,
+        );
+        assert_eq!(open_sessions, close_sessions);
     }
 }

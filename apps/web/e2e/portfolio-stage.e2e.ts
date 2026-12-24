@@ -173,11 +173,13 @@ test("submits, reads the published bundles, and downloads a nested artifact", as
   await expect(page.getByTestId("portfolio-detail")).toContainText("not an accepted result");
   await expect(page.getByTestId("portfolio-metrics")).toContainText("10,020");
   await expect(page.getByTestId("portfolio-metrics")).toContainText("Exposure");
-  await expect(page.getByTestId("portfolio-metrics")).toContainText("0.5");
+  await expect(page.getByTestId("portfolio-metrics")).toContainText("50.00%");
+  await expect(page.getByTestId("portfolio-headline")).toContainText("50.00%");
   await expect(page.locator('[data-field="metrics.exposure"]')).toHaveAttribute(
     "data-value",
     "0.5",
   );
+  await expect(page.locator('[data-field="metrics.exposure"]')).toHaveText("50.00%");
   await expect(page.getByTestId("portfolio-execution-summary")).toContainText("slippage=2");
   await expect(page.getByTestId("portfolio-fills")).toContainText("buy");
   await expect(page.getByTestId("portfolio-orders")).toContainText("filled");

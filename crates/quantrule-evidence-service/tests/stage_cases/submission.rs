@@ -54,14 +54,17 @@ async fn a_model_stage_is_content_addressed_queued_and_listed() {
     for (key, payload) in &messages {
         assert_eq!(key, "stage.requested");
         let value: serde_json::Value = serde_json::from_slice(payload).expect("payload");
+        assert_eq!(value["v"], serde_json::json!(1));
+        assert_eq!(value["type"], serde_json::json!("stage.requested"));
+        assert_eq!(value["payload"], serde_json::json!({}));
         assert_eq!(
             value["stage_run_id"].as_str(),
             Some(created.stage_run_id.to_string().as_str())
         );
         assert_eq!(
             value.as_object().map(serde_json::Map::len),
-            Some(1),
-            "a stage message carries the stage id only"
+            Some(4),
+            "a stage message carries the envelope and the stage id only"
         );
     }
 

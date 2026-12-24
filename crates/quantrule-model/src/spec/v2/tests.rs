@@ -397,6 +397,36 @@ fn conditions_see_the_session_batch() {
 }
 
 #[test]
+fn invalid_session_config_is_rejected_before_compute() {
+    let mut spec = spec();
+    let mut session = crate::sessions::SessionConfig::london();
+    session.opening_range_bars = 0;
+    spec.session = Some(session);
+    assert_eq!(spec.validate(), Err(SpecV2Error::InvalidSession));
+
+    let mut session = crate::sessions::SessionConfig::london();
+    session.time_of_day_min = 0;
+    spec.session = Some(session);
+    assert_eq!(spec.validate(), Err(SpecV2Error::InvalidSession));
+
+    let mut session = crate::sessions::SessionConfig::london();
+    session.seasonality_min = 0;
+    spec.session = Some(session);
+    assert_eq!(spec.validate(), Err(SpecV2Error::InvalidSession));
+
+    let mut session = crate::sessions::SessionConfig::london();
+    session.sweep_atr = f64::NAN;
+    spec.session = Some(session);
+    assert_eq!(spec.validate(), Err(SpecV2Error::InvalidSession));
+
+    let mut session = crate::sessions::SessionConfig::london();
+    session.start_hour = 18;
+    session.end_hour = 8;
+    spec.session = Some(session);
+    assert_eq!(spec.validate(), Err(SpecV2Error::InvalidSession));
+}
+
+#[test]
 fn conditions_see_the_panel_batch() {
     let candles = candles(400);
     let mut other = Vec::with_capacity(candles.len());

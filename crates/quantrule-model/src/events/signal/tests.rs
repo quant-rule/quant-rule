@@ -472,6 +472,46 @@ fn a_single_candle_has_no_events() {
 }
 
 #[test]
+fn macd_zero_cross_publishes_before_the_signal_ema_exists() {
+    use crate::readings::{MacdSeries, ReadingSeries};
+
+    let candles = candles(&[100.0; 4]);
+    let readings = readings_with(
+        &candles,
+        flat(4, 100.0),
+        flat(4, 100.0),
+        flat(4, 100.0),
+        flat(4, 50.0),
+        flat(4, 10.0),
+    );
+    let macd = MacdSeries {
+        line: ReadingSeries::new(vec![None, Some(-0.2), Some(0.1), Some(0.2)]),
+        signal: ReadingSeries::new(vec![None, None, None, Some(0.05)]),
+        histogram: ReadingSeries::new(vec![None, None, None, Some(0.15)]),
+    };
+    let series = SignalEventSeries::compute(&readings, &macd, &config());
+    let zero: Vec<_> = series
+        .events()
+        .iter()
+        .filter(|event| {
+            event.event_code == crate::events::codes::SIGNAL_MACD_ZERO_CROSS
+                && event.occurred_bar_index == 2
+        })
+        .collect();
+    assert_eq!(zero.len(), 1, "the line-only zero cross must publish");
+    assert_eq!(zero[0].direction_code, 1);
+    assert_eq!(zero[0].primary_value, Some(0.1));
+    assert_eq!(zero[0].reference_value, Some(0.0));
+    assert!(
+        series.events().iter().all(|event| {
+            event.event_code != crate::events::codes::SIGNAL_MACD_LINE_SIGNAL_CROSS
+                || event.occurred_bar_index > 2
+        }),
+        "a line/signal cross cannot publish while the signal is unavailable"
+    );
+}
+
+#[test]
 fn later_candles_do_not_change_earlier_signals() {
     let candles = candles(&[100.0, 101.0, 102.0, 103.0, 104.0]);
     let ema20 = vec![

@@ -304,3 +304,106 @@ fn the_filter_renders_like_the_reference() {
         "{'direction_only': True, 'rvol_min': 1.0}"
     );
 }
+
+#[test]
+fn missing_positive_half_years_render_as_dash_in_markdown() {
+    let config = CheckConfig {
+        run_id: "SIM-T".to_owned(),
+        event_code: 149,
+        from: 0,
+        to: i64::MAX,
+        from_text: "2020-01-01".to_owned(),
+        to_text: "2022-12-31".to_owned(),
+        horizon_bars: 20,
+        confirmation_bars: 0,
+        cost_bps: 6.0,
+        control: Control::Event,
+        sides: BTreeMap::from([("long".to_owned(), SideFilter::default())]),
+    };
+    let record = build(
+        &Bundle::new(900, Vec::new(), Vec::new()),
+        &config,
+        &Catalog::new(),
+    )
+    .expect("build");
+    assert_eq!(record.results[0].filtered.positive_half_years, None);
+    let text = record.render_markdown();
+    let row = text
+        .lines()
+        .find(|line| line.starts_with("| long |"))
+        .expect("side row");
+    assert!(row.contains("| — | underpowered |"), "{row}");
+}
+
+fn base_check_config() -> CheckConfig {
+    CheckConfig {
+        run_id: "SIM-T".to_owned(),
+        event_code: 149,
+        from: 0,
+        to: i64::MAX,
+        from_text: "2020-01-01".to_owned(),
+        to_text: "2022-12-31".to_owned(),
+        horizon_bars: 20,
+        confirmation_bars: 0,
+        cost_bps: 6.0,
+        control: Control::Event,
+        sides: BTreeMap::from([("long".to_owned(), SideFilter::default())]),
+    }
+}
+
+#[test]
+fn config_validation_refuses_invalid_sides_filters_and_zero_horizon() {
+    let mut zero_horizon = base_check_config();
+    zero_horizon.horizon_bars = 0;
+    assert!(matches!(
+        zero_horizon.validate(),
+        Err(CheckError::InvalidSpec(_))
+    ));
+
+    let mut negative_cost = base_check_config();
+    negative_cost.cost_bps = -1.0;
+    assert!(matches!(
+        negative_cost.validate(),
+        Err(CheckError::InvalidSpec(_))
+    ));
+
+    let mut misspelled_side = base_check_config();
+    misspelled_side.sides = BTreeMap::from([("lng".to_owned(), SideFilter::default())]);
+    assert!(matches!(
+        misspelled_side.validate(),
+        Err(CheckError::InvalidSpec(_))
+    ));
+
+    let mut unknown_bucket = base_check_config();
+    unknown_bucket.sides = BTreeMap::from([(
+        "long".to_owned(),
+        SideFilter {
+            atr_bucket: Some("ge2".to_owned()),
+            ..SideFilter::default()
+        },
+    )]);
+    assert!(matches!(
+        unknown_bucket.validate(),
+        Err(CheckError::InvalidSpec(_))
+    ));
+
+    let mut contradictory_direction = base_check_config();
+    contradictory_direction.sides = BTreeMap::from([(
+        "long".to_owned(),
+        SideFilter {
+            direction_only: Some(true),
+            opposite_direction: Some(true),
+            ..SideFilter::default()
+        },
+    )]);
+    assert!(matches!(
+        contradictory_direction.validate(),
+        Err(CheckError::InvalidSpec(_))
+    ));
+
+    let bundle = Bundle::new(900, Vec::new(), Vec::new());
+    assert!(matches!(
+        build(&bundle, &unknown_bucket, &Catalog::new()),
+        Err(CheckError::InvalidSpec(_))
+    ));
+}

@@ -33,6 +33,7 @@ pub(crate) struct Session {
     home: Option<PathBuf>,
     token: Option<BearerToken>,
     stored: Option<StoredSession>,
+    recovery: bool,
 }
 
 impl Session {
@@ -54,16 +55,16 @@ impl Session {
     }
 
     /// Resolve a session for an account command that must remain usable when
-    /// the stored session file is malformed.
+    /// the stored session or default profile is malformed.
     ///
     /// `auth login`, `auth verify`, `auth logout`, and `auth status` use this
-    /// path so an operator can replace or clear a broken session file without
+    /// path so an operator can replace or clear broken local state without
     /// editing the shell's state directory by hand.
     ///
     /// # Errors
     ///
     /// Returns the same usage errors as [`Session::new`]; a malformed stored
-    /// session is treated as absent instead of failing.
+    /// session or stored profile is treated as absent instead of failing.
     pub(crate) fn for_auth_recovery(globals: &GlobalOptions) -> Result<Self, RunError> {
         Self::resolve(globals, true)
     }
@@ -115,6 +116,7 @@ impl Session {
             home,
             token,
             stored,
+            recovery: tolerate_stored_error,
         })
     }
 
@@ -122,7 +124,8 @@ impl Session {
     ///
     /// # Errors
     ///
-    /// Returns [`RunError::Profile`] when the stored default is malformed.
+    /// Returns [`RunError::Profile`] when the stored default is malformed,
+    /// unless the session was resolved for auth recovery.
     pub(crate) fn profile(&self) -> Result<ProfileId, RunError> {
         if let Some(profile) = &self.explicit {
             return Ok(profile.clone());
@@ -130,10 +133,13 @@ impl Session {
         if let Some(profile) = &self.environment {
             return Ok(profile.clone());
         }
-        if let Some(home) = &self.home
-            && let Some(profile) = profile::load(home)?
-        {
-            return Ok(profile);
+        if let Some(home) = &self.home {
+            match profile::load(home) {
+                Ok(Some(profile)) => return Ok(profile),
+                Ok(None) => {}
+                Err(_) if self.recovery => {}
+                Err(error) => return Err(error),
+            }
         }
         let stored_profile = match &self.stored {
             Some(session) => Some(session.default_profile.clone()),

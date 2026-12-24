@@ -567,22 +567,16 @@ fn as_of_indices(
         }
         return indices;
     }
-    let reference_secs = i64::try_from(reference_secs).unwrap_or(i64::MAX);
+    let evaluation_interval = i64::try_from(evaluation_secs).unwrap_or(i64::MAX);
+    let reference_interval = i64::try_from(reference_secs).unwrap_or(i64::MAX);
+    let evaluation_convention = evaluation.timestamp_convention();
+    let reference_convention = reference.timestamp_convention();
     let mut next = 0;
-    for (bar, close_time) in evaluation
-        .open_times()
-        .iter()
-        .map(|open| open.checked_add(i64::try_from(evaluation_secs).unwrap_or(i64::MAX)))
-        .enumerate()
-    {
-        let Some(close_time) = close_time else {
-            continue;
-        };
+    for (bar, timestamp) in evaluation.open_times().iter().enumerate() {
+        let close_time = evaluation_convention.bar_end(*timestamp, evaluation_interval);
         while next < reference.open_times().len() {
-            let Some(reference_close) = reference.open_times()[next].checked_add(reference_secs)
-            else {
-                break;
-            };
+            let reference_close =
+                reference_convention.bar_end(reference.open_times()[next], reference_interval);
             if reference_close > close_time {
                 break;
             }

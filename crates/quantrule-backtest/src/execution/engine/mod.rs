@@ -79,8 +79,9 @@
 //! the entry bar onward, so one bar can fill the entry at its open and trigger
 //! the stop or target later in the same bar. A gap at the open is resolved
 //! first; if the open is between both levels and both are touched, the stop
-//! wins. An intrabar stop entry starts its bracket on the next bar, because OHLC
-//! cannot order the trigger against the bar's high or low.
+//! wins. An intrabar stop entry starts its bracket and its excursion measurement
+//! on the next bar, because OHLC cannot order the trigger against the bar's high
+//! or low.
 //!
 //! A bar with zero volume cannot fill a market order or trigger a bracket.
 //! A zero-volume next bar rejects the pending market order with
@@ -104,7 +105,7 @@ mod bracket_entry;
 use quantrule_data::Candle;
 
 use crate::intent::{BracketIntent, StrategyPosition, TradeIntent};
-use crate::portfolio::floored_steps;
+use crate::quantity::floored_steps;
 use crate::side::Side;
 
 use super::{
@@ -300,7 +301,13 @@ impl ExecutionEngine {
 
         if self.position.is_open() {
             self.apply_bracket(bar, index, time, &mut batch)?;
-            if let PositionState::Open(position) = &mut self.position {
+            // An intrabar stop entry filled somewhere inside the entry bar;
+            // the bar's high and low may predate the fill, so excursions start
+            // on the next bar.
+            let entry_bar_intrabar = self.entry_bracket_intrabar;
+            if let PositionState::Open(position) = &mut self.position
+                && !(index == position.entry_bar && entry_bar_intrabar)
+            {
                 update_excursions(position, bar);
             }
         }

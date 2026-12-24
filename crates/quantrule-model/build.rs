@@ -100,6 +100,7 @@ fn main() {
 
     let mut event_owners: BTreeMap<u16, &'static str> = BTreeMap::new();
     let mut event_types: BTreeMap<u16, u8> = BTreeMap::new();
+    let mut event_inputs: BTreeSet<(u16, String)> = BTreeSet::new();
     let mut owned_event_definitions: BTreeMap<&'static str, Vec<(u16, String)>> = BTreeMap::new();
     for event in events {
         if event.get("status").and_then(Value::as_str) != Some("active") {
@@ -127,6 +128,13 @@ fn main() {
             "the registry reuses active event code {code}"
         );
         event_types.insert(code, event_type);
+        if let Some(inputs) = event.get("inputs").and_then(Value::as_array) {
+            for input in inputs.iter().filter_map(Value::as_str) {
+                if active_indicators.contains_key(input) {
+                    event_inputs.insert((code, input.to_owned()));
+                }
+            }
+        }
         owned_event_definitions.entry(owner).or_default().push((
             code,
             serde_json::to_string(event).expect("event serializes"),
@@ -170,21 +178,50 @@ fn main() {
         generated.push_str(&format!("    ({input:?}, {dependent:?}),\n"));
     }
     generated.push_str("];\n");
+    generated.push_str("pub(super) const EVENT_INPUTS: &[(u16, &str)] = &[\n");
+    for (code, input) in &event_inputs {
+        generated.push_str(&format!("    ({code}, {input:?}),\n"));
+    }
+    generated.push_str("];\n");
     generated.push_str("pub(super) const MODEL_DEPENDENCY_FINGERPRINTS: &[(&str, &str)] = &[\n");
     for (line, _) in MODELS {
-        let bound: Vec<String> = indicator_owners
+        let mut owned_event_codes: Vec<u16> = owned_event_definitions
+            .get(line)
+            .map(|events| {
+                events
+                    .iter()
+                    .map(|(code, _)| *code)
+                    .filter(|code| !matches!(*code, 50..=52))
+                    .collect()
+            })
+            .unwrap_or_default();
+        owned_event_codes.sort_unstable();
+        let mut bound: Vec<String> = indicator_owners
             .iter()
-            .filter_map(|(id, owner)| (*owner == line).then_some(id.clone()))
+            .filter_map(|(id, owner)| {
+                (*owner == line && id.as_str() != "absorption").then_some(id.clone())
+            })
             .collect();
+        for code in &owned_event_codes {
+            bound.extend(
+                event_inputs
+                    .iter()
+                    .filter(|(event_code, _)| event_code == code)
+                    .map(|(_, input)| input.clone()),
+            );
+        }
         let mut closure = BTreeSet::new();
         let mut pending = bound;
         while let Some(current) = pending.pop() {
-            if !closure.insert(current.clone()) {
+            if current == "absorption" || !closure.insert(current.clone()) {
                 continue;
             }
             if let Some(inputs) = raw_inputs.get(&current) {
                 for input in inputs {
-                    if active_indicators.contains_key(input) && !closure.contains(input) {
+                    if input != "absorption"
+                        && active_indicators.contains_key(input)
+                        && !closure.contains(input)
+                    {
                         pending.push(input.clone());
                     }
                 }

@@ -33,6 +33,7 @@
   import { fetchOverview, type OverviewCounts } from "./lib/overview";
   import { guideFor } from "./lib/docs";
   import { load as loadProfiles, profiles, select as selectProfile } from "./lib/profiles.svelte";
+  import { notify } from "./lib/toast.svelte";
   import { rememberToken } from "./lib/token";
   import { navigate, route } from "./lib/router.svelte";
   import { transport } from "./lib/transport";
@@ -115,7 +116,14 @@
   }
 
   async function signOut(): Promise<void> {
-    await logout();
+    const confirmed = await logout();
+    if (!confirmed) {
+      notify(
+        "Sign-out was not confirmed; the session is still active. Try again.",
+        "error",
+      );
+      return;
+    }
     clearAuth();
     clearProfileScope();
     accountMenu = false;
@@ -321,7 +329,7 @@
               type="button"
               data-testid="user-chip"
               onclick={() => navigate("profile")}
-              title="Open the account and profile hub"
+              title="Open the account hub"
             >
               <span class="avatar">{(userLabel[0] ?? "Q").toUpperCase()}</span>
               <span class="user-copy">
@@ -343,9 +351,12 @@
           </div>
           {#if accountMenu}
             <div class="user-dropdown" role="menu" data-testid="user-menu">
-              <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile"); }}>Profile hub</button>
-              <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile", undefined, new URLSearchParams({ tab: "identity" })); }}>Identity</button>
+              <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile"); }}>Account hub</button>
+              <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile", undefined, new URLSearchParams({ tab: "account" })); }}>Account</button>
               <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile", undefined, new URLSearchParams({ tab: "sessions" })); }}>Sessions</button>
+              <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile", undefined, new URLSearchParams({ tab: "tokens" })); }}>Agent access</button>
+              <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile", undefined, new URLSearchParams({ tab: "notifications" })); }}>Notifications</button>
+              <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile", undefined, new URLSearchParams({ tab: "profiles" })); }}>Research profiles</button>
               <button type="button" role="menuitem" onclick={() => { accountMenu = false; legendOpen = true; }}>Colour legend</button>
               <button type="button" role="menuitem" onclick={() => { accountMenu = false; openGuide(guidePanel()); }}>Panel guide</button>
               <button type="button" role="menuitem" onclick={() => { accountMenu = false; paletteOpen = true; }}>Command palette</button>

@@ -210,7 +210,7 @@ pub(super) fn compute(
             readings.atr14.get(bar),
         ) && atr > 0.0
         {
-            let tolerance = config.band_atr * atr;
+            let tolerance = config.equal_highs_tolerance_atr() * atr;
             let touching =
                 candles[bar].low() <= level + tolerance && candles[bar].high() >= level - tolerance;
             if touching && !previous_equal_touch {
@@ -279,12 +279,16 @@ pub(super) fn compute(
                 .high_activity_limited_progress_direction
                 .get(bar)
                 .unwrap_or(0.0) as i8;
-            if let Some(atr) = readings.atr14.get(bar).filter(|atr| *atr > 0.0) {
+            if let Some(atr) = readings
+                .atr14
+                .get(bar)
+                .filter(|atr| atr.is_finite() && *atr > 0.0)
+            {
                 let level = nearest_level(
                     close,
                     extended.vwap.get(bar),
                     extended.poc.get(bar),
-                    config.level_atr() * atr,
+                    config.absorption_level_atr() * atr,
                 );
                 if let Some(level) = level {
                     push(
@@ -317,13 +321,15 @@ pub(super) fn compute(
             if resolution_bar < len {
                 let observation = candles[bar];
                 let resolution = candles[resolution_bar];
-                let atr = readings.atr14.get(resolution_bar).filter(|atr| *atr > 0.0);
-                let broke_up = atr.is_some_and(|atr| {
-                    resolution.close() > observation.high() + config.level_atr() * atr
-                });
-                let broke_down = atr.is_some_and(|atr| {
-                    resolution.close() < observation.low() - config.level_atr() * atr
-                });
+                let Some(atr) = readings
+                    .atr14
+                    .get(resolution_bar)
+                    .filter(|atr| atr.is_finite() && *atr > 0.0)
+                else {
+                    continue;
+                };
+                let broke_up = resolution.close() > observation.high() + config.level_atr() * atr;
+                let broke_down = resolution.close() < observation.low() - config.level_atr() * atr;
                 if broke_up || broke_down {
                     let resolution_direction = if broke_up { 1 } else { -1 };
                     push(
@@ -436,6 +442,211 @@ mod tests {
                 .all(|event| event.available_bar_index >= event.occurred_bar_index)
         );
         let _ = EventType::Signal;
+    }
+
+    fn flat_candles(len: usize) -> Vec<Candle> {
+        (0..len)
+            .map(|index| {
+                Candle::new(
+                    index as u64,
+                    index as i64 * 3_600,
+                    100.0,
+                    101.0,
+                    99.0,
+                    100.0,
+                    Some(1.0),
+                )
+                .expect("candle")
+            })
+            .collect()
+    }
+
+    fn high_activity_extended(len: usize, vwap: Option<f64>) -> ExtendedReadings {
+        let mut extended = ExtendedReadings::empty(len);
+        extended.high_activity_limited_progress_flag =
+            crate::readings::ReadingSeries::new(vec![Some(1.0); len]);
+        extended.high_activity_limited_progress_direction =
+            crate::readings::ReadingSeries::new(vec![Some(1.0); len]);
+        if let Some(vwap) = vwap {
+            extended.vwap = crate::readings::ReadingSeries::new(vec![Some(vwap); len]);
+        }
+        extended
+    }
+
+    #[test]
+    fn high_activity_resolution_requires_positive_finite_atr() {
+        use crate::readings::ReadingSeries;
+        let candles = flat_candles(5);
+        let config = ExtendedEventConfig::from_secs(3_600).expect("timeframe");
+        for atr in [
+            ReadingSeries::new(vec![None; 5]),
+            ReadingSeries::new(vec![Some(0.0); 5]),
+        ] {
+            let mut readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+            readings.atr14 = atr;
+            let extended = high_activity_extended(5, Some(100.0));
+            let mut events = Vec::new();
+            compute(&candles, &readings, &extended, &config, &mut events);
+            assert!(
+                events.iter().all(|event| {
+                    event.event_code != codes::SIGNAL_HIGH_ACTIVITY_RESOLUTION_BREAK
+                        && event.event_code != codes::SIGNAL_HIGH_ACTIVITY_RESOLUTION_REJECTION
+                }),
+                "missing or zero ATR produced a resolution event"
+            );
+        }
+
+        let mut readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+        readings.atr14 = ReadingSeries::new(vec![Some(1.0); 5]);
+        let extended = high_activity_extended(5, Some(100.0));
+        let mut events = Vec::new();
+        compute(&candles, &readings, &extended, &config, &mut events);
+        assert!(events.iter().any(|event| {
+            event.event_code == codes::SIGNAL_HIGH_ACTIVITY_RESOLUTION_BREAK
+                || event.event_code == codes::SIGNAL_HIGH_ACTIVITY_RESOLUTION_REJECTION
+        }));
+    }
+
+    #[test]
+    fn high_activity_test_uses_the_absorption_level_tolerance() {
+        use crate::readings::ReadingSeries;
+        let config = ExtendedEventConfig::from_secs(3_600).expect("timeframe");
+        for (distance, expected) in [(0.21, true), (0.24, true), (0.26, false)] {
+            let candles = flat_candles(1);
+            let mut readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+            readings.atr14 = ReadingSeries::new(vec![Some(1.0)]);
+            let extended = high_activity_extended(1, Some(100.0 + distance));
+            let mut events = Vec::new();
+            compute(&candles, &readings, &extended, &config, &mut events);
+            let emitted = events
+                .iter()
+                .any(|event| event.event_code == codes::LEVEL_HIGH_ACTIVITY_LIMITED_PROGRESS_TEST);
+            assert_eq!(
+                emitted, expected,
+                "distance {distance} expected event 169={expected}"
+            );
+        }
+
+        let candles = flat_candles(1);
+        let mut readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+        readings.atr14 = ReadingSeries::new(vec![Some(1.0)]);
+        let extended = high_activity_extended(1, Some(100.22));
+        let mut override_events = Vec::new();
+        compute(
+            &candles,
+            &readings,
+            &extended,
+            &config.with_absorption_level_atr(0.2),
+            &mut override_events,
+        );
+        assert!(
+            override_events
+                .iter()
+                .all(|event| event.event_code != codes::LEVEL_HIGH_ACTIVITY_LIMITED_PROGRESS_TEST)
+        );
+    }
+
+    #[test]
+    fn equal_highs_tolerance_is_configurable() {
+        use crate::readings::ReadingSeries;
+        let mut candles = flat_candles(1);
+        candles[0] = Candle::new(0, 0, 100.5, 101.0, 100.2, 100.6, Some(1.0)).expect("candle");
+        let mut readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+        readings.atr14 = ReadingSeries::new(vec![Some(1.0)]);
+        let mut extended = ExtendedReadings::empty(1);
+        extended.equal_highs_lows_flag = ReadingSeries::new(vec![Some(1.0)]);
+        extended.equal_highs_lows_level = ReadingSeries::new(vec![Some(100.0)]);
+        let base = ExtendedEventConfig::from_secs(3_600).expect("timeframe");
+        let mut events = Vec::new();
+        compute(&candles, &readings, &extended, &base, &mut events);
+        assert!(
+            events
+                .iter()
+                .any(|event| { event.event_code == codes::LEVEL_EQUAL_HIGHS_LOWS_TEST })
+        );
+        let mut events = Vec::new();
+        compute(
+            &candles,
+            &readings,
+            &extended,
+            &base.with_equal_highs_tolerance_atr(0.1),
+            &mut events,
+        );
+        assert!(
+            events
+                .iter()
+                .all(|event| event.event_code != codes::LEVEL_EQUAL_HIGHS_LOWS_TEST)
+        );
+    }
+
+    #[test]
+    fn measured_move_test_tolerance_is_configurable() {
+        use crate::readings::ReadingSeries;
+        let mut candles = flat_candles(1);
+        candles[0] = Candle::new(0, 0, 110.2, 111.0, 110.15, 110.5, Some(1.0)).expect("candle");
+        let mut readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+        readings.atr14 = ReadingSeries::new(vec![Some(1.0)]);
+        let mut extended = ExtendedReadings::empty(1);
+        extended.measured_move_target = ReadingSeries::new(vec![Some(110.0)]);
+        extended.measured_move_target_state = ReadingSeries::new(vec![Some(0.0)]);
+        let base = ExtendedEventConfig::from_secs(3_600).expect("timeframe");
+        let mut events = Vec::new();
+        compute(&candles, &readings, &extended, &base, &mut events);
+        assert!(
+            events
+                .iter()
+                .any(|event| event.event_code == codes::LEVEL_MEASURED_MOVE_TARGET_TEST)
+        );
+        let mut events = Vec::new();
+        compute(
+            &candles,
+            &readings,
+            &extended,
+            &base.with_measured_move_test_atr(0.1),
+            &mut events,
+        );
+        assert!(
+            events
+                .iter()
+                .all(|event| event.event_code != codes::LEVEL_MEASURED_MOVE_TARGET_TEST)
+        );
+    }
+
+    #[test]
+    fn high_activity_response_bars_is_configurable() {
+        use crate::readings::ReadingSeries;
+        let candles = vec![
+            Candle::new(0, 0, 100.0, 101.0, 99.0, 100.0, Some(1.0)).expect("candle"),
+            Candle::new(1, 3_600, 100.0, 106.0, 100.0, 105.0, Some(1.0)).expect("candle"),
+            Candle::new(2, 7_200, 100.0, 100.5, 99.5, 100.0, Some(1.0)).expect("candle"),
+            Candle::new(3, 10_800, 100.0, 100.5, 99.5, 100.0, Some(1.0)).expect("candle"),
+        ];
+        let mut readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+        readings.atr14 = ReadingSeries::new(vec![Some(1.0); 4]);
+        let mut extended = ExtendedReadings::empty(4);
+        extended.high_activity_limited_progress_flag =
+            ReadingSeries::new(vec![Some(1.0), None, None, None]);
+        extended.high_activity_limited_progress_direction =
+            ReadingSeries::new(vec![Some(1.0), None, None, None]);
+        let base = ExtendedEventConfig::from_secs(3_600).expect("timeframe");
+        let mut events = Vec::new();
+        compute(&candles, &readings, &extended, &base, &mut events);
+        assert!(events.iter().any(|event| {
+            event.event_code == codes::SIGNAL_HIGH_ACTIVITY_RESOLUTION_REJECTION
+                && event.occurred_bar_index == 3
+        }));
+        let mut events = Vec::new();
+        compute(
+            &candles,
+            &readings,
+            &extended,
+            &base.with_high_activity_response_bars(1),
+            &mut events,
+        );
+        assert!(events.iter().any(|event| {
+            event.event_code == codes::SIGNAL_HIGH_ACTIVITY_RESOLUTION_BREAK
+                && event.occurred_bar_index == 1
+        }));
     }
 
     #[test]

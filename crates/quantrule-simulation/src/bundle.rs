@@ -18,7 +18,7 @@
 
 // port-parity: PORT-001
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
@@ -210,10 +210,12 @@ impl Bundle {
     /// # Panics
     ///
     /// Does not panic. A bar identity that repeats is reported by the caller's
-    /// fixture decoding; the bundle keeps the first occurrence.
+    /// fixture decoding; the bundle keeps the first occurrence after ordering.
     #[must_use]
     pub fn new(timeframe_secs: u64, mut bars: Vec<Bar>, mut events: Vec<Event>) -> Self {
         bars.sort_by_key(|bar| (bar.timestamp, bar.bar));
+        let mut seen = BTreeSet::new();
+        bars.retain(|bar| seen.insert(bar.bar));
         let bar_index: BTreeMap<u64, usize> = bars
             .iter()
             .enumerate()
@@ -641,6 +643,16 @@ mod tests {
         assert_eq!(bundle.index_of(2), Some(1));
         assert_eq!(bundle.events_at(1).len(), 1);
         assert!(bundle.events_at(9).is_empty());
+    }
+
+    #[test]
+    fn a_duplicate_bar_keeps_the_first_occurrence() {
+        let first = Bar::from_prices(7, 1_800, 1.0, 1.0, 1.0, 1.0);
+        let second = Bar::from_prices(7, 1_800, 2.0, 2.0, 2.0, 2.0);
+        let bundle = Bundle::new(900, vec![first, second], Vec::new());
+        assert_eq!(bundle.bars.len(), 1);
+        assert_eq!(bundle.bars[0].close, 1.0);
+        assert_eq!(bundle.index_of(7), Some(0));
     }
 
     #[test]

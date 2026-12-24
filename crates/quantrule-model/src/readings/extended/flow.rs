@@ -115,11 +115,13 @@ pub(super) fn flow_series(candles: &[Candle], config: &ExtendedConfig) -> FlowSe
                     result.cmf_slope[bar] = result.cmf[bar].map(|value| value - previous);
                 }
             }
-            if bar + 1 >= 2 * window {
-                let prior = bar - window;
-                if let Some(previous) = result.obv[prior] {
-                    result.obv_slope[bar] = result.obv[bar].map(|value| value - previous);
-                }
+        }
+    }
+    if window > 0 && len > window {
+        for bar in window..len {
+            let prior = bar - window;
+            if let (Some(current), Some(previous)) = (result.obv[bar], result.obv[prior]) {
+                result.obv_slope[bar] = Some(current - previous);
             }
         }
     }

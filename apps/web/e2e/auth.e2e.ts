@@ -25,17 +25,17 @@ test("an email code signs in and a sign-out returns to the login screen", async 
     "accounts",
   );
 
-  await page.getByLabel("Email address").fill("alice@quantrule.test");
+  await page.getByLabel("Your email address").fill("alice@quantrule.test");
   await expect(
     page.getByTestId("auth-login").getByTestId("command-preview"),
   ).toContainText("quantrule auth login alice@quantrule.test");
-  await page.getByRole("button", { name: "Send sign-in link" }).click();
+  await page.getByRole("button", { name: "Send sign-in email" }).click();
   await expect(page.getByTestId("auth-verify")).toBeVisible();
-  await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
+  await page.getByLabel("Verification code").fill("ABCD-EFGH");
   await expect(
     page.getByTestId("auth-verify-area").getByTestId("command-preview"),
   ).toContainText("quantrule auth verify ABCD-EFGH");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Verify and sign in" }).click();
 
   await expect(
     page.getByTestId("nav-primary"),
@@ -69,10 +69,10 @@ test("a failed sign-out keeps the session and shows a retryable error", async ({
   });
 
   await page.goto("/");
-  await page.getByLabel("Email address").fill("alice@quantrule.test");
-  await page.getByRole("button", { name: "Send sign-in link" }).click();
-  await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel("Your email address").fill("alice@quantrule.test");
+  await page.getByRole("button", { name: "Send sign-in email" }).click();
+  await page.getByLabel("Verification code").fill("ABCD-EFGH");
+  await page.getByRole("button", { name: "Verify and sign in" }).click();
   await page.getByTestId("user-chip").click();
   await expect(page.getByTestId("account-show")).toBeVisible();
 
@@ -81,6 +81,52 @@ test("a failed sign-out keeps the session and shows a retryable error", async ({
 
   await expect(page.getByTestId("account-show")).toBeVisible();
   await expect(page.getByText(/sign-out was not confirmed/)).toBeVisible();
+});
+
+test("a failed masthead sign-out keeps the session and shows a retryable error", async ({
+  page,
+}) => {
+  await installFixture(page, {
+    auth: { mode: "accounts", registration: "open", signedIn: true },
+    profiles: [
+      {
+        profile_id: "alice-research",
+        name: "Alice research",
+        datasets: 0,
+        runs: 0,
+        simulations: 0,
+      },
+    ],
+  });
+  await page.goto("/");
+  await expect(page.getByTestId("nav-primary")).toBeVisible();
+  await page.getByTestId("user-menu-open").click();
+  await expect(page.getByTestId("user-menu")).toBeVisible();
+
+  await page.route("**/api/v1/auth/logout", (route) => route.abort());
+  await page.getByTestId("user-signout").click();
+  await expect(page.getByText(/sign-out was not confirmed/i).first()).toBeVisible();
+  await expect(page.getByTestId("nav-primary")).toBeVisible();
+  await expect(page.getByTestId("auth-login")).toHaveCount(0);
+  await expect(page.getByTestId("user-menu")).toBeVisible();
+
+  await page.unroute("**/api/v1/auth/logout");
+  await page.route("**/api/v1/auth/logout", (route) =>
+    route.fulfill({
+      status: 500,
+      json: {
+        v: "quantrule.api/v1",
+        error: { code: "internal", message: "sign-out failed" },
+      },
+    }),
+  );
+  await page.getByTestId("user-signout").click();
+  await expect(page.getByTestId("nav-primary")).toBeVisible();
+  await expect(page.getByTestId("auth-login")).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.getByTestId("nav-primary")).toBeVisible();
+  await expect(page.getByTestId("auth-login")).toHaveCount(0);
 });
 
 test("a link fragment completes the sign-in without a code", async ({
@@ -120,10 +166,10 @@ test("sessions are listed and revoked, and a token carries an explicit expiry", 
   });
 
   await page.goto("/");
-  await page.getByLabel("Email address").fill("alice@quantrule.test");
-  await page.getByRole("button", { name: "Send sign-in link" }).click();
-  await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel("Your email address").fill("alice@quantrule.test");
+  await page.getByRole("button", { name: "Send sign-in email" }).click();
+  await page.getByLabel("Verification code").fill("ABCD-EFGH");
+  await page.getByRole("button", { name: "Verify and sign in" }).click();
   await page.getByTestId("user-chip").click();
 
   await expect(page.getByTestId("auth-status-registration")).toHaveAttribute(
@@ -138,7 +184,14 @@ test("sessions are listed and revoked, and a token carries an explicit expiry", 
   await expect(page.getByTestId("auth-session-list")).toContainText(
     "session-browser",
   );
+  await expect(page.getByTestId("auth-session-list")).toContainText(
+    "Browser session",
+  );
+  await expect(page.getByTestId("auth-session-list")).not.toContainText(
+    "Current",
+  );
 
+  await page.getByRole("tab", { name: "Agent access" }).click();
   const tokenRequest = page.waitForRequest(
     (request) =>
       request.url().endsWith("/api/v1/auth/tokens") &&
@@ -155,7 +208,11 @@ test("sessions are listed and revoked, and a token carries an explicit expiry", 
   await expect(
     page.getByText("qra_fixture_agent_0123456789abcdef"),
   ).toBeVisible();
+  await expect(
+    page.getByTestId("auth-created-token"),
+  ).toContainText("This is the only time the token is shown");
 
+  await page.getByRole("tab", { name: "Sessions" }).click();
   const revokeRequest = page.waitForRequest(
     (request) =>
       request.url().includes("/api/v1/auth/sessions/session-browser") &&
@@ -171,10 +228,10 @@ test("a failed preference update reverts the checkbox", async ({ page }) => {
     auth: { mode: "accounts", registration: "open" },
   });
   await page.goto("/");
-  await page.getByLabel("Email address").fill("alice@quantrule.test");
-  await page.getByRole("button", { name: "Send sign-in link" }).click();
-  await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel("Your email address").fill("alice@quantrule.test");
+  await page.getByRole("button", { name: "Send sign-in email" }).click();
+  await page.getByLabel("Verification code").fill("ABCD-EFGH");
+  await page.getByRole("button", { name: "Verify and sign in" }).click();
   await page.getByTestId("user-chip").click();
   await expect(page.getByTestId("account-show")).toBeVisible();
   await page.getByRole("tab", { name: "Notifications" }).click();
@@ -210,10 +267,10 @@ test("a late account read cannot overwrite a newer preference update", async ({
     auth: { mode: "accounts", registration: "open" },
   });
   await page.goto("/");
-  await page.getByLabel("Email address").fill("alice@quantrule.test");
-  await page.getByRole("button", { name: "Send sign-in link" }).click();
-  await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel("Your email address").fill("alice@quantrule.test");
+  await page.getByRole("button", { name: "Send sign-in email" }).click();
+  await page.getByLabel("Verification code").fill("ABCD-EFGH");
+  await page.getByRole("button", { name: "Verify and sign in" }).click();
   await page.getByTestId("user-chip").click();
   await expect(page.getByTestId("account-show")).toBeVisible();
   await page.getByRole("tab", { name: "Notifications" }).click();
@@ -281,10 +338,10 @@ test("a later 401 clears the session and returns to the login screen", async ({
     auth: { mode: "accounts", registration: "open" },
   });
   await page.goto("/");
-  await page.getByLabel("Email address").fill("alice@quantrule.test");
-  await page.getByRole("button", { name: "Send sign-in link" }).click();
-  await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel("Your email address").fill("alice@quantrule.test");
+  await page.getByRole("button", { name: "Send sign-in email" }).click();
+  await page.getByLabel("Verification code").fill("ABCD-EFGH");
+  await page.getByRole("button", { name: "Verify and sign in" }).click();
   await openScreen(page, "Backtests");
   await expect(page.getByRole("heading", { name: "Backtests" }).first()).toBeVisible();
 

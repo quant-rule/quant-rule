@@ -5,7 +5,7 @@
 //! which is the window a gateway restart leaves behind.
 
 use quantrule_gateway::adapters::postgres::auth::PgAuthStore;
-use quantrule_gateway::auth::store::{AuthStore, AuthStoreError};
+use quantrule_gateway::auth::store::{AuthStore, AuthStoreError, EmailClaimOutcome};
 use quantrule_runtime::adapters::postgres::{
     PgDatabase, apply_migrations_in as apply_postgres_migrations,
 };
@@ -141,6 +141,91 @@ async fn a_stale_pending_claim_is_reclaimed_and_a_live_one_is_not() {
         .expect("the email cleanup");
     sqlx::query("DELETE FROM gateway.users WHERE user_id = $1")
         .bind(USER_ID)
+        .execute(database.pool())
+        .await
+        .expect("the user cleanup");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "needs QR_TEST_DATABASE_URL pointing at a disposable Postgres"]
+async fn eleven_concurrent_distinct_subjects_accept_exactly_ten_in_postgres() {
+    use std::sync::Arc;
+
+    const CAP_USER: &str = "claim-cap-user";
+    let url = std::env::var("QR_TEST_DATABASE_URL").expect(
+        "QR_TEST_DATABASE_URL must name a disposable Postgres database; \
+         this test is ignored in the fast gate",
+    );
+    let database = PgDatabase::connect(&url).await.expect("the Postgres pool");
+    apply_postgres_migrations(
+        database.pool(),
+        "gateway",
+        &quantrule_gateway::migrations::gateway(),
+    )
+    .await
+    .expect("the gateway migrations");
+    sqlx::query("DELETE FROM gateway.email_log WHERE user_id = $1")
+        .bind(CAP_USER)
+        .execute(database.pool())
+        .await
+        .expect("the email cleanup");
+    sqlx::query("DELETE FROM gateway.users WHERE user_id = $1")
+        .bind(CAP_USER)
+        .execute(database.pool())
+        .await
+        .expect("the user cleanup");
+    sqlx::query(
+        "INSERT INTO gateway.users
+            (user_id, email, email_normalized, status, created_at, email_verified_at)
+         VALUES ($1, 'claim-cap@quantrule.test', 'claim-cap@quantrule.test',
+                 'active', $2::timestamptz, $2::timestamptz)",
+    )
+    .bind(CAP_USER)
+    .bind("2026-12-04T00:00:00Z")
+    .execute(database.pool())
+    .await
+    .expect("the capped user");
+    let store = Arc::new(PgAuthStore::new(database.pool().clone()));
+    let barrier = Arc::new(tokio::sync::Barrier::new(11));
+    let mut tasks = Vec::new();
+    for index in 0..11 {
+        let store = Arc::clone(&store);
+        let barrier = Arc::clone(&barrier);
+        tasks.push(tokio::spawn(async move {
+            barrier.wait().await;
+            store
+                .claim_email_limited(
+                    &format!("cap-email-{index}"),
+                    CAP_USER,
+                    "report",
+                    &format!("run-{index}"),
+                    "2026-12-04T00:10:00Z",
+                    "2026-12-04T00:00:00Z",
+                    "2026-12-04T00:00:00Z",
+                    10,
+                )
+                .await
+                .expect("the capped claim")
+        }));
+    }
+    let mut claimed = 0;
+    let mut rate_limited = 0;
+    for task in tasks {
+        match task.await.expect("the claim task") {
+            EmailClaimOutcome::Claimed => claimed += 1,
+            EmailClaimOutcome::RateLimited => rate_limited += 1,
+            EmailClaimOutcome::AlreadyClaimed => panic!("a distinct subject was already claimed"),
+        }
+    }
+    assert_eq!(claimed, 10);
+    assert_eq!(rate_limited, 1);
+    sqlx::query("DELETE FROM gateway.email_log WHERE user_id = $1")
+        .bind(CAP_USER)
+        .execute(database.pool())
+        .await
+        .expect("the email cleanup");
+    sqlx::query("DELETE FROM gateway.users WHERE user_id = $1")
+        .bind(CAP_USER)
         .execute(database.pool())
         .await
         .expect("the user cleanup");

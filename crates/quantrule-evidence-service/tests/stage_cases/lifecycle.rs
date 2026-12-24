@@ -222,8 +222,11 @@ async fn artifacts_are_exposed_only_after_success_and_cancellation_is_idempotent
         .collect::<Vec<_>>();
     assert_eq!(cancel.len(), 1);
     let value: serde_json::Value = serde_json::from_slice(&cancel[0].1).expect("payload");
+    assert_eq!(value["v"], serde_json::json!(1));
+    assert_eq!(value["type"], serde_json::json!("stage.cancelled"));
+    assert_eq!(value["payload"], serde_json::json!({}));
     assert_eq!(value["stage_run_id"].as_str(), Some(id.as_str()));
-    assert_eq!(value.as_object().map(serde_json::Map::len), Some(1));
+    assert_eq!(value.as_object().map(serde_json::Map::len), Some(4));
 
     let response = router(Arc::clone(&harness.state))
         .oneshot(

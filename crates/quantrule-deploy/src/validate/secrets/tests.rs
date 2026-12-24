@@ -163,6 +163,81 @@ fn a_malformed_or_plaintext_url_is_refused() {
 }
 
 #[test]
+fn descriptor_paths_and_hosts_refuse_shell_metacharacters() {
+    for (field, bad, code) in [
+        (
+            "ingress.files.certificate",
+            "/etc/quantrule/tls/full'chain.pem",
+            "deploy.file.path",
+        ),
+        (
+            "secrets.files.queue_url",
+            "/etc/quantrule/secrets/queue_url'; touch /tmp/pwn",
+            "deploy.secrets.path",
+        ),
+        (
+            "backup.repo.path",
+            "/srv/quantrule/backup/pgbackrest;rm",
+            "deploy.backup.path",
+        ),
+    ] {
+        let mut value = sample();
+        let parts: Vec<&str> = field.split('.').collect();
+        match parts.as_slice() {
+            ["ingress", "files", "certificate"] => {
+                value["ingress"]["tls"] = serde_json::json!("cert");
+                value["ingress"]["files"] = serde_json::json!({
+                    "certificate": bad,
+                    "key": "/etc/quantrule/tls/privkey.pem",
+                });
+            }
+            ["secrets", "files", "queue_url"] => {
+                value["secrets"]["files"]["queue_url"] = serde_json::json!(bad);
+            }
+            ["backup", "repo", "path"] => {
+                value["backup"]["repo"] = serde_json::json!({
+                    "kind": "posix",
+                    "path": bad,
+                });
+            }
+            other => panic!("unexpected field {other:?}"),
+        }
+        let error = v3::validate(&descriptor(value)).expect_err("unsafe descriptor");
+        assert!(error.to_string().contains(code), "{field}: {error}");
+    }
+    let mut value = sample();
+    value["endpoints"]["database"]["host"] = serde_json::json!("postgres';id");
+    let error = v3::validate(&descriptor(value)).expect_err("unsafe endpoint host");
+    assert!(
+        error.to_string().contains("deploy.endpoint.host"),
+        "{error}"
+    );
+    let mut value = sample();
+    value["image"]["reference"] = serde_json::json!("registry/quantrule;id");
+    let error = v3::validate(&descriptor(value)).expect_err("unsafe image reference");
+    assert!(
+        error.to_string().contains("deploy.image.reference"),
+        "{error}"
+    );
+}
+
+#[test]
+fn a_database_url_with_a_different_host_is_refused() {
+    let (descriptor, directory) = stage(&mut sample());
+    write_mode_600(
+        &directory.join("gateway_database_url"),
+        "postgres://qr_gateway_app:gateway-app-4f8c2a1e6d9b7c30@postgres-alt:5432/qr_gateway?sslmode=verify-full",
+    );
+    let error = validate_files(&descriptor).expect_err("a database host mismatch");
+    assert!(
+        error.to_string().contains("deploy.secret.database_host"),
+        "{error}"
+    );
+    assert!(error.to_string().contains("postgres-alt"), "{error}");
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
 fn a_duplicate_sslmode_is_refused() {
     let (descriptor, directory) = stage(&mut sample());
     write_mode_600(

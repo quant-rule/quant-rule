@@ -134,12 +134,15 @@ pub(crate) fn proxy_request_headers(source: &HeaderMap, profile: &ProfileId) -> 
 
 /// The response headers the gateway forwards. A hop-by-hop header is dropped.
 pub(crate) fn proxy_response(response: Response<axum::body::Body>) -> Response {
-    const ALLOWED: [&str; 5] = [
+    const ALLOWED: [&str; 8] = [
         "content-type",
         "etag",
         "last-modified",
         "cache-control",
         "content-disposition",
+        "x-quantrule-document-schema",
+        "x-quantrule-renderer-version",
+        "x-quantrule-document-sha256",
     ];
     let (parts, body) = response.into_parts();
     let mut filtered = HeaderMap::new();

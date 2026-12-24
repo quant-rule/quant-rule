@@ -26,6 +26,20 @@ removes the local file. A malformed or legacy `session.json` does not block
 `auth login`, `auth verify`, `auth logout`, or `auth status`; sign in again or
 log out to replace or clear it.
 
+The browser sign-in screen presents two explicit steps without a password field:
+**Your email address** (`Send sign-in email`) then **Verification code**
+(`Verify and sign in`), with a collapsible `CLI equivalent` disclosure. After
+submission it shows the enumeration-safe notice `If this address can be used,
+you'll receive a sign-in link and verification code.` Opening a sign-in link
+shows **Sign-in link ready** with **Continue with link** and **Use verification
+code instead**; the link is not consumed on page load. The **Account** hub
+separates **Account**, **Sessions**, **Agent access**, **Notifications**, and
+**Research profiles**. Sessions show browser and command-line kinds with raw
+ids as secondary details; agent tokens are created and revoked on **Agent
+access** and are shown once, stored hashed, and never recoverable. The gateway
+does not report which session belongs to the current browser, so no row is
+marked current.
+
 ## 2. Profiles
 
 Every user owns one or more profiles. A profile is a private research line, not

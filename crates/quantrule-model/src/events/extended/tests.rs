@@ -975,3 +975,5 @@ fn a_confirmed_pivot_breaks_the_current_level() {
 mod fibonacci;
 
 mod audit;
+
+mod precedence;

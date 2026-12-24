@@ -26,7 +26,7 @@ fn run(seed: &[u8]) -> NewStageRun {
             data_version: digest(seed),
         },
         provenance(seed),
-        "operator".to_owned(),
+        "default".to_owned(),
         "2026-11-17T00:00:00Z".to_owned(),
     )
 }
@@ -315,4 +315,20 @@ async fn a_forged_artifact_is_refused() {
             .await
             .is_err()
     );
+}
+#[cfg(test)]
+mod poison_tests {
+    use super::*;
+
+    #[test]
+    fn a_poisoned_stage_store_lock_recovers_for_expire_lease() {
+        let stages = MemoryStages::default();
+        let inner = std::sync::Arc::clone(&stages.inner);
+        let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            let _guard = inner.lock().expect("lock for poison");
+            panic!("poison the stage store lock");
+        }));
+        assert!(poisoned.is_err());
+        stages.expire_lease("missing");
+    }
 }

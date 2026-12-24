@@ -51,11 +51,22 @@ pub enum ArchiveOutcome {
     AlreadyArchived,
 }
 
+/// What an erase removed and the object keys it owns.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EraseReceipt {
+    /// The erased run.
+    pub sim_id: String,
+    /// The durable retention event that names the mirror keys.
+    pub event_id: i64,
+    /// Every mark-mirror key the run wrote.
+    pub object_keys: Vec<String>,
+}
+
 /// What an erase did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EraseOutcome {
     /// The run and its marks were removed.
-    Erased(String),
+    Erased(EraseReceipt),
     /// The profile holds no such run.
     NotFound,
     /// The run has not been archived.
@@ -110,6 +121,9 @@ pub trait SimulationStore: Send + Sync {
         profile: ProfileId,
         sim_id: String,
     ) -> BoxFuture<Result<EraseOutcome, StoreError>>;
+
+    /// Mark one erase event's mirror deletion confirmed.
+    fn complete_erase_objects(&self, event_id: i64) -> BoxFuture<Result<(), StoreError>>;
 
     /// Store the deterministic selection and advance `draft` to `marking`.
     fn save_windows(

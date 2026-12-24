@@ -16,6 +16,7 @@ use quantrule_api::{ErrorCode, ReportEmailPreview, ReportEmailReceipt, RunState}
 
 use crate::auth::CurrentUser;
 use crate::auth::routes::require_user;
+use crate::auth::store::EmailClaimOutcome;
 use crate::auth::{now_seconds, shifted};
 use crate::notify::{build_run_message, run_detail};
 use crate::server::{ApiFailure, AppState, failure, request_profile};
@@ -132,50 +133,46 @@ pub(crate) async fn send_report_email(
     }
     let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
     let since = shifted(now, -REPORT_RATE_WINDOW_SECONDS);
-    let recent = auth
-        .store
-        .count_recent_emails(
-            &current.user.user_id,
-            "report",
-            &since,
-            Some(run_id.as_str()),
-        )
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    if recent >= REPORT_EMAILS_PER_HOUR {
-        return Err(failure(
-            ErrorCode::ReportRateLimited,
-            format!("at most {REPORT_EMAILS_PER_HOUR} report emails per hour"),
-        ));
-    }
-    // Claim the send before building the report message. The build reads
-    // artifacts and renders attachments, so a duplicate or racing request must
-    // lose the claim before that work starts, not after.
+    // Claim the send before building the report message. The atomic capped
+    // claim checks the hourly limit and claims the slot under one lock or
+    // transaction, so a duplicate or racing request cannot exceed the cap or
+    // start attachment work it does not own.
     let email_id = auth.tokens.id();
     let now_text = shifted(now, 0);
     let stale_before = shifted(now, -REPORT_CLAIM_LEASE_SECONDS);
-    let claimed = auth
+    match auth
         .store
-        .claim_email(
+        .claim_email_limited(
             &email_id,
             &current.user.user_id,
             "report",
             &run_id,
             &now_text,
             &stale_before,
+            &since,
+            REPORT_EMAILS_PER_HOUR,
         )
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    if !claimed {
-        return Ok(Json(ReportEmailReceipt {
-            sent: false,
-            recipient: current.user.email.clone(),
-            email_id: None,
-            sent_at: None,
-            reason: Some("already_sent".to_owned()),
-            message_bytes: None,
-            attachments: Vec::new(),
-        }));
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+    {
+        EmailClaimOutcome::Claimed => {}
+        EmailClaimOutcome::AlreadyClaimed => {
+            return Ok(Json(ReportEmailReceipt {
+                sent: false,
+                recipient: current.user.email.clone(),
+                email_id: None,
+                sent_at: None,
+                reason: Some("already_sent".to_owned()),
+                message_bytes: None,
+                attachments: Vec::new(),
+            }));
+        }
+        EmailClaimOutcome::RateLimited => {
+            return Err(failure(
+                ErrorCode::ReportRateLimited,
+                format!("at most {REPORT_EMAILS_PER_HOUR} report emails per hour"),
+            ));
+        }
     }
     let plan = match build_run_message(
         &state,

@@ -160,8 +160,15 @@ pub(super) fn compute(
     // the registered signal extension event; unrelated spec-only session
     // diagnostics remain out of the coupled event batch.
     let session_config = SessionConfig::london();
+    let timestamp_convention = config.timestamp_convention();
     let session_readings = if needs_session {
-        SessionReadings::compute(input.candles, &readings, &session_config)
+        SessionReadings::compute_with_convention(
+            input.candles,
+            &readings,
+            &session_config,
+            input.timeframe_secs,
+            timestamp_convention,
+        )
     } else {
         SessionReadings::empty(input.candles.len())
     };
@@ -176,12 +183,13 @@ pub(super) fn compute(
         .events()
         .iter()
         .filter(|event| {
-            matches!(
-                event.event_code,
-                codes::SIGNAL_OPENING_RANGE_BREAKOUT
-                    | codes::SIGNAL_OPENING_RANGE_FADE
-                    | codes::SIGNAL_OPENING_RANGE_EXTENSION
-            )
+            scope.needs_event(event.event_code)
+                && matches!(
+                    event.event_code,
+                    codes::SIGNAL_OPENING_RANGE_BREAKOUT
+                        | codes::SIGNAL_OPENING_RANGE_FADE
+                        | codes::SIGNAL_OPENING_RANGE_EXTENSION
+                )
         })
         .copied()
         .collect()
@@ -342,7 +350,11 @@ pub(super) fn compute(
                 .with_candle_close(config.extended().candle_close)
                 .with_cmf_threshold(config.extended().cmf_threshold)
                 .with_gap_atr(config.extended().gap_atr)
-                .with_structure_scale(config.structure_scale),
+                .with_structure_scale(config.structure_scale)
+                .with_high_activity_response_bars(config.extended().high_activity_response_bars)
+                .with_equal_highs_tolerance_atr(config.extended().equal_highs_tolerance_atr)
+                .with_measured_move_test_atr(config.extended().measured_move_test_atr)
+                .with_absorption_level_atr(config.extended().absorption_level_atr),
             scope,
         )
     } else {
@@ -362,6 +374,7 @@ pub(super) fn compute(
         .chain(onset_events.events())
         .copied()
         .collect();
+    events.retain(|event| scope.needs_event(event.event_code));
     // Keep the detector append order within one availability/occurrence bar;
     // the contract fixes the level reference order and the signal detector order.
     events.sort_by_key(|event| (event.available_bar_index, event.occurred_bar_index));
@@ -406,6 +419,7 @@ pub(super) fn compute(
 
     Some(TimeframeModel {
         timeframe_secs: input.timeframe_secs,
+        timestamp_convention,
         candles: input.candles.to_vec(),
         open_times,
         readings,

@@ -28,6 +28,17 @@ pub enum LoginRequestOutcome {
     RateLimited,
 }
 
+/// The result of an atomic capped email claim.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EmailClaimOutcome {
+    /// The row was claimed and the caller may send the message.
+    Claimed,
+    /// The subject is already sent, in flight, or out of attempts.
+    AlreadyClaimed,
+    /// The hourly cap for this user and kind was reached.
+    RateLimited,
+}
+
 /// What one authentication-retention sweep removed.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct AuthSweep {
@@ -174,6 +185,27 @@ pub trait AuthStore: Send + Sync {
         now: &str,
         stale_before: &str,
     ) -> BoxFuture<Result<bool, AuthStoreError>>;
+
+    /// Atomically check the per-user hourly cap and claim one email key.
+    ///
+    /// The recent-row count excludes `subject_id`, so an idempotent retry of
+    /// an already counted subject stays a duplicate rather than a new slot. The
+    /// count and the claim happen under one lock or transaction, so concurrent
+    /// distinct subjects cannot all pass the cap.
+    // The window and cap extend the existing six claim arguments because the
+    // route's count and claim must cross one trait boundary atomically.
+    #[allow(clippy::too_many_arguments)]
+    fn claim_email_limited(
+        &self,
+        email_id: &str,
+        user_id: &str,
+        kind: &str,
+        subject_id: &str,
+        now: &str,
+        stale_before: &str,
+        since: &str,
+        max_per_hour: u64,
+    ) -> BoxFuture<Result<EmailClaimOutcome, AuthStoreError>>;
 
     /// Read the email-log status for one `(user, kind, subject)` without
     /// creating or mutating a claim.
@@ -664,39 +696,66 @@ impl AuthStore for MemoryAuthStore {
         now: &str,
         stale_before: &str,
     ) -> BoxFuture<Result<bool, AuthStoreError>> {
-        let key = format!("{user_id}\u{1f}{kind}\u{1f}{subject_id}");
         let email_id = email_id.to_owned();
+        let user_id = user_id.to_owned();
+        let kind = kind.to_owned();
+        let subject_id = subject_id.to_owned();
         let now = now.to_owned();
         let stale_before = stale_before.to_owned();
         let store = self.clone();
         Box::pin(async move {
             let mut inner = store.lock()?;
-            if let Some(row) = inner.claimed_emails.get_mut(&key) {
-                let stale_pending = row.status == "pending"
-                    && row
-                        .claimed_at
-                        .as_deref()
-                        .is_none_or(|claimed| claimed < stale_before.as_str());
-                if row.attempts < MAX_EMAIL_ATTEMPTS && (row.status == "failed" || stale_pending) {
-                    row.email_id = email_id;
-                    row.status = "pending".to_owned();
-                    row.attempts = row.attempts.saturating_add(1);
-                    row.claimed_at = Some(now);
-                    return Ok(true);
-                }
-                return Ok(false);
+            Ok(claim_email_locked(
+                &mut inner,
+                &email_id,
+                &user_id,
+                &kind,
+                &subject_id,
+                &now,
+                &stale_before,
+            ))
+        })
+    }
+
+    fn claim_email_limited(
+        &self,
+        email_id: &str,
+        user_id: &str,
+        kind: &str,
+        subject_id: &str,
+        now: &str,
+        stale_before: &str,
+        since: &str,
+        max_per_hour: u64,
+    ) -> BoxFuture<Result<EmailClaimOutcome, AuthStoreError>> {
+        let email_id = email_id.to_owned();
+        let user_id = user_id.to_owned();
+        let kind = kind.to_owned();
+        let subject_id = subject_id.to_owned();
+        let now = now.to_owned();
+        let stale_before = stale_before.to_owned();
+        let since = since.to_owned();
+        let store = self.clone();
+        Box::pin(async move {
+            let mut inner = store.lock()?;
+            let recent = recent_email_count(&inner, &user_id, &kind, &since, Some(&subject_id));
+            if recent >= max_per_hour {
+                return Ok(EmailClaimOutcome::RateLimited);
             }
-            inner.claimed_emails.insert(
-                key,
-                MemoryEmail {
-                    email_id,
-                    status: "pending".to_owned(),
-                    attempts: 1,
-                    claimed_at: Some(now.clone()),
-                    created_at: now,
-                },
+            let claimed = claim_email_locked(
+                &mut inner,
+                &email_id,
+                &user_id,
+                &kind,
+                &subject_id,
+                &now,
+                &stale_before,
             );
-            Ok(true)
+            Ok(if claimed {
+                EmailClaimOutcome::Claimed
+            } else {
+                EmailClaimOutcome::AlreadyClaimed
+            })
         })
     }
 
@@ -731,19 +790,13 @@ impl AuthStore for MemoryAuthStore {
         let store = self.clone();
         Box::pin(async move {
             let inner = store.lock()?;
-            let prefix = format!("{user_id}\u{1f}{kind}\u{1f}");
-            let count = inner
-                .claimed_emails
-                .iter()
-                .filter(|(key, row)| {
-                    key.starts_with(&prefix)
-                        && row.created_at.as_str() >= since.as_str()
-                        && exclude.as_ref().is_none_or(|subject| {
-                            key.strip_prefix(&prefix) != Some(subject.as_str())
-                        })
-                })
-                .count();
-            Ok(u64::try_from(count).unwrap_or(u64::MAX))
+            Ok(recent_email_count(
+                &inner,
+                &user_id,
+                &kind,
+                &since,
+                exclude.as_deref(),
+            ))
         })
     }
 
@@ -783,6 +836,64 @@ impl AuthStore for MemoryAuthStore {
             Ok(())
         })
     }
+}
+
+fn claim_email_locked(
+    inner: &mut MemoryInner,
+    email_id: &str,
+    user_id: &str,
+    kind: &str,
+    subject_id: &str,
+    now: &str,
+    stale_before: &str,
+) -> bool {
+    let key = format!("{user_id}\u{1f}{kind}\u{1f}{subject_id}");
+    if let Some(row) = inner.claimed_emails.get_mut(&key) {
+        let stale_pending = row.status == "pending"
+            && row
+                .claimed_at
+                .as_deref()
+                .is_none_or(|claimed| claimed < stale_before);
+        if row.attempts < MAX_EMAIL_ATTEMPTS && (row.status == "failed" || stale_pending) {
+            row.email_id = email_id.to_owned();
+            row.status = "pending".to_owned();
+            row.attempts = row.attempts.saturating_add(1);
+            row.claimed_at = Some(now.to_owned());
+            return true;
+        }
+        return false;
+    }
+    inner.claimed_emails.insert(
+        key,
+        MemoryEmail {
+            email_id: email_id.to_owned(),
+            status: "pending".to_owned(),
+            attempts: 1,
+            claimed_at: Some(now.to_owned()),
+            created_at: now.to_owned(),
+        },
+    );
+    true
+}
+
+fn recent_email_count(
+    inner: &MemoryInner,
+    user_id: &str,
+    kind: &str,
+    since: &str,
+    exclude_subject: Option<&str>,
+) -> u64 {
+    let prefix = format!("{user_id}\u{1f}{kind}\u{1f}");
+    let count = inner
+        .claimed_emails
+        .iter()
+        .filter(|(key, row)| {
+            key.starts_with(&prefix)
+                && row.created_at.as_str() >= since
+                && exclude_subject.is_none_or(|subject| key.strip_prefix(&prefix) != Some(subject))
+        })
+        .count();
+    u64::try_from(count).unwrap_or(u64::MAX)
 }
 
 /// A session's kind from a stored string.

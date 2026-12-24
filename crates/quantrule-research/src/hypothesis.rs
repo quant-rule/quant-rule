@@ -5,10 +5,11 @@
 //! setters, and its fingerprint is computed over the exact content that will be
 //! tested.
 
-use serde::{Deserialize, Serialize};
+use serde::de::Error as _;
+use serde::{Deserialize, Deserializer, Serialize};
 
-use crate::costs::CostModel;
-use crate::split::Split;
+use crate::costs::{CostError, CostModel};
+use crate::split::{Split, SplitError};
 
 /// Why a hypothesis cannot be built or sealed.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -23,21 +24,32 @@ pub enum HypothesisError {
     EmptyCriteria,
     /// The seal time is blank.
     EmptySealTime,
+    /// The split is not a valid non-overlapping development/validation split.
+    InvalidSplit(SplitError),
+    /// The cost model carries a negative or non-finite component.
+    InvalidCost(CostError),
     /// The record could not be serialized for fingerprinting.
     Serialize,
 }
 
 impl std::fmt::Display for HypothesisError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let message = match self {
-            Self::EmptyPremise => "a hypothesis needs a premise",
-            Self::EmptyRule => "a hypothesis needs a rule reference",
-            Self::EmptyDataset => "a hypothesis needs a dataset reference",
-            Self::EmptyCriteria => "a hypothesis needs pre-registered criteria",
-            Self::EmptySealTime => "sealing a hypothesis needs a time",
-            Self::Serialize => "the hypothesis could not be fingerprinted",
-        };
-        formatter.write_str(message)
+        match self {
+            Self::EmptyPremise => formatter.write_str("a hypothesis needs a premise"),
+            Self::EmptyRule => formatter.write_str("a hypothesis needs a rule reference"),
+            Self::EmptyDataset => formatter.write_str("a hypothesis needs a dataset reference"),
+            Self::EmptyCriteria => {
+                formatter.write_str("a hypothesis needs pre-registered criteria")
+            }
+            Self::EmptySealTime => formatter.write_str("sealing a hypothesis needs a time"),
+            Self::InvalidSplit(error) => {
+                write!(formatter, "the hypothesis split is invalid: {error}")
+            }
+            Self::InvalidCost(error) => {
+                write!(formatter, "the hypothesis cost model is invalid: {error}")
+            }
+            Self::Serialize => formatter.write_str("the hypothesis could not be fingerprinted"),
+        }
     }
 }
 
@@ -47,8 +59,7 @@ impl std::error::Error for HypothesisError {}
 ///
 /// It has no identity until it is sealed: the fingerprint is computed from the
 /// final content, so two drafts that differ in one cost are two hypotheses.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Hypothesis {
     /// One sentence: what is expected and why.
     pub premise: String,
@@ -62,6 +73,33 @@ pub struct Hypothesis {
     pub split: Split,
     /// The criteria recorded before the run, for example "expectancy > 0 after costs".
     pub criteria: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HypothesisRepr {
+    premise: String,
+    rule: String,
+    dataset: String,
+    costs: CostModel,
+    split: Split,
+    criteria: String,
+}
+
+impl<'de> Deserialize<'de> for Hypothesis {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let repr = HypothesisRepr::deserialize(deserializer)?;
+        let draft = Self {
+            premise: repr.premise,
+            rule: repr.rule,
+            dataset: repr.dataset,
+            costs: repr.costs,
+            split: repr.split,
+            criteria: repr.criteria,
+        };
+        draft.validate().map_err(D::Error::custom)?;
+        Ok(draft)
+    }
 }
 
 impl Hypothesis {
@@ -126,17 +164,51 @@ impl Hypothesis {
         if self.criteria.trim().is_empty() {
             return Err(HypothesisError::EmptyCriteria);
         }
+        self.split
+            .validate()
+            .map_err(HypothesisError::InvalidSplit)?;
+        self.costs
+            .validate()
+            .map_err(HypothesisError::InvalidCost)?;
         Ok(())
     }
 }
 
 /// A hypothesis that may be tested and may not be edited.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct SealedHypothesis {
     hypothesis: Hypothesis,
     sealed_at: String,
     fingerprint: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SealedHypothesisRepr {
+    hypothesis: Hypothesis,
+    sealed_at: String,
+    fingerprint: String,
+}
+
+impl<'de> Deserialize<'de> for SealedHypothesis {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let repr = SealedHypothesisRepr::deserialize(deserializer)?;
+        if repr.sealed_at.trim().is_empty() {
+            return Err(D::Error::custom(HypothesisError::EmptySealTime));
+        }
+        repr.hypothesis.validate().map_err(D::Error::custom)?;
+        let fingerprint = fingerprint(&repr.hypothesis).map_err(D::Error::custom)?;
+        if fingerprint != repr.fingerprint {
+            return Err(D::Error::custom(
+                "the sealed fingerprint does not match the hypothesis content",
+            ));
+        }
+        Ok(Self {
+            hypothesis: repr.hypothesis,
+            sealed_at: repr.sealed_at,
+            fingerprint,
+        })
+    }
 }
 
 impl SealedHypothesis {
@@ -248,5 +320,37 @@ mod tests {
         assert_eq!(sealed.hypothesis().rule, "strategy/retest.toml");
         assert_eq!(sealed.sealed_at(), "2026-11-13T00:00:00Z");
         assert_eq!(sealed.fingerprint().len(), 16);
+    }
+
+    #[test]
+    fn deserializing_a_hypothesis_with_overlap_or_invalid_cost_is_refused() {
+        let valid = serde_json::to_value(draft()).expect("draft json");
+        let mut overlap = valid.clone();
+        overlap["split"]["validation"]["start"] = serde_json::json!(150);
+        assert!(serde_json::from_value::<Hypothesis>(overlap).is_err());
+
+        let mut negative_cost = valid;
+        negative_cost["costs"]["spread_bps"] = serde_json::json!(-1.0);
+        assert!(serde_json::from_value::<Hypothesis>(negative_cost).is_err());
+    }
+
+    #[test]
+    fn a_forged_sealed_fingerprint_is_refused() {
+        let sealed = draft().seal("2026-11-13T00:00:00Z").expect("sealed");
+        let mut value = serde_json::to_value(&sealed).expect("sealed json");
+        value["fingerprint"] = serde_json::json!("0000000000000000");
+        assert_ne!(
+            value["fingerprint"],
+            serde_json::json!(sealed.fingerprint())
+        );
+        assert!(serde_json::from_value::<SealedHypothesis>(value).is_err());
+    }
+
+    #[test]
+    fn a_tampered_sealed_hypothesis_is_refused() {
+        let sealed = draft().seal("2026-11-13T00:00:00Z").expect("sealed");
+        let mut value = serde_json::to_value(&sealed).expect("sealed json");
+        value["hypothesis"]["premise"] = serde_json::json!("a different premise");
+        assert!(serde_json::from_value::<SealedHypothesis>(value).is_err());
     }
 }

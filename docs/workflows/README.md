@@ -201,6 +201,10 @@ short map is:
 | Template | Use |
 |---|---|
 | [`templates/workflow-template.md`](templates/workflow-template.md) | Write a new workflow document |
+| [`templates/execution-plan.md`](templates/execution-plan.md) | Write an execution plan |
+| [`templates/expert-assessment.md`](templates/expert-assessment.md) | Write an expert assessment dossier |
+| [`templates/expert-assessment-manifest.json`](templates/expert-assessment-manifest.json) | Machine-readable expert assessment manifest |
+| [`templates/simulation-run.md`](templates/simulation-run.md) | Record a simulation run |
 | [`templates/policy-change-record.md`](templates/policy-change-record.md) | Record a policy change |
 | [`templates/data-change-record.md`](templates/data-change-record.md) | Record a data source/version/partition change |
 | [`templates/release-record.md`](templates/release-record.md) | Record a release |

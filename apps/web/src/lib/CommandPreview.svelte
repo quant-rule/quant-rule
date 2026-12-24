@@ -15,11 +15,13 @@
     values,
     label = "Equivalent command",
     collapsible = false,
+    defaultOpen = true,
   }: {
     command: CommandSpec;
     values: FormValues;
     label?: string;
     collapsible?: boolean;
+    defaultOpen?: boolean;
   } = $props();
 
   let copied = $state(false);
@@ -54,7 +56,7 @@
 {/snippet}
 
 {#if collapsible}
-  <details class="preview-details" open>
+  <details class="preview-details" open={defaultOpen}>
     <summary>{label}</summary>
     {@render preview()}
   </details>

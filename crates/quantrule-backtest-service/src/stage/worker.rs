@@ -20,7 +20,7 @@ use std::time::Duration;
 use quantrule_api::{Digest, StageArtifact, StageState};
 use quantrule_runtime::adapters::{ObjectStore, Queue};
 use quantrule_runtime::client::{ClientError, StageClient};
-use quantrule_runtime::queue::{ROUTING_STAGE_COMPUTED, ROUTING_STAGE_FAILED};
+use quantrule_runtime::queue::{self, ROUTING_STAGE_COMPUTED, ROUTING_STAGE_FAILED};
 use quantrule_service_api::{StageClaimOutcome, StageHeartbeatOutcome, StageManifest, StageRecord};
 
 use crate::backtest::retry::{self, RetryDecision};
@@ -524,8 +524,10 @@ async fn publish(
     queue
         .publish(
             routing_key,
-            serde_json::to_vec(&serde_json::json!({ "stage_run_id": stage_run_id }))
-                .map_err(|error| StageWorkerError(error.to_string()))?,
+            queue::encode(
+                routing_key,
+                serde_json::json!({ "stage_run_id": stage_run_id }),
+            ),
         )
         .await
         .map_err(|error| StageWorkerError(error.to_string()))

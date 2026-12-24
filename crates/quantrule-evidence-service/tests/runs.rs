@@ -106,14 +106,17 @@ async fn a_submission_is_content_addressed_and_listed() {
     assert_eq!(messages.len(), 2);
     assert!(messages.iter().all(|(key, _)| key == "run.requested"));
     let payload: serde_json::Value = serde_json::from_slice(&messages[0].1).expect("payload");
+    assert_eq!(payload["v"], serde_json::json!(1));
+    assert_eq!(payload["type"], serde_json::json!("run.requested"));
+    assert_eq!(payload["payload"], serde_json::json!({}));
     assert_eq!(
         payload["run_id"].as_str(),
         Some(created.run_id.to_string().as_str())
     );
     assert_eq!(
         payload.as_object().map(serde_json::Map::len),
-        Some(1),
-        "a queued message carries the run id only"
+        Some(4),
+        "a queued message carries the envelope and the run id only"
     );
 
     let response = router(state)
@@ -271,7 +274,12 @@ async fn a_run_can_be_cancelled_once() {
     let payload: serde_json::Value = serde_json::from_slice(payload).expect("payload");
     assert_eq!(
         payload,
-        serde_json::json!({ "run_id": created.run_id.to_string() })
+        serde_json::json!({
+            "v": 1,
+            "type": "run.cancelled",
+            "run_id": created.run_id.to_string(),
+            "payload": {},
+        })
     );
 
     let response = router(state)

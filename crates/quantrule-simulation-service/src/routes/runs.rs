@@ -133,25 +133,37 @@ pub(crate) async fn erase_run(
         .await
         .map_err(store_failure)?
     {
-        EraseOutcome::Erased(sim_id) => {
-            // The marks CSV mirrors are written outside the record row. Remove
-            // them with the record; a missing mirror is harmless, but a live
-            // mirror after an erase is a retention defect.
+        EraseOutcome::Erased(receipt) => {
+            // The erase transaction wrote a durable tombstone naming both mark
+            // mirrors. Delete them now; a failure leaves the event pending for
+            // the sweep and the caller sees the incomplete cleanup, not a silent
+            // success.
             if let Some(objects) = state.objects.as_ref() {
-                for suffix in ["marks-human.csv", "marks-oracle.csv"] {
-                    let key = format!("simulation/runs/{sim_id}/{suffix}");
-                    if let Err(error) = objects.delete(&key).await {
+                let mut failed = false;
+                for key in &receipt.object_keys {
+                    if let Err(error) = objects.delete(key).await {
                         tracing::warn!(
                             %error,
-                            %sim_id,
-                            %suffix,
-                            "erased simulation left a mark mirror"
+                            sim_id = %receipt.sim_id,
+                            %key,
+                            "erased simulation left a mark mirror; the sweep will retry"
                         );
+                        failed = true;
                     }
                 }
+                if failed {
+                    return Err(failure(
+                        ErrorCode::ServiceUnavailable,
+                        "the erased simulation's mark mirrors could not be deleted; the sweep will retry",
+                    ));
+                }
+                store(&state)?
+                    .complete_erase_objects(receipt.event_id)
+                    .await
+                    .map_err(store_failure)?;
             }
             Ok(Json(SimulationEraseResponse {
-                sim_id: SimulationId(sim_id),
+                sim_id: SimulationId(receipt.sim_id),
             }))
         }
         EraseOutcome::NotFound => Err(failure(

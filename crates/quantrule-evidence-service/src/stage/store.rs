@@ -216,6 +216,9 @@ pub trait StageStore: Send + Sync {
     ) -> BoxFuture<Result<StageRecord, StageStoreError>>;
 
     /// Cancel a queued or running stage within a profile.
+    ///
+    /// Only the stage owner may cancel the shared stage; a co-submitter gets a
+    /// conflict, matching run cancellation.
     fn cancel(
         &self,
         profile: ProfileId,
@@ -224,19 +227,21 @@ pub trait StageStore: Send + Sync {
 
     /// Delete one stage within a profile and return its object references.
     ///
-    /// The row, its submission, and its artifact rows are removed in one
-    /// transaction. A cited artifact is protected rather than removed.
+    /// Only the requester's submission is removed. The shared row, artifacts,
+    /// and object keys are removed only when the last submission is deleted. A
+    /// cited artifact is protected rather than removed.
     fn delete(
         &self,
         profile: ProfileId,
         stage_run_id: String,
     ) -> BoxFuture<Result<StageDeleteOutcome, StageStoreError>>;
 
-    /// Delete every stage whose submission is older than `cutoff`.
+    /// Delete every expired submission older than `cutoff`.
     ///
     /// `cutoff` is an RFC 3339 UTC instant; the stored instants have one fixed
-    /// spelling, so string order is time order. The stage tables are the only
-    /// relations named.
+    /// spelling, so string order is time order. Each profile's submission
+    /// expires on its own timestamp; a shared stage is removed only when its
+    /// last submission expires. The stage tables are the only relations named.
     fn purge_expired(&self, cutoff: &str) -> BoxFuture<Result<StageExpiry, StageStoreError>>;
 
     /// Whether any remaining stage artifact references a hash.

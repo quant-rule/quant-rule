@@ -12,11 +12,14 @@ use quantrule_evidence_service::stage::{
 use quantrule_runtime::adapters::ObjectStore;
 use quantrule_runtime::adapters::memory::MemoryObjects;
 
-use super::support::{SWEEP, artifacts, new_run, profile, token};
+use super::support::{SWEEP, artifacts, new_run, owned, profile, token};
 
 pub(crate) async fn a_cited_stage_survives_retention(store: &dyn StageStore, token: &str) {
     let alpha = profile("cited", token);
-    let run = new_run(token, "cited", StageKind::Model, "2020-01-01T00:00:00Z");
+    let run = owned(
+        new_run(token, "cited", StageKind::Model, "2020-01-01T00:00:00Z"),
+        &alpha,
+    );
     let created = store
         .create(alpha.clone(), run)
         .await
@@ -104,7 +107,10 @@ async fn the_postgres_sweep_keeps_a_shared_stage_blob() {
     let first = store
         .create(
             owner.clone(),
-            new_run(&token, "first", StageKind::Model, "2020-01-01T00:00:00Z"),
+            owned(
+                new_run(&token, "first", StageKind::Model, "2020-01-01T00:00:00Z"),
+                &owner,
+            ),
         )
         .await
         .expect("the first stage");
@@ -128,7 +134,10 @@ async fn the_postgres_sweep_keeps_a_shared_stage_blob() {
     let second = store
         .create(
             owner.clone(),
-            new_run(&token, "second", StageKind::Model, "2020-01-01T00:00:00Z"),
+            owned(
+                new_run(&token, "second", StageKind::Model, "2020-01-01T00:00:00Z"),
+                &owner,
+            ),
         )
         .await
         .expect("the second stage");
@@ -215,7 +224,10 @@ async fn the_postgres_ttl_writes_an_object_deletion_event() {
     let stage = store
         .create(
             owner.clone(),
-            new_run(&token, "ttl", StageKind::Model, "2020-01-01T00:00:00Z"),
+            owned(
+                new_run(&token, "ttl", StageKind::Model, "2020-01-01T00:00:00Z"),
+                &owner,
+            ),
         )
         .await
         .expect("the ttl stage");
@@ -352,4 +364,128 @@ async fn the_postgres_ttl_writes_an_object_deletion_event() {
     .await
     .expect("the retried event state");
     assert_eq!(pending.0, 0, "the retry did not complete the event");
+}
+
+#[tokio::test]
+#[ignore = "needs QR_TEST_DATABASE_URL pointing at a disposable Postgres"]
+async fn the_postgres_shared_stage_ttl_writes_per_profile_events() {
+    use quantrule_runtime::adapters::postgres::{PgDatabase, apply_migrations_in as apply};
+    use quantrule_service_api::StageManifest;
+
+    let url = std::env::var("QR_TEST_DATABASE_URL").expect(
+        "QR_TEST_DATABASE_URL must name a disposable Postgres database; \
+         this test is ignored in the fast gate",
+    );
+    let _sweep = SWEEP.lock().await;
+    let database = PgDatabase::connect(&url).await.expect("the Postgres pool");
+    apply(database.pool(), "runs", &migrations::available())
+        .await
+        .expect("the evidence migrations");
+    let store = PgStageStore::new(database.pool().clone());
+    let token = token();
+    let alpha = profile("shared-ttl-alpha", &token);
+    let beta = profile("shared-ttl-beta", &token);
+    let first = owned(
+        new_run(
+            &token,
+            "shared-ttl",
+            StageKind::Model,
+            "2020-01-01T00:00:00Z",
+        ),
+        &alpha,
+    );
+    let second = owned(
+        new_run(
+            &token,
+            "shared-ttl",
+            StageKind::Model,
+            "2026-06-01T00:00:00Z",
+        ),
+        &beta,
+    );
+    let id = first.stage_run_id.clone();
+    store
+        .create(alpha.clone(), first)
+        .await
+        .expect("the early submission");
+    store
+        .create(beta.clone(), second)
+        .await
+        .expect("the fresh submission");
+    let StageClaimOutcome::Claimed(claimed) = store
+        .claim(id.to_string(), "shared-ttl-worker".to_owned(), None)
+        .await
+        .expect("the shared claim")
+    else {
+        panic!("the shared stage was not claimed");
+    };
+    let artifact = artifacts();
+    store
+        .complete(id.to_string(), claimed.lease_term, artifact.clone())
+        .await
+        .expect("the shared completion");
+
+    let expiry = store
+        .purge_expired("2026-01-01T00:00:00Z")
+        .await
+        .expect("the first retention pass");
+    assert!(expiry.stages.is_empty());
+    let events: Vec<(String, Vec<String>)> = sqlx::query_as(
+        "SELECT profile_id, object_keys
+           FROM stage.retention_events
+          WHERE record_id = $1
+          ORDER BY event_id",
+    )
+    .bind(id.to_string())
+    .fetch_all(database.pool())
+    .await
+    .expect("the first retention events");
+    assert_eq!(events.len(), 1, "the first expiry wrote one event");
+    assert_eq!(events[0].0, alpha.as_str());
+    assert!(
+        events[0].1.is_empty(),
+        "a shared submission's event named shared object keys"
+    );
+    assert!(
+        store
+            .get(beta.clone(), id.to_string())
+            .await
+            .expect("the beta read")
+            .is_some(),
+        "the fresh co-submitter vanished"
+    );
+
+    let expiry = store
+        .purge_expired("2027-01-01T00:00:00Z")
+        .await
+        .expect("the second retention pass");
+    assert_eq!(expiry.stages.len(), 1);
+    let events: Vec<(String, Vec<String>)> = sqlx::query_as(
+        "SELECT profile_id, object_keys
+           FROM stage.retention_events
+          WHERE record_id = $1
+          ORDER BY event_id",
+    )
+    .bind(id.to_string())
+    .fetch_all(database.pool())
+    .await
+    .expect("the second retention events");
+    assert_eq!(events.len(), 2, "the last expiry omitted the beta event");
+    assert_eq!(events[1].0, beta.as_str());
+    assert!(
+        events[1]
+            .1
+            .contains(&StageManifest::term_key(&id, claimed.lease_term)),
+        "the last expiry event does not name the term manifest"
+    );
+    assert!(
+        events[1]
+            .1
+            .contains(&StageManifest::blob_key(&artifact.files[0].sha256)),
+        "the last expiry event does not name a stage blob"
+    );
+    assert!(
+        store.get_any(id.to_string()).await.expect("read").is_none(),
+        "the shared row survived the last expiry"
+    );
 }

@@ -6,7 +6,8 @@
 
 use std::collections::BTreeSet;
 
-use serde::{Deserialize, Serialize};
+use serde::de::Error as _;
+use serde::{Deserialize, Deserializer, Serialize};
 
 /// Why a split or a claim was refused.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -36,15 +37,26 @@ impl std::fmt::Display for SplitError {
 impl std::error::Error for SplitError {}
 
 /// A half-open time range, `[start, end)` in Unix seconds UTC.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Partition {
-    /// A stable name, for example `strategy_dev`.
-    pub name: String,
-    /// Inclusive start.
-    pub start: u64,
-    /// Exclusive end.
-    pub end: u64,
+    name: String,
+    start: u64,
+    end: u64,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PartitionRepr {
+    name: String,
+    start: u64,
+    end: u64,
+}
+
+impl<'de> Deserialize<'de> for Partition {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let repr = PartitionRepr::deserialize(deserializer)?;
+        Partition::new(repr.name, repr.start, repr.end).map_err(D::Error::custom)
+    }
 }
 
 impl Partition {
@@ -55,14 +67,31 @@ impl Partition {
     /// Returns [`SplitError::EmptyName`] for a blank name and
     /// [`SplitError::EmptyRange`] when `end <= start`.
     pub fn new(name: impl Into<String>, start: u64, end: u64) -> Result<Self, SplitError> {
-        let name = name.into();
-        if name.trim().is_empty() {
-            return Err(SplitError::EmptyName);
-        }
-        if end <= start {
-            return Err(SplitError::EmptyRange);
-        }
-        Ok(Self { name, start, end })
+        let partition = Self {
+            name: name.into(),
+            start,
+            end,
+        };
+        partition.validate()?;
+        Ok(partition)
+    }
+
+    /// A stable name, for example `strategy_dev`.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// Inclusive start.
+    #[must_use]
+    pub const fn start(&self) -> u64 {
+        self.start
+    }
+
+    /// Exclusive end.
+    #[must_use]
+    pub const fn end(&self) -> u64 {
+        self.end
     }
 
     /// Whether a timestamp falls inside the partition.
@@ -75,6 +104,16 @@ impl Partition {
     #[must_use]
     pub fn overlaps(&self, other: &Self) -> bool {
         self.start < other.end && other.start < self.end
+    }
+
+    pub(crate) fn validate(&self) -> Result<(), SplitError> {
+        if self.name.trim().is_empty() {
+            return Err(SplitError::EmptyName);
+        }
+        if self.end <= self.start {
+            return Err(SplitError::EmptyRange);
+        }
+        Ok(())
     }
 }
 
@@ -91,13 +130,24 @@ pub enum Sample {
 }
 
 /// A development period and its held-back validation period.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Split {
-    /// The period the hypothesis may be developed on.
-    pub development: Partition,
-    /// The period that must remain unseen until the hypothesis is frozen.
-    pub validation: Partition,
+    development: Partition,
+    validation: Partition,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SplitRepr {
+    development: Partition,
+    validation: Partition,
+}
+
+impl<'de> Deserialize<'de> for Split {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let repr = SplitRepr::deserialize(deserializer)?;
+        Split::new(repr.development, repr.validation).map_err(D::Error::custom)
+    }
 }
 
 impl Split {
@@ -107,16 +157,27 @@ impl Split {
     ///
     /// Returns [`SplitError::Overlap`] when the periods share a second.
     pub fn new(development: Partition, validation: Partition) -> Result<Self, SplitError> {
-        if development.overlaps(&validation) {
-            return Err(SplitError::Overlap);
-        }
-        Ok(Self {
+        let split = Self {
             development,
             validation,
-        })
+        };
+        split.validate()?;
+        Ok(split)
     }
 
-    /// Which sample a timestamp belongs to.
+    /// The period the hypothesis may be developed on.
+    #[must_use]
+    pub const fn development(&self) -> &Partition {
+        &self.development
+    }
+
+    /// The period that must remain unseen until the hypothesis is frozen.
+    #[must_use]
+    pub const fn validation(&self) -> &Partition {
+        &self.validation
+    }
+
+    /// Whether a timestamp belongs to the development sample.
     #[must_use]
     pub fn classify(&self, timestamp: u64) -> Sample {
         if self.development.contains(timestamp) {
@@ -126,6 +187,15 @@ impl Split {
         } else {
             Sample::Outside
         }
+    }
+
+    pub(crate) fn validate(&self) -> Result<(), SplitError> {
+        self.development.validate()?;
+        self.validation.validate()?;
+        if self.development.overlaps(&self.validation) {
+            return Err(SplitError::Overlap);
+        }
+        Ok(())
     }
 }
 
@@ -264,5 +334,25 @@ mod tests {
         let text = serde_json::to_string(&split).expect("encode");
         let back: Split = serde_json::from_str(&text).expect("decode");
         assert_eq!(back, split);
+        assert_eq!(back.development().name(), "dev");
+        assert_eq!(back.development().start(), 100);
+        assert_eq!(back.validation().end(), 300);
+    }
+
+    #[test]
+    fn deserializing_an_overlapping_split_is_refused() {
+        let json = r#"{
+            "development": {"name": "dev", "start": 100, "end": 200},
+            "validation": {"name": "val", "start": 150, "end": 250}
+        }"#;
+        assert!(serde_json::from_str::<Split>(json).is_err());
+    }
+
+    #[test]
+    fn deserializing_an_empty_range_or_blank_partition_is_refused() {
+        let empty_range = r#"{"name": "dev", "start": 100, "end": 100}"#;
+        let blank_name = r#"{"name": " ", "start": 100, "end": 200}"#;
+        assert!(serde_json::from_str::<Partition>(empty_range).is_err());
+        assert!(serde_json::from_str::<Partition>(blank_name).is_err());
     }
 }

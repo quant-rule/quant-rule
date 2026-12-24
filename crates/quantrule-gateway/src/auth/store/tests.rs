@@ -346,3 +346,50 @@ async fn five_wrong_codes_consume_the_row() {
         .expect("correct code");
     assert!(grant.is_none(), "the fifth failure consumed the row");
 }
+
+#[tokio::test]
+async fn eleven_concurrent_distinct_email_claims_accept_exactly_ten() {
+    let store = Arc::new(MemoryAuthStore::default());
+    let now = "2026-12-04T00:10:00Z";
+    let stale_before = "2026-12-04T00:00:00Z";
+    let since = "2026-12-04T00:00:00Z";
+    let mut tasks = Vec::new();
+    for index in 0..11 {
+        let store = Arc::clone(&store);
+        tasks.push(tokio::spawn(async move {
+            let email_id = format!("email-{index}");
+            let subject = format!("run-{index}");
+            store
+                .claim_email_limited(
+                    &email_id,
+                    "u1",
+                    "report",
+                    &subject,
+                    now,
+                    stale_before,
+                    since,
+                    10,
+                )
+                .await
+                .expect("the capped claim")
+        }));
+    }
+    let mut claimed = 0;
+    let mut rate_limited = 0;
+    for task in tasks {
+        match task.await.expect("the claim task") {
+            EmailClaimOutcome::Claimed => claimed += 1,
+            EmailClaimOutcome::RateLimited => rate_limited += 1,
+            EmailClaimOutcome::AlreadyClaimed => panic!("a distinct subject was already claimed"),
+        }
+    }
+    assert_eq!(claimed, 10, "the hourly cap did not admit ten subjects");
+    assert_eq!(rate_limited, 1, "the eleventh subject was not rate limited");
+    assert_eq!(
+        store
+            .count_recent_emails("u1", "report", since, None)
+            .await
+            .expect("the count"),
+        10
+    );
+}

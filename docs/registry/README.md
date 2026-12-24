@@ -1,7 +1,7 @@
 # Indicator and Parameter Registry
 
 - Date: 2026-11-03 (UTC)
-- Updated: 2026-12-20 for ELPM: registry `2026-12-20.1`, 87 indicators, 174 active events, 448 validation claims and 448 claim-contract records, 152 parameters, diagnostic claim `CLM-0448`, and the additive typed sparse indicator output contract; 2026-12-19 for the gap-closure contracts: 86 indicators, 174 active events, 447 validation claims and 447 claim-contract records, six contract schemas (indicator, event, claim, evidence, model-portfolio, computation-identity), and complete four-dimensional claim relationships; 2026-12-18 for the remaining 14 model-wave protocols and 147 registered typed protocol/support claims (`CLM-0301`..`CLM-0447`); 2026-12-17 for wave-two candidate-model indicators and 145 fixed/configurable parameters; 2026-12-16 for immutable validation-claim identities and history
+- Updated: 2026-12-24 for audit remediation: event-level dependency inputs, explicit VWAP precedence, diagnostic claim/ownership rules, and indicator-event ownership; 2026-12-20 for ELPM: registry `2026-12-20.1`, 87 indicators, 174 active events, 448 validation claims and 448 claim-contract records, 152 parameters, diagnostic claim `CLM-0448`, and the additive typed sparse indicator output contract; 2026-12-19 for the gap-closure contracts: 86 indicators, 174 active events, 447 validation claims and 447 claim-contract records, six contract schemas (indicator, event, claim, evidence, model-portfolio, computation-identity), and complete four-dimensional claim relationships; 2026-12-18 for the remaining 14 model-wave protocols and 147 registered typed protocol/support claims (`CLM-0301`..`CLM-0447`); 2026-12-17 for wave-two candidate-model indicators and 145 fixed/configurable parameters; 2026-12-16 for immutable validation-claim identities and history
 - Status: Current; populated 2026-11-03; CI check: `qr-governance check --checker registry`
 - Contract: [`docs/model/2026-12-17/multi-model-contracts.md`](../model/2026-12-17/multi-model-contracts.md) and [`docs/model/2026-12-17/claim-contract.md`](../model/2026-12-17/claim-contract.md)
 - ADR: [`docs/adr/2026-11-03/flat-indicator-event-model.md`](../adr/2026-11-03/flat-indicator-event-model.md)
@@ -126,8 +126,10 @@ codes to 94; signal subtypes run 1–25.
   strategy decision, but it cannot be the sole entry signal.
 - `diagnostic`: descriptive only. It is never readable by a strategy.
 
-Every `signal` and `context` entry has a claim. A `diagnostic` entry has
-`claim: "none"`.
+Every indicator and event carries a claim string. A `signal` or `context`
+indicator or event has a falsifiable forward claim. A `diagnostic` indicator
+carries a descriptive measurement claim only, never a tradeable claim, and it is
+never strategy-readable; a `diagnostic` event has `claim: "none"`.
 
 ### 4.1 Validation claims
 
@@ -227,9 +229,12 @@ indicator and event, citing the deterministic `domain_properties` tests.
 4. Every `configurable: true` parameter has a default config owner; a `fixed`
    parameter is documented but not configurable.
 5. Every code default matches the registry default.
-6. Every event source is a registered indicator or series.
-7. Every `signal`/`context` event has a descriptive claim and at least one
-   validation test kind; every `diagnostic` event has `claim: "none"`.
+6. Every event source is a registered indicator or series; every event-level
+   `inputs` entry names an active indicator.
+7. Every indicator's `events` list names only events that name that indicator
+   as their owner; every indicator claim is descriptive (never `"none"`); every
+   `signal`/`context` event has a descriptive claim and at least one validation
+   test kind; every `diagnostic` event has `claim: "none"`.
 8. `indicators.md` is a current generation of `indicators.json`.
 
 The `model-contracts` checker validates the four separate indicator, event,
@@ -282,4 +287,5 @@ process that justifies the indicator is
 8. Run `qr-governance check --checker validation`.
 9. Update the generated Markdown.
 
-An indicator without a claim is `diagnostic` and cannot enter a strategy.
+An indicator with role `diagnostic` is descriptive only and cannot enter a
+strategy.

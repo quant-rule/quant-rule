@@ -1,6 +1,7 @@
 //! Shared modules for the stage conformance integration target.
 
 pub(crate) mod contract;
+pub(crate) mod shared;
 pub(crate) mod support;
 pub(crate) mod sweep;
 

@@ -68,7 +68,7 @@ pub(super) async fn get_ladder(
         .await
     {
         Ok(guard) => {
-            match catalog.object_referenced(record.object_key.clone()).await {
+            match guard.object_referenced(record.object_key.clone()).await {
                 Ok(true) => {
                     if let Err(error) =
                         ladder_cache::store(objects.as_ref(), &data_version, timeframe, &object)

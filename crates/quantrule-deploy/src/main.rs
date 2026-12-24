@@ -94,15 +94,22 @@ fn validate_command(mut args: impl Iterator<Item = String>) -> Result<ExitCode, 
                 ));
             }
             let checked = if flags.files {
-                validate::validate_document_files(&document)?;
+                if release_mode(&flags) {
+                    validate::v3::validate_release_files(
+                        descriptor,
+                        allow_fixture_secrets(&flags),
+                    )?;
+                } else {
+                    validate::validate_document_files(&document)?;
+                }
                 "files checked"
             } else {
                 validate::validate_document(&document)?;
+                if release_mode(&flags) {
+                    validate::v3::validate_release(descriptor)?;
+                }
                 "files not checked; pass --files"
             };
-            if release_mode(&flags) {
-                validate::v3::validate_release(descriptor)?;
-            }
             println!(
                 "ok: v3 {}, {} hosts, {} services, image {}, ingress {}:{} ({checked})",
                 descriptor.profile.as_str(),
@@ -287,7 +294,11 @@ fn check_command(mut args: impl Iterator<Item = String>) -> Result<ExitCode, Err
                 ));
             }
             if release_mode(&flags) {
-                validate::v3::validate_release(&descriptor)?;
+                if allow_fixture_secrets(&flags) {
+                    validate::v3::validate_release(&descriptor)?;
+                } else {
+                    validate::v3::validate_release_files(&descriptor, false)?;
+                }
             }
             let out = flags.out.clone().or_else(|| {
                 std::env::var_os("QR_DEPLOY_OUT")
@@ -347,11 +358,18 @@ struct Flags {
     overlay: bool,
     runtime: bool,
     release: bool,
+    allow_fixture_secrets: bool,
 }
 
 fn release_mode(flags: &Flags) -> bool {
     flags.release
         || std::env::var("QR_DEPLOY_RELEASE")
+            .is_ok_and(|value| matches!(value.as_str(), "1" | "true" | "yes"))
+}
+
+fn allow_fixture_secrets(flags: &Flags) -> bool {
+    flags.allow_fixture_secrets
+        || std::env::var("QR_DEPLOY_ALLOW_FIXTURE_SECRETS")
             .is_ok_and(|value| matches!(value.as_str(), "1" | "true" | "yes"))
 }
 
@@ -365,6 +383,7 @@ fn flags(args: &mut impl Iterator<Item = String>) -> Result<Flags, Error> {
         overlay: false,
         runtime: false,
         release: false,
+        allow_fixture_secrets: false,
     };
     while let Some(value) = args.next() {
         match value.as_str() {
@@ -396,6 +415,7 @@ fn flags(args: &mut impl Iterator<Item = String>) -> Result<Flags, Error> {
             "--overlay" => parsed.overlay = true,
             "--runtime" => parsed.runtime = true,
             "--release" => parsed.release = true,
+            "--allow-fixture-secrets" => parsed.allow_fixture_secrets = true,
             other => return Err(Error::Usage(format!("unknown argument {other}"))),
         }
     }
@@ -406,17 +426,20 @@ fn usage() -> &'static str {
     "qr-deploy — validate, render, and check a QuantRule deployment
 
 Usage:
-  qr-deploy validate <deploy.json> [--secrets <secrets.env> | --files] [--release]
+  qr-deploy validate <deploy.json> [--secrets <secrets.env> | --files] [--release] [--allow-fixture-secrets]
   qr-deploy render <deploy.json> --out <dir> [--secrets <secrets.env>]        (v2)
   qr-deploy render <deploy.json> --out <dir> --target swarm|infra|all         (v3)
   qr-deploy check <deploy.json> [--secrets <secrets.env>]                     (v2)
-  qr-deploy check <deploy.json> [--out <render-dir>] [--remote docker] [--overlay] [--runtime] [--release] (v3)
+  qr-deploy check <deploy.json> [--out <render-dir>] [--remote docker] [--overlay] [--runtime] [--release] [--allow-fixture-secrets] (v3)
 
 The descriptor is quantrule.deploy/v2 or quantrule.deploy/v3. v2 secrets stay in
 a dotenv file and are referenced as ${NAME}. v3 names secrets.files, renders the
 Swarm stack and pinned per-host unit skeletons, and checks the one HTTPS ingress.
---release (or QR_DEPLOY_RELEASE=1) refuses the labelled sample/lab app digest and
-requires the published release pin. --out reads the rendered tree for the
+--release (or QR_DEPLOY_RELEASE=1) refuses the labelled sample/lab app digest,
+requires the published release pin, and with --files refuses the public fixture
+credentials; --allow-fixture-secrets (or QR_DEPLOY_ALLOW_FIXTURE_SECRETS=1) is
+the explicit disposable lab/test opt-in to the fixture-credential denylist only.
+--out reads the rendered tree for the
 stateful config and certificate rows; QR_DEPLOY_OUT supplies the same path.
 Without it the stateful rows render in memory and read the certificate leaves
 under the descriptor CA's parent. --remote docker and --overlay are explicit

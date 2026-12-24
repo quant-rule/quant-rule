@@ -20,6 +20,11 @@ fn corrupt_session(fixture: &Fixture) {
     fs::write(fixture.home().join("session.json"), "{").expect("corrupt session");
 }
 
+fn corrupt_profile(fixture: &Fixture) {
+    fs::create_dir_all(fixture.home()).expect("home directory");
+    fs::write(fixture.home().join("profile"), "Not A Profile\n").expect("corrupt profile");
+}
+
 #[test]
 fn a_token_list_shows_the_last_use() {
     let fixture = Fixture::start();
@@ -300,6 +305,59 @@ fn a_corrupt_session_does_not_block_auth_status_login_verify_or_logout() {
     let logout = fixture.run(&["auth", "logout"]);
     assert!(logout.status.success(), "{}", stderr(&logout));
     assert!(!fixture.home().join("session.json").exists());
+}
+
+#[test]
+fn a_corrupt_profile_does_not_block_auth_status_login_verify_or_logout() {
+    let fixture = Fixture::start();
+    corrupt_profile(&fixture);
+
+    let status = fixture.run(&["auth", "status"]);
+    assert!(status.status.success(), "{}", stderr(&status));
+    assert!(
+        text(&status).contains("mode: accounts"),
+        "{}",
+        text(&status)
+    );
+
+    let login = fixture.run(&["auth", "login", "alice@quantrule.test"]);
+    assert!(login.status.success(), "{}", stderr(&login));
+    assert!(text(&login).contains("requested: true"), "{}", text(&login));
+
+    let verify = fixture.run(&["auth", "verify", "ABCD-EFGH"]);
+    assert!(verify.status.success(), "{}", stderr(&verify));
+    assert!(
+        text(&verify).contains("signed in as alice@quantrule.test"),
+        "{}",
+        text(&verify)
+    );
+    assert_eq!(fixture.stored_profile().as_deref(), Some("default"));
+
+    corrupt_profile(&fixture);
+    let logout = fixture.run(&["auth", "logout"]);
+    assert!(logout.status.success(), "{}", stderr(&logout));
+    assert!(!fixture.home().join("session.json").exists());
+    assert!(
+        !fixture.home().join("profile").exists(),
+        "logout clears the malformed stored profile"
+    );
+}
+
+#[test]
+fn a_corrupt_profile_still_fails_ordinary_commands() {
+    let fixture = Fixture::start();
+    corrupt_profile(&fixture);
+    let output = fixture.run(&["health"]);
+    assert!(!output.status.success());
+    assert!(
+        stderr(&output).contains("stored profile"),
+        "{}",
+        stderr(&output)
+    );
+    assert!(
+        fixture.requests().is_empty(),
+        "a malformed stored profile must not reach the gateway"
+    );
 }
 
 #[test]

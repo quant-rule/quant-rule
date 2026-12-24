@@ -31,7 +31,8 @@
 #   QR_URL           URL to probe and print (default http://localhost:8080)
 #   QR_GATEWAY_BIND  host address for :8080 (default 0.0.0.0; the local
 #                    `make up` profile binds 127.0.0.1)
-#   COMPOSE          Compose command (default "docker compose")
+#   COMPOSE          Compose command (default "docker compose"); the container
+#                    inspect command is derived from its runtime (docker or podman)
 set -euo pipefail
 umask 077
 
@@ -55,13 +56,24 @@ case "${1:-}" in
     ;;
 esac
 
-command -v docker >/dev/null 2>&1 || die 'docker is required'
+read -r -a compose_command <<< "${COMPOSE:-docker compose}"
+[ "${#compose_command[@]}" -gt 0 ] || die 'COMPOSE must name a Compose command'
+runtime_bin=${compose_command[0]}
+command -v "$runtime_bin" >/dev/null 2>&1 || die "the selected Compose runtime '$runtime_bin' is required"
+# Compose itself hides which runtime it drives, so derive the matching inspect
+# command from the selected runtime rather than assuming Docker.
+case "$(basename "$runtime_bin")" in
+  podman | podman-compose) inspect_command=(podman inspect) ;;
+  docker | docker-compose) inspect_command=(docker inspect) ;;
+  *) inspect_command=("$runtime_bin" inspect) ;;
+esac
+command -v "${inspect_command[0]}" >/dev/null 2>&1 \
+  || die "the selected runtime inspect command '${inspect_command[0]}' is required"
 command -v curl >/dev/null 2>&1 || die 'curl is required to check /health and the token'
 contract_hash="$(grep -oE 'sha256:[0-9a-f]{64}' \
   "$root/crates/quantrule-api/src/client_contract_hash.rs" 2>/dev/null | head -n 1 || true)"
 [ -n "$contract_hash" ] || die 'cannot read the generated client contract hash'
 
-read -r -a compose_command <<< "${COMPOSE:-docker compose}"
 secrets_dir="${QR_SECRETS_DIR:-$root/secrets}"
 pki_dir="${QR_PKI_DIR:-$root/pki}"
 compose() {
@@ -141,8 +153,8 @@ gateway_found=0
 published=()
 mapfile -t containers < <(compose ps -q)
 for id in "${containers[@]}"; do
-  name=$(docker inspect --format '{{.Name}}' "$id")
-  ports=$(docker inspect --format '{{range $p, $bindings := .HostConfig.PortBindings}}{{range $bindings}}{{.HostPort}}->{{$p}} {{end}}{{end}}' "$id")
+  name=$("${inspect_command[@]}" --format '{{.Name}}' "$id")
+  ports=$("${inspect_command[@]}" --format '{{range $p, $bindings := .HostConfig.PortBindings}}{{range $bindings}}{{.HostPort}}->{{$p}} {{end}}{{end}}' "$id")
   ports=$(printf '%s' "$ports" | tr -s '[:space:]' '\n' | sed '/^$/d' | sort -u | paste -sd, -)
   [ -n "$ports" ] || continue
   published+=("$name $ports")

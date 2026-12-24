@@ -17,7 +17,7 @@
 #   --reference three-az|single-az|lab  descriptor selector (default lab)
 #   --out <dir>                         render directory (default deploy/v3/out)
 #   --preview                  print the sequence; no host is contacted
-#   --confirm                           run the lab-only failure phase
+#   --confirm                           required before provisioning or the failure phase
 #   --remote-client                     run only the client TLS/token phase
 #   --skip-database|--skip-queue|--skip-queue-rebuild|--skip-object|--skip-observability
 #                                       forward to the failure harness; row Unverified
@@ -196,6 +196,7 @@ lab: reference: $reference
 lab: references: three-az and single-az are designs; lab is the three-VM profile
 lab: descriptor: $descriptor
 lab: preflight: qr-deploy validate $descriptor --release
+lab: confirm: provisioning and failure phases require --confirm
 lab: 1 stateful: tools/stateful.sh network, copy, start, wait, queue-bootstrap, object-bootstrap
 lab: 2 swarm: tools/swarm.sh bootstrap (lab fixture pins are explicit)
 lab: 3 observability: tools/observability.sh copy, start, wait, verify
@@ -383,6 +384,11 @@ command -v jq >/dev/null 2>&1 || unverified "jq is required to read the descript
 profile=$(descriptor_field '.profile')
 [ "$profile" = "lab-single-host" ] \
   || unverified "only the lab-single-host profile has lab hosts; $descriptor is ${profile:-unknown}"
+
+if [ "$confirm" -eq 0 ]; then
+  printf 'lab: provisioning requires --confirm; --preview prints the sequence without side effects\n' >&2
+  exit 2
+fi
 
 require_provision_tools
 provision

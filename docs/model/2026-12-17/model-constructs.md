@@ -34,6 +34,12 @@ market impact, order-book liquidity, or a fitted coefficient.
 - `signal.profile_poc_cross` uses strict `cross_up(C, POC)` and
   `cross_down(C, POC)` predicates; a close equal to POC emits nothing, and the
   direction is the side crossed into.
+- VWAP event precedence on one bar is explicit and preserved: a
+  `signal.vwap_reclaim` suppresses `level.vwap_cross`; a `level.vwap_cross`
+  suppresses `signal.vwap_rejection`; a `signal.vwap_rejection` suppresses
+  `level.vwap_break`. `level.vwap_test` is independent and may co-occur with
+  any of them. Overlap tests cover cross+reclaim, cross+rejection, and
+  break+rejection.
 - `anchored_vwap` starts at the latest confirmed major pivot anchor and uses
   the same typical-price allocation from the anchor bar through the current
   bar; null until a confirmed anchor is available and the window has positive
@@ -60,9 +66,34 @@ market impact, order-book liquidity, or a fitted coefficient.
 - `high_activity_limited_progress`: observation event when relative volume is
   high and bar range / ATR is compressed with documented close position; the
   resolution event is published only after the declared response window has
-  elapsed and sufficient observations exist. "Absorption" is a labelled market
-  hypothesis only. Observation and resolution have separate `available_at`
-  bars and never publish a future-dependent observation back in time.
+  elapsed and sufficient observations exist, and requires a positive finite
+  resolution ATR. The near-level test uses the registered
+  `model.absorption.level_atr` tolerance (0.25 ATR); a missing or zero ATR
+  produces no resolution event. "Absorption" is a labelled market hypothesis
+  only. Observation and resolution have separate `available_at` bars and
+  never publish a future-dependent observation back in time. The response
+  window, equal-highs/lows cluster tolerance, and measured-move test tolerance
+  are threaded from `ExtendedConfig` into the event detectors.
+- `volume_per_range` is per-bar `volume / (high - low)`; it is null only on
+  missing volume or zero range and does not depend on the mean-volume window.
+  `obv_slope` is `OBV - OBV[flow_window]` and first becomes available at bar
+  `flow_window`.
+- Model timestamp convention: `MarketStateConfig::timestamp_convention` carries
+  the data boundary's `Open` or `Close` declaration into session readings,
+  session events, and spec as-of selection. Under `Close`, a candle timestamp is
+  the bar end, so local session clocks use `bar_start = timestamp -
+  timeframe_secs`, spec as-of compares bar ends with the declared interval, and
+  open/close copies of the same logical bars select the same sessions and as-of
+  bars. Invalid session configurations (hours, zero opening-range/baseline/
+  minimum values, or non-finite thresholds) are rejected by
+  `SessionConfig::validate`, and direct computation returns safe nulls/no events
+  without panicking or publishing NaN.
+- Event-level registry `inputs` name active indicators a detector reads beyond
+  the owning indicator's inputs (for example `signal.profile_va_breakout` reads
+  `rvol`, and `level.high_activity_limited_progress_test` reads `volume_profile`
+  for POC). They enter the model indicator closure and dependency fingerprint.
+  Scoped domain artifacts publish only their owned event codes and never emit
+  legacy absorption events 50–52.
 - `confirmed_pivot_rejection`: wick beyond a confirmed pivot extreme followed
   by a close back inside within ATR. "Liquidity sweep" is a labelled hypothesis;
   no claim asserts stop orders or liquidity consumption.

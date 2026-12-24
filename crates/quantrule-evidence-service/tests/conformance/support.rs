@@ -60,6 +60,12 @@ pub(crate) fn new_run(token: &str, name: &str, kind: StageKind, submitted_at: &s
     )
 }
 
+/// Set the stage owner to the profile that submits it first.
+pub(crate) fn owned(mut run: NewStageRun, owner: &ProfileId) -> NewStageRun {
+    run.owner = owner.as_str().to_owned();
+    run
+}
+
 pub(crate) fn artifacts() -> StageArtifact {
     StageArtifact::from_files(vec![
         ArtifactRef {

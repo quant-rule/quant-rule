@@ -273,6 +273,16 @@ fn validate_endpoint_host(host: &str, field: &str) -> Result<(), Error> {
             "must be a host or service name without userinfo or a scheme",
         ));
     }
+    if !host
+        .bytes()
+        .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-' | b'_'))
+    {
+        return Err(rule(
+            "deploy.endpoint.host",
+            field,
+            "must contain only letters, digits, dot, underscore, and hyphen",
+        ));
+    }
     Ok(())
 }
 
@@ -288,7 +298,7 @@ fn validate_ca(path: &str, field: &str) -> Result<(), Error> {
     Ok(())
 }
 
-fn validate_file_path(path: &str, field: &str) -> Result<(), Error> {
+pub(crate) fn validate_file_path(path: &str, field: &str) -> Result<(), Error> {
     if path.trim().is_empty() || !Path::new(path).is_absolute() {
         return Err(rule(
             "deploy.file.absolute",
@@ -301,6 +311,13 @@ fn validate_file_path(path: &str, field: &str) -> Result<(), Error> {
             "deploy.file.whitespace",
             field,
             "must not contain whitespace",
+        ));
+    }
+    if !path.bytes().all(secrets::is_safe_path_byte) || path.split('/').any(|part| part == "..") {
+        return Err(rule(
+            "deploy.file.path",
+            field,
+            "must contain only letters, digits, slash, dot, underscore, hyphen, and plus; no quotes or shell metacharacters",
         ));
     }
     Ok(())

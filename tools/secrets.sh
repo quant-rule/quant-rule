@@ -69,6 +69,26 @@ random_hex() {
   fi
 }
 
+# Percent-encode URL userinfo bytes so reserved characters in an operator
+# override (`/`, `?`, `#`, `@`, `:`, `%`, ...) round-trip through the generated
+# database and queue URLs. RFC 3986 unreserved characters stay literal.
+urlencode_userinfo() {
+  local LC_ALL=C
+  local value=$1 out="" char code i
+  for ((i = 0; i < ${#value}; i++)); do
+    char=${value:i:1}
+    case "$char" in
+      [A-Za-z0-9._~-]) out+="$char" ;;
+      *)
+        printf -v code '%d' "'$char"
+        printf -v char '%%%02X' "$code"
+        out+="$char"
+        ;;
+    esac
+  done
+  printf '%s' "$out"
+}
+
 if [ "$force" -eq 1 ] || [ ! -f "$env_file" ]; then
   QR_POSTGRES_PASSWORD="${QR_POSTGRES_PASSWORD:-$(random_hex 32)}"
   QR_RABBITMQ_PASSWORD="${QR_RABBITMQ_PASSWORD:-$(random_hex 32)}"
@@ -80,6 +100,10 @@ if [ "$force" -eq 1 ] || [ ! -f "$env_file" ]; then
   } > "$env_file"
   chmod 600 "$env_file"
 fi
+
+# compose.env keeps the raw container passwords; only URL userinfo is encoded.
+QR_POSTGRES_PASSWORD=$(urlencode_userinfo "$QR_POSTGRES_PASSWORD")
+QR_RABBITMQ_PASSWORD=$(urlencode_userinfo "$QR_RABBITMQ_PASSWORD")
 
 write_secret() {
   local name="$1" value="$2"

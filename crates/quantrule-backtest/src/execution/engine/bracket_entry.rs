@@ -8,7 +8,7 @@
 use quantrule_data::Candle;
 
 use crate::intent::BracketIntent;
-use crate::portfolio::floored_steps;
+use crate::quantity::floored_steps;
 use crate::side::Side;
 
 use super::records::{filled_record, is_tradable, order_side};

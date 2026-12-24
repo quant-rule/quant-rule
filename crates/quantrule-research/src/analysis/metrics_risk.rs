@@ -102,6 +102,13 @@ pub(super) fn add_risk_metrics(
         (input.equity.is_empty()).then_some("no_equity_points"),
         Some(input.equity.len() as u64),
     );
+    let recovery_reason = if input.equity.is_empty() {
+        Some("no_equity_points")
+    } else if recovery.is_none() {
+        Some("not_recovered")
+    } else {
+        None
+    };
     builder.add(
         "max_drawdown_recovery_days",
         "risk",
@@ -109,7 +116,7 @@ pub(super) fn add_risk_metrics(
         "days",
         "lower",
         "derived",
-        (input.equity.is_empty()).then_some("no_equity_points"),
+        recovery_reason,
         Some(input.equity.len() as u64),
     );
     builder.add(

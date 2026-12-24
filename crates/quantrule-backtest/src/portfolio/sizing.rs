@@ -13,6 +13,8 @@
 
 use std::fmt;
 
+use crate::quantity::{floored_steps, normalize_quantity};
+
 use super::config::PortfolioConfigError;
 
 /// How a position is sized.
@@ -194,62 +196,6 @@ impl SizingMode {
         }
 
         Ok(quantity)
-    }
-}
-
-/// The power-of-ten scale at which `step` is an integer, or `None` when the
-/// step has no decimal grid.
-///
-/// A fixed twelve-decimal scale is wrong for a valid step below `1e-12` and for
-/// a non-grid step such as `1/3000`; a `None` result keeps the raw step multiple
-/// instead of rounding it to an integer.
-fn quantity_scale(step: f64) -> Option<f64> {
-    let mut scale = 1.0;
-    for _ in 0..18 {
-        let scaled = step * scale;
-        if !scaled.is_finite() {
-            break;
-        }
-        let nearest = scaled.round();
-        let tolerance = 16.0 * f64::EPSILON * scaled.abs().max(f64::MIN_POSITIVE);
-        if (scaled - nearest).abs() <= tolerance {
-            return Some(scale);
-        }
-        scale *= 10.0;
-    }
-    None
-}
-
-fn normalize_quantity(quantity: f64, step: f64) -> f64 {
-    if !quantity.is_finite() {
-        return quantity;
-    }
-    let Some(scale) = quantity_scale(step) else {
-        return quantity;
-    };
-    let scaled = quantity * scale;
-    if !scaled.is_finite() {
-        return quantity;
-    }
-    scaled.round() / scale
-}
-
-/// Floors `raw / step` without losing an exact boundary to binary rounding.
-///
-/// A decimal boundary such as `0.3 / 0.1` can evaluate to `2.999…`. The
-/// tolerance is relative to the ratio and only absorbs representation error;
-/// a ratio genuinely below the boundary still floors down.
-pub(crate) fn floored_steps(raw: f64, step: f64) -> f64 {
-    let ratio = raw / step;
-    if !ratio.is_finite() {
-        return ratio.floor();
-    }
-    let nearest = ratio.round();
-    let tolerance = 16.0 * f64::EPSILON * ratio.abs().max(1.0);
-    if (ratio - nearest).abs() <= tolerance {
-        nearest.max(0.0)
-    } else {
-        ratio.floor()
     }
 }
 
