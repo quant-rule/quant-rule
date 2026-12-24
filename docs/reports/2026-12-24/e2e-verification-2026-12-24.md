@@ -96,12 +96,14 @@ the checks; volumes were retained.
 | Main browser E2E | `bunx playwright test --project=chromium` | 243 passed, 2 skipped (the opt-in accounts tests covered by the separate pass), 0 failed |
 | Live readiness probe | stop `data` container; `curl /health`, `curl /ready`, `quantrule health` | `/health` 200 healthy with only postgres; `/ready` 503 `state: down` naming data, model, evidence, strategy; shell `health` rendered the degraded report with `workers: 1` and service rows; data restarted and stack stopped |
 
-Limitations: these are sequential AI verification passes on an uncommitted
-working tree, not independent human review. The v3/multi-host lab was not run;
-`AUD-2026-12-24-09` uses the upload-only v3 option pending product acceptance;
-`AUD-2026-12-24-01` and `MODEL-2026-12-15-01` revalidation remain blocked on
-the D1 decision. The updated tutorial/full-run reference requires human
-acceptance. No release tag, deployment, or baseline acceptance is claimed.
+Limitations: these are sequential AI verification passes on the committed
+`fix/whole-project-audit-remediation` tree (`6a041185`), not independent human
+review. The first post-remediation pass used the upload-only v3 option and
+left D1 pending; the follow-up section above records the final D1 model
+edition/baseline revalidation and AUD-09 Option A config bundle. The v3 and
+multi-host live labs were not run and remain `Unverified`. The tutorial/full-run
+reference and baseline revalidation remain subject to human acceptance. No
+release tag, deployment, or edge claim is made.
 
 ## Model-edition and config-bundle follow-up — 2026-12-24
 
