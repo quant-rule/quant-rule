@@ -210,6 +210,11 @@ pub fn available() -> Vec<Migration> {
             name: "seed-revalidated-model-baseline",
             sql: include_str!("../migrations/0046_seed_revalidated_model_baseline.sql"),
         },
+        Migration {
+            version: 47,
+            name: "seed-model-baseline-2026-12-25",
+            sql: include_str!("../migrations/0047_seed_model_baseline_2026_12_25.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -254,7 +259,7 @@ mod tests {
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
             vec![
                 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-                31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46
+                31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47
             ]
         );
     }
@@ -290,6 +295,19 @@ mod tests {
     }
 
     #[test]
+    fn the_seed_model_baseline_2026_12_25_migration_is_registered() {
+        let available = available();
+        let migration = available
+            .iter()
+            .find(|migration| migration.version == 47)
+            .expect("migration 47");
+        assert_eq!(migration.name, "seed-model-baseline-2026-12-25");
+        assert!(migration.sql.contains("MODEL-2026-12-25-01"));
+        assert!(migration.sql.contains("model:price-core@2026-12-25"));
+        assert!(migration.sql.contains("MODEL-2026-12-24-01"));
+    }
+
+    #[test]
     fn the_seed_current_model_baseline_migration_is_registered() {
         let available = available();
         let migration = available
@@ -322,7 +340,7 @@ mod tests {
             versions,
             vec![
                 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-                30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46
+                30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47
             ]
         );
     }

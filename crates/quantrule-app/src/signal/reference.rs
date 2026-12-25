@@ -46,6 +46,8 @@ struct ReferencePosition {
     stop_price: f64,
     target_price: f64,
     entry_intrabar: bool,
+    mfe_atr: f64,
+    mae_atr: f64,
 }
 
 /// An action scheduled by the previous bar.
@@ -55,6 +57,7 @@ enum PendingAction {
         side: Side,
         intent: TradeIntent,
         atr: Option<f64>,
+        decision_position: usize,
     },
     Exit,
     Bracket {
@@ -152,6 +155,7 @@ impl<'a> ReferenceMachine<'a> {
                     side: entry.side(),
                     intent: entry.intent,
                     atr: row.atr,
+                    decision_position: position,
                 });
                 (
                     SignalAction::Enter,
@@ -215,8 +219,16 @@ impl<'a> ReferenceMachine<'a> {
     ) {
         if let Some(pending) = self.pending.take() {
             match pending {
-                PendingAction::Enter { side, intent, atr } => {
-                    if !contiguous || !tradable(candle) || !market_fill_allowed(&intent, position) {
+                PendingAction::Enter {
+                    side,
+                    intent,
+                    atr,
+                    decision_position,
+                } => {
+                    if !contiguous
+                        || !tradable(candle)
+                        || !market_fill_allowed(&intent, decision_position)
+                    {
                         events.entry_rejected = true;
                     } else if let Some((stop_price, target_price)) =
                         reference_levels(side, candle.open(), atr, intent.stop, intent.target)
@@ -229,6 +241,8 @@ impl<'a> ReferenceMachine<'a> {
                             stop_price,
                             target_price,
                             entry_intrabar: false,
+                            mfe_atr: 0.0,
+                            mae_atr: 0.0,
                         });
                     } else {
                         events.entry_rejected = true;
@@ -266,6 +280,8 @@ impl<'a> ReferenceMachine<'a> {
                                         stop_price,
                                         target_price,
                                         entry_intrabar: intrabar,
+                                        mfe_atr: 0.0,
+                                        mae_atr: 0.0,
                                     });
                                     events.bracket_fill = Some(BracketFill {
                                         side,
@@ -310,20 +326,22 @@ impl<'a> ReferenceMachine<'a> {
             });
             self.position = None;
         }
+
+        if let Some(open) = self.position.as_mut() {
+            // An intrabar stop entry did not exist before its trigger; OHLC
+            // cannot order the trigger against the entry bar's range, so its
+            // excursion measurement starts on the next bar, matching the
+            // execution engine.
+            let entry_bar_intrabar = open.entry_intrabar && position == open.entry_position;
+            if !entry_bar_intrabar {
+                update_excursions(open, candle);
+            }
+        }
     }
 
     fn strategy_position(&self, position: usize, candle: &Candle) -> StrategyPosition {
         let Some(open) = &self.position else {
             return StrategyPosition::flat();
-        };
-        let (unrealized_atr, mfe_atr, mae_atr) = excursions(open, candle);
-        // An intrabar stop entry did not exist before its trigger; OHLC cannot
-        // order the trigger against the entry bar's range, so its excursion
-        // measurement starts on the next bar, matching the execution engine.
-        let (mfe_atr, mae_atr) = if open.entry_intrabar && position == open.entry_position {
-            (Some(0.0), Some(0.0))
-        } else {
-            (mfe_atr, mae_atr)
         };
         StrategyPosition {
             side: Some(open.side),
@@ -331,9 +349,9 @@ impl<'a> ReferenceMachine<'a> {
             bars_held: position.saturating_sub(open.entry_position) as u64,
             entry_price: Some(open.entry_price),
             entry_atr: open.entry_atr,
-            unrealized_atr,
-            mfe_atr,
-            mae_atr,
+            unrealized_atr: unrealized_atr(open, candle),
+            mfe_atr: Some(open.mfe_atr),
+            mae_atr: Some(open.mae_atr),
         }
     }
 }
@@ -395,11 +413,13 @@ fn hold_row(
     (SignalAction::Hold, None, None, None, Vec::new())
 }
 
-fn market_fill_allowed(intent: &TradeIntent, position: usize) -> bool {
+fn market_fill_allowed(intent: &TradeIntent, decision_position: usize) -> bool {
+    // `valid_until` is the last decision bar the intent is valid for, as in
+    // execution's submit check; the fill happens on the following bar.
     intent.entry.is_market_next_open()
         && intent
             .valid_until
-            .is_none_or(|valid_until| position <= valid_until)
+            .is_none_or(|valid_until| decision_position <= valid_until)
 }
 
 /// Resolves the ATR stop and reward target the pack's risk policy produces.
@@ -546,15 +566,19 @@ fn bracket_hit(
     }
 }
 
-fn excursions(
-    position: &ReferencePosition,
-    candle: &Candle,
-) -> (Option<f64>, Option<f64>, Option<f64>) {
+fn unrealized_atr(position: &ReferencePosition, candle: &Candle) -> Option<f64> {
+    let atr = position
+        .entry_atr
+        .filter(|value| value.is_finite() && *value > 0.0)?;
+    Some((candle.close() - position.entry_price) / atr * f64::from(position.side.code()))
+}
+
+fn update_excursions(position: &mut ReferencePosition, candle: &Candle) {
     let Some(atr) = position
         .entry_atr
         .filter(|value| value.is_finite() && *value > 0.0)
     else {
-        return (None, Some(0.0), Some(0.0));
+        return;
     };
     let (favorable, adverse) = match position.side {
         Side::Long => (
@@ -566,17 +590,272 @@ fn excursions(
             (candle.high() - position.entry_price) / atr,
         ),
     };
-    let unrealized =
-        (candle.close() - position.entry_price) / atr * f64::from(position.side.code());
-    (
-        Some(unrealized),
-        Some(favorable.max(0.0)),
-        Some(adverse.max(0.0)),
-    )
+    position.mfe_atr = position.mfe_atr.max(favorable.max(0.0));
+    position.mae_atr = position.mae_atr.max(adverse.max(0.0));
 }
 
 fn tradable(candle: &Candle) -> bool {
     // An absent volume is not zero: the source did not supply it, so the bar is
     // treated as tradable rather than as an empty one.
     candle.volume() != Some(0.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use quantrule_backtest::execution::{ExecutionConfig, ExecutionEngine, OrderIntent};
+    use quantrule_backtest::intent::RiskPolicy;
+    use quantrule_backtest::strategy::{EventStrategyInput, EventTimeframeView, EventView};
+    use quantrule_model::timeframe::ModelStates;
+    use serde_json::json;
+
+    use crate::config::StrategyConfig;
+    use crate::stages::strategy::BarRow;
+
+    use super::*;
+
+    const TIMEFRAME: u64 = 300;
+
+    fn states() -> ModelStates {
+        ModelStates {
+            ema_stack: None,
+            rsi_zone: None,
+            macd_state: None,
+            macd_histogram_state: None,
+            adx_regime: None,
+            adx_slope: None,
+            di_state: None,
+            rvol_regime: None,
+            vol_regime: None,
+            structure_state: None,
+        }
+    }
+
+    fn config() -> StrategyConfig {
+        crate::config::parse_strategy(
+            &json!({
+                "schema": "quantrule.strategy/v1",
+                "engine": "event_composite",
+                "execution_timeframe": "5m",
+                "context_timeframes": [],
+                "event_window_bars": 1,
+                "time_stop_bars": 0,
+                "require_contiguous": true,
+                "risk": {"stop_atr_multiple": 2.0, "reward_to_risk": 1.5},
+                "entry": [
+                    {"kind": "event", "timeframe": "5m", "event_type": 3, "subtype": 1,
+                     "source": 4, "direction": 1}
+                ],
+                "exit": []
+            }),
+            "strategy.json",
+        )
+        .expect("the test strategy is valid")
+    }
+
+    fn row(index: usize, open: f64, high: f64, low: f64, close: f64, atr: f64) -> BarRow {
+        let timestamp = index as i64 * TIMEFRAME as i64;
+        let candle = Candle::new(index as u64, timestamp, open, high, low, close, Some(10.0))
+            .expect("the test candle is valid");
+        BarRow {
+            timeframe_secs: TIMEFRAME,
+            bar: index,
+            timestamp,
+            candle,
+            states: states(),
+            progression_stage: None,
+            progression_leg_direction: None,
+            atr: Some(atr),
+            projected: Vec::new(),
+        }
+    }
+
+    fn input(index: usize, events: Vec<EventView>) -> EventStrategyInput {
+        let open_time = index as i64 * TIMEFRAME as i64;
+        EventStrategyInput {
+            execution_timeframe_secs: TIMEFRAME,
+            execution_bar_index: index,
+            execution_open_time: open_time,
+            execution_contiguous: true,
+            timeframes: vec![EventTimeframeView {
+                timeframe_secs: TIMEFRAME,
+                bar_index: index,
+                open_time,
+                states: states(),
+                progression_stage: None,
+                progression_leg_direction: None,
+                events,
+                measurements: Vec::new(),
+            }],
+        }
+    }
+
+    fn entry_event(bar: usize) -> EventView {
+        let event_code = quantrule_backtest::strategy::registry::lookup(3, 1, 4)
+            .expect("the test event is registered")
+            .event_code;
+        EventView {
+            event_code,
+            event_type: 3,
+            subtype: 1,
+            source: 4,
+            direction: 1,
+            occurred_bar_index: bar,
+            available_bar_index: bar,
+            reference_code: None,
+            primary_value: Some(100.0),
+            reference_value: None,
+        }
+    }
+
+    fn approx(actual: f64, expected: f64) {
+        assert!(
+            (actual - expected).abs() < 1e-12,
+            "expected {expected}, got {actual}"
+        );
+    }
+
+    fn approx_option(actual: Option<f64>, expected: Option<f64>) {
+        match (actual, expected) {
+            (Some(left), Some(right)) => approx(left, right),
+            (None, None) => {}
+            other => panic!("expected {expected:?}, got {other:?}"),
+        }
+    }
+
+    fn assert_parity(left: StrategyPosition, right: StrategyPosition) {
+        assert_eq!(left.side, right.side);
+        assert_eq!(left.entry_bar, right.entry_bar);
+        assert_eq!(left.bars_held, right.bars_held);
+        assert_eq!(left.entry_atr, right.entry_atr);
+        approx_option(left.entry_price, right.entry_price);
+        approx_option(left.unrealized_atr, right.unrealized_atr);
+        approx_option(left.mfe_atr, right.mfe_atr);
+        approx_option(left.mae_atr, right.mae_atr);
+    }
+
+    fn execution_engine() -> ExecutionEngine {
+        ExecutionEngine::new(ExecutionConfig::new(0.0, 0.0).expect("zero costs are valid"))
+            .expect("the engine is valid")
+    }
+
+    #[test]
+    fn reference_excursions_accumulate_like_execution() {
+        let config = config();
+        let mut reference = ReferenceMachine::new(&config);
+        let bars = [
+            row(0, 100.0, 101.0, 99.0, 100.0, 10.0),
+            row(1, 100.0, 103.0, 97.0, 102.0, 10.0),
+            row(2, 102.0, 106.0, 100.0, 101.0, 10.0),
+            row(3, 101.0, 104.0, 95.0, 98.0, 10.0),
+        ];
+
+        let first = reference
+            .step(0, &bars[0], true, &input(0, vec![entry_event(0)]))
+            .expect("bar 0");
+        assert_eq!(first.action, SignalAction::Enter);
+
+        let mut engine = execution_engine();
+        engine.advance(&bars[0].candle, true).expect("bar 0");
+        let intent = RiskPolicy::new(
+            config.risk.stop_atr_multiple(),
+            config.risk.reward_to_risk(),
+        )
+        .expect("the risk policy is valid")
+        .intent(Side::Long);
+        engine
+            .submit(
+                OrderIntent::Enter {
+                    intent,
+                    bar_index: 0,
+                    open_time: 0,
+                    max_notional: None,
+                },
+                Some(1.0),
+                Some(10.0),
+            )
+            .expect("the entry submits");
+
+        for (index, bar) in bars.iter().enumerate().skip(1) {
+            reference
+                .step(index, bar, true, &input(index, Vec::new()))
+                .expect("a hold bar");
+            engine.advance(&bar.candle, true).expect("advance");
+            assert_parity(
+                reference.strategy_position(index, &bars[index].candle),
+                engine.position_view(),
+            );
+        }
+        let view = reference.strategy_position(3, &bars[3].candle);
+        approx(view.mfe_atr.expect("mfe"), 0.6);
+        approx(view.mae_atr.expect("mae"), 0.5);
+    }
+
+    #[test]
+    fn valid_until_is_checked_at_the_decision_bar_like_execution() {
+        let config = config();
+        let bars = [
+            row(0, 100.0, 101.0, 99.0, 100.0, 10.0),
+            row(1, 100.0, 102.0, 98.0, 101.0, 10.0),
+            row(2, 100.0, 104.0, 99.0, 103.0, 10.0),
+        ];
+        let mut intent = RiskPolicy::default().intent(Side::Long);
+        intent.valid_until = Some(1);
+
+        let mut reference = ReferenceMachine::new(&config);
+        reference.pending = Some(PendingAction::Enter {
+            side: Side::Long,
+            intent,
+            atr: Some(10.0),
+            decision_position: 1,
+        });
+        let signal_row = reference
+            .step(2, &bars[2], true, &input(2, Vec::new()))
+            .expect("bar 2");
+        assert_eq!(signal_row.action, SignalAction::Hold);
+        assert!(reference.position.is_some());
+
+        let mut engine = execution_engine();
+        engine.advance(&bars[0].candle, true).expect("bar 0");
+        engine.advance(&bars[1].candle, true).expect("bar 1");
+        engine
+            .submit(
+                OrderIntent::Enter {
+                    intent,
+                    bar_index: 1,
+                    open_time: TIMEFRAME as i64,
+                    max_notional: None,
+                },
+                Some(1.0),
+                Some(10.0),
+            )
+            .expect("the last valid decision bar submits");
+        engine.advance(&bars[2].candle, true).expect("bar 2");
+        assert_eq!(engine.position_view().entry_bar, Some(2));
+        assert_parity(
+            reference.strategy_position(2, &bars[2].candle),
+            engine.position_view(),
+        );
+    }
+
+    #[test]
+    fn a_pending_entry_past_valid_until_is_rejected() {
+        let config = config();
+        let bar = row(2, 100.0, 104.0, 99.0, 103.0, 10.0);
+        let mut intent = RiskPolicy::default().intent(Side::Long);
+        intent.valid_until = Some(0);
+
+        let mut reference = ReferenceMachine::new(&config);
+        reference.pending = Some(PendingAction::Enter {
+            side: Side::Long,
+            intent,
+            atr: Some(10.0),
+            decision_position: 1,
+        });
+        let signal_row = reference
+            .step(2, &bar, true, &input(2, Vec::new()))
+            .expect("bar 2");
+        assert_eq!(signal_row.action, SignalAction::Exit);
+        assert_eq!(signal_row.reason, Some(SignalReason::EntryRejected));
+        assert!(reference.position.is_none());
+    }
 }

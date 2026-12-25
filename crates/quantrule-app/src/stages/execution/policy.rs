@@ -8,6 +8,7 @@
 use quantrule_backtest::execution::RiskBudget;
 use quantrule_backtest::intent::{StopSpec, StrategyPosition};
 use quantrule_backtest::portfolio::SizingRejection;
+use quantrule_backtest::quantity::{floored_steps, normalize_quantity};
 use quantrule_backtest::strategy::{Decision, Exit};
 
 /// A sized entry with the typed reason that produced no quantity.
@@ -186,7 +187,7 @@ pub(crate) fn cap_entry_quantity(
         };
     }
     let risk_quantity = risk_budget / per_unit_loss;
-    let capped = (risk_quantity / step).floor() * step;
+    let capped = normalize_quantity(floored_steps(risk_quantity, step) * step, step);
     if !capped.is_finite() || capped <= 0.0 {
         return EntryQuantity {
             quantity: None,
@@ -316,6 +317,32 @@ mod tests {
         let cap = cap_entry_quantity(Ok(10.0), risk());
         assert_eq!(cap.quantity, Some(5.0));
         assert_eq!(cap.rejection, None);
+    }
+
+    #[test]
+    fn exact_decimal_step_boundary_matches_the_risk_budget() {
+        let cap = cap_entry_quantity(
+            Ok(100.0),
+            RiskSizing {
+                equity: 10_000.0,
+                close: 100.0,
+                atr: Some(10.0),
+                stop: StopSpec::AtrMultiple { multiple: 2.0 },
+                per_trade_risk: 0.000_6,
+                slippage_rate: 0.0,
+                fee_rate: 0.0,
+                commission_rate: 0.0,
+                step: 0.1,
+            },
+        );
+        let budget = risk_budget(10_000.0, 0.000_6, 0.0, 0.0, 0.0).expect("the cap is active");
+        let expected = budget.quantity(100.0, 80.0, Some(0.1));
+        assert_eq!(cap.quantity, expected);
+        assert!(
+            (cap.quantity.expect("sized") - 0.3).abs() < 1e-12,
+            "the boundary was under-sized: {:?}",
+            cap.quantity
+        );
     }
 
     #[test]

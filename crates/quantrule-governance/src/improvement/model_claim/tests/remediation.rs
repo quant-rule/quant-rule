@@ -1,9 +1,11 @@
 //! Regression tests for the evaluator statistical-validity remediation.
 
+use super::super::interaction::directional_window;
+use super::super::outcomes::{SplitOutcome, split_outcome_for};
 use super::super::replication;
 use super::super::stats;
-use super::super::{Claim, Entry, run};
-use super::{args_with_claims, fixture};
+use super::super::{Claim, Entry, Row, run};
+use super::{args_with_claims, fixture, reading_row};
 use crate::improvement::store;
 use serde_json::json;
 
@@ -38,6 +40,85 @@ fn entry(bundle: usize, bar: i64, value: f64, outcome: f64) -> Entry {
         value,
         outcome,
     }
+}
+
+#[test]
+fn split_outcome_purges_cross_split_gap_and_end_of_file_entries() {
+    let rows: Vec<Row> = (0..=25)
+        .map(|bar| reading_row(bar, bar * 3600, 100.0, 101.0, 99.0, 1.0))
+        .collect();
+    let split_end = Some(20 * 3600);
+    assert!(matches!(
+        split_outcome_for(&rows, 19, 2, "range_atr", None, split_end).expect("outcome"),
+        SplitOutcome::Purged
+    ));
+    assert!(matches!(
+        split_outcome_for(&rows, 18, 2, "range_atr", None, split_end).expect("outcome"),
+        SplitOutcome::Included(_)
+    ));
+    assert!(matches!(
+        split_outcome_for(&rows, 24, 2, "range_atr", None, None).expect("outcome"),
+        SplitOutcome::Purged
+    ));
+    let mut gapped = rows.clone();
+    gapped[5].timestamp = Some(6 * 3600);
+    assert!(matches!(
+        split_outcome_for(&gapped, 3, 2, "range_atr", None, None).expect("outcome"),
+        SplitOutcome::Purged
+    ));
+    assert!(matches!(
+        split_outcome_for(&gapped, 6, 2, "range_atr", None, None).expect("outcome"),
+        SplitOutcome::Included(_)
+    ));
+}
+
+#[test]
+fn reading_claim_purges_entries_whose_horizon_crosses_split_end() {
+    let root = fixture();
+    let claims = root.join("split-claims.json");
+    std::fs::write(
+        &claims,
+        r#"{"schema":"quantrule.validation/v2","version":"test","claims":[{"id":"probe_mag","kind":"indicator","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"unconditional","source_column":"momentum_atr","min_effect":0.1,"expected_direction":"increase"}]}"#,
+    )
+    .expect("claims");
+    let out = root.join("split-out");
+    let mut run_args = args_with_claims(&root, "probe_mag", &out, &claims);
+    run_args.extend(["--split-end".to_owned(), "2020-09-25".to_owned()]);
+    run(&run_args).expect("split run");
+    let claim = store::read_json(&out.join("claim.json")).expect("claim");
+    assert_eq!(claim["n"], json!(280));
+    assert_eq!(claim["purged"], json!(40));
+}
+
+#[test]
+fn interaction_window_purges_cross_split_gap_and_end_of_file_entries() {
+    let rows: Vec<Row> = (0..=25)
+        .map(|bar| reading_row(bar, bar * 3600, 100.0, 101.0, 99.0, 1.0))
+        .collect();
+    let split_end = Some(20 * 3600);
+    assert!(directional_window(&rows, 19, 2, None, split_end).is_none());
+    assert_eq!(directional_window(&rows, 18, 2, None, split_end), Some(20));
+    assert!(directional_window(&rows, 24, 2, None, None).is_none());
+    let mut gapped = rows;
+    gapped[5].timestamp = Some(6 * 3600);
+    assert!(directional_window(&gapped, 3, 2, None, None).is_none());
+    assert_eq!(directional_window(&gapped, 6, 2, None, None), Some(8));
+}
+
+#[test]
+fn cluster_count_uses_overlap_aware_gap_rule() {
+    let overlapping = [entry(0, 19, 1.0, 1.0), entry(0, 20, 1.0, 1.0)];
+    assert_eq!(stats::cluster_count(&overlapping, 20), 1);
+    let separated = [entry(0, 0, 1.0, 1.0), entry(0, 20, 1.0, 1.0)];
+    assert_eq!(stats::cluster_count(&separated, 20), 2);
+    let mixed = [
+        entry(0, 19, 1.0, 1.0),
+        entry(0, 20, 1.0, 1.0),
+        entry(0, 39, 1.0, 1.0),
+        entry(1, 19, 1.0, 1.0),
+        entry(1, 20, 1.0, 1.0),
+    ];
+    assert_eq!(stats::cluster_count(&mixed, 20), 2);
 }
 
 #[test]
@@ -277,6 +358,66 @@ fn interaction_replication_counts_only_instruments_with_declared_effect() {
     assert_eq!(replication.instruments[0]["positive"], json!(true));
     assert_eq!(replication.instruments[1]["instrument"], "EURUSD");
     assert_eq!(replication.instruments[1]["positive"], json!(false));
+}
+
+#[test]
+fn model_claim_args_reject_invalid_statistical_parameters() {
+    let parse = |extra: &[&str]| {
+        let mut args = vec![
+            "--bundle".to_owned(),
+            "BTC=/tmp/bundle".to_owned(),
+            "--claim-id".to_owned(),
+            "probe".to_owned(),
+            "--out".to_owned(),
+            "/tmp/out".to_owned(),
+        ];
+        args.extend(extra.iter().map(|value| (*value).to_owned()));
+        super::super::parse_args(&args)
+    };
+    assert!(parse(&[]).is_ok());
+    for extra in [
+        vec!["--cost-bps", "-1"],
+        vec!["--cost-bps", "NaN"],
+        vec!["--cost-bps", "inf"],
+        vec!["--cost-bps", "-inf"],
+        vec!["--random-draws", "-1"],
+        vec!["--random-draws", "10000001"],
+        vec!["--shuffle-draws", "-1"],
+        vec!["--shuffle-draws", "10000001"],
+        vec!["--primary-cells", "0"],
+    ] {
+        assert!(parse(&extra).is_err(), "{extra:?} should be rejected");
+    }
+}
+
+#[test]
+fn claim_loader_rejects_invalid_horizon_barriers_and_effect() {
+    let root = fixture();
+    let cases = [
+        r#"{"id":"probe","kind":"indicator","claim_type":"magnitude","metric":"range_atr","horizon_bars":0,"baseline":"unconditional","source_column":"momentum_atr"}"#,
+        r#"{"id":"probe","kind":"indicator","claim_type":"magnitude","metric":"range_atr","horizon_bars":-1,"baseline":"unconditional","source_column":"momentum_atr"}"#,
+        r#"{"id":"probe","kind":"indicator","claim_type":"magnitude","metric":"range_atr","horizon_bars":20.5,"baseline":"unconditional","source_column":"momentum_atr"}"#,
+        r#"{"id":"probe","kind":"indicator","claim_type":"magnitude","metric":"range_atr","horizon_bars":"NaN","baseline":"unconditional","source_column":"momentum_atr"}"#,
+        r#"{"id":"probe","kind":"indicator","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"unconditional","source_column":"momentum_atr","target_atr":0}"#,
+        r#"{"id":"probe","kind":"indicator","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"unconditional","source_column":"momentum_atr","target_atr":-1}"#,
+        r#"{"id":"probe","kind":"indicator","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"unconditional","source_column":"momentum_atr","stop_atr":0}"#,
+        r#"{"id":"probe","kind":"indicator","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"unconditional","source_column":"momentum_atr","stop_atr":-1}"#,
+        r#"{"id":"probe","kind":"indicator","claim_type":"magnitude","metric":"range_atr","horizon_bars":20,"baseline":"unconditional","source_column":"momentum_atr","min_effect":-1}"#,
+    ];
+    for (index, claim) in cases.iter().enumerate() {
+        let claims = root.join(format!("invalid-claim-{index}.json"));
+        std::fs::write(
+            &claims,
+            format!(
+                r#"{{"schema":"quantrule.validation/v2","version":"test","claims":[{claim}]}}"#
+            ),
+        )
+        .expect("claims");
+        let out = root.join(format!("invalid-out-{index}"));
+        let error = run(&args_with_claims(&root, "probe", &out, &claims))
+            .expect_err("invalid claim must be rejected");
+        assert!(!error.is_empty(), "case {index}");
+    }
 }
 
 #[test]

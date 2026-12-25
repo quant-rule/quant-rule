@@ -31,7 +31,8 @@ const COVERAGE = {
     { timeframe: "1m", bars: 3, partial_buckets: 0, gaps: 0, missing: 0, coverage_share: 1, first_bar: 1_704_067_200, last_bar: 1_704_067_320 },
   ],
   partitions: [
-    { partition: "strategy_validation", from: "2024-01-01", to: "2024-12-31", overlap_from: "2024-01-01T00:00:00Z", overlap_to: "2024-01-02T00:00:00Z", overlap_days: 1, covered: true },
+    { partition: "strategy_validation", from: "2024-01-01", to: "2024-12-31", overlap_from: "2024-01-01T00:00:00Z", overlap_to: "2024-01-02T00:00:00Z", overlap_days: 1, covered: true, instruments: ["BTCUSD", "ETHUSD", "XAUUSD"] },
+    { partition: "model_confirmation", from: "2023-01-01", to: "2023-12-31", overlap_from: null, overlap_to: null, overlap_days: 0, covered: false, instruments: ["EURUSD", "XAUUSD"] },
   ],
   holdout_covered: false,
   excluded_2023: false,
@@ -136,7 +137,17 @@ test("inspects candles, timeframes, and events", async ({ page }) => {
   const coverage = page.getByTestId("inspect-coverage");
   await expect(coverage).toContainText("1m");
   await expect(coverage).toContainText("strategy_validation");
-  await expect(page.getByTestId("inspect-partitions")).toContainText("covered");
+  const partitions = page.getByTestId("inspect-partitions");
+  await expect(partitions).toContainText("Instruments");
+  await expect(partitions).toContainText("covered");
+  await expect(
+    partitions.locator("tr", { hasText: "strategy_validation" }).locator('[data-field="instruments"]'),
+  ).toHaveText("BTCUSD, ETHUSD, XAUUSD");
+  const confirmation = partitions.locator("tr", { hasText: "model_confirmation" });
+  await expect(confirmation.locator('[data-field="instruments"]')).toHaveText("EURUSD, XAUUSD");
+  await expect(confirmation).toContainText("outside");
+  await expect(confirmation).not.toContainText("covered");
+  await expect(confirmation).not.toContainText("BTCUSD");
 
   await page.getByLabel("Inspection").selectOption("events");
   await page.locator("form.controls").getByRole("button", { name: "Inspect" }).click();

@@ -68,7 +68,7 @@ test("dashboard renders a published result and a derived analysis", async ({ pag
           config_id: "cfg_abc",
           stages: [],
           model_artifact_id: null,
-          provenance: { data_version: DIGEST, config_hash: DIGEST, model_version: "model:price-core@2026-12-24", image_digest: null },
+          provenance: { data_version: DIGEST, config_hash: DIGEST, model_version: "model:price-core@2026-12-25", image_digest: null },
           artifacts: [],
           digest: DIGEST,
           error: null,
@@ -149,7 +149,7 @@ test("dashboard renders a published result and a derived analysis", async ({ pag
   await expect(context).toContainText("2025-01-01 → 2025-12-31");
   await expect(context).toContainText("BTCUSDT");
   await expect(context).toContainText("5m");
-  await expect(context).toContainText("model:price-core@2026-12-24");
+  await expect(context).toContainText("model:price-core@2026-12-25");
   await expect(context).toContainText("strategy:trend@2025-01-01");
   await expect(context).toContainText("142 closed trades");
 

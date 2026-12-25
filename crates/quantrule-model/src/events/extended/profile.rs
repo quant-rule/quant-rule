@@ -132,8 +132,10 @@ pub(super) fn profile_events(
                 );
             }
         }
-        let rvol = readings.rvol20.get(bar).unwrap_or(0.0);
-        if (close > vah || close < val) && rvol >= 1.5 {
+        if let Some(rvol) = readings.rvol20.get(bar)
+            && (close > vah || close < val)
+            && rvol >= 1.5
+        {
             push(
                 events,
                 codes::SIGNAL_PROFILE_VA_BREAKOUT,

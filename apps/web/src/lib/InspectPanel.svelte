@@ -344,11 +344,6 @@
           holdout before a portfolio run.
         </div>
       {/if}
-      {#if coverage.excluded_2023}
-        <div class="notice warn" role="status" data-testid="inspect-coverage-2023">
-          The dataset overlaps 2023, which is excluded from every partition.
-        </div>
-      {/if}
       <div class="grid three">
         <StatTile label="First bar (UTC)" value={formatEpochSeconds(firstBar)} />
         <StatTile label="Last bar (UTC)" value={formatEpochSeconds(lastBar)} />
@@ -374,11 +369,12 @@
       <h4>Partitions</h4>
       <div class="table-scroll">
         <table data-testid="inspect-partitions">
-          <thead><tr><th>Partition</th><th>Window</th><th>Overlap</th><th class="num">Days</th><th>Covered</th></tr></thead>
+          <thead><tr><th>Partition</th><th>Instruments</th><th>Window</th><th>Overlap</th><th class="num">Days</th><th>Covered</th></tr></thead>
           <tbody>
             {#each coverage.partitions as row (row.partition)}
               <tr>
                 <td>{row.partition}</td>
+                <td class="mono" data-field="instruments">{row.instruments.length === 0 ? "—" : row.instruments.join(", ")}</td>
                 <td class="mono">{windowText(row.from, row.to)}</td>
                 <td class="mono">{overlapText(row.overlap_from, row.overlap_to)}</td>
                 <td class="num">{formatInteger(row.overlap_days)}</td>

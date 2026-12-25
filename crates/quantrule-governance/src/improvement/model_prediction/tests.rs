@@ -612,4 +612,45 @@ fn block_controls_are_deterministic_and_nonempty() {
     assert!(first_shuffle.iter().all(Option::is_some));
 }
 
+#[test]
+fn parse_args_rejects_invalid_statistical_parameters() {
+    let parse = |args: &[&str]| {
+        let owned = args
+            .iter()
+            .map(|value| (*value).to_owned())
+            .collect::<Vec<_>>();
+        parse_args(&owned)
+    };
+    assert!(parse(&[]).is_ok());
+    for args in [
+        vec!["--cost-bps", "-1"],
+        vec!["--cost-bps", "NaN"],
+        vec!["--cost-bps", "inf"],
+        vec!["--cost-bps", "-inf"],
+        vec!["--target-atr", "0"],
+        vec!["--target-atr", "-1"],
+        vec!["--target-atr", "NaN"],
+        vec!["--target-atr", "inf"],
+        vec!["--stop-atr", "0"],
+        vec!["--stop-atr", "-1"],
+        vec!["--stop-atr", "NaN"],
+        vec!["--stop-atr", "inf"],
+        vec!["--horizon", "0"],
+        vec!["--horizon", "-1"],
+        vec!["--horizon", "NaN"],
+        vec!["--horizon", "inf"],
+        vec!["--random-draws", "-1"],
+        vec!["--random-draws", "NaN"],
+        vec!["--random-draws", "inf"],
+        vec!["--random-draws", "10000001"],
+        vec!["--shuffle-draws", "-1"],
+        vec!["--shuffle-draws", "10000001"],
+        vec!["--alpha", "NaN"],
+        vec!["--alpha", "0"],
+        vec!["--alpha", "1"],
+    ] {
+        assert!(parse(&args).is_err(), "{args:?} should be rejected");
+    }
+}
+
 mod calibration;

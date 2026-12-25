@@ -17,7 +17,7 @@ use axum::http::HeaderMap;
 use quantrule_api::{Digest, ErrorCode, StageKind};
 use quantrule_service_api::{
     StageArtifactReferenceCount, StageArtifactReferenceRequest, StageClaim, StageClaimOutcome,
-    StageComputed, StageFailed, StageHeartbeat, StageHeartbeatOutcome, StageRecord,
+    StageComputed, StageFailed, StageHeartbeat, StageHeartbeatOutcome, StageManifest, StageRecord,
 };
 
 use crate::routes::{ApiFailure, failure, request_profile};
@@ -151,6 +151,17 @@ pub(crate) async fn computed_stage(
     let _guard = state
         .stage_gate
         .lock()
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    let keys: Vec<String> = computed
+        .artifact
+        .files
+        .iter()
+        .map(|file| StageManifest::blob_key(&file.sha256))
+        .collect();
+    let _locks = state
+        .object_locks
+        .lock_keys(&keys)
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     record_computed(

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value, json};
 
-use super::{model_eval, store};
+use super::{model_eval, store, validation};
 use crate::research::eval as research_eval;
 use crate::research::stats::inverse_normal_cdf;
 
@@ -307,12 +307,18 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
     if !PARTITIONS.contains(&parsed.partition.as_str()) {
         return Err(format!("unknown partition {}", parsed.partition));
     }
-    if parsed.horizon <= 0 || parsed.primary_cells < 1 {
-        return Err("horizon and primary cells must be positive".to_owned());
+    validation::horizon(parsed.horizon, "--horizon")?;
+    if parsed.primary_cells < 1 {
+        return Err("primary cells must be positive".to_owned());
     }
-    if !(0.0 < parsed.alpha && parsed.alpha < 1.0) {
-        return Err("--alpha must be in (0, 1)".to_owned());
-    }
+    validation::probability(parsed.alpha, "--alpha")?;
+    validation::finite_positive(parsed.target_atr, "--target-atr")?;
+    validation::finite_positive(parsed.stop_atr, "--stop-atr")?;
+    validation::finite_non_negative(parsed.cost_bps, "--cost-bps")?;
+    validation::draws(parsed.random_draws, "--random-draws")?;
+    validation::draws(parsed.shuffle_draws, "--shuffle-draws")?;
+    let corrected_alpha = parsed.alpha / parsed.primary_cells as f64;
+    validation::control_resolution(corrected_alpha, parsed.random_draws, parsed.shuffle_draws)?;
     if parsed.prediction_column.is_some() && parsed.prediction_event_code.is_some() {
         return Err(
             "provide only one of --prediction-column and --prediction-event-code".to_owned(),

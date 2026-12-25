@@ -58,7 +58,19 @@ export interface DatasetSummary {
 /** One row skipped by a tolerant ingest. */
 export interface SkippedRow {
   line: number;
-  reason: "field_count" | "invalid" | "misaligned" | "duplicate" | "out_of_order";
+  reason:
+    | "line_too_long"
+    | "field_count"
+    | "unexpected_header"
+    | "row_limit"
+    | "misaligned"
+    | "duplicate"
+    | "out_of_order"
+    | "timestamp"
+    | "number"
+    | "price"
+    | "volume"
+    | "ohlc";
 }
 
 /** The quality report of a tolerant ingest. */
@@ -466,13 +478,14 @@ export interface TimeframeCoverage {
 
 /** One dataset/partition overlap. */
 export interface PartitionCoverage {
-  partition: "model_dev" | "model_validation" | "strategy_dev" | "strategy_validation" | "portfolio_dev" | "portfolio_holdout";
+  partition: "model_dev" | "model_validation" | "model_confirmation" | "strategy_dev" | "strategy_validation" | "portfolio_dev" | "portfolio_holdout";
   from: string;
   to: string;
   overlap_from: string | null;
   overlap_to: string | null;
   overlap_days: number;
   covered: boolean;
+  instruments: string[];
 }
 
 /** A dataset's coverage and research-partition context. */

@@ -168,6 +168,51 @@ describe("RecordTable cells", () => {
     );
   });
 
+  it("renders the baseline model_version field in the table and detail", () => {
+    const baseline = {
+      baseline_id: "MODEL-2026-11-04-04..05",
+      tier: "model",
+      model_version: "model:price-core@2026-12-25",
+      run_id: "MODEL-2026-11-04-04..05",
+      improvement_id: null,
+      accepted_by: "Human",
+      accepted_on: "2026-11-04",
+      scope: "1m",
+      supersedes: null,
+      created_at: "2026-11-04T00:00:00Z",
+    };
+    const rows = detailRows(VIEWS.BaselineRecord, baseline);
+    const detail = rows.find((row) => row.path === "model_version");
+    expect(detail?.value).toBe("model:price-core@2026-12-25");
+    expect(detail?.dataValue).toBe(JSON.stringify("model:price-core@2026-12-25"));
+    expect(detail?.display).toBe("model:price-core@2026-12-25");
+    const cells = tableCells(VIEWS.BaselineRecord, baseline);
+    expect(cells.find((cell) => cell.field === "model_version")?.display).toBe(
+      "model:price-core@2026-12-25",
+    );
+  });
+
+  it("renders partition coverage instruments in the contract view", () => {
+    const coverage = {
+      partition: "model_confirmation",
+      from: "2023-01-01",
+      to: "2023-12-31",
+      overlap_from: null,
+      overlap_to: null,
+      overlap_days: 0,
+      covered: false,
+      instruments: ["EURUSD", "XAUUSD"],
+    };
+    const cells = tableCells(VIEWS.PartitionCoverage, coverage);
+    expect(cells.find((cell) => cell.field === "partition")?.display).toBe(
+      "model_confirmation",
+    );
+    expect(cells.find((cell) => cell.field === "instruments")?.value).toEqual([
+      "EURUSD",
+      "XAUUSD",
+    ]);
+  });
+
   it("applies a screen formatter without changing the raw value", () => {
     const cells = tableCells(
       VIEWS.DatasetSummary,

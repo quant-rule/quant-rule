@@ -1,8 +1,8 @@
 # Model Index
 
 - Status: Current
-- Model: `model:price-core@2026-12-24`
-- Registry: [`docs/registry/README.md`](../registry/README.md), version `2026-12-24.1`
+- Model: `model:price-core@2026-12-25`
+- Registry: [`docs/registry/README.md`](../registry/README.md), version `2026-12-25.1`
 - Identity contract: [`docs/architecture/identity-and-naming.md`](../architecture/identity-and-naming.md)
 
 This folder holds the analytical model contract and the evidence that the
@@ -11,7 +11,7 @@ event counts; the verification matrices are generated from it.
 
 | Contract | Status | Path |
 |---|---|---|
-| `price-core` model | Current; flat per-timeframe model with momentum, volatility, and risk families; accepted model baseline `MODEL-2026-12-24-01` revalidates the magnitude claim set `CLM-0038` (`rvol_fast`) and `CLM-0172` (`signal.rvol_expansion`) under this edition | [`2026-12-24/price-core.md`](2026-12-24/price-core.md) |
+| `price-core` model | Current; flat per-timeframe model with momentum, volatility, and risk families; accepted model baseline `MODEL-2026-12-25-01` revalidates the magnitude claim set `CLM-0038` (`rvol_fast`) and `CLM-0172` (`signal.rvol_expansion`) under this edition | [`2026-12-25/price-core.md`](2026-12-25/price-core.md) |
 | Multi-model portfolio contracts | Current for Phase 0/1 and all 16 executable models (15 single-series plus the panel `cross-asset` line); four contract boundaries, candidate 16-line inventory, canonical OHLCV and causal availability requirements | [`2026-12-17/multi-model-contracts.md`](2026-12-17/multi-model-contracts.md) |
 | Claim, evidence, and four-schema contract | Current; indicator/event/claim/evidence separation, dependency-relationship registry, grading rubric, strategy v12 validation | [`2026-12-17/claim-contract.md`](2026-12-17/claim-contract.md) |
 | New OHLCV construct contracts | Current; D3/D4 decisions, canonical renamed constructs, reconstructed VWAP/profile allocation, availability/ambiguity rules | [`2026-12-17/model-constructs.md`](2026-12-17/model-constructs.md) |

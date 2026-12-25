@@ -67,7 +67,7 @@ The current reference digest, updated on 2026-12-24 from the isolated
 single-host audit stack and revalidated on the rebuilt remediation tree
 (image digest `sha256:c67c9a05b74717c8c12e803429f19d2fd128ddd6dc3b7e1ae0c9ddf127b5c1aa`;
 the canonical digest and byte count are unchanged by the
-`model:price-core@2026-12-24` edition freeze), is:
+`model:price-core@2026-12-25` edition freeze), is:
 
 | Reference | Value |
 |---|---|

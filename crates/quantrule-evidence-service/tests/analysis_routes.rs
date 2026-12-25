@@ -55,6 +55,55 @@ const METRICS: &str = r#"{
 const TRADES: &str = "trade_id,side,quantity,entry_bar,entry_time,entry_price,exit_bar,exit_time,exit_price,gross_pnl,execution_fees,commission,funding,net_pnl,return_fraction,hold_bars,exit_reason\n1,long,2,10,1735689600,100,20,1735776000,110,20,1,2,0.5,16.5,0.00165,10,target\n2,short,1,40,1738368000,110,45,1738454400,104,6,0.5,1,0.1,4.4,0.00044,5,strategy\n3,long,3,70,1740787200,105,80,1740873600,101,-12,1,2,0.2,-15.2,-0.00152,10,stop\n";
 
 const PROVENANCE: &str = r#"{"portfolio":{"execution_timeframe":"1d"}}"#;
+const EXECUTION_PROVENANCE: &str = r#"{"execution":{"max_exposure":0.25,"per_trade_risk":0.01}}"#;
+const TRADES_NO_RETURN: &str = "trade_id,side,quantity,entry_bar,entry_time,entry_price,exit_bar,exit_time,exit_price,gross_pnl,execution_fees,commission,funding,net_pnl,return_fraction,hold_bars,exit_reason\n1,long,1,1,1735689600,100,2,1735776000,101,1,0,0,0,1,,1,strategy\n";
+
+fn daily_equity_csv(days: i64) -> String {
+    let mut text = String::from("date,cash,position_value,equity,peak_equity,drawdown\n");
+    for day in 0..days {
+        let equity = 10_000.0 + day as f64 * 1_000.0;
+        text.push_str(&format!(
+            "{},{:.2},0.00,{:.2},{:.2},0.000000\n",
+            1_735_689_600 + day * 86_400,
+            equity,
+            equity,
+            equity
+        ));
+    }
+    text
+}
+
+fn daily_readings_csv(timestamp_shift: i64) -> String {
+    let mut text = String::from("timeframe_secs,timestamp,close\n");
+    for day in 0..5 {
+        text.push_str(&format!(
+            "86400,{},{:.2}\n",
+            1_735_689_600 + day * 86_400 + timestamp_shift,
+            100.0 + day as f64 * 10.0
+        ));
+    }
+    text
+}
+
+fn intraday_readings_csv() -> String {
+    let mut text = String::from("timeframe_secs,timestamp,close\n");
+    for hour in 0..72 {
+        text.push_str(&format!(
+            "3600,{},{:.2}\n",
+            1_735_689_600 + hour * 3_600,
+            100.0 + f64::from(hour) * 0.1
+        ));
+    }
+    text
+}
+
+fn path_point_counts(svg: &str) -> Vec<usize> {
+    svg.split("<path d=\"")
+        .skip(1)
+        .filter_map(|chunk| chunk.split('"').next())
+        .map(|path| path.chars().filter(|c| *c == 'M' || *c == 'L').count())
+        .collect()
+}
 
 fn equity_csv() -> String {
     let mut text = String::from("date,cash,position_value,equity,peak_equity,drawdown\n");
@@ -184,6 +233,256 @@ async fn get(
         )
         .await
         .expect("response")
+}
+
+async fn run_state(
+    files: &[(&str, &[u8])],
+) -> (Arc<quantrule_evidence_service::EvidenceState>, String) {
+    let runs = MemoryRuns::default();
+    let objects = common::MemoryObjects::default();
+    let (id, _) = finished_with(&runs, &objects, files).await;
+    (state_with(runs, objects), id)
+}
+
+async fn analysis_for(files: &[(&str, &[u8])]) -> RunAnalysis {
+    let (state, id) = run_state(files).await;
+    let response = get(state, &format!("/runs/{id}/analysis")).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    serde_json::from_slice(&body_bytes(response).await).expect("analysis")
+}
+
+fn metric_value(analysis: &RunAnalysis, id: &str) -> Option<f64> {
+    analysis
+        .metrics
+        .iter()
+        .find(|metric| metric.id == id)
+        .and_then(|metric| metric.value)
+}
+
+#[tokio::test]
+async fn close_convention_analysis_matches_open_convention() {
+    let equity = daily_equity_csv(5);
+    let open_readings = daily_readings_csv(0);
+    let close_readings = daily_readings_csv(86_400);
+    let open_provenance = br#"{"timestamp_convention":"open"}"#;
+    let close_provenance = br#"{"timestamp_convention":"close"}"#;
+
+    let open = analysis_for(&[
+        ("portfolio/metrics.json", METRICS.as_bytes()),
+        ("portfolio/equity.csv", equity.as_bytes()),
+        ("portfolio/provenance.json", PROVENANCE.as_bytes()),
+        ("model/readings.csv", open_readings.as_bytes()),
+        ("model/provenance.json", open_provenance),
+    ])
+    .await;
+    let close = analysis_for(&[
+        ("portfolio/metrics.json", METRICS.as_bytes()),
+        ("portfolio/equity.csv", equity.as_bytes()),
+        ("portfolio/provenance.json", PROVENANCE.as_bytes()),
+        ("model/readings.csv", close_readings.as_bytes()),
+        ("model/provenance.json", close_provenance),
+    ])
+    .await;
+
+    let benchmark = metric_value(&open, "benchmark_return").expect("open benchmark_return");
+    assert!((benchmark - 0.4).abs() < 1e-12, "{benchmark}");
+    let close_benchmark = metric_value(&close, "benchmark_return").expect("close benchmark_return");
+    assert!((close_benchmark - 0.4).abs() < 1e-12, "{close_benchmark}");
+    let correlation = metric_value(&open, "correlation").expect("open correlation");
+    assert!((correlation - 1.0).abs() < 1e-9, "{correlation}");
+    let close_correlation = metric_value(&close, "correlation").expect("close correlation");
+    assert!(
+        (close_correlation - 1.0).abs() < 1e-9,
+        "{close_correlation}"
+    );
+    assert_eq!(open.metrics, close.metrics);
+    assert_eq!(open.regimes, close.regimes);
+}
+
+#[tokio::test]
+async fn execution_provenance_publishes_configured_risk_limits() {
+    let equity = daily_equity_csv(5);
+    let readings = daily_readings_csv(0);
+    let without = analysis_for(&[
+        ("portfolio/metrics.json", METRICS.as_bytes()),
+        ("portfolio/equity.csv", equity.as_bytes()),
+        ("portfolio/provenance.json", PROVENANCE.as_bytes()),
+        ("model/readings.csv", readings.as_bytes()),
+    ])
+    .await;
+    let with = analysis_for(&[
+        ("portfolio/metrics.json", METRICS.as_bytes()),
+        ("portfolio/equity.csv", equity.as_bytes()),
+        ("portfolio/provenance.json", PROVENANCE.as_bytes()),
+        ("execution/provenance.json", EXECUTION_PROVENANCE.as_bytes()),
+        ("model/readings.csv", readings.as_bytes()),
+    ])
+    .await;
+
+    for id in ["configured_risk_per_trade", "configured_max_exposure"] {
+        let missing = without
+            .metrics
+            .iter()
+            .find(|metric| metric.id == id)
+            .expect("metric");
+        assert_eq!(missing.status, "unavailable");
+        assert_eq!(missing.reason.as_deref(), Some("not_published"));
+    }
+    let risk = with
+        .metrics
+        .iter()
+        .find(|metric| metric.id == "configured_risk_per_trade")
+        .expect("risk metric");
+    assert_eq!(risk.status, "available");
+    assert_eq!(risk.value, Some(0.01));
+    let exposure = with
+        .metrics
+        .iter()
+        .find(|metric| metric.id == "configured_max_exposure")
+        .expect("exposure metric");
+    assert_eq!(exposure.status, "available");
+    assert_eq!(exposure.value, Some(0.25));
+}
+
+#[tokio::test]
+async fn chart_manifest_matches_renderer_for_single_period_and_missing_returns() {
+    let equity = format!(
+        "date,cash,position_value,equity,peak_equity,drawdown\n{},{},{},{},{},{}\n",
+        1_735_689_600_i64, 10_000.0, 0.0, 10_000.0, 10_000.0, 0.0
+    );
+    let readings = "timeframe_secs,timestamp,close\n";
+    let (state, id) = run_state(&[
+        ("portfolio/metrics.json", METRICS.as_bytes()),
+        ("portfolio/trades.csv", TRADES_NO_RETURN.as_bytes()),
+        ("portfolio/equity.csv", equity.as_bytes()),
+        ("portfolio/provenance.json", PROVENANCE.as_bytes()),
+        ("model/readings.csv", readings.as_bytes()),
+    ])
+    .await;
+
+    let response = get(state.clone(), &format!("/runs/{id}/charts")).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let manifest: RunChartManifest =
+        serde_json::from_slice(&body_bytes(response).await).expect("manifest");
+    let chart = |id: &str| {
+        manifest
+            .charts
+            .iter()
+            .find(|chart| chart.id == id)
+            .expect("chart")
+    };
+    assert!(!chart("monthly_returns").available);
+    assert_eq!(
+        chart("monthly_returns").reason.as_deref(),
+        Some("no_monthly_returns")
+    );
+    assert!(!chart("yearly_returns").available);
+    assert_eq!(
+        chart("yearly_returns").reason.as_deref(),
+        Some("no_yearly_returns")
+    );
+    assert!(!chart("benchmark").available);
+    assert_eq!(
+        chart("benchmark").reason.as_deref(),
+        Some("benchmark_not_published")
+    );
+    assert!(!chart("regime_performance").available);
+    assert_eq!(
+        chart("regime_performance").reason.as_deref(),
+        Some("benchmark_not_published")
+    );
+    assert!(!chart("trade_return").available);
+    assert!(!chart("monte_carlo").available);
+    assert!(chart("equity").available);
+    assert!(chart("exposure").available);
+    assert!(chart("trade_pnl").available);
+    assert!(chart("cost_breakdown").available);
+
+    for chart in &manifest.charts {
+        let response = get(
+            state.clone(),
+            &format!("/runs/{id}/charts/{}.svg", chart.id),
+        )
+        .await;
+        if chart.available {
+            assert_eq!(
+                response.status(),
+                StatusCode::OK,
+                "available chart {} failed",
+                chart.id
+            );
+            let _ = body_bytes(response).await;
+        } else {
+            assert_ne!(
+                response.status(),
+                StatusCode::OK,
+                "unavailable chart {} still rendered",
+                chart.id
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn monthly_and_yearly_chart_labels_match_their_periods() {
+    let equity = "date,cash,position_value,equity,peak_equity,drawdown\n\
+        1735603200,10000.00,0.00,10000.00,10000.00,0.000000\n\
+        1738281600,11000.00,0.00,11000.00,11000.00,0.000000\n\
+        1740700800,12100.00,0.00,12100.00,12100.00,0.000000\n";
+    let readings = "timeframe_secs,timestamp,close\n";
+    let (state, id) = run_state(&[
+        ("portfolio/metrics.json", METRICS.as_bytes()),
+        ("portfolio/equity.csv", equity.as_bytes()),
+        ("portfolio/provenance.json", PROVENANCE.as_bytes()),
+        ("model/readings.csv", readings.as_bytes()),
+    ])
+    .await;
+
+    let monthly = body_bytes(
+        get(
+            state.clone(),
+            &format!("/runs/{id}/charts/monthly_returns.svg"),
+        )
+        .await,
+    )
+    .await;
+    let monthly = String::from_utf8(monthly).expect("monthly SVG");
+    assert_eq!(monthly.matches("<svg").count(), 1);
+    assert!(monthly.contains(">2025-01<"), "{monthly}");
+    assert!(monthly.contains(">2025-02<"), "{monthly}");
+    assert!(!monthly.contains(">2024-12<"), "{monthly}");
+
+    let yearly =
+        body_bytes(get(state, &format!("/runs/{id}/charts/yearly_returns.svg")).await).await;
+    let yearly = String::from_utf8(yearly).expect("yearly SVG");
+    assert_eq!(yearly.matches("<svg").count(), 1);
+    assert!(yearly.contains(">2025<"), "{yearly}");
+    assert!(!yearly.contains(">2024<"), "{yearly}");
+}
+
+#[tokio::test]
+async fn intraday_candles_align_to_the_daily_equity_chart_grid() {
+    let equity = daily_equity_csv(3);
+    let readings = intraday_readings_csv();
+    let provenance = r#"{"portfolio":{"execution_timeframe":"1h"}}"#;
+    let (state, id) = run_state(&[
+        ("portfolio/metrics.json", METRICS.as_bytes()),
+        ("portfolio/equity.csv", equity.as_bytes()),
+        ("portfolio/provenance.json", provenance.as_bytes()),
+        ("model/readings.csv", readings.as_bytes()),
+    ])
+    .await;
+
+    let benchmark =
+        body_bytes(get(state.clone(), &format!("/runs/{id}/charts/benchmark.svg")).await).await;
+    let benchmark = String::from_utf8(benchmark).expect("benchmark SVG");
+    let counts = path_point_counts(&benchmark);
+    assert_eq!(counts, vec![3, 3], "{benchmark}");
+
+    let equity_chart = body_bytes(get(state, &format!("/runs/{id}/charts/equity.svg")).await).await;
+    let equity_chart = String::from_utf8(equity_chart).expect("equity SVG");
+    let counts = path_point_counts(&equity_chart);
+    assert_eq!(counts, vec![3, 3, 3], "{equity_chart}");
 }
 
 #[tokio::test]

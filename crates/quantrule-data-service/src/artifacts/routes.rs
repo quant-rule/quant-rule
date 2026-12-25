@@ -7,22 +7,28 @@
 //! signal kind to the clients: metadata for a list and a show, and verified
 //! bytes for a download.
 
+use std::path::PathBuf;
 use std::sync::Arc;
 
+use axum::body::{Body, Bytes};
 use axum::extract::rejection::{JsonRejection, QueryRejection};
 use axum::extract::{DefaultBodyLimit, Path, Query, Request, State};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post, put};
 use axum::{Json, Router};
+use futures_util::stream;
 use quantrule_api::{
     ArtifactKind, ArtifactRecord, ArtifactReference, ArtifactReferenceCount,
     ArtifactReferenceRequest, CollectArtifactsResponse, Digest, ErrorCode,
     ReleaseArtifactReferenceRequest,
 };
+use quantrule_runtime::client::MAX_SIGNAL_ARTIFACT_BYTES;
 use quantrule_runtime::clock;
+use quantrule_runtime::temp::private_directory;
 use quantrule_service_api::{ArtifactRegistration, ArtifactRegistrationRequest, data_artifact_key};
 use serde::Deserialize;
+use tokio::io::AsyncReadExt;
 
 use crate::artifacts::ArtifactCatalog;
 use crate::artifacts::store::{ArtifactError, NewArtifact};
@@ -35,6 +41,55 @@ use quantrule_runtime::adapters::put_if_absent;
 /// A signal artifact is one row per bar; a multi-year series fits well under
 /// this ceiling. The cap is a request limit, not a model or strategy rule.
 const MAX_ARTIFACT_BYTES: usize = 64 * 1024 * 1024;
+
+fn signal_too_large() -> ApiFailure {
+    failure(
+        ErrorCode::UploadTooLarge,
+        format!(
+            "the signal artifact exceeds {} MiB",
+            MAX_SIGNAL_ARTIFACT_BYTES / (1024 * 1024)
+        ),
+    )
+}
+
+/// A verified artifact staged in a private temporary directory.
+struct StagedArtifact {
+    directory: PathBuf,
+}
+
+impl StagedArtifact {
+    fn path(&self) -> PathBuf {
+        self.directory.join("artifact")
+    }
+}
+
+impl Drop for StagedArtifact {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.directory);
+    }
+}
+
+/// Stream one verified temporary file as a response body.
+async fn artifact_body(staged: StagedArtifact) -> Body {
+    type Chunk = (Bytes, (Option<tokio::fs::File>, StagedArtifact));
+    let stream = stream::try_unfold(
+        (None::<tokio::fs::File>, staged),
+        |(file, staged)| async move {
+            let mut file = match file {
+                Some(file) => file,
+                None => tokio::fs::File::open(staged.path()).await?,
+            };
+            let mut buffer = vec![0_u8; 64 * 1024];
+            let read = file.read(&mut buffer).await?;
+            if read == 0 {
+                return Ok::<Option<Chunk>, std::io::Error>(None);
+            }
+            buffer.truncate(read);
+            Ok(Some((Bytes::from(buffer), (Some(file), staged))))
+        },
+    );
+    Body::from_stream(stream)
+}
 
 /// The artifact routes before state is attached.
 pub fn routes() -> Router<Arc<DataState>> {
@@ -159,10 +214,10 @@ async fn register_artifact(
 
 /// Register an artifact whose canonical bytes are already in the object store.
 ///
-/// The writer owns the bytes; this route is metadata only. It reads the object,
-/// verifies that its SHA-256 equals the id and that its length equals the
-/// declared byte count, and only then commits the row. A missing or mismatched
-/// object publishes no row.
+/// The writer owns the bytes; this route is metadata only. It streams the
+/// object's hash and length, verifies that its SHA-256 equals the id and that
+/// its length equals the declared byte count, and only then commits the row. A
+/// missing, oversized, or mismatched object publishes no row.
 async fn register_artifact_metadata(
     State(state): State<Arc<DataState>>,
     headers: HeaderMap,
@@ -178,6 +233,9 @@ async fn register_artifact_metadata(
             "the body is not an artifact registration",
         )
     })?;
+    if request.bytes > MAX_SIGNAL_ARTIFACT_BYTES as u64 {
+        return Err(signal_too_large());
+    }
     let expected = Digest::parse(&id)
         .map_err(|error| failure(ErrorCode::ArtifactInvalid, error.to_string()))?;
     let object_key = data_artifact_key(&expected);
@@ -191,21 +249,20 @@ async fn register_artifact_metadata(
         .lock()
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    let present = objects
-        .exists(&object_key)
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    if !present {
-        return Err(failure(
-            ErrorCode::ArtifactNotFound,
-            format!("the artifact object {object_key} is absent"),
-        ));
+    let (actual_bytes, actual_digest) = match objects.hash(&object_key).await {
+        Ok(value) => value,
+        Err(error) if error.is_missing() => {
+            return Err(failure(
+                ErrorCode::ArtifactNotFound,
+                format!("the artifact object {object_key} is absent"),
+            ));
+        }
+        Err(error) => return Err(failure(ErrorCode::Internal, error.to_string())),
+    };
+    if actual_bytes > MAX_SIGNAL_ARTIFACT_BYTES as u64 {
+        return Err(signal_too_large());
     }
-    let bytes = objects
-        .get(&object_key)
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    if Digest::sha256(&bytes) != expected || bytes.len() as u64 != request.bytes {
+    if actual_digest != expected || actual_bytes != request.bytes {
         return Err(failure(
             ErrorCode::ArtifactInvalid,
             "the stored artifact object does not match its id and byte count",
@@ -321,7 +378,7 @@ async fn get_signal_bytes(
     let profile = request_profile(&headers)?;
     let id = parse_id(&id)?;
     let record = find_artifact(&state, profile, ArtifactKind::Signal, &id).await?;
-    let bytes = stored_bytes(&state, &record, &id).await?;
+    let staged = staged_bytes(&state, &record, &id).await?;
     let etag = format!("\"{id}\"");
     if if_none_match(&headers, &etag) {
         return Ok((StatusCode::NOT_MODIFIED, [(header::ETAG, etag)]).into_response());
@@ -332,7 +389,7 @@ async fn get_signal_bytes(
             (header::CONTENT_TYPE, "application/octet-stream".to_owned()),
             (header::ETAG, etag),
         ],
-        bytes,
+        artifact_body(staged).await,
     )
         .into_response())
 }
@@ -356,29 +413,57 @@ async fn find_artifact(
         })
 }
 
-/// Read an artifact object and verify it still hashes to its content id.
-async fn stored_bytes(
+/// Stream an artifact object into a private file and verify its size and hash.
+///
+/// The object is never read into a heap buffer, and an object larger than the
+/// explicit signal cap is refused before it can be served.
+async fn staged_bytes(
     state: &DataState,
     record: &ArtifactRecord,
     id: &str,
-) -> Result<Vec<u8>, ApiFailure> {
+) -> Result<StagedArtifact, ApiFailure> {
+    if record.summary.bytes > MAX_SIGNAL_ARTIFACT_BYTES as u64 {
+        return Err(signal_too_large());
+    }
     let objects = state
         .objects
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no object store is configured"))?;
-    let bytes = objects
-        .get(&record.object_key)
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     let expected =
         Digest::parse(id).map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    if Digest::sha256(&bytes) != expected {
+    // Hash and size-check the stored object by streaming before staging it on
+    // disk, so a corrupted oversized object is refused without materializing.
+    let (hashed_bytes, hashed_digest) = objects
+        .hash(&record.object_key)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    if hashed_bytes > MAX_SIGNAL_ARTIFACT_BYTES as u64 {
+        return Err(signal_too_large());
+    }
+    if hashed_bytes != record.summary.bytes || hashed_digest != expected {
         return Err(failure(
             ErrorCode::Internal,
             "the stored artifact bytes do not match the catalog",
         ));
     }
-    Ok(bytes)
+    let directory = private_directory(&std::env::temp_dir(), "quantrule-data-artifact")
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    let staged = StagedArtifact { directory };
+    let path = staged.path();
+    let (actual_bytes, actual_digest) = objects
+        .get_file(&record.object_key, &path)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    if actual_bytes > MAX_SIGNAL_ARTIFACT_BYTES as u64 {
+        return Err(signal_too_large());
+    }
+    if actual_bytes != hashed_bytes || actual_digest != hashed_digest {
+        return Err(failure(
+            ErrorCode::Internal,
+            "the stored artifact bytes changed while being staged",
+        ));
+    }
+    Ok(staged)
 }
 
 fn if_none_match(headers: &HeaderMap, etag: &str) -> bool {
@@ -414,7 +499,7 @@ async fn get_artifact_bytes(
     let kind = parse_kind(&kind)?;
     let id = parse_id(&id)?;
     let record = find_artifact(&state, profile, kind, &id).await?;
-    let bytes = stored_bytes(&state, &record, &id).await?;
+    let staged = staged_bytes(&state, &record, &id).await?;
     let etag = format!("\"{id}\"");
     Ok((
         StatusCode::OK,
@@ -422,7 +507,7 @@ async fn get_artifact_bytes(
             (header::CONTENT_TYPE, "application/octet-stream".to_owned()),
             (header::ETAG, etag),
         ],
-        bytes,
+        artifact_body(staged).await,
     )
         .into_response())
 }

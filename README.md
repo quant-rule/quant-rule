@@ -33,11 +33,13 @@ multi-tenancy, no cloud provider, and no live trading.
 > `v2.5.2` pins the release-binary build to `ubuntu-24.04` and purges unused
 > apt/OpenSSL runtime packages without an allowlist waiver;
 > `v2.4.1` is the previous release-workflow fix for the frontend UX evolution,
-> whole-project audit remediation, and structural refactor release. The accepted model baseline is `MODEL-2026-12-24-01`;
-> `model:price-core@2026-12-24` and `MODEL-2026-12-24-01` remain frozen;
+> whole-project audit remediation, and structural refactor release. The accepted model baseline is `MODEL-2026-12-25-01`;
+> `model:price-core@2026-12-25` and `MODEL-2026-12-25-01` remain frozen;
+> `model:price-core@2026-12-24` and `MODEL-2026-12-24-01` are superseded history;
 > no strategy or portfolio baseline is accepted; `v2.5.2` carries forward-only
-> migrations `0043`–`0044`, and the unreleased tree adds `0045`. The current
-> tree exposes the 111-command client surface.
+> migrations `0043`–`0044`, and the unreleased tree adds `0045` (stage lease
+> epochs), `0046` (seeds the revalidated model baseline `MODEL-2026-12-24-01`),
+> and `0047` (seeds the revalidated model baseline `MODEL-2026-12-25-01`). The current tree exposes the 111-command client surface.
 > The final boundary is research-only: the image is published by digest and
 > unsigned, HA evidence stops at `Simulated HA` on the single-host lab, the soak
 > is 48 hours, the supported deployment is single-host, and accounts mode
@@ -450,7 +452,7 @@ as presentation-only). The canonical record and digest are unchanged. The contra
 | [Stage to backtest tutorial](docs/tutorials/2026-11-17/stage-to-backtest.md) | Diagnostic stages to a promoted evidence run |
 | [End-to-end verification tutorial](docs/tutorials/2026-11-17/end-to-end-verification.md) | Clean-stack proof and the two-run digest |
 | [`docs/workflows/README.md`](docs/workflows/README.md) | Workflow index |
-| [`docs/model/2026-12-24/price-core.md`](docs/model/2026-12-24/price-core.md) | Current model contract |
+| [`docs/model/2026-12-25/price-core.md`](docs/model/2026-12-25/price-core.md) | Current model contract |
 | [`CHANGELOG.md`](CHANGELOG.md) | Grouped release history |
 | [`AGENTS.md`](AGENTS.md) | Repository rules and approval gates |
 

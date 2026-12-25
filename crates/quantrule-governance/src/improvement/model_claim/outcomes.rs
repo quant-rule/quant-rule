@@ -18,29 +18,35 @@ pub(super) const READING_METRICS: [&str; 8] = [
     "mae_atr",
 ];
 
+pub(super) fn window_end(rows: &[Row], index: usize, horizon: i64) -> Option<usize> {
+    if horizon <= 0 {
+        return None;
+    }
+    let horizon = usize::try_from(horizon).ok()?;
+    let entry = rows.get(index)?;
+    let end = index.checked_add(horizon)?;
+    if end >= rows.len() {
+        return None;
+    }
+    let timestamps: Vec<Option<i64>> = rows[index..=end].iter().map(|row| row.timestamp).collect();
+    model_eval::continuous_window(&timestamps, entry.timeframe_secs, 0, horizon).then_some(end)
+}
+
 pub(super) fn outcome_for(
     rows: &[Row],
     index: usize,
     horizon: i64,
     metric: &str,
 ) -> Result<Option<f64>, String> {
-    if horizon <= 0 {
-        return Ok(None);
-    }
-    let horizon = usize::try_from(horizon).map_err(|_| "horizon is too large".to_owned())?;
     let Some(entry) = rows.get(index) else {
         return Ok(None);
     };
     let Some(atr) = entry.atr else {
         return Ok(None);
     };
-    let Some(end) = index.checked_add(horizon).filter(|end| *end < rows.len()) else {
+    let Some(end) = window_end(rows, index, horizon) else {
         return Ok(None);
     };
-    let timestamps: Vec<Option<i64>> = rows[index..=end].iter().map(|row| row.timestamp).collect();
-    if !model_eval::continuous_window(&timestamps, entry.timeframe_secs, 0, horizon) {
-        return Ok(None);
-    }
     let window = &rows[index + 1..=end];
     let max_high = window
         .iter()
@@ -79,4 +85,49 @@ pub(super) fn outcome_for(
         }
     };
     Ok(Some(value))
+}
+
+/// Outcome decision that enforces split membership, full horizon, and
+/// gap/continuity rules in one place.
+pub(super) enum SplitOutcome {
+    Included(f64),
+    Purged,
+}
+
+pub(super) fn split_outcome_for(
+    rows: &[Row],
+    index: usize,
+    horizon: i64,
+    metric: &str,
+    split_start: Option<i64>,
+    split_end: Option<i64>,
+) -> Result<SplitOutcome, String> {
+    let Some(entry) = rows.get(index) else {
+        return Ok(SplitOutcome::Purged);
+    };
+    if split_start.is_some() || split_end.is_some() {
+        let Some(timestamp) = entry.timestamp else {
+            return Ok(SplitOutcome::Purged);
+        };
+        if split_start.is_some_and(|start| timestamp < start)
+            || split_end.is_some_and(|end| timestamp > end)
+        {
+            return Ok(SplitOutcome::Purged);
+        }
+    }
+    let Some(value) = outcome_for(rows, index, horizon, metric)? else {
+        return Ok(SplitOutcome::Purged);
+    };
+    if let Some(end) = split_end {
+        let Some(exit_index) = window_end(rows, index, horizon) else {
+            return Ok(SplitOutcome::Purged);
+        };
+        let Some(exit_timestamp) = rows[exit_index].timestamp else {
+            return Ok(SplitOutcome::Purged);
+        };
+        if exit_timestamp > end {
+            return Ok(SplitOutcome::Purged);
+        }
+    }
+    Ok(SplitOutcome::Included(value))
 }

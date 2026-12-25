@@ -54,6 +54,7 @@ function detail(state: "created" | "submitted" | "decided", decision: string | n
 const BASELINE = {
   baseline_id: "MODEL-2026-11-04-04..05",
   tier: "model",
+  model_version: "model:price-core@2026-12-25",
   run_id: "MODEL-2026-11-04-04..05",
   improvement_id: null,
   accepted_by: "Human",
@@ -306,6 +307,20 @@ test("pre-registers, submits, compares, and decides explicitly", async ({ page }
   await expect(page.getByTestId("research-detail")).toContainText("accepted");
 });
 
+test("the research form offers and selects model_confirmation", async ({ page }) => {
+  await mockResearch(page);
+  await page.goto("/");
+  await openScreen(page, "Research");
+
+  const partition = page.getByLabel("Partition");
+  await expect(partition).toContainText("model_confirmation");
+  await partition.selectOption("model_confirmation");
+  await expect(partition).toHaveValue("model_confirmation");
+  await expect(
+    page.getByTestId("research-create").getByTestId("command-preview"),
+  ).toContainText("--partition model_confirmation");
+});
+
 test("defaults the research list to the shell limit", async ({ page }) => {
   const queries: URLSearchParams[] = [];
   await installFixture(page, {
@@ -340,8 +355,10 @@ test("reads the seeded baseline limitation and the invalidation tombstone", asyn
   await openScreen(page, "Research");
 
   await expect(page.getByTestId("baseline-table")).toContainText("MODEL-2026-11-04-04..05");
+  await expect(page.getByTestId("baseline-table")).toContainText("model:price-core@2026-12-25");
   await page.getByRole("button", { name: "Show model" }).first().click();
   await expect(page.getByTestId("baseline-detail")).toContainText("1m, 4 ATR");
+  await expect(page.getByTestId("baseline-detail")).toContainText("model:price-core@2026-12-25");
   await expect(page.getByTestId("invalidation-list")).toContainText("INVALIDATION-2026-11-10-01");
 });
 

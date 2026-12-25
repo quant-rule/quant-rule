@@ -352,6 +352,62 @@ fn base_check_config() -> CheckConfig {
 }
 
 #[test]
+fn config_validation_refuses_impossible_side_filters() {
+    let mut missing_wick_column = base_check_config();
+    missing_wick_column.sides = BTreeMap::from([(
+        "long".to_owned(),
+        SideFilter {
+            wick_min: Some(0.3),
+            ..SideFilter::default()
+        },
+    )]);
+    assert!(matches!(
+        missing_wick_column.validate(),
+        Err(CheckError::InvalidSpec(_))
+    ));
+
+    let mut close_back_without_confirmation = base_check_config();
+    close_back_without_confirmation.sides = BTreeMap::from([(
+        "long".to_owned(),
+        SideFilter {
+            close_back: Some(true),
+            ..SideFilter::default()
+        },
+    )]);
+    assert!(matches!(
+        close_back_without_confirmation.validate(),
+        Err(CheckError::InvalidSpec(_))
+    ));
+
+    let bundle = Bundle::new(900, Vec::new(), Vec::new());
+    let catalog = Catalog::new();
+    assert!(matches!(
+        build(&bundle, &missing_wick_column, &catalog),
+        Err(CheckError::InvalidSpec(_))
+    ));
+    assert!(matches!(
+        build(&bundle, &close_back_without_confirmation, &catalog),
+        Err(CheckError::InvalidSpec(_))
+    ));
+}
+
+#[test]
+fn config_validation_accepts_valid_side_filter_combinations() {
+    let mut config = base_check_config();
+    config.confirmation_bars = 1;
+    config.sides = BTreeMap::from([(
+        "long".to_owned(),
+        SideFilter {
+            wick_column: Some("lower_wick_ratio".to_owned()),
+            wick_min: Some(0.3),
+            close_back: Some(true),
+            ..SideFilter::default()
+        },
+    )]);
+    assert!(config.validate().is_ok());
+}
+
+#[test]
 fn config_validation_refuses_invalid_sides_filters_and_zero_horizon() {
     let mut zero_horizon = base_check_config();
     zero_horizon.horizon_bars = 0;

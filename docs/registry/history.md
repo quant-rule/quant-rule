@@ -1,16 +1,17 @@
 # Current-Architecture History Index
 
-- Date: 2026-12-24 (UTC)
+- Date: 2026-12-25 (UTC)
 - Status: Current boundary after the identity and model-family reset
 - Purpose: record the reset and point to Git history for retired artifacts
 
 ## 1. Current surface
 
-The working product keeps one current model: `model:price-core@2026-12-24`. Its
-registry is version `2026-12-24.1` and the contract is
-[`docs/model/2026-12-24/price-core.md`](../model/2026-12-24/price-core.md).
-Version `2026-12-24.1` freezes the audited model corrections under the new
-edition and bumps the changed indicator/event implementation revisions; the
+The working product keeps one current model: `model:price-core@2026-12-25`. Its
+registry is version `2026-12-25.1` and the contract is
+[`docs/model/2026-12-25/price-core.md`](../model/2026-12-25/price-core.md).
+Version `2026-12-25.1` freezes the 2026-12-25 audit correction set and bumps the
+changed indicator/event implementation revisions; the `2026-12-24` contract and
+`model:price-core@2026-12-24` edition remain historical. Version `2026-12-24.1` froze the audited model corrections under the 2026-12-24 edition and bumped the changed indicator/event implementation revisions; the
 2026-12-13 contract remains historical.
 Version `2026-12-17.1` added the wave-one `trend`/`volatility` indicators and
 events (`supertrend`, `ichimoku`, `bollinger_bands` MAD, `chaikin_volatility`)
@@ -31,7 +32,8 @@ The current surface is:
 | `crates/quantrule-app/**` | Shared application use cases |
 | `crates/quantrule-*/**` | Contracts, runtime, services, governance, shell |
 | `docs/registry/**` | Registry, validation, verification, this boundary |
-| `docs/model/2026-12-24/**` | Current model contract |
+| `docs/model/2026-12-25/**` | Current model contract |
+| `docs/model/2026-12-24/**` | Historical 2026-12-24 model contract |
 | `docs/model/2026-11-06/**` | Current generated verification matrices |
 | `docs/architecture/**`, `docs/workflows/**`, `docs/config/**`, `docs/manual/**` | Current system and user documentation |
 

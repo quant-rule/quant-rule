@@ -1,6 +1,7 @@
 use std::fmt::Write as _;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use super::outcomes::outcome_for;
 use super::*;
 
 fn fixture() -> PathBuf {
@@ -336,7 +337,7 @@ fn event_entries_use_the_availability_bar() {
         "timeframe_secs,event_code,event_type_code,event_subtype_code,source_code,occurred_bar_index,available_bar_index,direction_code,reference_code,primary_value,reference_value,data_completeness\n3600,17,3,7,3,10,15,1,,101.0,101.0,1.0\n",
     )
     .expect("events");
-    let entries = event_entries(
+    let (entries, purged) = event_entries(
         0,
         &EventQuery {
             path: &root,
@@ -354,6 +355,7 @@ fn event_entries_use_the_availability_bar() {
     .expect("entries");
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0].bar, 15);
+    assert_eq!(purged, 0);
 }
 
 #[test]

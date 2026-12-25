@@ -63,6 +63,7 @@ pub(super) struct Event {
 #[derive(Clone)]
 pub(super) struct Selected {
     bar: i64,
+    row: usize,
     direction: i64,
     hit: bool,
     state: Option<(String, i64, Option<i64>)>,
@@ -82,6 +83,7 @@ pub(super) struct Bundle {
     raw: BTreeMap<(String, i64), usize>,
     prepared: BTreeMap<(String, i64), usize>,
     signature: BTreeMap<(String, i64), String>,
+    bar_index: BTreeMap<i64, BTreeMap<i64, usize>>,
 }
 
 pub(super) struct InstrumentStat {

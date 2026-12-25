@@ -361,7 +361,7 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
             200,
             &json!({
                 "schema": "quantrule.model-portfolio-view/v1",
-                "registry_version": "2026-12-24.1",
+                "registry_version": "2026-12-25.1",
                 "models": [{
                     "line": "trend",
                     "area": "trend",
@@ -387,16 +387,16 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
                     "total_claims": 1
                 }],
                 "baselines": [{
-                    "baseline_id": "MODEL-2026-12-24-01",
+                    "baseline_id": "MODEL-2026-12-25-01",
                     "tier": "model",
-                    "run_id": "MODEL-2026-12-24-01",
+                    "run_id": "MODEL-2026-12-25-01",
                     "improvement_id": null,
                     "accepted_by": "Human",
-                    "accepted_on": "2026-12-24",
+                    "accepted_on": "2026-12-25",
                     "scope": "magnitude claim set",
-                    "supersedes": "MODEL-2026-12-15-01",
-                    "model_version": "model:price-core@2026-12-24",
-                    "created_at": "2026-12-24T00:00:00Z"
+                    "supersedes": "MODEL-2026-12-24-01",
+                    "model_version": "model:price-core@2026-12-25",
+                    "created_at": "2026-12-25T00:00:00Z"
                 }]
             }),
         );

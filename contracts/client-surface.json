@@ -3042,6 +3042,7 @@
           "values": [
             "model_dev",
             "model_validation",
+            "model_confirmation",
             "strategy_dev",
             "strategy_validation",
             "portfolio_dev",
@@ -3283,6 +3284,7 @@
           "values": [
             "model_dev",
             "model_validation",
+            "model_confirmation",
             "strategy_dev",
             "strategy_validation",
             "portfolio_dev",
@@ -4298,7 +4300,7 @@
       "name": "inspect coverage",
       "usage": "inspect coverage <data_version>",
       "summary": "Read a dataset's timeframe coverage and research-partition overlap.",
-      "output": "first/last bar, per-timeframe coverage share, partition overlap, holdout and 2023-exclusion flags",
+      "output": "first/last bar, per-timeframe coverage share, partition overlap, and holdout flag",
       "notes": [
         "Coverage is counted from the stored bytes; partition overlap is derived from the fixed declared windows.",
         "The read is diagnostic and never evidence."
@@ -9303,11 +9305,18 @@
           "type": "enum",
           "nullable": false,
           "values": [
+            "line_too_long",
             "field_count",
-            "invalid",
+            "unexpected_header",
+            "row_limit",
             "misaligned",
             "duplicate",
-            "out_of_order"
+            "out_of_order",
+            "timestamp",
+            "number",
+            "price",
+            "volume",
+            "ohlc"
           ],
           "format": null,
           "item_view": null,
@@ -11594,6 +11603,7 @@
           "values": [
             "model_dev",
             "model_validation",
+            "model_confirmation",
             "strategy_dev",
             "strategy_validation",
             "portfolio_dev",
@@ -11651,6 +11661,15 @@
         {
           "name": "covered",
           "type": "boolean",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "instruments",
+          "type": "array",
           "nullable": false,
           "values": [],
           "format": null,
@@ -12489,6 +12508,7 @@
           "values": [
             "model_dev",
             "model_validation",
+            "model_confirmation",
             "strategy_dev",
             "strategy_validation",
             "portfolio_dev",
@@ -12884,6 +12904,7 @@
           "values": [
             "model_dev",
             "model_validation",
+            "model_confirmation",
             "strategy_dev",
             "strategy_validation",
             "portfolio_dev",
@@ -13131,6 +13152,15 @@
             "strategy",
             "portfolio"
           ],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "model_version",
+          "type": "string",
+          "nullable": true,
+          "values": [],
           "format": null,
           "item_view": null,
           "view": null
@@ -19814,7 +19844,7 @@
         },
         {
           "term": "partition",
-          "definition": "A named date range a run may read: model_dev, model_validation, strategy_dev, strategy_validation, portfolio_dev, or portfolio_holdout. 2023 belongs to none."
+          "definition": "A named date range a run may read: model_dev, model_validation, model_confirmation, strategy_dev, strategy_validation, portfolio_dev, or portfolio_holdout. 2023 belongs only to model_confirmation."
         },
         {
           "term": "holdout",

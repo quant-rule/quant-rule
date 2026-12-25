@@ -185,6 +185,14 @@ async fn a_signal_above_sixty_four_mib_resolves() {
     assert_eq!(body.len(), size);
 }
 
+#[test]
+fn the_signal_read_cap_is_explicit_and_above_the_pack_cap() {
+    let cap = std::hint::black_box(MAX_SIGNAL_ARTIFACT_BYTES);
+    let pack = std::hint::black_box(MAX_INTERNAL_BYTES);
+    assert!(cap > pack);
+    assert!(cap < usize::MAX);
+}
+
 #[tokio::test]
 async fn a_raw_body_over_sixty_four_mib_is_refused() {
     let size = 64 * 1024 * 1024 + 1;

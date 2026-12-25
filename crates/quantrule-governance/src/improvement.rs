@@ -20,6 +20,7 @@ mod model_prediction;
 mod path_validation;
 mod report;
 pub(crate) mod store;
+mod validation;
 
 /// Run `qr-governance improvement`.
 ///

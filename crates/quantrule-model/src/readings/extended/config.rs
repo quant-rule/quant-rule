@@ -95,8 +95,6 @@ pub struct ExtendedConfig {
     pub choppiness_window: usize,
     /// Observation-to-resolution response window in bars.
     pub high_activity_response_bars: usize,
-    /// Equal-high/low cluster tolerance in ATR.
-    pub equal_highs_tolerance_atr: f64,
     /// Measured-move target test tolerance in ATR.
     pub measured_move_test_atr: f64,
     /// Same-time-of-day baseline window.
@@ -159,7 +157,6 @@ impl ExtendedConfig {
         force_window: 13,
         choppiness_window: 14,
         high_activity_response_bars: 3,
-        equal_highs_tolerance_atr: 0.25,
         measured_move_test_atr: 0.25,
         time_of_day_window: 20,
         time_of_day_min: 10,

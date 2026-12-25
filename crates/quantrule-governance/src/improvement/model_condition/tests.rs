@@ -161,6 +161,117 @@ fn column_freshness_filters_bars() {
 }
 
 #[test]
+fn malformed_condition_field_types_are_rejected() {
+    let root = root("types");
+    let cases = vec![
+        (
+            "column min string",
+            json!({"schema": SCHEMA, "kind": "column", "column": "rsi", "min": "oops"}),
+        ),
+        (
+            "column max string",
+            json!({"schema": SCHEMA, "kind": "column", "column": "rsi", "max": "oops"}),
+        ),
+        (
+            "column min null",
+            json!({"schema": SCHEMA, "kind": "column", "column": "rsi", "min": null}),
+        ),
+        (
+            "column values string",
+            json!({"schema": SCHEMA, "kind": "column", "column": "rsi", "values": "oops"}),
+        ),
+        (
+            "column values mixed",
+            json!({"schema": SCHEMA, "kind": "column", "column": "rsi", "values": [1, "oops"]}),
+        ),
+        (
+            "column level_age_max string",
+            json!({"schema": SCHEMA, "kind": "column", "column": "rsi", "values": [1], "level_age_max": "5"}),
+        ),
+        (
+            "column level_touches_min float",
+            json!({"schema": SCHEMA, "kind": "column", "column": "rsi", "values": [1], "level_touches_min": 1.5}),
+        ),
+        (
+            "sequence same_level string",
+            json!({"schema": SCHEMA, "kind": "sequence", "first_event": "a", "second_event": "b", "within_bars": 5, "same_level": "true"}),
+        ),
+        (
+            "sequence level_tolerance_atr string",
+            json!({"schema": SCHEMA, "kind": "sequence", "first_event": "a", "second_event": "b", "within_bars": 5, "level_tolerance_atr": "0.5"}),
+        ),
+        (
+            "sequence level_tolerance_atr negative",
+            json!({"schema": SCHEMA, "kind": "sequence", "first_event": "a", "second_event": "b", "within_bars": 5, "level_tolerance_atr": -0.5}),
+        ),
+        (
+            "sequence level_age_max string",
+            json!({"schema": SCHEMA, "kind": "sequence", "first_event": "a", "second_event": "b", "within_bars": 5, "level_age_max": "5"}),
+        ),
+        (
+            "confluence within_atr string",
+            json!({"schema": SCHEMA, "kind": "confluence", "references": ["last_pivot_high"], "min_count": 1, "within_atr": "1.0"}),
+        ),
+        (
+            "confluence min_count float",
+            json!({"schema": SCHEMA, "kind": "confluence", "references": ["last_pivot_high"], "min_count": 1.5, "within_atr": 1.0}),
+        ),
+    ];
+    for (name, document) in cases {
+        let path = write_condition(&root, document);
+        let error = load_condition(&path).expect_err(name);
+        assert!(!error.is_empty(), "{name}");
+    }
+    let valid = write_condition(
+        &root,
+        json!({
+            "schema": SCHEMA,
+            "kind": "column",
+            "column": "rsi",
+            "min": 0.0,
+            "max": 100.0,
+            "level_age_max": 5,
+            "level_touches_min": 1
+        }),
+    );
+    assert!(load_condition(&valid).is_ok());
+    fs::remove_dir_all(root).expect("cleanup");
+}
+
+#[test]
+fn out_equal_to_bundle_is_refused_without_mutating_source() {
+    let root = root("overwrite");
+    let bundle = root.join("bundle");
+    fs::create_dir_all(&bundle).expect("bundle");
+    write_readings(&bundle, &[(0, 100.0, 1, 0), (1, 100.1, 1, 1)]);
+    let condition = write_condition(
+        &root,
+        json!({
+            "schema": SCHEMA,
+            "kind": "column",
+            "column": "level_touches",
+            "values": [1]
+        }),
+    );
+    let before = fs::read(bundle.join("readings.csv")).expect("before");
+    let error = run_condition(&bundle, &condition, &bundle).expect_err("same path");
+    assert!(error.contains("must not be the source bundle"), "{error}");
+    assert_eq!(
+        fs::read(bundle.join("readings.csv")).expect("after"),
+        before
+    );
+    assert!(!bundle.join("condition.json").exists());
+    let alias = bundle.join(".");
+    let error = run_condition(&bundle, &condition, &alias).expect_err("alias path");
+    assert!(error.contains("must not be the source bundle"), "{error}");
+    assert_eq!(
+        fs::read(bundle.join("readings.csv")).expect("after alias"),
+        before
+    );
+    fs::remove_dir_all(root).expect("cleanup");
+}
+
+#[test]
 fn the_output_is_deterministic() {
     let root = root("deterministic");
     let bundle = root.join("bundle");

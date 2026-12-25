@@ -6,6 +6,7 @@
 use super::oscillators::{cci, chaikin_oscillator, force_index, log10_fixed, stochastic, tsi};
 use super::shared::{mean_volume, typical_price, volume};
 use super::{Candle, ExtendedConfig, PivotKind, PivotScale, Readings};
+use crate::readings::Pivot;
 use crate::scope::ComputeScope;
 
 /// Additional readings for momentum, risk, flow, liquidity, structure,
@@ -183,6 +184,7 @@ impl DomainExtraReadings {
         let mut equal_highs_lows_level = null();
         let mut measured_move_target = null();
         let mut measured_move_target_state = null();
+        let mut active_measured_move: Option<ActiveMeasuredMove> = None;
         let mut chart_pattern_code = null();
         let mut chart_pattern_direction = null();
         let mut high_activity_limited_progress_flag = null();
@@ -298,7 +300,7 @@ impl DomainExtraReadings {
                 Vec::new()
             };
             if need_equal_highs_lows && let (Some(atr), true) = (atr, confirmed.len() >= 2) {
-                let tolerance = config.equal_highs_tolerance_atr * atr;
+                let tolerance = config.band_atr * atr;
                 let highs: Vec<f64> = confirmed
                     .iter()
                     .filter(|pivot| pivot.kind == PivotKind::High)
@@ -323,8 +325,8 @@ impl DomainExtraReadings {
             }
             if (need_measured_move || need_chart_pattern) && confirmed.len() >= 2 {
                 if need_measured_move {
-                    let last = confirmed[confirmed.len() - 1];
-                    let prior = confirmed[confirmed.len() - 2];
+                    let last = *confirmed[confirmed.len() - 1];
+                    let prior = *confirmed[confirmed.len() - 2];
                     let (origin, extreme, direction) = match (prior.kind, last.kind) {
                         (PivotKind::Low, PivotKind::High) => (prior.price, last.price, 1_i8),
                         (PivotKind::High, PivotKind::Low) => (prior.price, last.price, -1_i8),
@@ -332,9 +334,25 @@ impl DomainExtraReadings {
                     };
                     if direction != 0 {
                         let target = extreme + direction as f64 * (extreme - origin).abs();
+                        let observed = measured_move_state(direction, candle, target, origin);
+                        // A resolved state belongs to the target identity, not
+                        // to one candle. Keep it sticky until a new confirmed
+                        // pivot pair defines a different target.
+                        let state = match active_measured_move {
+                            Some(active) if active.prior == prior && active.last == last => {
+                                if active.state == 0.0 {
+                                    observed
+                                } else {
+                                    active.state
+                                }
+                            }
+                            _ => observed,
+                        };
+                        active_measured_move = Some(ActiveMeasuredMove { prior, last, state });
                         measured_move_target[bar] = Some(target);
-                        let state = measured_move_state(direction, candle, target, origin);
                         measured_move_target_state[bar] = Some(state);
+                    } else {
+                        active_measured_move = None;
                     }
                 }
                 if need_chart_pattern && let (Some(atr), true) = (atr, confirmed.len() >= 3) {
@@ -570,6 +588,17 @@ impl DomainExtraReadings {
             choppiness_index,
         }
     }
+}
+
+/// The measured-move target currently tracked across bars.
+///
+/// The confirmed pivot pair is the target identity: a new pivot pair resets
+/// the state, while the same pair keeps its first resolved state.
+#[derive(Clone, Copy)]
+struct ActiveMeasuredMove {
+    prior: Pivot,
+    last: Pivot,
+    state: f64,
 }
 
 /// Classifies a measured-move target bar.

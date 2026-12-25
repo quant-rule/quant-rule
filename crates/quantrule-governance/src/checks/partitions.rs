@@ -199,7 +199,64 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             ));
         }
     }
+    check_partition_copy(root, &mut diagnostics);
     diagnostics
+}
+
+const PARTITION_COPY_FILES: [&str; 5] = [
+    "contracts/client-surface.json",
+    "docs/config/2026-11-25/research-readiness.json",
+    "apps/web/src/lib/ProgrammePartitions.svelte",
+    "apps/web/src/lib/DatasetsPanel.svelte",
+    "apps/web/src/lib/InspectPanel.svelte",
+];
+
+const STALE_PARTITION_COPY: [&str; 5] = [
+    "2023 belongs to none",
+    "2023 is excluded from every partition",
+    "excluded from every partition",
+    "excluded 2023 window",
+    "2023-exclusion flags",
+];
+
+fn check_partition_copy(root: &Path, diagnostics: &mut Vec<Diagnostic>) {
+    for relative in PARTITION_COPY_FILES {
+        let path = root.join(relative);
+        let Ok(text) = fs::read_to_string(&path) else {
+            continue;
+        };
+        if let Some(phrase) = STALE_PARTITION_COPY
+            .iter()
+            .find(|phrase| text.contains(**phrase))
+        {
+            diagnostics.push(Diagnostic::path(
+                "partitions",
+                &path,
+                root,
+                format!("{relative} still contains stale 2023 copy: {phrase:?}"),
+            ));
+        }
+        if relative.ends_with("client-surface.json")
+            && !text.contains("2023 belongs only to model_confirmation")
+        {
+            diagnostics.push(Diagnostic::path(
+                "partitions",
+                &path,
+                root,
+                "contract partition glossary must say 2023 belongs only to model_confirmation",
+            ));
+        }
+        if relative.ends_with("research-readiness.json")
+            && !text.contains("2023 belongs only to model_confirmation")
+        {
+            diagnostics.push(Diagnostic::path(
+                "partitions",
+                &path,
+                root,
+                "research readiness must say 2023 belongs only to model_confirmation",
+            ));
+        }
+    }
 }
 
 fn excluded_windows(
@@ -408,6 +465,32 @@ mod tests {
         .expect("fixture");
         let diagnostics = check(&root);
         assert!(diagnostics.iter().any(|d| d.message.contains("alias")));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn stale_2023_partition_copy_is_reported() {
+        let root = std::env::temp_dir().join(format!("qr-partitions-copy-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("data")).expect("data tree");
+        fs::create_dir_all(root.join("apps/web/src/lib")).expect("web tree");
+        fs::write(
+            root.join("data/partitions.json"),
+            r#"{"instruments":["BTCUSDT"],"aliases":{},"partitions":{},"excluded_windows":[]}"#,
+        )
+        .expect("partitions fixture");
+        fs::write(
+            root.join("apps/web/src/lib/ProgrammePartitions.svelte"),
+            "2023 is excluded from every partition",
+        )
+        .expect("stale copy fixture");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("stale 2023 copy")),
+            "{diagnostics:?}"
+        );
         fs::remove_dir_all(&root).expect("cleanup");
     }
 }

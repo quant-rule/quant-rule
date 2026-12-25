@@ -43,8 +43,14 @@ const MAX_INTERNAL_BODY: usize = 8 * 1024 * 1024;
 ///
 /// The raw-byte cap is separate from the typed JSON cap: pack bytes are stored
 /// objects, not request envelopes, and the documented pack ceiling is 64 MiB.
-/// Signal bytes are read through `get_signal_bytes` and may exceed this cap.
 const MAX_INTERNAL_BYTES: usize = 64 * 1024 * 1024;
+/// The explicit finite cap for one content-addressed signal artifact.
+///
+/// A signal artifact is stored bytes rather than a request envelope and may
+/// exceed the 64 MiB pack cap, but it is not unbounded. The cap matches the
+/// 512 MiB data-service upload limit so every service reads, verifies, writes,
+/// and registers a signal under the same finite bound.
+pub const MAX_SIGNAL_ARTIFACT_BYTES: usize = 512 * 1024 * 1024;
 
 /// A transport failure before a response status exists.
 type TransportFuture = BoxFuture<Result<Response<Body>, String>>;
@@ -561,19 +567,19 @@ impl HttpServiceClient {
             .await
     }
 
-    /// Read one content-addressed signal body without a pack byte cap.
+    /// Read one content-addressed signal body under the explicit finite cap.
     ///
     /// A signal is stored in the object store and may exceed the documented
     /// 64 MiB HTTP request cap; the data service verifies its stored hash before
-    /// serving it. The pack read keeps [`MAX_INTERNAL_BYTES`]; only this
-    /// content-addressed signal path is exempt.
+    /// serving it. The pack read keeps [`MAX_INTERNAL_BYTES`]; the signal read
+    /// keeps [`MAX_SIGNAL_ARTIFACT_BYTES`] instead of an unbounded body read.
     pub(crate) async fn get_signal_bytes(
         &self,
         service: Service,
         profile: Option<&ProfileId>,
         path: String,
     ) -> Result<Option<Vec<u8>>, ClientError> {
-        self.get_bytes_limited(service, profile, path, usize::MAX)
+        self.get_bytes_limited(service, profile, path, MAX_SIGNAL_ARTIFACT_BYTES)
             .await
     }
 

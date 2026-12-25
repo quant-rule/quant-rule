@@ -107,8 +107,8 @@ static TEST_DIRECTION: ClaimMeta = ClaimMeta {
     units: None,
     timeframes: &[],
     horizon_bars: Some(20),
-    model_version: "model:price-core@2026-12-24",
-    source_version: "docs/registry/indicators.json@2026-12-24.1",
+    model_version: "model:price-core@2026-12-25",
+    source_version: "docs/registry/indicators.json@2026-12-25.1",
     definition_sha256: "test",
     owner_model: "trend",
 };

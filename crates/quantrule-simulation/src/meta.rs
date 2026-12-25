@@ -436,11 +436,18 @@ pub fn cell_table(rows: &[Row]) -> Vec<Cell> {
 
 /// Pick the highest-mean cell with at least `minimum` marks.
 ///
-/// Ties keep the table order, which is side, stack, and bucket order, so the
-/// choice is deterministic.
+/// A cell whose EMA stack or ATR bucket is missing cannot match an entry in the
+/// check window, so it is never selected as the candidate. Ties keep the table
+/// order, which is side, stack, and bucket order, so the choice is
+/// deterministic.
 #[must_use]
 pub fn best_cell(cells: &[Cell], minimum: usize) -> Option<Cell> {
-    let mut eligible: Vec<&Cell> = cells.iter().filter(|cell| cell.n >= minimum).collect();
+    let mut eligible: Vec<&Cell> = cells
+        .iter()
+        .filter(|cell| {
+            cell.n >= minimum && cell.ema_stack_code.is_some() && cell.atr_bucket_code.is_some()
+        })
+        .collect();
     eligible.sort_by(|left, right| {
         right
             .mean_return

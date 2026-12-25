@@ -70,7 +70,7 @@ enforces the distinction.
 | `invalidation list` | Implemented | — | one line per tombstone: invalidation_id, date, commit, removed, reason, superseded_by |
 | `inspect candles` | Implemented | `data_version` | data_version, name, candles, first_bar, last_bar, bytes |
 | `inspect timeframes` | Implemented | `data_version` | one line per timeframe: code, bars, partial_buckets, gaps, missing, first_bar, last_bar |
-| `inspect coverage` | Implemented | `data_version` | first/last bar, per-timeframe coverage share, partition overlap, holdout and 2023-exclusion flags |
+| `inspect coverage` | Implemented | `data_version` | first/last bar, per-timeframe coverage share, partition overlap, and holdout flag |
 | `inspect events` | Implemented | `data_version`, `--timeframe <text>` | one JSON event record per line, in the gateway's availability order |
 | `verify` | Implemented | `run_id` | run_id and digest |
 | `profile list` | Implemented | — | the active profile and one line per profile: id, name, datasets, runs, simulations |

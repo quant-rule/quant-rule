@@ -179,6 +179,66 @@ fn the_best_cell_obeys_the_minimum() {
 }
 
 #[test]
+fn the_best_cell_skips_missing_context_cells() {
+    let missing = Cell {
+        side: Side::Long,
+        ema_stack: "—".to_owned(),
+        ema_stack_code: None,
+        atr_bucket: "unknown".to_owned(),
+        atr_bucket_code: None,
+        n: 100,
+        mean_return: 1.0,
+        hit_rate: 1.0,
+        mean_mfe: 5.0,
+        mean_mae: 0.1,
+    };
+    let complete = Cell {
+        side: Side::Long,
+        ema_stack: "bull".to_owned(),
+        ema_stack_code: Some(1),
+        atr_bucket: "ge1".to_owned(),
+        atr_bucket_code: Some(1),
+        n: 30,
+        mean_return: 0.01,
+        hit_rate: 0.6,
+        mean_mfe: 1.0,
+        mean_mae: 0.5,
+    };
+    let chosen = best_cell(&[missing.clone(), complete.clone()], 30).expect("a complete candidate");
+    assert_eq!(chosen.ema_stack, complete.ema_stack);
+    assert_eq!(chosen.atr_bucket, complete.atr_bucket);
+    assert_eq!(best_cell(&[missing], 30), None);
+}
+
+#[test]
+fn a_missing_context_cell_is_not_a_meta_candidate() {
+    let mut bars = bars(80);
+    for bar in &mut bars {
+        bar.ema_stack = None;
+        bar.atr_ratio = None;
+    }
+    let marks: Vec<Mark> = (0..76)
+        .map(|index| mark("chart", &at(bars[index].timestamp), Side::Long))
+        .collect();
+    let bundle = bundle(bars.clone());
+    let config = Config {
+        label_from: 0,
+        label_to: i64::MAX,
+        check_from: bars[0].timestamp,
+        check_to: bars[79].timestamp,
+        horizon: 1,
+        min_cell: 30,
+    };
+    let result = build(&bundle, &marks, &config).expect("build");
+    assert_eq!(result.cells.len(), 1);
+    assert_eq!(result.cells[0].ema_stack_code, None);
+    assert_eq!(result.cells[0].atr_bucket_code, None);
+    assert_eq!(result.cells[0].n, 76);
+    assert_eq!(result.candidate, None);
+    assert_eq!(result.check, None);
+}
+
+#[test]
 fn the_best_cell_ties_keep_the_table_order() {
     let first = Cell {
         side: Side::Long,

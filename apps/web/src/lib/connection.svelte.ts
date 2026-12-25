@@ -75,6 +75,24 @@ export async function forgetToken(): Promise<void> {
 }
 
 /**
+ * Drop a bearer token the gateway rejected and enter `unauthorized`.
+ *
+ * The 401 handler calls this for a request under an active token so a
+ * rejected credential cannot remain in storage or leave the header connected.
+ */
+export function invalidateToken(): void {
+  rememberToken(null);
+  setToken(null);
+  clearProfileScope();
+  current = {
+    ...current,
+    state: "unauthorized",
+    error: "This gateway requires a bearer token.",
+    tokenStored: false,
+  };
+}
+
+/**
  * Prove the bearer token is accepted by calling one gated route.
  *
  * A `401` is the answer the connection screen owns. Any other failure is not an
@@ -136,13 +154,15 @@ export async function refresh(): Promise<void> {
   } catch (error) {
     if (classifyFailure(error) === "unauthorized") {
       setContractBlock(null);
+      rememberToken(null);
+      setToken(null);
       clearProfileScope();
       current = {
         state: "unauthorized",
         version: null,
         health: null,
         error: `This gateway requires a bearer token. ${errorText(error)}`,
-        tokenStored: storedToken() !== null,
+        tokenStored: false,
       };
       return;
     }

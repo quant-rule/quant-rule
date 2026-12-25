@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value, json};
 
-use super::store;
+use super::{store, validation};
 
 const SCHEMA: &str = "quantrule.model-path/v1";
 const DEFAULT_MENU: [(f64, f64, i64); 3] = [(2.0, 1.0, 20), (1.0, 1.0, 20), (3.0, 1.0, 40)];
@@ -26,6 +26,9 @@ struct PathRow {
     time_to_target: Option<i64>,
     time_to_stop: Option<i64>,
 }
+
+type SeriesRow = (f64, f64, f64, f64);
+type SeriesByBar = (Vec<SeriesRow>, BTreeMap<i64, usize>);
 
 struct Bundle {
     name: String,
@@ -80,6 +83,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     if bundles.is_empty() {
         return Err("--bundle is required".to_owned());
     }
+    validation::finite_non_negative(cost_bps, "--cost-bps")?;
     let menu = parse_menu(menu_path.as_deref())?;
     let mut loaded = Vec::new();
     for (name, path) in bundles {
@@ -97,7 +101,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut all_rows: Vec<PathRow> = Vec::new();
     for bundle in &loaded {
         let by_bar = readings_by_bar(&bundle.readings_header, &bundle.readings);
-        let series = series(&bundle.readings_header, &bundle.readings);
+        let (series, index_by_bar) = series_by_bar(&bundle.readings_header, &bundle.readings)?;
         let mut bars = Vec::new();
         for prediction in &bundle.predictions {
             let bar = field_int(&bundle.predictions_header, prediction, "bar");
@@ -108,26 +112,31 @@ pub fn run(args: &[String]) -> Result<(), String> {
             if direction != 1 && direction != -1 {
                 continue;
             }
+            let Some(&row_index) = index_by_bar.get(&bar) else {
+                return Err(format!(
+                    "{}: prediction bar {bar} is not present in readings",
+                    bundle.name
+                ));
+            };
             let Some(reading) = by_bar.get(&bar) else {
-                continue;
+                return Err(format!(
+                    "{}: prediction bar {bar} is not present in readings",
+                    bundle.name
+                ));
             };
             if let Some(column) = &condition_column
                 && field_int(&bundle.readings_header, reading, column) != Some(1)
             {
                 continue;
             }
-            let Some(close) = field_float(&bundle.readings_header, reading, "close") else {
-                continue;
-            };
-            let Some(atr) = field_float(&bundle.readings_header, reading, "atr") else {
-                continue;
-            };
+            let (_, _, close, atr) = series[row_index];
             if !close.is_finite() || !atr.is_finite() || atr <= 0.0 {
                 continue;
             }
             let mut paths = Vec::new();
             for item in &menu {
-                if let Some(path) = path_for(&series, bar, direction, item, cost_bps) {
+                if let Some(path) = path_for(&series, &index_by_bar, bar, direction, item, cost_bps)
+                {
                     paths.push(path);
                 }
             }
@@ -226,19 +235,27 @@ pub fn run(args: &[String]) -> Result<(), String> {
 }
 
 fn path_for(
-    rows: &[(f64, f64, f64, f64)],
-    index: i64,
+    rows: &[SeriesRow],
+    index_by_bar: &BTreeMap<i64, usize>,
+    entry_bar: i64,
     direction: i64,
     menu: &Menu,
     cost_bps: f64,
 ) -> Option<PathRow> {
-    let index = usize::try_from(index).ok()?;
-    if index + menu.horizon as usize >= rows.len() {
+    let horizon = usize::try_from(menu.horizon).ok()?;
+    if horizon >= rows.len() {
         return None;
     }
-    let (_, _, entry, atr) = rows[index];
-    if atr <= 0.0 {
+    let entry_index = *index_by_bar.get(&entry_bar)?;
+    let (_, _, entry, atr) = *rows.get(entry_index)?;
+    if !entry.is_finite() || !atr.is_finite() || atr <= 0.0 {
         return None;
+    }
+    let mut window = Vec::with_capacity(horizon);
+    for offset in 1..=horizon {
+        let offset_i64 = i64::try_from(offset).ok()?;
+        let bar = entry_bar.checked_add(offset_i64)?;
+        window.push(*index_by_bar.get(&bar)?);
     }
     let target = entry + direction as f64 * menu.target_atr * atr;
     let stop = entry - direction as f64 * menu.stop_atr * atr;
@@ -247,8 +264,11 @@ fn path_for(
     let mut target_time = None;
     let mut stop_time = None;
     let mut exit_r = None;
-    for offset in 1..=menu.horizon as usize {
-        let (high, low, _, _) = rows[index + offset];
+    for (offset, row_index) in window.iter().enumerate() {
+        let (high, low, _, _) = *rows.get(*row_index)?;
+        if !high.is_finite() || !low.is_finite() {
+            return None;
+        }
         let (favorable, adverse) = if direction > 0 {
             ((high - entry) / atr, (low - entry) / atr)
         } else {
@@ -262,20 +282,23 @@ fn path_for(
             (high >= stop, low <= target)
         };
         if hit_stop {
-            stop_time = Some(offset as i64);
+            stop_time = Some((offset + 1) as i64);
             exit_r = Some(-menu.stop_atr);
             break;
         }
         if hit_target {
-            target_time = Some(offset as i64);
+            target_time = Some((offset + 1) as i64);
             exit_r = Some(menu.target_atr);
             break;
         }
     }
+    let exit_index = *window.last()?;
+    let (_, _, exit_close, _) = *rows.get(exit_index)?;
+    if !exit_close.is_finite() {
+        return None;
+    }
     let cost = cost_bps / 10_000.0 * entry / atr;
-    let exit_r = exit_r.unwrap_or_else(|| {
-        direction as f64 * (rows[index + menu.horizon as usize].2 - entry) / atr
-    });
+    let exit_r = exit_r.unwrap_or_else(|| direction as f64 * (exit_close - entry) / atr);
     Some(PathRow {
         menu: menu.clone(),
         mfe_atr: mfe,
@@ -381,9 +404,9 @@ fn parse_menu(path: Option<&str>) -> Result<Vec<Menu>, String> {
         let (Some(target), Some(stop), Some(horizon)) = (target, stop, horizon) else {
             return Err("menu item needs target_atr, stop_atr, horizon".to_owned());
         };
-        if target <= 0.0 || stop <= 0.0 || horizon <= 0 {
-            return Err("menu values must be positive".to_owned());
-        }
+        let target = validation::finite_positive(target, "menu target_atr")?;
+        let stop = validation::finite_positive(stop, "menu stop_atr")?;
+        let horizon = validation::horizon(horizon, "menu horizon")?;
         menu.push(Menu {
             target_atr: target,
             stop_atr: stop,
@@ -422,13 +445,24 @@ fn readings_by_bar(header: &[String], rows: &[Vec<String>]) -> BTreeMap<i64, Vec
         .collect()
 }
 
-fn series(header: &[String], rows: &[Vec<String>]) -> Vec<(f64, f64, f64, f64)> {
+fn series_by_bar(header: &[String], rows: &[Vec<String>]) -> Result<SeriesByBar, String> {
+    let Some(bar_index) = header.iter().position(|field| field == "bar") else {
+        return Err("readings.csv is missing a bar column".to_owned());
+    };
     let close = header.iter().position(|field| field == "close");
     let high = header.iter().position(|field| field == "high");
     let low = header.iter().position(|field| field == "low");
     let atr = header.iter().position(|field| field == "atr");
-    rows.iter()
-        .map(|row| {
+    let mut parsed = Vec::with_capacity(rows.len());
+    for row in rows {
+        let Some(bar) = row
+            .get(bar_index)
+            .and_then(|value| value.parse::<i64>().ok())
+        else {
+            return Err("readings.csv has a non-integer bar".to_owned());
+        };
+        parsed.push((
+            bar,
             (
                 high.and_then(|index| field(row, index)).unwrap_or(f64::NAN),
                 low.and_then(|index| field(row, index)).unwrap_or(f64::NAN),
@@ -436,9 +470,19 @@ fn series(header: &[String], rows: &[Vec<String>]) -> Vec<(f64, f64, f64, f64)> 
                     .and_then(|index| field(row, index))
                     .unwrap_or(f64::NAN),
                 atr.and_then(|index| field(row, index)).unwrap_or(f64::NAN),
-            )
-        })
-        .collect()
+            ),
+        ));
+    }
+    parsed.sort_by_key(|(bar, _)| *bar);
+    let mut index_by_bar = BTreeMap::new();
+    let mut series = Vec::with_capacity(parsed.len());
+    for (position, (bar, values)) in parsed.into_iter().enumerate() {
+        if index_by_bar.insert(bar, position).is_some() {
+            return Err(format!("readings.csv has duplicate bar {bar}"));
+        }
+        series.push(values);
+    }
+    Ok((series, index_by_bar))
 }
 
 fn field(values: &[String], index: usize) -> Option<f64> {
@@ -552,6 +596,159 @@ mod tests {
         assert_eq!(summary["stop_count"], 0);
         assert!(summary["mean_net_r"].as_f64().expect("mean") > 0.0);
         assert!(summary["mean_mfe_atr"].as_f64().expect("mfe") >= 2.0);
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    fn bundle_with_bars(root: &Path, bars: &[i64], predictions: &[i64]) -> PathBuf {
+        let bundle = root.join("bundle");
+        fs::create_dir_all(&bundle).expect("bundle");
+        let mut readings =
+            String::from("timeframe_secs,bar,timestamp,open,high,low,close,volume,atr\n");
+        for (index, bar) in bars.iter().enumerate() {
+            let close = 100.0 + index as f64 * 0.1;
+            readings.push_str(&format!(
+                "900,{bar},{},{close},{},{},{close},1.0,1.0\n",
+                1_700_000_000 + bar * 900,
+                close + 0.5,
+                close - 0.5
+            ));
+        }
+        fs::write(bundle.join("readings.csv"), readings).expect("readings");
+        let mut prediction =
+            String::from("timeframe_secs,bar,timestamp,prediction,long_votes,short_votes\n");
+        for bar in predictions {
+            prediction.push_str(&format!("900,{bar},{},1,1,0\n", 1_700_000_000 + bar * 900));
+        }
+        fs::write(bundle.join("prediction.csv"), prediction).expect("prediction");
+        bundle
+    }
+
+    #[test]
+    fn non_zero_bar_identifiers_map_to_rows() {
+        let root = root("non-zero-bars");
+        let bars: Vec<i64> = (100..130).collect();
+        let bundle = bundle_with_bars(&root, &bars, &[100]);
+        let menu = menu(&root);
+        let out = root.join("out");
+        run(&[
+            "--bundle".to_owned(),
+            format!("XAU={}", bundle.display()),
+            "--spec-id".to_owned(),
+            "MR5.test".to_owned(),
+            "--partition".to_owned(),
+            "model_dev".to_owned(),
+            "--menu".to_owned(),
+            menu.display().to_string(),
+            "--out".to_owned(),
+            out.display().to_string(),
+        ])
+        .expect("run");
+        let document: Value =
+            serde_json::from_str(&fs::read_to_string(out.join("path.json")).expect("json"))
+                .expect("parse");
+        let summary = &document["summaries"][0]["summary"];
+        assert_eq!(summary["n"], 1);
+        assert_eq!(summary["target_count"], 1);
+        assert_eq!(document["instruments"]["XAU"]["bars"], json!([100]));
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn gapped_bars_require_a_contiguous_horizon() {
+        let root1 = root("gapped-bars");
+        let bars: Vec<i64> = (100..=130).filter(|bar| *bar != 105).collect();
+        let bundle = bundle_with_bars(&root1, &bars, &[100, 110]);
+        let menu_path = root1.join("menu.json");
+        fs::write(
+            &menu_path,
+            r#"[{"target_atr":2.0,"stop_atr":1.0,"horizon":5}]"#,
+        )
+        .expect("menu");
+        let out = root1.join("out");
+        run(&[
+            "--bundle".to_owned(),
+            format!("XAU={}", bundle.display()),
+            "--spec-id".to_owned(),
+            "MR5.test".to_owned(),
+            "--partition".to_owned(),
+            "model_dev".to_owned(),
+            "--menu".to_owned(),
+            menu_path.display().to_string(),
+            "--out".to_owned(),
+            out.display().to_string(),
+        ])
+        .expect("run");
+        let document: Value =
+            serde_json::from_str(&fs::read_to_string(out.join("path.json")).expect("json"))
+                .expect("parse");
+        assert_eq!(document["instruments"]["XAU"]["bars"], json!([110]));
+        assert_eq!(document["summaries"][0]["summary"]["n"], 1);
+        fs::remove_dir_all(root1).expect("cleanup");
+
+        let root2 = root("unmapped-prediction");
+        let bars: Vec<i64> = (100..=130).filter(|bar| *bar != 105).collect();
+        let bundle = bundle_with_bars(&root2, &bars, &[105]);
+        let menu = menu(&root2);
+        let out = root2.join("out");
+        let error = run(&[
+            "--bundle".to_owned(),
+            format!("XAU={}", bundle.display()),
+            "--spec-id".to_owned(),
+            "MR5.test".to_owned(),
+            "--partition".to_owned(),
+            "model_dev".to_owned(),
+            "--menu".to_owned(),
+            menu.display().to_string(),
+            "--out".to_owned(),
+            out.display().to_string(),
+        ])
+        .expect_err("unmapped prediction bar must fail");
+        assert!(error.contains("not present in readings"), "{error}");
+        fs::remove_dir_all(root2).expect("cleanup");
+    }
+
+    #[test]
+    fn menu_and_cost_validation_reject_invalid_parameters() {
+        let root = root("invalid-menu");
+        for (index, document) in [
+            r#"[{"target_atr":0,"stop_atr":1,"horizon":5}]"#,
+            r#"[{"target_atr":-1,"stop_atr":1,"horizon":5}]"#,
+            r#"[{"target_atr":1,"stop_atr":0,"horizon":5}]"#,
+            r#"[{"target_atr":1,"stop_atr":-1,"horizon":5}]"#,
+            r#"[{"target_atr":1,"stop_atr":1,"horizon":0}]"#,
+            r#"[{"target_atr":1,"stop_atr":1,"horizon":-1}]"#,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let path = root.join(format!("menu-{index}.json"));
+            fs::write(&path, document).expect("menu");
+            assert!(
+                parse_menu(Some(path.to_string_lossy().as_ref())).is_err(),
+                "{document}"
+            );
+        }
+        let bundle = bundle(&root);
+        let menu = menu(&root);
+        for cost in ["-1", "NaN", "inf", "-inf"] {
+            let out = root.join(format!("out-{cost}"));
+            let error = run(&[
+                "--bundle".to_owned(),
+                format!("XAU={}", bundle.display()),
+                "--spec-id".to_owned(),
+                "MR5.test".to_owned(),
+                "--partition".to_owned(),
+                "model_dev".to_owned(),
+                "--menu".to_owned(),
+                menu.display().to_string(),
+                "--cost-bps".to_owned(),
+                cost.to_owned(),
+                "--out".to_owned(),
+                out.display().to_string(),
+            ])
+            .expect_err("invalid cost must be rejected");
+            assert!(!error.is_empty(), "{cost}");
+        }
         fs::remove_dir_all(root).expect("cleanup");
     }
 

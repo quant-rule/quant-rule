@@ -131,8 +131,9 @@ impl CheckConfig {
     /// Returns [`CheckError::InvalidSpec`] when the horizon is outside
     /// `1..=MAX_CHECK_HORIZON_BARS`, the confirmation delay is above its
     /// documented maximum, the cost proxy is not a finite non-negative value,
-    /// or a side key or filter value is not recognised. Returns
-    /// [`CheckError::NoSides`] when the side list is empty.
+    /// a side key or filter value is not recognised, a wick minimum has no
+    /// wick column, or `close_back` is enabled with zero confirmation bars.
+    /// Returns [`CheckError::NoSides`] when the side list is empty.
     pub fn validate(&self) -> Result<(), CheckError> {
         if self.sides.is_empty() {
             return Err(CheckError::NoSides);
@@ -154,6 +155,11 @@ impl CheckConfig {
         }
         for (side, filter) in &self.sides {
             validate_side_filter(side, filter)?;
+            if filter.close_back == Some(true) && self.confirmation_bars == 0 {
+                return Err(CheckError::InvalidSpec(
+                    "close_back requires confirmation_bars above zero",
+                ));
+            }
         }
         Ok(())
     }
@@ -170,6 +176,9 @@ fn validate_side_filter(side: &str, filter: &SideFilter) -> Result<(), CheckErro
         && bucket != "lt1"
     {
         return Err(CheckError::InvalidSpec("an ATR bucket must be ge1 or lt1"));
+    }
+    if filter.wick_min.is_some() && filter.wick_column.is_none() {
+        return Err(CheckError::InvalidSpec("wick_min requires a wick_column"));
     }
     if let Some(column) = &filter.wick_column
         && !matches!(

@@ -976,4 +976,5 @@ fn direction_changes_counts_a_zero_delta_as_a_sign_side() {
     assert_eq!(extended.direction_changes.get(19), Some(0.15));
 }
 
+mod band_atr;
 mod volume_flow;

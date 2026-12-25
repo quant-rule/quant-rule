@@ -70,6 +70,33 @@ fn funding_marks_the_position_at_the_boundary_price() {
 }
 
 #[test]
+fn funding_refreshes_the_last_mark_for_open_pnl_and_equity() {
+    let mut ledger = funded_ledger();
+    ledger
+        .apply_fill(&fill(
+            OrderSide::Buy,
+            100.0,
+            100.0,
+            0.0,
+            0,
+            0,
+            FillReason::Entry,
+        ))
+        .expect("the entry is valid");
+    ledger.mark(0, 0, 110.0).expect("the mark is valid");
+
+    ledger
+        .apply_funding(1, 28_800, 90.0, Some(10.0))
+        .expect("the boundary charges")
+        .expect("the charge is due");
+
+    let metrics = ledger.metrics();
+    approx(metrics.final_equity, 98_899.1);
+    approx(metrics.unrealized_pnl, -1_100.9);
+    approx(metrics.final_equity, metrics.initial_cash + metrics.net_pnl);
+}
+
+#[test]
 fn the_halt_latches_once_and_blocks_entries() {
     let mut config = funded_config();
     config.max_drawdown =

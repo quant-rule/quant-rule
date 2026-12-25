@@ -7,7 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::extract::{ExtractedData, MatchedPairObservation, ReadingObservation};
-use super::protocol::{Cell, StratumKey};
+use super::protocol::{Cell, Direction, StratumKey};
 use crate::research::random::Random;
 
 /// One stratum's calendar-grid influence series.
@@ -366,6 +366,17 @@ impl SeriesSet {
         lcb.is_finite().then_some(lcb)
     }
 
+    /// HAC upper confidence bound `effect + z * SE` at a bandwidth in bars.
+    #[must_use]
+    pub fn hac_ucb(&self, bandwidth_bars: u64, z: f64) -> Option<f64> {
+        let variance = self.hac_variance(bandwidth_bars)?;
+        if !z.is_finite() {
+            return None;
+        }
+        let ucb = self.effect + z * variance.sqrt();
+        ucb.is_finite().then_some(ucb)
+    }
+
     /// Circular moving-block bootstrap lower confidence bound.
     ///
     /// `bootstrap_seed` is the caller's bootstrap stream (protocol seed + 2).
@@ -376,6 +387,43 @@ impl SeriesSet {
         draws: usize,
         bootstrap_seed: u64,
         alpha_corr: f64,
+    ) -> Option<f64> {
+        self.moving_block_bound(
+            block_bars,
+            draws,
+            bootstrap_seed,
+            alpha_corr,
+            alpha_corr / 2.0,
+        )
+    }
+
+    /// Circular moving-block bootstrap upper confidence bound.
+    ///
+    /// `bootstrap_seed` is the caller's bootstrap stream (protocol seed + 2).
+    #[must_use]
+    pub fn moving_block_ucb(
+        &self,
+        block_bars: u64,
+        draws: usize,
+        bootstrap_seed: u64,
+        alpha_corr: f64,
+    ) -> Option<f64> {
+        self.moving_block_bound(
+            block_bars,
+            draws,
+            bootstrap_seed,
+            alpha_corr,
+            1.0 - alpha_corr / 2.0,
+        )
+    }
+
+    fn moving_block_bound(
+        &self,
+        block_bars: u64,
+        draws: usize,
+        bootstrap_seed: u64,
+        alpha_corr: f64,
+        quantile: f64,
     ) -> Option<f64> {
         if draws == 0 || block_bars == 0 || self.series.is_empty() {
             return None;
@@ -420,7 +468,6 @@ impl SeriesSet {
             effects.push(self.effect + deviation);
         }
         effects.sort_by(f64::total_cmp);
-        let quantile = alpha_corr / 2.0;
         let index = ((effects.len() - 1) as f64 * quantile).floor() as usize;
         effects
             .get(index)
@@ -433,6 +480,21 @@ impl SeriesSet {
     /// `seed` is the randomization stream (protocol seed).
     #[must_use]
     pub fn randomization_p(&self, block_bars: u64, draws: usize, seed: u64) -> Option<f64> {
+        self.randomization_p_for(block_bars, draws, seed, Direction::Positive)
+    }
+
+    /// Direction-aware stratified block wild sign-flip randomization p-value.
+    ///
+    /// Positive cells test the upper tail and negative cells test the lower
+    /// tail of the sign-flipped null distribution.
+    #[must_use]
+    pub fn randomization_p_for(
+        &self,
+        block_bars: u64,
+        draws: usize,
+        seed: u64,
+        direction: Direction,
+    ) -> Option<f64> {
         if draws == 0 || block_bars == 0 || self.series.is_empty() {
             return None;
         }
@@ -461,7 +523,11 @@ impl SeriesSet {
                     null_effect -= *sum;
                 }
             }
-            if null_effect >= self.effect {
+            let is_extreme = match direction {
+                Direction::Positive => null_effect >= self.effect,
+                Direction::Negative => null_effect <= self.effect,
+            };
+            if is_extreme {
                 extreme += 1;
             }
         }

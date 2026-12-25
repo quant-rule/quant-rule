@@ -38,7 +38,7 @@ The series/SVG read one continuous bundle; the window is a viewport. The meta ev
 A create body carries `premise`, `bundle`, `inputs` (optional; absent records `unspecified`), `seed`, and `criteria`. The shared types live in `quantrule-api`; the service re-exports them.
 Rules:
 
-- Create refuses a bundle that is not `model:price-core@2026-12-24`/`2026-12-24.1` or leaves `strategy_dev` 2018–2022; the detail names data, model, registry, and partition.
+- Create refuses a bundle that is not `model:price-core@2026-12-25`/`2026-12-25.1` or leaves `strategy_dev` 2018–2022; the detail names data, model, registry, and partition.
 - `sim_id` is server-assigned; the client never supplies it.
 - `marked_time_utc` is assigned by the server; the client clock is untrusted.
 - `series`/`meta`/`check` publish numeric codes and structured failure codes; clients map codes to words.

@@ -1,7 +1,9 @@
 # Qualification Criteria — Evidence, Verdicts, and Human Acceptance
 
-- Status: Current; approved 2026-11-06; implemented 2026-11-06; updated 2026-11-16 for the gateway run path
-- Applies to: the Qualification Engine in the run artifact set
+- Status: Historical; the qualification run stage was retired and no current run
+  writes a qualification artifact (see
+  [`engine-artifacts.md`](engine-artifacts.md))
+- Applies to: historical qualification contract retained as a record
 - Related: [`engine-artifacts.md`](engine-artifacts.md),
   [`command-surface.md`](../../architecture/command-surface.md),
   [`run-v4-strategy.md`](../2026-11-13/run-v4-strategy.md),

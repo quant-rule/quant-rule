@@ -6,6 +6,7 @@
 use quantrule_api::{Digest, ProfileId};
 use quantrule_evidence_service::migrations;
 use quantrule_evidence_service::object_deletions::sweep_once;
+use quantrule_evidence_service::object_locks::{ObjectLocks, PgObjectLocks};
 use quantrule_evidence_service::postgres::PgRunStore;
 use quantrule_evidence_service::reconcile::release_citations_all;
 use quantrule_evidence_service::releases::{CitationKind, CitationRelease, ReferenceReleaseLog};
@@ -601,4 +602,148 @@ async fn an_erase_event_names_every_term_manifest_and_the_sweep_removes_them() {
         .execute(database.pool())
         .await
         .expect("the erase-event cleanup");
+}
+
+#[tokio::test]
+#[ignore = "needs QR_TEST_DATABASE_URL pointing at a disposable Postgres"]
+async fn the_object_lock_serializes_the_sweep_with_a_new_artifact_commit() {
+    let url = std::env::var("QR_TEST_DATABASE_URL").expect(
+        "QR_TEST_DATABASE_URL must name a disposable Postgres database; \
+         this test is ignored in the fast gate",
+    );
+    let database = PgDatabase::connect(&url).await.expect("the Postgres pool");
+    apply(database.pool(), "runs", &migrations::available())
+        .await
+        .expect("the evidence migrations");
+    let pool = database.pool().clone();
+    let old_record = "object-lock-race-erased";
+    let blob = Digest::sha256(b"object-lock-race-blob");
+    let key = RunManifest::blob_key(&blob);
+    sqlx::query("DELETE FROM runs.retention_events WHERE record_id = $1")
+        .bind(old_record)
+        .execute(&pool)
+        .await
+        .expect("the previous race event cleanup");
+    sqlx::query(
+        "INSERT INTO runs.retention_events
+             (profile_id, kind, record_id, action, reason, bytes, object_keys, created_at)
+         VALUES ('object-lock-race-old', 'run', $1, 'erase', 'operator.erase', 0, $2,
+                 now() - interval '1 hour')",
+    )
+    .bind(old_record)
+    .bind(vec![key.clone()])
+    .execute(&pool)
+    .await
+    .expect("the old deletion event");
+
+    let objects = MemoryObjects::default();
+    objects
+        .store(&key, b"shared-blob".to_vec())
+        .await
+        .expect("the content-addressed blob");
+    let locks = PgObjectLocks::new(pool.clone());
+    let guard = locks
+        .lock_keys(std::slice::from_ref(&key))
+        .await
+        .expect("the object lock");
+    let sweep_pool = pool.clone();
+    let sweep_objects = objects.clone();
+    let mut sweep = tokio::spawn(async move { sweep_once(&sweep_pool, &sweep_objects).await });
+    assert!(
+        tokio::time::timeout(std::time::Duration::from_millis(200), &mut sweep)
+            .await
+            .is_err(),
+        "the sweep must wait on the object lock before its owner check"
+    );
+    assert!(
+        objects.exists(&key).await.expect("the blob still exists"),
+        "the locked sweep deleted the blob before the owner recheck"
+    );
+
+    let store = PgRunStore::new(pool.clone());
+    let owner = ProfileId::parse("object-lock-race-new").expect("profile");
+    let data_version = Digest::sha256(b"object-lock-race-data");
+    let config_hash = Digest::sha256(b"object-lock-race-config");
+    let image = Digest::sha256(b"object-lock-race-image");
+    let run_id = derive(
+        &data_version,
+        &config_hash,
+        "model:price-core@2026-12-12",
+        &image,
+    );
+    let run_id_text = run_id.to_string();
+    sqlx::query("DELETE FROM runs.retention_events WHERE record_id = $1")
+        .bind(&run_id_text)
+        .execute(&pool)
+        .await
+        .expect("the previous new-run event cleanup");
+    store
+        .submit(
+            owner.clone(),
+            NewRun {
+                run_id: run_id.clone(),
+                lineage: Vec::new(),
+                config_id: "cfg_object_lock".to_owned(),
+                data_version,
+                config_hash,
+                model_version: "model:price-core@2026-12-12".to_owned(),
+                image_digest: image,
+                model_artifact_id: None,
+                owner: owner.as_str().to_owned(),
+                submitted_at: "2026-12-03T00:00:00Z".to_owned(),
+            },
+        )
+        .await
+        .expect("the racing run");
+    let ClaimOutcome::Claimed(claimed) = store
+        .claim(run_id_text.clone(), "object-lock-worker".to_owned(), None)
+        .await
+        .expect("the racing run claim")
+    else {
+        panic!("the racing run was not claimed");
+    };
+    let artifact = quantrule_api::ArtifactRef {
+        name: "results.json".to_owned(),
+        bytes: 11,
+        sha256: blob.clone(),
+    };
+    store
+        .computed(
+            run_id_text.clone(),
+            claimed.lease_term,
+            Digest::sha256(b"object-lock-race-digest"),
+            vec![artifact],
+            Vec::new(),
+        )
+        .await
+        .expect("the racing run artifact commit");
+
+    drop(guard);
+    let swept = tokio::time::timeout(std::time::Duration::from_secs(5), sweep)
+        .await
+        .expect("the sweep finished after the lock was released")
+        .expect("the sweep task joined")
+        .expect("the sweep result");
+    assert!(swept >= 1, "the pending retention event was not drained");
+    assert!(
+        objects.exists(&key).await.expect("the blob survives"),
+        "the sweep deleted a blob owned by the newly committed run"
+    );
+    let pending: (i64,) = sqlx::query_as(
+        "SELECT count(*) FROM runs.retention_events
+          WHERE record_id = $1 AND objects_deleted_at IS NULL",
+    )
+    .bind(old_record)
+    .fetch_one(&pool)
+    .await
+    .expect("the event state");
+    assert_eq!(
+        pending.0, 0,
+        "the old event was not completed after the recheck"
+    );
+    sqlx::query("DELETE FROM runs.retention_events WHERE record_id = $1")
+        .bind(old_record)
+        .execute(&pool)
+        .await
+        .expect("the race event cleanup");
 }

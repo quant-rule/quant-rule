@@ -551,7 +551,7 @@ mod tests {
         let provenance = StageProvenance {
             data_version: shared.clone(),
             config_hash: Digest::sha256(b"shared-stage-config"),
-            model_version: "model:price-core@2026-12-24".to_owned(),
+            model_version: "model:price-core@2026-12-25".to_owned(),
             image_digest: Digest::sha256(b"shared-stage-image"),
         };
         let stage_run = NewStageRun::new(
@@ -595,7 +595,7 @@ mod tests {
             config_id: "cfg".to_owned(),
             data_version: shared.clone(),
             config_hash: Digest::sha256(b"config"),
-            model_version: "model:price-core@2026-12-24".to_owned(),
+            model_version: "model:price-core@2026-12-25".to_owned(),
             image_digest: Digest::sha256(b"image"),
             model_artifact_id: Some(artifact.artifact_id.clone()),
             owner: "shared".to_owned(),
@@ -668,7 +668,7 @@ mod tests {
                 config_id: "cfg".to_owned(),
                 data_version: shared.clone(),
                 config_hash: Digest::sha256(b"config"),
-                model_version: "model:price-core@2026-12-24".to_owned(),
+                model_version: "model:price-core@2026-12-25".to_owned(),
                 image_digest: Digest::sha256(b"image"),
                 model_artifact_id: Some(missing.clone()),
                 owner: "stale".to_owned(),
@@ -683,7 +683,7 @@ mod tests {
         let provenance = StageProvenance {
             data_version: shared.clone(),
             config_hash: Digest::sha256(b"real-stage-config"),
-            model_version: "model:price-core@2026-12-24".to_owned(),
+            model_version: "model:price-core@2026-12-25".to_owned(),
             image_digest: Digest::sha256(b"real-stage-image"),
         };
         let stage_run = NewStageRun::new(
@@ -725,7 +725,7 @@ mod tests {
             config_id: "cfg".to_owned(),
             data_version: shared.clone(),
             config_hash: Digest::sha256(b"config"),
-            model_version: "model:price-core@2026-12-24".to_owned(),
+            model_version: "model:price-core@2026-12-25".to_owned(),
             image_digest: Digest::sha256(b"image"),
             model_artifact_id: Some(artifact.artifact_id.clone()),
             owner: "real".to_owned(),

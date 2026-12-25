@@ -116,6 +116,36 @@ fn fixture_path() -> std::path::PathBuf {
 }
 
 #[test]
+fn trailing_and_leading_page_breaks_do_not_add_header_only_pages() {
+    let document = |blocks: Vec<Block>| Document {
+        schema: "quantrule.run-report-document/v1".to_owned(),
+        title: "Page break test".to_owned(),
+        subtitle: None,
+        fields: Vec::new(),
+        blocks,
+        footer: "footer".to_owned(),
+    };
+    let content = || Block::Paragraph("one paragraph".to_owned());
+    let baseline = crate::layout::layout(&document(vec![content()])).expect("layout");
+    let trailing =
+        crate::layout::layout(&document(vec![content(), Block::PageBreak])).expect("layout");
+    let leading =
+        crate::layout::layout(&document(vec![Block::PageBreak, content()])).expect("layout");
+    let consecutive = crate::layout::layout(&document(vec![
+        content(),
+        Block::PageBreak,
+        Block::PageBreak,
+        content(),
+    ]))
+    .expect("layout");
+    let separated = crate::layout::layout(&document(vec![content(), Block::PageBreak, content()]))
+        .expect("layout");
+    assert_eq!(trailing.len(), baseline.len());
+    assert_eq!(leading.len(), baseline.len());
+    assert_eq!(consecutive.len(), separated.len());
+}
+
+#[test]
 fn the_sample_document_matches_the_golden_pdf() {
     let bytes = render(&sample_document()).expect("render");
     assert!(bytes.starts_with(b"%PDF-"));

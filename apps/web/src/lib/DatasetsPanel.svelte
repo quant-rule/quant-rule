@@ -403,9 +403,6 @@
                     {#if fact.coverage.holdout_covered}
                       <span class="badge warn">holdout</span>
                     {/if}
-                    {#if fact.coverage.excluded_2023}
-                      <span class="badge warn">2023</span>
-                    {/if}
                   {:else}
                     <span class="muted small">not available</span>
                   {/if}
@@ -498,11 +495,6 @@
             <div class="notice warn" role="status" data-testid="dataset-holdout-warning">
               The dataset overlaps the portfolio holdout (2025). Confirm a one-shot
               holdout before a portfolio run.
-            </div>
-          {/if}
-          {#if fact.coverage.excluded_2023}
-            <div class="notice warn" role="status" data-testid="dataset-2023-warning">
-              The dataset overlaps 2023, which is excluded from every partition.
             </div>
           {/if}
           <p class="muted small">

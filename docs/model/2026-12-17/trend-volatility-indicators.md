@@ -106,5 +106,5 @@ Fixed constants are registered as non-configurable parameters.
 The legacy `readings.csv` header remains unchanged; domain-only header
 extensions publish the new measurements. The `model:price-core@...` legacy
 run path disables this additive wave gate so its published readings and events
-stay on the frozen price-core surface (2026-12-13; current edition 2026-12-24); candidate domain model identities enable
+stay on the frozen price-core surface (2026-12-13; current edition 2026-12-25); candidate domain model identities enable
 it.

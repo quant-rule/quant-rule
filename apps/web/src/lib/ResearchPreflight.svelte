@@ -176,11 +176,6 @@
           This dataset overlaps the portfolio holdout (2025).
         </p>
       {/if}
-      {#if coverage.excluded_2023}
-        <p class="notice warn" role="status">
-          This dataset overlaps the excluded 2023 window.
-        </p>
-      {/if}
       <div class="table-scroll">
         <table data-testid="research-coverage">
           <thead>

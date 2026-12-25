@@ -15,8 +15,12 @@ use quantrule_api::{
     DatasetReferenceKind, Digest, ErrorCode, ErrorEnvelope, PROFILE_HEADER,
 };
 use quantrule_data_service::artifacts::store::{ArtifactCatalog, NewArtifact};
-use quantrule_data_service::router;
-use quantrule_runtime::adapters::ObjectStore;
+use quantrule_data_service::{DataServices, MemoryArtifacts, router};
+use std::sync::Arc;
+
+use quantrule_runtime::Config;
+use quantrule_runtime::adapters::{Backend, BoxFuture, ObjectStore, StoreError};
+use quantrule_runtime::client::MAX_SIGNAL_ARTIFACT_BYTES;
 use tower::ServiceExt;
 
 fn profile(name: &str) -> quantrule_api::ProfileId {
@@ -600,6 +604,193 @@ async fn public_signal_routes_list_show_and_fetch_verified_bytes() {
     let other: Vec<ArtifactRecord> =
         serde_json::from_slice(&body_bytes(response).await).expect("list");
     assert!(other.is_empty(), "signal rows are profile-scoped");
+}
+
+#[tokio::test]
+async fn metadata_registration_rejects_an_oversized_artifact_before_reading() {
+    let (state, objects, _packs, artifacts) = state_with_research_artifacts().await;
+    let id = Digest::sha256(b"oversized signal");
+    let response = router(state)
+        .oneshot(metadata_request(&id, MAX_SIGNAL_ARTIFACT_BYTES as u64 + 1))
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(
+        read_error(&body_bytes(response).await).error.code,
+        ErrorCode::UploadTooLarge
+    );
+    assert!(objects.keys().is_empty());
+    assert!(
+        artifacts
+            .list(profile("default"), ArtifactKind::Signal)
+            .await
+            .expect("list")
+            .is_empty(),
+        "an oversized registration publishes no row"
+    );
+}
+
+struct HashOnly {
+    expected_key: String,
+    bytes: u64,
+    digest: Digest,
+}
+
+impl ObjectStore for HashOnly {
+    fn backend(&self) -> Backend {
+        Backend::Filesystem
+    }
+
+    fn put(&self, _key: &str, _bytes: Vec<u8>) -> BoxFuture<Result<(), StoreError>> {
+        Box::pin(async { Ok(()) })
+    }
+
+    fn get(&self, _key: &str) -> BoxFuture<Result<Vec<u8>, StoreError>> {
+        panic!("metadata registration must hash without a whole-object read")
+    }
+
+    fn hash(&self, key: &str) -> BoxFuture<Result<(u64, Digest), StoreError>> {
+        let expected_key = self.expected_key.clone();
+        let key = key.to_owned();
+        let bytes = self.bytes;
+        let digest = self.digest.clone();
+        Box::pin(async move {
+            if key != expected_key {
+                return Err(StoreError::missing(&key));
+            }
+            Ok((bytes, digest))
+        })
+    }
+
+    fn exists(&self, _key: &str) -> BoxFuture<Result<bool, StoreError>> {
+        Box::pin(async { Ok(true) })
+    }
+
+    fn delete(&self, _key: &str) -> BoxFuture<Result<(), StoreError>> {
+        Box::pin(async { Ok(()) })
+    }
+}
+
+#[tokio::test]
+async fn metadata_registration_hashes_without_a_whole_object_read() {
+    let bytes = b"hash-only-signal";
+    let id = Digest::sha256(bytes);
+    let key = format!("data/artifacts/{}", id.as_hex());
+    let objects = Arc::new(HashOnly {
+        expected_key: key.clone(),
+        bytes: bytes.len() as u64,
+        digest: id.clone(),
+    });
+    let artifacts = Arc::new(MemoryArtifacts::default());
+    let state = common::state(
+        &Config::default(),
+        DataServices {
+            artifacts: Some(artifacts.clone()),
+            objects: Some(objects),
+            ..DataServices::default()
+        },
+    );
+    let response = router(state)
+        .oneshot(metadata_request(&id, bytes.len() as u64))
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let registration: quantrule_service_api::ArtifactRegistration =
+        serde_json::from_slice(&body_bytes(response).await).expect("registration");
+    assert_eq!(registration.record.object_key, key);
+    assert_eq!(
+        artifacts
+            .list(profile("default"), ArtifactKind::Signal)
+            .await
+            .expect("list")
+            .len(),
+        1
+    );
+}
+
+#[tokio::test]
+async fn an_oversized_stored_artifact_is_refused_without_a_full_read() {
+    let (state, objects, _packs, artifacts) = state_with_research_artifacts().await;
+    let id = Digest::sha256(b"oversized stored artifact");
+    let key = format!("data/artifacts/{}", id.as_hex());
+    artifacts
+        .register(
+            profile("default"),
+            NewArtifact {
+                artifact_id: id.clone(),
+                kind: ArtifactKind::Signal,
+                object_key: key,
+                bytes: MAX_SIGNAL_ARTIFACT_BYTES as u64 + 1,
+                created_at: "2026-01-01T00:00:00Z".to_owned(),
+            },
+        )
+        .await
+        .expect("the oversized catalog row");
+    let response = router(state)
+        .oneshot(
+            Request::get(format!("/signals/{id}/bytes"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(
+        read_error(&body_bytes(response).await).error.code,
+        ErrorCode::UploadTooLarge
+    );
+    assert!(
+        objects.keys().is_empty(),
+        "the route refused before reading or writing any object"
+    );
+}
+
+#[tokio::test]
+async fn an_oversized_actual_object_is_refused_by_hash_before_staging() {
+    let id = Digest::sha256(b"oversized actual object");
+    let key = format!("data/artifacts/{}", id.as_hex());
+    let artifacts = Arc::new(MemoryArtifacts::default());
+    artifacts
+        .register(
+            profile("default"),
+            NewArtifact {
+                artifact_id: id.clone(),
+                kind: ArtifactKind::Signal,
+                object_key: key.clone(),
+                bytes: 4,
+                created_at: "2026-01-01T00:00:00Z".to_owned(),
+            },
+        )
+        .await
+        .expect("the catalog row");
+    let objects = Arc::new(HashOnly {
+        expected_key: key,
+        bytes: MAX_SIGNAL_ARTIFACT_BYTES as u64 + 1,
+        digest: id.clone(),
+    });
+    let state = common::state(
+        &Config::default(),
+        DataServices {
+            artifacts: Some(artifacts),
+            objects: Some(objects),
+            ..DataServices::default()
+        },
+    );
+    let response = router(state)
+        .oneshot(
+            Request::get(format!("/signals/{id}/bytes"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(
+        read_error(&body_bytes(response).await).error.code,
+        ErrorCode::UploadTooLarge
+    );
 }
 
 #[tokio::test]

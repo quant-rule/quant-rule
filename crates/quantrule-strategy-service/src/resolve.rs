@@ -17,7 +17,7 @@ use quantrule_app::pack::{StrategyMode, StrategyPack};
 use quantrule_app::signal::{SignalComputeRequest, compute};
 use quantrule_app::stages::strategy::ModelBundle;
 use quantrule_runtime::adapters::put_if_absent;
-use quantrule_runtime::client::ClientError;
+use quantrule_runtime::client::{ClientError, MAX_SIGNAL_ARTIFACT_BYTES};
 use quantrule_service_api::{
     MODEL_BUNDLE_SCHEMA, ModelBundleManifest, SignalRequest, SignalResponse,
     StageArtifactReferenceKind, data_artifact_key,
@@ -62,7 +62,9 @@ pub async fn compute_signal(
         &bundle.data_version,
     )?;
 
-    let bytes = artifact.canonical_bytes().to_vec();
+    let canonical = artifact.canonical_bytes();
+    ensure_signal_within_cap(canonical.len())?;
+    let bytes = canonical.to_vec();
     let artifacts = state.artifacts.as_ref().ok_or_else(|| {
         SignalServiceError::Internal("no artifact registry is configured".to_owned())
     })?;
@@ -75,11 +77,11 @@ pub async fn compute_signal(
         .await
         .map_err(|error| SignalServiceError::Internal(error.to_string()))?;
     if !wrote {
-        let stored = objects
-            .get(&key)
+        let (stored_len, stored_digest) = objects
+            .hash(&key)
             .await
             .map_err(|error| SignalServiceError::Internal(error.to_string()))?;
-        if stored != bytes {
+        if stored_len != bytes.len() as u64 || &stored_digest != artifact.id() {
             return Err(SignalServiceError::Internal(
                 "the stored signal object does not match its content address".to_owned(),
             ));
@@ -114,6 +116,17 @@ pub async fn compute_signal(
         registration.record,
         registration.created,
     ))
+}
+
+/// Refuse a signal artifact larger than the explicit shared cap.
+fn ensure_signal_within_cap(bytes: usize) -> Result<(), SignalServiceError> {
+    if bytes > MAX_SIGNAL_ARTIFACT_BYTES {
+        return Err(SignalServiceError::Invalid(format!(
+            "the signal artifact exceeds {} MiB",
+            MAX_SIGNAL_ARTIFACT_BYTES / (1024 * 1024)
+        )));
+    }
+    Ok(())
 }
 
 /// Re-check the computed artifact against the resolved frozen inputs.
@@ -395,6 +408,14 @@ mod tests {
                 })
                 .collect(),
         }
+    }
+
+    #[test]
+    fn an_oversized_signal_is_refused_before_write() {
+        ensure_signal_within_cap(MAX_SIGNAL_ARTIFACT_BYTES).expect("the cap itself is allowed");
+        let error = ensure_signal_within_cap(MAX_SIGNAL_ARTIFACT_BYTES + 1)
+            .expect_err("a signal over the explicit cap is refused");
+        assert!(matches!(error, SignalServiceError::Invalid(_)), "{error}");
     }
 
     #[test]

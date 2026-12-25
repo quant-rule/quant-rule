@@ -838,7 +838,7 @@ async fn probe_execution_rejects_mismatched_models_and_confirmation_partitions()
         &research_routes_support::profile("default"),
         probe_config(
             "cfg_probe_mismatch",
-            "model:price-core@2026-12-24",
+            "model:price-core@2026-12-25",
             "2018-01-01",
             "2020-12-31",
         ),

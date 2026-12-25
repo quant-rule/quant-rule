@@ -62,6 +62,9 @@ async fn main() -> Result<(), RuntimeError> {
     ) {
         tracing::warn!(%error, "the stale stage staging sweep failed");
     }
+    if let Err(error) = sweep_stale_worker_workspaces(&std::env::temp_dir(), SystemTime::now()) {
+        tracing::warn!(%error, "the stale worker workspace sweep failed");
+    }
 
     // The worker serves no public HTTP API. The internal listener carries
     // `/metrics`, `/health` and `/ready`, and it is disabled unless
@@ -480,6 +483,29 @@ fn stage_outcome(outcome: StageProcessOutcome) -> &'static str {
     }
 }
 
+/// The prefix of a worker's private temporary workspace.
+const WORKER_WORKSPACE_PREFIX: &str = "quantrule-worker-";
+
+/// The age after which an abandoned worker workspace is swept at startup.
+///
+/// A live worker attempt is bounded by the 900-second model deadline; one hour
+/// is safely older than any live workspace. A SIGKILL leaves the directory
+/// behind, and the next worker start reclaims it.
+const WORKER_WORKSPACE_STALE_AGE: Duration = Duration::from_secs(3_600);
+
+/// Reclaim stale `quantrule-worker-*` directories left by a killed worker.
+fn sweep_stale_worker_workspaces(
+    root: &std::path::Path,
+    now: SystemTime,
+) -> std::io::Result<usize> {
+    quantrule_runtime::temp::sweep_stale_directories(
+        root,
+        WORKER_WORKSPACE_PREFIX,
+        WORKER_WORKSPACE_STALE_AGE,
+        now,
+    )
+}
+
 /// The worker identity recorded in a run lease.
 ///
 /// `QR_WORKER_ID` names the process explicitly. The fallback keeps the field
@@ -495,6 +521,33 @@ fn worker_holder() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_startup_sweep_removes_stale_worker_workspaces_and_keeps_live_ones() {
+        let root = quantrule_runtime::temp::private_directory(
+            &std::env::temp_dir(),
+            "qr-backtest-sweep-test",
+        )
+        .expect("the test root");
+        let old = root.join("quantrule-worker-old");
+        let live = root.join("quantrule-worker-live");
+        std::fs::create_dir_all(&old).expect("the old workspace");
+        std::fs::create_dir_all(&live).expect("the live workspace");
+        let now = SystemTime::now();
+        let old_file = std::fs::File::open(&old).expect("the old workspace opens");
+        old_file
+            .set_modified(now - Duration::from_secs(7_200))
+            .expect("the old workspace mtime");
+        let live_file = std::fs::File::open(&live).expect("the live workspace opens");
+        live_file
+            .set_modified(now)
+            .expect("the live workspace mtime");
+        let removed = sweep_stale_worker_workspaces(&root, now).expect("the startup sweep");
+        assert_eq!(removed, 1);
+        assert!(!old.exists(), "a stale worker workspace was not removed");
+        assert!(live.exists(), "a live worker workspace was removed");
+        let _ = std::fs::remove_dir_all(&root);
+    }
 
     #[tokio::test]
     async fn a_down_worker_dependency_makes_ready_return_503() {

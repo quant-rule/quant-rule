@@ -25,13 +25,17 @@ use crate::routes::{ApiFailure, failure, request_profile};
 use crate::state::EvidenceState;
 
 use super::artifact;
-use super::artifact_read::{days_from_civil, parse_candles, timeframe_seconds};
+use super::artifact_read::{
+    days_from_civil, parse_candles, timeframe_seconds, timestamp_convention,
+};
 use super::{equity, parse_run_id, report, trades};
 
 const METRICS: &str = "portfolio/metrics.json";
 const TRADES: &str = "portfolio/trades.csv";
 const EQUITY: &str = "portfolio/equity.csv";
 const PORTFOLIO_PROVENANCE: &str = "portfolio/provenance.json";
+const EXECUTION_PROVENANCE: &str = "execution/provenance.json";
+const MODEL_PROVENANCE: &str = "model/provenance.json";
 const EXECUTION_SUMMARY: &str = "execution/summary.txt";
 const FILLS: &str = "execution/fills.csv";
 const REJECTIONS: &str = "execution/rejections.csv";
@@ -107,6 +111,8 @@ pub(crate) async fn get_run_analysis(
     let trades_bytes = artifact::read(&state, &record, TRADES).await?;
     let equity_bytes = artifact::read(&state, &record, EQUITY).await?;
     let provenance_bytes = artifact::read(&state, &record, PORTFOLIO_PROVENANCE).await?;
+    let execution_provenance_bytes = artifact::read(&state, &record, EXECUTION_PROVENANCE).await?;
+    let model_provenance_bytes = artifact::read(&state, &record, MODEL_PROVENANCE).await?;
     let summary_bytes = artifact::read(&state, &record, EXECUTION_SUMMARY).await?;
     let fills_bytes = artifact::read(&state, &record, FILLS).await?;
     let rejections_bytes = artifact::read(&state, &record, REJECTIONS).await?;
@@ -139,6 +145,11 @@ pub(crate) async fn get_run_analysis(
         .as_deref()
         .and_then(|bytes| serde_json::from_slice(bytes).ok())
         .unwrap_or(Value::Null);
+    let execution_provenance: Value = execution_provenance_bytes
+        .as_deref()
+        .and_then(|bytes| serde_json::from_slice(bytes).ok())
+        .unwrap_or(Value::Null);
+    let convention = timestamp_convention(model_provenance_bytes.as_deref());
     let timeframe = provenance
         .get("portfolio")
         .and_then(|value| value.get("execution_timeframe"))
@@ -162,7 +173,7 @@ pub(crate) async fn get_run_analysis(
     let candles = readings_bytes
         .as_deref()
         .zip(timeframe)
-        .map(|(bytes, seconds)| parse_candles(bytes, seconds))
+        .map(|(bytes, seconds)| parse_candles(bytes, seconds, &convention))
         .transpose()
         .map_err(|message| failure(ErrorCode::Internal, message))?
         .unwrap_or_default();
@@ -202,7 +213,13 @@ pub(crate) async fn get_run_analysis(
             })
             .collect(),
         candles,
-        costs: costs(&metrics, &provenance, &summary, fills.as_ref()),
+        costs: costs(
+            &metrics,
+            &provenance,
+            &execution_provenance,
+            &summary,
+            fills.as_ref(),
+        ),
     };
     input.costs.rejection_count = rejections;
     let analysis = tokio::task::spawn_blocking(move || evaluate(&input))
@@ -222,6 +239,8 @@ pub(crate) async fn get_run_analysis(
             TRADES,
             EQUITY,
             PORTFOLIO_PROVENANCE,
+            EXECUTION_PROVENANCE,
+            MODEL_PROVENANCE,
             EXECUTION_SUMMARY,
             FILLS,
             REJECTIONS,
@@ -438,10 +457,11 @@ fn parse_summary(bytes: &[u8]) -> BTreeMap<String, f64> {
 fn costs(
     metrics: &RunMetrics,
     provenance: &Value,
+    execution_provenance: &Value,
     summary: &BTreeMap<String, f64>,
     fills: Option<&FillTotals>,
 ) -> Costs {
-    let execution = provenance.get("execution");
+    let execution = execution_provenance.get("execution");
     let per_trade_risk = execution
         .and_then(|value| value.get("per_trade_risk"))
         .and_then(Value::as_f64);
@@ -495,9 +515,17 @@ mod tests {
     #[test]
     fn candles_are_filtered_to_the_execution_timeframe() {
         let csv = "timeframe_secs,timestamp,open,high,low,close,volume\n60,100,1,2,1,2,10\n300,100,1,2,1,3,10\n60,160,2,3,2,3,10\n";
-        let candles = parse_candles(csv.as_bytes(), 60).expect("candles");
+        let candles = parse_candles(csv.as_bytes(), 60, "open").expect("candles");
         assert_eq!(candles.len(), 2);
         assert_eq!(candles[0].close, 2.0);
+        assert_eq!(candles[1].time, 160);
+    }
+
+    #[test]
+    fn close_convention_candles_are_normalized_to_bar_open_time() {
+        let csv = "timeframe_secs,timestamp,open,high,low,close,volume\n60,160,1,2,1,2,10\n60,220,2,3,2,3,10\n";
+        let candles = parse_candles(csv.as_bytes(), 60, "close").expect("candles");
+        assert_eq!(candles[0].time, 100);
         assert_eq!(candles[1].time, 160);
     }
 }

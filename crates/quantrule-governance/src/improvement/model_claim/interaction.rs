@@ -10,8 +10,11 @@ use crate::research::stats::inverse_normal_cdf;
 
 use super::{
     Args, Claim, Entry, EventQuery, Row, SCHEMA, contrast_se, event_code, event_entries,
-    indicator_entries, load_claim, mean, metadata, outcomes::READING_METRICS, parse_split,
-    read_csv, read_readings, readers::bundle_instrument, replication, within_split,
+    indicator_entries, load_claim, mean, metadata,
+    outcomes::{READING_METRICS, window_end},
+    parse_split, read_csv, read_readings,
+    readers::bundle_instrument,
+    replication,
 };
 
 pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, String> {
@@ -46,6 +49,7 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
     let mut in_state = Vec::new();
     let mut out_state = Vec::new();
     let mut instruments = Vec::new();
+    let mut purged = 0_usize;
     for (bundle_index, (label, path)) in args.bundles.iter().enumerate() {
         instruments.push(bundle_instrument(label, path));
         let rows = read_readings(path, args.timeframe)?;
@@ -54,7 +58,7 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
             .enumerate()
             .map(|(index, row)| (row.bar, index))
             .collect();
-        let entries = if direction_target {
+        let (entries, bundle_purged) = if direction_target {
             directional_entries(&DirectionContext {
                 bundle: bundle_index,
                 path,
@@ -93,6 +97,7 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
                 split_end,
             )?
         };
+        purged += bundle_purged;
         for entry in entries {
             let Some(index) = index_by_bar.get(&entry.bar).copied() else {
                 continue;
@@ -231,6 +236,7 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
         "corrected_alpha": corrected_alpha,
         "expected_direction": claim.expected_direction,
         "n": in_state.len() + out_state.len(),
+        "purged": purged,
         "replication": replication.positive_instruments,
         "min_instruments": args.min_instruments,
         "instrument_effects": replication.instruments,
@@ -570,7 +576,7 @@ struct DirectionContext<'a> {
 }
 
 /// Build directional barrier entries for a target direction claim.
-fn directional_entries(context: &DirectionContext<'_>) -> Result<Vec<Entry>, String> {
+fn directional_entries(context: &DirectionContext<'_>) -> Result<(Vec<Entry>, usize), String> {
     let bundle = context.bundle;
     let path = context.path;
     let rows = context.rows;
@@ -582,9 +588,9 @@ fn directional_entries(context: &DirectionContext<'_>) -> Result<Vec<Entry>, Str
     let split_end = context.split_end;
     let target_atr = target.target_atr.unwrap_or(1.0);
     let stop_atr = target.stop_atr.unwrap_or(1.0);
-    let horizon = usize::try_from(target.horizon.max(1))
-        .map_err(|_| "the target claim horizon is too large".to_owned())?;
+    let horizon = target.horizon;
     let mut entries = Vec::new();
+    let mut purged = 0_usize;
     if let Some(code) = target_event_code {
         let (header, values) = read_csv(&path.join("events.csv"))?;
         let index = |name: &str| header.iter().position(|field| field == name);
@@ -629,11 +635,12 @@ fn directional_entries(context: &DirectionContext<'_>) -> Result<Vec<Entry>, Str
             let Some(index) = index_by_bar.get(&available).copied() else {
                 continue;
             };
-            if !within_split(rows[index].timestamp, split_start, split_end) {
+            let Some(end) = directional_window(rows, index, horizon, split_start, split_end) else {
+                purged += 1;
                 continue;
-            }
+            };
             let Some(outcome) =
-                directional_barrier(rows, index, direction, horizon, target_atr, stop_atr)
+                directional_barrier(rows, index, direction, end, target_atr, stop_atr)
             else {
                 continue;
             };
@@ -647,12 +654,9 @@ fn directional_entries(context: &DirectionContext<'_>) -> Result<Vec<Entry>, Str
         entries.sort_by_key(|entry| entry.bar);
     } else {
         let Some(column) = &target.source_column else {
-            return Ok(entries);
+            return Ok((entries, purged));
         };
         for (index, row) in rows.iter().enumerate() {
-            if !within_split(row.timestamp, split_start, split_end) {
-                continue;
-            }
             let Some(value) = row
                 .values
                 .get(column)
@@ -665,8 +669,12 @@ fn directional_entries(context: &DirectionContext<'_>) -> Result<Vec<Entry>, Str
                 continue;
             }
             let direction = if value > 0.0 { 1 } else { -1 };
+            let Some(end) = directional_window(rows, index, horizon, split_start, split_end) else {
+                purged += 1;
+                continue;
+            };
             let Some(outcome) =
-                directional_barrier(rows, index, direction, horizon, target_atr, stop_atr)
+                directional_barrier(rows, index, direction, end, target_atr, stop_atr)
             else {
                 continue;
             };
@@ -678,7 +686,33 @@ fn directional_entries(context: &DirectionContext<'_>) -> Result<Vec<Entry>, Str
             });
         }
     }
-    Ok(entries)
+    Ok((entries, purged))
+}
+
+pub(super) fn directional_window(
+    rows: &[Row],
+    index: usize,
+    horizon: i64,
+    split_start: Option<i64>,
+    split_end: Option<i64>,
+) -> Option<usize> {
+    let entry = rows.get(index)?;
+    if split_start.is_some() || split_end.is_some() {
+        let timestamp = entry.timestamp?;
+        if split_start.is_some_and(|start| timestamp < start)
+            || split_end.is_some_and(|end| timestamp > end)
+        {
+            return None;
+        }
+    }
+    let end = window_end(rows, index, horizon)?;
+    if let Some(split_end) = split_end {
+        let exit_timestamp = rows[end].timestamp?;
+        if exit_timestamp > split_end {
+            return None;
+        }
+    }
+    Some(end)
 }
 
 /// Directional barrier outcome: +1 when the target is hit first, -1 when the
@@ -688,14 +722,13 @@ fn directional_barrier(
     rows: &[Row],
     index: usize,
     direction: i64,
-    horizon: usize,
+    end: usize,
     target_atr: f64,
     stop_atr: f64,
 ) -> Option<f64> {
     let entry = rows.get(index)?;
     let atr = entry.atr?;
-    let end = index.checked_add(horizon)?.min(rows.len().checked_sub(1)?);
-    if end <= index {
+    if end <= index || end >= rows.len() {
         return None;
     }
     let target = entry.close + direction as f64 * target_atr * atr;

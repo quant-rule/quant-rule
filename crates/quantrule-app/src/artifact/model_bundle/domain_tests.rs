@@ -307,7 +307,7 @@ fn every_executable_domain_artifact_publishes_its_closed_slice() {
 
 #[test]
 fn legacy_price_core_disables_wave_one_indicators_while_domain_models_enable_them() {
-    let legacy_fixture = Fixture::new("gate-price-core", "model:price-core@2026-12-24");
+    let legacy_fixture = Fixture::new("gate-price-core", "model:price-core@2026-12-25");
     let legacy_config = legacy_fixture.load();
     let legacy_run = pipeline::run_model(&legacy_config).expect("legacy model run");
     let set = pipeline::load_set(
@@ -505,7 +505,7 @@ fn cross_asset_panel_artifact_is_executable_from_a_v2_spec() {
 
 #[test]
 fn price_core_bundle_remains_the_full_artifact_set() {
-    let fixture = Fixture::new("price-core", "model:price-core@2026-12-24");
+    let fixture = Fixture::new("price-core", "model:price-core@2026-12-25");
     let (_loaded, files) = build(&fixture, "out-price-core", "price-core");
     assert!(files.contains_key("report.json"));
     assert!(files.contains_key("result.json"));
@@ -909,7 +909,7 @@ fn scoped_domain_computation_is_deterministic_and_causal() {
 fn close_convention_model_run_uses_declared_convention() {
     use quantrule_data::TimestampConvention;
 
-    let fixture = Fixture::new("convention", "model:price-core@2026-12-24");
+    let fixture = Fixture::new("convention", "model:price-core@2026-12-25");
     let mut config = fixture.load();
     let open_run = pipeline::run_model(&config).expect("open model run");
     let source = fs::read_to_string(fixture.root.join("candles.csv")).expect("candles");

@@ -16,7 +16,7 @@ than only its data, model, execution, and portfolio inputs.
 {
   "schema": "quantrule.run/v4",
   "name": "btcusd-2024-strategy",
-  "model_id": "model:price-core@2026-12-24",
+  "model_id": "model:price-core@2026-12-25",
   "data": "data.json",
   "model": "model.json",
   "execution": "execution.json",

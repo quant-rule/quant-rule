@@ -206,7 +206,7 @@ pub fn model_scope(config: &RunConfig) -> Option<ComputeScope> {
 
 /// Apply the model-line compatibility gates to one effective model config.
 ///
-/// `model:price-core@2026-12-24` stays on its frozen legacy formula gate: the
+/// `model:price-core@2026-12-25` stays on its frozen legacy formula gate: the
 /// additive wave-one/wave-two readings and detectors are disabled even on the
 /// model-service and spec adapter paths.
 pub fn apply_model_config_gates(config: &RunConfig, model: &mut MarketStateConfig) {

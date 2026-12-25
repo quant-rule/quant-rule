@@ -211,7 +211,7 @@ const DENSE_COVERAGE = {
   first_bar: 1_704_067_200,
   last_bar: 1_704_139_140,
   timeframes: [{ timeframe: "1m", bars: 1200, partial_buckets: 0, gaps: 2, missing: 1, coverage_share: 0.99, first_bar: 1_704_067_200, last_bar: 1_704_139_140 }],
-  partitions: [{ partition: "strategy_validation", from: "2024-01-01", to: "2024-12-31", overlap_from: "2024-01-01T00:00:00Z", overlap_to: "2024-12-31T00:00:00Z", overlap_days: 365, covered: true }],
+  partitions: [{ partition: "strategy_validation", from: "2024-01-01", to: "2024-12-31", overlap_from: "2024-01-01T00:00:00Z", overlap_to: "2024-12-31T00:00:00Z", overlap_days: 365, covered: true, instruments: ["BTCUSD", "ETHUSD"] }],
   holdout_covered: false,
   excluded_2023: false,
 };
@@ -227,7 +227,7 @@ const DENSE_DETAIL = {
     { name: "evidence", state: "done", elapsed_ms: 120 },
   ],
   model_artifact_id: null,
-  provenance: { data_version: DENSE_DATA, config_hash: DENSE_DIGEST, model_version: "model:price-core@2026-12-24", image_digest: null },
+  provenance: { data_version: DENSE_DATA, config_hash: DENSE_DIGEST, model_version: "model:price-core@2026-12-25", image_digest: null },
   artifacts: [{ name: "results.json", bytes: 12, sha256: DENSE_DIGEST }],
   digest: DENSE_DIGEST,
   error: null,
@@ -280,7 +280,7 @@ async function denseRoutes(rawPath: string, route: Route, screen: string): Promi
     return true;
   }
   if (path === `/stages/runs/${DENSE_STAGE}`) {
-    await route.fulfill({ json: { stage_run_id: DENSE_STAGE, kind: "model", state: "succeeded", owner: "default", config_id: "cfg_valid", input: { kind: "data_version", data_version: DENSE_DATA }, provenance: { data_version: DENSE_DATA, config_hash: DENSE_DIGEST, model_version: "model:price-core@2026-12-24", image_digest: null }, artifact: null, submitted_at: "2026-11-17T00:00:00Z", error: null, attempts: 1, evidence: false, allowed_actions: ["delete"] } });
+    await route.fulfill({ json: { stage_run_id: DENSE_STAGE, kind: "model", state: "succeeded", owner: "default", config_id: "cfg_valid", input: { kind: "data_version", data_version: DENSE_DATA }, provenance: { data_version: DENSE_DATA, config_hash: DENSE_DIGEST, model_version: "model:price-core@2026-12-25", image_digest: null }, artifact: null, submitted_at: "2026-11-17T00:00:00Z", error: null, attempts: 1, evidence: false, allowed_actions: ["delete"] } });
     return true;
   }
   if (path === "/runs") {

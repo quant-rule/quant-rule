@@ -31,9 +31,25 @@ pub(super) fn timeframe_seconds(code: &str) -> Option<u64> {
     })
 }
 
+/// The declared timestamp convention from model provenance, defaulting to
+/// `open` for legacy bundles that predate the field.
+pub(super) fn timestamp_convention(bytes: Option<&[u8]>) -> String {
+    bytes
+        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(bytes).ok())
+        .and_then(|value| {
+            value
+                .get("timestamp_convention")
+                .and_then(serde_json::Value::as_str)
+                .map(str::to_owned)
+        })
+        .filter(|value| value == "close")
+        .unwrap_or_else(|| "open".to_owned())
+}
+
 pub(super) fn parse_candles(
     bytes: &[u8],
     timeframe_secs: u64,
+    timestamp_convention: &str,
 ) -> Result<Vec<quantrule_research::analysis::Candle>, String> {
     let text = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
     let mut lines = text.lines();
@@ -65,9 +81,15 @@ pub(super) fn parse_candles(
         if row_timeframe != timeframe_secs {
             continue;
         }
-        let time: i64 = fields[timestamp_index]
+        let raw_time: i64 = fields[timestamp_index]
             .parse()
             .map_err(|_| format!("readings.csv row {} has invalid timestamp", row + 2))?;
+        let time = if timestamp_convention == "close" {
+            let interval = i64::try_from(timeframe_secs).unwrap_or(i64::MAX);
+            raw_time.saturating_sub(interval)
+        } else {
+            raw_time
+        };
         let close: f64 = fields[close_index]
             .parse()
             .map_err(|_| format!("readings.csv row {} has invalid close", row + 2))?;

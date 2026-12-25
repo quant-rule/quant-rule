@@ -156,9 +156,9 @@
   </div>
 
   <p class="muted xs">
-    Windows are inclusive. A date outside every listed partition, such as 2023,
-    is excluded from every partition and is not part of a development or
-    validation sample.
+    Windows are inclusive. 2023 belongs only to model_confirmation; dates
+    outside the listed windows are not part of a development or validation
+    sample.
   </p>
 </section>
 

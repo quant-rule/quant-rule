@@ -680,3 +680,52 @@ fn a_value_area_break_requires_a_previous_close_inside() {
         "an inside close followed by a close above VAH is a break"
     );
 }
+
+#[test]
+fn a_value_area_breakout_is_suppressed_when_rvol_is_missing() {
+    let candles = [
+        candle(0, 98.0, 99.0, 97.0, 98.0, 10.0),
+        candle(1, 109.0, 111.0, 109.0, 110.0, 10.0),
+    ];
+    let mut readings = Readings::compute(&candles);
+    readings.atr14 = series_at(2, &[(0, 1.0), (1, 1.0)]);
+    assert_eq!(readings.rvol20.get(1), None, "the fixture has no RVOL20");
+    let mut extended = ExtendedReadings::compute(&candles, &readings, &ExtendedConfig::DEFAULT);
+    extended.poc = series_at(2, &[(1, 50.0)]);
+    extended.vah = series_at(2, &[(0, 100.0), (1, 100.0)]);
+    extended.val = series_at(2, &[(0, 95.0), (1, 95.0)]);
+    let mut events = Vec::new();
+    profile_events(
+        &candles,
+        &readings,
+        &extended,
+        &event_config(),
+        1,
+        &mut events,
+    );
+    assert!(
+        events
+            .iter()
+            .all(|event| event.event_code != codes::SIGNAL_PROFILE_VA_BREAKOUT),
+        "a missing RVOL20 must suppress the value-area breakout"
+    );
+
+    let mut with_rvol = Readings::compute(&candles);
+    with_rvol.atr14 = series_at(2, &[(0, 1.0), (1, 1.0)]);
+    with_rvol.rvol20 = series_at(2, &[(1, 2.0)]);
+    let mut events = Vec::new();
+    profile_events(
+        &candles,
+        &with_rvol,
+        &extended,
+        &event_config(),
+        1,
+        &mut events,
+    );
+    assert!(
+        events
+            .iter()
+            .any(|event| event.event_code == codes::SIGNAL_PROFILE_VA_BREAKOUT),
+        "a measured RVOL20 above 1.5 publishes the breakout"
+    );
+}

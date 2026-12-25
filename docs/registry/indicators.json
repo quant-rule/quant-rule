@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2026-12-24.1",
+  "version": "2026-12-25.1",
   "indicators": [
     {
       "id": "ema",
@@ -494,7 +494,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "volume_climax",
@@ -2200,7 +2200,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "historical_extreme_range_ratio",
@@ -2399,7 +2399,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "chaikin_oscillator",
@@ -2631,7 +2631,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "measured_move_targets",
@@ -2668,7 +2668,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "run_length",
@@ -3027,7 +3027,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "calendar_seasonality_baseline",
@@ -3134,7 +3134,7 @@
       "source": 1,
       "indicator": "pivots",
       "role": "signal",
-      "claim": "A bar range intersects a confirmed or dynamic level; the touch is followed by a path reaction \u2014 the target is reached before the stop \u2014 more often than a matched barrier baseline.",
+      "claim": "A bar range intersects a confirmed or dynamic level; the touch is followed by a path reaction — the target is reached before the stop — more often than a matched barrier baseline.",
       "parameters": [
         "model.level.references",
         "model.level.test_atr"
@@ -3165,7 +3165,7 @@
       "source": 1,
       "indicator": "pivots",
       "role": "signal",
-      "claim": "A close crosses a level; the cross is followed by a path continuation \u2014 the target is reached before the stop \u2014 more often than a matched barrier baseline.",
+      "claim": "A close crosses a level; the cross is followed by a path continuation — the target is reached before the stop — more often than a matched barrier baseline.",
       "parameters": [
         "model.level.references",
         "model.level.test_atr"
@@ -3198,7 +3198,7 @@
       "source": 1,
       "indicator": "pivots",
       "role": "signal",
-      "claim": "A close crosses a level and finishes beyond it; the break is followed by a path continuation \u2014 the continuation target is reached before the reversal stop \u2014 more often than a matched barrier baseline.",
+      "claim": "A close crosses a level and finishes beyond it; the break is followed by a path continuation — the continuation target is reached before the reversal stop — more often than a matched barrier baseline.",
       "parameters": [
         "model.level.references",
         "model.level.break_atr"
@@ -3244,7 +3244,7 @@
         "property"
       ],
       "status": "active",
-      "formula": "L[t] < L[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p\u00b1w, w = model.divergence.window",
+      "formula": "L[t] < L[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p±w, w = model.divergence.window",
       "implementation_revision": "1"
     },
     {
@@ -3267,7 +3267,7 @@
         "property"
       ],
       "status": "active",
-      "formula": "H[t] > H[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p\u00b1w, w = model.divergence.window",
+      "formula": "H[t] > H[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p±w, w = model.divergence.window",
       "implementation_revision": "1"
     },
     {
@@ -3290,7 +3290,7 @@
         "property"
       ],
       "status": "active",
-      "formula": "L[t] > L[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p\u00b1w, w = model.divergence.window",
+      "formula": "L[t] > L[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p±w, w = model.divergence.window",
       "implementation_revision": "1"
     },
     {
@@ -3313,7 +3313,7 @@
         "property"
       ],
       "status": "active",
-      "formula": "H[t] < H[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p\u00b1w, w = model.divergence.window",
+      "formula": "H[t] < H[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p±w, w = model.divergence.window",
       "implementation_revision": "1"
     },
     {
@@ -3854,7 +3854,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.profile_vah_test",
@@ -3874,7 +3874,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.profile_val_test",
@@ -3894,7 +3894,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.profile_va_break",
@@ -3914,7 +3914,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.profile_va_reentry",
@@ -3934,7 +3934,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "divergence.profile_poc_bullish",
@@ -3954,7 +3954,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "divergence.profile_poc_bearish",
@@ -3974,7 +3974,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.profile_va_breakout",
@@ -3997,7 +3997,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.profile_poc_cross",
@@ -4017,7 +4017,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.profile_skew",
@@ -4037,7 +4037,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.profile_concentration",
@@ -4057,7 +4057,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "divergence.rvol_bullish",
@@ -6651,7 +6651,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.anchored_vwap_reclaim",
@@ -6787,7 +6787,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.confirmed_pivot_rejection_high",
@@ -6875,7 +6875,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "signal.measured_move_target_hit",
@@ -6897,7 +6897,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "level.measured_move_target_test",
@@ -6919,7 +6919,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "signal.leadership_rotation",
@@ -6964,7 +6964,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     }
   ],
   "parameters": [
@@ -7475,7 +7475,7 @@
       "path": "defaults.adx.threshold",
       "type": "number",
       "default": 25,
-      "min": 1e-06,
+      "min": 0.000001,
       "unit": "none",
       "configurable": true,
       "affects": [
@@ -8848,7 +8848,7 @@
       "id": "model.elpm.grid.anchor",
       "path": "elpm.grid.anchor",
       "type": "number",
-      "default": 1.0,
+      "default": 1,
       "unit": "none",
       "configurable": true,
       "affects": [
@@ -9104,14 +9104,14 @@
       "2": "short"
     },
     "ema_stack_states": {
-      "-1": "bear",
       "0": "mixed",
-      "1": "bull"
+      "1": "bull",
+      "-1": "bear"
     },
     "rsi_zones": {
-      "-1": "oversold",
       "0": "middle",
-      "1": "overbought"
+      "1": "overbought",
+      "-1": "oversold"
     },
     "atr_buckets": {
       "0": "lt1",

@@ -8,6 +8,10 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
 use super::store;
+use validate::{
+    event_id_list, member, non_negative_int, optional_bool, optional_finite_number,
+    optional_positive_int, optional_string, positive_int,
+};
 
 const SCHEMA: &str = "quantrule.model-condition/v1";
 const GATE_SCHEMA: &str = "quantrule.model-state-gate/v1";
@@ -57,9 +61,17 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let condition_path =
         PathBuf::from(condition.ok_or_else(|| "--condition is required".to_owned())?);
     let out = PathBuf::from(out.ok_or_else(|| "--out is required".to_owned())?);
+    let canonical_bundle = fs::canonicalize(&bundle)
+        .map_err(|error| format!("cannot resolve bundle {}: {error}", bundle.display()))?;
+    let canonical_out = canonical_target(&out)?;
+    if canonical_out == canonical_bundle {
+        return Err(format!(
+            "--out {} must not be the source bundle {}",
+            out.display(),
+            bundle.display()
+        ));
+    }
     let spec = load_condition(&condition_path)?;
-    fs::create_dir_all(&out)
-        .map_err(|error| format!("cannot create {}: {error}", out.display()))?;
     let readings_path = bundle.join("readings.csv");
     let events_path = events.map_or_else(|| bundle.join("events.csv"), PathBuf::from);
     let (header, rows) = read_csv(&readings_path)?;
@@ -134,19 +146,21 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
     let mut output_header = header.clone();
     output_header.push(CONDITION_COLUMN.to_owned());
-    write_csv(&out.join("readings.csv"), &output_header, &output_rows)?;
+    let readings_text = csv_text(&output_header, &output_rows);
+    let mut copies = Vec::new();
     for name in ["prediction.csv", "events.csv", "levels.csv", "panel.csv"] {
         let source = bundle.join(name);
         if source.is_file() {
-            fs::copy(&source, out.join(name))
-                .map_err(|error| format!("cannot copy {}: {error}", source.display()))?;
+            let bytes = fs::read(&source)
+                .map_err(|error| format!("cannot read {}: {error}", source.display()))?;
+            copies.push((name, bytes));
         }
     }
     let gate = json!({
         "schema": GATE_SCHEMA,
         "all": [{"column": CONDITION_COLUMN, "values": [1]}],
     });
-    store::write_json(&out.join("state.json"), &gate)?;
+    let gate_text = json_text(&gate, "state.json")?;
     let document = json!({
         "schema": SCHEMA,
         "kind": kind,
@@ -161,7 +175,28 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "condition_sha256": sha256(&condition_path)?,
         },
     });
-    store::write_json(&out.join("condition.json"), &document)?;
+    let document_text = json_text(&document, "condition.json")?;
+    fs::create_dir_all(&out)
+        .map_err(|error| format!("cannot create {}: {error}", out.display()))?;
+    fs::write(out.join("readings.csv"), readings_text).map_err(|error| {
+        format!(
+            "cannot write {}: {error}",
+            out.join("readings.csv").display()
+        )
+    })?;
+    for (name, bytes) in copies {
+        let target = out.join(name);
+        fs::write(&target, bytes)
+            .map_err(|error| format!("cannot write {}: {error}", target.display()))?;
+    }
+    fs::write(out.join("state.json"), gate_text)
+        .map_err(|error| format!("cannot write {}: {error}", out.join("state.json").display()))?;
+    fs::write(out.join("condition.json"), document_text).map_err(|error| {
+        format!(
+            "cannot write {}: {error}",
+            out.join("condition.json").display()
+        )
+    })?;
     println!(
         "ok condition kind={kind} bars={} matched={} -> {}",
         rows.len(),
@@ -169,6 +204,43 @@ pub fn run(args: &[String]) -> Result<(), String> {
         out.display()
     );
     Ok(())
+}
+
+fn canonical_target(path: &Path) -> Result<PathBuf, String> {
+    if path.exists() {
+        return fs::canonicalize(path)
+            .map_err(|error| format!("cannot resolve {}: {error}", path.display()));
+    }
+    let mut suffix = Vec::new();
+    let mut current = path.to_path_buf();
+    loop {
+        if current.exists() {
+            let mut base = fs::canonicalize(&current)
+                .map_err(|error| format!("cannot resolve {}: {error}", current.display()))?;
+            for part in suffix.iter().rev() {
+                base.push(part);
+            }
+            return Ok(base);
+        }
+        let Some(name) = current.file_name() else {
+            return Err(format!("cannot resolve {}", path.display()));
+        };
+        suffix.push(name.to_os_string());
+        let Some(parent) = current.parent() else {
+            return Err(format!("cannot resolve {}", path.display()));
+        };
+        current = if parent.as_os_str().is_empty() {
+            PathBuf::from(".")
+        } else {
+            parent.to_path_buf()
+        };
+    }
+}
+
+fn json_text(value: &Value, name: &str) -> Result<String, String> {
+    let text = serde_json::to_string_pretty(value)
+        .map_err(|error| format!("cannot encode {name}: {error}"))?;
+    Ok(format!("{text}\n"))
 }
 
 fn load_condition(path: &Path) -> Result<Value, String> {
@@ -239,6 +311,8 @@ fn load_condition(path: &Path) -> Result<Value, String> {
             path.display()
         ));
     }
+    optional_string(document, path, "description")?;
+    optional_positive_int(document, path, "timeframe_secs")?;
     match kind {
         "sequence" => {
             event_id_list(document, path, "first_event", "first_events")?;
@@ -252,6 +326,15 @@ fn load_condition(path: &Path) -> Result<Value, String> {
             {
                 return Err(format!(
                     "{} min_gap_bars must not exceed within_bars",
+                    path.display()
+                ));
+            }
+            optional_bool(document, path, "same_level")?;
+            if let Some(tolerance) = optional_finite_number(document, path, "level_tolerance_atr")?
+                && tolerance < 0.0
+            {
+                return Err(format!(
+                    "{} level_tolerance_atr must be non-negative",
                     path.display()
                 ));
             }
@@ -280,9 +363,12 @@ fn load_condition(path: &Path) -> Result<Value, String> {
                     path.display()
                 ));
             }
-            let within = document.get("within_atr").and_then(Value::as_f64);
+            let within = optional_finite_number(document, path, "within_atr")?;
             if !within.is_some_and(|value| value > 0.0) {
-                return Err(format!("{} within_atr must be positive", path.display()));
+                return Err(format!(
+                    "{} within_atr must be a finite positive number",
+                    path.display()
+                ));
             }
         }
         _ => {
@@ -296,9 +382,35 @@ fn load_condition(path: &Path) -> Result<Value, String> {
                     path.display()
                 ));
             }
+            if document.contains_key("values") {
+                let values = document
+                    .get("values")
+                    .and_then(Value::as_array)
+                    .filter(|values| !values.is_empty())
+                    .ok_or_else(|| {
+                        format!("{} values must be a non-empty numeric list", path.display())
+                    })?;
+                for value in values {
+                    if value.as_f64().filter(|value| value.is_finite()).is_none() {
+                        return Err(format!(
+                            "{} values must be a non-empty numeric list",
+                            path.display()
+                        ));
+                    }
+                }
+            }
+            let minimum = optional_finite_number(document, path, "min")?;
+            let maximum = optional_finite_number(document, path, "max")?;
+            if let (Some(minimum), Some(maximum)) = (minimum, maximum)
+                && minimum > maximum
+            {
+                return Err(format!("{} min must not exceed max", path.display()));
+            }
+            non_negative_int(document, path, "level_age_max", false)?;
+            positive_int(document, path, "level_touches_min")?;
             if !["values", "min", "max", "level_age_max", "level_touches_min"]
                 .iter()
-                .any(|key| document.get(*key).is_some_and(|value| !value.is_null()))
+                .any(|key| document.contains_key(*key))
             {
                 return Err(format!(
                     "{} needs values, min, max, level_age_max, or level_touches_min",
@@ -308,102 +420,6 @@ fn load_condition(path: &Path) -> Result<Value, String> {
         }
     }
     Ok(Value::Object(document.clone()))
-}
-
-fn event_id_list(
-    document: &Map<String, Value>,
-    path: &Path,
-    singular: &str,
-    plural: &str,
-) -> Result<Vec<String>, String> {
-    let single = document.get(singular);
-    let multiple = document.get(plural);
-    if single.is_some() && multiple.is_some() {
-        return Err(format!(
-            "{} must not set both {singular} and {plural}",
-            path.display()
-        ));
-    }
-    if let Some(multiple) = multiple {
-        let values = multiple.as_array().filter(|values| {
-            !values.is_empty()
-                && values
-                    .iter()
-                    .all(|value| value.as_str().is_some_and(|text| !text.is_empty()))
-        });
-        let Some(values) = values else {
-            return Err(format!(
-                "{} {plural} must be a non-empty string list",
-                path.display()
-            ));
-        };
-        let mut seen = BTreeSet::new();
-        let mut output = Vec::new();
-        for value in values {
-            let value = value.as_str().unwrap_or("").to_owned();
-            if !seen.insert(value.clone()) {
-                return Err(format!(
-                    "{} {plural} must not contain duplicates",
-                    path.display()
-                ));
-            }
-            output.push(value);
-        }
-        return Ok(output);
-    }
-    if let Some(single) = single
-        .and_then(Value::as_str)
-        .filter(|value| !value.is_empty())
-    {
-        return Ok(vec![single.to_owned()]);
-    }
-    Err(format!(
-        "{} {singular} or {plural} must name events",
-        path.display()
-    ))
-}
-
-fn non_negative_int(
-    document: &Map<String, Value>,
-    path: &Path,
-    key: &str,
-    required: bool,
-) -> Result<(), String> {
-    match document.get(key) {
-        None if !required => Ok(()),
-        Some(value) if value.as_i64().is_some_and(|value| value >= 0) => Ok(()),
-        _ => Err(format!(
-            "{0} {key} must be a non-negative integer",
-            path.display()
-        )),
-    }
-}
-
-fn positive_int(document: &Map<String, Value>, path: &Path, key: &str) -> Result<(), String> {
-    match document.get(key) {
-        None => Ok(()),
-        Some(value) if value.as_i64().is_some_and(|value| value >= 1) => Ok(()),
-        _ => Err(format!(
-            "{} {key} must be a positive integer",
-            path.display()
-        )),
-    }
-}
-
-fn member(
-    document: &Map<String, Value>,
-    path: &Path,
-    key: &str,
-    allowed: &[&str],
-) -> Result<(), String> {
-    match document.get(key) {
-        None => Ok(()),
-        Some(value) if value.as_str().is_some_and(|value| allowed.contains(&value)) => Ok(()),
-        _ => Err(format!(
-            "{} {key} must be one of {allowed:?}",
-            path.display()
-        )),
-    }
 }
 
 fn sequence_condition(
@@ -799,13 +815,13 @@ fn parse_csv_line(line: &str) -> Vec<String> {
         .collect()
 }
 
-fn write_csv(path: &Path, header: &[String], rows: &[Vec<String>]) -> Result<(), String> {
+fn csv_text(header: &[String], rows: &[Vec<String>]) -> String {
     let mut text = String::new();
     text.push_str(&csv_line(header));
     for row in rows {
         text.push_str(&csv_line(row));
     }
-    fs::write(path, text).map_err(|error| format!("cannot write {}: {error}", path.display()))
+    text
 }
 
 fn csv_line(values: &[String]) -> String {
@@ -853,6 +869,8 @@ fn value(args: &[String], index: &mut usize, name: &str) -> Result<String, Strin
         .cloned()
         .ok_or_else(|| format!("{name} needs a value"))
 }
+
+mod validate;
 
 #[cfg(test)]
 mod tests;

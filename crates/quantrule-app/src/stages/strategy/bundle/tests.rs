@@ -80,7 +80,7 @@ static PROJECTION_CLAIM: quantrule_backtest::strategy::ClaimMeta =
         units: Some("ratio"),
         timeframes: &["5m"],
         horizon_bars: Some(20),
-        model_version: "model:price-core@2026-12-24",
+        model_version: "model:price-core@2026-12-25",
         source_version: "test",
         definition_sha256: "test",
         owner_model: "participation",
@@ -114,6 +114,46 @@ fn merging_domain_bundles_unions_columns_states_and_events() {
     );
     assert_eq!(merged.bars[&300].len(), merged.bars[&300].len());
     assert!(!merged.events(300).is_empty());
+}
+
+#[test]
+fn merging_domain_bundles_merges_identical_events_once() {
+    let root = fixture();
+    let provenance = std::fs::read(root.join("provenance.json")).expect("provenance");
+    let readings = std::fs::read(root.join("readings.csv")).expect("readings");
+    let events = std::fs::read(root.join("events.csv")).expect("events");
+    let left = ModelBundle::from_files(&provenance, &readings, &events).expect("left loads");
+    let right = ModelBundle::from_files(&provenance, &readings, &events).expect("right loads");
+    let expected = left.events(300).to_vec();
+    assert!(!expected.is_empty());
+    let merged = ModelBundle::merge(vec![left, right]).expect("identical events merge");
+    assert_eq!(
+        merged.events(300),
+        expected.as_slice(),
+        "an identical event must appear once"
+    );
+}
+
+#[test]
+fn merging_domain_bundles_fails_closed_on_event_conflict() {
+    let root = fixture();
+    let provenance = std::fs::read(root.join("provenance.json")).expect("provenance");
+    let readings = std::fs::read(root.join("readings.csv")).expect("readings");
+    let events = std::fs::read(root.join("events.csv")).expect("events");
+    let text = String::from_utf8(events.clone()).expect("events utf8");
+    let mut lines = text.lines();
+    let header = lines.next().expect("events header");
+    let row = lines.next().expect("event row");
+    let mut fields: Vec<&str> = row.split(',').collect();
+    assert!(fields.len() >= 8, "event row fields");
+    assert_eq!(fields[7], "1", "the fixture event is bullish");
+    fields[7] = "-1";
+    let conflicting = format!("{header}\n{}\n", fields.join(","));
+    let left = ModelBundle::from_files(&provenance, &readings, &events).expect("left loads");
+    let right =
+        ModelBundle::from_files(&provenance, &readings, conflicting.as_bytes()).expect("right");
+    let error = ModelBundle::merge(vec![left, right]).expect_err("conflicting events must fail");
+    assert!(error.to_string().contains("disagrees"), "{error}");
 }
 
 #[test]
@@ -257,7 +297,7 @@ fn a_typed_measurement_is_projected_with_metadata_and_availability() {
     assert_eq!(measurement.units, Some("ratio"));
     assert_eq!(measurement.horizon_bars, Some(20));
     assert_eq!(measurement.availability_bar_index, 1);
-    assert_eq!(measurement.model_version, "model:price-core@2026-12-24");
+    assert_eq!(measurement.model_version, "model:price-core@2026-12-25");
 }
 
 #[test]

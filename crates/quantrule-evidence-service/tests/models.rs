@@ -277,7 +277,7 @@ async fn selection_joins_the_strategy_models_baselines_and_claim_grades() {
         files: BTreeMap::from([
             (
                 "run.json".to_owned(),
-                serde_json::json!({"model_id": "model:price-core@2026-12-24", "strategy": "strategy.json"})
+                serde_json::json!({"model_id": "model:price-core@2026-12-25", "strategy": "strategy.json"})
                     .to_string(),
             ),
             ("strategy.json".to_owned(), invalid.to_string()),

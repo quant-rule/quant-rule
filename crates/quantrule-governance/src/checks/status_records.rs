@@ -25,7 +25,13 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     require_contains(
         root,
         README,
-        &["migrations `0043`–`0044`", "adds `0045`"],
+        &[
+            "migrations `0043`–`0044`",
+            "adds `0045`",
+            "`0046`",
+            "`0047`",
+            "MODEL-2026-12-25-01",
+        ],
         &mut diagnostics,
     );
     forbid_contains(
@@ -36,7 +42,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     );
     require_contains(root, RELEASE_NOTE, &["`0043`–`0044`"], &mut diagnostics);
     forbid_contains(root, RELEASE_NOTE, &["`0043`–`0045`"], &mut diagnostics);
-    let mut run_required = vec!["MODEL-2026-12-24-01", "five rows"];
+    let mut run_required = vec!["MODEL-2026-12-25-01", "six rows"];
     require_contains(root, RUN_CONTRACT, &run_required, &mut diagnostics);
     forbid_contains(
         root,
@@ -48,13 +54,14 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     require_contains(
         root,
         FULL_RUN,
-        &["five seeded model baselines", "MODEL-2026-12-24-01"],
+        &["six seeded model baselines", "MODEL-2026-12-25-01"],
         &mut diagnostics,
     );
     forbid_contains(
         root,
         FULL_RUN,
         &[
+            "five seeded model baselines",
             "four seeded model baselines",
             "default profile's four",
             "three seeded model baselines",
@@ -174,11 +181,13 @@ mod tests {
             let path = root.join(relative);
             fs::create_dir_all(path.parent().expect("parent")).expect("tree");
             let text = match relative {
-                README => "migrations `0043`–`0044`, and the unreleased tree adds `0045`\n",
+                README => {
+                    "migrations `0043`–`0044`, and the unreleased tree adds `0045`, adds `0046`, adds `0047` (MODEL-2026-12-25-01)\n"
+                }
                 RELEASE_NOTE => "existing forward-only migrations `0043`–`0044` are additive\n",
-                RUN_CONTRACT => "five rows including MODEL-2026-12-24-01\n",
+                RUN_CONTRACT => "six rows including MODEL-2026-12-25-01\n",
                 FULL_RUN => {
-                    "five seeded model baselines including MODEL-2026-12-24-01 and MODEL-2026-12-15-01\n"
+                    "six seeded model baselines including MODEL-2026-12-25-01 and MODEL-2026-12-24-01\n"
                 }
                 _ => "",
             };

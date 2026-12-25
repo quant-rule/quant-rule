@@ -14,6 +14,7 @@ export type ImprovementTier = "model" | "strategy" | "portfolio";
 export type ImprovementPartition =
   | "model_dev"
   | "model_validation"
+  | "model_confirmation"
   | "strategy_dev"
   | "strategy_validation"
   | "portfolio_dev"
@@ -70,6 +71,7 @@ export interface ImprovementRunDetail extends ImprovementRunSummary {
 export interface BaselineRecord {
   baseline_id: string;
   tier: ImprovementTier;
+  model_version?: string | null;
   run_id: string | null;
   improvement_id: string | null;
   accepted_by: string;

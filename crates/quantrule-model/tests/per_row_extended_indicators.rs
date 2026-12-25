@@ -940,6 +940,32 @@ fn opening_range_extension_row_contract() {
     });
 }
 #[test]
+fn opening_range_extension_waits_for_the_opening_range() {
+    use quantrule_model::readings::ReadingSeries;
+    use quantrule_model::sessions::{SessionConfig, SessionReadings};
+
+    let base = 1_704_067_200_i64;
+    let candles = vec![
+        Candle::new(0, base, 100.0, 101.0, 99.0, 100.0, Some(10.0)).expect("candle"),
+        Candle::new(1, base + 3_600, 100.0, 102.0, 100.0, 101.0, Some(10.0)).expect("candle"),
+        Candle::new(2, base + 7_200, 103.0, 106.0, 102.0, 105.0, Some(10.0)).expect("candle"),
+        Candle::new(3, base + 10_800, 105.0, 106.0, 104.0, 105.0, Some(10.0)).expect("candle"),
+    ];
+    let mut readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+    readings.atr14 = ReadingSeries::new(vec![Some(1.0); candles.len()]);
+    let sessions = SessionReadings::compute(&candles, &readings, &SessionConfig::utc());
+    assert_eq!(sessions.session_age.get(0), Some(0.0));
+    assert_eq!(sessions.opening_range_extension.get(0), None);
+    assert_eq!(sessions.session_age.get(1), Some(1.0));
+    assert_eq!(sessions.opening_range_extension.get(1), None);
+    assert_eq!(sessions.session_age.get(2), Some(2.0));
+    let extension = sessions
+        .opening_range_extension
+        .get(2)
+        .expect("the extension at the documented availability bar");
+    assert!((extension - 3.0).abs() < 1e-12, "extension = {extension}");
+}
+#[test]
 fn calendar_seasonality_baseline_row_contract() {
     assert_domain_indicator("calendar_seasonality_baseline", |_, s| {
         vec![(

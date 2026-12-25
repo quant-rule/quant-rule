@@ -7,6 +7,8 @@
 //! a next-open gap does not fill through it. That is the gap convention the
 //! cap promises; without the budget the normal gap-fill rule is unchanged.
 
+use crate::quantity::{floored_steps, normalize_quantity};
+
 /// The worst-case loss one entry may take.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RiskBudget {
@@ -65,11 +67,11 @@ impl RiskBudget {
             if !step.is_finite() || step <= 0.0 {
                 return None;
             }
-            let steps = (capped / step).floor();
+            let steps = floored_steps(capped, step);
             if steps < 1.0 {
                 return None;
             }
-            capped = steps * step;
+            capped = normalize_quantity(steps * step, step);
         }
         (capped.is_finite() && capped > 0.0).then_some(capped)
     }
@@ -133,6 +135,24 @@ mod tests {
             + 0.01 * 131.5 * quantity
             + 20.0;
         assert!(loss <= 100.0 + 1e-9, "the loss was {loss}");
+    }
+
+    #[test]
+    fn an_exact_decimal_step_boundary_keeps_the_last_step() {
+        let budget = RiskBudget {
+            max_loss: 6.0,
+            commission: 0.0,
+            fee_rate: 0.0,
+            slippage_rate: 0.0,
+        };
+        let quantity = budget
+            .quantity(100.0, 80.0, Some(0.1))
+            .expect("the budget admits three steps");
+        assert!(
+            (quantity - 0.3).abs() < 1e-12,
+            "the exact boundary sized {quantity}"
+        );
+        assert!((quantity / 0.1 - 3.0).abs() < 1e-12);
     }
 
     #[test]

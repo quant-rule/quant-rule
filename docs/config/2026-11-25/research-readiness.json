@@ -22,7 +22,7 @@
       "tier": "Fast",
       "boundary": "The repository proves the partition and version contract and the causality tests; it does not audit the operator's external source files.",
       "recorded_on": "2026-11-25",
-      "notes": "2023 is excluded from every partition; portfolio_holdout is 2025 with five instruments. The pre-reset data-change record remains in Git history."
+      "notes": "2023 belongs only to model_confirmation; portfolio_holdout is 2025 with five instruments. The pre-reset data-change record remains in Git history."
     },
     {
       "id": "RR-02",

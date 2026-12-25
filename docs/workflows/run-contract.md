@@ -279,7 +279,7 @@ the reset tombstone `RESET-2026-12-12` records their retirement. Strategy and
 portfolio have no accepted baseline. The committed registry remains
 the human-owned source of truth and the append-only evidence rows mirror it;
 when they disagree, the committed registry wins and the row is corrected by a
-new decision, never by a rewrite. Migrations `0044` and `0046` seed `MODEL-2026-12-15-01` and its revalidated successor `MODEL-2026-12-24-01` for the `default` profile, so the fresh ledger lists five rows.
+new decision, never by a rewrite. Migrations `0044`, `0046`, and `0047` seed `MODEL-2026-12-15-01`, `MODEL-2026-12-24-01`, and `MODEL-2026-12-25-01` for the `default` profile, so the fresh ledger lists six rows.
 The evidence service appends a baseline row only on an explicit human acceptance; a
 duplicate id is refused, and an existing row is never updated or deleted.
 

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { installFixture } from "./fixtures";
+import { openScreen } from "./navigation";
 
 const TOKEN = "qr_browser_token_0123456789abcdef";
 
@@ -98,4 +99,52 @@ test("a wrong token stays token required without echoing the value", async ({
   await expect(page.locator(".notice.error")).toContainText("auth.unauthorized");
   await expect(page.locator(".notice.error")).not.toContainText("wrong-token");
   expect(await page.locator("body").innerText()).not.toContain("wrong-token");
+});
+
+test("a later 401 clears the rejected token and shows token required", async ({
+  page,
+}) => {
+  await installFixture(page, { token: TOKEN });
+  await page.goto("/#/connection");
+  await enterToken(page, TOKEN);
+  await expect(page.getByText("connected", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("quantrule.token"))).toBe(
+    TOKEN,
+  );
+
+  // Rotate the gateway credential: every gated call now answers 401.
+  await page.route("**/api/v1/catalog/datasets", (route) =>
+    route.fulfill({
+      status: 401,
+      headers: { "www-authenticate": "Bearer" },
+      json: {
+        v: "quantrule.api/v1",
+        error: {
+          code: "auth.unauthorized",
+          message: "the bearer token is absent or does not match",
+        },
+      },
+    }),
+  );
+  await openScreen(page, "Datasets");
+
+  const masthead = page.getByTestId("masthead-gateway");
+  await expect(masthead).toContainText("token required");
+  await expect(masthead).toHaveAttribute(
+    "data-value",
+    JSON.stringify("token required"),
+  );
+  expect(await page.evaluate(() => localStorage.getItem("quantrule.token"))).toBeNull();
+
+  await page.getByTestId("gateway-status").click();
+  const badge = page.getByTestId("connection-state");
+  await expect(badge).toContainText("token required");
+  await expect(badge).toHaveAttribute(
+    "data-value",
+    JSON.stringify("unauthorized"),
+  );
+  await expect(page.getByLabel("Gateway bearer token")).toHaveAttribute(
+    "placeholder",
+    "Bearer token",
+  );
 });

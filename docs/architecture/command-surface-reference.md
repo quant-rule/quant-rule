@@ -55,13 +55,12 @@ full pipeline, and inspection is read-only.
 | 3 | Strategy Engine | `run submit` |
 | 4 | Execution Engine | `run submit` |
 | 5 | Portfolio Engine | `run submit` |
-| 6 | Qualification Engine | the run's evidence artifact set |
-| 7 | Analytics Engine | the run's result artifact set |
 | — | Backtest orchestration | `run submit`, `run status`, `run fetch` |
 
 The stage names are fixed. Model "predictions" are measurements; strategy
-"edge" is a research verdict about decisions, not an engine output;
-qualification "verdict" is evidence status, not acceptance.
+"edge" is a research verdict about decisions, not an engine output. Descriptive
+evaluation is the on-demand `/runs/{id}/analysis` read model and deterministic
+report is `/runs/{id}/report`; neither is a run stage.
 
 ## 4. Output and identity rule
 
@@ -106,25 +105,17 @@ It fails when a command is missing from any surface, when a row names a command
 the contract does not have, when a tutorial invokes an unimplemented command, or
 when a generated artifact is stale.
 
-## 6. Qualification Engine boundary
+## 6. Evidence acceptance boundary
 
-The Qualification Engine is stage 6. It answers one question: **does the
-evidence satisfy the human-owned acceptance criteria?** It does not answer
-whether the strategy is profitable in general, and it does not accept the
-strategy.
+The qualification and analytics run stages were retired; no current run writes
+a qualification or analytics artifact.
 
 - The **human owns** the account objective, risk envelope, universe, thresholds,
   partitions, costs, and pass/fail rules. They are recorded before the run.
-- The engine **evaluates** the evidence bundle and emits a verdict of `pass`,
-  `fail`, or `insufficient evidence`, with reasons and evidence references.
-- The engine **never** declares an edge, chooses a threshold after seeing the
-  result, drops a failing criterion, or writes the human's acceptance.
 - The **human makes the final acceptance decision** in a separate record. A
-  `pass` may still be rejected for residual risk; a `fail` cannot be accepted as
-  an edge.
-
-The criteria contract is in
-[`docs/config/2026-11-06/qualification-criteria.md`](../config/2026-11-06/qualification-criteria.md).
+  passing backtest may still be rejected for residual risk and is never an edge.
+- The retired criteria contract is retained as a historical record in
+  [`docs/config/2026-11-06/qualification-criteria.md`](../config/2026-11-06/qualification-criteria.md).
 
 ## 7. Adding a command
 
@@ -164,4 +155,6 @@ contract change reserved to the human.
 `backtest run`, `qualify`, `analytics evaluate`, `run check`, and `memory` are
 removed from the shell. Their capability moves into the run and into read-only
 inspection. Direct local data ingestion and local stage execution are gone; the shell has
-no engine dependency. The retirement is recorded by `DIST-018`.
+no engine dependency. The retirement is recorded by `DIST-018`. The retired
+qualification and analytics run stages are also removed; descriptive evaluation
+is read on demand from `/runs/{id}/analysis` and `/runs/{id}/report`.
