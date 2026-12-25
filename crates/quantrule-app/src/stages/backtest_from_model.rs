@@ -201,9 +201,8 @@ pub fn run_resolved(
                     model_dir.join("provenance.json").display()
                 ))
             })?;
-            // Qualification reads the model result from the run bundle. A
-            // promoted run otherwise carries only the reference provenance, so
-            // copy the one flat result document the qualification reader needs.
+            // Keep the model result beside the reference provenance when the
+            // promoted artifact publishes one, matching a copied model bundle.
             let result = model.join("result.json");
             if result.is_file() {
                 std::fs::copy(&result, model_dir.join("result.json")).map_err(|error| {

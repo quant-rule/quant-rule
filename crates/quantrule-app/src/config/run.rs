@@ -134,8 +134,8 @@ impl RunConfig {
     pub fn load_v5_references(
         path: &Path,
     ) -> Result<(String, Vec<RunArtifactReference>), ConfigError> {
+        let (run, paths) = load_v5_structural(path)?;
         let run_name = file_name(path);
-        let run = parse(&load_document(path, run_name)?, run_name)?;
         let Some(v5) = &run.v5 else {
             return Err(ConfigError::schema(
                 run_name,
@@ -144,24 +144,6 @@ impl RunConfig {
                 &run.schema,
             ));
         };
-        let base = path.parent().unwrap_or_else(|| Path::new("."));
-        let paths = ConfigPaths {
-            run: path.to_path_buf(),
-            data: referenced_path(base, &run.data, run_name, "$.data")?,
-            model: referenced_path(base, &run.model, run_name, "$.model")?,
-            execution: None,
-            portfolio: None,
-            strategy: None,
-        };
-        let _data = data::parse(
-            &load_document(&paths.data, display(&run.data))?,
-            display(&run.data),
-            paths.data.parent().unwrap_or(base),
-        )?;
-        let _model = model::parse(
-            &load_document(&paths.model, display(&run.model))?,
-            display(&run.model),
-        )?;
         let references = v5.references();
         let config_hash = fingerprint_v5(&paths, &references)?;
         let artifacts = references
@@ -324,66 +306,25 @@ impl RunConfig {
     }
 
     pub(super) fn validate_identities(&self) -> Result<(), ConfigError> {
-        // A current run must name its model edition. `none`/`unknown` are
-        // legacy-row sentinels, not identities; a current config may not
-        // produce one.
-        if self.model_id.is_none() {
-            return Err(ConfigError::missing_field(
-                file_name(&self.paths.run),
-                "$.model_id",
-            ));
-        }
-        let selects_elpm = self
-            .model_id
-            .as_deref()
-            .into_iter()
-            .chain(self.model_ids.iter().map(String::as_str))
-            .any(|model| {
-                Identity::parse(model).is_ok_and(|identity| {
-                    identity.kind() == IdentityKind::Model
-                        && identity.line() == "liquidation-pressure"
-                })
+        let strategy_models = self
+            .strategy
+            .as_ref()
+            .filter(|strategy| !strategy.model_selection().is_empty())
+            .map(|strategy| {
+                let mut models = strategy.model_selection().to_vec();
+                models.sort();
+                models
             });
-        if selects_elpm && self.model.elpm().is_none() {
-            return Err(ConfigError::missing_field(
-                file_name(&self.paths.model),
-                "$.elpm",
-            ));
-        }
-        super::selection::validate_model_selection(self)?;
-        for (field, value, kind) in [
-            ("model_id", self.model_id.as_deref(), IdentityKind::Model),
-            (
-                "execution_id",
-                self.execution_id.as_deref(),
-                IdentityKind::Execution,
-            ),
-            (
-                "portfolio_id",
-                self.portfolio_id.as_deref(),
-                IdentityKind::Portfolio,
-            ),
-        ] {
-            if let Some(identity) = value {
-                let parsed = Identity::parse(identity).map_err(|error| {
-                    ConfigError::range(
-                        file_name(&self.paths.run),
-                        &format!("$.{field}"),
-                        &format!("{}:{}", kind, error.reason()),
-                        identity,
-                    )
-                })?;
-                if parsed.kind() != kind {
-                    return Err(ConfigError::range(
-                        file_name(&self.paths.run),
-                        &format!("$.{field}"),
-                        &format!("{kind}:<line>@<YYYY-MM-DD>"),
-                        identity,
-                    ));
-                }
-            }
-        }
-        Ok(())
+        validate_identity_fields(IdentityFields {
+            run_file: file_name(&self.paths.run),
+            model_file: file_name(&self.paths.model),
+            model_id: self.model_id.as_deref(),
+            model_ids: &self.model_ids,
+            execution_id: self.execution_id.as_deref(),
+            portfolio_id: self.portfolio_id.as_deref(),
+            model: &self.model,
+            strategy_models: strategy_models.as_deref(),
+        })
     }
 
     pub(super) fn validate_cross(&self) -> Result<(), ConfigError> {
@@ -399,29 +340,12 @@ impl RunConfig {
             "$.fill_timeframe"
         };
 
-        for timeframe in &self.data.available_timeframes {
-            if u64::from(timeframe.seconds()) > self.model.max_timeframe_secs() {
-                return Err(ConfigError::range(
-                    file_name(&self.paths.data),
-                    "$.available_timeframes",
-                    "timeframes at or below the model ceiling",
-                    timeframe.code(),
-                ));
-            }
-        }
-
-        for timeframe in Timeframe::ALL {
-            if self.model.is_overridden(timeframe)
-                && !self.data.available_timeframes.contains(&timeframe)
-            {
-                return Err(ConfigError::inconsistent(
-                    file_name(&self.paths.model),
-                    &format!("$.timeframes.{}", timeframe.code()),
-                    "a timeframe from the available data ladder",
-                    timeframe.code(),
-                ));
-            }
-        }
+        data::validate_ladder(
+            &self.data,
+            &self.model,
+            file_name(&self.paths.data),
+            file_name(&self.paths.model),
+        )?;
 
         if let Some(strategy) = &self.strategy {
             let strategy_file = self
@@ -499,24 +423,12 @@ impl RunConfig {
         }
 
         if let Some(ladder) = &self.model_ladder {
-            for timeframe in ladder {
-                if !self.data.available_timeframes.contains(timeframe) {
-                    return Err(ConfigError::inconsistent(
-                        run_file,
-                        "$.model_timeframes",
-                        "timeframes from the available data ladder",
-                        timeframe.code(),
-                    ));
-                }
-            }
-            if !ladder.contains(&self.execution.fill_timeframe) {
-                return Err(ConfigError::inconsistent(
-                    run_file,
-                    "$.model_timeframes",
-                    "a ladder that contains the execution fill timeframe",
-                    self.execution.fill_timeframe.code(),
-                ));
-            }
+            data::validate_model_ladder(
+                run_file,
+                &self.data,
+                ladder,
+                Some(self.execution.fill_timeframe),
+            )?;
         }
 
         if !self
@@ -533,6 +445,151 @@ impl RunConfig {
         }
         Ok(())
     }
+}
+
+/// Loads the v5 structural files and applies every pack-independent check.
+///
+/// The catalog and the structural loader have no pack bodies, so they share
+/// this validator with the full loader for the identity and ladder rules that
+/// depend only on `run.json`, `data.json`, and `model.json`.
+fn load_v5_structural(path: &Path) -> Result<(RunFile, ConfigPaths), ConfigError> {
+    let run_name = file_name(path);
+    let run = parse(&load_document(path, run_name)?, run_name)?;
+    if run.v5.is_none() {
+        return Err(ConfigError::schema(
+            run_name,
+            "$.schema",
+            RUN_SCHEMA_V5,
+            &run.schema,
+        ));
+    }
+    let base = path.parent().unwrap_or_else(|| Path::new("."));
+    let paths = ConfigPaths {
+        run: path.to_path_buf(),
+        data: referenced_path(base, &run.data, run_name, "$.data")?,
+        model: referenced_path(base, &run.model, run_name, "$.model")?,
+        execution: None,
+        portfolio: None,
+        strategy: None,
+    };
+    let data_name = display(&run.data);
+    let model_name = display(&run.model);
+    let data = data::parse(
+        &load_document(&paths.data, data_name)?,
+        data_name,
+        paths.data.parent().unwrap_or(base),
+    )?;
+    let model = model::parse(&load_document(&paths.model, model_name)?, model_name)?;
+    validate_pack_independent(run_name, model_name, data_name, &run, &data, &model)?;
+    Ok((run, paths))
+}
+
+/// Cross-checks a v5 run's structural files without resolving its packs.
+///
+/// # Errors
+///
+/// Returns [`ConfigError`] when the run file is not v5, a referenced data or
+/// model file is missing, unreadable, or invalid, or when the identity or
+/// data/model/timeframe rules the full loader enforces disagree.
+pub(super) fn validate_v5_structure(path: &Path) -> Result<(), ConfigError> {
+    load_v5_structural(path).map(|_| ())
+}
+
+/// Apply the identity and ladder cross-checks shared by both loaders.
+fn validate_pack_independent(
+    run_name: &str,
+    model_name: &str,
+    data_name: &str,
+    run: &RunFile,
+    data: &DataConfig,
+    model: &MarketStateConfig,
+) -> Result<(), ConfigError> {
+    let model_ids = run.models.as_deref().unwrap_or(&[]);
+    validate_identity_fields(IdentityFields {
+        run_file: run_name,
+        model_file: model_name,
+        model_id: run.model_id.as_deref(),
+        model_ids,
+        execution_id: run.execution_id.as_deref(),
+        portfolio_id: run.portfolio_id.as_deref(),
+        model,
+        strategy_models: None,
+    })?;
+    data::validate_ladder(data, model, data_name, model_name)?;
+    if let Some(ladder) = run.model_timeframes.as_deref() {
+        // The execution fill timeframe lives in the execution pack, which the
+        // structural path does not resolve; the full loader checks it later.
+        data::validate_model_ladder(run_name, data, ladder, None)?;
+    }
+    Ok(())
+}
+
+/// Identity rules shared by the full loader and the v5 structural loader.
+struct IdentityFields<'a> {
+    run_file: &'a str,
+    model_file: &'a str,
+    model_id: Option<&'a str>,
+    model_ids: &'a [String],
+    execution_id: Option<&'a str>,
+    portfolio_id: Option<&'a str>,
+    model: &'a MarketStateConfig,
+    strategy_models: Option<&'a [String]>,
+}
+
+fn validate_identity_fields(fields: IdentityFields<'_>) -> Result<(), ConfigError> {
+    let IdentityFields {
+        run_file,
+        model_file,
+        model_id,
+        model_ids,
+        execution_id,
+        portfolio_id,
+        model,
+        strategy_models,
+    } = fields;
+    // A current run must name its model edition. `none`/`unknown` are
+    // legacy-row sentinels, not identities; a current config may not
+    // produce one.
+    if model_id.is_none() {
+        return Err(ConfigError::missing_field(run_file, "$.model_id"));
+    }
+    let selects_elpm = model_id
+        .into_iter()
+        .chain(model_ids.iter().map(String::as_str))
+        .any(|model| {
+            Identity::parse(model).is_ok_and(|identity| {
+                identity.kind() == IdentityKind::Model && identity.line() == "liquidation-pressure"
+            })
+        });
+    if selects_elpm && model.elpm().is_none() {
+        return Err(ConfigError::missing_field(model_file, "$.elpm"));
+    }
+    super::selection::validate_selection_fields(run_file, model_id, model_ids, strategy_models)?;
+    for (field, value, kind) in [
+        ("model_id", model_id, IdentityKind::Model),
+        ("execution_id", execution_id, IdentityKind::Execution),
+        ("portfolio_id", portfolio_id, IdentityKind::Portfolio),
+    ] {
+        if let Some(identity) = value {
+            let parsed = Identity::parse(identity).map_err(|error| {
+                ConfigError::range(
+                    run_file,
+                    &format!("$.{field}"),
+                    &format!("{}:{}", kind, error.reason()),
+                    identity,
+                )
+            })?;
+            if parsed.kind() != kind {
+                return Err(ConfigError::range(
+                    run_file,
+                    &format!("$.{field}"),
+                    &format!("{kind}:<line>@<YYYY-MM-DD>"),
+                    identity,
+                ));
+            }
+        }
+    }
+    Ok(())
 }
 
 /// The parsed `run.json`, before its referenced files are read.

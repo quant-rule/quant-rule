@@ -135,6 +135,14 @@ async fn main() -> Result<(), RuntimeError> {
         }
         None => Arc::new(quantrule_evidence_service::history_gate::MemoryHistoryGate::default()),
     };
+    let object_locks: Arc<dyn quantrule_evidence_service::object_locks::ObjectLocks> = match pool
+        .as_ref()
+    {
+        Some(pool) => {
+            Arc::new(quantrule_evidence_service::object_locks::PgObjectLocks::new(pool.clone()))
+        }
+        None => Arc::new(quantrule_evidence_service::object_locks::MemoryObjectLocks::default()),
+    };
     let hypotheses: Option<HypothesisHandle> = pool
         .as_ref()
         .map(|pool| Arc::new(PgHypothesisStore::new(pool.clone())) as Arc<dyn HypothesisStore>);
@@ -197,6 +205,7 @@ async fn main() -> Result<(), RuntimeError> {
             data: Some(data),
             stage_gate: Some(stage_gate),
             history_gate: Some(history_gate),
+            object_locks: Some(object_locks),
         },
     ));
 

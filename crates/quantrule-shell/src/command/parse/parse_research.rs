@@ -270,7 +270,7 @@ fn parse_tier(value: &str, usage: &str) -> Result<ImprovementTier, ParseError> {
 fn parse_partition(value: &str, usage: &str) -> Result<ImprovementPartition, ParseError> {
     ImprovementPartition::parse(value).ok_or_else(|| {
         ParseError::Usage(format!(
-            "--partition expects model_dev, model_validation, strategy_dev, strategy_validation, portfolio_dev, or portfolio_holdout\n{usage}"
+            "--partition expects model_dev, model_validation, model_confirmation, strategy_dev, strategy_validation, portfolio_dev, or portfolio_holdout\n{usage}"
         ))
     })
 }

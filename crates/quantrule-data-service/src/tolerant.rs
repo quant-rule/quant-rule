@@ -448,4 +448,67 @@ not-a-date,100,101,99,100.5,10\n\
         assert_eq!(tolerant.quality.skipped.len(), MAX_SKIPPED_DETAIL);
         assert_eq!(tolerant.quality.skipped[0].reason, "field_count");
     }
+
+    #[test]
+    fn every_emitted_reason_code_is_declared_in_the_client_contract() {
+        use std::collections::BTreeSet;
+
+        const CONTRACT: &str = include_str!("../../../contracts/client-surface.json");
+        let contract: serde_json::Value =
+            serde_json::from_str(CONTRACT).expect("the client contract is JSON");
+        let declared: BTreeSet<String> = contract["views"]["SkippedRow"]["fields"]
+            .as_array()
+            .expect("SkippedRow fields")
+            .iter()
+            .find(|field| field["name"] == "reason")
+            .expect("SkippedRow.reason")["values"]
+            .as_array()
+            .expect("SkippedRow.reason values")
+            .iter()
+            .map(|value| value.as_str().expect("a reason string").to_owned())
+            .collect();
+
+        let mut emitted = BTreeSet::new();
+        let mut collect = |tolerant: TolerantIngested| {
+            emitted.extend(tolerant.quality.skipped.into_iter().map(|row| row.reason));
+        };
+
+        collect(ingest_tolerant("main.csv", fixture().as_bytes()).expect("main"));
+        let header_and_shape = "date,open,high,low,close,volume\n\
+2024-01-01 00:00:00+00:00,100,101,99,100.5,10\n\
+null,100,101,99,100.5,10\n\
+2024-01-01 00:01:00+00:00,100,101,99,100.5,10\n\
+2024-01-01 00:02:00+00:00,100,101,99,100.5,10,extra\n\
+2024-01-01 00:03:00+00:00,100,101,99,100.5,10\n";
+        collect(ingest_tolerant("shape.csv", header_and_shape.as_bytes()).expect("shape"));
+        let candle_reasons = "date,open,high,low,close,volume\n\
+not-a-date,100,101,99,100.5,10\n\
+2024-01-01 00:00:00+00:00,abc,101,99,100.5,10\n\
+2024-01-01 00:01:00+00:00,100,90,95,99,10\n\
+2024-01-01 00:02:00+00:00,100,101,99,100.5,-1\n\
+2024-01-01 00:03:00+00:00,0,0,0,0,10\n\
+2024-01-01 00:04:00+00:00,100,101,99,100.5,10\n";
+        collect(ingest_tolerant("reasons.csv", candle_reasons.as_bytes()).expect("reasons"));
+        collect(
+            ingest_tolerant_reader_with_limit(
+                "capped.csv",
+                std::io::Cursor::new(
+                    b"2024-01-01 00:00:00+00:00,100,101,99,100.5,10\n\
+                      2024-01-01 00:01:00+00:00,100,101,99,100.5,10\n"
+                        .as_slice(),
+                ),
+                1,
+            )
+            .expect("row limit"),
+        );
+        let mut long = vec![b'9'; MAX_LINE_BYTES + 10];
+        long.push(b'\n');
+        long.extend_from_slice(
+            b"2024-01-01 00:00:00+00:00,100,101,99,100.5,10\n\
+              2024-01-01 00:01:00+00:00,100,101,99,100.5,10\n",
+        );
+        collect(ingest_tolerant("long.csv", &long).expect("long line"));
+
+        assert_eq!(emitted, declared);
+    }
 }

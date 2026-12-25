@@ -28,7 +28,7 @@
   import { auth, clear as clearAuth, loadSession, loadStatus, logout } from "./lib/auth.svelte";
   import { onUnauthorized, setToken } from "./lib/api";
   import { clearProfileScope } from "./lib/profileScope.svelte";
-  import { connection, initialise } from "./lib/connection.svelte";
+  import { connection, initialise, invalidateToken } from "./lib/connection.svelte";
   import { blocksData } from "./lib/connection";
   import { fetchOverview, type OverviewCounts } from "./lib/overview";
   import { guideFor } from "./lib/docs";
@@ -252,7 +252,7 @@
     window.addEventListener("resize", revealActive);
     onUnauthorized(() => {
       clearAuth();
-      clearProfileScope();
+      invalidateToken();
     });
     void (async () => {
       await initialise();

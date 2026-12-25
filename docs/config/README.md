@@ -47,8 +47,8 @@ document states which schema and run version it applies to.
 | Confirmation partition allocation | Approved allocation contract (D6); two-level confirmation partitions (`model_confirmation` 2023 and `strategy_validation` 2024), common panel boundaries, horizon-based purge and embargo; no confirmation data opened | `docs/config/2026-12-17/partition-allocation.md` |
 | RVOL characterization tooling | Current; protocol validation, exact metrics, block/cluster inference, 100,000-draw controls, preflight/power gates, prepared-observation CLI, bundle extraction | `docs/config/2026-12-16/inference-evidence-tooling.md` |
 | RVOL characterization protocol proposal | Amended protocol approved 2026-12-16; development run closed `no_edge` on human review with 12 claims retired and 14 underpowered claims pending; candidate edition `model:price-core@2026-12-16` | `docs/config/2026-12-16/rvol-characterization-protocol.md` |
-| Qualification criteria | Current; human-owned criteria, verdict semantics, and human acceptance | `docs/config/2026-11-06/qualification-criteria.md` |
-| Analytics benchmarks | Current; buy-and-hold and matched random-timing evaluation output | `docs/config/2026-11-09/analytics-benchmarks.md` |
+| Qualification criteria | Historical; the qualification stage was retired and no current run writes a qualification artifact | `docs/config/2026-11-06/qualification-criteria.md` |
+| Analytics benchmarks | Historical; the analytics stage was retired and current derived analysis is read on demand from `/runs/{id}/analysis` | `docs/config/2026-11-09/analytics-benchmarks.md` |
 | Trade context | Historical; the Python exporter was retired by DIST-105, with the artifact and mark schemas retained as a record | `docs/config/2026-11-09/trade-context.md` |
 | Strategy position excursions | Current; entry price/ATR, unrealized, MFE/MAE, giveback exit | `docs/config/2026-11-10/strategy-position-excursions.md` |
 | Improvement run contract | Current; `quantrule.improvement-run/v3` is current, v2 is historical | `docs/workflows/run-contract.md` |
@@ -59,5 +59,5 @@ and must not carry a `strategy` field. `quantrule.run/v5` is additive: it names
 the strategy pack, portfolio policy, execution-simulation pack, and the optional
 model and signal artifacts by content hash. A v5 config is loaded through a
 reference resolver backed by the persistent pack registry; v3 and v4 keep their
-existing loaders and config hashes. `analytics` is still rejected; the
-qualification criteria remain explicit command arguments.
+existing loaders and config hashes. `analytics` is still rejected; the retired
+qualification criteria document is historical.

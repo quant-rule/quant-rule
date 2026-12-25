@@ -3,9 +3,9 @@
 - Date: 2026-12-14 (UTC)
 - Updated: 2026-12-16 for immutable claim identities and append-only history
 - Status: Current; approved 2026-12-14
-- Model: `model:price-core@2026-12-24`
-- Registry at model freeze: `2026-12-24.1`; validation schema `quantrule.validation/v3` since 2026-12-16
-- Contract: [`price-core.md`](../2026-12-24/price-core.md)
+- Model: `model:price-core@2026-12-25`
+- Registry at model freeze: `2026-12-25.1`; validation schema `quantrule.validation/v3` since 2026-12-16
+- Contract: [`price-core.md`](../2026-12-25/price-core.md)
 - Decision: [`typed-model-claims.md`](../../adr/2026-12-14/typed-model-claims.md)
 - Claim type: model contract; no strategy, EV, or edge claim
 
@@ -219,7 +219,7 @@ a new premise and a new pre-registration.
 
 ## 8. Related documents
 
-- [`price-core.md`](../2026-12-24/price-core.md)
+- [`price-core.md`](../2026-12-25/price-core.md)
 - [`decision-layers.md`](../../architecture/decision-layers.md)
 - [`registry README`](../../registry/README.md)
 - [`model-research.md`](../../workflows/model-research.md)

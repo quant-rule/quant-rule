@@ -5,7 +5,6 @@
 //! file that names the source. The available ladder is configurable in v3; the
 //! the model run selects its ladder from this set.
 
-use std::io;
 use std::path::{Path, PathBuf};
 
 use quantrule_data::{EXTENDED_SERIES, Timeframe, TimestampConvention};
@@ -311,47 +310,23 @@ fn optional_metadata(
     }
 }
 
-/// Cross-check a v5 run's data and model files without resolving its packs.
+/// Cross-check a v5 run's structural files without resolving its packs.
 ///
 /// The config catalog's structural v5 fallback has no pack bodies, so it cannot
-/// run the full loader. It can still apply the part of the loader's cross
-/// validation that needs only the data and model files: every available
-/// timeframe is at or below the model ceiling, and every model override names
-/// an available timeframe. Without this check a v5 config that a real run
-/// would reject can still be catalogued as valid.
+/// run the full loader. It shares the loader's pack-independent identity and
+/// ladder validation: model identity, model selection, data/model timeframe
+/// ceiling and overrides, and `model_timeframes` membership in the data ladder.
 ///
 /// # Errors
 ///
-/// Returns [`ConfigError`] when the run file, the data file, or the model file
-/// is missing, unreadable, invalid, or when the two disagree.
+/// Returns [`ConfigError`] when the run file is not v5, the data file or model
+/// file is missing, unreadable, or invalid, or when they disagree.
 pub fn validate_v5_data_model(path: &Path) -> Result<(), ConfigError> {
-    let run_name = file_name(path);
-    let run = load_document(path, run_name)?;
-    let object = read::object(run_name, ROOT, &run)?;
-    let data_name = read::non_empty_string(
-        run_name,
-        "$.data",
-        read::field(run_name, ROOT, object, "data")?,
-    )?
-    .to_owned();
-    let model_name = read::non_empty_string(
-        run_name,
-        "$.model",
-        read::field(run_name, ROOT, object, "model")?,
-    )?
-    .to_owned();
-    let base = path.parent().unwrap_or_else(|| Path::new("."));
-    let data_path = referenced_path(base, &data_name, "$.data", run_name)?;
-    let model_path = referenced_path(base, &model_name, "$.model", run_name)?;
-    let data_value = load_document(&data_path, &data_name)?;
-    let model_value = load_document(&model_path, &model_name)?;
-    let data = parse(&data_value, &data_name, data_path.parent().unwrap_or(base))?;
-    let model = super::model::parse(&model_value, &model_name)?;
-    validate_ladder(&data, &model, &data_name, &model_name)
+    super::run::validate_v5_structure(path)
 }
 
 /// The data/model cross rules both the loader and the v5 fallback apply.
-fn validate_ladder(
+pub(super) fn validate_ladder(
     data: &DataConfig,
     model: &MarketStateConfig,
     data_file: &str,
@@ -380,45 +355,34 @@ fn validate_ladder(
     Ok(())
 }
 
-/// Resolve one config reference inside the run file's directory.
-fn referenced_path(
-    base: &Path,
-    name: &str,
-    field: &str,
-    run_name: &str,
-) -> Result<PathBuf, ConfigError> {
-    let path = Path::new(name);
-    if path.is_absolute()
-        || path.components().any(|component| {
-            !matches!(
-                component,
-                std::path::Component::Normal(_) | std::path::Component::CurDir
-            )
-        })
+/// The model-ladder cross rules both loaders apply.
+pub(super) fn validate_model_ladder(
+    run_file: &str,
+    data: &DataConfig,
+    ladder: &[Timeframe],
+    execution_fill: Option<Timeframe>,
+) -> Result<(), ConfigError> {
+    for timeframe in ladder {
+        if !data.available_timeframes.contains(timeframe) {
+            return Err(ConfigError::inconsistent(
+                run_file,
+                "$.model_timeframes",
+                "timeframes from the available data ladder",
+                timeframe.code(),
+            ));
+        }
+    }
+    if let Some(fill_timeframe) = execution_fill
+        && !ladder.contains(&fill_timeframe)
     {
-        return Err(ConfigError::range(
-            run_name,
-            field,
-            "a relative path inside the config directory",
-            name,
+        return Err(ConfigError::inconsistent(
+            run_file,
+            "$.model_timeframes",
+            "a ladder that contains the execution fill timeframe",
+            fill_timeframe.code(),
         ));
     }
-    Ok(base.join(path))
-}
-
-fn load_document(path: &Path, file: &str) -> Result<Value, ConfigError> {
-    let text = std::fs::read_to_string(path).map_err(|error| match error.kind() {
-        io::ErrorKind::NotFound => ConfigError::missing_file(file),
-        _ => ConfigError::unreadable_file(file),
-    })?;
-    serde_json::from_str(&text).map_err(|error| ConfigError::invalid_json(file, &error.to_string()))
-}
-
-/// The file's own name, for an error message that never prints its path.
-fn file_name(path: &Path) -> &str {
-    path.file_name()
-        .and_then(|name| name.to_str())
-        .unwrap_or("run.json")
+    Ok(())
 }
 
 /// Parses the optional session calendar. An absent value is 24×7.

@@ -222,6 +222,16 @@ fn parse_timeframe_rejects_bad_codes() {
     assert_eq!(parse_timeframe("1h", "$").expect("1h"), 3_600);
     assert!(parse_timeframe("4x", "$").is_err());
     assert!(parse_timeframe("0m", "$").is_err());
+    assert!(parse_timeframe("999999999999999999h", "$").is_err());
+    assert!(parse_timeframe("9223372036854775807m", "$").is_err());
+    assert!(parse_timeframe("é", "$").is_err());
+}
+
+#[test]
+fn parse_date_text_rejects_non_ascii_without_panicking() {
+    assert!(parse_date_text("2023-0é-1").is_none());
+    assert!(parse_date_text("2023-01-é").is_none());
+    assert!(parse_date_text("2023-01-01").is_some());
 }
 
 #[test]

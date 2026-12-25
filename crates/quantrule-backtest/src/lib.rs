@@ -22,6 +22,6 @@ pub mod benchmark;
 pub mod execution;
 pub mod intent;
 pub mod portfolio;
-mod quantity;
+pub mod quantity;
 pub mod side;
 pub mod strategy;

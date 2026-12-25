@@ -12,12 +12,13 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 
-use super::{feasibility, model_prediction, store};
+use super::{feasibility, model_prediction, store, validation};
 use crate::research::eval;
 use crate::research::stats::inverse_normal_cdf;
+use effect::effect_for;
 use interaction::evaluate_interaction;
 use metadata::{dependence_summary, insert_random_metadata};
-use outcomes::{READING_METRICS, outcome_for};
+use outcomes::{READING_METRICS, SplitOutcome, split_outcome_for};
 use stats::{
     Effect, cluster_count, contrast_se, mean, non_event_random_summary, quintile_monotonicity,
     random_summary, risk_lcbs, spearman, top_bottom_ratio,
@@ -254,6 +255,11 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
     if primary_cells == 0 {
         return Err("--primary-cells must be positive".to_owned());
     }
+    validation::finite_non_negative(cost_bps, "--cost-bps")?;
+    validation::draws(random_draws, "--random-draws")?;
+    validation::draws(shuffle_draws, "--shuffle-draws")?;
+    let corrected_alpha = 0.05 / primary_cells as f64;
+    validation::control_resolution(corrected_alpha, random_draws, shuffle_draws)?;
     Ok(Args {
         bundles,
         claim_id,
@@ -279,18 +285,57 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
     let flat = claim_loader::load_claim_value(&document, &args.claim_id)?;
     let claim = &flat;
     let text = |field: &str| claim.get(field).and_then(Value::as_str).map(str::to_owned);
-    let number = |field: &str| claim.get(field).and_then(Value::as_f64);
+    let number = |field: &str| -> Result<Option<f64>, String> {
+        match claim.get(field) {
+            None => Ok(None),
+            Some(value) => value
+                .as_f64()
+                .map(Some)
+                .ok_or_else(|| format!("claim {} {field} must be a number", args.claim_id)),
+        }
+    };
     let claim_type = text("claim_type").unwrap_or_default();
-    let horizon = claim
-        .get("horizon_bars")
-        .and_then(Value::as_f64)
-        .unwrap_or(0.0);
-    if claim_type != "legacy" && claim_type != "diagnostic" && horizon <= 0.0 {
-        return Err(format!(
-            "claim {} has no positive horizon_bars",
-            args.claim_id
-        ));
-    }
+    let horizon = match claim.get("horizon_bars") {
+        Some(value) => {
+            let raw = value.as_f64().ok_or_else(|| {
+                format!(
+                    "claim {} horizon_bars must be a positive integer",
+                    args.claim_id
+                )
+            })?;
+            if claim_type == "legacy" || claim_type == "diagnostic" {
+                if raw.is_finite() && raw > 0.0 && raw.fract() == 0.0 && raw <= i64::MAX as f64 {
+                    raw as i64
+                } else {
+                    0
+                }
+            } else {
+                validation::horizon_from_f64(raw, &format!("claim {} horizon_bars", args.claim_id))?
+            }
+        }
+        None if claim_type == "legacy" || claim_type == "diagnostic" => 0,
+        None => {
+            return Err(format!(
+                "claim {} has no positive horizon_bars",
+                args.claim_id
+            ));
+        }
+    };
+    let target_atr = number("target_atr")?
+        .map(|value| {
+            validation::finite_positive(value, &format!("claim {} target_atr", args.claim_id))
+        })
+        .transpose()?;
+    let stop_atr = number("stop_atr")?
+        .map(|value| {
+            validation::finite_positive(value, &format!("claim {} stop_atr", args.claim_id))
+        })
+        .transpose()?;
+    let min_effect = number("min_effect")?
+        .map(|value| {
+            validation::finite_non_negative(value, &format!("claim {} min_effect", args.claim_id))
+        })
+        .transpose()?;
     let state_column = match claim.get("state_column") {
         None => None,
         Some(value) => Some(
@@ -341,7 +386,7 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
     let state_min = match claim.get("state_min") {
         None => None,
         Some(_) => Some(
-            number("state_min")
+            number("state_min")?
                 .filter(|value| value.is_finite())
                 .ok_or_else(|| format!("claim {} state_min must be a number", args.claim_id))?,
         ),
@@ -349,7 +394,7 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
     let state_max = match claim.get("state_max") {
         None => None,
         Some(_) => Some(
-            number("state_max")
+            number("state_max")?
                 .filter(|value| value.is_finite())
                 .ok_or_else(|| format!("claim {} state_max must be a number", args.claim_id))?,
         ),
@@ -376,9 +421,9 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
         kind,
         claim_type,
         metric: text("metric").unwrap_or_default(),
-        horizon: horizon as i64,
-        target_atr: number("target_atr"),
-        stop_atr: number("stop_atr"),
+        horizon,
+        target_atr,
+        stop_atr,
         baseline: text("baseline"),
         source_column: text("source_column"),
         target_claim: text("target_claim"),
@@ -387,7 +432,7 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
         state_values,
         state_min,
         state_max,
-        min_effect: number("min_effect"),
+        min_effect,
         calibration: claim.get("calibration").cloned(),
         expected_direction: text("expected_direction").unwrap_or_else(|| "increase".to_owned()),
     })
@@ -432,7 +477,7 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
             .enumerate()
             .map(|(index, row)| (row.bar, index))
             .collect();
-        let entries = if let Some(code) = event_code {
+        let (entries, purged) = if let Some(code) = event_code {
             event_entries(
                 bundle_index,
                 &EventQuery {
@@ -459,7 +504,7 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
                 split_end,
             )?
         };
-        let all_entries = all_bar_entries(
+        let (all_entries, _) = all_bar_entries(
             bundle_index,
             &rows,
             claim.horizon,
@@ -472,6 +517,7 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
             instrument,
             entries,
             all_entries,
+            purged,
         });
     }
     let entries: Vec<Entry> = bundles
@@ -561,6 +607,7 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
         "primary_cells": args.primary_cells,
         "corrected_alpha": corrected_alpha,
         "n": entries.len(),
+        "purged": bundles.iter().map(|bundle| bundle.purged).sum::<usize>(),
         "clusters": cluster_count(&entries, claim.horizon),
         "replication": replication.positive_instruments,
         "min_instruments": args.min_instruments,
@@ -623,6 +670,7 @@ struct BundleData {
     instrument: String,
     entries: Vec<Entry>,
     all_entries: Vec<Entry>,
+    purged: usize,
 }
 
 fn indicator_entries(
@@ -633,11 +681,12 @@ fn indicator_entries(
     metric: &str,
     split_start: Option<i64>,
     split_end: Option<i64>,
-) -> Result<Vec<Entry>, String> {
+) -> Result<(Vec<Entry>, usize), String> {
     let Some(column) = &claim.source_column else {
-        return Ok(Vec::new());
+        return Ok((Vec::new(), 0));
     };
     let mut entries = Vec::new();
+    let mut purged = 0;
     for (index, row) in rows.iter().enumerate() {
         let Some(value) = row
             .values
@@ -647,20 +696,17 @@ fn indicator_entries(
         else {
             continue;
         };
-        let Some(outcome) = outcome_for(rows, index, horizon, metric)? else {
-            continue;
-        };
-        if !within_split(row.timestamp, split_start, split_end) {
-            continue;
+        match split_outcome_for(rows, index, horizon, metric, split_start, split_end)? {
+            SplitOutcome::Included(outcome) => entries.push(Entry {
+                bundle,
+                bar: row.bar,
+                value,
+                outcome,
+            }),
+            SplitOutcome::Purged => purged += 1,
         }
-        entries.push(Entry {
-            bundle,
-            bar: row.bar,
-            value,
-            outcome,
-        });
     }
-    Ok(entries)
+    Ok((entries, purged))
 }
 
 fn all_bar_entries(
@@ -670,23 +716,21 @@ fn all_bar_entries(
     metric: &str,
     split_start: Option<i64>,
     split_end: Option<i64>,
-) -> Result<Vec<Entry>, String> {
+) -> Result<(Vec<Entry>, usize), String> {
     let mut entries = Vec::new();
+    let mut purged = 0;
     for (index, row) in rows.iter().enumerate() {
-        let Some(outcome) = outcome_for(rows, index, horizon, metric)? else {
-            continue;
-        };
-        if !within_split(row.timestamp, split_start, split_end) {
-            continue;
+        match split_outcome_for(rows, index, horizon, metric, split_start, split_end)? {
+            SplitOutcome::Included(outcome) => entries.push(Entry {
+                bundle,
+                bar: row.bar,
+                value: 0.0,
+                outcome,
+            }),
+            SplitOutcome::Purged => purged += 1,
         }
-        entries.push(Entry {
-            bundle,
-            bar: row.bar,
-            value: 0.0,
-            outcome,
-        });
     }
-    Ok(entries)
+    Ok((entries, purged))
 }
 
 struct EventQuery<'a> {
@@ -702,7 +746,7 @@ struct EventQuery<'a> {
     state: Option<EventStateFilter<'a>>,
 }
 
-fn event_entries(bundle: usize, query: &EventQuery<'_>) -> Result<Vec<Entry>, String> {
+fn event_entries(bundle: usize, query: &EventQuery<'_>) -> Result<(Vec<Entry>, usize), String> {
     let (header, values) = read_csv(&query.path.join("events.csv"))?;
     let index = |name: &str| header.iter().position(|field| field == name);
     let (Some(event_code), Some(available), Some(direction), Some(tf)) = (
@@ -717,6 +761,7 @@ fn event_entries(bundle: usize, query: &EventQuery<'_>) -> Result<Vec<Entry>, St
         ));
     };
     let mut entries = Vec::new();
+    let mut purged = 0;
     for row in values {
         let Ok(event) = row
             .get(event_code)
@@ -752,22 +797,25 @@ fn event_entries(bundle: usize, query: &EventQuery<'_>) -> Result<Vec<Entry>, St
         {
             continue;
         }
-        let Some(outcome) = outcome_for(query.rows, index, query.horizon, query.metric)? else {
-            continue;
-        };
-        let timestamp = query.rows[index].timestamp;
-        if !within_split(timestamp, query.split_start, query.split_end) {
-            continue;
+        match split_outcome_for(
+            query.rows,
+            index,
+            query.horizon,
+            query.metric,
+            query.split_start,
+            query.split_end,
+        )? {
+            SplitOutcome::Included(outcome) => entries.push(Entry {
+                bundle,
+                bar: available,
+                value: direction as f64,
+                outcome,
+            }),
+            SplitOutcome::Purged => purged += 1,
         }
-        entries.push(Entry {
-            bundle,
-            bar: available,
-            value: direction as f64,
-            outcome,
-        });
     }
     entries.sort_by_key(|entry| entry.bar);
-    Ok(entries)
+    Ok((entries, purged))
 }
 
 fn event_state_matches(fields: &BTreeMap<String, String>, state: EventStateFilter<'_>) -> bool {
@@ -789,6 +837,7 @@ fn event_state_matches(fields: &BTreeMap<String, String>, state: EventStateFilte
         && state.max.is_none_or(|maximum| value <= maximum)
 }
 
+#[cfg(test)]
 fn within_split(timestamp: Option<i64>, start: Option<i64>, end: Option<i64>) -> bool {
     timestamp.is_some_and(|timestamp| {
         start.is_none_or(|start| timestamp >= start) && end.is_none_or(|end| timestamp <= end)
@@ -799,157 +848,6 @@ fn parse_split(value: Option<&str>, end: bool) -> Option<i64> {
     let value = value?;
     let days = feasibility::parse_date_text(value)?;
     Some(days * 86_400 + if end { 86_399 } else { 0 })
-}
-
-fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws: usize) -> Effect {
-    let coverage = (!all.is_empty()).then(|| entries.len() as f64 / all.len() as f64);
-    if claim.kind == "event" {
-        let conditional = mean(
-            &entries
-                .iter()
-                .map(|entry| entry.outcome)
-                .collect::<Vec<_>>(),
-        );
-        let baseline = mean(&all.iter().map(|entry| entry.outcome).collect::<Vec<_>>());
-        let value = conditional
-            .zip(baseline)
-            .map(|(conditional, baseline)| conditional - baseline);
-        let ratio = conditional
-            .zip(baseline)
-            .and_then(|(conditional, baseline)| {
-                (baseline.abs() > f64::EPSILON).then_some(conditional / baseline)
-            });
-        let random_summary = random_summary(
-            entries,
-            all,
-            claim.horizon,
-            seed,
-            draws,
-            claim.expected_direction == "decrease",
-        );
-        let mut event_counts: BTreeMap<(usize, i64), usize> = BTreeMap::new();
-        for entry in entries {
-            *event_counts.entry((entry.bundle, entry.bar)).or_insert(0) += 1;
-        }
-        let mut non_event = Vec::new();
-        for entry in all {
-            if let Some(count) = event_counts.get_mut(&(entry.bundle, entry.bar))
-                && *count > 0
-            {
-                *count -= 1;
-                continue;
-            }
-            non_event.push(entry);
-        }
-        let event_refs: Vec<&Entry> = entries.iter().collect();
-        let (lcb, ucb) = if all.is_empty() || non_event.is_empty() {
-            (None, None)
-        } else {
-            let factor = non_event.len() as f64 / all.len() as f64;
-            value
-                .zip(contrast_se(&event_refs, &non_event, claim.horizon))
-                .map(|(value, se)| {
-                    let margin = 1.96 * se * factor;
-                    (Some(value - margin), Some(value + margin))
-                })
-                .unwrap_or((None, None))
-        };
-        return Effect {
-            value,
-            lcb,
-            ucb,
-            ratio,
-            rank_ic: None,
-            rank_ic_lcb: None,
-            top_bottom_ratio: None,
-            top_bottom_ratio_lcb: None,
-            monotonicity: None,
-            coverage,
-            random_p: random_summary.map(|summary| summary.p),
-            random_summary,
-            lcb_method: Some("hac_bartlett"),
-        };
-    }
-    let values: Vec<f64> = entries.iter().map(|entry| entry.value).collect();
-    let outcomes: Vec<f64> = entries.iter().map(|entry| entry.outcome).collect();
-    let rank_ic = spearman(&values, &outcomes);
-    let top_bottom_ratio = top_bottom_ratio(entries);
-    if claim.claim_type == "risk" {
-        let (rank_ic_lcb, top_bottom_ratio_lcb) =
-            risk_lcbs(entries, claim.horizon, seed, draws, 0.025);
-        let monotonicity = quintile_monotonicity(entries);
-        let random_summary = non_event_random_summary(
-            entries,
-            claim.horizon,
-            seed,
-            draws,
-            claim.expected_direction == "decrease",
-            true,
-        );
-        return Effect {
-            value: rank_ic,
-            lcb: rank_ic_lcb,
-            ucb: None,
-            ratio: None,
-            rank_ic,
-            rank_ic_lcb,
-            top_bottom_ratio,
-            top_bottom_ratio_lcb,
-            monotonicity,
-            coverage,
-            random_p: random_summary.map(|summary| summary.p),
-            random_summary,
-            lcb_method: Some("moving_block_bootstrap"),
-        };
-    }
-    let mut sorted = entries.to_vec();
-    sorted.sort_by(|left, right| left.value.total_cmp(&right.value));
-    let half = (sorted.len() / 2).max(1);
-    let low_refs: Vec<&Entry> = sorted[..half].iter().collect();
-    let high_refs: Vec<&Entry> = sorted[sorted.len() - half..].iter().collect();
-    let low = mean(
-        &sorted[..half]
-            .iter()
-            .map(|entry| entry.outcome)
-            .collect::<Vec<_>>(),
-    );
-    let high = mean(
-        &sorted[sorted.len() - half..]
-            .iter()
-            .map(|entry| entry.outcome)
-            .collect::<Vec<_>>(),
-    );
-    let difference = high.zip(low).map(|(high, low)| high - low);
-    let ratio = high
-        .zip(low)
-        .and_then(|(high, low)| (low.abs() > f64::EPSILON).then_some(high / low));
-    let (lcb, ucb) = difference
-        .zip(contrast_se(&high_refs, &low_refs, claim.horizon))
-        .map(|(value, se)| (Some(value - 1.96 * se), Some(value + 1.96 * se)))
-        .unwrap_or((None, None));
-    let random_summary = non_event_random_summary(
-        entries,
-        claim.horizon,
-        seed,
-        draws,
-        claim.expected_direction == "decrease",
-        false,
-    );
-    Effect {
-        value: difference,
-        lcb,
-        ucb,
-        ratio,
-        rank_ic,
-        rank_ic_lcb: None,
-        top_bottom_ratio,
-        top_bottom_ratio_lcb: None,
-        monotonicity: None,
-        coverage,
-        random_p: random_summary.map(|summary| summary.p),
-        random_summary,
-        lcb_method: Some("hac_bartlett"),
-    }
 }
 
 fn event_code(registry: &Path, id: &str) -> Result<u64, String> {
@@ -967,6 +865,7 @@ fn event_code(registry: &Path, id: &str) -> Result<u64, String> {
 
 mod claim_loader;
 mod direction;
+mod effect;
 mod interaction;
 mod metadata;
 mod outcomes;

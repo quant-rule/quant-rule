@@ -173,7 +173,8 @@ fn coverage_report() -> Value {
             { "timeframe": "1m", "bars": 3, "partial_buckets": 0, "gaps": 0, "missing": 0, "coverage_share": 1.0, "first_bar": 1_704_067_200, "last_bar": 1_704_067_320 }
         ],
         "partitions": [
-            { "partition": "strategy_validation", "from": "2024-01-01", "to": "2024-12-31", "overlap_from": "2024-01-01T00:00:00Z", "overlap_to": "2024-01-02T00:00:00Z", "overlap_days": 1, "covered": true }
+            { "partition": "strategy_validation", "from": "2024-01-01", "to": "2024-12-31", "overlap_from": "2024-01-01T00:00:00Z", "overlap_to": "2024-01-02T00:00:00Z", "overlap_days": 1, "covered": true, "instruments": ["BTCUSD", "ETHUSD", "XAUUSD"] },
+            { "partition": "portfolio_holdout", "from": "2025-01-01", "to": "2025-12-31", "overlap_from": null, "overlap_to": null, "overlap_days": 0, "covered": false, "instruments": ["BTCUSD", "EURUSD"] }
         ],
         "holdout_covered": false,
         "excluded_2023": false

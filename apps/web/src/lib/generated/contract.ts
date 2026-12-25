@@ -1943,7 +1943,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     options: [
             { name: "tier", kind: "value", type: "enum", required: true, default: null, values: ["model", "strategy", "portfolio"], min: null, max: null, lookup: null },
             { name: "hypothesis", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: null },
-            { name: "partition", kind: "value", type: "enum", required: true, default: null, values: ["model_dev", "model_validation", "strategy_dev", "strategy_validation", "portfolio_dev", "portfolio_holdout"], min: null, max: null, lookup: null },
+            { name: "partition", kind: "value", type: "enum", required: true, default: null, values: ["model_dev", "model_validation", "model_confirmation", "strategy_dev", "strategy_validation", "portfolio_dev", "portfolio_holdout"], min: null, max: null, lookup: null },
             { name: "data-version", kind: "value", type: "digest", required: true, default: null, values: [], min: null, max: null, lookup: "dataset" },
             { name: "config", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: "config" },
             { name: "criteria", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null, lookup: null },
@@ -2003,7 +2003,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     options: [
             { name: "tier", kind: "value", type: "enum", required: true, default: null, values: ["model", "strategy", "portfolio"], min: null, max: null, lookup: null },
             { name: "hypothesis", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: null },
-            { name: "partition", kind: "value", type: "enum", required: true, default: null, values: ["model_dev", "model_validation", "strategy_dev", "strategy_validation", "portfolio_dev", "portfolio_holdout"], min: null, max: null, lookup: null },
+            { name: "partition", kind: "value", type: "enum", required: true, default: null, values: ["model_dev", "model_validation", "model_confirmation", "strategy_dev", "strategy_validation", "portfolio_dev", "portfolio_holdout"], min: null, max: null, lookup: null },
             { name: "data-version", kind: "value", type: "digest", required: true, default: null, values: [], min: null, max: null, lookup: "dataset" },
             { name: "config", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: "config" },
             { name: "criteria", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null, lookup: null },
@@ -2484,7 +2484,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     preview: "none",
     usage: "inspect coverage <data_version>",
     summary: "Read a dataset's timeframe coverage and research-partition overlap.",
-    output: "first/last bar, per-timeframe coverage share, partition overlap, holdout and 2023-exclusion flags",
+    output: "first/last bar, per-timeframe coverage share, partition overlap, and holdout flag",
     notes: ["Coverage is counted from the stored bytes; partition overlap is derived from the fixed declared windows.", "The read is diagnostic and never evidence."],
     family: "Inspection",
     related: ["inspect candles", "inspect timeframes", "inspect events"],
@@ -5156,6 +5156,7 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
     fields: [
       { name: "baseline_id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "tier", type: "enum", nullable: false, values: ["model", "strategy", "portfolio"], format: null, direction: null, item_view: null, view: null },
+      { name: "model_version", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "run_id", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "improvement_id", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "accepted_by", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
@@ -5505,7 +5506,7 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "created_utc", type: "string", nullable: false, values: [], format: "rfc3339", direction: null, item_view: null, view: null },
       { name: "changed", type: "enum", nullable: false, values: ["model", "strategy", "portfolio"], format: null, direction: null, item_view: null, view: null },
       { name: "frozen", type: "array", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
-      { name: "partition", type: "enum", nullable: false, values: ["model_dev", "model_validation", "strategy_dev", "strategy_validation", "portfolio_dev", "portfolio_holdout"], format: null, direction: null, item_view: null, view: null },
+      { name: "partition", type: "enum", nullable: false, values: ["model_dev", "model_validation", "model_confirmation", "strategy_dev", "strategy_validation", "portfolio_dev", "portfolio_holdout"], format: null, direction: null, item_view: null, view: null },
       { name: "data_version", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "config_id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "criteria_id", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
@@ -5834,13 +5835,14 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
   "PartitionCoverage": {
     name: "PartitionCoverage",
     fields: [
-      { name: "partition", type: "enum", nullable: false, values: ["model_dev", "model_validation", "strategy_dev", "strategy_validation", "portfolio_dev", "portfolio_holdout"], format: null, direction: null, item_view: null, view: null },
+      { name: "partition", type: "enum", nullable: false, values: ["model_dev", "model_validation", "model_confirmation", "strategy_dev", "strategy_validation", "portfolio_dev", "portfolio_holdout"], format: null, direction: null, item_view: null, view: null },
       { name: "from", type: "string", nullable: false, values: [], format: "date", direction: null, item_view: null, view: null },
       { name: "to", type: "string", nullable: false, values: [], format: "date", direction: null, item_view: null, view: null },
       { name: "overlap_from", type: "string", nullable: true, values: [], format: "rfc3339", direction: null, item_view: null, view: null },
       { name: "overlap_to", type: "string", nullable: true, values: [], format: "rfc3339", direction: null, item_view: null, view: null },
       { name: "overlap_days", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "covered", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "instruments", type: "array", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
   "ProfileSummary": {
@@ -5980,7 +5982,7 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
     fields: [
       { name: "valid", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "tier", type: "enum", nullable: false, values: ["model", "strategy", "portfolio"], format: null, direction: null, item_view: null, view: null },
-      { name: "partition", type: "enum", nullable: false, values: ["model_dev", "model_validation", "strategy_dev", "strategy_validation", "portfolio_dev", "portfolio_holdout"], format: null, direction: null, item_view: null, view: null },
+      { name: "partition", type: "enum", nullable: false, values: ["model_dev", "model_validation", "model_confirmation", "strategy_dev", "strategy_validation", "portfolio_dev", "portfolio_holdout"], format: null, direction: null, item_view: null, view: null },
       { name: "holdout_access", type: "enum", nullable: false, values: ["none", "final"], format: null, direction: null, item_view: null, view: null },
       { name: "config_from", type: "string", nullable: true, values: [], format: "date", direction: null, item_view: null, view: null },
       { name: "config_to", type: "string", nullable: true, values: [], format: "date", direction: null, item_view: null, view: null },
@@ -6589,7 +6591,7 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
     name: "SkippedRow",
     fields: [
       { name: "line", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
-      { name: "reason", type: "enum", nullable: false, values: ["field_count", "invalid", "misaligned", "duplicate", "out_of_order"], format: null, direction: null, item_view: null, view: null },
+      { name: "reason", type: "enum", nullable: false, values: ["line_too_long", "field_count", "unexpected_header", "row_limit", "misaligned", "duplicate", "out_of_order", "timestamp", "number", "price", "volume", "ohlc"], format: null, direction: null, item_view: null, view: null },
     ],
   },
   "StageArtifact": {
@@ -6908,7 +6910,7 @@ export const HELP_TOPICS: HelpTopics = {
       { term: "check", definition: "The event study over an unmarked window; it reports, it does not decide." },
       { term: "profile scope", definition: "A user-owned organisational scope. The gateway proves the session user owns it; a profile is not a tenant." },
       { term: "tier", definition: "The one improvement layer a run is allowed to change: model, strategy, or portfolio. Every other tier stays frozen for that run." },
-      { term: "partition", definition: "A named date range a run may read: model_dev, model_validation, strategy_dev, strategy_validation, portfolio_dev, or portfolio_holdout. 2023 belongs to none." },
+      { term: "partition", definition: "A named date range a run may read: model_dev, model_validation, model_confirmation, strategy_dev, strategy_validation, portfolio_dev, or portfolio_holdout. 2023 belongs only to model_confirmation." },
       { term: "holdout", definition: "The one-shot final partition, portfolio_holdout (2025), read only after the candidate is frozen and the human approves the protocol." },
       { term: "green criteria", definition: "The pass and fail thresholds approved in the program charter before the first run. They are not changed after seeing a result." },
       { term: "preflight", definition: "The deterministic feasibility check before a strategy backtest: a positive net target, a breakeven win rate within the declared costs, and execution and context timeframes of at most one hour." },
@@ -7154,7 +7156,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:a089a63eefd3c64f3a8cf38ca6964d0f8c58ddb38ebc1f2c918abb7b822d4bb3";
+export const CONTRACT_HASH = "sha256:fd6b4651d86ceeb0c6a8abf54471a5f3abb2fcd9be4c852f5082eb8a742c432f";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

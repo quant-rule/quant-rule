@@ -925,7 +925,7 @@
       "exceptions": [],
       "name": "inspect coverage",
       "options": [],
-      "output": "first/last bar, per-timeframe coverage share, partition overlap, holdout and 2023-exclusion flags",
+      "output": "first/last bar, per-timeframe coverage share, partition overlap, and holdout flag",
       "routes": [
         "GET /inspect/coverage"
       ],

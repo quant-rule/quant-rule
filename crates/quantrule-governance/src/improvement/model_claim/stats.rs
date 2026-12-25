@@ -505,14 +505,22 @@ pub(super) fn quintile_monotonicity(entries: &[Entry]) -> Option<f64> {
 
 pub(super) fn cluster_count(entries: &[Entry], horizon: i64) -> usize {
     let horizon = horizon.max(1);
-    let mut grouped: BTreeMap<usize, BTreeMap<i64, ()>> = BTreeMap::new();
+    let mut grouped: BTreeMap<usize, Vec<i64>> = BTreeMap::new();
     for entry in entries {
-        grouped
-            .entry(entry.bundle)
-            .or_default()
-            .insert(entry.bar.div_euclid(horizon), ());
+        grouped.entry(entry.bundle).or_default().push(entry.bar);
     }
-    grouped.values().map(BTreeMap::len).sum()
+    let mut clusters = 0;
+    for mut bars in grouped.into_values() {
+        bars.sort_unstable();
+        let mut previous: Option<i64> = None;
+        for bar in bars {
+            if previous.is_none_or(|last| bar.saturating_sub(last) >= horizon) {
+                clusters += 1;
+            }
+            previous = Some(bar);
+        }
+    }
+    clusters
 }
 
 pub(super) fn spearman(left: &[f64], right: &[f64]) -> Option<f64> {

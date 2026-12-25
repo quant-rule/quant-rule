@@ -471,7 +471,7 @@ mod tests {
         units: Some("ratio"),
         timeframes: &["5m"],
         horizon_bars: Some(20),
-        model_version: "model:price-core@2026-12-24",
+        model_version: "model:price-core@2026-12-25",
         source_version: "test",
         definition_sha256: "test",
         owner_model: "participation",

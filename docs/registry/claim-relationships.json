@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.claim-relationships/v1",
-  "version": "2026-12-24.1",
+  "version": "2026-12-25.1",
   "entries": [
     {
       "claim_id": "CLM-0000",

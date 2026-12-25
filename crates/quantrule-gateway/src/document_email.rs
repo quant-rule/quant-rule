@@ -89,9 +89,12 @@ async fn email_actor(
 ///
 /// The tuple is `(kind, subject_id)`. Run-report identities keep their legacy
 /// shape so existing email-log rows remain idempotent. Other documents include
-/// their type and source id in the subject key; research comparisons include
-/// the resolved baseline id (or `-` when no baseline exists).
+/// the owning profile id, their type, and source id in the subject key;
+/// research comparisons also include the resolved baseline id (or `-` when no
+/// baseline exists). Profiles share one user and can reuse ids, so the profile
+/// id is part of the identity.
 pub(crate) fn document_email_key(
+    profile_id: &str,
     document_kind: &str,
     source_id: &str,
     baseline_id: Option<&str>,
@@ -101,12 +104,15 @@ pub(crate) fn document_email_key(
         "research_comparison" => (
             "report",
             format!(
-                "research_comparison:{source_id}:{}",
+                "research_comparison:{profile_id}:{source_id}:{}",
                 baseline_id.unwrap_or("-")
             ),
         ),
-        "simulation_review" => ("report", format!("simulation_review:{source_id}")),
-        other => ("report", format!("{other}:{source_id}")),
+        "simulation_review" => (
+            "report",
+            format!("simulation_review:{profile_id}:{source_id}"),
+        ),
+        other => ("report", format!("{other}:{profile_id}:{source_id}")),
     }
 }
 
@@ -319,7 +325,12 @@ async fn already_sent(
     source_id: &str,
     baseline_id: Option<&str>,
 ) -> Result<bool, ApiFailure> {
-    let (kind, subject) = document_email_key(document_kind, source_id, baseline_id);
+    let (kind, subject) = document_email_key(
+        actor.profile.as_str(),
+        document_kind,
+        source_id,
+        baseline_id,
+    );
     actor
         .auth
         .store
@@ -465,7 +476,12 @@ async fn claim_document(
             "the mail transport is not configured",
         )
     })?;
-    let (kind, subject) = document_email_key(document_kind, source_id, baseline_id);
+    let (kind, subject) = document_email_key(
+        actor.profile.as_str(),
+        document_kind,
+        source_id,
+        baseline_id,
+    );
     let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
     let since = shifted(now, -REPORT_RATE_WINDOW_SECONDS);
     let email_id = actor.auth.tokens.id();
@@ -571,21 +587,29 @@ mod tests {
     use super::*;
 
     #[test]
-    fn document_idempotency_keys_separate_type_source_and_baseline() {
-        let (kind, run) = document_email_key("run_report", "run-a", None);
+    fn document_idempotency_keys_separate_profile_type_source_and_baseline() {
+        let (kind, run) = document_email_key("alice", "run_report", "run-a", None);
         let (_, comparison_a) =
-            document_email_key("research_comparison", "MODEL-1", Some("BASE-A"));
+            document_email_key("alice", "research_comparison", "MODEL-1", Some("BASE-A"));
         let (_, comparison_b) =
-            document_email_key("research_comparison", "MODEL-1", Some("BASE-B"));
-        let (_, comparison_none) = document_email_key("research_comparison", "MODEL-1", None);
-        let (_, simulation) = document_email_key("simulation_review", "sim-a", None);
+            document_email_key("alice", "research_comparison", "MODEL-1", Some("BASE-B"));
+        let (_, comparison_none) =
+            document_email_key("alice", "research_comparison", "MODEL-1", None);
+        let (_, comparison_other_profile) =
+            document_email_key("beta", "research_comparison", "MODEL-1", Some("BASE-A"));
+        let (_, simulation) = document_email_key("alice", "simulation_review", "sim-a", None);
+        let (_, simulation_other_profile) =
+            document_email_key("beta", "simulation_review", "sim-a", None);
         assert_eq!(kind, "report");
         assert_eq!(run, "run-a");
         assert_ne!(comparison_a, comparison_b);
         assert_ne!(comparison_a, comparison_none);
+        assert_ne!(comparison_a, comparison_other_profile);
         assert_ne!(comparison_a, run);
         assert_ne!(simulation, run);
-        assert!(comparison_a.contains("research_comparison:MODEL-1:BASE-A"));
-        assert_eq!(simulation, "simulation_review:sim-a");
+        assert_ne!(simulation, simulation_other_profile);
+        assert!(comparison_a.contains("research_comparison:alice:MODEL-1:BASE-A"));
+        assert!(comparison_other_profile.contains("research_comparison:beta:MODEL-1:BASE-A"));
+        assert_eq!(simulation, "simulation_review:alice:sim-a");
     }
 }

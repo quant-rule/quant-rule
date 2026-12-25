@@ -352,7 +352,6 @@ pub(super) fn compute(
                 .with_gap_atr(config.extended().gap_atr)
                 .with_structure_scale(config.structure_scale)
                 .with_high_activity_response_bars(config.extended().high_activity_response_bars)
-                .with_equal_highs_tolerance_atr(config.extended().equal_highs_tolerance_atr)
                 .with_measured_move_test_atr(config.extended().measured_move_test_atr)
                 .with_absorption_level_atr(config.extended().absorption_level_atr),
             scope,

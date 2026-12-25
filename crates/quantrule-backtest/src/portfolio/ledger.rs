@@ -235,6 +235,9 @@ impl PortfolioLedger {
             position.funding_received += -signed;
         }
         self.state.position = Some(position);
+        // Funding marks the position at the boundary price, so the stored mark
+        // used by open P&L must advance with the equity state.
+        self.last_price = Some(price);
 
         let charge = FundingCharge {
             bar,

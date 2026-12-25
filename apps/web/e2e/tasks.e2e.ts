@@ -42,7 +42,7 @@ const COVERAGE = {
   first_bar: 1_704_067_200,
   last_bar: 1_704_068_340,
   timeframes: [{ timeframe: "1m", bars: 20, partial_buckets: 0, gaps: 0, missing: 0, coverage_share: 1, first_bar: 1_704_067_200, last_bar: 1_704_068_340 }],
-  partitions: [{ partition: "strategy_validation", from: "2024-01-01", to: "2024-12-31", overlap_from: "2024-01-01T00:00:00Z", overlap_to: "2024-01-01T00:20:00Z", overlap_days: 1, covered: true }],
+  partitions: [{ partition: "strategy_validation", from: "2024-01-01", to: "2024-12-31", overlap_from: "2024-01-01T00:00:00Z", overlap_to: "2024-01-01T00:20:00Z", overlap_days: 1, covered: true, instruments: ["BTCUSD", "ETHUSD"] }],
   holdout_covered: false,
   excluded_2023: false,
 };
@@ -125,7 +125,7 @@ const DETAIL = {
     { name: "evidence", state: "done", elapsed_ms: 120 },
   ],
   model_artifact_id: null,
-  provenance: { data_version: DATA, config_hash: CONFIG, model_version: "model:price-core@2026-12-24", image_digest: null },
+  provenance: { data_version: DATA, config_hash: CONFIG, model_version: "model:price-core@2026-12-25", image_digest: null },
   artifacts: [],
   digest: DIGEST,
   error: null,
@@ -234,6 +234,7 @@ test("researcher selects data, submits a backtest, evaluates it, inspects a trad
   await openScreen(page, "Configs");
   await page.getByTestId("config-submit").getByLabel("Config").selectOption("cfg_valid");
   await expect(page.getByTestId("config-submit-partitions")).toContainText("strategy_validation");
+  await expect(page.getByTestId("config-submit-partitions")).toContainText("BTCUSD, ETHUSD");
   await page.getByTestId("run-submit-selected").click();
   await expect.poll(() => submitted).toEqual({ data_version: DATA, config_id: "cfg_valid" });
   await page.getByRole("button", { name: "View runs" }).click();

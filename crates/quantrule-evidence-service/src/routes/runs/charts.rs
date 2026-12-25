@@ -20,10 +20,10 @@ use serde_json::Value;
 use crate::routes::{ApiFailure, failure, request_profile};
 use crate::state::EvidenceState;
 
-use super::artifact_read::{parse_candles, timeframe_seconds};
+use super::artifact_read::{parse_candles, timeframe_seconds, timestamp_convention};
 use super::chart_series::{
-    Data, daily_returns, month_of_rfc3339, monthly_returns, periods_per_year, regime_returns,
-    yearly_returns,
+    Data, aligned_benchmark_points, daily_returns, month_of_rfc3339, monthly_returns,
+    periods_per_year, regime_returns, yearly_returns,
 };
 use super::chart_zip;
 use super::{artifact, equity, parse_run_id, trades};
@@ -31,6 +31,7 @@ use super::{artifact, equity, parse_run_id, trades};
 const TRADES: &str = "portfolio/trades.csv";
 const EQUITY: &str = "portfolio/equity.csv";
 const PORTFOLIO_PROVENANCE: &str = "portfolio/provenance.json";
+const MODEL_PROVENANCE: &str = "model/provenance.json";
 const READINGS: &str = "model/readings.csv";
 
 const CHART_IDS: [&str; 15] = [
@@ -225,8 +226,10 @@ async fn load_data(
         .and_then(|value| value.get("execution_timeframe"))
         .and_then(Value::as_str)
         .and_then(timeframe_seconds);
+    let model_provenance = artifact::read(state, record, MODEL_PROVENANCE).await?;
+    let convention = timestamp_convention(model_provenance.as_deref());
     let candles = match (artifact::read(state, record, READINGS).await?, timeframe) {
-        (Some(bytes), Some(seconds)) => parse_candles(&bytes, seconds)
+        (Some(bytes), Some(seconds)) => parse_candles(&bytes, seconds, &convention)
             .map_err(|message| failure(ErrorCode::Internal, message))?,
         _ => Vec::new(),
     };
@@ -242,7 +245,41 @@ async fn load_data(
     })
 }
 
+fn window_variance(window: &[f64]) -> f64 {
+    let mean = window.iter().sum::<f64>() / window.len() as f64;
+    window
+        .iter()
+        .map(|value| (value - mean).powi(2))
+        .sum::<f64>()
+        / (window.len() - 1) as f64
+}
+
 fn manifest(data: &Data) -> Vec<RunChartRef> {
+    let monthly_available = monthly_returns(&data.equity)
+        .iter()
+        .any(|(_, _, value)| value.is_some());
+    let yearly_available = yearly_returns(&data.equity)
+        .iter()
+        .any(|(_, value)| value.is_some());
+    let aligned = aligned_benchmark_points(&data.equity, &data.candles);
+    let benchmark_available = aligned.len() >= 2 && aligned[0].3 > 0.0;
+    let regime_available = !regime_returns(data).is_empty();
+    let trade_return_available = data
+        .trades
+        .iter()
+        .any(|trade| trade.return_fraction.is_some());
+    let monte_carlo_available = data
+        .metrics
+        .as_ref()
+        .is_some_and(|metrics| metrics.initial_cash > 0.0)
+        && trade_return_available;
+    let exposure_available = data.equity.iter().any(|point| point.equity > 0.0);
+    let returns = daily_returns(&data.equity);
+    let rolling_available = returns.len() >= 30;
+    let rolling_sharpe_available = rolling_available
+        && returns
+            .windows(30)
+            .any(|window| window_variance(window) > 0.0);
     CHART_IDS
         .iter()
         .map(|id| {
@@ -260,16 +297,18 @@ fn manifest(data: &Data) -> Vec<RunChartRef> {
                 _ => "returns",
             };
             let available = match *id {
-                "equity" | "drawdown" | "exposure" => !data.equity.is_empty(),
-                "monthly_returns" | "yearly_returns" => !data.equity.is_empty(),
-                "trade_pnl" | "trade_return" | "cumulative_trade_pnl" | "trade_frequency" => {
-                    !data.trades.is_empty()
-                }
-                "rolling_sharpe" | "rolling_volatility" => data.equity.len() >= 31,
-                "benchmark" => data.candles.len() >= 2,
+                "equity" | "drawdown" => !data.equity.is_empty(),
+                "exposure" => exposure_available,
+                "monthly_returns" => monthly_available,
+                "yearly_returns" => yearly_available,
+                "trade_pnl" | "cumulative_trade_pnl" | "trade_frequency" => !data.trades.is_empty(),
+                "trade_return" => trade_return_available,
+                "rolling_sharpe" => rolling_sharpe_available,
+                "rolling_volatility" => rolling_available,
+                "benchmark" => benchmark_available,
                 "cost_breakdown" => data.metrics.is_some(),
-                "regime_performance" => data.candles.len() >= 21 && !data.equity.is_empty(),
-                "monte_carlo" => data.metrics.is_some() && data.trades.len() >= 2,
+                "regime_performance" => regime_available,
+                "monte_carlo" => monte_carlo_available,
                 _ => false,
             };
             RunChartRef {
@@ -281,10 +320,12 @@ fn manifest(data: &Data) -> Vec<RunChartRef> {
                         "trade_pnl"
                         | "trade_return"
                         | "cumulative_trade_pnl"
-                        | "trade_frequency" => "no_trades",
+                        | "trade_frequency"
+                        | "monte_carlo" => "no_trades",
                         "benchmark" | "regime_performance" => "benchmark_not_published",
                         "cost_breakdown" => "metrics_not_published",
-                        "monte_carlo" => "no_trades",
+                        "monthly_returns" => "no_monthly_returns",
+                        "yearly_returns" => "no_yearly_returns",
                         _ => "insufficient_observations",
                     }
                     .to_owned()
@@ -310,26 +351,35 @@ fn render(data: &Data, chart: &str) -> Option<chart::Svg> {
         .collect::<Vec<_>>();
     match chart {
         "equity" => {
-            let peak_points = data
-                .equity
-                .iter()
-                .enumerate()
-                .map(|(index, point)| (index as f64, point.peak_equity))
-                .collect::<Vec<_>>();
-            let benchmark_points = data
-                .equity
-                .first()
-                .zip(data.candles.first())
-                .filter(|(_, candle)| candle.close != 0.0)
-                .map(|(equity, candle)| {
-                    let factor = equity.equity / candle.close;
-                    data.candles
-                        .iter()
-                        .enumerate()
-                        .map(|(index, candle)| (index as f64, candle.close * factor))
-                        .collect::<Vec<_>>()
-                })
-                .unwrap_or_default();
+            let aligned = aligned_benchmark_points(&data.equity, &data.candles);
+            let benchmark_available = aligned.len() >= 2 && aligned[0].3 > 0.0;
+            let (equity_points, peak_points, benchmark_points) = if benchmark_available {
+                let strategy = aligned
+                    .iter()
+                    .enumerate()
+                    .map(|(index, (_, equity, _, _))| (index as f64, *equity))
+                    .collect::<Vec<_>>();
+                let peak = aligned
+                    .iter()
+                    .enumerate()
+                    .map(|(index, (_, _, peak, _))| (index as f64, *peak))
+                    .collect::<Vec<_>>();
+                let factor = aligned[0].1 / aligned[0].3;
+                let benchmark = aligned
+                    .iter()
+                    .enumerate()
+                    .map(|(index, (_, _, _, close))| (index as f64, *close * factor))
+                    .collect::<Vec<_>>();
+                (strategy, peak, benchmark)
+            } else {
+                let peak = data
+                    .equity
+                    .iter()
+                    .enumerate()
+                    .map(|(index, point)| (index as f64, point.peak_equity))
+                    .collect::<Vec<_>>();
+                (equity_points.clone(), peak, Vec::new())
+            };
             let mut series = vec![
                 ("Equity", equity_points.as_slice(), chart::color("info")),
                 ("Peak", peak_points.as_slice(), chart::color("neutral")),
@@ -356,15 +406,17 @@ fn render(data: &Data, chart: &str) -> Option<chart::Svg> {
             source,
         )),
         "monthly_returns" => {
-            let monthly = monthly_returns(&data.equity);
-            let labels = monthly
+            let pairs: Vec<(String, f64)> = monthly_returns(&data.equity)
+                .into_iter()
+                .filter_map(|(year, month, value)| {
+                    value.map(|value| (format!("{year}-{month:02}"), value))
+                })
+                .collect();
+            let labels = pairs
                 .iter()
-                .map(|(year, month, _)| format!("{year}-{month:02}"))
+                .map(|(label, _)| label.clone())
                 .collect::<Vec<_>>();
-            let values = monthly
-                .iter()
-                .filter_map(|(_, _, value)| *value)
-                .collect::<Vec<_>>();
+            let values = pairs.iter().map(|(_, value)| *value).collect::<Vec<_>>();
             (!values.is_empty()).then(|| {
                 chart::bars(
                     "Monthly returns",
@@ -377,15 +429,15 @@ fn render(data: &Data, chart: &str) -> Option<chart::Svg> {
             })
         }
         "yearly_returns" => {
-            let yearly = yearly_returns(&data.equity);
-            let labels = yearly
+            let pairs: Vec<(String, f64)> = yearly_returns(&data.equity)
+                .into_iter()
+                .filter_map(|(year, value)| value.map(|value| (format!("{year}"), value)))
+                .collect();
+            let labels = pairs
                 .iter()
-                .map(|(year, _)| format!("{year}"))
+                .map(|(label, _)| label.clone())
                 .collect::<Vec<_>>();
-            let values = yearly
-                .iter()
-                .filter_map(|(_, value)| *value)
-                .collect::<Vec<_>>();
+            let values = pairs.iter().map(|(_, value)| *value).collect::<Vec<_>>();
             (!values.is_empty()).then(|| {
                 chart::bars(
                     "Yearly returns",
@@ -481,11 +533,7 @@ fn render(data: &Data, chart: &str) -> Option<chart::Svg> {
                 .enumerate()
                 .filter_map(|(index, window)| {
                     let mean = window.iter().sum::<f64>() / window.len() as f64;
-                    let variance = window
-                        .iter()
-                        .map(|value| (value - mean).powi(2))
-                        .sum::<f64>()
-                        / (window.len() - 1) as f64;
+                    let variance = window_variance(window);
                     let sd = variance.sqrt();
                     if chart == "rolling_sharpe" {
                         (sd > 0.0).then_some((index as f64, mean / sd * periods.sqrt()))
@@ -513,30 +561,24 @@ fn render(data: &Data, chart: &str) -> Option<chart::Svg> {
             })
         }
         "benchmark" => {
-            if data.candles.is_empty() || data.equity.is_empty() {
+            let aligned = aligned_benchmark_points(&data.equity, &data.candles);
+            if aligned.len() < 2 || aligned[0].3 <= 0.0 {
                 return None;
             }
-            let first_equity = data.equity[0].equity;
-            let first_close = data.candles[0].close;
-            if first_close == 0.0 {
-                return None;
-            }
-            let strategy = data
-                .equity
+            let factor = aligned[0].1 / aligned[0].3;
+            let strategy = aligned
                 .iter()
                 .enumerate()
-                .map(|(index, point)| (index as f64, point.equity))
+                .map(|(index, (_, equity, _, _))| (index as f64, *equity))
                 .collect::<Vec<_>>();
-            let factor = first_equity / first_close;
-            let benchmark = data
-                .candles
+            let benchmark = aligned
                 .iter()
                 .enumerate()
-                .map(|(index, candle)| (index as f64, candle.close * factor))
+                .map(|(index, (_, _, _, close))| (index as f64, *close * factor))
                 .collect::<Vec<_>>();
             Some(chart::multi_line(
                 "Benchmark",
-                "Strategy equity against the execution-timeframe close, both normalized to the first equity point.",
+                "Strategy equity against the daily execution-timeframe close, both normalized to the first equity point.",
                 &[
                     ("Strategy", strategy.as_slice(), chart::color("info")),
                     (

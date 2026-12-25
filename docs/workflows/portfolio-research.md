@@ -6,7 +6,7 @@
 - Owner: Quant Researcher (mechanics hypothesis), Quant Developer (implementation), Quant Validator (independent reproduction)
 - Contract: [`improvement-workflow.md`](improvement-workflow.md), [`run-contract.md`](run-contract.md), [`run-v3-and-portfolio-constraints.md`](../config/2026-11-11/run-v3-and-portfolio-constraints.md), [`engine-artifacts.md`](../config/2026-11-06/engine-artifacts.md)
 - Boundary: [`decision-layers.md`](../architecture/decision-layers.md)
-- Qualification: [`docs/config/2026-11-06/qualification-criteria.md`](../config/2026-11-06/qualification-criteria.md)
+- Artifacts: [`docs/config/2026-11-06/engine-artifacts.md`](../config/2026-11-06/engine-artifacts.md)
 - Claim type: execution and portfolio research process; no edge claim.
 
 ## 1. Purpose
@@ -16,7 +16,7 @@ execution and portfolio mechanics improve the account outcome of an accepted
 strategy without changing the strategy's decisions?**
 
 It is the portfolio tier of the Improvement Workflow. It changes execution and
-portfolio together, freezes the model, strategy, data, and analytics,
+portfolio together, freezes the model, strategy, data, and evaluation,
 runs on `portfolio_dev`, freezes the candidate, and opens the one-shot
 `portfolio_holdout` only after human approval.
 
@@ -58,7 +58,7 @@ Hypothesis -> Design -> Implement -> Development -> Freeze -> Holdout -> Accept/
 | 1. Hypothesis | Which mechanic is claimed to improve the account outcome? | Quant Researcher | Hypothesis note | Human accepts the premise |
 | 2. Design | What changes, what stays frozen, and what is the cost model? | Quant Researcher + Quant Developer | Mechanics design | Strategy baseline accepted; portfolio constraints declared |
 | 3. Implement | Do the execution and portfolio configs parse and run? | Quant Developer | Config bundle and tests | `run submit` reaches `succeeded` with execution and portfolio artifacts; `run fetch` retrieves them |
-| 4. Development | Does the mechanic improve the account outcome on `portfolio_dev`? | Quant Developer | Backtest, qualification | Green criteria on the development partition |
+| 4. Development | Does the mechanic improve the account outcome on `portfolio_dev`? | Quant Developer | Run bundle, derived analysis | Green criteria on the development partition |
 | 5. Freeze | Is the candidate frozen by config hash? | Quant Researcher | Frozen candidate | No post-hoc change |
 | 6. Holdout | Does the frozen candidate survive the one-shot holdout? | Coordinator + Quant Validator | Holdout result | Human approves the access; Quant Validator record |
 | 7. Accept/Retire | Is this a portfolio baseline or `no edge`? | Human + Triage Officer | Baseline or no-edge record | Registry updated; program stops or a new hypothesis starts |
@@ -69,7 +69,7 @@ A portfolio run may start only when:
 
 - a strategy baseline is accepted in
   [`docs/improvement/baselines.md`](../improvement/baselines.md);
-- the strategy, model, data, and analytics are frozen;
+- the strategy, model, data, and evaluation definitions are frozen;
 - the execution and portfolio configurations are declared;
 - the portfolio constraints (sizing, costs, leverage, and drawdown) are declared;
 - the cost model names commission, slippage, funding, and any other charge;
@@ -85,7 +85,7 @@ A portfolio run may start only when:
 | Strategy | Frozen at the accepted baseline |
 | Execution | **Changed** |
 | Portfolio | **Changed** |
-| Analytics | Frozen |
+| Evaluation | Frozen (derived analysis and report) |
 
 A change that spans strategy and portfolio is two runs with two gates, not one
 confounded run. A change to a portfolio constraint is a portfolio run and a
@@ -148,11 +148,8 @@ quantrule verify <run_id>
 
 | Artifact | Path |
 |---|---|
-| Fills bundle | `<out>/execution/` |
-| Portfolio bundle | `<out>/portfolio/` |
-| Backtest bundle | `<out>/backtest/` |
-| Qualification bundle | `<out>/qualification/` |
-| Analytics bundle | `<out>/analytics/` |
+| Run bundle | `<out>/` (`model/`, `strategy/`, `execution/`, `portfolio/`, `manifest.json`, `provenance.json`) |
+| Derived analysis | `/runs/{id}/analysis` and `/runs/{id}/report` (read on demand; not run artifacts) |
 | V3 pre-registration | `research.improvement_runs`; historical v2 folder `data/improvement/<date>/<run-id>/` |
 
 ## 9. Green criteria
@@ -166,7 +163,8 @@ A portfolio run is green when:
 - the development result is cost-inclusive and stable across the declared cells;
 - the candidate is frozen before the holdout;
 - the one-shot holdout meets the pre-registered criteria;
-- the qualification record has no mandatory `fail` or `insufficient_evidence`;
+- the derived analysis reports every pre-registered metric, with a stable reason
+  for any unavailable row;
 - the Quant Validator record is present;
 - the run is reproducible byte for byte;
 - no open Critical or Major audit finding is on the changed path;
@@ -174,8 +172,7 @@ A portfolio run is green when:
 
 ## 10. Portfolio constraints
 
-The portfolio configuration and the qualification criteria map the intended
-account rules:
+The portfolio configuration maps the intended account rules:
 
 - initial cash and currency;
 - sizing (`fixed_notional` or `equity_fraction`);
@@ -183,8 +180,8 @@ account rules:
 - commission and funding;
 - maximum drawdown and halt behavior.
 
-A portfolio constraint is an execution/accounting input and a qualification
-criterion. It is not a strategy signal and it does not enter the model.
+A portfolio constraint is an execution/accounting input and never a strategy
+signal; it does not enter the model.
 
 ## 11. Roles and boundaries
 
@@ -212,7 +209,6 @@ criterion. It is not a strategy signal and it does not enter the model.
 |---|---|
 | Execution config | `config/execution/<name>.json` |
 | Portfolio config | `config/portfolio/<name>.json` |
-| Qualification criteria | `config/qualification/<name>.json` |
 | V3 pre-registration | `research.improvement_runs`; historical v2 folder `data/improvement/<date>/<run-id>/` |
 | Baseline | `docs/improvement/baselines.md` |
 | Invalidation | `docs/improvement/INVALIDATIONS.md` |
@@ -250,6 +246,5 @@ different cost, sizing, leverage, stop, or holdout window.
 - [`run-contract.md`](run-contract.md)
 - [`strategy-research.md`](strategy-research.md)
 - [`../config/2026-11-11/run-v3-and-portfolio-constraints.md`](../config/2026-11-11/run-v3-and-portfolio-constraints.md)
-- [`../config/2026-11-06/qualification-criteria.md`](../config/2026-11-06/qualification-criteria.md)
 - [`../config/2026-11-06/engine-artifacts.md`](../config/2026-11-06/engine-artifacts.md)
 - [`../../AGENTS.md`](../../AGENTS.md)

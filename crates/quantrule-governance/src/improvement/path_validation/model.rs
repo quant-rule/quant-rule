@@ -40,6 +40,7 @@ pub(super) fn load_bundle(
         raw: BTreeMap::new(),
         prepared: BTreeMap::new(),
         signature: BTreeMap::new(),
+        bar_index: BTreeMap::new(),
     };
     let rows_by_tf = read_rows(&run.join("readings.csv"))?;
     let events_by_tf = read_events(&run.join("events.csv"))?;
@@ -48,6 +49,17 @@ pub(super) fn load_bundle(
         if rows.is_empty() {
             continue;
         }
+        let mut bar_to_index = BTreeMap::new();
+        for (index, row) in rows.iter().enumerate() {
+            if bar_to_index.insert(row.bar, index).is_some() {
+                return Err(format!(
+                    "{}: duplicate bar {} for timeframe {timeframe}",
+                    run.join("readings.csv").display(),
+                    row.bar
+                ));
+            }
+        }
+        bundle.bar_index.insert(*timeframe, bar_to_index.clone());
         let hits = barrier_arrays(&rows, options.horizon, options.target_atr, options.stop_atr);
         let mut bases = BTreeMap::new();
         let mut valid = BTreeMap::new();
@@ -77,33 +89,40 @@ pub(super) fn load_bundle(
                     .map(Vec::as_slice)
                     .unwrap_or(&[]),
                 &rows,
+                &bar_to_index,
                 family,
-            );
+            )?;
             let prepared_count = prepared.len();
             let mut selected = Vec::new();
             let mut signature = Vec::new();
             for event in prepared {
                 let direction = event.direction;
-                let index = event.available;
-                let hit = bundle.hits[timeframe][&direction][index as usize];
+                let bar = event.available;
+                let Some(&row_index) = bar_to_index.get(&bar) else {
+                    return Err(format!(
+                        "event available bar {bar} is not present in readings for timeframe {timeframe}"
+                    ));
+                };
+                let hit = bundle.hits[timeframe][&direction][row_index];
                 let Some(hit) = hit else {
                     continue;
                 };
                 let state_kind = string(family, "state");
                 let state_applicable = state_kind != "none";
                 let state = if state_applicable {
-                    state_key(&state_kind, &rows[index as usize], direction, event.source)
+                    state_key(&state_kind, &rows[row_index], direction, event.source)
                 } else {
                     None
                 };
                 selected.push(Selected {
-                    bar: index,
+                    bar,
+                    row: row_index,
                     direction,
                     hit,
                     state,
                     state_applicable,
                 });
-                signature.push((index, direction, event.source));
+                signature.push((bar, direction, event.source));
             }
             let mut sorted_signature = signature;
             sorted_signature.sort();
@@ -371,17 +390,25 @@ fn family_matches(family: &Value, event: &Event, row: &Reading) -> bool {
     true
 }
 
-fn select_events(events: &[Event], rows: &[Reading], family: &Value) -> (Vec<Event>, usize) {
+fn select_events(
+    events: &[Event],
+    rows: &[Reading],
+    bar_to_index: &BTreeMap<i64, usize>,
+    family: &Value,
+) -> Result<(Vec<Event>, usize), String> {
     let mut raw = 0;
     let mut by_bar: BTreeMap<i64, Option<Event>> = BTreeMap::new();
     for event in events {
         if event.direction != -1 && event.direction != 1 {
             continue;
         }
-        if event.available < 0 || event.available as usize >= rows.len() {
-            continue;
-        }
-        if !family_matches(family, event, &rows[event.available as usize]) {
+        let Some(&row_index) = bar_to_index.get(&event.available) else {
+            return Err(format!(
+                "event available bar {} is not present in readings",
+                event.available
+            ));
+        };
+        if !family_matches(family, event, &rows[row_index]) {
             continue;
         }
         raw += 1;
@@ -395,7 +422,7 @@ fn select_events(events: &[Event], rows: &[Reading], family: &Value) -> (Vec<Eve
             _ => {}
         }
     }
-    (by_bar.into_values().flatten().collect(), raw)
+    Ok((by_bar.into_values().flatten().collect(), raw))
 }
 
 fn state_key(kind: &str, row: &Reading, direction: i64, source: i64) -> Option<StateKey> {
@@ -744,9 +771,7 @@ fn shuffle_draws(
             let mut directions: Vec<i64> = values.iter().map(|event| event.direction).collect();
             rng.shuffle(&mut directions);
             for (event, direction) in values.iter().zip(directions) {
-                if let Some(hit) =
-                    bundles[*bundle_index].hits[&timeframe][&direction][event.bar as usize]
-                {
+                if let Some(hit) = bundles[*bundle_index].hits[&timeframe][&direction][event.row] {
                     hits += usize::from(hit);
                     total += 1;
                 }
@@ -785,12 +810,14 @@ fn lagged_counts(
     let mut hits = 0;
     let mut total = 0;
     for (bundle, event) in selected {
-        let bar = event.bar + lag;
-        let array = &bundles[*bundle].hits[&timeframe][&event.direction];
-        if bar < 0 || bar as usize >= array.len() {
+        let Some(bar) = event.bar.checked_add(lag) else {
             continue;
-        }
-        if let Some(hit) = array[bar as usize] {
+        };
+        let Some(&row_index) = bundles[*bundle].bar_index[&timeframe].get(&bar) else {
+            continue;
+        };
+        let array = &bundles[*bundle].hits[&timeframe][&event.direction];
+        if let Some(hit) = array.get(row_index).copied().flatten() {
             hits += usize::from(hit);
             total += 1;
         }

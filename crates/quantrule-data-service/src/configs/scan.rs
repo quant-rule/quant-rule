@@ -487,4 +487,55 @@ mod tests {
         );
         std::fs::remove_dir_all(&target).expect("remove the copy");
     }
+
+    #[test]
+    fn a_v5_fallback_rejects_a_missing_model_id() {
+        let target = temp_target("v5-model-id");
+        copy_tree(&root(), &target);
+        let run_path = target.join("valid-v5/run.json");
+        let mut run: Value =
+            serde_json::from_str(&std::fs::read_to_string(&run_path).expect("run"))
+                .expect("run json");
+        run.as_object_mut().expect("run object").remove("model_id");
+        std::fs::write(&run_path, serde_json::to_string(&run).expect("run text"))
+            .expect("write the run without model_id");
+
+        let records = scan(&target, "2026-11-13T00:00:00Z").expect("scan");
+        let v5 = records
+            .iter()
+            .find(|record| record.name == "valid-v5/run.json")
+            .expect("the v5 record");
+        assert!(!v5.valid, "a missing model_id must not be catalogued valid");
+        let loader = RunConfig::load_v5_references(&run_path)
+            .expect_err("the structural loader rejects a missing model_id");
+        assert_eq!(v5.message.as_deref(), Some(loader.to_string().as_str()));
+        std::fs::remove_dir_all(&target).expect("remove the copy");
+    }
+
+    #[test]
+    fn a_v5_fallback_rejects_a_model_timeframe_outside_the_data_ladder() {
+        let target = temp_target("v5-model-timeframes");
+        copy_tree(&root(), &target);
+        let run_path = target.join("valid-v5/run.json");
+        let mut run: Value =
+            serde_json::from_str(&std::fs::read_to_string(&run_path).expect("run"))
+                .expect("run json");
+        run["model_timeframes"] = serde_json::json!(["1m", "5m", "15m", "4h"]);
+        std::fs::write(&run_path, serde_json::to_string(&run).expect("run text"))
+            .expect("write the run with an invalid model ladder");
+
+        let records = scan(&target, "2026-11-13T00:00:00Z").expect("scan");
+        let v5 = records
+            .iter()
+            .find(|record| record.name == "valid-v5/run.json")
+            .expect("the v5 record");
+        assert!(
+            !v5.valid,
+            "a model_timeframes entry outside the data ladder must not be catalogued valid"
+        );
+        let loader = RunConfig::load_v5_references(&run_path)
+            .expect_err("the structural loader rejects the model ladder");
+        assert_eq!(v5.message.as_deref(), Some(loader.to_string().as_str()));
+        std::fs::remove_dir_all(&target).expect("remove the copy");
+    }
 }

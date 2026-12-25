@@ -66,7 +66,7 @@ was closed `no_edge` on 2026-12-16 after the approved amended protocol ran on
 14 admissible 2018–2020 year-slice model bundles: no cell passed (12 failed
 claims retired, 14 underpowered claims remain pending/unvalidated). The
 candidate edition `model:price-core@2026-12-16` did not replace the then-accepted
-baseline `MODEL-2026-12-15-01` (now superseded by `MODEL-2026-12-24-01`); `model_confirmation` validation access was not
+baseline `MODEL-2026-12-15-01` (successively superseded by `MODEL-2026-12-24-01` and `MODEL-2026-12-25-01`); `model_confirmation` validation access was not
 opened. The closeout is
 [`rvol-characterization-closeout.md`](../reports/2026-12-16/rvol-characterization-closeout.md)
 and the development evidence is

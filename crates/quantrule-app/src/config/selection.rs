@@ -176,40 +176,42 @@ impl super::run::RunConfig {
     }
 }
 
-/// Validate the `models` selection against `model_id` and a v12 strategy.
-pub(super) fn validate_model_selection(
-    config: &super::run::RunConfig,
+/// Validate `model_id`/`model_ids` and an optional strategy model list.
+///
+/// The structural v5 path has no strategy body, so it passes `None` for
+/// `strategy_models` while the full loader passes the resolved selection.
+pub(super) fn validate_selection_fields(
+    run_file: &str,
+    model_id: Option<&str>,
+    model_ids: &[String],
+    strategy_models: Option<&[String]>,
 ) -> Result<(), super::error::ConfigError> {
     use super::error::ConfigError;
-    if !config.model_ids.is_empty()
-        && let Some(model_id) = config.model_id.as_deref()
-        && !config.model_ids.iter().any(|model| model == model_id)
+    if !model_ids.is_empty()
+        && let Some(model_id) = model_id
+        && !model_ids.iter().any(|model| model == model_id)
     {
         return Err(ConfigError::range(
-            super::path::file_name(&config.paths.run),
+            run_file,
             "$.model_id",
             "a selected model identity from $.models",
             model_id,
         ));
     }
-    if let Some(strategy) = &config.strategy
-        && !strategy.model_selection().is_empty()
-    {
-        let mut strategy_models = strategy.model_selection().to_vec();
-        strategy_models.sort();
-        if !config.model_ids.is_empty() && config.model_ids != strategy_models {
+    if let Some(strategy_models) = strategy_models {
+        if !model_ids.is_empty() && model_ids != strategy_models {
             return Err(ConfigError::inconsistent(
-                super::path::file_name(&config.paths.run),
+                run_file,
                 "$.models",
                 "the strategy models selection",
                 &strategy_models.join(","),
             ));
         }
-        if let Some(model_id) = config.model_id.as_deref()
+        if let Some(model_id) = model_id
             && !strategy_models.iter().any(|model| model == model_id)
         {
             return Err(ConfigError::range(
-                super::path::file_name(&config.paths.run),
+                run_file,
                 "$.model_id",
                 "a selected model identity",
                 model_id,

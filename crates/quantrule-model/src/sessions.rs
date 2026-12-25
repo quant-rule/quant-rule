@@ -396,8 +396,13 @@ impl SessionReadings {
                     session_overlap[bar] = Some(overlap / smaller);
                 }
             }
-            if let (Some(open_high), Some(open_low), Some(atr)) =
-                (values.opening_high, values.opening_low, atr)
+            // The extension is defined against a completed opening range. Age
+            // is the zero-based session bar, so the first available bar is the
+            // one whose age reaches `opening_range_bars`.
+            let opening_range_complete = state.bars.saturating_sub(1) >= config.opening_range_bars;
+            if opening_range_complete
+                && let (Some(open_high), Some(open_low), Some(atr)) =
+                    (values.opening_high, values.opening_low, atr)
             {
                 let extension = if candle.close() > open_high {
                     (candle.close() - open_high) / atr

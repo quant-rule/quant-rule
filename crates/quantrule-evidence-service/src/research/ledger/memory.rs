@@ -773,9 +773,10 @@ fn detail(manifest: &ImprovementManifest, created_at: String) -> ImprovementRunD
 
 /// The seeded accepted model baseline rows.
 ///
-/// Three pre-reset historical rows remain readable; `MODEL-2026-12-15-01` is
-/// retained as superseded history and `MODEL-2026-12-24-01` is the current
-/// revalidated baseline for `model:price-core@2026-12-24`.
+/// Three pre-reset historical rows remain readable; `MODEL-2026-12-15-01` and
+/// `MODEL-2026-12-24-01` are retained as superseded history and
+/// `MODEL-2026-12-25-01` is the current revalidated baseline for
+/// `model:price-core@2026-12-25`.
 #[must_use]
 pub fn seeded_baselines() -> Vec<BaselineRecord> {
     let historical = [
@@ -820,7 +821,7 @@ pub fn seeded_baselines() -> Vec<BaselineRecord> {
         supersedes: Some("MODEL-2026-11-04-10..11".to_owned()),
         created_at: "2026-12-15T00:00:00Z".to_owned(),
     };
-    let current = BaselineRecord {
+    let revalidated = BaselineRecord {
         model_version: Some("model:price-core@2026-12-24".to_owned()),
         baseline_id: "MODEL-2026-12-24-01".to_owned(),
         tier: ImprovementTier::Model,
@@ -832,5 +833,17 @@ pub fn seeded_baselines() -> Vec<BaselineRecord> {
         supersedes: Some("MODEL-2026-12-15-01".to_owned()),
         created_at: "2026-12-24T00:00:00Z".to_owned(),
     };
-    historical.chain([previous, current]).collect()
+    let current = BaselineRecord {
+        model_version: Some("model:price-core@2026-12-25".to_owned()),
+        baseline_id: "MODEL-2026-12-25-01".to_owned(),
+        tier: ImprovementTier::Model,
+        run_id: Some("MODEL-2026-12-25-01".to_owned()),
+        improvement_id: None,
+        accepted_by: "Human".to_owned(),
+        accepted_on: "2026-12-25".to_owned(),
+        scope: "Revalidated magnitude claim set CLM-0038 (rvol_fast -> abs_return_atr) and CLM-0172 (signal.rvol_expansion -> range_atr) under model:price-core@2026-12-25 and registry 2026-12-25.1; validation on model_validation 2021-2022, 1h, 20-bar horizon, 0 bps".to_owned(),
+        supersedes: Some("MODEL-2026-12-24-01".to_owned()),
+        created_at: "2026-12-25T00:00:00Z".to_owned(),
+    };
+    historical.chain([previous, revalidated, current]).collect()
 }

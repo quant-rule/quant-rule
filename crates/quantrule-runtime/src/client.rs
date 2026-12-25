@@ -32,7 +32,9 @@ pub use artifacts::{ArtifactClient, MemoryArtifacts};
 pub use counts::{COUNT_PAGE, MemoryCounts, RunCounter, SimulationCounter};
 pub use evidence::{EvidenceClient, MemoryEvidence};
 pub(crate) use http::upstream_message;
-pub use http::{HttpServiceClient, MODEL_COMPUTE_TIMEOUT, REQUEST_TIMEOUT};
+pub use http::{
+    HttpServiceClient, MAX_SIGNAL_ARTIFACT_BYTES, MODEL_COMPUTE_TIMEOUT, REQUEST_TIMEOUT,
+};
 pub use memory::MemoryClient;
 pub use model::{MemoryModel, ModelClient};
 pub use packs::{MemoryPacks, PackClient};

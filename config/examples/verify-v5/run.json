@@ -1,7 +1,7 @@
 {
   "schema": "quantrule.run/v5",
   "name": "verify-v5",
-  "model_id": "model:price-core@2026-12-24",
+  "model_id": "model:price-core@2026-12-25",
   "data": "data.json",
   "model": "model.json",
   "strategy_pack": {

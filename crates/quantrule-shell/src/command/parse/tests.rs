@@ -502,3 +502,68 @@ fn every_contract_command_parses_with_its_required_inputs() {
         assert!(parsed.is_some(), "{argv:?} produced no command for {name}");
     }
 }
+
+#[test]
+fn the_contract_declares_every_improvement_partition() {
+    use quantrule_api::ImprovementPartition;
+
+    let expected: Vec<&str> = [
+        ImprovementPartition::ModelDev,
+        ImprovementPartition::ModelValidation,
+        ImprovementPartition::ModelConfirmation,
+        ImprovementPartition::StrategyDev,
+        ImprovementPartition::StrategyValidation,
+        ImprovementPartition::PortfolioDev,
+        ImprovementPartition::PortfolioHoldout,
+    ]
+    .into_iter()
+    .map(ImprovementPartition::as_str)
+    .collect();
+    let contract: serde_json::Value =
+        serde_json::from_str(CONTRACT).expect("the client contract is JSON");
+    let commands = contract["commands"].as_array().expect("contract commands");
+    for id in ["research.create", "research.validate"] {
+        let command = commands
+            .iter()
+            .find(|command| command["id"] == id)
+            .unwrap_or_else(|| panic!("{id} is missing"));
+        let values = command["options"]
+            .as_array()
+            .expect("command options")
+            .iter()
+            .find(|option| option["name"] == "partition")
+            .unwrap_or_else(|| panic!("{id} has no partition option"))["values"]
+            .as_array()
+            .expect("partition values")
+            .iter()
+            .map(|value| value.as_str().expect("a partition string"))
+            .collect::<Vec<_>>();
+        assert_eq!(values, expected, "{id} partition options");
+    }
+    for view in [
+        "ImprovementManifest",
+        "PartitionCoverage",
+        "ResearchValidation",
+    ] {
+        let values = contract["views"][view]["fields"]
+            .as_array()
+            .expect("view fields")
+            .iter()
+            .find(|field| field["name"] == "partition")
+            .unwrap_or_else(|| panic!("{view} has no partition field"))["values"]
+            .as_array()
+            .expect("partition values")
+            .iter()
+            .map(|value| value.as_str().expect("a partition string"))
+            .collect::<Vec<_>>();
+        assert_eq!(values, expected, "{view}.partition");
+    }
+    let line = format!(
+        "research create --tier model --hypothesis h --partition model_confirmation --data-version {} --config cfg --green-criteria {{}} --code-commit c",
+        digest()
+    );
+    assert!(
+        parse_line(&line).expect("parse").is_some(),
+        "the parser accepts model_confirmation"
+    );
+}

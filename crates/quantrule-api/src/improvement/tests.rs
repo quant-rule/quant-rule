@@ -179,3 +179,42 @@ fn model_confirmation_has_the_approved_distinct_instruments() {
         ("2023-01-01", "2023-12-31")
     );
 }
+
+#[test]
+fn baseline_record_fields_match_the_client_view() {
+    use std::collections::BTreeSet;
+
+    const CONTRACT: &str = include_str!("../../../../contracts/client-surface.json");
+    let contract: Value = serde_json::from_str(CONTRACT).expect("the client contract is JSON");
+    let view: BTreeSet<String> = contract["views"]["BaselineRecord"]["fields"]
+        .as_array()
+        .expect("BaselineRecord fields")
+        .iter()
+        .map(|field| {
+            field["name"]
+                .as_str()
+                .expect("a BaselineRecord field name")
+                .to_owned()
+        })
+        .collect();
+    let record = BaselineRecord {
+        baseline_id: "MODEL-2026-11-04-04..05".to_owned(),
+        tier: ImprovementTier::Model,
+        model_version: Some("model:price-core@2026-12-25".to_owned()),
+        run_id: Some("run-1".to_owned()),
+        improvement_id: None,
+        accepted_by: "Human".to_owned(),
+        accepted_on: "2026-11-04".to_owned(),
+        scope: "1m".to_owned(),
+        supersedes: None,
+        created_at: "2026-11-04T00:00:00Z".to_owned(),
+    };
+    let serialized = serde_json::to_value(&record).expect("serialize the baseline");
+    let fields: BTreeSet<String> = serialized
+        .as_object()
+        .expect("an object")
+        .keys()
+        .cloned()
+        .collect();
+    assert_eq!(fields, view);
+}

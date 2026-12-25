@@ -186,6 +186,7 @@ async fn simulation(State(fake): State<FakeUpstream>, uri: Uri) -> Response {
 struct Fixture {
     state: Arc<AppState>,
     store: Arc<MemoryAuthStore>,
+    profiles: Arc<MemoryProfiles>,
 }
 
 async fn start(fake: FakeUpstream) -> SocketAddr {
@@ -300,7 +301,7 @@ async fn build(
         &Config::default(),
         HealthRegistry::new(),
         Services {
-            profiles: Some(profiles),
+            profiles: Some(Arc::clone(&profiles) as Arc<dyn ProfileStore>),
             evidence_upstream: Some(Arc::new(evidence_upstream)),
             simulation_upstream: Some(Arc::new(simulation_upstream)),
             auth_mode: AuthMode::Accounts,
@@ -308,7 +309,11 @@ async fn build(
             ..Services::default()
         },
     ));
-    Fixture { state, store }
+    Fixture {
+        state,
+        store,
+        profiles,
+    }
 }
 
 async fn fixture(verified: bool, owner: &str) -> (Fixture, Arc<MemoryMailer>) {
@@ -612,6 +617,52 @@ async fn document_types_with_the_same_source_id_have_distinct_idempotency() {
 }
 
 #[tokio::test]
+async fn profiles_scope_research_email_idempotency_for_colliding_ids() {
+    let (fixture, mailer) = fixture(true, "user-1").await;
+    fixture
+        .profiles
+        .create(ProfileRecord {
+            profile_id: ProfileId::parse("beta").expect("the profile id"),
+            name: "Beta research".to_owned(),
+            created_at: "2026-12-06T00:00:00Z".to_owned(),
+            owner_user_id: Some("user-1".to_owned()),
+        })
+        .await
+        .expect("the second owned profile");
+
+    for profile in ["alice", "beta"] {
+        let (status, sent) = send_request(
+            fixture.state.clone(),
+            Some(TOKEN),
+            profile,
+            "/api/v1/research/runs/MODEL-1/email",
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{profile}: {sent}");
+        assert_eq!(sent["sent"], true, "{profile}: {sent}");
+    }
+    assert_eq!(
+        mailer.messages().len(),
+        2,
+        "the same user's two profiles each send once for a colliding id"
+    );
+
+    for profile in ["alice", "beta"] {
+        let (status, repeat) = send_request(
+            fixture.state.clone(),
+            Some(TOKEN),
+            profile,
+            "/api/v1/research/runs/MODEL-1/email",
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{profile}: {repeat}");
+        assert_eq!(repeat["sent"], false, "{profile}: {repeat}");
+        assert_eq!(repeat["reason"], "already_sent", "{profile}: {repeat}");
+    }
+    assert_eq!(mailer.messages().len(), 2, "each profile stays idempotent");
+}
+
+#[tokio::test]
 async fn preview_and_send_share_mail_ownership_and_planner_checks() {
     let mailer = Arc::new(MemoryMailer::default());
     let unverified = build(
@@ -741,7 +792,7 @@ async fn preview_and_send_share_mail_ownership_and_planner_checks() {
     assert!(
         !fixture
             .store
-            .email_accepted("user-1", "report", "research_comparison:MODEL-1:-")
+            .email_accepted("user-1", "report", "research_comparison:alice:MODEL-1:-")
             .await
             .expect("accepted"),
         "a failed claim is not accepted"

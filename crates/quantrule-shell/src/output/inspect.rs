@@ -55,9 +55,14 @@ pub(crate) fn coverage(
         )?;
     }
     for partition in &report.partitions {
+        let instruments = if partition.instruments.is_empty() {
+            String::from("none")
+        } else {
+            partition.instruments.join(",")
+        };
         writeln!(
             writer,
-            "partition {}: {}..{} overlap={}..{} days={} covered={}",
+            "partition {}: {}..{} overlap={}..{} days={} covered={} instruments={}",
             partition.partition.as_str(),
             partition.from,
             partition.to,
@@ -65,6 +70,7 @@ pub(crate) fn coverage(
             partition.overlap_to.as_deref().unwrap_or("none"),
             partition.overlap_days,
             partition.covered,
+            instruments,
         )?;
     }
     Ok(())

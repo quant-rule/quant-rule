@@ -16,7 +16,7 @@ model owns one trading-area question, its event and claim ownership, artifact
 manifest, tests, evidence, and baseline. A strategy selects one or more accepted
 domain-model identities and consumes only their accepted claims.
 
-`model:price-core@2026-12-24` and `MODEL-2026-12-24-01` remain frozen. Domain
+`model:price-core@2026-12-25` and `MODEL-2026-12-25-01` remain frozen. Domain
 artifacts are a parallel path over the shared computation; no production
 migration, new claim, baseline, or acceptance is introduced.
 

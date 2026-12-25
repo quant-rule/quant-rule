@@ -59,5 +59,16 @@ fn inspect_coverage_prints_the_timeframes_and_partitions() {
     let text = body(&output);
     assert!(text.contains("coverage 1m: bars=3"), "{text}");
     assert!(text.contains("partition strategy_validation:"), "{text}");
-    assert!(text.contains("covered=true"), "{text}");
+    assert!(
+        text.contains(
+            "overlap=2024-01-01T00:00:00Z..2024-01-02T00:00:00Z days=1 covered=true instruments=BTCUSD,ETHUSD,XAUUSD"
+        ),
+        "{text}"
+    );
+    assert!(
+        text.contains(
+            "partition portfolio_holdout: 2025-01-01..2025-12-31 overlap=none..none days=0 covered=false instruments=BTCUSD,EURUSD"
+        ),
+        "{text}"
+    );
 }

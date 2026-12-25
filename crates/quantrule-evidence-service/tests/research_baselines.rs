@@ -65,13 +65,13 @@ async fn the_seeded_model_chain_exposes_the_current_baseline_after_the_reset() {
     assert_eq!(response.status(), StatusCode::OK);
     let baseline: BaselineRecord =
         serde_json::from_slice(&body_bytes(response).await).expect("baseline");
-    assert_eq!(baseline.baseline_id, "MODEL-2026-12-24-01");
-    assert_eq!(baseline.accepted_on, "2026-12-24");
+    assert_eq!(baseline.baseline_id, "MODEL-2026-12-25-01");
+    assert_eq!(baseline.accepted_on, "2026-12-25");
     assert_eq!(
         baseline.model_version.as_deref(),
-        Some("model:price-core@2026-12-24")
+        Some("model:price-core@2026-12-25")
     );
-    assert_eq!(baseline.supersedes.as_deref(), Some("MODEL-2026-12-15-01"));
+    assert_eq!(baseline.supersedes.as_deref(), Some("MODEL-2026-12-24-01"));
 }
 
 #[tokio::test]
@@ -90,16 +90,18 @@ async fn the_seeded_model_chain_remains_readable_as_history() {
     assert_eq!(response.status(), StatusCode::OK);
     let rows: Vec<BaselineRecord> =
         serde_json::from_slice(&body_bytes(response).await).expect("baselines");
-    assert_eq!(rows.len(), 5);
-    assert_eq!(rows[0].baseline_id, "MODEL-2026-12-24-01");
-    assert_eq!(rows[1].baseline_id, "MODEL-2026-12-15-01");
-    assert_eq!(rows[2].baseline_id, "MODEL-2026-11-04-04..05");
-    assert_eq!(rows[4].baseline_id, "MODEL-2026-11-04-10..11");
-    assert_eq!(rows[0].accepted_on, "2026-12-24");
-    assert_eq!(rows[1].accepted_on, "2026-12-15");
+    assert_eq!(rows.len(), 6);
+    assert_eq!(rows[0].baseline_id, "MODEL-2026-12-25-01");
+    assert_eq!(rows[1].baseline_id, "MODEL-2026-12-24-01");
+    assert_eq!(rows[2].baseline_id, "MODEL-2026-12-15-01");
+    assert_eq!(rows[3].baseline_id, "MODEL-2026-11-04-04..05");
+    assert_eq!(rows[5].baseline_id, "MODEL-2026-11-04-10..11");
+    assert_eq!(rows[0].accepted_on, "2026-12-25");
+    assert_eq!(rows[1].accepted_on, "2026-12-24");
+    assert_eq!(rows[2].accepted_on, "2026-12-15");
     assert!(
         rows.iter()
-            .skip(2)
+            .skip(3)
             .all(|row| row.accepted_on == "2026-11-04")
     );
 }
@@ -248,7 +250,7 @@ async fn compare_uses_the_seeded_current_baseline_without_a_pipeline_run() {
         serde_json::from_slice(&body_bytes(response).await).expect("comparison");
     assert_eq!(
         comparison.baseline_id.as_deref(),
-        Some("MODEL-2026-12-24-01")
+        Some("MODEL-2026-12-25-01")
     );
     assert!(comparison.note.is_some());
 }

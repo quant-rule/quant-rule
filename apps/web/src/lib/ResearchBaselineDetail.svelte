@@ -16,6 +16,7 @@
   const labels: Labels = {
     baseline_id: "Baseline",
     tier: "Tier",
+    model_version: "Model version",
     run_id: "Run",
     improvement_id: "Improvement",
     accepted_by: "Accepted by",

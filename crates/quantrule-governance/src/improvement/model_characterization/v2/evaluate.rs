@@ -56,6 +56,7 @@ struct OffsetResult {
     effect: Option<f64>,
     se: Option<f64>,
     lcb: Option<f64>,
+    ucb: Option<f64>,
     passes: bool,
 }
 
@@ -381,7 +382,14 @@ fn offset_result(
                 .filter_map(|index| observations.get(*index).cloned())
                 .collect::<Vec<_>>();
             let series = SeriesSet::from_extracted(cell, &ExtractedData::Reading(subset)).ok();
-            from_series(indices.len(), series, primary_scale, z, offset)
+            from_series(
+                indices.len(),
+                series,
+                primary_scale,
+                z,
+                offset,
+                cell.direction,
+            )
         }
         ExtractedData::Matched(pairs) if !cell.is_reading_cell() => {
             let keys = pairs
@@ -394,7 +402,14 @@ fn offset_result(
                 .filter_map(|index| pairs.get(*index).cloned())
                 .collect::<Vec<_>>();
             let series = SeriesSet::from_extracted(cell, &ExtractedData::Matched(subset)).ok();
-            from_series(indices.len(), series, primary_scale, z, offset)
+            from_series(
+                indices.len(),
+                series,
+                primary_scale,
+                z,
+                offset,
+                cell.direction,
+            )
         }
         _ => OffsetResult {
             offset,
@@ -402,6 +417,7 @@ fn offset_result(
             effect: None,
             se: None,
             lcb: None,
+            ucb: None,
             passes: false,
         },
     }
@@ -413,6 +429,7 @@ fn from_series(
     primary_scale: u64,
     z: f64,
     offset: usize,
+    direction: Direction,
 ) -> OffsetResult {
     let Some(series) = series else {
         return OffsetResult {
@@ -421,18 +438,24 @@ fn from_series(
             effect: None,
             se: None,
             lcb: None,
+            ucb: None,
             passes: false,
         };
     };
     let se = series.hac_variance(primary_scale).map(f64::sqrt);
     let lcb = series.hac_lcb(primary_scale, z);
-    let passes = series.effect > 0.0 && lcb.is_some_and(|value| value > 0.0);
+    let ucb = series.hac_ucb(primary_scale, z);
+    let passes = match direction {
+        Direction::Positive => series.effect > 0.0 && lcb.is_some_and(|value| value > 0.0),
+        Direction::Negative => series.effect < 0.0 && ucb.is_some_and(|value| value < 0.0),
+    };
     OffsetResult {
         offset,
         units,
         effect: Some(series.effect),
         se,
         lcb,
+        ucb,
         passes,
     }
 }
@@ -554,14 +577,20 @@ pub fn evaluate_cell(cell: &Cell, protocol: &Protocol, extracted: &ExtractedCell
         .map(|scale| {
             let se = series.hac_variance(*scale).map(f64::sqrt);
             let lcb = series.hac_lcb(*scale, protocol.z_corrected);
-            if se.is_none() || lcb.is_none() {
+            let ucb = series.hac_ucb(*scale, protocol.z_corrected);
+            if se.is_none() || lcb.is_none() || ucb.is_none() {
                 hac_defined = false;
             }
+            let passes = match cell.direction {
+                Direction::Positive => lcb.is_some_and(|value| value > 0.0),
+                Direction::Negative => ucb.is_some_and(|value| value < 0.0),
+            };
             json!({
                 "scale_bars": scale,
                 "se": se,
                 "lcb": lcb,
-                "passes": lcb.is_some_and(|value| value > 0.0)
+                "ucb": ucb,
+                "passes": passes
             })
         })
         .collect::<Vec<_>>();
@@ -575,13 +604,24 @@ pub fn evaluate_cell(cell: &Cell, protocol: &Protocol, extracted: &ExtractedCell
                 protocol.seed.wrapping_add(2),
                 protocol.corrected_alpha,
             );
-            if lcb.is_none() {
+            let ucb = series.moving_block_ucb(
+                *scale,
+                protocol.draws,
+                protocol.seed.wrapping_add(2),
+                protocol.corrected_alpha,
+            );
+            if lcb.is_none() || ucb.is_none() {
                 bootstrap_defined = false;
             }
+            let passes = match cell.direction {
+                Direction::Positive => lcb.is_some_and(|value| value > 0.0),
+                Direction::Negative => ucb.is_some_and(|value| value < 0.0),
+            };
             json!({
                 "block_bars": scale,
                 "lcb": lcb,
-                "passes": lcb.is_some_and(|value| value > 0.0)
+                "ucb": ucb,
+                "passes": passes
             })
         })
         .collect::<Vec<_>>();
@@ -590,7 +630,8 @@ pub fn evaluate_cell(cell: &Cell, protocol: &Protocol, extracted: &ExtractedCell
     let randomization = scales
         .iter()
         .map(|scale| {
-            let p = series.randomization_p(*scale, protocol.draws, protocol.seed);
+            let p =
+                series.randomization_p_for(*scale, protocol.draws, protocol.seed, cell.direction);
             if p.is_none() {
                 randomization_defined = false;
             }
@@ -620,6 +661,7 @@ pub fn evaluate_cell(cell: &Cell, protocol: &Protocol, extracted: &ExtractedCell
                 "effect": result.effect,
                 "se": result.se,
                 "lcb": result.lcb,
+                "ucb": result.ucb,
                 "passes": result.passes
             })
         })
@@ -634,7 +676,10 @@ pub fn evaluate_cell(cell: &Cell, protocol: &Protocol, extracted: &ExtractedCell
         || five
             .as_ref()
             .is_some_and(|report| report.monotonicity_passes);
-    let effect_meets_min = series.effect >= cell.min_effect;
+    let effect_meets_min = match cell.direction {
+        Direction::Positive => series.effect >= cell.min_effect,
+        Direction::Negative => series.effect <= -cell.min_effect,
+    };
     let hac_passes = hac_defined && hac.iter().all(|item| item["passes"] == json!(true));
     let bootstrap_passes =
         bootstrap_defined && bootstrap.iter().all(|item| item["passes"] == json!(true));

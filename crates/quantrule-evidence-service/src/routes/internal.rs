@@ -11,7 +11,7 @@ use axum::extract::rejection::JsonRejection;
 use axum::extract::{Json, Path, State};
 use quantrule_api::ErrorCode;
 use quantrule_service_api::{
-    RunClaimOutcome, RunClaimRequest, RunComputed, RunFailed, RunHeartbeat, RunRecord,
+    RunClaimOutcome, RunClaimRequest, RunComputed, RunFailed, RunHeartbeat, RunManifest, RunRecord,
 };
 
 use crate::routes::{ApiFailure, failure};
@@ -141,6 +141,40 @@ pub(crate) async fn computed_run(
         .runs
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no run store is configured"))?;
+    let keys: Vec<String> = computed
+        .artifacts
+        .iter()
+        .map(|artifact| RunManifest::blob_key(&artifact.sha256))
+        .collect();
+    let _locks = state
+        .object_locks
+        .lock_keys(&keys)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    if let Some(objects) = state.objects.as_ref() {
+        for artifact in &computed.artifacts {
+            let mut present = false;
+            for key in RunManifest::blob_keys(&artifact.sha256) {
+                if objects
+                    .exists(&key)
+                    .await
+                    .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+                {
+                    present = true;
+                    break;
+                }
+            }
+            if !present {
+                return Err(failure(
+                    ErrorCode::Internal,
+                    format!(
+                        "run artifact {} is missing from the object store",
+                        artifact.name
+                    ),
+                ));
+            }
+        }
+    }
     let record = runs
         .computed_with_selection(
             id,

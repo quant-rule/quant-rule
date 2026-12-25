@@ -16,6 +16,7 @@ use quantrule_runtime::health::HealthRegistry;
 use crate::annotations::AnnotationStore;
 use crate::governance::GovernanceStore;
 use crate::lineage::RunLineageStore;
+use crate::object_locks::{MemoryObjectLocks, ObjectLocks};
 use crate::operations::OperationsStatus;
 use crate::outbox::RunOutbox;
 use crate::releases::ReferenceReleaseLog;
@@ -56,6 +57,8 @@ pub struct EvidenceServices {
     pub stage_gate: Option<Arc<dyn StageGate>>,
     /// The cross-replica history gate, when the caller has a database.
     pub history_gate: Option<Arc<dyn crate::history_gate::HistoryGate>>,
+    /// Per-object locks shared by artifact commit verification and deletion.
+    pub object_locks: Option<Arc<dyn ObjectLocks>>,
 }
 
 /// What an evidence handler needs.
@@ -114,6 +117,8 @@ pub struct EvidenceState {
     /// written, and keeps a dataset reference registered before its run exists.
     /// A database-backed gate makes the same exclusion hold across replicas.
     pub history_gate: Arc<dyn crate::history_gate::HistoryGate>,
+    /// Per-object locks shared by artifact commit verification and deletion.
+    pub object_locks: Arc<dyn ObjectLocks>,
 }
 
 impl std::fmt::Debug for EvidenceState {
@@ -171,6 +176,9 @@ impl EvidenceState {
             history_gate: services
                 .history_gate
                 .unwrap_or_else(|| Arc::new(crate::history_gate::MemoryHistoryGate::default())),
+            object_locks: services
+                .object_locks
+                .unwrap_or_else(|| Arc::new(MemoryObjectLocks::default())),
         }
     }
 }

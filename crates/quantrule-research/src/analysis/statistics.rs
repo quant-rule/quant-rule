@@ -55,17 +55,20 @@ pub fn monte_carlo(returns: &[f64]) -> (Option<f64>, Option<f64>, Option<f64>, O
     let mut finals = Vec::with_capacity(MONTE_CARLO_PATHS as usize);
     let mut drawdowns = Vec::with_capacity(MONTE_CARLO_PATHS as usize);
     for _ in 0..MONTE_CARLO_PATHS {
-        // A resampled trade return is compounded, not added: the dictionary
-        // calls this the final return of the trade-return series.
-        let mut cumulative = 0.0_f64;
-        let mut peak = 0.0_f64;
+        // A resampled trade return is compounded as equity; drawdown is the
+        // fractional peak-to-trough decline of that compounded equity.
+        let mut equity = 1.0_f64;
+        let mut peak = 1.0_f64;
         let mut worst = 0.0_f64;
         for _ in 0..returns.len() {
-            cumulative = (1.0 + cumulative) * (1.0 + returns[generator.below(returns.len())]) - 1.0;
-            peak = peak.max(cumulative);
-            worst = worst.max(peak - cumulative);
+            let trade_return = returns[generator.below(returns.len())];
+            equity *= 1.0 + trade_return;
+            peak = peak.max(equity);
+            if peak > 0.0 {
+                worst = worst.max((peak - equity) / peak);
+            }
         }
-        finals.push(cumulative);
+        finals.push(equity - 1.0);
         drawdowns.push(worst);
     }
     finals.sort_by(f64::total_cmp);

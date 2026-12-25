@@ -74,19 +74,27 @@ pub(crate) async fn create(
             "no data service is configured",
         )
     })?;
+    let placeholder_id = format!("{}-{date}-01", request.tier.id_prefix());
+    let template = manifest(&request, placeholder_id, created_utc.clone());
+    template
+        .validate()
+        .map_err(|error| failure(ErrorCode::ResearchInvalid, error.to_string()))?;
     for _ in 0..8 {
-        let improvement_id = next_id(store.as_ref(), &profile, request.tier, &date).await?;
-        let manifest = manifest(&request, improvement_id.clone(), created_utc.clone());
-        manifest
-            .validate()
-            .map_err(|error| failure(ErrorCode::ResearchInvalid, error.to_string()))?;
+        // A duplicate determinism rerun or an invalid manifest must be refused
+        // before the daily sequence is consumed, so retries cannot exhaust the
+        // day's ids without creating a record.
         if let Some(existing) = store
-            .find_rerun(profile.clone(), manifest.clone())
+            .find_rerun(profile.clone(), template.clone())
             .await
             .map_err(store_failure)?
         {
             return Ok((StatusCode::OK, Json(detail_view(existing))));
         }
+        let improvement_id = next_id(store.as_ref(), &profile, request.tier, &date).await?;
+        let manifest = manifest(&request, improvement_id.clone(), created_utc.clone());
+        manifest
+            .validate()
+            .map_err(|error| failure(ErrorCode::ResearchInvalid, error.to_string()))?;
         let reference_id = format!("research:{improvement_id}");
         let _gate = state.history_gate.lock().await.map_err(|error| {
             failure(

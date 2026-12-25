@@ -174,18 +174,41 @@ pub(super) fn merge(mut bundles: Vec<ModelBundle>) -> Result<ModelBundle, Strate
             }
         }
     }
-    let mut events: BTreeMap<u64, Vec<EventView>> = BTreeMap::new();
+    let mut event_groups: BTreeMap<u64, BTreeMap<(u16, usize), Vec<EventView>>> = BTreeMap::new();
     for bundle in &bundles {
         for (timeframe, rows) in &bundle.events {
-            let target = events.entry(*timeframe).or_default();
+            let target = event_groups.entry(*timeframe).or_default();
+            let mut local: BTreeMap<(u16, usize), Vec<EventView>> = BTreeMap::new();
             for event in rows {
-                if !target.contains(event) {
-                    target.push(*event);
+                let group = local
+                    .entry((event.event_code, event.occurred_bar_index))
+                    .or_default();
+                if !group.contains(event) {
+                    group.push(*event);
+                }
+            }
+            for (key, group) in local {
+                match target.get_mut(&key) {
+                    Some(existing) => {
+                        if existing.len() != group.len()
+                            || group.iter().any(|event| !existing.contains(event))
+                        {
+                            return Err(conflict(&format!(
+                                "event {} at bar {} disagrees across model bundles",
+                                key.0, key.1
+                            )));
+                        }
+                    }
+                    None => {
+                        target.insert(key, group);
+                    }
                 }
             }
         }
     }
-    for rows in events.values_mut() {
+    let mut events: BTreeMap<u64, Vec<EventView>> = BTreeMap::new();
+    for (timeframe, groups) in event_groups {
+        let mut rows: Vec<EventView> = groups.into_values().flatten().collect();
         rows.sort_by_key(|event| {
             (
                 event.available_bar_index,
@@ -196,6 +219,7 @@ pub(super) fn merge(mut bundles: Vec<ModelBundle>) -> Result<ModelBundle, Strate
                 event.source,
             )
         });
+        events.insert(timeframe, rows);
     }
     let active_event_codes = if bundles
         .iter()

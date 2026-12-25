@@ -28,7 +28,7 @@ fn quantity_scale(step: f64) -> Option<f64> {
 }
 
 /// Rounds a step multiple back onto the decimal grid of `step`.
-pub(crate) fn normalize_quantity(quantity: f64, step: f64) -> f64 {
+pub fn normalize_quantity(quantity: f64, step: f64) -> f64 {
     if !quantity.is_finite() {
         return quantity;
     }
@@ -47,7 +47,7 @@ pub(crate) fn normalize_quantity(quantity: f64, step: f64) -> f64 {
 /// A decimal boundary such as `0.3 / 0.1` can evaluate to `2.999…`. The
 /// tolerance is relative to the ratio and only absorbs representation error;
 /// a ratio genuinely below the boundary still floors down.
-pub(crate) fn floored_steps(raw: f64, step: f64) -> f64 {
+pub fn floored_steps(raw: f64, step: f64) -> f64 {
     let ratio = raw / step;
     if !ratio.is_finite() {
         return ratio.floor();

@@ -404,12 +404,17 @@ fn period(input: &AnalysisInput) -> Period {
     }
 }
 
-fn periods_per_year(input: &AnalysisInput, days: u64) -> Option<f64> {
-    if input.equity.len() < 2 || days == 0 {
+fn periods_per_year(input: &AnalysisInput, _days: u64) -> Option<f64> {
+    if input.equity.len() < 2 {
         return None;
     }
-    let spans = (input.equity.len() - 1) as f64;
-    let value = spans / days as f64 * 365.0;
+    let first = input.equity.first()?.date;
+    let last = input.equity.last()?.date;
+    let span_days = (last - first) / 86_400;
+    if span_days <= 0 {
+        return None;
+    }
+    let value = (input.equity.len() - 1) as f64 / span_days as f64 * 365.0;
     (value.is_finite() && value > 0.0).then_some(value)
 }
 

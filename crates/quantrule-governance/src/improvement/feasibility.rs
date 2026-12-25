@@ -226,11 +226,14 @@ pub fn parse_timeframe(code: &str, path: &str) -> Result<i64, String> {
     if code.is_empty() {
         return Err(format!("{path} must be a non-empty timeframe code"));
     }
-    let (value, suffix) = code.split_at(code.len() - 1);
+    let Some(suffix) = code.chars().last() else {
+        return Err(format!("{path} must be a non-empty timeframe code"));
+    };
+    let value = &code[..code.len() - suffix.len_utf8()];
     let unit = match suffix {
-        "s" => 1,
-        "m" => 60,
-        "h" => 3_600,
+        's' => 1,
+        'm' => 60,
+        'h' => 3_600,
         _ => {
             return Err(format!(
                 "{path} must end in s, m, or h (for example 1m, 15m, 1h)"
@@ -243,7 +246,9 @@ pub fn parse_timeframe(code: &str, path: &str) -> Result<i64, String> {
     if value <= 0 {
         return Err(format!("{path} must be a positive integer plus a unit"));
     }
-    Ok(value * unit)
+    value
+        .checked_mul(unit)
+        .ok_or_else(|| format!("{path} timeframe is too large"))
 }
 
 /// Load a strategy risk block.
@@ -785,15 +790,16 @@ fn parse_date(value: &Value, path: &str) -> Result<i64, String> {
 }
 
 pub(super) fn parse_date_text(text: &str) -> Option<i64> {
-    if text.len() != 10 {
+    if text.len() != 10 || !text.is_ascii() {
+        return None;
+    }
+    let bytes = text.as_bytes();
+    if bytes[4] != b'-' || bytes[7] != b'-' {
         return None;
     }
     let year: i64 = text[0..4].parse().ok()?;
     let month: i64 = text[5..7].parse().ok()?;
     let day: i64 = text[8..10].parse().ok()?;
-    if text.as_bytes()[4] != b'-' || text.as_bytes()[7] != b'-' {
-        return None;
-    }
     if !(1..=12).contains(&month) || day < 1 || day > days_in_month(year, month) {
         return None;
     }

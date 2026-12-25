@@ -210,6 +210,70 @@ fn the_same_input_gives_the_same_metrics() {
 }
 
 #[test]
+fn daily_equity_annualizes_to_365_periods_per_year() {
+    for count in [2_usize, 3, 365] {
+        let input = AnalysisInput {
+            equity: (0..count)
+                .map(|day| EquityPoint {
+                    date: 1_700_000_000 + day as i64 * 86_400,
+                    equity: 10_000.0 + day as f64,
+                    peak_equity: 10_000.0 + day as f64,
+                    drawdown: 0.0,
+                    position_value: 0.0,
+                })
+                .collect(),
+            ..AnalysisInput::default()
+        };
+        let analysis = evaluate(&input);
+        let periods = analysis.periods_per_year;
+        assert!(
+            periods.is_some_and(|value| (value - 365.0).abs() < 1e-9),
+            "count {count}: {periods:?}"
+        );
+        if count >= 3 {
+            let returns = input
+                .equity
+                .windows(2)
+                .map(|window| window[1].equity / window[0].equity - 1.0)
+                .collect::<Vec<_>>();
+            let mean = returns.iter().sum::<f64>() / returns.len() as f64;
+            let variance = returns
+                .iter()
+                .map(|value| (value - mean).powi(2))
+                .sum::<f64>()
+                / (returns.len() - 1) as f64;
+            assert_close(
+                metric(&analysis, "volatility_annualized")
+                    .value
+                    .expect("volatility"),
+                variance.sqrt() * 365.0_f64.sqrt(),
+                "volatility_annualized",
+            );
+        }
+    }
+}
+
+#[test]
+fn all_loss_monte_carlo_drawdown_is_the_fraction_lost() {
+    let (p05, p50, p95, drawdown) = monte_carlo_quantiles(&[-0.5]).expect("paths");
+    assert_close(p05, -0.5, "p05");
+    assert_close(p50, -0.5, "p50");
+    assert_close(p95, -0.5, "p95");
+    assert_close(drawdown, 0.5, "drawdown");
+}
+
+#[test]
+fn monte_carlo_drawdown_is_fractional_peak_to_trough_equity() {
+    let quantiles = monte_carlo_quantiles(&[1.0, -0.5]).expect("paths");
+    // Four equally likely paths: final returns -0.75, 0, 0, 3 and fractional
+    // drawdowns 0.75, 0.5, 0.5, 0. No path can exceed a 100% drawdown.
+    assert_close(quantiles.0, -0.75, "p05");
+    assert_close(quantiles.1, 0.0, "p50");
+    assert_close(quantiles.2, 3.0, "p95");
+    assert_close(quantiles.3, 0.75, "drawdown");
+}
+
+#[test]
 fn an_empty_run_is_unavailable_without_panicking() {
     let analysis = evaluate(&AnalysisInput::default());
     assert!(!analysis.metrics.is_empty());

@@ -1,9 +1,11 @@
 # Analytics Benchmarks
 
 - Date: 2026-11-09 (UTC)
-- Status: Current; updated 2026-11-16 for the gateway run path
+- Status: Historical; the analytics run stage was retired and the current derived
+  analysis is read on demand from `/runs/{id}/analysis` (see
+  [`engine-artifacts.md`](../2026-11-06/engine-artifacts.md))
 - Owner: Quant Researcher (definition), Quant Developer (implementation), Quant Validator (reproduction)
-- Artifact: `analytics/benchmarks.csv` and the `benchmarks` object in `analytics/metrics.json`
+- Artifact: retired `analytics/benchmarks.csv` and the `benchmarks` object in `analytics/metrics.json`
 - Contract: [`docs/architecture/command-surface.md`](../../architecture/command-surface.md), [`engine-artifacts.md`](../2026-11-06/engine-artifacts.md)
 - Claim type: evaluation; no strategy or edge claim.
 

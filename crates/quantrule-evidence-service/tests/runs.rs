@@ -550,7 +550,8 @@ async fn the_internal_lifecycle_serves_claim_read_computed_and_failed() {
         .await
         .expect("submit");
     let id = submitted.record().run_id.to_string();
-    let state = state_with(runs, common::MemoryObjects::default());
+    let objects = common::MemoryObjects::default();
+    let state = state_with(runs, objects.clone());
 
     let response = router(Arc::clone(&state))
         .oneshot(
@@ -627,6 +628,13 @@ async fn the_internal_lifecycle_serves_claim_read_computed_and_failed() {
         bytes: 2,
         sha256: Digest::sha256(b"{}"),
     };
+    objects
+        .store(
+            &quantrule_service_api::RunManifest::blob_key(&artifact.sha256),
+            b"{}".to_vec(),
+        )
+        .await
+        .expect("the artifact blob");
     let response = router(Arc::clone(&state))
         .oneshot(
             Request::post(format!("/internal/v1/runs/{id}/computed"))
@@ -698,6 +706,62 @@ async fn the_internal_lifecycle_serves_claim_read_computed_and_failed() {
         .await
         .expect("response");
     assert_eq!(response.status(), StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn a_computed_run_refuses_a_missing_artifact_without_recording_it() {
+    let runs = MemoryRuns::default();
+    let submitted = runs
+        .submit(common::profile("default"), new_run(b"missing-artifact"))
+        .await
+        .expect("submit");
+    let id = submitted.record().run_id.to_string();
+    let state = state_with(runs, common::MemoryObjects::default());
+    let claimed = state
+        .runs
+        .as_ref()
+        .expect("runs")
+        .claim(id.clone(), "route-worker".to_owned(), None)
+        .await
+        .expect("claim");
+    let quantrule_evidence_service::runs::ClaimOutcome::Claimed(claimed) = claimed else {
+        panic!("the run was not claimable");
+    };
+    let artifact = quantrule_api::ArtifactRef {
+        name: "results.json".to_owned(),
+        bytes: 2,
+        sha256: Digest::sha256(b"{}"),
+    };
+    let response = router(Arc::clone(&state))
+        .oneshot(
+            Request::post(format!("/internal/v1/runs/{id}/computed"))
+                .header("content-type", "application/json")
+                .body(Body::from(
+                    serde_json::json!({
+                        "run_id": id,
+                        "term": claimed.lease_term,
+                        "digest": Digest::sha256(b"canonical"),
+                        "artifacts": [artifact],
+                        "stages": computed_stages(),
+                    })
+                    .to_string(),
+                ))
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    let record = state
+        .runs
+        .as_ref()
+        .expect("runs")
+        .get_any(id)
+        .await
+        .expect("get")
+        .expect("record");
+    assert_eq!(record.status, RunState::Running);
+    assert!(record.artifacts.is_empty());
+    assert_eq!(record.digest, None);
 }
 
 #[tokio::test]

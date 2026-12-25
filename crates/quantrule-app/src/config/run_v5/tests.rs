@@ -418,6 +418,61 @@ fn a_structural_load_returns_the_reference_set_and_hash() {
 }
 
 #[test]
+fn structural_and_full_loaders_reject_a_missing_model_id_alike() {
+    let fixture = Fixture::new("missing-model-id", PackSet::fold());
+    let mut document = run_document(&fixture);
+    document
+        .as_object_mut()
+        .expect("the run document is an object")
+        .remove("model_id");
+    fixture.write_document("missing-model-id.json", &document);
+    let path = fixture.dir.join("missing-model-id.json");
+    let full = error(fixture.load("missing-model-id.json"));
+    let structural = error(RunConfig::load_v5_references(&path));
+    let catalog = error(crate::config::validate_v5_data_model(&path));
+    assert_eq!(full.kind(), ConfigErrorKind::MissingField);
+    assert_eq!(full.path(), "$.model_id");
+    assert_eq!(structural, full);
+    assert_eq!(catalog, full);
+}
+
+#[test]
+fn structural_and_full_loaders_reject_an_invalid_model_ladder_alike() {
+    let fixture = Fixture::new("invalid-model-ladder", PackSet::fold());
+    let mut document = run_document(&fixture);
+    document["model_timeframes"] = json!(["1m", "5m", "15m", "4h"]);
+    fixture.write_document("invalid-ladder.json", &document);
+    let path = fixture.dir.join("invalid-ladder.json");
+    let full = error(fixture.load("invalid-ladder.json"));
+    let structural = error(RunConfig::load_v5_references(&path));
+    let catalog = error(crate::config::validate_v5_data_model(&path));
+    assert_eq!(full.kind(), ConfigErrorKind::Inconsistent);
+    assert_eq!(full.path(), "$.model_timeframes");
+    assert_eq!(structural, full);
+    assert_eq!(catalog, full);
+}
+
+#[test]
+fn structural_and_full_loaders_reject_a_ladder_conflict_alike() {
+    let fixture = Fixture::new("ladder-conflict", PackSet::fold());
+    let mut data: Value = serde_json::from_str(DATA_JSON).expect("the data fixture is JSON");
+    data["available_timeframes"] = json!(["1m", "5m", "15m", "1h", "4h"]);
+    fs::write(
+        fixture.dir.join("data.json"),
+        serde_json::to_vec_pretty(&data).expect("data JSON"),
+    )
+    .expect("the changed data fixture is written");
+    let path = fixture.dir.join("run.json");
+    let full = error(fixture.load("run.json"));
+    let structural = error(RunConfig::load_v5_references(&path));
+    let catalog = error(crate::config::validate_v5_data_model(&path));
+    assert_eq!(full.kind(), ConfigErrorKind::Range);
+    assert_eq!(full.path(), "$.available_timeframes");
+    assert_eq!(structural, full);
+    assert_eq!(catalog, full);
+}
+
+#[test]
 fn a_missing_reference_names_the_field() {
     let fixture = Fixture::new("missing", PackSet::fold());
     let empty = MemoryReferences::new();

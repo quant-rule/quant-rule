@@ -736,6 +736,41 @@ fn five_group_gate_rejects_non_monotone_pooled_means() {
 }
 
 #[test]
+fn negative_direction_cell_passes_with_negative_bounds() {
+    let mut value = protocol_json(vec![a_cell("1h")], cohort(3600));
+    value["cells"][0]["direction"] = json!("negative");
+    let protocol = parsed(value);
+    let cell = &protocol.cells[0];
+    let observations = (0..=120_u64)
+        .map(|bar| {
+            let group = ((bar / 20) % 5) as u8;
+            let noise = ((bar % 7) as f64 - 3.0) * 0.05;
+            reading_observation("EURUSD", bar, group, 5.0 - f64::from(group) + noise)
+        })
+        .collect::<Vec<_>>();
+    let data = ExtractedData::Reading(observations);
+    let preflight = preflight_report(cell, &protocol, &data);
+    assert!(preflight.count_passes, "negative cell preflight counts");
+    assert!(preflight.power_passes, "negative cell preflight power");
+    let extracted = ExtractedCellV2 {
+        data,
+        purge: PurgeCounts::default(),
+        missing_reading: 0,
+        unmatched_events: 0,
+    };
+    let result = evaluate_cell(cell, &protocol, &extracted);
+    assert_eq!(result["direction"], json!("negative"));
+    assert_eq!(result["status"], json!("pass"), "{result}");
+    assert!(result["effect"].as_f64().is_some_and(|effect| effect < 0.0));
+    assert_eq!(result["criteria"]["effect_meets_min"], json!(true));
+    assert_eq!(result["criteria"]["hac"], json!(true));
+    assert_eq!(result["criteria"]["bootstrap"], json!(true));
+    assert_eq!(result["criteria"]["randomization"], json!(true));
+    assert_eq!(result["criteria"]["non_overlap"], json!(true));
+    assert_eq!(result["criteria"]["five_group_monotonicity"], json!(true));
+}
+
+#[test]
 fn v2_cli_writes_v2_result_without_touching_v1_output() {
     let mut protocol_value = protocol_json(vec![a_cell("1h")], cohort(3600));
     protocol_value["min_entries"] = json!(1);

@@ -284,12 +284,13 @@
       <div class="table-scroll" data-testid="config-submit-partitions">
         <table>
           <thead>
-            <tr><th>Partition</th><th>Window</th><th>Overlap</th><th class="num">Days</th><th>Covered</th></tr>
+            <tr><th>Partition</th><th>Instruments</th><th>Window</th><th>Overlap</th><th class="num">Days</th><th>Covered</th></tr>
           </thead>
           <tbody>
             {#each coverage.partitions as row (row.partition)}
               <tr>
                 <td>{row.partition}</td>
+                <td class="mono" data-field="instruments">{row.instruments.length === 0 ? "—" : row.instruments.join(", ")}</td>
                 <td class="mono">{row.from}..{row.to}</td>
                 <td class="mono">{overlapText(row.overlap_from, row.overlap_to)}</td>
                 <td class="num">{formatInteger(row.overlap_days)}</td>

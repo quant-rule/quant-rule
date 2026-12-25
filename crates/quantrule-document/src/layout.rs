@@ -78,12 +78,14 @@ pub(crate) fn layout(document: &Document) -> Result<Vec<Page>, DocumentError> {
         current: Page::default(),
         y: MARGIN_TOP,
         page_index: 0,
+        page_content: false,
+        pending_page_break: false,
     };
     layout.page_header();
     for (index, block) in document.blocks.iter().enumerate() {
         layout.block(block, document.blocks.get(index + 1))?;
     }
-    if !layout.current.ops.is_empty() || layout.pages.is_empty() {
+    if layout.page_content || layout.pages.is_empty() {
         layout.pages.push(layout.current);
     }
     let page_count = layout.pages.len();
@@ -118,6 +120,8 @@ struct Layout<'a> {
     current: Page,
     y: f32,
     page_index: usize,
+    page_content: bool,
+    pending_page_break: bool,
 }
 
 impl Layout<'_> {
@@ -126,6 +130,7 @@ impl Layout<'_> {
         self.pages.push(finished);
         self.page_index += 1;
         self.y = MARGIN_TOP + 14.0;
+        self.page_content = false;
         if self.page_index > 0 {
             let title = self.document.title.clone();
             let y = MARGIN_TOP - 8.0;
@@ -226,10 +231,18 @@ impl Layout<'_> {
             Block::PageBreak => "page_break",
         };
         if kind == "page_break" {
-            if !self.current.ops.is_empty() {
-                self.new_page();
+            // Defer the break until a following content block exists so a
+            // trailing or leading break cannot create a header-only page.
+            if self.page_content {
+                self.pending_page_break = true;
             }
             return Ok(());
+        }
+        if self.pending_page_break {
+            self.pending_page_break = false;
+            if self.page_content {
+                self.new_page();
+            }
         }
         let start_page = self.pages.len();
         let start_y = self.y;
@@ -251,6 +264,9 @@ impl Layout<'_> {
             Block::Table(table) => self.table(table),
             Block::Chart(chart) => self.chart(chart),
             Block::PageBreak => {}
+        }
+        if self.pages.len() != start_page || self.current.ops.len() > start_ops {
+            self.page_content = true;
         }
         if self.pages.len() == start_page {
             if self.current.ops.len() > start_ops {

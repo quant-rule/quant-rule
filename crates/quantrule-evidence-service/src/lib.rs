@@ -30,6 +30,7 @@ pub mod lineage;
 pub mod migrations;
 mod model_catalog;
 pub mod object_deletions;
+pub mod object_locks;
 mod operations;
 pub mod outbox;
 pub mod postgres;

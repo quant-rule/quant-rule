@@ -42,7 +42,6 @@ pub struct ExtendedEventConfig {
     gap_atr: f64,
     structure_scale: PivotScale,
     high_activity_response_bars: usize,
-    equal_highs_tolerance_atr: f64,
     measured_move_test_atr: f64,
     absorption_level_atr: f64,
 }
@@ -65,7 +64,6 @@ impl ExtendedEventConfig {
             gap_atr: 0.5,
             structure_scale: PivotScale::Major,
             high_activity_response_bars: 3,
-            equal_highs_tolerance_atr: 0.25,
             measured_move_test_atr: 0.25,
             absorption_level_atr: 0.25,
         }
@@ -81,19 +79,6 @@ impl ExtendedEventConfig {
     #[must_use]
     pub const fn with_high_activity_response_bars(mut self, bars: usize) -> Self {
         self.high_activity_response_bars = bars;
-        self
-    }
-
-    /// Frozen equal-highs/lows cluster tolerance.
-    #[must_use]
-    pub const fn equal_highs_tolerance_atr(self) -> f64 {
-        self.equal_highs_tolerance_atr
-    }
-
-    /// Uses the configured equal-highs/lows cluster tolerance.
-    #[must_use]
-    pub const fn with_equal_highs_tolerance_atr(mut self, atr: f64) -> Self {
-        self.equal_highs_tolerance_atr = atr;
         self
     }
 

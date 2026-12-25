@@ -136,9 +136,9 @@ pub struct EraseDatasetResponse {
 pub struct SkippedRow {
     /// One-based line number.
     pub line: u64,
-    /// A stable reason code: `field_count`, `invalid`, `line_too_long`,
-    /// `misaligned`, `duplicate`, `out_of_order`, `row_limit`, `timestamp`,
-    /// `number`, `price`, `volume`, or `ohlc`.
+    /// A stable reason code: `line_too_long`, `field_count`,
+    /// `unexpected_header`, `row_limit`, `misaligned`, `duplicate`,
+    /// `out_of_order`, `timestamp`, `number`, `price`, `volume`, or `ohlc`.
     pub reason: String,
 }
 
@@ -388,7 +388,8 @@ pub struct CoverageReport {
     pub partitions: Vec<PartitionCoverage>,
     /// Whether the dataset overlaps the portfolio holdout.
     pub holdout_covered: bool,
-    /// Whether the dataset overlaps the excluded 2023 window.
+    /// Compatibility flag for older clients; always false because 2023
+    /// belongs only to `model_confirmation`.
     pub excluded_2023: bool,
 }
 

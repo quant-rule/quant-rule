@@ -100,6 +100,17 @@ describe("research API paths", () => {
     expect(canCreate({ ...draft(), seed: -1 })).toBe(false);
   });
 
+  it("sends the model_confirmation partition in a create request", async () => {
+    const seen = install({});
+    await createRun({ ...draft(), partition: "model_confirmation" });
+    expect(seen).toHaveLength(1);
+    expect(seen[0]!.url).toBe("/api/v1/research/runs");
+    expect(JSON.parse(seen[0]!.body!)).toMatchObject({
+      tier: "model",
+      partition: "model_confirmation",
+    });
+  });
+
   it("requires criteria for strategy and portfolio but not model", () => {
     expect(canCreate({ ...draft(), tier: "model", criteria_id: null })).toBe(true);
     expect(

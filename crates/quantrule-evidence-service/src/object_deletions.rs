@@ -22,6 +22,8 @@ use quantrule_runtime::adapters::ObjectStore;
 use quantrule_runtime::shutdown::Shutdown;
 use sqlx::PgPool;
 
+use crate::object_locks::{ObjectLocks, PgObjectLocks};
+
 /// How many pending events one pass drains before it re-queries.
 const BATCH: i64 = 32;
 
@@ -178,6 +180,7 @@ async fn complete_event(pool: &PgPool, source: &str, event_id: i64) -> Result<()
 /// still owns is skipped, and the event is completed so it is not retried
 /// forever; the later erase of the owner writes its own event.
 pub async fn sweep_once(pool: &PgPool, objects: &dyn ObjectStore) -> Result<usize, String> {
+    let locks = PgObjectLocks::new(pool.clone());
     let mut deleted = 0;
     loop {
         let rows: Vec<(String, i64, String, Vec<String>)> = sqlx::query_as(
@@ -233,6 +236,47 @@ pub async fn sweep_once(pool: &PgPool, objects: &dyn ObjectStore) -> Result<usiz
                     failed = true;
                     continue;
                 };
+                let owned = match object_owned(pool, owner).await {
+                    Ok(owned) => owned,
+                    Err(error) => {
+                        tracing::warn!(
+                            %source,
+                            event_id,
+                            %key,
+                            %error,
+                            "object deletion will be retried: owner check failed"
+                        );
+                        failed = true;
+                        continue;
+                    }
+                };
+                if owned {
+                    tracing::debug!(
+                        %source,
+                        event_id,
+                        %key,
+                        "object deletion skipped: a live record owns the object"
+                    );
+                    continue;
+                }
+                // The pre-check above is only an optimization. The deletion is
+                // decided under the per-object lock shared with artifact commit,
+                // so a writer that commits the owning row between the first
+                // check and this point is visible to the recheck and survives.
+                let _lock = match locks.lock_keys(std::slice::from_ref(key)).await {
+                    Ok(lock) => lock,
+                    Err(error) => {
+                        tracing::warn!(
+                            %source,
+                            event_id,
+                            %key,
+                            %error,
+                            "object deletion will be retried: object lock failed"
+                        );
+                        failed = true;
+                        continue;
+                    }
+                };
                 match object_owned(pool, owner).await {
                     Ok(true) => {
                         tracing::debug!(
@@ -250,7 +294,7 @@ pub async fn sweep_once(pool: &PgPool, objects: &dyn ObjectStore) -> Result<usiz
                             event_id,
                             %key,
                             %error,
-                            "object deletion will be retried: owner check failed"
+                            "object deletion will be retried: owner recheck failed"
                         );
                         failed = true;
                         continue;

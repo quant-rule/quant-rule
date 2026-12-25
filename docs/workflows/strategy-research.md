@@ -7,7 +7,7 @@
 - Owner: Quant Researcher (hypothesis), Quant Developer (configuration and implementation), Quant Validator (independent reproduction)
 - Contract: [`improvement-workflow.md`](improvement-workflow.md), [`run-contract.md`](run-contract.md), [`docs/config/2026-11-06/strategy-config.md`](../config/2026-11-06/strategy-config.md)
 - Boundary: [`decision-layers.md`](../architecture/decision-layers.md)
-- Qualification: [`docs/config/2026-11-06/qualification-criteria.md`](../config/2026-11-06/qualification-criteria.md)
+- Artifacts: [`docs/config/2026-11-06/engine-artifacts.md`](../config/2026-11-06/engine-artifacts.md)
 - Claim type: strategy research process; no edge claim.
 
 ## 1. Purpose
@@ -54,7 +54,7 @@ Hypothesis -> Design -> Implement -> Feasibility -> Development -> Freeze -> Val
 | 2. Design | Which published events/states does it read, and what is the rule budget? | Quant Researcher + Quant Developer | Strategy design | Model baseline and event roles are valid |
 | 3. Implement | Does the strategy config parse and explain one decision? | Quant Developer | `strategy.json`, config bundle | `run submit` produces the strategy artifact; `run fetch` retrieves it |
 | 3.5 Feasibility | Can the declared stop/target pay after costs without a win rate above 50%? | Quant Validator | `feasibility.json` | Net target > 0; breakeven win rate <= 50%; every timeframe <= 1h |
-| 4. Development | Does the rule produce a cost-inclusive result on `strategy_dev`? | Quant Developer | Decisions, backtest, qualification | Green criteria on the development partition |
+| 4. Development | Does the rule produce a cost-inclusive result on `strategy_dev`? | Quant Developer | Decisions, run bundle, derived analysis | Green criteria on the development partition |
 | 5. Freeze | Is the candidate frozen by config hash? | Quant Researcher | Frozen candidate | No post-hoc change |
 | 6. Validation | Does the frozen candidate survive `strategy_validation` once? | Coordinator + Quant Validator | Validation result | Quant Validator record; human accepts or rejects |
 | 7. Accept/Retire | Is this a strategy baseline or `no edge`? | Human + Triage Officer | Baseline or no-edge record | Registry updated; portfolio tier opened or kept closed |
@@ -73,7 +73,7 @@ A strategy run may start only when:
 - the rule complexity budget is declared.
 
 A strategy may not rescue a failed model cell. A strategy may not read a
-qualification record, an analytics metric, a fill, cash, equity, or P&L.
+derived analysis metric, a fill, cash, equity, or P&L.
 
 Net EV is `E[G_t]`, where `G_t = w_t * r_{t+1} - c * |w_t - w_{t-1}|`, estimated
 out-of-sample after costs. A failed strategy is retired; it does not trigger a
@@ -170,10 +170,8 @@ quantrule verify <run_id>
 
 | Artifact | Path |
 |---|---|
-| Decisions bundle | `<out>/strategy/` |
-| Backtest bundle | `<out>/backtest/` |
-| Qualification bundle | `<out>/qualification/` |
-| Analytics bundle | `<out>/analytics/` |
+| Run bundle | `<out>/` (`model/`, `strategy/`, `execution/`, `portfolio/`, `manifest.json`, `provenance.json`) |
+| Derived analysis | `/runs/{id}/analysis` and `/runs/{id}/report` (read on demand; not run artifacts) |
 | V3 pre-registration | `research.improvement_runs`; historical v2 folder `data/improvement/<date>/<run-id>/` |
 
 ## 8. Green criteria
@@ -188,7 +186,8 @@ A strategy run is green when:
 - the development result is cost-inclusive and stable across the declared cells;
 - the candidate is frozen before validation;
 - the one-shot validation meets the pre-registered criteria;
-- the qualification record has no mandatory `fail` or `insufficient_evidence`;
+- the derived analysis reports every pre-registered metric, with a stable reason
+  for any unavailable row;
 - the Quant Validator record is present;
 - the run is reproducible byte for byte;
 - no open Critical or Major audit finding is on the changed path;
@@ -219,7 +218,6 @@ A strategy run is green when:
 | Artifact | Path |
 |---|---|
 | Strategy config | `config/strategy/<name>.json` or the declared path |
-| Qualification criteria | `config/qualification/<name>.json` |
 | V3 pre-registration | `research.improvement_runs`; historical v2 folder `data/improvement/<date>/<run-id>/` |
 | Baseline | `docs/improvement/baselines.md` |
 | Invalidation | `docs/improvement/INVALIDATIONS.md` |
@@ -250,7 +248,7 @@ different threshold, stop, target, timeframe, or filter.
 | Portfolio Research | The accepted strategy baseline, its costs, and its limitations |
 | Improvement Workflow | The run record, review, decision, and baseline |
 | Recordkeeping | The strategy run ID, baseline ID, and invalidation if any |
-| Strategy baseline | The frozen config hash, data version, and qualification record |
+| Strategy baseline | The frozen config hash, data version, and derived analysis |
 
 ## 14. Related documents
 
@@ -259,6 +257,5 @@ different threshold, stop, target, timeframe, or filter.
 - [`model-research.md`](model-research.md)
 - [`portfolio-research.md`](portfolio-research.md)
 - [`../config/2026-11-06/strategy-config.md`](../config/2026-11-06/strategy-config.md)
-- [`../config/2026-11-06/qualification-criteria.md`](../config/2026-11-06/qualification-criteria.md)
 - [`../config/2026-11-06/engine-artifacts.md`](../config/2026-11-06/engine-artifacts.md)
 - [`../../AGENTS.md`](../../AGENTS.md)

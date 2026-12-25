@@ -1,11 +1,10 @@
 # Engine Artifacts — Stage Inputs, Outputs, and Provenance
 
-- Status: Current; approved 2026-11-06; updated 2026-11-16 for the gateway run path
+- Status: Current; approved 2026-11-06; updated 2026-11-16 for the gateway run path; updated 2026-12-25 to record the retired analytics and qualification stages
 - Applies to: the artifact set a submitted run writes and the data inspection commands
 - Related: [`command-surface.md`](../../architecture/command-surface.md),
-  [`qualification-criteria.md`](qualification-criteria.md),
   [`run-v4-strategy.md`](../2026-11-13/run-v4-strategy.md),
-  [`price-core.md`](../../model/2026-12-24/price-core.md),
+  [`price-core.md`](../../model/2026-12-25/price-core.md),
   [`model-research.md`](../../workflows/model-research.md),
   [`strategy-research.md`](../../workflows/strategy-research.md),
   [`portfolio-research.md`](../../workflows/portfolio-research.md)
@@ -32,7 +31,7 @@ belongs to another stage.
 5. **No cross-stage vocabulary.** A model artifact carries no strategy decision,
    fill, cash, or P&L. A strategy artifact carries no fill, cash, or P&L. An
    execution artifact carries no cash, equity, or P&L. A portfolio artifact
-   carries no qualification verdict. An analytics artifact carries no verdict.
+   carries no verdict or acceptance.
 6. **No hidden recomputation.** A stage reads the artifact it is given. It does
    not silently recompute an upstream stage to avoid a missing input. When it
    must read candles for its own mechanics, the provenance names that source.
@@ -69,8 +68,8 @@ New stage bundles use `quantrule.stage-provenance/v1`:
 | Field | Rule |
 |---|---|
 | `schema` | `quantrule.stage-provenance/v1` for new stage bundles. |
-| `stage` | `data`, `model`, `strategy`, `execution`, `portfolio`, `backtest`, `qualification`, or `analytics`. |
-| `artifact` | The bundle name, such as `decisions`, `fills`, `portfolio`, `backtest`, `qualification`, or `metrics`. |
+| `stage` | `data`, `model`, `strategy`, `execution`, `portfolio`, or `backtest`. |
+| `artifact` | The bundle name, such as `decisions`, `fills`, `portfolio`, or `backtest`. |
 | `data_version` | The input candle identity, copied from the run configuration or the source artifact. |
 | `config_id` | A stable fingerprint of the files that configured the stage. It is never a resolved absolute path. |
 | `code_commit` | The source revision supplied by the build. `unknown` when the build does not supply one; never read from the clock or a remote. |
@@ -378,113 +377,21 @@ manifest's `stages` array records each stage, its relative path, its provenance
 path, and its FNV content hash. The run provenance lists the four stage source
 artifacts.
 
-## 9. Qualification stage
+## 9. Retired qualification and analytics stages
 
-- Status: Implemented 2026-11-06.
+The qualification and analytics stages were retired. A current run writes the
+`model/`, `strategy/`, `execution/`, and `portfolio/` bundles plus
+`manifest.json` and `provenance.json`; it writes no `<out>/qualification/` or
+`<out>/analytics/` directory, and no `stages::qualification` or
+`stages::analytics` code remains in `quantrule-app`. Descriptive evaluation is
+the on-demand `/runs/{id}/analysis` read model over the published run artifacts,
+and the deterministic report is `/runs/{id}/report`; neither writes a run
+artifact or enters the canonical digest. The retired qualification criteria and
+analytics benchmark contracts are retained as historical documents
+([`qualification-criteria.md`](qualification-criteria.md),
+[`analytics-benchmarks.md`](../2026-11-09/analytics-benchmarks.md)).
 
-The qualification stage consumes an evidence bundle and the human-owned
-qualification criteria. It publishes a qualification record. It does not write
-the human's acceptance decision. The criteria fingerprint is the stage
-`config_id`; the backtest manifest hash is the evidence identity.
-
-### 9.1 Run stage
-
-The run's qualification stage consumes the evidence bundle and the criteria named
-by the run configuration. It writes the qualification artifact into the same run
-set. There is no standalone qualification command.
-
-### 9.2 Qualification bundle
-
-```text
-<out>/qualification/
-  qualification.json
-  criteria.csv
-  qualification.md
-  provenance.json
-```
-
-`qualification.json` uses `quantrule.qualification-result/v1`:
-
-| Field | Rule |
-|---|---|
-| `schema` | `quantrule.qualification-result/v1`. |
-| `stage` | `qualification`. |
-| `id` | The criteria file's `id`. |
-| `verdict` | `pass`, `fail`, or `insufficient_evidence`. |
-| `criteria` | One object per criterion: `id`, `dimension`, `mandatory`, `status`, `observed`, `threshold`, `operator`, `evidence_artifact`, `evidence_field`, `reason_code`. |
-| `reasons` | One `criterion_id` and `code` for every criterion that is not `pass`. |
-| `evidence` | The backtest manifest identity and hash, data version, config identity, code revision, period, partitions and required-partition coverage, costs, seed, sample counts, multiple-testing declaration, and stage provenance. |
-| `not_applicable` | The human's not-applicable dimensions and reasons. |
-| `human_decision` | `null` from the engine. The human records acceptance separately. |
-
-`criteria.csv` carries the same criterion rows in the same order. The header is
-`id,dimension,mandatory,status,observed,threshold,operator,evidence_artifact,evidence_field,reason_code`.
-`qualification.md` is a deterministic rendering of the record. The verdict
-semantics, the artifact field prefixes, the reason codes, and the required
-dimensions are in [`qualification-criteria.md`](qualification-criteria.md).
-
-The reader refuses a bundle whose manifest, stage provenance, portfolio metrics,
-or declared cost fields are missing or malformed, and a bundle whose stage
-provenance hash does not match the manifest. A missing measurement inside a
-present artifact is a criterion result, not a refusal.
-
-## 10. Analytics stage
-
-- Status: Implemented 2026-11-06.
-
-The analytics stage consumes result artifacts and publishes descriptive metrics
-and evaluation tables. It does not produce a verdict or a strategy decision. The
-shared backtest-bundle reader validates the manifest and every stage provenance
-hash before a metric is read.
-
-### 10.1 Run stage
-
-The run's analytics stage consumes the result artifacts and writes the analytics
-artifact into the same run set. There is no standalone analytics command.
-
-### 10.2 Analytics bundle
-
-```text
-<out>/analytics/
-  metrics.json
-  tables/
-  summary.txt
-  provenance.json
-```
-
-`metrics.json` uses `quantrule.analytics-metrics/v1`:
-
-| Field | Rule |
-|---|---|
-| `schema` | `quantrule.analytics-metrics/v1`. |
-| `stage` | `analytics`. |
-| `evidence` | The backtest manifest identity and hash, data version, config identity, code revision, period, and seed. |
-| `metrics` | Trade count, win and loss counts, win rate, profit factor, average trade, average hold, exposure, drawdown and its duration, total return, initial cash, final equity, gross/net/realized/unrealized P&L, execution fees, commission, funding paid and received, net costs, halt state, monthly returns, and decision counts. |
-| `null_reasons` | One stable reason code for every null metric. |
-| `tables` | One entry per table: `name`, `path`, `columns`, and `rows`, in the declared order. |
-| `unsupported` | The tables the evidence cannot support, with a stable reason code. |
-
-The declared tables are `trades`, `monthly_returns`, `costs`, `decisions`,
-`by_timeframe`, `equity`, `funding`, and `risk_events`. The `by_regime` and
-`by_instrument` tables are not synthesized: the backtest bundle publishes no
-regime label and no instrument identity, so they are recorded as unsupported
-with `regime_label_not_published` and `instrument_identity_not_published`.
-`tables/` carries one CSV per declared table, with a stable header and row order.
-
-`summary.txt` is a fixed-order rendering of the metrics and the evidence
-identity. No metric enters a strategy decision, and the bundle carries no
-verdict, no acceptance, and no human decision.
-
-Inferential metrics are not synthesized: the v1 result bundle carries no fold or
-p-value structure. The qualification stage owns the multiple-testing declaration
-and its adjusted threshold. A later evidence contract that publishes folds or
-p-values can extend the analytics surface without changing the signal path.
-
-The shell enables `serde_json`'s `float_roundtrip` feature, so a portfolio
-decimal parses back to the same `f64` it was serialized from. A copied metric
-therefore does not drift in the last digit.
-
-## 11. Handoff matrix
+## 10. Handoff matrix
 
 | Consumer | Required input | Refuses when | Records in provenance |
 |---|---|---|---|
@@ -493,13 +400,12 @@ therefore does not drift in the last digit.
 | Execution | Decisions bundle, run config, execution and portfolio sizing configs | The decision schema or stage is unsupported, the timeframe is not the execution timeframe, a candle is missing, or the sizing rule rejects the entry. | Decisions bundle, data version, execution config identity, sizing config identity, sizing equity. |
 | Portfolio | Fills bundle, run config, portfolio config | The fills schema or stage is unsupported, a fill is malformed, or a mark is missing. | Fills bundle, data version, portfolio config identity. |
 | Run | Run config, strategy config | Any stage above refuses, or a stage writes an artifact it did not declare. | All stage artifacts and their hashes. |
-| Qualification | Backtest bundle, qualification criteria | The backtest manifest is missing, a criterion names absent evidence, or a mandatory criterion has no evidence. | Backtest manifest, criteria identity, data version, partitions, costs, seed. |
-| Analytics | Backtest bundle | The evidence schema or stage is unsupported, or a required table is absent. | Evidence bundle, data version, config identity. |
+| Derived analysis | Published run artifacts (`portfolio/`, `execution/`, `model/` provenance, and `model/readings.csv`) | The run has not succeeded, or a required artifact is absent. | No run artifact; the read model computes `/runs/{id}/analysis` and `/runs/{id}/report` without changing the canonical digest. |
 
 A consumer records the input identity before it evaluates. It does not copy an
 upstream verdict into its own artifact.
 
-## 12. Compatibility and verification
+## 11. Compatibility and verification
 
 - The current model bundle and its `quantrule.provenance/v2` file are unchanged
   by this contract. New bundles use `quantrule.stage-provenance/v1`.

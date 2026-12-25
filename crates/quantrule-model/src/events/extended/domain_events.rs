@@ -85,8 +85,10 @@ pub(super) fn compute(
                 }
             }
             if let (Some(tsi), Some(prev)) = (extended.tsi.get(bar), extended.tsi.get(bar - 1)) {
-                let direction = if prev != 0.0 && (prev > 0.0) != (tsi > 0.0) {
-                    if tsi > 0.0 { 1 } else { -1 }
+                let direction = if prev > 0.0 && tsi < 0.0 {
+                    -1
+                } else if prev < 0.0 && tsi > 0.0 {
+                    1
                 } else {
                     0
                 };
@@ -109,8 +111,10 @@ pub(super) fn compute(
                 extended.force_index.get(bar),
                 extended.force_index.get(bar - 1),
             ) {
-                let direction = if prev != 0.0 && (prev > 0.0) != (force > 0.0) {
-                    if force > 0.0 { 1 } else { -1 }
+                let direction = if prev > 0.0 && force < 0.0 {
+                    -1
+                } else if prev < 0.0 && force > 0.0 {
+                    1
                 } else {
                     0
                 };
@@ -210,7 +214,7 @@ pub(super) fn compute(
             readings.atr14.get(bar),
         ) && atr > 0.0
         {
-            let tolerance = config.equal_highs_tolerance_atr() * atr;
+            let tolerance = config.band_atr * atr;
             let touching =
                 candles[bar].low() <= level + tolerance && candles[bar].high() >= level - tolerance;
             if touching && !previous_equal_touch {
@@ -234,7 +238,8 @@ pub(super) fn compute(
 
         let state = extended.measured_move_target_state.get(bar).unwrap_or(0.0);
         if let Some(target) = extended.measured_move_target.get(bar) {
-            if state == 1.0 && previous_measured_state != 1.0 {
+            let new_target = previous_measured_target != Some(target);
+            if state == 1.0 && (new_target || previous_measured_state != 1.0) {
                 push(
                     events,
                     codes::SIGNAL_MEASURED_MOVE_TARGET_HIT,
@@ -252,7 +257,6 @@ pub(super) fn compute(
                 let tolerance = config.measured_move_test_atr() * atr;
                 let touching = candles[bar].low() <= target + tolerance
                     && candles[bar].high() >= target - tolerance;
-                let new_target = previous_measured_target != Some(target);
                 if touching && (new_target || previous_measured_state != 1.0) {
                     push(
                         events,
@@ -593,7 +597,7 @@ mod tests {
     }
 
     #[test]
-    fn equal_highs_tolerance_is_configurable() {
+    fn equal_highs_band_atr_is_configurable() {
         use crate::readings::ReadingSeries;
         let mut candles = flat_candles(1);
         candles[0] = Candle::new(0, 0, 100.5, 101.0, 100.2, 100.6, Some(1.0)).expect("candle");
@@ -615,7 +619,7 @@ mod tests {
             &candles,
             &readings,
             &extended,
-            &base.with_equal_highs_tolerance_atr(0.1),
+            &base.with_band_atr(0.1),
             &mut events,
         );
         assert!(
@@ -724,5 +728,94 @@ mod tests {
                 .iter()
                 .all(|event| event.event_code != codes::SIGNAL_MEASURED_MOVE_TARGET_HIT)
         );
+    }
+
+    #[test]
+    fn measured_move_target_state_is_sticky_and_hits_once() {
+        let candles: Vec<Candle> = (0..24)
+            .map(|index| {
+                let (open, high, low, close) = match index {
+                    5 => (98.0, 100.0, 90.0, 98.0),
+                    15 => (98.0, 110.0, 95.0, 105.0),
+                    21 => (100.0, 132.0, 95.0, 100.0),
+                    22 => (100.0, 100.0, 95.0, 98.0),
+                    23 => (98.0, 132.0, 95.0, 100.0),
+                    _ => (98.0, 100.0, 95.0, 98.0),
+                };
+                Candle::new(
+                    index as u64,
+                    index as i64 * 3_600,
+                    open,
+                    high,
+                    low,
+                    close,
+                    Some(10.0),
+                )
+                .expect("candle")
+            })
+            .collect();
+        let readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+        let extended = ExtendedReadings::compute(&candles, &readings, &ExtendedConfig::DEFAULT);
+        assert_eq!(extended.measured_move_target.get(20), Some(130.0));
+        for bar in [21, 22, 23] {
+            assert_eq!(
+                extended.measured_move_target.get(bar),
+                Some(130.0),
+                "target at bar {bar}"
+            );
+            assert_eq!(
+                extended.measured_move_target_state.get(bar),
+                Some(1.0),
+                "sticky hit state at bar {bar}"
+            );
+        }
+        let config = ExtendedEventConfig::from_secs(3_600).expect("timeframe");
+        let mut events = Vec::new();
+        compute(&candles, &readings, &extended, &config, &mut events);
+        let hits: Vec<_> = events
+            .iter()
+            .filter(|event| event.event_code == codes::SIGNAL_MEASURED_MOVE_TARGET_HIT)
+            .collect();
+        assert_eq!(hits.len(), 1, "one target hit must emit once: {hits:?}");
+        assert_eq!(hits[0].occurred_bar_index, 21);
+    }
+
+    #[test]
+    fn zero_cross_requires_strict_opposite_signs_for_tsi_and_force_index() {
+        use crate::readings::ReadingSeries;
+        let candles = flat_candles(2);
+        let readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+        let config = ExtendedEventConfig::from_secs(3_600).expect("timeframe");
+        let run = |field: &str, first: f64, second: f64, code: u16| -> Vec<i8> {
+            let mut extended = ExtendedReadings::empty(2);
+            let series = ReadingSeries::new(vec![Some(first), Some(second)]);
+            if field == "tsi" {
+                extended.tsi = series;
+            } else {
+                extended.force_index = series;
+            }
+            let mut events = Vec::new();
+            compute(&candles, &readings, &extended, &config, &mut events);
+            events
+                .iter()
+                .filter(|event| event.event_code == code)
+                .map(|event| event.direction_code)
+                .collect()
+        };
+        for (field, code) in [
+            ("tsi", codes::SIGNAL_TSI_CROSS),
+            ("force", codes::SIGNAL_FORCE_INDEX_CROSS),
+        ] {
+            assert!(
+                run(field, 1.0, 0.0, code).is_empty(),
+                "{field} positive-to-zero emitted a directional event"
+            );
+            assert!(
+                run(field, -1.0, 0.0, code).is_empty(),
+                "{field} negative-to-zero emitted a directional event"
+            );
+            assert_eq!(run(field, 1.0, -1.0, code), vec![-1], "{field} down-cross");
+            assert_eq!(run(field, -1.0, 1.0, code), vec![1], "{field} up-cross");
+        }
     }
 }

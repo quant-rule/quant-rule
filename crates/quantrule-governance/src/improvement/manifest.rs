@@ -141,6 +141,34 @@ pub fn validate(manifest: &Value, repo_root: &Path) -> Vec<String> {
                         quoted(tier)
                     ));
                 }
+                if let Some(changed) = changed.filter(|value| store::TIERS.contains(value)) {
+                    let expected: Vec<&str> = store::TIERS
+                        .iter()
+                        .copied()
+                        .filter(|tier| *tier != changed)
+                        .collect();
+                    for expected_tier in &expected {
+                        if !valid_frozen.contains(expected_tier) {
+                            errors.push(format!(
+                                "frozen: missing required component {} for a {} run",
+                                quoted(expected_tier),
+                                quoted(changed)
+                            ));
+                        }
+                    }
+                    for entry in &valid_frozen {
+                        if !expected.contains(entry)
+                            && Some(*entry) != Some(changed)
+                            && Some(*entry) != tier
+                        {
+                            errors.push(format!(
+                                "frozen: {} is not a frozen component for a {} run",
+                                quoted(entry),
+                                quoted(changed)
+                            ));
+                        }
+                    }
+                }
             }
         },
     }
@@ -399,4 +427,79 @@ fn quoted(value: &str) -> String {
 
 fn nonempty(value: &Value) -> bool {
     value.as_str().is_some_and(|text| !text.trim().is_empty())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn repo_root() -> std::path::PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+    }
+
+    fn valid_manifest() -> Value {
+        json!({
+            "schema": store::MANIFEST_SCHEMA,
+            "run_id": "MODEL-2026-12-25-01",
+            "tier": "model",
+            "hypothesis": "test hypothesis",
+            "created_utc": "2026-12-25T00:00:00Z",
+            "changed": "model",
+            "frozen": ["strategy", "portfolio"],
+            "partition": "model_dev",
+            "run_config": "configs/run.json",
+            "code_commit": "abc123",
+            "seed": 1,
+            "green_criteria": {"min_trades": 1},
+            "holdout_access": "none"
+        })
+    }
+
+    #[test]
+    fn frozen_must_equal_the_complement_of_changed() {
+        let root = repo_root();
+        let valid = valid_manifest();
+        assert_eq!(validate(&valid, &root), Vec::<String>::new());
+
+        let mut empty = valid_manifest();
+        empty["frozen"] = json!([]);
+        let errors = validate(&empty, &root);
+        assert!(
+            errors
+                .iter()
+                .any(|error| error.contains("missing required component")),
+            "{errors:?}"
+        );
+
+        let mut partial = valid_manifest();
+        partial["frozen"] = json!(["strategy"]);
+        let errors = validate(&partial, &root);
+        assert!(
+            errors.iter().any(|error| error.contains("portfolio")),
+            "{errors:?}"
+        );
+
+        let mut extra = valid_manifest();
+        extra["frozen"] = json!(["strategy", "portfolio", "model"]);
+        assert!(!validate(&extra, &root).is_empty());
+
+        let mut duplicate = valid_manifest();
+        duplicate["frozen"] = json!(["strategy", "portfolio", "strategy"]);
+        assert!(
+            validate(&duplicate, &root)
+                .iter()
+                .any(|error| error.contains("duplicate"))
+        );
+
+        let mut strategy = valid_manifest();
+        strategy["run_id"] = json!("STRATEGY-2026-12-25-01");
+        strategy["tier"] = json!("strategy");
+        strategy["changed"] = json!("strategy");
+        strategy["frozen"] = json!(["model", "portfolio"]);
+        strategy["partition"] = json!("strategy_dev");
+        strategy["strategy_config"] = json!("configs/strategy.json");
+        strategy["qualification_criteria"] = json!("configs/criteria.json");
+        assert_eq!(validate(&strategy, &root), Vec::<String>::new());
+    }
 }

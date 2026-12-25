@@ -355,6 +355,12 @@
           "name": "seed-revalidated-model-baseline",
           "file": "crates/quantrule-evidence-service/migrations/0046_seed_revalidated_model_baseline.sql",
           "checksum": "07d223cf1375872e"
+        },
+        {
+          "version": 47,
+          "name": "seed-model-baseline-2026-12-25",
+          "file": "crates/quantrule-evidence-service/migrations/0047_seed_model_baseline_2026_12_25.sql",
+          "checksum": "a37705b7f2a3acbe"
         }
       ]
     },
