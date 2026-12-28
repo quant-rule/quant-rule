@@ -100,3 +100,49 @@ gaps. The human approved remediation (`aprove proceed`) in a dedicated worktree
 Claims `CLM-0451`..`CLM-0462` remain pending. This remediation is still a
 sequential same-agent pass, not independent Quant validation; human review and
 an independent reproduction remain required. No edge or baseline is claimed.
+
+
+## Post-merge audit remediation pass (2026-12-28 UTC)
+
+A second read-only audit of the merged tree found two code gaps and stale
+edition/evidence records. The human approved remediation (`aprove proceed`) in
+`../quant-rule--volume-profile-fibonacci-audit-remediation` on branch
+`fix/volume-profile-fibonacci-audit-remediation`.
+
+### Implemented corrections
+
+- `level.profile_vah_test` and `level.profile_val_test` now test the previous
+  bar's high/low against the tolerance band instead of the previous bar's whole
+  range crossing the level; added regression tests for both event re-arms.
+- Added and wired `ExtendedEventConfig` setters from `ExtendedConfig` for
+  `profile_test_atr`, `profile_acceptance_bars`, `fib_reaction_bars`,
+  `fib_reaction_atr`, `fib_break_atr`, and `fib_confluence_atr`; added a scoped
+  regression test proving a configured one-bar Fibonacci reaction window reaches
+  the detector.
+- Updated all seven current `config/examples/*/run.json` edition pins, the
+  config loader test, the README current-contract link, the roles reference,
+  and the model-service oracle comment to `model:price-core@2026-12-30`.
+- Added the new contract, golden, formula, and edge tests to the verification
+  evidence map and regenerated the verification manifest/matrix.
+- Regenerated the extended event fixture deliberately: diff review showed only
+  eight added events (two VAH tests, six VAL tests), no removals or value
+  changes; updated the model golden lock to `sha256:789c985f…`.
+
+### Verification and evidence
+
+- `cargo test -p quantrule-model --lib profile_fib_extended`: 27 passed.
+- `cargo test -p quantrule-model --test scoped_domain_artifacts extended_configuration_reaches_the_fibonacci_reaction_window`: passed.
+- `cargo test -p quantrule-app --lib config::tests::the_example_config_loads_and_resolves`: passed.
+- `cargo test -p quantrule-model`: 709 library tests plus integration tests passed after deliberate fixture regeneration.
+- `cargo test -p quantrule-model-service --test model --test bundle`: 13 passed.
+- `cargo test -p quantrule-app --lib artifact::`: 57 passed.
+- `qr-governance check --all`: `governance check ok`.
+- `cargo fmt --all -- --check`: clean.
+- `tools/gate.sh`: `gate passed: full` with fmt, clippy, workspace tests, rustdoc, governance, and web checks/build.
+- Remaining verification details are recorded in the plan's section 6 verification table.
+
+### Limitations
+
+Claims `CLM-0451`..`CLM-0462` remain pending. This pass is a sequential
+same-agent review, not an independent Quant Validator reproduction, and no
+edge or baseline is claimed.

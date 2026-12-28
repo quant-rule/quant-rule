@@ -458,7 +458,7 @@ as presentation-only). The canonical record and digest are unchanged. The contra
 | [Stage to backtest tutorial](docs/tutorials/2026-11-17/stage-to-backtest.md) | Diagnostic stages to a promoted evidence run |
 | [End-to-end verification tutorial](docs/tutorials/2026-11-17/end-to-end-verification.md) | Clean-stack proof and the two-run digest |
 | [`docs/workflows/README.md`](docs/workflows/README.md) | Workflow index |
-| [`docs/model/2026-12-29/price-core.md`](docs/model/2026-12-29/price-core.md) | Current model contract |
+| [`docs/model/2026-12-30/price-core.md`](docs/model/2026-12-30/price-core.md) | Current model contract |
 | [`CHANGELOG.md`](CHANGELOG.md) | Grouped release history |
 | [`AGENTS.md`](AGENTS.md) | Repository rules and approval gates |
 

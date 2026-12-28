@@ -11,6 +11,7 @@ use quantrule_model::input::{MarketStateConfig, TimeframeInput};
 use quantrule_model::portfolio;
 use quantrule_model::run::ModelRun;
 use quantrule_model::scope::ComputeScope;
+use quantrule_model::timeframe::TimeframeModel;
 
 const TIMEFRAME_SECS: u64 = 3_600;
 
@@ -229,5 +230,73 @@ fn scoped_participation_computes_profile_dependency_for_high_activity_test() {
     assert!(
         scoped_codes.contains(&codes::LEVEL_HIGH_ACTIVITY_LIMITED_PROGRESS_TEST),
         "the near-level high-activity observation must publish event 169: {scoped_codes:?}"
+    );
+}
+
+fn golden_candles() -> Vec<Candle> {
+    let mut lines = include_str!("fixtures/readings_golden.csv").lines();
+    lines.next().expect("fixture header");
+    lines
+        .filter(|line| !line.is_empty())
+        .map(|line| {
+            let fields: Vec<&str> = line.split(',').collect();
+            let number =
+                |index: usize| -> f64 { fields[index].parse::<f64>().expect("fixture number") };
+            Candle::new(
+                fields[0].parse::<u64>().expect("bar"),
+                fields[1].parse::<i64>().expect("timestamp"),
+                number(2),
+                number(3),
+                number(4),
+                number(5),
+                Some(number(6)),
+            )
+            .expect("fixture candle")
+        })
+        .collect()
+}
+
+#[test]
+fn extended_configuration_reaches_the_fibonacci_reaction_window() {
+    let candles = golden_candles();
+    let input = TimeframeInput {
+        timeframe_secs: 300,
+        candles: &candles,
+    };
+    let default =
+        TimeframeModel::compute(&input, &MarketStateConfig::default()).expect("default model");
+    let default_reactions: Vec<(usize, usize)> = default
+        .all_events()
+        .iter()
+        .filter(|event| event.event_code == codes::SIGNAL_FIB_REACTION)
+        .map(|event| (event.occurred_bar_index, event.available_bar_index))
+        .collect();
+    assert!(
+        default_reactions
+            .iter()
+            .any(|(occurred, available)| available - occurred > 1),
+        "the fixture needs a multi-bar reaction for the window assertion"
+    );
+
+    let mut one_bar_config = MarketStateConfig::default();
+    let mut extended = one_bar_config.extended();
+    extended.fib_reaction_bars = 1;
+    one_bar_config.set_extended(extended);
+    let one_bar = TimeframeModel::compute(&input, &one_bar_config).expect("one-bar reaction model");
+    let one_bar_reactions: Vec<(usize, usize)> = one_bar
+        .all_events()
+        .iter()
+        .filter(|event| event.event_code == codes::SIGNAL_FIB_REACTION)
+        .map(|event| (event.occurred_bar_index, event.available_bar_index))
+        .collect();
+    assert!(
+        one_bar_reactions
+            .iter()
+            .all(|(occurred, available)| available - occurred == 1),
+        "configured reaction window did not reach the detector: {one_bar_reactions:?}"
+    );
+    assert!(
+        default_reactions.len() > one_bar_reactions.len(),
+        "narrowing the window must drop the multi-bar reactions"
     );
 }
