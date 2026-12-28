@@ -35,6 +35,7 @@ pub(super) fn fibonacci_events(
     let mut previous_key: Option<(u64, u64, i64)> = None;
     let mut previous_state: Option<f64> = None;
     let mut last_direction: Option<i8> = None;
+    let mut last_emitted_leg: Option<u64> = None;
     for bar in 0..candles.len() {
         let candle = candles[bar];
         let close = candle.close();
@@ -43,21 +44,43 @@ pub(super) fn fibonacci_events(
         if let Some(direction) = extended.fib_direction.get(bar) {
             last_direction = Some(if direction > 0.0 { 1 } else { -1 });
         }
-        if state == Some(2.0) && previous_state != Some(2.0) {
-            let direction = last_direction.map(|value| -value).unwrap_or(0);
-            let origin = extended.fib_origin.get(bar);
-            push(
-                events,
-                codes::LEVEL_FIB_INVALIDATION,
-                EventType::Level,
-                3,
-                FIBONACCI_SOURCE_CODE,
-                timeframe,
-                bar,
-                direction,
-                Some(close),
-                origin,
-            );
+        if state == Some(2.0) {
+            let leg_id = extended.fib_leg_ids.get(bar).copied().flatten();
+            let should_emit = match leg_id {
+                Some(id) => last_emitted_leg != Some(id),
+                None => previous_state != Some(2.0),
+            };
+            if should_emit {
+                let direction = extended
+                    .fib_leg_directions
+                    .get(bar)
+                    .copied()
+                    .flatten()
+                    .map(|value| -value)
+                    .or_else(|| last_direction.map(|value| -value))
+                    .unwrap_or(0);
+                let origin = extended
+                    .fib_leg_origins
+                    .get(bar)
+                    .copied()
+                    .flatten()
+                    .or_else(|| extended.fib_origin.get(bar));
+                push(
+                    events,
+                    codes::LEVEL_FIB_INVALIDATION,
+                    EventType::Level,
+                    3,
+                    FIBONACCI_SOURCE_CODE,
+                    timeframe,
+                    bar,
+                    direction,
+                    Some(close),
+                    origin,
+                );
+                if let Some(id) = leg_id {
+                    last_emitted_leg = Some(id);
+                }
+            }
             open.clear();
         }
         let key = match (

@@ -11,6 +11,7 @@ pub(crate) fn unknown_code_label(label: &str, code: impl std::fmt::Display) -> S
 }
 
 /// Maps the registered `elpm_unavailable_reasons` code to its word.
+#[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.
 pub(crate) fn elpm_unavailable_reason_label(code: u8) -> &'static str {
     match code {
         1 => "window incomplete",
@@ -25,6 +26,7 @@ pub(crate) fn elpm_unavailable_reason_label(code: u8) -> &'static str {
 }
 
 /// Maps the registered `elpm_distribution_coverage` code to its word.
+#[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.
 pub(crate) fn elpm_distribution_coverage_label(code: u8) -> &'static str {
     match code {
         1 => "complete",
@@ -34,6 +36,7 @@ pub(crate) fn elpm_distribution_coverage_label(code: u8) -> &'static str {
 }
 
 /// Maps the registered `elpm_sides` code to its word.
+#[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.
 pub(crate) fn elpm_side_label(code: u8) -> &'static str {
     match code {
         1 => "long",
@@ -43,6 +46,7 @@ pub(crate) fn elpm_side_label(code: u8) -> &'static str {
 }
 
 /// Maps the registered `ema_stack_states` code to its word.
+#[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.
 pub(crate) fn ema_stack_label(code: i32) -> &'static str {
     match code {
         -1 => "bear",
@@ -53,6 +57,7 @@ pub(crate) fn ema_stack_label(code: i32) -> &'static str {
 }
 
 /// Maps the registered `rsi_zones` code to its word.
+#[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.
 pub(crate) fn rsi_zone_label(code: i32) -> &'static str {
     match code {
         -1 => "oversold",
@@ -63,10 +68,22 @@ pub(crate) fn rsi_zone_label(code: i32) -> &'static str {
 }
 
 /// Maps the registered `atr_buckets` code to its word.
+#[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.
 pub(crate) fn atr_bucket_label(code: i32) -> &'static str {
     match code {
         0 => "lt1",
         1 => "ge1",
+        _ => "unknown",
+    }
+}
+
+/// Maps the registered `fib_leg_states` code to its word.
+#[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.
+pub(crate) fn fib_leg_state_label(code: i32) -> &'static str {
+    match code {
+        0 => "none",
+        1 => "active",
+        2 => "invalidated",
         _ => "unknown",
     }
 }

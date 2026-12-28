@@ -41,3 +41,31 @@ validation claim was changed or accepted.
   partition was opened and no edge or baseline acceptance is claimed.
 - This record is a sequential same-agent pass, not an independent human or
   separate-model Quant Validator. Human review remains required.
+
+## Remediation pass — 2026-12-28 (UTC)
+
+The post-merge review found specification deviations and missing evidence in the
+first implementation. The following corrections were made on branch
+`fix/volume-profile-fibonacci-remediation`:
+
+- Include a qualifying POC in HVN/LVN; require an available prior close inside
+  `[VAL, VAH]` for VAH/VAL acceptance; require positive ATR for ATR-dependent
+  profile tests and naked-POC touches.
+- Null all primary Fibonacci levels including `fib_origin` on invalidation;
+  gate confluence on an active primary leg; emit invalidation once per leg using
+  an internal leg identity; add formula/confluence unit tests and reaction-window
+  cancellation tests.
+- Fix the skipped `fib_secondary_500` row-contract column; add a multi-session
+  profile golden, contract tests for conservation/session/composite/naked POC/
+  causality/determinism/edge cases, complete contract documentation, and
+  generated `fib_leg_states` labels.
+- Regenerate deliberate fixtures and digests: model lock
+  `sha256:101400ed…`, model-service oracle `sha256:b9641042…`, coupled run
+  `sha256:57e32c71…`, v5 run `sha256:4f9b979a…`.
+
+Observed results: `cargo test -p quantrule-model --test
+volume_profile_fibonacci_contract` passed 9 tests; the focused event unit suite
+passed 25 tests; `cargo clippy --workspace --all-targets -- -D warnings` passed;
+`qr-governance check --all` reported `governance check ok`; `tools/gate.sh`
+reported `gate passed: full`. Claims remain pending, and this remains a
+sequential same-agent record rather than an independent Quant Validator review.

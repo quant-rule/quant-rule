@@ -58,10 +58,19 @@ fn session_composite_and_naked_poc_readings_develop_and_bound() {
     assert_eq!(extended.session_profile_poc.get(0), Some(100.25));
     assert!(extended.composite_poc.get(8).is_none());
     assert_eq!(extended.composite_poc.get(16), Some(100.25));
-    assert_eq!(extended.naked_poc_count.get(8), Some(0.0));
+    // The first completed session is pending after bar 7, but its touch cannot
+    // be evaluated until ATR is available.
+    assert_eq!(extended.naked_poc_count.get(8), Some(1.0));
+    let first_atr = (8..candles.len())
+        .find(|bar| readings.atr14.get(*bar).is_some())
+        .expect("ATR becomes available");
+    assert_eq!(extended.naked_poc_count.get(first_atr), Some(0.0));
     let event_config = ExtendedEventConfig::from_secs(3_600).expect("timeframe");
     let events = ExtendedEventSeries::compute(&candles, &readings, &extended, &event_config);
     assert!(events.events().iter().any(|event| event.event_code
+        == codes::LEVEL_PROFILE_NAKED_POC_TEST
+        && event.available_bar_index == first_atr));
+    assert!(!events.events().iter().any(|event| event.event_code
         == codes::LEVEL_PROFILE_NAKED_POC_TEST
         && event.available_bar_index == 8));
 }
@@ -137,33 +146,16 @@ fn fibonacci_publishes_extensions_secondary_leg_and_confluence() {
 
 #[test]
 fn fibonacci_invalidation_nulls_levels_and_sets_state() {
-    let mut candles = Vec::new();
-    for index in 0..=10 {
-        candles.push(candle(
-            index,
-            index as i64 * 3_600,
-            95.0 + index as f64,
-            95.0 + index as f64 + 0.5,
-            95.0 + index as f64,
-            10.0,
-        ));
-    }
-    for index in 11..=20 {
-        let price = 105.0 - (index - 11) as f64;
-        candles.push(candle(
-            index,
-            index as i64 * 3_600,
-            price - 0.5,
-            price + 0.5,
-            price,
-            10.0,
-        ));
-    }
+    let candles = zigzag_candles();
     let extended = compute(&candles, ExtendedConfig::DEFAULT);
     let invalidated = (0..candles.len()).find(|bar| extended.fib_leg_state.get(*bar) == Some(2.0));
-    if let Some(bar) = invalidated {
-        assert!(extended.fib_direction.get(bar).is_none());
-        assert!(extended.fib_236.get(bar).is_none());
-        assert!(extended.fib_origin.get(bar).is_some());
-    }
+    let bar = invalidated.expect("the fixture invalidates the confirmed up leg");
+    assert!(extended.fib_direction.get(bar).is_none());
+    assert!(extended.fib_low.get(bar).is_none());
+    assert!(extended.fib_high.get(bar).is_none());
+    assert!(extended.fib_236.get(bar).is_none());
+    assert!(extended.fib_1272.get(bar).is_none());
+    assert!(extended.fib_origin.get(bar).is_none());
+    assert!(extended.fib_confluence_price.get(bar).is_none());
+    assert_eq!(extended.fib_leg_state.get(bar), Some(2.0));
 }

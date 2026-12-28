@@ -43,6 +43,9 @@ pub(super) struct FibonacciReadings {
     pub(super) confluence_price: Vec<Option<f64>>,
     pub(super) confluence_count: Vec<Option<f64>>,
     pub(super) confluence_distance_atr: Vec<Option<f64>>,
+    pub(super) leg_ids: Vec<Option<u64>>,
+    pub(super) leg_directions: Vec<Option<i8>>,
+    pub(super) leg_origins: Vec<Option<f64>>,
 }
 
 impl FibonacciReadings {
@@ -81,12 +84,16 @@ impl FibonacciReadings {
             confluence_price: null(),
             confluence_count: null(),
             confluence_distance_atr: null(),
+            leg_ids: vec![None; len],
+            leg_directions: vec![None; len],
+            leg_origins: null(),
         }
     }
 }
 
 #[derive(Clone, Copy)]
 struct Leg {
+    id: u64,
     low: f64,
     high: f64,
     direction: f64,
@@ -98,6 +105,7 @@ struct LegTracker {
     last_high: Option<f64>,
     last_low: Option<f64>,
     leg: Option<Leg>,
+    next_id: u64,
 }
 
 impl LegTracker {
@@ -106,7 +114,14 @@ impl LegTracker {
             last_high: None,
             last_low: None,
             leg: None,
+            next_id: 1,
         }
+    }
+
+    fn next_id(&mut self) -> u64 {
+        let id = self.next_id;
+        self.next_id += 1;
+        id
     }
 
     fn update(&mut self, kind: PivotKind, price: f64, bar: usize) {
@@ -114,25 +129,35 @@ impl LegTracker {
             PivotKind::High => {
                 self.last_high = Some(price);
                 if let Some(low) = self.last_low {
-                    self.leg = (price > low).then_some(Leg {
-                        low,
-                        high: price,
-                        direction: 1.0,
-                        created_bar: bar,
-                        invalidated: false,
-                    });
+                    self.leg = if price > low {
+                        Some(Leg {
+                            id: self.next_id(),
+                            low,
+                            high: price,
+                            direction: 1.0,
+                            created_bar: bar,
+                            invalidated: false,
+                        })
+                    } else {
+                        None
+                    };
                 }
             }
             PivotKind::Low => {
                 self.last_low = Some(price);
                 if let Some(high) = self.last_high {
-                    self.leg = (high > price).then_some(Leg {
-                        low: price,
-                        high,
-                        direction: -1.0,
-                        created_bar: bar,
-                        invalidated: false,
-                    });
+                    self.leg = if high > price {
+                        Some(Leg {
+                            id: self.next_id(),
+                            low: price,
+                            high,
+                            direction: -1.0,
+                            created_bar: bar,
+                            invalidated: false,
+                        })
+                    } else {
+                        None
+                    };
                 }
             }
         }
@@ -243,6 +268,9 @@ pub(super) fn fibonacci_series(
         confluence_price: null(),
         confluence_count: null(),
         confluence_distance_atr: null(),
+        leg_ids: vec![None; len],
+        leg_directions: vec![None; len],
+        leg_origins: null(),
     };
     if len == 0 {
         return result;
@@ -264,17 +292,23 @@ pub(super) fn fibonacci_series(
         let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
 
         let mut active_levels: Vec<f64> = Vec::new();
+        let mut primary_active = false;
         if let Some(leg) = primary.leg {
-            result.leg_age_bars[bar] = Some((bar - leg.created_bar) as f64);
-            result.origin[bar] = Some(if leg.direction > 0.0 {
+            let origin = if leg.direction > 0.0 {
                 leg.low
             } else {
                 leg.high
-            });
+            };
+            result.leg_age_bars[bar] = Some((bar - leg.created_bar) as f64);
+            result.leg_ids[bar] = Some(leg.id);
+            result.leg_directions[bar] = Some(if leg.direction > 0.0 { 1 } else { -1 });
+            result.leg_origins[bar] = Some(origin);
             if leg.invalidated {
                 result.leg_state[bar] = Some(2.0);
             } else {
+                primary_active = true;
                 result.leg_state[bar] = Some(1.0);
+                result.origin[bar] = Some(origin);
                 let levels = retracement_levels(leg);
                 let extensions = extension_levels(leg);
                 let span = leg.high - leg.low;
@@ -334,7 +368,8 @@ pub(super) fn fibonacci_series(
             active_levels.extend(levels);
         }
 
-        if let Some(atr) = atr
+        if primary_active
+            && let Some(atr) = atr
             && !active_levels.is_empty()
         {
             let tolerance = config.fib_confluence_atr * atr;
@@ -388,4 +423,78 @@ fn nearest_cluster(clusters: &[(f64, usize)], target: f64) -> Option<(f64, usize
         }
     }
     best.map(|(price, count, _)| (price, count))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn leg(low: f64, high: f64, direction: f64) -> Leg {
+        Leg {
+            id: 1,
+            low,
+            high,
+            direction,
+            created_bar: 0,
+            invalidated: false,
+        }
+    }
+
+    fn assert_close(actual: f64, expected: f64) {
+        assert!(
+            (actual - expected).abs() <= 1e-12,
+            "expected {expected}, got {actual}"
+        );
+    }
+
+    #[test]
+    fn retracement_and_extension_formulas_match_up_and_down_legs() {
+        let up = leg(10.0, 20.0, 1.0);
+        let retracements = retracement_levels(up);
+        assert_close(retracements[0], 17.64);
+        assert_close(retracements[1], 16.18);
+        assert_close(retracements[2], 15.0);
+        assert_close(retracements[3], 13.82);
+        assert_close(retracements[4], 12.14);
+        let extensions = extension_levels(up);
+        assert_close(extensions[0], 22.72);
+        assert_close(extensions[1], 26.18);
+        assert_close(extensions[2], 36.18);
+
+        let down = leg(10.0, 20.0, -1.0);
+        let retracements = retracement_levels(down);
+        assert_close(retracements[0], 12.36);
+        assert_close(retracements[1], 13.82);
+        assert_close(retracements[2], 15.0);
+        assert_close(retracements[3], 16.18);
+        assert_close(retracements[4], 17.86);
+        let extensions = extension_levels(down);
+        assert_close(extensions[0], 7.28);
+        assert_close(extensions[1], 3.82);
+        assert_close(extensions[2], -6.18);
+    }
+
+    #[test]
+    fn confluence_is_single_linkage_with_exact_tolerance_mean_and_minimum_two() {
+        let clusters = confluence(&[12.0, 10.0, 10.5, 10.25], 0.25);
+        assert_eq!(clusters.len(), 1);
+        assert_close(clusters[0].0, 10.25);
+        assert_eq!(clusters[0].1, 3);
+
+        let just_outside = confluence(&[10.0, 10.26], 0.25);
+        assert!(just_outside.is_empty());
+
+        let singleton = confluence(&[10.0, 10.25, 20.0], 0.25);
+        assert_eq!(singleton.len(), 1);
+        assert_eq!(singleton[0].1, 2);
+    }
+
+    #[test]
+    fn nearest_cluster_breaks_distance_ties_toward_lower_price() {
+        let clusters = vec![(20.0, 2), (10.0, 3)];
+        let picked = nearest_cluster(&clusters, 15.0).expect("cluster");
+        assert_eq!(picked, (10.0, 3));
+        let closer_upper = nearest_cluster(&clusters, 16.0).expect("cluster");
+        assert_eq!(closer_upper, (20.0, 2));
+    }
 }

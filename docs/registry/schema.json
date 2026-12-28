@@ -414,7 +414,8 @@
         "elpm_sides",
         "ema_stack_states",
         "rsi_zones",
-        "atr_buckets"
+        "atr_buckets",
+        "fib_leg_states"
       ],
       "additionalProperties": false,
       "properties": {
@@ -467,6 +468,9 @@
           "$ref": "#/$defs/codeMap"
         },
         "atr_buckets": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "fib_leg_states": {
           "$ref": "#/$defs/codeMap"
         }
       }

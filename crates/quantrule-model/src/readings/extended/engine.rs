@@ -208,6 +208,9 @@ impl ExtendedReadings {
             range_compression_ratio: null(),
             choppiness_index: null(),
             naked_poc_tests: Vec::new(),
+            fib_leg_ids: vec![None; len],
+            fib_leg_directions: vec![None; len],
+            fib_leg_origins: vec![None; len],
         }
     }
 
@@ -664,6 +667,9 @@ impl ExtendedReadings {
             range_compression_ratio: ReadingSeries::new(domain_extra.range_compression_ratio),
             choppiness_index: ReadingSeries::new(domain_extra.choppiness_index),
             naked_poc_tests: profile.naked_poc_tests.clone(),
+            fib_leg_ids: fibonacci.leg_ids,
+            fib_leg_directions: fibonacci.leg_directions,
+            fib_leg_origins: fibonacci.leg_origins,
         }
     }
 }

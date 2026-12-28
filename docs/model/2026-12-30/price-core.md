@@ -211,7 +211,7 @@ percentile, fitted coefficient, regression, or machine-learning model. A missing
 measurement is `None` with an unavailable reason; it is never zero. A measured
 zero is a value.
 
-## 10. Registry at model freeze (2026-12-29)
+## 10. Registry at model freeze (2026-12-29.2)
 
 The counts below are the registry snapshot that accompanied the frozen
 `model:price-core@2026-12-30` identity at registry version `2026-12-29.2`.
@@ -222,9 +222,9 @@ Current counts and code ranges are in
 | Item | Count |
 |---|---:|
 | Indicators | 88 |
-| Active events | 175 |
-| Validation claims | 450 |
-| Parameters | 154 |
+| Active events | 187 |
+| Validation claims | 462 |
+| Parameters | 166 |
 
 The registry is [`docs/registry/indicators.json`](../../registry/indicators.json).
 
@@ -312,19 +312,15 @@ for `PROGRAM-2026-12-28-01` under the same premise and families:
   accepted baseline `MODEL-2026-12-25-01` remains historical for
   `model:price-core@2026-12-25`.
 
-## 10. Volume profile and Fibonacci changes (2026-12-30)
+## 13. Volume profile and Fibonacci changes (2026-12-30)
 
-- `volume_profile` (12) now allocates each bar's volume across every price bin
-  its high-low range intersects, publishes rolling, London-session developing,
-  and three-session composite profiles, HVN/LVN nodes, and bounded naked prior-session
-  POCs, and adds seven events (`signal.profile_va_acceptance`,
-  `level.profile_hvn_test`, `level.profile_lvn_test`,
-  `level.profile_session_poc_test`, `level.profile_session_va_break`,
-  `signal.profile_session_va_acceptance`, `level.profile_naked_poc_test`).
-- `fibonacci` (48) now tracks primary and secondary confirmed legs, publishes
-  1.272/1.618/2.618 extensions, lifecycle state, and confluence clusters, and
-  adds five events (`level.fib_extension_test`, `signal.fib_reaction`,
-  `level.fib_break`, `level.fib_invalidation`, `level.fib_confluence_test`).
-- All new claims remain `pending`; no edge or baseline is accepted. The prior
-  `model:price-core@2026-12-29` contract and its accepted historical baselines
-  remain frozen history.
+Exact formulas, parameters, availability, outputs, events, lifecycle, and edge
+cases are in [`volume-profile-fibonacci.md`](volume-profile-fibonacci.md).
+- `volume_profile` (12): range-aware allocation (typical-price bin for a
+  zero-range bar), rolling/London-session/composite scopes, HVN/LVN including a
+  qualifying POC, bounded naked POCs, and seven new events.
+- `fibonacci` (48): confirmed primary/secondary legs, 1.272/1.618/2.618
+  extensions, lifecycle invalidation with null levels, confluence, and five new
+  events.
+- All new claims remain `pending`; no edge or baseline is accepted. Prior
+  editions and accepted historical baselines remain frozen history.

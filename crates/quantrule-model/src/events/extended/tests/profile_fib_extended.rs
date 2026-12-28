@@ -15,13 +15,75 @@ fn flat_candles(len: usize) -> Vec<Candle> {
 }
 
 fn computing(candles: &[Candle], edit: impl FnOnce(&mut ExtendedReadings)) -> Vec<EventRecord> {
-    let readings = Readings::compute(candles);
+    computing_with_readings(candles, |_| {}, edit)
+}
+
+fn computing_with_readings(
+    candles: &[Candle],
+    edit_readings: impl FnOnce(&mut Readings),
+    edit: impl FnOnce(&mut ExtendedReadings),
+) -> Vec<EventRecord> {
+    let mut readings = Readings::compute(candles);
     let mut extended = ExtendedReadings::compute(candles, &readings, &ExtendedConfig::DEFAULT);
+    edit_readings(&mut readings);
     edit(&mut extended);
     let config = ExtendedEventConfig::from_secs(300).expect("timeframe");
     ExtendedEventSeries::compute(candles, &readings, &extended, &config)
         .events()
         .to_vec()
+}
+
+fn set_fib_active(extended: &mut ExtendedReadings, first: usize, last: usize) {
+    let len = extended.fib_leg_state.len();
+    let mut state: Vec<Option<f64>> = vec![None; len];
+    let mut direction: Vec<Option<f64>> = vec![None; len];
+    let mut low: Vec<Option<f64>> = vec![None; len];
+    let mut high: Vec<Option<f64>> = vec![None; len];
+    let mut origin: Vec<Option<f64>> = vec![None; len];
+    let mut l236: Vec<Option<f64>> = vec![None; len];
+    let mut l382: Vec<Option<f64>> = vec![None; len];
+    let mut l500: Vec<Option<f64>> = vec![None; len];
+    let mut l618: Vec<Option<f64>> = vec![None; len];
+    let mut l786: Vec<Option<f64>> = vec![None; len];
+    let mut l1272: Vec<Option<f64>> = vec![None; len];
+    let mut l1618: Vec<Option<f64>> = vec![None; len];
+    let mut l2618: Vec<Option<f64>> = vec![None; len];
+    for bar in first..=last {
+        state[bar] = Some(1.0);
+        direction[bar] = Some(1.0);
+        low[bar] = Some(90.0);
+        high[bar] = Some(110.0);
+        origin[bar] = Some(90.0);
+        l236[bar] = Some(105.28);
+        l382[bar] = Some(102.36);
+        l500[bar] = Some(100.0);
+        l618[bar] = Some(97.64);
+        l786[bar] = Some(94.28);
+        l1272[bar] = Some(115.44);
+        l1618[bar] = Some(122.36);
+        l2618[bar] = Some(142.36);
+    }
+    extended.fib_leg_state = ReadingSeries::new(state);
+    extended.fib_direction = ReadingSeries::new(direction);
+    extended.fib_low = ReadingSeries::new(low);
+    extended.fib_high = ReadingSeries::new(high);
+    extended.fib_origin = ReadingSeries::new(origin);
+    extended.fib_236 = ReadingSeries::new(l236);
+    extended.fib_382 = ReadingSeries::new(l382);
+    extended.fib_500 = ReadingSeries::new(l500);
+    extended.fib_618 = ReadingSeries::new(l618);
+    extended.fib_786 = ReadingSeries::new(l786);
+    extended.fib_1272 = ReadingSeries::new(l1272);
+    extended.fib_1618 = ReadingSeries::new(l1618);
+    extended.fib_2618 = ReadingSeries::new(l2618);
+    extended.fib_leg_ids = vec![None; len];
+    extended.fib_leg_directions = vec![None; len];
+    extended.fib_leg_origins = vec![None; len];
+    for bar in first..=last {
+        extended.fib_leg_ids[bar] = Some(1);
+        extended.fib_leg_directions[bar] = Some(1);
+        extended.fib_leg_origins[bar] = Some(90.0);
+    }
 }
 
 fn series(len: usize, pairs: &[(usize, f64)]) -> ReadingSeries {
@@ -225,4 +287,255 @@ fn fib_confluence_test_row_contract() {
         &fib_lifecycle_events(),
         codes::LEVEL_FIB_CONFLUENCE_TEST
     ));
+}
+
+#[test]
+fn profile_acceptance_requires_an_available_inside_close() {
+    let mut candles = flat_candles(20);
+    candles[16] = candle(16, 85.0, 86.0, 84.0, 85.0, 10.0);
+    candles[17] = candle(17, 101.0, 102.0, 100.0, 101.0, 10.0);
+    candles[18] = candle(18, 102.0, 103.0, 101.0, 102.0, 10.0);
+    let below_both = computing(&candles, |extended| {
+        extended.vah = series(20, &[(16, 100.0), (17, 100.0), (18, 100.0)]);
+        extended.val = series(20, &[(16, 90.0), (17, 90.0), (18, 90.0)]);
+        extended.session_profile_vah = series(20, &[(16, 95.0), (17, 95.0), (18, 95.0)]);
+        extended.session_profile_val = series(20, &[(16, 90.0), (17, 90.0), (18, 90.0)]);
+    });
+    assert!(!has(&below_both, codes::SIGNAL_PROFILE_VA_ACCEPTANCE));
+    assert!(!has(
+        &below_both,
+        codes::SIGNAL_PROFILE_SESSION_VA_ACCEPTANCE
+    ));
+
+    let missing_prior = computing(&candles, |extended| {
+        extended.vah = series(20, &[(17, 100.0), (18, 100.0)]);
+        extended.val = series(20, &[(17, 90.0), (18, 90.0)]);
+        extended.session_profile_vah = series(20, &[(17, 95.0), (18, 95.0)]);
+        extended.session_profile_val = series(20, &[(17, 90.0), (18, 90.0)]);
+    });
+    assert!(!has(&missing_prior, codes::SIGNAL_PROFILE_VA_ACCEPTANCE));
+    assert!(!has(
+        &missing_prior,
+        codes::SIGNAL_PROFILE_SESSION_VA_ACCEPTANCE
+    ));
+}
+
+#[test]
+fn profile_poc_test_rearms_only_after_leaving_the_band() {
+    let mut candles = flat_candles(22);
+    candles[16] = candle(16, 100.0, 101.0, 99.5, 100.0, 10.0);
+    candles[17] = candle(17, 100.0, 101.0, 99.5, 100.0, 10.0);
+    candles[18] = candle(18, 120.0, 121.0, 119.5, 120.0, 10.0);
+    candles[19] = candle(19, 100.0, 101.0, 99.5, 100.0, 10.0);
+    candles[20] = candle(20, 100.0, 101.0, 99.5, 100.0, 10.0);
+    candles[21] = candle(21, 120.0, 121.0, 119.5, 120.0, 10.0);
+    let events = computing(&candles, |extended| {
+        extended.poc = series(
+            22,
+            &[
+                (16, 100.0),
+                (17, 100.0),
+                (18, 100.0),
+                (19, 100.0),
+                (20, 100.0),
+                (21, 100.0),
+            ],
+        );
+    });
+    let bars: Vec<usize> = events
+        .iter()
+        .filter(|event| event.event_code == codes::LEVEL_PROFILE_POC_TEST)
+        .map(|event| event.available_bar_index)
+        .collect();
+    assert_eq!(bars, vec![16, 19]);
+}
+
+#[test]
+fn profile_atr_dependent_tests_are_suppressed_when_atr_is_missing() {
+    let mut candles = flat_candles(20);
+    candles[17] = candle(17, 100.0, 101.0, 99.0, 100.0, 10.0);
+    let events = computing_with_readings(
+        &candles,
+        |readings| {
+            readings.atr14 = ReadingSeries::new(vec![None; 20]);
+        },
+        |extended| {
+            extended.poc = series(20, &[(17, 100.0)]);
+            extended.profile_hvn_nearest = series(20, &[(17, 100.0)]);
+            extended.profile_lvn_nearest = series(20, &[(17, 100.0)]);
+            extended.session_profile_poc = series(20, &[(17, 100.0)]);
+        },
+    );
+    for code in [
+        codes::LEVEL_PROFILE_POC_TEST,
+        codes::LEVEL_PROFILE_HVN_TEST,
+        codes::LEVEL_PROFILE_LVN_TEST,
+        codes::LEVEL_PROFILE_SESSION_POC_TEST,
+    ] {
+        assert!(
+            !events.iter().any(|event| event.event_code == code),
+            "missing ATR emitted code {code}"
+        );
+    }
+}
+
+#[test]
+fn profile_session_va_break_requires_inside_prior_close() {
+    let mut candles = flat_candles(20);
+    candles[16] = candle(16, 85.0, 86.0, 84.0, 85.0, 10.0);
+    candles[17] = candle(17, 101.0, 102.0, 100.0, 101.0, 10.0);
+    let events = computing(&candles, |extended| {
+        extended.session_profile_vah = series(20, &[(16, 95.0), (17, 95.0)]);
+        extended.session_profile_val = series(20, &[(16, 90.0), (17, 90.0)]);
+    });
+    assert!(!has(&events, codes::LEVEL_PROFILE_SESSION_VA_BREAK));
+}
+
+#[test]
+fn fibonacci_invalidation_is_recorded_once_per_leg_identity() {
+    let events = computing(&flat_candles(20), |extended| {
+        extended.fib_leg_state = series(20, &[(14, 2.0), (15, 2.0), (16, 2.0)]);
+        extended.fib_leg_ids = vec![None; 20];
+        extended.fib_leg_directions = vec![None; 20];
+        extended.fib_leg_origins = vec![None; 20];
+        extended.fib_leg_ids[14] = Some(1);
+        extended.fib_leg_ids[15] = Some(1);
+        extended.fib_leg_ids[16] = Some(2);
+        extended.fib_leg_directions[14] = Some(1);
+        extended.fib_leg_directions[15] = Some(1);
+        extended.fib_leg_directions[16] = Some(-1);
+        extended.fib_leg_origins[14] = Some(90.0);
+        extended.fib_leg_origins[15] = Some(90.0);
+        extended.fib_leg_origins[16] = Some(110.0);
+    });
+    let invalidations: Vec<_> = events
+        .iter()
+        .filter(|event| event.event_code == codes::LEVEL_FIB_INVALIDATION)
+        .collect();
+    assert_eq!(invalidations.len(), 2);
+    assert_eq!(invalidations[0].available_bar_index, 14);
+    assert_eq!(invalidations[0].direction_code, -1);
+    assert_eq!(invalidations[0].reference_value, Some(90.0));
+    assert_eq!(invalidations[1].available_bar_index, 16);
+    assert_eq!(invalidations[1].direction_code, 1);
+    assert_eq!(invalidations[1].reference_value, Some(110.0));
+}
+
+#[test]
+fn fibonacci_confluence_test_is_neutral_and_rearms_after_leaving() {
+    let events = computing(&flat_candles(22), |extended| {
+        set_fib_active(extended, 14, 21);
+        extended.fib_confluence_price = series(
+            22,
+            &[
+                (14, 100.0),
+                (15, 100.0),
+                (16, 100.0),
+                (18, 100.0),
+                (19, 100.0),
+            ],
+        );
+        extended.fib_confluence_count =
+            series(22, &[(14, 2.0), (15, 2.0), (16, 2.0), (18, 2.0), (19, 2.0)]);
+    });
+    let tests: Vec<_> = events
+        .iter()
+        .filter(|event| event.event_code == codes::LEVEL_FIB_CONFLUENCE_TEST)
+        .collect();
+    assert_eq!(tests.len(), 2);
+    assert_eq!(tests[0].available_bar_index, 14);
+    assert_eq!(tests[1].available_bar_index, 18);
+    assert!(tests.iter().all(|event| event.direction_code == 0));
+    assert!(tests.iter().all(|event| event.reference_code == Some(2)));
+}
+
+fn fib_reaction_fixture() -> Vec<Candle> {
+    let mut candles = flat_candles(22);
+    candles[14] = candle(14, 103.0, 104.0, 102.0, 103.0, 10.0);
+    candles[15] = candle(15, 100.0, 101.0, 99.0, 100.0, 10.0);
+    candles[16] = candle(16, 100.05, 101.0, 99.0, 100.05, 10.0);
+    candles[17] = candle(17, 100.05, 101.0, 99.0, 100.05, 10.0);
+    candles[18] = candle(18, 101.5, 102.0, 100.5, 101.5, 10.0);
+    candles
+}
+
+#[test]
+fn fibonacci_reaction_is_available_on_the_last_window_bar() {
+    let events = computing(&fib_reaction_fixture(), |extended| {
+        set_fib_active(extended, 14, 21);
+    });
+    let reaction = events
+        .iter()
+        .find(|event| event.event_code == codes::SIGNAL_FIB_REACTION)
+        .expect("reaction");
+    assert_eq!(reaction.occurred_bar_index, 15);
+    assert_eq!(reaction.available_bar_index, 18);
+    assert_eq!(reaction.reference_code, Some(500));
+}
+
+#[test]
+fn fibonacci_invalidation_cancels_open_reaction_episodes() {
+    let events = computing(&fib_reaction_fixture(), |extended| {
+        set_fib_active(extended, 14, 21);
+        extended.fib_leg_state = series(
+            22,
+            &[
+                (14, 1.0),
+                (15, 1.0),
+                (16, 2.0),
+                (17, 2.0),
+                (18, 2.0),
+                (19, 2.0),
+                (20, 2.0),
+                (21, 2.0),
+            ],
+        );
+    });
+    assert!(
+        !events
+            .iter()
+            .any(|event| event.event_code == codes::SIGNAL_FIB_REACTION)
+    );
+    assert!(has(&events, codes::LEVEL_FIB_INVALIDATION));
+}
+
+#[test]
+fn fibonacci_atr_tests_are_suppressed_when_atr_is_missing_but_invalidation_still_emits() {
+    let events = computing_with_readings(
+        &fib_reaction_fixture(),
+        |readings| {
+            readings.atr14 = ReadingSeries::new(vec![None; 22]);
+        },
+        |extended| {
+            set_fib_active(extended, 14, 21);
+            extended.fib_confluence_price = series(22, &[(15, 100.0), (16, 100.0)]);
+            extended.fib_confluence_count = series(22, &[(15, 2.0), (16, 2.0)]);
+            extended.fib_leg_state = series(
+                22,
+                &[
+                    (14, 1.0),
+                    (15, 1.0),
+                    (16, 2.0),
+                    (17, 2.0),
+                    (18, 2.0),
+                    (19, 2.0),
+                    (20, 2.0),
+                    (21, 2.0),
+                ],
+            );
+        },
+    );
+    for code in [
+        codes::LEVEL_FIB_TEST,
+        codes::LEVEL_FIB_EXTENSION_TEST,
+        codes::LEVEL_FIB_CONFLUENCE_TEST,
+        codes::SIGNAL_FIB_REACTION,
+        codes::LEVEL_FIB_BREAK,
+    ] {
+        assert!(
+            !events.iter().any(|event| event.event_code == code),
+            "missing ATR emitted code {code}"
+        );
+    }
+    assert!(has(&events, codes::LEVEL_FIB_INVALIDATION));
 }

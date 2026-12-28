@@ -1,6 +1,6 @@
 # Volume Profile and Fibonacci Model Change — Execution Plan
 
-- Status: In Review
+- Status: In Review (original PR #1848 merged; remediation pass on `fix/volume-profile-fibonacci-remediation`)
 - Date: 2026-12-28 (UTC); model edition freeze date `2026-12-30` (UTC)
 - Issue: unassigned (agreed slug `volume-profile-fibonacci`)
 - Claim type: Behaviour Claim
@@ -68,7 +68,7 @@ claims left `pending`; no edge or baseline is accepted.
 | V12 | Full workspace tests | All workspace tests pass | `cargo test --workspace --no-fail-fast` | All targets pass | Workspace tests passed after deliberate golden/identity updates; no failures | Pass | Sequential AI Test Engineer | 2026-12-29 | |
 | V13 | Full gate | `tools/gate.sh` full gate green | `tools/gate.sh` | `gate passed: full` | `gate passed: full` with fmt, clippy, workspace tests, rustdoc, governance, web checks, and build | Pass | Sequential AI Release verifier | 2026-12-29 | |
 | V14 | Validation record | Quant Validator record and residual-risk disclosure | `docs/reports/2026-12-29/volume-profile-fibonacci-model-change-validation.md`; sequential same-agent pass disclosed | Record present; no independent review claimed | Record written; commands and limitations recorded; human review remains required | Pass | Sequential AI Quant Validator (not independent) | 2026-12-29 | Independent review not claimed |
-| V15 | PR and cleanup | Authorized PR, CI, human acceptance, worktree/branch cleanup after merge | `gh pr view 1848`, worktree check | PR open and clean after merge | PR #1848 opened; CI/human acceptance and post-merge cleanup remain pending | Pending | Human | 2026-12-29 | |
+| V15 | PR and cleanup | Authorized PR, CI, human acceptance, worktree/branch cleanup after merge | `gh pr view 1848`, worktree check | PR open and clean after merge | PR #1848 merged; original worktree and branch removed; remediation worktree is `quant-rule--volume-profile-fibonacci-fix` | Pass | Sequential AI review (not independent) | 2026-12-28 | Remediation follow-up pending human-authorized commit/PR |
 
 ## 4. Risks and stop conditions
 
@@ -77,3 +77,45 @@ accepted baselines remain frozen and are not comparable to the new outputs.
 Claims remain pending; no strategy, edge, or baseline claim is made. Stop if the
 full gate fails, a golden changes unexpectedly, or a scope/dependency decision
 outside this plan is needed.
+
+## 5. Remediation verification checklist (2026-12-28 UTC)
+
+This pass was performed in `../quant-rule--volume-profile-fibonacci-fix` on branch
+`fix/volume-profile-fibonacci-remediation`. Reviewer is the sequential AI pass
+(not independent); human acceptance and an independent Quant Validator pass
+remain pending.
+
+| ID | Verification item | Evidence / command | Observed result | Status |
+|---|---|---|---|---|
+| V-01 | Plan and AI log | plan + AI log present and updated | Plan and AI log updated for the remediation pass | Pass |
+| V-02 | Worktree/branch discipline | `git worktree list`, `git status --short --branch` | Dedicated fix worktree/branch; main clean | Pass |
+| V-03 | Contract completeness | `docs/model/2026-12-30/volume-profile-fibonacci.md` + price-core link | Full formulas, parameters, outputs, availability, events, lifecycle, edge cases documented; price-core linked | Pass |
+| V-04 | Registry consistency | `qr-governance registry --write`; `check --all` | Registry check passed after formula/label updates | Pass |
+| V-05 | Claim immutability/coverage | `qr-governance check --all` | 462 claims unchanged; 12 new claims pending; checks passed | Pass |
+| V-06 | Contract evidence | `check --checker model-contracts` | `governance check ok` | Pass |
+| V-07 | Verification evidence map | row test fix + new unit/integration tests; checks | `fib_secondary_500` row column restored; 12 new event/feature tests added; checks passed | Pass |
+| V-08 | Allocation conservation | `allocation_conserves_total_volume` | Sum equals total within 1e-9 across 1/2/3/7/24 bins | Pass |
+| V-09 | Profile structure | unit profile tests + `profile_session_golden` | POC/VA/HVN/LVN/session/composite/naked POC and 96-row multi-session golden (80 composite rows, retention 10) | Pass |
+| V-10 | Volume event semantics | `cargo test -p quantrule-model --lib profile_fib_extended` | 25 focused tests passed: acceptance inside/available rule, ATR suppression, re-arm, naked-POC once | Pass |
+| V-11 | Volume causality | `profile_and_fibonacci_outputs_are_causal_and_deterministic` | Prefix and mutated-future outputs/events unchanged before cutoff | Pass |
+| V-12 | Volume determinism/edges | contract suite (9 tests) | Repeated runs identical; empty/single/short/zero-range/zero-volume/missing-volume/ties/session/24h/partial/retention covered | Pass |
+| V-13 | Fibonacci formulas | unit formula test + contract suite | Retracements/extensions/up/down/nearest formulas match expected values | Pass |
+| V-14 | Fibonacci legs/confirmation | contract suite + prefix causality | Confirmed pivots only; primary/secondary independent; no future effect | Pass |
+| V-15 | Fibonacci confluence | unit confluence/nearest tests + contract suite | Single-linkage tolerance, arithmetic mean, count >= 2, lower tie, active-primary gate tested | Pass |
+| V-16 | Fibonacci lifecycle | invalidation tests + unit invalidation identity test | Origin/levels all null on invalidation; one event per leg; supersession not an event | Pass |
+| V-17 | Fibonacci reaction timing | reaction window/cancel unit tests | occurred at test bar, available at confirmation, window boundary 3 bars, cancellation on invalidation | Pass |
+| V-18 | Fibonacci determinism/edges | contract suite + existing edge tests | Missing ATR suppression, short/missing pivots, zero-span, equal-distance tie, deterministic repeats covered | Pass |
+| V-19 | Purity/layer boundaries | `qr-governance check --all` (`structure`, `file-size`, module docs) | `governance check ok`; pure arithmetic, limits respected | Pass |
+| V-20 | Model edition identity | `check --checker model-identity`; lock digest | Lock updated to `sha256:101400ed…`; identity checks pass | Pass |
+| V-21 | Labels/client parity | `labels generate --write`; web and shell generated tables | New event labels and `fib_leg_states` / `FIB_LEG_STATES` / `fib_leg_state_label` generated | Pass |
+| V-22 | Artifact/bundle integration | artifact tests; `check --all`; model-service oracle | New columns/rows serialize; headers unique; provenance keys present; oracle updated to `sha256:b9641042…` | Pass |
+| V-23 | Simulation entry pins | workspace tests | Simulation identity/entry tests passed in full gate | Pass |
+| V-24 | Backtest reproducibility | workspace tests; golden updates | Existing reproducibility tests passed; coupled digest updated to `sha256:57e32c71…`; v5 `sha256:4f9b979a…` | Pass |
+| V-25 | Docs/generated matrices | `qr-governance check --all`; `doc-length` | Generated tables current; counts/stale prose fixed; check passed | Pass |
+| V-26 | Changelog/AI log | Review of `CHANGELOG.md`, AI log, validation report | Unreleased entry present; AI log and validation record document remediation and limitations | Pass |
+| V-27 | Formatting/lints/tests | `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`; workspace tests | Clean; all workspace tests passed in full gate | Pass |
+| V-28 | Full gate | `tools/gate.sh` | `gate passed: full` with fmt, clippy, tests, rustdoc, governance, web checks/build | Pass |
+| V-29 | Quant Validator reproduction | Independent rerun by a separate reviewer | Sequential same-agent record; independent reproduction still pending | Partial |
+| V-30 | Final review | Full diff and scope review | Diff limited to remediation, tests, fixtures, docs, generated labels | Pass |
+| V-31 | PR/approval gates | Commit/PR/checks/human review | Remediation commit created after authorization; PR and human review still pending | Pending |
+| V-32 | Post-merge cleanup | Cleanup after authorized merge | Original task cleaned; remediation worktree/branch remain until merge | Pending |

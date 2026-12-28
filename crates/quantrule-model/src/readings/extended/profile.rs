@@ -392,18 +392,20 @@ impl ProfileSeries {
                 pending.retain(|(session, _)| *session >= first_kept);
             }
             let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
-            let tolerance = atr.map_or(0.0, |atr| config.profile_naked_poc_tolerance_atr * atr);
-            let mut touched = Vec::new();
-            pending.retain(|(_, poc)| {
-                let hit = candle.high() >= *poc - tolerance && candle.low() <= *poc + tolerance;
-                if hit {
-                    touched.push(*poc);
+            if let Some(atr) = atr {
+                let tolerance = config.profile_naked_poc_tolerance_atr * atr;
+                let mut touched = Vec::new();
+                pending.retain(|(_, poc)| {
+                    let hit = candle.high() >= *poc - tolerance && candle.low() <= *poc + tolerance;
+                    if hit {
+                        touched.push(*poc);
+                    }
+                    !hit
+                });
+                touched.sort_by(|a, b| a.total_cmp(b));
+                for poc in touched {
+                    self.naked_poc_tests.push((bar, poc));
                 }
-                !hit
-            });
-            touched.sort_by(|a, b| a.total_cmp(b));
-            for poc in touched {
-                self.naked_poc_tests.push((bar, poc));
             }
             self.naked_poc_tests
                 .sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
@@ -495,12 +497,18 @@ struct ProfileStats {
     lvn: Vec<f64>,
 }
 
-fn profile_stats(
+struct ProfileAllocation {
+    low: f64,
+    width: f64,
+    buckets: Vec<f64>,
+    total: f64,
+}
+
+fn allocate_profile(
     candles: &[Candle],
     indices: &[usize],
-    config: &ExtendedConfig,
-) -> Option<ProfileStats> {
-    let bins = config.profile_bins;
+    bins: usize,
+) -> Option<ProfileAllocation> {
     if bins == 0 || indices.is_empty() {
         return None;
     }
@@ -548,6 +556,25 @@ fn profile_stats(
     if total <= 0.0 {
         return None;
     }
+    Some(ProfileAllocation {
+        low,
+        width,
+        buckets,
+        total,
+    })
+}
+
+fn profile_stats(
+    candles: &[Candle],
+    indices: &[usize],
+    config: &ExtendedConfig,
+) -> Option<ProfileStats> {
+    let allocation = allocate_profile(candles, indices, config.profile_bins)?;
+    let bins = allocation.buckets.len();
+    let low = allocation.low;
+    let width = allocation.width;
+    let buckets = &allocation.buckets;
+    let total = allocation.total;
     let mut poc_index = 0;
     for index in 1..bins {
         if buckets[index] > buckets[poc_index] {
@@ -555,7 +582,7 @@ fn profile_stats(
         }
     }
     let poc = low + (poc_index as f64 + 0.5) * width;
-    let (lower, upper) = value_area(&buckets, poc_index, total * config.profile_value_area);
+    let (lower, upper) = value_area(buckets, poc_index, total * config.profile_value_area);
     let vah = low + (upper as f64 + 1.0) * width;
     let val = low + lower as f64 * width;
     let above: f64 = buckets[poc_index + 1..].iter().sum();
@@ -571,14 +598,10 @@ fn profile_stats(
         let local_low =
             left.is_none_or(|value| *bucket <= value) && right.is_none_or(|value| *bucket <= value);
         let price = low + (index as f64 + 0.5) * width;
-        if index != poc_index && *bucket >= config.profile_hvn_ratio * mean && local_high {
+        if *bucket >= config.profile_hvn_ratio * mean && local_high {
             hvn.push(price);
         }
-        if index != poc_index
-            && *bucket > 0.0
-            && *bucket <= config.profile_lvn_ratio * mean
-            && local_low
-        {
+        if *bucket > 0.0 && *bucket <= config.profile_lvn_ratio * mean && local_low {
             lvn.push(price);
         }
     }
@@ -633,4 +656,59 @@ fn value_area(buckets: &[f64], poc: usize, target: f64) -> (usize, usize) {
         }
     }
     (lower, upper)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use quantrule_data::Candle;
+
+    fn candle(high: f64, low: f64, close: f64, volume: Option<f64>) -> Candle {
+        Candle::new(0, 0, close, high, low, close, volume).expect("valid candle")
+    }
+
+    #[test]
+    fn allocation_conserves_total_volume() {
+        let candles = vec![
+            Candle::new(0, 0, 101.0, 102.0, 100.0, 101.0, Some(10.0)).expect("valid candle"),
+            Candle::new(1, 60, 100.5, 101.0, 100.0, 101.0, Some(6.0)).expect("valid candle"),
+            candle(100.5, 100.5, 100.5, Some(4.0)),
+        ];
+        for bins in [1, 2, 3, 7, 24] {
+            let allocation = allocate_profile(&candles, &[0, 1, 2], bins).expect("allocation");
+            let sum: f64 = allocation.buckets.iter().sum();
+            assert!((sum - 20.0).abs() <= 1e-9, "bins={bins} sum={sum}");
+            assert!((allocation.total - 20.0).abs() <= 1e-9);
+        }
+    }
+
+    #[test]
+    fn zero_range_bar_allocates_full_volume_to_its_typical_price_bin() {
+        let candles = vec![
+            Candle::new(0, 0, 101.0, 102.0, 100.0, 101.0, Some(10.0)).expect("valid candle"),
+            Candle::new(1, 60, 100.75, 100.75, 100.75, 100.75, Some(5.0)).expect("valid candle"),
+        ];
+        let allocation = allocate_profile(&candles, &[0, 1], 4).expect("allocation");
+        assert_eq!(allocation.buckets[0], 2.5);
+        assert_eq!(allocation.buckets[1], 7.5);
+        assert_eq!(allocation.buckets[2], 2.5);
+        assert_eq!(allocation.buckets[3], 2.5);
+    }
+
+    #[test]
+    fn poc_can_qualify_as_hvn_and_positive_low_bin_as_lvn() {
+        let candles = vec![
+            Candle::new(0, 0, 10.5, 11.0, 10.0, 10.5, Some(9.0)).expect("valid candle"),
+            Candle::new(1, 60, 11.5, 12.0, 11.0, 11.5, Some(2.0)).expect("valid candle"),
+        ];
+        let config = ExtendedConfig {
+            profile_window: 2,
+            profile_bins: 2,
+            ..ExtendedConfig::DEFAULT
+        };
+        let stats = profile_stats(&candles, &[0, 1], &config).expect("profile");
+        assert_eq!(stats.poc, 10.5);
+        assert_eq!(stats.hvn, vec![10.5]);
+        assert_eq!(stats.lvn, vec![11.5]);
+    }
 }

@@ -35,7 +35,9 @@ multi-tenancy, no cloud provider, and no live trading.
 > `v2.4.1` is the previous release-workflow fix for the frontend UX evolution,
 > whole-project audit remediation, and structural refactor release. The current
 > model edition is `model:price-core@2026-12-30` with registry `2026-12-29.2`,
-> adding the diagnostic `balance_price` derived readings and `level.balance_price_test` event; the
+> adding range-aware volume-profile scopes, HVN/LVN and naked-POC readings,
+> multi-leg Fibonacci extensions/confluence/invalidation events, and the
+> diagnostic `balance_price` derived readings; the
 > accepted model baseline `MODEL-2026-12-25-01` remains historical for frozen
 > `model:price-core@2026-12-25`; `model:price-core@2026-12-24` and
 > `MODEL-2026-12-24-01` are superseded history;

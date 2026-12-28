@@ -6,7 +6,7 @@ use std::process::ExitCode;
 
 use serde_json::Value;
 
-const CODE_MAPS: [(&str, &str); 17] = [
+const CODE_MAPS: [(&str, &str); 18] = [
     ("EVENT_TYPES", "event_types"),
     ("LEVEL_SUBTYPES", "level_subtypes"),
     ("DIVERGENCE_SUBTYPES", "divergence_subtypes"),
@@ -24,6 +24,7 @@ const CODE_MAPS: [(&str, &str); 17] = [
     ("EMA_STACK_STATES", "ema_stack_states"),
     ("RSI_ZONES", "rsi_zones"),
     ("ATR_BUCKETS", "atr_buckets"),
+    ("FIB_LEG_STATES", "fib_leg_states"),
 ];
 
 /// The generated shell label table, consumed by human shell output.
@@ -38,10 +39,11 @@ const SHELL_CODE_MAPS: [(&str, &str); 3] = [
     ("elpm_side_label", "elpm_sides"),
 ];
 
-const SHELL_SIGNED_CODE_MAPS: [(&str, &str); 3] = [
+const SHELL_SIGNED_CODE_MAPS: [(&str, &str); 4] = [
     ("ema_stack_label", "ema_stack_states"),
     ("rsi_zone_label", "rsi_zones"),
     ("atr_bucket_label", "atr_buckets"),
+    ("fib_leg_state_label", "fib_leg_states"),
 ];
 
 /// Run `qr-governance labels`.
@@ -264,6 +266,7 @@ pub(crate) fn render_shell(registry: &Value) -> Result<String, String> {
         out.push('\n');
         out.push_str(&format!(
             "/// Maps the registered `{key}` code to its word.\n\
+             #[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.\n\
              pub(crate) fn {function}(code: u8) -> &'static str {{\n    match code {{\n"
         ));
         for (code, label) in labels {
@@ -292,6 +295,7 @@ pub(crate) fn render_shell(registry: &Value) -> Result<String, String> {
         out.push('\n');
         out.push_str(&format!(
             "/// Maps the registered `{key}` code to its word.\n\
+             #[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.\n\
              pub(crate) fn {function}(code: i32) -> &'static str {{\n    match code {{\n"
         ));
         for (code, label) in labels {

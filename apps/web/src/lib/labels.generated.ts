@@ -223,6 +223,12 @@ export const ATR_BUCKETS: Readonly<Record<number, string>> = {
   1: "ge1",
 };
 
+export const FIB_LEG_STATES: Readonly<Record<number, string>> = {
+  0: "none",
+  1: "active",
+  2: "invalidated",
+};
+
 export const EVENTS: Readonly<Record<number, string>> = {
   1: "level.test",
   2: "level.cross",
