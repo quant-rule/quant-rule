@@ -1,6 +1,6 @@
 # Balance Price Diagnostic Reading — Agentic Execution Plan
 
-- Status: In Progress
+- Status: In Review
 - Date: 2026-12-28 (UTC)
 - Issue: unassigned (no issue number; agreed slug `balance-price`)
 - Claim type: Behaviour Claim
@@ -397,7 +397,7 @@ command, and expected result. Implementer fills `Observed`; reviewer fills
 | V17 | WP6 / Quant Validator | AC8: independent or disclosed sequential reproduction record with evidence and residual risks | Review `docs/reports/2026-12-28/balance-price-validation.md` | Record complete; reproduction matches; disclosure stated | Validator record written with command results, fixture proof, residual risks, and explicit sequential disclosure | Pass | Sequential AI Quant Validator (not independent) | 2026-12-28 | |
 | V18 | WP6 / focused tests and gate | AC8: all focused and workspace checks pass | `tools/gate.sh` plus focused crate commands in section 8 | Gate green; no fmt/clippy/doc/governance failures | `tools/gate.sh` returned `gate passed: full`; fmt, clippy, workspace tests, rustdoc, checkers, svelte-check, bun tests, and build passed | Pass | Sequential AI release verification (not independent) | 2026-12-28 | |
 | V19 | WP6 / changelog, AI log, docs | AC8: `CHANGELOG.md` Unreleased entry, AI log, plan evidence, living references updated | `check --checker changelog`, review docs/AI log | Entry present; AI log records actual usage; no stale current-identity text | Changelog Added entry present; AI log updated with actual evidence; living docs current; `check --all` passed | Pass | Sequential AI review (not independent) | 2026-12-28 | |
-| V20 | WP6 / PR and board | AC9: PR open with required fields; issue `In Review`; checks green; human review requested | PR record, board status | PR linked; issue `In Review` with start date; checks green |  | Pending |  |  | No issue number; push/PR awaits explicit human authorization |
+| V20 | WP6 / PR and board | AC9: PR open with required fields; issue `In Review`; checks green; human review requested | PR record, board status | PR linked; issue `In Review` with start date; checks green | PR #1844 opened from `feat/balance-price` with required fields; no issue number exists so no issue/board item was invented; local full gate green | Pass | Sequential AI review (not independent) | 2026-12-28 | https://github.com/quant-rule/quant-rule/pull/1844 |
 | V21 | WP6 / merge and acceptance | AC9: human accepts; PR merged; acceptance criteria verified; issue `Done` with closed date; plan `Verified` | Merge record, board record, verification table | Merged; issue `Done`; every row Pass/Accepted risk; plan Verified |  | Pending |  |  | Human acceptance and merge gate |
 | V22 | Closure / worktree and branches | AC9: worktree check passes; task worktree and local/remote branches removed; `Done` item remains | `qr-governance worktree check <worktree>`; `git worktree list`; `git branch -a` | Check passes; no task worktree/branch; Done board item present |  | Pending |  |  | Pending merge and cleanup |
 
