@@ -68,7 +68,7 @@ claims left `pending`; no edge or baseline is accepted.
 | V12 | Full workspace tests | All workspace tests pass | `cargo test --workspace --no-fail-fast` | All targets pass | Workspace tests passed after deliberate golden/identity updates; no failures | Pass | Sequential AI Test Engineer | 2026-12-29 | |
 | V13 | Full gate | `tools/gate.sh` full gate green | `tools/gate.sh` | `gate passed: full` | `gate passed: full` with fmt, clippy, workspace tests, rustdoc, governance, web checks, and build | Pass | Sequential AI Release verifier | 2026-12-29 | |
 | V14 | Validation record | Quant Validator record and residual-risk disclosure | `docs/reports/2026-12-29/volume-profile-fibonacci-model-change-validation.md`; sequential same-agent pass disclosed | Record present; no independent review claimed | Record written; commands and limitations recorded; human review remains required | Pass | Sequential AI Quant Validator (not independent) | 2026-12-29 | Independent review not claimed |
-| V15 | PR and cleanup | Authorized PR, CI, human acceptance, worktree/branch cleanup after merge | `gh pr view`, worktree check | PR open and clean after merge | Not yet opened; merge/cleanup remain gated | Pending | Human | 2026-12-29 | |
+| V15 | PR and cleanup | Authorized PR, CI, human acceptance, worktree/branch cleanup after merge | `gh pr view 1848`, worktree check | PR open and clean after merge | PR #1848 opened; CI/human acceptance and post-merge cleanup remain pending | Pending | Human | 2026-12-29 | |
 
 ## 4. Risks and stop conditions
 
