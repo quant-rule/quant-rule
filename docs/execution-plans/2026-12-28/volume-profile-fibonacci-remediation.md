@@ -12,6 +12,7 @@
 - Audit record: `docs/audits/2026-12-28/volume-profile-fibonacci-remediation-audit.md`
 - Worktree / branch: `../quant-rule--volume-profile-fibonacci-remediation` / `fix/volume-profile-fibonacci-remediation`
 - Supersedes findings: `F-01`..`F-06` from the verification of the volume-profile/Fibonacci overhaul
+- Pull request: #1851 (open; review pending)
 
 ## 1. Intent
 
@@ -113,7 +114,7 @@ All rows below start `Pending` and are filled with observed results, reviewer, U
 | R-31 | Full gate | `tools/gate.sh` | `gate passed: full` observed | `tools/gate.sh` | tools/gate.sh output: gate passed: full with CARGO_TARGET_DIR=target/gate. | Pass | Release verifier | 2026-12-28 | — |
 | R-32 | Independent Quant Validator | Separate reviewer/session reproduction or human waiver | Record written; limitations disclosed | Separate reviewer/session reproduction or human waiver | Separate Quant Validator subagent session reproduced tests/checks; follow-up addenda confirm D-01 fixed and R-01/P-01 resolved; no blocking defect; same-model-family limitation disclosed. | Pass | Quant Validator subagent | 2026-12-28 | — |
 | R-33 | Code review and scope | Full diff review | No unrelated changes, secrets, or historical rewrites | Full diff review | Full diff reviewed by Code Reviewer/Quant Validator; D-01 (event 191 revision/source) fixed; no unrelated files or secret changes. | Pass | Quant Validator subagent | 2026-12-28 | — |
-| R-34 | PR and approval gates | Authorized PR, checks, human review | Required checks green; human review recorded | Authorized PR, checks, human review | Local commits prepared; push/PR requires explicit Git approval gate; PR not opened yet. | Pending | Orchestrator | 2026-12-28 | — |
+| R-34 | PR and approval gates | Authorized PR, checks, human review | Required checks green; human review recorded | Authorized PR, checks, human review | PR #1851 opened; remote checks queued at handoff; human review pending | Pending | Orchestrator | 2026-12-28 | — |
 | R-35 | Post-merge cleanup | `worktree check`, `git worktree list`, branch list | Worktree/branches removed after merge; main clean | `worktree check`, `git worktree list`, branch list | Post-merge worktree/branch cleanup awaits PR acceptance and merge. | Pending | Orchestrator | 2026-12-28 | — |
 | R-36 | Claims remain pending | Validation histories and validation report | No predictive/acceptance status changed; no edge/baseline claim | Validation histories and validation report | All claim histories remain pending/not_accepted; no edge or baseline claim made. | Pass | Orchestrator | 2026-12-28 | — |
 | R-37 | Rollback/risk record | Risk review in plan/AI log | Recovery path recorded; no partial artifact mismatch | Risk review in plan/AI log | Risks and rollback recorded in plan and validation report; no partial generated-artifact mismatch. | Pass | Orchestrator | 2026-12-28 | — |
