@@ -35,7 +35,7 @@ use tower::ServiceExt;
 /// the 2026-12-28 diagnostic `balance_price` edition advanced the identity to
 /// `model:price-core@2026-12-28` / registry `2026-12-28.1`. The 2026-12-29
 /// derived-construct edition advances the identity to
-/// `model:price-core@2026-12-30` / registry `2026-12-29.2` and changes the
+/// `model:price-core@2026-12-29` / registry `2026-12-29.1` and changes the
 /// extended reading surface; the 2026-12-30 range-aware profile and multi-leg
 /// Fibonacci edition and registry `2026-12-29.2` move the oracle again; the
 /// earlier `1.6.0`–`2.0.4` oracle hashes are recorded in Git history.

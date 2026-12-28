@@ -69,3 +69,30 @@ passed 25 tests; `cargo clippy --workspace --all-targets -- -D warnings` passed;
 `qr-governance check --all` reported `governance check ok`; `tools/gate.sh`
 reported `gate passed: full`. Claims remain pending, and this remains a
 sequential same-agent record rather than an independent Quant Validator review.
+
+
+## Post-merge audit remediation — 2026-12-28 (UTC)
+
+The second audit found two remaining code gaps and stale edition/evidence
+records. The remediation pass on branch
+`fix/volume-profile-fibonacci-audit-remediation`:
+
+- Corrected the previous-bar band condition for `level.profile_vah_test`
+  (previous high) and `level.profile_val_test` (previous low), with regression
+  tests for re-arm behavior.
+- Wired the new profile and Fibonacci event thresholds from `ExtendedConfig`
+  into `ExtendedEventConfig` and added a scoped reaction-window test.
+- Updated all current example run configs and current-doc edition references to
+  `model:price-core@2026-12-30`, and recorded the contract/golden/formula/edge
+  tests in the verification manifest.
+- Deliberately regenerated the extended event fixture (eight added VAH/VAL
+  events only) and updated the model golden lock to `sha256:789c985f…`.
+
+Observed results: focused profile event tests passed (27), the scoped config
+regression passed, model library and integration tests passed (709 library
+plus integration suites), model-service model/bundle tests passed (13),
+artifact tests passed (57), `qr-governance check --all` reported
+`governance check ok`, and `tools/gate.sh` reported `gate passed: full` with
+fmt, clippy, workspace tests, rustdoc, governance, and web checks/build.
+Claims remain pending; this remains a sequential same-agent record, not an
+independent Quant Validator review.

@@ -539,3 +539,61 @@ fn fibonacci_atr_tests_are_suppressed_when_atr_is_missing_but_invalidation_still
     }
     assert!(has(&events, codes::LEVEL_FIB_INVALIDATION));
 }
+
+#[test]
+fn profile_vah_test_rearms_after_the_previous_high_leaves_the_band() {
+    let mut candles = flat_candles(22);
+    candles[15] = candle(15, 100.0, 101.5, 99.5, 100.0, 10.0);
+    candles[16] = candle(16, 100.0, 100.0, 99.5, 100.0, 10.0);
+    candles[17] = candle(17, 100.0, 100.0, 99.5, 100.0, 10.0);
+    candles[18] = candle(18, 100.0, 102.0, 99.5, 100.0, 10.0);
+    candles[19] = candle(19, 100.0, 100.0, 99.5, 100.0, 10.0);
+    let events = computing(&candles, |extended| {
+        extended.vah = series(
+            22,
+            &[
+                (14, 100.0),
+                (15, 100.0),
+                (16, 100.0),
+                (17, 100.0),
+                (18, 100.0),
+                (19, 100.0),
+            ],
+        );
+    });
+    let bars: Vec<usize> = events
+        .iter()
+        .filter(|event| event.event_code == codes::LEVEL_PROFILE_VAH_TEST)
+        .map(|event| event.available_bar_index)
+        .collect();
+    assert_eq!(bars, vec![16, 19]);
+}
+
+#[test]
+fn profile_val_test_rearms_after_the_previous_low_leaves_the_band() {
+    let mut candles = flat_candles(22);
+    candles[15] = candle(15, 100.0, 100.5, 98.5, 100.0, 10.0);
+    candles[16] = candle(16, 100.0, 100.5, 100.0, 100.0, 10.0);
+    candles[17] = candle(17, 100.0, 100.5, 100.0, 100.0, 10.0);
+    candles[18] = candle(18, 100.0, 100.5, 98.0, 100.0, 10.0);
+    candles[19] = candle(19, 100.0, 100.5, 100.0, 100.0, 10.0);
+    let events = computing(&candles, |extended| {
+        extended.val = series(
+            22,
+            &[
+                (14, 100.0),
+                (15, 100.0),
+                (16, 100.0),
+                (17, 100.0),
+                (18, 100.0),
+                (19, 100.0),
+            ],
+        );
+    });
+    let bars: Vec<usize> = events
+        .iter()
+        .filter(|event| event.event_code == codes::LEVEL_PROFILE_VAL_TEST)
+        .map(|event| event.available_bar_index)
+        .collect();
+    assert_eq!(bars, vec![16, 19]);
+}

@@ -240,6 +240,48 @@ impl ExtendedEventConfig {
         self
     }
 
+    /// Uses the configured profile level-test tolerance in ATR units.
+    #[must_use]
+    pub const fn with_profile_test_atr(mut self, profile_test_atr: f64) -> Self {
+        self.profile_test_atr = profile_test_atr;
+        self
+    }
+
+    /// Uses the configured number of closes required for value-area acceptance.
+    #[must_use]
+    pub const fn with_profile_acceptance_bars(mut self, profile_acceptance_bars: usize) -> Self {
+        self.profile_acceptance_bars = profile_acceptance_bars;
+        self
+    }
+
+    /// Uses the configured number of bars allowed for a Fibonacci reaction.
+    #[must_use]
+    pub const fn with_fib_reaction_bars(mut self, fib_reaction_bars: usize) -> Self {
+        self.fib_reaction_bars = fib_reaction_bars;
+        self
+    }
+
+    /// Uses the configured Fibonacci reaction distance in ATR units.
+    #[must_use]
+    pub const fn with_fib_reaction_atr(mut self, fib_reaction_atr: f64) -> Self {
+        self.fib_reaction_atr = fib_reaction_atr;
+        self
+    }
+
+    /// Uses the configured Fibonacci break distance in ATR units.
+    #[must_use]
+    pub const fn with_fib_break_atr(mut self, fib_break_atr: f64) -> Self {
+        self.fib_break_atr = fib_break_atr;
+        self
+    }
+
+    /// Uses the configured Fibonacci confluence cluster tolerance in ATR units.
+    #[must_use]
+    pub const fn with_fib_confluence_atr(mut self, fib_confluence_atr: f64) -> Self {
+        self.fib_confluence_atr = fib_confluence_atr;
+        self
+    }
+
     /// Uses the configured horizontal-band tolerance.
     #[must_use]
     pub const fn with_band_atr(mut self, band_atr: f64) -> Self {

@@ -77,6 +77,36 @@ fn previous_band_range(
     }
 }
 
+fn previous_band_high(
+    candles: &[Candle],
+    series: &crate::readings::ReadingSeries,
+    bar: usize,
+    tolerance: f64,
+) -> bool {
+    if bar == 0 {
+        return false;
+    }
+    match (candles.get(bar - 1), series.get(bar - 1)) {
+        (Some(candle), Some(level)) => (candle.high() - level).abs() <= tolerance,
+        _ => false,
+    }
+}
+
+fn previous_band_low(
+    candles: &[Candle],
+    series: &crate::readings::ReadingSeries,
+    bar: usize,
+    tolerance: f64,
+) -> bool {
+    if bar == 0 {
+        return false;
+    }
+    match (candles.get(bar - 1), series.get(bar - 1)) {
+        (Some(candle), Some(level)) => (candle.low() - level).abs() <= tolerance,
+        _ => false,
+    }
+}
+
 pub(super) fn profile_events(
     candles: &[Candle],
     readings: &Readings,
@@ -138,7 +168,7 @@ pub(super) fn profile_events(
         }
         if let Some(vah) = extended.vah.get(bar)
             && (candle.high() - vah).abs() <= tolerance
-            && !previous_band_range(candles, &extended.vah, bar, tolerance)
+            && !previous_band_high(candles, &extended.vah, bar, tolerance)
         {
             push_unique(
                 events,
@@ -155,7 +185,7 @@ pub(super) fn profile_events(
         }
         if let Some(val) = extended.val.get(bar)
             && (candle.low() - val).abs() <= tolerance
-            && !previous_band_range(candles, &extended.val, bar, tolerance)
+            && !previous_band_low(candles, &extended.val, bar, tolerance)
         {
             push_unique(
                 events,

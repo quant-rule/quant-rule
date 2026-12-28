@@ -769,11 +769,16 @@ pub fn indicator_formula_extra(ident: &str) -> Option<&'static [&'static str]> {
     match ident {
         "fibonacci" => Some(&[
             "readings::extended::tests::fibonacci_reads_the_confirmed_major_leg",
+            "readings::extended::fibonacci::tests::retracement_and_extension_formulas_match_up_and_down_legs",
+            "readings::extended::fibonacci::tests::confluence_is_single_linkage_with_exact_tolerance_mean_and_minimum_two",
             "profile_fibonacci_extended::fibonacci_publishes_extensions_secondary_leg_and_confluence",
+            "volume_profile_fibonacci_contract::fibonacci_levels_confluence_and_invalidation_follow_the_contract",
         ]),
         "volume_profile" => Some(&[
             "profile_fibonacci_extended::volume_profile_spreads_volume_across_the_bar_range",
             "profile_fibonacci_extended::session_composite_and_naked_poc_readings_develop_and_bound",
+            "volume_profile_fibonacci_contract::volume_profile_hvn_lvn_include_a_qualifying_poc",
+            "profile_session_golden::multi_session_volume_profile_matches_the_golden_fixture",
         ]),
         "horizontal_band" => Some(&[
             "readings::extended::tests::horizontal_band_selects_the_largest_nearest_cluster",
@@ -790,6 +795,12 @@ pub fn indicator_edge_extra(ident: &str) -> Option<&'static [&'static str]> {
         "fibonacci" => Some(&[
             "readings::extended::tests::fibonacci_levels_publish_without_atr_but_distance_is_null",
             "readings::extended::tests::fibonacci_nulls_a_zero_span_leg",
+            "volume_profile_fibonacci_contract::fibonacci_missing_atr_suppresses_atr_outputs_and_events_but_not_invalidation",
+            "volume_profile_fibonacci_contract::fibonacci_short_series_and_missing_pivots_publish_no_levels",
+        ]),
+        "volume_profile" => Some(&[
+            "volume_profile_fibonacci_contract::volume_profile_edge_cases_are_null_or_deterministic",
+            "volume_profile_fibonacci_contract::profile_handles_continuous_24h_bars_and_out_of_session_boundaries",
         ]),
         "horizontal_band" => Some(&[
             "readings::extended::tests::horizontal_band_is_null_without_two_levels_or_atr",

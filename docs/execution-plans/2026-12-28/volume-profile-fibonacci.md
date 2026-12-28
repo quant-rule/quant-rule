@@ -1,12 +1,12 @@
 # Volume Profile and Fibonacci Model Change — Execution Plan
 
-- Status: In Review (original PR #1848 merged; remediation pass on `fix/volume-profile-fibonacci-remediation`)
+- Status: In Review (PR #1848 and remediation PR #1849 merged; post-merge audit remediation on `fix/volume-profile-fibonacci-audit-remediation`)
 - Date: 2026-12-28 (UTC); model edition freeze date `2026-12-30` (UTC)
 - Issue: unassigned (agreed slug `volume-profile-fibonacci`)
 - Claim type: Behaviour Claim
 - Owner: Orchestrator
 - Workflows: Model Change + Execution Plan
-- Approved: Human, 2026-12-28 (UTC), instruction `aproved follow your recomendations` and `aprove proceed`
+- Approved: Human, 2026-12-28 (UTC), instructions `aproved follow your recomendations`, `aprove proceed`, and `aprove proceed` for post-merge audit remediation
 - Plan path: `docs/execution-plans/2026-12-28/volume-profile-fibonacci.md`
 - AI log: `docs/ai-transparency-log/2026-12-28/volume-profile-fibonacci.md`
 
@@ -106,7 +106,7 @@ remain pending.
 | V-17 | Fibonacci reaction timing | reaction window/cancel unit tests | occurred at test bar, available at confirmation, window boundary 3 bars, cancellation on invalidation | Pass |
 | V-18 | Fibonacci determinism/edges | contract suite + existing edge tests | Missing ATR suppression, short/missing pivots, zero-span, equal-distance tie, deterministic repeats covered | Pass |
 | V-19 | Purity/layer boundaries | `qr-governance check --all` (`structure`, `file-size`, module docs) | `governance check ok`; pure arithmetic, limits respected | Pass |
-| V-20 | Model edition identity | `check --checker model-identity`; lock digest | Lock updated to `sha256:101400ed…`; identity checks pass | Pass |
+| V-20 | Model edition identity | `check --checker model-identity`; lock digest | Lock updated after audit remediation to `sha256:789c985f…`; identity checks pass | Pass |
 | V-21 | Labels/client parity | `labels generate --write`; web and shell generated tables | New event labels and `fib_leg_states` / `FIB_LEG_STATES` / `fib_leg_state_label` generated | Pass |
 | V-22 | Artifact/bundle integration | artifact tests; `check --all`; model-service oracle | New columns/rows serialize; headers unique; provenance keys present; oracle updated to `sha256:b9641042…` | Pass |
 | V-23 | Simulation entry pins | workspace tests | Simulation identity/entry tests passed in full gate | Pass |
@@ -117,5 +117,23 @@ remain pending.
 | V-28 | Full gate | `tools/gate.sh` | `gate passed: full` with fmt, clippy, tests, rustdoc, governance, web checks/build | Pass |
 | V-29 | Quant Validator reproduction | Independent rerun by a separate reviewer | Sequential same-agent record; independent reproduction still pending | Partial |
 | V-30 | Final review | Full diff and scope review | Diff limited to remediation, tests, fixtures, docs, generated labels | Pass |
-| V-31 | PR/approval gates | Commit/PR/checks/human review | Remediation commit created after authorization; PR and human review still pending | Pending |
-| V-32 | Post-merge cleanup | Cleanup after authorized merge | Original task cleaned; remediation worktree/branch remain until merge | Pending |
+| V-31 | PR/approval gates | Commit/PR/checks/human review | PR #1849 merged and human authorization recorded | Pass |
+| V-32 | Post-merge cleanup | Cleanup after authorized merge | Original and remediation worktrees/branches removed | Pass |
+
+
+## 6. Post-merge audit remediation checklist (2026-12-28 UTC)
+
+This pass runs in `../quant-rule--volume-profile-fibonacci-audit-remediation`
+on branch `fix/volume-profile-fibonacci-audit-remediation`. Reviewer is the
+sequential AI pass (not independent); independent Quant Validator review and
+PR approval remain pending.
+
+| ID | Verification item | Evidence / command | Observed result | Status |
+|---|---|---|---|---|
+| V-33 | VAH/VAL band-entry re-arm | `cargo test -p quantrule-model --lib profile_fib_extended` | Previous-bar high/low predicates used; new VAH and VAL re-arm regression tests pass (27 focused tests) | Pass |
+| V-34 | Event config propagation | `cargo test -p quantrule-model --test scoped_domain_artifacts extended_configuration_reaches_the_fibonacci_reaction_window` | New `ExtendedEventConfig` setters wired from `ExtendedConfig`; scoped reaction-window regression passes | Pass |
+| V-35 | Current edition pins and docs | `cargo test -p quantrule-app --lib config::tests::the_example_config_loads_and_resolves`; `rg 2026-12-29 config/examples` | Seven example configs, README contract link, roles reference, and test expectation updated to 2026-12-30 | Pass |
+| V-36 | Verification evidence map | `verification build --root .`; `check --all` | New contract, golden, formula, and edge tests recorded; 88 indicators and 187 events regenerated | Pass |
+| V-37 | Golden fixture and lock | `event_validation` regeneration and diff review; `check --checker model-identity` | Only eight added VAH/VAL events (codes 31 and 32); model golden lock `sha256:789c985f…` | Pass |
+| V-38 | Formatting, tests, full gate | `cargo fmt --all -- --check`; `tools/gate.sh` | `gate passed: full` with fmt, clippy, workspace tests, rustdoc, governance, and web checks/build | Pass |
+| V-39 | Independent Quant Validator | Separate reviewer reproduction | Not performed; sequential same-agent record remains disclosed | Pending |
