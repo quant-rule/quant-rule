@@ -20,6 +20,7 @@ history is in Git and the pull requests.
 
 ### Added
 
+- The diagnostic `balance_price` volume-profile median reading in `model:price-core@2026-12-28` / registry `2026-12-28.1`: the volume-weighted median bin center of the existing 96-bar/24-bin rolling profile, with no events, new parameters, or strategy eligibility; existing readings and the historical `MODEL-2026-12-25-01` baseline are unchanged.
 - Two-step passwordless email sign-in (email request, code/link confirmation) and the Account hub (account, sessions, agent access, notifications, research profiles).
 - Shared `quantrule.queue/v1` envelope encode/decode helpers; `route.not_found` in the client contract and regenerated client artifacts; independent model golden-policy, scoped-artifact, timestamp-convention, and regression tests; new architecture reference documents split from the HTTP API and command-surface contracts.
 - The v3 Swarm renderer packages the read-only repository `config/` tree as one deterministic `quantrule_config_bundle` config; the data entrypoint unpacks it to `/srv/config` so `config list` serves repository configs.

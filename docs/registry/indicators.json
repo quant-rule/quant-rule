@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2026-12-25.1",
+  "version": "2026-12-28.1",
   "indicators": [
     {
       "id": "ema",
@@ -3123,6 +3123,39 @@
         "availability": "complete_registered_lookback_and_all_required_inputs_convertible_and_in_grid",
         "grid_binding": "immutable_anchored_multiplicative_grid"
       }
+    },
+    {
+      "id": "balance_price",
+      "code": 88,
+      "name": "Balance price",
+      "taxonomy": "volume",
+      "role": "diagnostic",
+      "claim": "The volume-weighted median bin center of the rolling profile splits the window's typical-price-allocated volume into equal halves; descriptive only and never enters a strategy.",
+      "formula": "TP=(H+L+C)/3; window=96 bars (model.profile.window), bins=24 (model.profile.bins); width=(high-low)/bins; V_j=sum(V_i where TP_i in bin j); total=sum(V_j); b=min j with sum_{k<=j} V_k >= total/2; balance_price=low+(b+0.5)*width; null when window incomplete, any volume missing, total<=0, or high<=low",
+      "inputs": [
+        "high",
+        "low",
+        "close",
+        "volume"
+      ],
+      "parameters": [
+        "model.profile.window",
+        "model.profile.bins"
+      ],
+      "outputs": [
+        "balance_price"
+      ],
+      "availability": "96 closed bars (model.profile.window) with complete positive volume and high > low over the window",
+      "events": [],
+      "tests": [
+        "causality",
+        "determinism",
+        "golden",
+        "edge_cases",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "1"
     }
   ],
   "events": [

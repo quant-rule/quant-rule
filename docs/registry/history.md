@@ -1,17 +1,22 @@
 # Current-Architecture History Index
 
-- Date: 2026-12-25 (UTC)
+- Date: 2026-12-28 (UTC)
 - Status: Current boundary after the identity and model-family reset
 - Purpose: record the reset and point to Git history for retired artifacts
 
 ## 1. Current surface
 
-The working product keeps one current model: `model:price-core@2026-12-25`. Its
-registry is version `2026-12-25.1` and the contract is
-[`docs/model/2026-12-25/price-core.md`](../model/2026-12-25/price-core.md).
-Version `2026-12-25.1` freezes the 2026-12-25 audit correction set and bumps the
-changed indicator/event implementation revisions; the `2026-12-24` contract and
-`model:price-core@2026-12-24` edition remain historical. Version `2026-12-24.1` froze the audited model corrections under the 2026-12-24 edition and bumped the changed indicator/event implementation revisions; the
+The working product keeps one current model: `model:price-core@2026-12-28`. Its
+registry is version `2026-12-28.1` and the contract is
+[`docs/model/2026-12-28/price-core.md`](../model/2026-12-28/price-core.md).
+Version `2026-12-28.1` adds the diagnostic `balance_price` volume-profile median
+reading and claim `CLM-0449` (88 indicators, 174 active events, 449 claims, 152
+parameters) without events, new parameters, or strategy eligibility; the
+`2026-12-25` contract and `model:price-core@2026-12-25` edition remain
+historical. Version `2026-12-25.1` froze the 2026-12-25 audit correction set
+and bumped the changed indicator/event implementation revisions; the
+`2026-12-24` contract and `model:price-core@2026-12-24` edition remain
+historical. Version `2026-12-24.1` froze the audited model corrections under the 2026-12-24 edition and bumped the changed indicator/event implementation revisions; the
 2026-12-13 contract remains historical.
 Version `2026-12-17.1` added the wave-one `trend`/`volatility` indicators and
 events (`supertrend`, `ichimoku`, `bollinger_bands` MAD, `chaikin_volatility`)
@@ -32,7 +37,8 @@ The current surface is:
 | `crates/quantrule-app/**` | Shared application use cases |
 | `crates/quantrule-*/**` | Contracts, runtime, services, governance, shell |
 | `docs/registry/**` | Registry, validation, verification, this boundary |
-| `docs/model/2026-12-25/**` | Current model contract |
+| `docs/model/2026-12-28/**` | Current model contract |
+| `docs/model/2026-12-25/**` | Historical 2026-12-25 model contract |
 | `docs/model/2026-12-24/**` | Historical 2026-12-24 model contract |
 | `docs/model/2026-11-06/**` | Current generated verification matrices |
 | `docs/architecture/**`, `docs/workflows/**`, `docs/config/**`, `docs/manual/**` | Current system and user documentation |

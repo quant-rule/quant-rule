@@ -121,6 +121,19 @@ fn test_lookup(claim_id: &str) -> Option<&'static ClaimMeta> {
     }
 }
 
+#[test]
+fn the_diagnostic_balance_price_claim_is_not_strategy_eligible() {
+    let claim = meta("CLM-0449").expect("CLM-0449");
+    assert_eq!(claim.subject, "balance_price");
+    assert_eq!(claim.claim_type, "diagnostic");
+    assert_eq!(claim.owner_model, "volume");
+    assert!(!claim.eligible);
+    assert!(matches!(
+        validate_claim_eligibility(claim),
+        Err(crate::strategy::config::StrategyConfigError::ClaimIneligible)
+    ));
+}
+
 fn config() -> ClaimCompositeConfig {
     ClaimCompositeConfig::new_with_lookup(
         1,

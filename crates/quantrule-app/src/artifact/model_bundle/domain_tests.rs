@@ -283,6 +283,9 @@ fn every_executable_domain_artifact_publishes_its_closed_slice() {
         for column in expected {
             assert!(columns.contains(column), "{line} missing column {column}");
         }
+        if line == "volume" {
+            assert!(columns.contains(&"balance_price"));
+        }
         let events = std::str::from_utf8(&files["events.csv"]).expect("utf8");
         let owned: Vec<u16> = portfolio::artifact_event_codes(line).expect("events");
         for row in events.lines().skip(1) {
@@ -514,6 +517,8 @@ fn price_core_bundle_remains_the_full_artifact_set() {
     assert!(files.contains_key("legs.csv"));
     assert!(files.contains_key("readings.csv"));
     assert!(files.contains_key("events.csv"));
+    let header = std::str::from_utf8(&files["readings.csv"]).expect("utf8");
+    assert!(header.contains("balance_price"));
 }
 
 #[test]

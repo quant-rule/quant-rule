@@ -55,7 +55,7 @@ fn every_active_registry_entry_has_one_owner_model() {
         }
         total_indicators += indicators.len();
     }
-    assert_eq!(total_indicators, 87);
+    assert_eq!(total_indicators, 88);
     let mut total_events = 0_usize;
     for model in candidate_models() {
         let events = artifact_event_codes(model.line);

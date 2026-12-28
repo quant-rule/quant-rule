@@ -12,6 +12,7 @@ pub(super) struct ProfileSeries {
     pub(super) skew: Vec<Option<f64>>,
     pub(super) concentration: Vec<Option<f64>>,
     pub(super) poc_migration: Vec<Option<f64>>,
+    pub(super) balance_price: Vec<Option<f64>>,
 }
 
 impl ProfileSeries {
@@ -26,6 +27,7 @@ impl ProfileSeries {
             skew: null(),
             concentration: null(),
             poc_migration: null(),
+            balance_price: null(),
         }
     }
 
@@ -44,6 +46,7 @@ impl ProfileSeries {
             skew: vec![None; len],
             concentration: vec![None; len],
             poc_migration: vec![None; len],
+            balance_price: vec![None; len],
         };
         let window = config.profile_window;
         let bins = config.profile_bins;
@@ -87,6 +90,17 @@ impl ProfileSeries {
                 }
             }
             let poc = low + (poc_index as f64 + 0.5) * width;
+            let half = total / 2.0;
+            let mut cumulative = 0.0;
+            let mut balance_index = 0;
+            for (index, bucket) in buckets.iter().enumerate() {
+                cumulative += *bucket;
+                if cumulative >= half {
+                    balance_index = index;
+                    break;
+                }
+            }
+            series.balance_price[bar] = Some(low + (balance_index as f64 + 0.5) * width);
             let (lower, upper) = value_area(&buckets, poc_index, total * config.profile_value_area);
             let vah = low + (upper as f64 + 1.0) * width;
             let val = low + lower as f64 * width;

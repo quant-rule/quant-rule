@@ -66,6 +66,7 @@ fn extended_pairs(v: &ExtendedReadings) -> Vec<(&'static str, &ReadingSeries)> {
         ("profile_skew", &v.profile_skew),
         ("profile_concentration", &v.profile_concentration),
         ("poc_migration", &v.poc_migration),
+        ("balance_price", &v.balance_price),
         ("rvol_fast", &v.rvol_fast),
         ("rvol_slow", &v.rvol_slow),
         ("rvol_ratio", &v.rvol_ratio),

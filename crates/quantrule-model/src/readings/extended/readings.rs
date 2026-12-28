@@ -31,6 +31,8 @@ pub struct ExtendedReadings {
     pub profile_concentration: ReadingSeries,
     /// `POC - POC[n]`.
     pub poc_migration: ReadingSeries,
+    /// Volume-weighted median bin center of the rolling profile.
+    pub balance_price: ReadingSeries,
     /// `V / mean(V, fast)`.
     pub rvol_fast: ReadingSeries,
     /// `V / mean(V, slow)`.

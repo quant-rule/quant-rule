@@ -16,9 +16,9 @@ model owns one trading-area question, its event and claim ownership, artifact
 manifest, tests, evidence, and baseline. A strategy selects one or more accepted
 domain-model identities and consumes only their accepted claims.
 
-`model:price-core@2026-12-25` and `MODEL-2026-12-25-01` remain frozen. Domain
-artifacts are a parallel path over the shared computation; no production
-migration, new claim, baseline, or acceptance is introduced.
+`model:price-core@2026-12-25` and `MODEL-2026-12-25-01` remain frozen history.
+Current `model:price-core@2026-12-28` adds only diagnostic `balance_price` and
+claim `CLM-0449`; no baseline is accepted or migration added.
 
 ## 2. Model Portfolio Contract
 
