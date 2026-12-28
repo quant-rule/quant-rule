@@ -51,8 +51,11 @@ fn previous_band_close(
     candles: &[Candle],
     series: &crate::readings::ReadingSeries,
     bar: usize,
-    tolerance: f64,
+    tolerance: Option<f64>,
 ) -> bool {
+    let Some(tolerance) = tolerance else {
+        return false;
+    };
     if bar == 0 {
         return false;
     }
@@ -66,8 +69,11 @@ fn previous_band_range(
     candles: &[Candle],
     series: &crate::readings::ReadingSeries,
     bar: usize,
-    tolerance: f64,
+    tolerance: Option<f64>,
 ) -> bool {
+    let Some(tolerance) = tolerance else {
+        return false;
+    };
     if bar == 0 {
         return false;
     }
@@ -81,8 +87,11 @@ fn previous_band_high(
     candles: &[Candle],
     series: &crate::readings::ReadingSeries,
     bar: usize,
-    tolerance: f64,
+    tolerance: Option<f64>,
 ) -> bool {
+    let Some(tolerance) = tolerance else {
+        return false;
+    };
     if bar == 0 {
         return false;
     }
@@ -96,8 +105,11 @@ fn previous_band_low(
     candles: &[Candle],
     series: &crate::readings::ReadingSeries,
     bar: usize,
-    tolerance: f64,
+    tolerance: Option<f64>,
 ) -> bool {
+    let Some(tolerance) = tolerance else {
+        return false;
+    };
     if bar == 0 {
         return false;
     }
@@ -128,6 +140,11 @@ pub(super) fn profile_events(
     let close = candle.close();
     let timeframe = config.timeframe_secs();
     let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
+    let previous_test_tolerance = bar
+        .checked_sub(1)
+        .and_then(|previous| readings.atr14.get(previous))
+        .filter(|atr| *atr > 0.0)
+        .map(|atr| config.profile_test_atr() * atr);
     if let (Some(balance_price), Some(atr), Some(previous_close)) = (
         extended.balance_price.get(bar),
         atr,
@@ -160,7 +177,7 @@ pub(super) fn profile_events(
     if let Some(tolerance) = atr.map(|atr| config.profile_test_atr() * atr) {
         if let Some(poc) = extended.poc.get(bar)
             && close_in_level_band(close, poc, tolerance)
-            && !previous_band_close(candles, &extended.poc, bar, tolerance)
+            && !previous_band_close(candles, &extended.poc, bar, previous_test_tolerance)
         {
             push_unique(
                 events,
@@ -177,7 +194,7 @@ pub(super) fn profile_events(
         }
         if let Some(vah) = extended.vah.get(bar)
             && (candle.high() - vah).abs() <= tolerance
-            && !previous_band_high(candles, &extended.vah, bar, tolerance)
+            && !previous_band_high(candles, &extended.vah, bar, previous_test_tolerance)
         {
             push_unique(
                 events,
@@ -194,7 +211,7 @@ pub(super) fn profile_events(
         }
         if let Some(val) = extended.val.get(bar)
             && (candle.low() - val).abs() <= tolerance
-            && !previous_band_low(candles, &extended.val, bar, tolerance)
+            && !previous_band_low(candles, &extended.val, bar, previous_test_tolerance)
         {
             push_unique(
                 events,
@@ -215,7 +232,7 @@ pub(super) fn profile_events(
         ] {
             if let Some(level) = series.get(bar)
                 && range_touches(&candle, level, tolerance)
-                && !previous_band_range(candles, series, bar, tolerance)
+                && !previous_band_range(candles, series, bar, previous_test_tolerance)
             {
                 push_unique(
                     events,
@@ -234,7 +251,12 @@ pub(super) fn profile_events(
         if let Some(poc) = extended.session_profile_poc.get(bar)
             && close_in_level_band(close, poc, tolerance)
             && !(same_session_as_previous(extended, bar)
-                && previous_band_close(candles, &extended.session_profile_poc, bar, tolerance))
+                && previous_band_close(
+                    candles,
+                    &extended.session_profile_poc,
+                    bar,
+                    previous_test_tolerance,
+                ))
         {
             push_unique(
                 events,

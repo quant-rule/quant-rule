@@ -856,6 +856,8 @@ pub fn indicator_formula_extra(ident: &str) -> Option<&'static [&'static str]> {
             "profile_fibonacci_extended::fibonacci_publishes_extensions_secondary_leg_and_confluence",
             "volume_profile_fibonacci_contract::fibonacci_levels_confluence_and_invalidation_follow_the_contract",
             "volume_profile_fibonacci_remediation::session_and_fibonacci_events_are_causal_and_deterministic",
+            "events::extended::tests::profile_fib_extended::fibonacci_band_rearm_uses_the_previous_bar_atr",
+            "events::extended::tests::profile_fib_extended::fibonacci_episode_window_expires_while_atr_is_missing",
         ]),
         "volume_profile" => Some(&[
             "profile_fibonacci_extended::volume_profile_spreads_volume_across_the_bar_range",
@@ -867,6 +869,7 @@ pub fn indicator_formula_extra(ident: &str) -> Option<&'static [&'static str]> {
             "volume_profile_fibonacci_remediation::partial_session_starts_from_first_observed_session_bar",
             "volume_profile_fibonacci_remediation::insufficient_composite_sessions_publish_null_until_third_session",
             "volume_profile_fibonacci_remediation::naked_poc_retention_evicts_oldest_completed_session",
+            "events::extended::tests::profile_fib_extended::profile_band_rearm_uses_the_previous_bar_atr",
         ]),
         "horizontal_band" => Some(&[
             "readings::extended::tests::horizontal_band_selects_the_largest_nearest_cluster",
@@ -946,7 +949,7 @@ pub fn event_formula_extra(ident: &str) -> Option<&'static [&'static str]> {
             "events::compression::tests::the_trigger_bar_does_not_have_to_carry_the_coiling_code",
             "events::compression::tests::a_coiling_window_followed_by_a_breakout_emits_one_event",
         ]),
-        _ => None,
+        _ => super::profile_fibonacci_event_formula(ident),
     }
 }
 

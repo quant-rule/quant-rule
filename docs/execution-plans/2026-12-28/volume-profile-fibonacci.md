@@ -1,6 +1,6 @@
 # Volume Profile and Fibonacci Model Change — Execution Plan
 
-- Status: In Review (PR #1848 and remediation PR #1849 merged; post-merge audit remediation on `fix/volume-profile-fibonacci-audit-remediation`)
+- Status: Verified (PR #1848, #1849, #1850, and #1851 merged; task worktrees and branches removed)
 - Date: 2026-12-28 (UTC); model edition freeze date `2026-12-30` (UTC)
 - Issue: unassigned (agreed slug `volume-profile-fibonacci`)
 - Claim type: Behaviour Claim
@@ -68,7 +68,7 @@ claims left `pending`; no edge or baseline is accepted.
 | V12 | Full workspace tests | All workspace tests pass | `cargo test --workspace --no-fail-fast` | All targets pass | Workspace tests passed after deliberate golden/identity updates; no failures | Pass | Sequential AI Test Engineer | 2026-12-29 | |
 | V13 | Full gate | `tools/gate.sh` full gate green | `tools/gate.sh` | `gate passed: full` | `gate passed: full` with fmt, clippy, workspace tests, rustdoc, governance, web checks, and build | Pass | Sequential AI Release verifier | 2026-12-29 | |
 | V14 | Validation record | Quant Validator record and residual-risk disclosure | `docs/reports/2026-12-29/volume-profile-fibonacci-model-change-validation.md`; sequential same-agent pass disclosed | Record present; no independent review claimed | Record written; commands and limitations recorded; human review remains required | Pass | Sequential AI Quant Validator (not independent) | 2026-12-29 | Independent review not claimed |
-| V15 | PR and cleanup | Authorized PR, CI, human acceptance, worktree/branch cleanup after merge | `gh pr view 1848`, worktree check | PR open and clean after merge | PR #1848 merged; original worktree and branch removed; remediation worktree is `quant-rule--volume-profile-fibonacci-fix` | Pass | Sequential AI review (not independent) | 2026-12-28 | Remediation follow-up pending human-authorized commit/PR |
+| V15 | PR and cleanup | Authorized PR, CI, human acceptance, worktree/branch cleanup after merge | `gh pr view 1848`, worktree check | PR open and clean after merge | PR #1848 and follow-up PRs #1849–#1851 merged; task worktrees and local/remote task branches removed; `main` clean | Pass | Sequential AI review (not independent) | 2026-12-28 | Cleanup completed |
 
 ## 4. Risks and stop conditions
 

@@ -6,13 +6,15 @@
 
 ## 1. Current surface
 
-The working product keeps one current model: `model:price-core@2026-12-31`. Its
-registry is version `2026-12-30.1` and the contract is
-[`docs/model/2026-12-31/price-core.md`](../model/2026-12-31/price-core.md).
-Version `2026-12-30.1` corrects Fibonacci leg-identity event state and
-session-boundary profile event semantics and adds indicator claims
-`CLM-0463`..`CLM-0464` (88 indicators, 187 active events, 464 claims, 166
-parameters); `model:price-core@2026-12-30` / registry `2026-12-29.2` added
+The working product keeps one current model: `model:price-core@2027-01-01`. Its
+registry is version `2026-12-31.1` and the contract is
+[`docs/model/2027-01-01/price-core.md`](../model/2027-01-01/price-core.md).
+Version `2026-12-31.1` fixes previous-bar band ATR evaluation and expires
+Fibonacci reaction/break episodes through missing or non-positive ATR (88
+indicators, 187 active events, 464 claims, 166 parameters);
+`model:price-core@2026-12-31` / registry `2026-12-30.1` corrected Fibonacci
+leg-identity event state and session-boundary profile event semantics and added
+indicator claims `CLM-0463`..`CLM-0464`; `model:price-core@2026-12-30` / registry `2026-12-29.2` added
 range-aware volume-profile scopes and multi-leg Fibonacci measurements with 12
 new events, 12 fixed parameters, and claims `CLM-0451`..`CLM-0462` (88
 indicators, 187 active events, 462 claims, 166 parameters) and remains

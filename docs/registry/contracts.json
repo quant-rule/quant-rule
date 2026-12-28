@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.contract-records/v1",
-  "registry_version": "2026-12-30.1",
+  "registry_version": "2026-12-31.1",
   "validation_version": "quantrule.validation/v3",
   "indicators": [
     {
@@ -354,7 +354,7 @@
       ],
       "available_at": "rolling: 96 closed bars with complete volume; session: first bar of a London session; composite: 3 observed sessions; naked POC: first completed session",
       "edge_cases": "Empty, short, zero-range, zero-volume, missing-history, session-boundary, tie, and retention-eviction inputs return null or deterministic values; see row and edge tests.",
-      "source_version": "docs/registry/indicators.json@2026-12-30.1",
+      "source_version": "docs/registry/indicators.json@2026-12-31.1",
       "reconstruction_methodology": "Reconstructed OHLCV measure: each bar's volume is allocated uniformly across every price bin its high-low range intersects; rolling, London-session developing, 3-session composite, and naked prior-session POC scopes are deterministic and causal.",
       "owner": "shared_registry",
       "created_date": "2026-12-17"
@@ -1324,7 +1324,7 @@
       ],
       "available_at": "confirmation bar of both leg pivots; confluence requires an active primary and at least two active levels plus ATR",
       "edge_cases": "Empty, short, zero-range, missing-pivot, missing-ATR, tie, invalidation, and confluence-boundary inputs return null or deterministic values; see row and edge tests.",
-      "source_version": "docs/registry/indicators.json@2026-12-30.1",
+      "source_version": "docs/registry/indicators.json@2026-12-31.1",
       "owner": "shared_registry",
       "created_date": "2026-12-17"
     },
@@ -3084,7 +3084,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 30,
       "owner_model": "volume",
-      "trigger": "abs(C - POC) <= test_atr*ATR on entering the band; one event per band entry",
+      "trigger": "abs(C - POC) <= test_atr*ATR on entering the band; one event per band entry; previous-bar band uses previous-bar ATR",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -3096,7 +3096,7 @@
         "volume_profile"
       ],
       "precedence": [],
-      "source_version": "docs/registry/indicators.json@2026-12-17.2",
+      "source_version": "docs/registry/indicators.json@2026-12-31.1",
       "owner": "volume",
       "created_date": "2026-12-17",
       "observation_resolution_split": false
@@ -3106,7 +3106,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 31,
       "owner_model": "volume",
-      "trigger": "abs(H - VAH) <= test_atr*ATR on entering the band; one event per band entry",
+      "trigger": "abs(H - VAH) <= test_atr*ATR on entering the band; one event per band entry; previous-bar band uses previous-bar ATR",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -3118,7 +3118,7 @@
         "volume_profile"
       ],
       "precedence": [],
-      "source_version": "docs/registry/indicators.json@2026-12-17.2",
+      "source_version": "docs/registry/indicators.json@2026-12-31.1",
       "owner": "volume",
       "created_date": "2026-12-17",
       "observation_resolution_split": false
@@ -3128,7 +3128,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 32,
       "owner_model": "volume",
-      "trigger": "abs(L - VAL) <= test_atr*ATR on entering the band; one event per band entry",
+      "trigger": "abs(L - VAL) <= test_atr*ATR on entering the band; one event per band entry; previous-bar band uses previous-bar ATR",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -3140,7 +3140,7 @@
         "volume_profile"
       ],
       "precedence": [],
-      "source_version": "docs/registry/indicators.json@2026-12-17.2",
+      "source_version": "docs/registry/indicators.json@2026-12-31.1",
       "owner": "volume",
       "created_date": "2026-12-17",
       "observation_resolution_split": false
@@ -5614,7 +5614,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 149,
       "owner_model": "structure",
-      "trigger": "H>=level-test_atr*ATR and L<=level+test_atr*ATR for each active primary retracement ratio on entering the band within one confirmed leg; one event per band entry; re-arms after leaving or on a new leg identity",
+      "trigger": "H>=level-test_atr*ATR and L<=level+test_atr*ATR for each active primary retracement ratio on entering the band within one confirmed leg; one event per band entry; re-arms after leaving or on a new leg identity; previous-bar band uses previous-bar ATR",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -5626,7 +5626,7 @@
         "fibonacci"
       ],
       "precedence": [],
-      "source_version": "docs/registry/indicators.json@2026-12-30.1",
+      "source_version": "docs/registry/indicators.json@2026-12-31.1",
       "owner": "structure",
       "created_date": "2026-12-17",
       "observation_resolution_split": false
@@ -6318,7 +6318,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 181,
       "owner_model": "volume",
-      "trigger": "high >= HVN - test_atr*ATR and low <= HVN + test_atr*ATR on entering the band; one event per band entry",
+      "trigger": "high >= HVN - test_atr*ATR and low <= HVN + test_atr*ATR on entering the band; one event per band entry; previous-bar band uses previous-bar ATR",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -6330,7 +6330,7 @@
         "volume_profile"
       ],
       "precedence": [],
-      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "source_version": "docs/registry/indicators.json@2026-12-31.1",
       "owner": "volume",
       "created_date": "2026-12-29",
       "observation_resolution_split": false
@@ -6340,7 +6340,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 182,
       "owner_model": "volume",
-      "trigger": "high >= LVN - test_atr*ATR and low <= LVN + test_atr*ATR on entering the band; one event per band entry",
+      "trigger": "high >= LVN - test_atr*ATR and low <= LVN + test_atr*ATR on entering the band; one event per band entry; previous-bar band uses previous-bar ATR",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -6352,7 +6352,7 @@
         "volume_profile"
       ],
       "precedence": [],
-      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "source_version": "docs/registry/indicators.json@2026-12-31.1",
       "owner": "volume",
       "created_date": "2026-12-29",
       "observation_resolution_split": false
@@ -6362,7 +6362,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 183,
       "owner_model": "volume",
-      "trigger": "abs(C - session_profile_poc) <= test_atr*ATR on entering the band within the current developing session; the previous bar must belong to the same session for re-arm",
+      "trigger": "abs(C - session_profile_poc) <= test_atr*ATR on entering the band within the current developing session; the previous bar must belong to the same session and use that bar's ATR for re-arm",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -6374,7 +6374,7 @@
         "volume_profile"
       ],
       "precedence": [],
-      "source_version": "docs/registry/indicators.json@2026-12-30.1",
+      "source_version": "docs/registry/indicators.json@2026-12-31.1",
       "owner": "volume",
       "created_date": "2026-12-29",
       "observation_resolution_split": false
@@ -6450,7 +6450,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 187,
       "owner_model": "structure",
-      "trigger": "H >= extension - test_atr*ATR and L <= extension + test_atr*ATR for each extension ratio on entering the band within one confirmed leg; one event per band entry; re-arms after leaving or on a new leg identity",
+      "trigger": "H >= extension - test_atr*ATR and L <= extension + test_atr*ATR for each extension ratio on entering the band within one confirmed leg; one event per band entry; re-arms after leaving or on a new leg identity; previous-bar band uses previous-bar ATR",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -6462,7 +6462,7 @@
         "fibonacci"
       ],
       "precedence": [],
-      "source_version": "docs/registry/indicators.json@2026-12-30.1",
+      "source_version": "docs/registry/indicators.json@2026-12-31.1",
       "owner": "structure",
       "created_date": "2026-12-29",
       "observation_resolution_split": false
@@ -6472,7 +6472,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 188,
       "owner_model": "structure",
-      "trigger": "after a retracement test, close beyond the tested level in leg direction by reaction_atr*ATR within reaction_bars bars; occurred at the test bar and available at confirmation; one episode per tested leg and ratio; cancelled on leg invalidation or supersession",
+      "trigger": "after a retracement test, close beyond the tested level in leg direction by reaction_atr*ATR within reaction_bars bars; occurred at the test bar and available at confirmation; one episode per tested leg and ratio; cancelled on leg invalidation or supersession; episodes expire after reaction_bars even when ATR is missing or non-positive; no confirmation without positive ATR",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -6484,7 +6484,7 @@
         "fibonacci"
       ],
       "precedence": [],
-      "source_version": "docs/registry/indicators.json@2026-12-30.1",
+      "source_version": "docs/registry/indicators.json@2026-12-31.1",
       "owner": "structure",
       "created_date": "2026-12-29",
       "observation_resolution_split": true
@@ -6494,7 +6494,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 189,
       "owner_model": "structure",
-      "trigger": "after a retracement test, close beyond the tested level against the leg direction by break_atr*ATR; one event per test episode within one confirmed leg; cancelled on leg invalidation or supersession",
+      "trigger": "after a retracement test, close beyond the tested level against the leg direction by break_atr*ATR; one event per test episode within one confirmed leg; cancelled on leg invalidation or supersession; episodes expire after reaction_bars even when ATR is missing or non-positive; no confirmation without positive ATR",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -6506,7 +6506,7 @@
         "fibonacci"
       ],
       "precedence": [],
-      "source_version": "docs/registry/indicators.json@2026-12-30.1",
+      "source_version": "docs/registry/indicators.json@2026-12-31.1",
       "owner": "structure",
       "created_date": "2026-12-29",
       "observation_resolution_split": false
@@ -6538,7 +6538,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 191,
       "owner_model": "structure",
-      "trigger": "bar range intersects the nearest confluence cluster within test_atr*ATR on entering the band within one confirmed leg; one event per band entry; re-arms after leaving or on a new leg identity",
+      "trigger": "bar range intersects the nearest confluence cluster within test_atr*ATR on entering the band within one confirmed leg; one event per band entry; re-arms after leaving or on a new leg identity; previous-bar band uses previous-bar ATR",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -6550,7 +6550,7 @@
         "fibonacci"
       ],
       "precedence": [],
-      "source_version": "docs/registry/indicators.json@2026-12-30.1",
+      "source_version": "docs/registry/indicators.json@2026-12-31.1",
       "owner": "structure",
       "created_date": "2026-12-29",
       "observation_resolution_split": false
