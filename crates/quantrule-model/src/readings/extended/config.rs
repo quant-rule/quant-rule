@@ -13,6 +13,10 @@ pub struct ExtendedConfig {
     pub profile_bins: usize,
     /// Fraction of volume included in the value area.
     pub profile_value_area: f64,
+    /// Lookback in bars for the balance-price migration and compression readings.
+    pub balance_price_migration_bars: usize,
+    /// Test tolerance around the balance-price level in ATR units.
+    pub balance_price_test_atr: f64,
     /// Fast relative-volume window.
     pub rvol_fast: usize,
     /// Slow relative-volume window.
@@ -118,6 +122,8 @@ impl ExtendedConfig {
         profile_window: 96,
         profile_bins: 24,
         profile_value_area: 0.7,
+        balance_price_migration_bars: 20,
+        balance_price_test_atr: 0.25,
         rvol_fast: 5,
         rvol_slow: 50,
         volume_oscillator: 20,

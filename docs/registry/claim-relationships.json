@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.claim-relationships/v1",
-  "version": "2026-12-28.1",
+  "version": "2026-12-29.1",
   "entries": [
     {
       "claim_id": "CLM-0000",
@@ -9551,6 +9551,25 @@
       "semantic_overlap": [
         "volume_profile",
         "vwap"
+      ],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "balance_price"
+      ]
+    },
+    {
+      "claim_id": "CLM-0450",
+      "subject": "level.balance_price_test",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "computation_dependencies": [],
+      "semantic_overlap": [
+        "balance_price",
+        "volume_profile"
       ],
       "evidence_dependence": [
         "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"

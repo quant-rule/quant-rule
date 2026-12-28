@@ -20676,6 +20676,47 @@
           "note": "Registered by approved balance price diagnostic plan; descriptive only; not strategy-eligible; no accepted evidence or baseline."
         }
       ]
+    },
+    {
+      "claim_id": "CLM-0450",
+      "subject": "level.balance_price_test",
+      "kind": "event",
+      "definition": {
+        "construct_tests": [
+          "per_row_balance_price_event::level_balance_price_test_row_contract",
+          "per_row_balance_price_event::level_balance_price_test_tolerance_edge_contract"
+        ],
+        "construct_status": "covered",
+        "primary_outcome": "none",
+        "claim_type": "diagnostic",
+        "source_version": "docs/registry/indicators.json@2026-12-29.1",
+        "model_version": "model:price-core@2026-12-29",
+        "units": "price",
+        "timeframes": [
+          "1m",
+          "5m",
+          "15m",
+          "1h"
+        ],
+        "preregistration": null,
+        "data_partitions": [],
+        "validation_results": [],
+        "notes": "Diagnostic descriptive structure event for a balance_price test that closes back on the approached side within 0.25 ATR; not strategy-eligible; no accepted evidence or baseline."
+      },
+      "definition_sha256": "cece6bcdb147be85015ee7b49e1fd166789e574247f978b899de28eab2b2eaa5",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-28",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "cece6bcdb147be85015ee7b49e1fd166789e574247f978b899de28eab2b2eaa5",
+          "predictive_status": "not_applicable",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered by approved balance price prerequisite Model Change; descriptive only; not strategy-eligible; no accepted evidence or baseline."
+        }
+      ]
     }
   ]
 }

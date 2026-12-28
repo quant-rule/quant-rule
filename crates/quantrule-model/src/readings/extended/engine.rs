@@ -38,6 +38,13 @@ impl ExtendedReadings {
             profile_concentration: null(),
             poc_migration: null(),
             balance_price: null(),
+            balance_price_displacement_atr: null(),
+            balance_price_reclaim_signal: null(),
+            balance_price_migration_atr: null(),
+            balance_price_compression_atr: null(),
+            abs_balance_price_displacement_atr: null(),
+            balance_price_upper_stretch_atr: null(),
+            balance_price_poc_relation: null(),
             rvol_fast: null(),
             rvol_slow: null(),
             rvol_ratio: null(),
@@ -234,6 +241,7 @@ impl ExtendedReadings {
 
         let profile = if scope.needs_any_indicator(&[
             "volume_profile",
+            "balance_price",
             "absorption",
             "high_activity_limited_progress",
         ]) {
@@ -397,6 +405,21 @@ impl ExtendedReadings {
             profile_concentration: ReadingSeries::new(profile.concentration),
             poc_migration: ReadingSeries::new(profile.poc_migration),
             balance_price: ReadingSeries::new(profile.balance_price),
+            balance_price_displacement_atr: ReadingSeries::new(
+                profile.balance_price_displacement_atr,
+            ),
+            balance_price_reclaim_signal: ReadingSeries::new(profile.balance_price_reclaim_signal),
+            balance_price_migration_atr: ReadingSeries::new(profile.balance_price_migration_atr),
+            balance_price_compression_atr: ReadingSeries::new(
+                profile.balance_price_compression_atr,
+            ),
+            abs_balance_price_displacement_atr: ReadingSeries::new(
+                profile.abs_balance_price_displacement_atr,
+            ),
+            balance_price_upper_stretch_atr: ReadingSeries::new(
+                profile.balance_price_upper_stretch_atr,
+            ),
+            balance_price_poc_relation: ReadingSeries::new(profile.balance_price_poc_relation),
             rvol_fast: ReadingSeries::new(rvol_fast),
             rvol_slow: ReadingSeries::new(rvol_slow),
             rvol_ratio: ReadingSeries::new(rvol_ratio),

@@ -25,7 +25,14 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
     let mut target_args = args.clone();
     target_args.claim_id = target_id;
     let target = load_claim(&target_args)?;
-    let reading_target = READING_METRICS.contains(&target.metric.as_str());
+    // `path_reaction` is the structure alias for the forward range outcome,
+    // exactly as in the reading-claim evaluator.
+    let target_metric = if target.metric == "path_reaction" {
+        "range_atr"
+    } else {
+        target.metric.as_str()
+    };
+    let reading_target = READING_METRICS.contains(&target_metric);
     let direction_target = !reading_target && target.claim_type == "direction";
     if !reading_target && !direction_target {
         return Err(format!(
@@ -80,7 +87,7 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
                     code,
                     timeframe: args.timeframe,
                     horizon: target.horizon,
-                    metric: &target.metric,
+                    metric: target_metric,
                     split_start,
                     split_end,
                     state: None,
@@ -92,7 +99,7 @@ pub(super) fn evaluate_interaction(claim: &Claim, args: &Args) -> Result<Value, 
                 &rows,
                 &target,
                 target.horizon,
-                &target.metric,
+                target_metric,
                 split_start,
                 split_end,
             )?

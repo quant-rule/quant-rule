@@ -9,7 +9,7 @@ fn models_prints_roster_grades_and_baselines() {
     let output = fixture.run(&["models"]);
     assert_success(&output);
     let text = body(&output);
-    assert!(text.contains("registry_version: 2026-12-28.1"), "{text}");
+    assert!(text.contains("registry_version: 2026-12-29.1"), "{text}");
     assert!(
         text.contains(
             "trend area=trend executable=true indicators=ema,supertrend owned_events=signal.ema_pair_cross,signal.supertrend_flip computation_inputs=close claims=1 eligible_claims=0"

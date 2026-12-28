@@ -1,0 +1,77 @@
+{
+  "alpha": 0.05,
+  "baseline": "target_claim",
+  "campaign_verdict": "fail",
+  "claim_id": "BP-08-poc-skew",
+  "claim_type": "context",
+  "corrected_alpha": 0.000055126791620727676,
+  "cost_bps": 0.0,
+  "dependence": {
+    "bandwidth_bars": 60,
+    "method": "hac_bartlett",
+    "scales": [
+      {
+        "bandwidth_bars": 20,
+        "lcb_corrected": -0.2081192718191813,
+        "primary": false,
+        "se": 0.03962548978598478,
+        "ucb_corrected": 0.11148049636725796
+      },
+      {
+        "bandwidth_bars": 40,
+        "lcb_corrected": -0.20656709270026274,
+        "primary": false,
+        "se": 0.039240596779511465,
+        "ucb_corrected": 0.1099283172483394
+      },
+      {
+        "bandwidth_bars": 60,
+        "lcb_corrected": -0.2064783837194113,
+        "primary": true,
+        "se": 0.039218599662088,
+        "ucb_corrected": 0.10983960826748795
+      }
+    ]
+  },
+  "effect": -0.04831938772596167,
+  "effect_lcb": -0.12518784306365416,
+  "effect_lcb_corrected": -0.2064783837194113,
+  "effect_ratio": null,
+  "effect_ucb": 0.028549067611730816,
+  "effect_ucb_corrected": 0.10983960826748795,
+  "expected_direction": "increase",
+  "horizon_bars": 20,
+  "instrument_effects": [
+    {
+      "effect": -0.030208059526457328,
+      "instrument": "BTCUSDT",
+      "n_in": 548,
+      "n_out": 1083,
+      "positive": false
+    },
+    {
+      "effect": -0.11506792058516196,
+      "instrument": "EURUSD",
+      "n_in": 174,
+      "n_out": 275,
+      "positive": false
+    }
+  ],
+  "limitations": [
+    "Interaction delta compares the target direction claim's causal barrier outcome inside and outside the declared state gate.",
+    "Same-bar target and stop ambiguity is excluded, never resolved in the favourable direction.",
+    "It is context only and never selects a side."
+  ],
+  "metric": "interaction_delta",
+  "min_instruments": 2,
+  "n": 2080,
+  "partition": "model_dev",
+  "primary_cells": 907,
+  "purged": 222,
+  "replication": 0,
+  "schema": "quantrule.model-claim/v1",
+  "seed": 0,
+  "target_claim": "BP-02-reclaim",
+  "target_metric": "barrier_net",
+  "verdict": "fail"
+}

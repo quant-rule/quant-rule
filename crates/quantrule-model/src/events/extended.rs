@@ -44,6 +44,7 @@ pub struct ExtendedEventConfig {
     high_activity_response_bars: usize,
     measured_move_test_atr: f64,
     absorption_level_atr: f64,
+    balance_price_test_atr: f64,
 }
 
 impl ExtendedEventConfig {
@@ -66,6 +67,7 @@ impl ExtendedEventConfig {
             high_activity_response_bars: 3,
             measured_move_test_atr: 0.25,
             absorption_level_atr: 0.25,
+            balance_price_test_atr: 0.25,
         }
     }
 
@@ -105,6 +107,19 @@ impl ExtendedEventConfig {
     #[must_use]
     pub const fn with_absorption_level_atr(mut self, atr: f64) -> Self {
         self.absorption_level_atr = atr;
+        self
+    }
+
+    /// Frozen balance-price test tolerance in ATR units.
+    #[must_use]
+    pub const fn balance_price_test_atr(self) -> f64 {
+        self.balance_price_test_atr
+    }
+
+    /// Uses the configured balance-price test tolerance.
+    #[must_use]
+    pub const fn with_balance_price_test_atr(mut self, atr: f64) -> Self {
+        self.balance_price_test_atr = atr;
         self
     }
 
@@ -287,7 +302,7 @@ impl ExtendedEventSeries {
         scope: &ComputeScope,
     ) -> Self {
         let vwap = scope.owns_indicator("vwap");
-        let profile = scope.owns_indicator("volume_profile");
+        let profile = scope.owns_any_indicator(&["volume_profile", "balance_price"]);
         let participation =
             scope.owns_any_indicator(&["rvol", "volume_climax", "absorption", "volume_oscillator"]);
         let flow = scope.owns_any_indicator(&["obv", "cmf", "mfi", "ad_line"]);

@@ -134,6 +134,23 @@ fn the_diagnostic_balance_price_claim_is_not_strategy_eligible() {
     ));
 }
 
+#[test]
+fn the_diagnostic_balance_price_test_event_is_not_strategy_eligible() {
+    let claim = meta("CLM-0450").expect("CLM-0450");
+    assert_eq!(claim.subject, "level.balance_price_test");
+    assert_eq!(claim.kind, "event");
+    assert_eq!(claim.claim_type, "diagnostic");
+    assert_eq!(claim.owner_model, "volume");
+    assert!(!claim.eligible);
+    assert!(matches!(
+        validate_claim_eligibility(claim),
+        Err(crate::strategy::config::StrategyConfigError::ClaimIneligible)
+    ));
+    let event = crate::strategy::registry::lookup_code(179).expect("event 179");
+    assert_eq!(event.role, crate::strategy::registry::EventRole::Diagnostic);
+    assert!(!crate::strategy::registry::is_strategy_role(event.role));
+}
+
 fn config() -> ClaimCompositeConfig {
     ClaimCompositeConfig::new_with_lookup(
         1,

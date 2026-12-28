@@ -265,6 +265,33 @@ fn interaction_magnitude_event_target_matches_event_direction() {
 }
 
 #[test]
+fn interaction_structure_event_target_uses_path_reaction() {
+    let root = fixture();
+    let claims = root.join("claims.json");
+    fs::write(
+        &claims,
+        r#"{"schema":"quantrule.validation/v2","version":"test","claims":[
+            {"id":"signal.compression_breakout","kind":"event","claim_type":"structure","metric":"path_reaction","horizon_bars":20,"baseline":"matched_non_event","min_effect":0.1,"expected_direction":"increase"},
+            {"id":"interaction_structure","kind":"indicator","claim_type":"context","metric":"interaction_delta","horizon_bars":20,"min_effect":0.0,"baseline":"target_claim","target_claim":"signal.compression_breakout","expected_direction":"increase","state_column":"poc_distance_atr","state_min":0.0}
+        ]}"#,
+    )
+    .expect("claims");
+    let out = root.join("out");
+    run(&args_with_claims(
+        &root,
+        "interaction_structure",
+        &out,
+        &claims,
+    ))
+    .expect("structure target interaction");
+    let claim = store::read_json(&out.join("claim.json")).expect("claim");
+    assert_eq!(claim["target_claim"], "signal.compression_breakout");
+    assert_eq!(claim["target_metric"], "path_reaction");
+    assert!(claim["n"].as_u64().is_some_and(|n| n > 0), "{claim}");
+    assert!(claim["effect_lcb_corrected"].is_number() || claim["effect_lcb_corrected"].is_null());
+}
+
+#[test]
 fn malformed_legacy_and_state_all_gates_are_rejected() {
     let root = fixture();
     let claims = root.join("claims.json");

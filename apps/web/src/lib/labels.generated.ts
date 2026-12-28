@@ -402,6 +402,7 @@ export const EVENTS: Readonly<Record<number, string>> = {
   176: "level.measured_move_target_test",
   177: "signal.leadership_rotation",
   178: "signal.opening_range_extension",
+  179: "level.balance_price_test",
 };
 
 export const INDICATORS: Readonly<Record<number, string>> = {

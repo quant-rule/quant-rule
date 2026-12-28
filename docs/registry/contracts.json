@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.contract-records/v1",
-  "registry_version": "2026-12-28.1",
+  "registry_version": "2026-12-29.1",
   "validation_version": "quantrule.validation/v3",
   "indicators": [
     {
@@ -2390,25 +2390,29 @@
       "owner_library": "shared_registry",
       "taxonomy": "volume",
       "role": "diagnostic",
-      "formula": "TP=(H+L+C)/3; window=96 bars (model.profile.window), bins=24 (model.profile.bins); width=(high-low)/bins; V_j=sum(V_i where TP_i in bin j); total=sum(V_j); b=min j with sum_{k<=j} V_k >= total/2; balance_price=low+(b+0.5)*width; null when window incomplete, any volume missing, total<=0, or high<=low",
+      "formula": "TP=(H+L+C)/3; window=96 bars (model.profile.window), bins=24 (model.profile.bins); width=(high-low)/bins; V_j=sum(V_i where TP_i in bin j); total=sum(V_j); b=min j with sum_{k<=j} V_k >= total/2; balance_price=low+(b+0.5)*width; displacement=(C-balance_price)/ATR; reclaim=+1 when C[t-1]<=balance_price[t-1] and C[t]>balance_price[t], -1 when C[t-1]>=balance_price[t-1] and C[t]<balance_price[t], otherwise null; migration=(balance_price[t]-balance_price[t-20])/ATR; compression=-abs(balance_price[t]-balance_price[t-20])/ATR; abs_displacement=abs(C-balance_price)/ATR; upper_stretch=max(0,(C-balance_price)/ATR); poc_relation=sign(POC-balance_price); null when balance_price or positive ATR is unavailable (and reclaim also needs both consecutive balance prices)",
       "inputs": [
         "high",
         "low",
         "close",
-        "volume"
+        "volume",
+        "atr",
+        "poc"
       ],
       "parameters": [
         "model.profile.window",
-        "model.profile.bins"
+        "model.profile.bins",
+        "model.balance_price.migration_bars",
+        "model.balance_price.test_atr"
       ],
       "units": "price",
       "warmup": "96 closed bars (model.profile.window)",
-      "numerical_behavior": "Deterministic rule-pure arithmetic using the frozen typical-price allocation; null when the window, volume, or range is unavailable; no interpolation and no zero substitution.",
+      "numerical_behavior": "Deterministic rule-pure arithmetic using the frozen typical-price allocation; null when the window, volume, ATR, or range is unavailable; no interpolation and no zero substitution.",
       "dependencies": [],
-      "available_at": "96 closed bars (model.profile.window) with complete positive volume and high > low over the window",
+      "available_at": "96 closed bars (model.profile.window) with complete positive volume and high > low over the window; ATR-normalized outputs need an available positive ATR and migration/compression need 20 further closed bars; reclaim needs the previous bar",
       "reconstruction_methodology": "Reuses the frozen typical-price allocation in docs/model/2026-12-17/model-constructs.md and the volume_profile contract.",
-      "edge_cases": "Empty, short, missing-volume, zero-volume, and flat-range windows publish null; exact-half volume uses the lowest crossing bin index.",
-      "source_version": "docs/registry/indicators.json@2026-12-28.1",
+      "edge_cases": "Empty, short, missing-volume, zero-volume, and flat-range windows publish null; exact-half volume uses the lowest crossing bin index; missing or non-positive ATR nulls ATR-normalized outputs; missing previous balance price nulls reclaim.",
+      "source_version": "docs/registry/indicators.json@2026-12-29.1",
       "owner": "shared_registry",
       "created_date": "2026-12-28"
     }
@@ -6251,6 +6255,28 @@
       "source_version": "docs/registry/indicators.json@2026-12-17.2",
       "owner": "session",
       "created_date": "2026-12-17",
+      "observation_resolution_split": false
+    },
+    {
+      "record_id": "level.balance_price_test",
+      "schema_version": "quantrule.event-contract/v1",
+      "code": 179,
+      "owner_model": "volume",
+      "trigger": "bar closes back on the approached side after testing balance_price within 0.25*ATR: previous close > balance_price and close > balance_price and abs(low - balance_price) <= 0.25*ATR -> direction +1; previous close < balance_price and close < balance_price and abs(high - balance_price) <= 0.25*ATR -> direction -1; requires available balance_price and positive ATR; occurred and available at bar close",
+      "event_time": "occurred_bar_index timestamp on the event timeframe",
+      "confirmation": "available at available_bar_index on the event timeframe",
+      "lifecycle": [
+        "occurred",
+        "available"
+      ],
+      "available_at": "close of available_bar_index on the event timeframe",
+      "source_indicator_bindings": [
+        "balance_price"
+      ],
+      "precedence": [],
+      "source_version": "docs/registry/indicators.json@2026-12-29.1",
+      "owner": "volume",
+      "created_date": "2026-12-28",
       "observation_resolution_split": false
     }
   ],
@@ -27934,6 +27960,53 @@
       "record_id": "CLM-0449",
       "owner": "volume",
       "source_version": "docs/registry/indicators.json@2026-12-28.1",
+      "created_date": "2026-12-28"
+    },
+    {
+      "claim_id": "CLM-0450",
+      "schema_version": "quantrule.claim-contract/v1",
+      "model_owner": "volume",
+      "claim_type": "diagnostic",
+      "target_variable": "level.balance_price_test",
+      "horizon": "not_applicable",
+      "units": "price",
+      "evaluation_population": "development_only_research_artifacts",
+      "available_at": "bar close of available_bar_index for events; reading available_at for indicators",
+      "event_time": "occurred_bar_index timestamp for events; bar timestamp for readings",
+      "causal_provenance": "source_version=docs/registry/indicators.json@2026-12-29.1; model_version=model:price-core@2026-12-29",
+      "null_hypothesis": "none; the construct is descriptive",
+      "expected_direction": "none",
+      "minimum_meaningful_effect": 0.0,
+      "evaluation_metric": "deterministic_construct_and_invariant_verification",
+      "baseline": "none",
+      "correction_family": "none",
+      "validation_requirements": [
+        "construct_test:per_row_balance_price_event::level_balance_price_test_row_contract",
+        "construct_test:per_row_balance_price_event::level_balance_price_test_tolerance_edge_contract"
+      ],
+      "source_bindings": [
+        "event:level.balance_price_test"
+      ],
+      "primitive_family": "volume",
+      "related_claims": [],
+      "computation_dependencies": [],
+      "semantic_overlap": [
+        "balance_price",
+        "volume_profile"
+      ],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "permitted_composition": {
+        "policy": "explicit_evidence_required"
+      },
+      "source_indicators": [
+        "balance_price"
+      ],
+      "preregistration_reference": "docs/execution-plans/2026-12-28/balance-price-model-change.md",
+      "record_id": "CLM-0450",
+      "owner": "volume",
+      "source_version": "docs/registry/indicators.json@2026-12-29.1",
       "created_date": "2026-12-28"
     }
   ]

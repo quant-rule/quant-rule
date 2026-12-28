@@ -65,7 +65,7 @@ fn every_active_registry_entry_has_one_owner_model() {
             total_events += 1;
         }
     }
-    assert_eq!(total_events, 174);
+    assert_eq!(total_events, 175);
     assert_eq!(super::events_for_model("trend").len(), 9);
     assert_eq!(super::events_for_model("volatility").len(), 18);
 }

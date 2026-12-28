@@ -4,26 +4,21 @@
 //! checked-in extended readings fixture, then checks prefix causality,
 //! determinism, and empty/single/short safety. The fixture is a regression lock
 //! generated from the implementation, not an independent oracle.
-
 use quantrule_data::Candle;
 use quantrule_model::events::codes;
 use quantrule_model::events::extended::{ExtendedEventConfig, ExtendedEventSeries};
 use quantrule_model::readings::{
     ExtendedConfig, ExtendedReadings, ReadingSeries, Readings, ReadingsConfig,
 };
-
 const CANDLES_FIXTURE: &str = include_str!("fixtures/readings_golden.csv");
 const READINGS_FIXTURE: &str = include_str!("fixtures/extended_readings_golden.csv");
 const CANDLES_HEADER: &str = "bar,timestamp,open,high,low,close,volume,ema20,ema50,ema200,rsi14,atr14,rvol20,minor_candidate_high,minor_candidate_low,minor_pivot_high,minor_pivot_low,minor_pivot_occurred_at,major_candidate_high,major_candidate_low,major_pivot_high,major_pivot_low,major_pivot_occurred_at";
 const CUTOFF: usize = 200;
-
 type Columns = Vec<(&'static str, ReadingSeries)>;
-
 struct Fixture {
     header: Vec<String>,
     rows: Vec<Vec<String>>,
 }
-
 impl Fixture {
     fn column(&self, name: &str) -> usize {
         self.header
@@ -32,7 +27,6 @@ impl Fixture {
             .unwrap_or_else(|| panic!("the fixture has no column {name}"))
     }
 }
-
 fn number(field: &str) -> Option<f64> {
     if field.is_empty() {
         None
@@ -40,7 +34,6 @@ fn number(field: &str) -> Option<f64> {
         Some(field.parse().expect("a fixture number"))
     }
 }
-
 fn load_candles() -> Vec<Candle> {
     let mut lines = CANDLES_FIXTURE.lines();
     assert_eq!(lines.next(), Some(CANDLES_HEADER));
@@ -61,7 +54,6 @@ fn load_candles() -> Vec<Candle> {
         })
         .collect()
 }
-
 fn load_fixture(text: &str) -> Fixture {
     let mut lines = text.lines();
     let header = lines
@@ -75,12 +67,10 @@ fn load_fixture(text: &str) -> Fixture {
         .collect();
     Fixture { header, rows }
 }
-
 fn compute(candles: &[Candle]) -> ExtendedReadings {
     let readings = Readings::compute_with_config(candles, &ReadingsConfig::DEFAULT);
     ExtendedReadings::compute(candles, &readings, &ExtendedConfig::DEFAULT)
 }
-
 fn assert_column(series: &ReadingSeries, fixture: &Fixture, column: usize, label: &str) {
     assert_eq!(series.len(), fixture.rows.len(), "{label} length changed");
     for (bar, row) in fixture.rows.iter().enumerate() {
@@ -91,7 +81,6 @@ fn assert_column(series: &ReadingSeries, fixture: &Fixture, column: usize, label
         );
     }
 }
-
 fn assert_series_bits(actual: &ReadingSeries, expected: &ReadingSeries, label: &str, bar: usize) {
     assert_eq!(
         actual.get(bar).map(f64::to_bits),
@@ -99,19 +88,16 @@ fn assert_series_bits(actual: &ReadingSeries, expected: &ReadingSeries, label: &
         "{label} changed at bar {bar}"
     );
 }
-
 fn assert_extended_indicator(id: &str, columns: impl Fn(&ExtendedReadings) -> Columns) {
     let candles = load_candles();
     let fixture = load_fixture(READINGS_FIXTURE);
     assert_eq!(fixture.rows.len(), candles.len());
-
     let full = compute(&candles);
     let full_columns = columns(&full);
     for (name, series) in &full_columns {
         let column = fixture.column(name);
         assert_column(series, &fixture, column, &format!("{id}.{name}"));
     }
-
     let again = columns(&compute(&candles));
     for ((name, series), (again_name, again_series)) in full_columns.iter().zip(&again) {
         assert_eq!(name, again_name);
@@ -119,7 +105,6 @@ fn assert_extended_indicator(id: &str, columns: impl Fn(&ExtendedReadings) -> Co
             assert_series_bits(again_series, series, &format!("{id}.{name}"), bar);
         }
     }
-
     let prefix = columns(&compute(&candles[..CUTOFF]));
     for ((name, series), (prefix_name, prefix_series)) in full_columns.iter().zip(&prefix) {
         assert_eq!(name, prefix_name);
@@ -127,7 +112,6 @@ fn assert_extended_indicator(id: &str, columns: impl Fn(&ExtendedReadings) -> Co
             assert_series_bits(prefix_series, series, &format!("{id}.{name} prefix"), bar);
         }
     }
-
     let empty = columns(&compute(&[]));
     let single = columns(&compute(&candles[..1]));
     let short = columns(&compute(&candles[..10]));
@@ -143,7 +127,6 @@ fn assert_extended_indicator(id: &str, columns: impl Fn(&ExtendedReadings) -> Co
         assert_eq!(series.len(), candles.len(), "{id}.{name} full length");
     }
 }
-
 #[test]
 fn vwap_row_contract() {
     assert_extended_indicator("vwap", |extended| {
@@ -156,7 +139,6 @@ fn vwap_row_contract() {
         ]
     });
 }
-
 #[test]
 fn volume_profile_row_contract() {
     assert_extended_indicator("volume_profile", |extended| {
@@ -175,14 +157,42 @@ fn volume_profile_row_contract() {
         ]
     });
 }
-
 #[test]
 fn balance_price_row_contract() {
     assert_extended_indicator("balance_price", |extended| {
-        vec![("balance_price", extended.balance_price.clone())]
+        vec![
+            ("balance_price", extended.balance_price.clone()),
+            (
+                "balance_price_displacement_atr",
+                extended.balance_price_displacement_atr.clone(),
+            ),
+            (
+                "balance_price_reclaim_signal",
+                extended.balance_price_reclaim_signal.clone(),
+            ),
+            (
+                "balance_price_migration_atr",
+                extended.balance_price_migration_atr.clone(),
+            ),
+            (
+                "balance_price_compression_atr",
+                extended.balance_price_compression_atr.clone(),
+            ),
+            (
+                "abs_balance_price_displacement_atr",
+                extended.abs_balance_price_displacement_atr.clone(),
+            ),
+            (
+                "balance_price_upper_stretch_atr",
+                extended.balance_price_upper_stretch_atr.clone(),
+            ),
+            (
+                "balance_price_poc_relation",
+                extended.balance_price_poc_relation.clone(),
+            ),
+        ]
     });
 }
-
 #[test]
 fn rvol_row_contract() {
     assert_extended_indicator("rvol", |extended| {
@@ -193,7 +203,6 @@ fn rvol_row_contract() {
         ]
     });
 }
-
 #[test]
 fn volume_climax_row_contract() {
     assert_extended_indicator("volume_climax", |extended| {
@@ -204,7 +213,6 @@ fn volume_climax_row_contract() {
         ]
     });
 }
-
 #[test]
 fn absorption_row_contract() {
     assert_extended_indicator("absorption", |extended| {
@@ -218,14 +226,12 @@ fn absorption_row_contract() {
         ]
     });
 }
-
 #[test]
 fn volume_oscillator_row_contract() {
     assert_extended_indicator("volume_oscillator", |extended| {
         vec![("volume_oscillator", extended.volume_oscillator.clone())]
     });
 }
-
 #[test]
 fn obv_row_contract() {
     assert_extended_indicator("obv", |extended| {
@@ -236,7 +242,6 @@ fn obv_row_contract() {
         ]
     });
 }
-
 #[test]
 fn cmf_row_contract() {
     assert_extended_indicator("cmf", |extended| {
@@ -246,12 +251,10 @@ fn cmf_row_contract() {
         ]
     });
 }
-
 #[test]
 fn mfi_row_contract() {
     assert_extended_indicator("mfi", |extended| vec![("mfi", extended.mfi.clone())]);
 }
-
 #[test]
 fn ad_line_row_contract() {
     assert_extended_indicator("ad_line", |extended| {
@@ -261,7 +264,6 @@ fn ad_line_row_contract() {
         ]
     });
 }
-
 #[test]
 fn atr_term_row_contract() {
     assert_extended_indicator("atr_term", |extended| {
@@ -272,14 +274,12 @@ fn atr_term_row_contract() {
         ]
     });
 }
-
 #[test]
 fn range_expansion_row_contract() {
     assert_extended_indicator("range_expansion", |extended| {
         vec![("range_expansion", extended.range_expansion.clone())]
     });
 }
-
 #[test]
 fn mar_row_contract() {
     assert_extended_indicator("mar", |extended| {
@@ -290,7 +290,6 @@ fn mar_row_contract() {
         ]
     });
 }
-
 #[test]
 fn keltner_row_contract() {
     assert_extended_indicator("keltner", |extended| {
@@ -301,7 +300,6 @@ fn keltner_row_contract() {
         ]
     });
 }
-
 #[test]
 fn donchian_row_contract() {
     assert_extended_indicator("donchian", |extended| {
@@ -312,7 +310,6 @@ fn donchian_row_contract() {
         ]
     });
 }
-
 #[test]
 fn swing_structure_row_contract() {
     assert_extended_indicator("swing_structure", |extended| {
@@ -323,7 +320,6 @@ fn swing_structure_row_contract() {
         ]
     });
 }
-
 #[test]
 fn level_strength_row_contract() {
     assert_extended_indicator("level_strength", |extended| {
@@ -333,7 +329,6 @@ fn level_strength_row_contract() {
         ]
     });
 }
-
 #[test]
 fn aroon_row_contract() {
     assert_extended_indicator("aroon", |extended| {
@@ -344,7 +339,6 @@ fn aroon_row_contract() {
         ]
     });
 }
-
 #[test]
 fn bos_choch_row_contract() {
     // BOS and CHOCH are event-only rows; the fixture proves they are reachable
@@ -389,7 +383,6 @@ fn bos_choch_row_contract() {
             .all(|event| !matches!(event.event_code, codes::LEVEL_BOS | codes::LEVEL_CHOCH))
     );
 }
-
 fn extended_events(candles: &[Candle]) -> Vec<quantrule_model::events::EventRecord> {
     let readings = Readings::compute_with_config(candles, &ReadingsConfig::DEFAULT);
     let extended = ExtendedReadings::compute(candles, &readings, &ExtendedConfig::DEFAULT);
@@ -402,7 +395,6 @@ fn extended_events(candles: &[Candle]) -> Vec<quantrule_model::events::EventReco
     .events()
     .to_vec()
 }
-
 #[test]
 fn candle_anatomy_row_contract() {
     assert_extended_indicator("candle_anatomy", |extended| {
@@ -414,7 +406,6 @@ fn candle_anatomy_row_contract() {
         ]
     });
 }
-
 #[test]
 fn candle_pattern_row_contract() {
     assert_extended_indicator("candle_pattern", |extended| {
@@ -424,7 +415,6 @@ fn candle_pattern_row_contract() {
         ]
     });
 }
-
 #[test]
 fn gap_row_contract() {
     assert_extended_indicator("gap", |extended| {
@@ -434,21 +424,18 @@ fn gap_row_contract() {
         ]
     });
 }
-
 #[test]
 fn path_efficiency_row_contract() {
     assert_extended_indicator("path_efficiency", |extended| {
         vec![("path_efficiency", extended.path_efficiency.clone())]
     });
 }
-
 #[test]
 fn direction_changes_row_contract() {
     assert_extended_indicator("direction_changes", |extended| {
         vec![("direction_changes", extended.direction_changes.clone())]
     });
 }
-
 #[test]
 fn bars_since_extreme_row_contract() {
     assert_extended_indicator("bars_since_extreme", |extended| {
@@ -458,21 +445,18 @@ fn bars_since_extreme_row_contract() {
         ]
     });
 }
-
 #[test]
 fn drawdown_atr_row_contract() {
     assert_extended_indicator("drawdown_atr", |extended| {
         vec![("drawdown_atr", extended.drawdown_atr.clone())]
     });
 }
-
 #[test]
 fn range_position_row_contract() {
     assert_extended_indicator("range_position", |extended| {
         vec![("range_position", extended.range_position.clone())]
     });
 }
-
 #[test]
 fn pivot_sequence_availability_starts_at_two_confirmed_pivots() {
     let candles = load_candles();
@@ -480,7 +464,6 @@ fn pivot_sequence_availability_starts_at_two_confirmed_pivots() {
     assert!(extended.lower_high_count.get(28).is_none());
     assert!(extended.lower_high_count.get(29).is_some());
 }
-
 #[test]
 fn fibonacci_availability_starts_at_both_confirmed_anchors() {
     let candles = load_candles();
@@ -488,7 +471,6 @@ fn fibonacci_availability_starts_at_both_confirmed_anchors() {
     assert!(extended.fib_direction.get(19).is_none());
     assert!(extended.fib_direction.get(20).is_some());
 }
-
 #[test]
 fn horizontal_band_availability_starts_at_two_confirmed_levels() {
     let candles = load_candles();
@@ -496,7 +478,6 @@ fn horizontal_band_availability_starts_at_two_confirmed_levels() {
     assert!(extended.band_upper.get(36).is_none());
     assert!(extended.band_upper.get(37).is_some());
 }
-
 #[test]
 fn pivot_sequence_row_contract() {
     assert_extended_indicator("pivot_sequence", |extended| {
@@ -508,7 +489,6 @@ fn pivot_sequence_row_contract() {
         ]
     });
 }
-
 #[test]
 fn fibonacci_row_contract() {
     assert_extended_indicator("fibonacci", |extended| {
@@ -527,7 +507,6 @@ fn fibonacci_row_contract() {
         ]
     });
 }
-
 #[test]
 fn horizontal_band_row_contract() {
     assert_extended_indicator("horizontal_band", |extended| {
@@ -542,7 +521,6 @@ fn horizontal_band_row_contract() {
         ]
     });
 }
-
 #[test]
 fn momentum_row_contract() {
     assert_extended_indicator("momentum", |readings| {
@@ -553,7 +531,6 @@ fn momentum_row_contract() {
         ]
     });
 }
-
 #[test]
 fn volatility_asymmetry_row_contract() {
     assert_extended_indicator("volatility_asymmetry", |readings| {
@@ -566,7 +543,6 @@ fn volatility_asymmetry_row_contract() {
         ]
     });
 }
-
 #[test]
 fn downside_risk_row_contract() {
     assert_extended_indicator("downside_risk", |readings| {
@@ -576,7 +552,6 @@ fn downside_risk_row_contract() {
         ]
     });
 }
-
 #[test]
 fn supertrend_row_contract() {
     assert_extended_indicator("supertrend", |readings| {
@@ -589,7 +564,6 @@ fn supertrend_row_contract() {
         ]
     });
 }
-
 #[test]
 fn ichimoku_row_contract() {
     assert_extended_indicator("ichimoku", |readings| {
@@ -607,7 +581,6 @@ fn ichimoku_row_contract() {
         ]
     });
 }
-
 #[test]
 fn bollinger_bands_row_contract() {
     assert_extended_indicator("bollinger_bands", |readings| {
@@ -619,14 +592,12 @@ fn bollinger_bands_row_contract() {
         ]
     });
 }
-
 #[test]
 fn chaikin_volatility_row_contract() {
     assert_extended_indicator("chaikin_volatility", |readings| {
         vec![("chaikin_volatility", readings.chaikin_volatility.clone())]
     });
 }
-
 fn compute_domain(
     candles: &[Candle],
 ) -> (ExtendedReadings, quantrule_model::sessions::SessionReadings) {
@@ -639,7 +610,6 @@ fn compute_domain(
     );
     (extended, sessions)
 }
-
 fn assert_domain_indicator(
     id: &str,
     columns: impl Fn(&ExtendedReadings, &quantrule_model::sessions::SessionReadings) -> Columns,
@@ -684,7 +654,6 @@ fn assert_domain_indicator(
         assert_eq!(series.len(), candles.len(), "{id}.{name} full");
     }
 }
-
 #[test]
 #[ignore = "regenerates the domain readings fixture deliberately"]
 fn regenerate_domain_readings_fixture() {
@@ -742,7 +711,6 @@ fn regenerate_domain_readings_fixture() {
     )
     .expect("the domain readings fixture is writable");
 }
-
 #[test]
 fn stochastic_row_contract() {
     assert_domain_indicator("stochastic", |e, _| {
@@ -904,7 +872,6 @@ fn choppiness_index_row_contract() {
         vec![("choppiness_index", e.choppiness_index.clone())]
     });
 }
-
 #[test]
 fn choppiness_index_starts_at_registry_availability() {
     let candles = load_candles();
@@ -950,7 +917,6 @@ fn opening_range_extension_row_contract() {
 fn opening_range_extension_waits_for_the_opening_range() {
     use quantrule_model::readings::ReadingSeries;
     use quantrule_model::sessions::{SessionConfig, SessionReadings};
-
     let base = 1_704_067_200_i64;
     let candles = vec![
         Candle::new(0, base, 100.0, 101.0, 99.0, 100.0, Some(10.0)).expect("candle"),

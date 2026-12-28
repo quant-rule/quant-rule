@@ -1,0 +1,136 @@
+{
+  "alpha": 0.05,
+  "baseline": "unconditional",
+  "campaign_verdict": "fail",
+  "claim_id": "BP-04-compression",
+  "claim_type": "magnitude",
+  "clusters": 212,
+  "corrected_alpha": 0.000055126791620727676,
+  "cost_bps": 0.0,
+  "coverage": 0.9880913099559049,
+  "criteria": {
+    "calibration": null,
+    "min_effect": 0.05
+  },
+  "dependence": {
+    "bandwidth_bars": 60,
+    "method": "hac_bartlett",
+    "scales": [
+      {
+        "bandwidth_bars": 20,
+        "lcb_corrected": -0.5560994150067552,
+        "primary": false,
+        "se": 0.12030076597047742,
+        "ucb_corrected": 0.4141875675509835
+      },
+      {
+        "bandwidth_bars": 40,
+        "lcb_corrected": -0.5859618325020528,
+        "primary": false,
+        "se": 0.12770573329044393,
+        "ucb_corrected": 0.4440499850462811
+      },
+      {
+        "bandwidth_bars": 60,
+        "lcb_corrected": -0.5982347191322722,
+        "primary": true,
+        "se": 0.13074903427010307,
+        "ucb_corrected": 0.45632287167650054
+      }
+    ]
+  },
+  "effect": -0.07095592372788584,
+  "effect_lcb": -0.32722403089728785,
+  "effect_lcb_corrected": -0.5982347191322722,
+  "effect_ratio": 0.9862881958847989,
+  "effect_ucb": 0.18531218344151618,
+  "effect_ucb_corrected": 0.45632287167650054,
+  "expected_direction": "increase",
+  "horizon_bars": 20,
+  "instrument_effects": [
+    {
+      "effect": -0.08188812813617474,
+      "instrument": "BTCUSDT",
+      "n": 25333,
+      "positive": false,
+      "rank_ic": null
+    },
+    {
+      "effect": -0.10987784032550074,
+      "instrument": "EURUSD",
+      "n": 7607,
+      "positive": false,
+      "rank_ic": null
+    }
+  ],
+  "instruments": [
+    {
+      "instrument": "BTCUSDT",
+      "mean": 4.97002196659588,
+      "n": 8395,
+      "name": "BTCUSDT-2018",
+      "rank_ic": -0.026934347638663425
+    },
+    {
+      "instrument": "BTCUSDT",
+      "mean": 5.263075724524248,
+      "n": 8473,
+      "name": "BTCUSDT-2019",
+      "rank_ic": -0.04952288268123813
+    },
+    {
+      "instrument": "BTCUSDT",
+      "mean": 5.073433796868342,
+      "n": 8465,
+      "name": "BTCUSDT-2020",
+      "rank_ic": 0.0480060367393856
+    },
+    {
+      "instrument": "EURUSD",
+      "mean": 5.230907182179467,
+      "n": 4082,
+      "name": "EURUSD-2018",
+      "rank_ic": -0.10043451666935142
+    },
+    {
+      "instrument": "EURUSD",
+      "mean": 5.29727784141497,
+      "n": 3525,
+      "name": "EURUSD-2019",
+      "rank_ic": -0.06760807048248436
+    }
+  ],
+  "lcb_method": "hac_bartlett",
+  "limitations": [
+    "Magnitude and risk claims are evaluated on the recorded readings/events; no execution or P&L.",
+    "Rank and ratio metrics are descriptive; the calibration threshold is the pre-registered criterion.",
+    "A missing reading or a non-positive ATR yields no entry, not a fabricated zero.",
+    "Permutation draws were raised to the minimum resolution required by the corrected alpha."
+  ],
+  "metric": "range_atr",
+  "min_instruments": 2,
+  "monotonicity": null,
+  "n": 32940,
+  "partition": "model_dev",
+  "primary_cells": 907,
+  "purged": 4879,
+  "random_at_resolution_boundary": false,
+  "random_draws": 18139,
+  "random_draws_requested": 2000,
+  "random_exceedances": 12970,
+  "random_min_attainable_p": 0.000055126791620727676,
+  "random_p": 0.7150496141124587,
+  "random_valid_draws": 18139,
+  "rank_ic": -0.029372249181616197,
+  "rank_ic_lcb": null,
+  "rank_ic_lcb_corrected": null,
+  "replication": 0,
+  "schema": "quantrule.model-claim/v1",
+  "seed": 0,
+  "stability": null,
+  "target_claim": null,
+  "top_bottom_ratio": 0.9446472608316238,
+  "top_bottom_ratio_lcb": null,
+  "top_bottom_ratio_lcb_corrected": null,
+  "verdict": "fail"
+}

@@ -33,6 +33,20 @@ pub struct ExtendedReadings {
     pub poc_migration: ReadingSeries,
     /// Volume-weighted median bin center of the rolling profile.
     pub balance_price: ReadingSeries,
+    /// `(close - balance_price) / ATR`.
+    pub balance_price_displacement_atr: ReadingSeries,
+    /// `+1` on an upward close cross of `balance_price`, `-1` on a downward cross.
+    pub balance_price_reclaim_signal: ReadingSeries,
+    /// `(balance_price - balance_price[n]) / ATR` for `n = 20`.
+    pub balance_price_migration_atr: ReadingSeries,
+    /// `-abs(balance_price - balance_price[n]) / ATR` for `n = 20`.
+    pub balance_price_compression_atr: ReadingSeries,
+    /// `abs(close - balance_price) / ATR`.
+    pub abs_balance_price_displacement_atr: ReadingSeries,
+    /// `max(0, (close - balance_price) / ATR)`.
+    pub balance_price_upper_stretch_atr: ReadingSeries,
+    /// `sign(POC - balance_price)`.
+    pub balance_price_poc_relation: ReadingSeries,
     /// `V / mean(V, fast)`.
     pub rvol_fast: ReadingSeries,
     /// `V / mean(V, slow)`.
