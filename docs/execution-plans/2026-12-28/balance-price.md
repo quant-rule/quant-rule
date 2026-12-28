@@ -1,6 +1,6 @@
 # Balance Price Diagnostic Reading — Agentic Execution Plan
 
-- Status: In Review
+- Status: Verified
 - Date: 2026-12-28 (UTC)
 - Issue: unassigned (no issue number; agreed slug `balance-price`)
 - Claim type: Behaviour Claim
@@ -398,8 +398,8 @@ command, and expected result. Implementer fills `Observed`; reviewer fills
 | V18 | WP6 / focused tests and gate | AC8: all focused and workspace checks pass | `tools/gate.sh` plus focused crate commands in section 8 | Gate green; no fmt/clippy/doc/governance failures | `tools/gate.sh` returned `gate passed: full`; fmt, clippy, workspace tests, rustdoc, checkers, svelte-check, bun tests, and build passed | Pass | Sequential AI release verification (not independent) | 2026-12-28 | |
 | V19 | WP6 / changelog, AI log, docs | AC8: `CHANGELOG.md` Unreleased entry, AI log, plan evidence, living references updated | `check --checker changelog`, review docs/AI log | Entry present; AI log records actual usage; no stale current-identity text | Changelog Added entry present; AI log updated with actual evidence; living docs current; `check --all` passed | Pass | Sequential AI review (not independent) | 2026-12-28 | |
 | V20 | WP6 / PR and board | AC9: PR open with required fields; issue `In Review`; checks green; human review requested | PR record, board status | PR linked; issue `In Review` with start date; checks green | PR #1844 opened from `feat/balance-price` with required fields; no issue number exists so no issue/board item was invented; local full gate green | Pass | Sequential AI review (not independent) | 2026-12-28 | https://github.com/quant-rule/quant-rule/pull/1844 |
-| V21 | WP6 / merge and acceptance | AC9: human accepts; PR merged; acceptance criteria verified; issue `Done` with closed date; plan `Verified` | Merge record, board record, verification table | Merged; issue `Done`; every row Pass/Accepted risk; plan Verified |  | Pending |  |  | Human acceptance and merge gate |
-| V22 | Closure / worktree and branches | AC9: worktree check passes; task worktree and local/remote branches removed; `Done` item remains | `qr-governance worktree check <worktree>`; `git worktree list`; `git branch -a` | Check passes; no task worktree/branch; Done board item present |  | Pending |  |  | Pending merge and cleanup |
+| V21 | WP6 / merge and acceptance | AC9: human accepts; PR merged; acceptance criteria verified; issue `Done` with closed date; plan `Verified` | Merge record, board record, verification table | Merged; issue `Done`; every row Pass/Accepted risk; plan Verified | PR #1844 merged as `1cfedb83` after human approval instruction `aproved proceed`; CI gate, rust, web, web-e2e, and web-cross-browser passed; all acceptance rows pass; no issue number existed so no issue/board item was created | Pass | Sequential AI review (not independent) | 2026-12-28 | https://github.com/quant-rule/quant-rule/pull/1844 |
+| V22 | Closure / worktree and branches | AC9: worktree check passes; task worktree and local/remote branches removed; `Done` item remains | `qr-governance worktree check <worktree>`; `git worktree list`; `git branch -a` | Check passes; no task worktree/branch; Done board item present | `qr-governance worktree check` reported `status: clean`; task worktree `quant-rule--balance-price` removed; local and remote `feat/balance-price` branches deleted; no issue/board item exists (no issue number was assigned) | Pass | Sequential AI review (not independent) | 2026-12-28 | |
 
 ## Related documents
 
