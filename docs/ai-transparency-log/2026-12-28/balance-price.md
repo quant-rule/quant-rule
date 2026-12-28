@@ -36,6 +36,9 @@ tests and documentation.
   results are recorded there and the pass is disclosed as not independent.
 - Historical `2026-12-25` contracts, the `MODEL-2026-12-25-01` migration, and
   accepted baseline records were not edited.
+- PR #1844 passed CI (gate, rust, web, web-e2e, web-cross-browser) and merged
+  as `1cfedb83`; the task worktree and local/remote `feat/balance-price`
+  branches were removed after `qr-governance worktree check` reported clean.
 
 ## Learning
 
