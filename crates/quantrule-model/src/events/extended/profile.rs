@@ -107,6 +107,15 @@ fn previous_band_low(
     }
 }
 
+fn same_session_as_previous(extended: &ExtendedReadings, bar: usize) -> bool {
+    if bar == 0 {
+        return false;
+    }
+    let current = extended.profile_session_ids.get(bar).copied().flatten();
+    let previous = extended.profile_session_ids.get(bar - 1).copied().flatten();
+    matches!((current, previous), (Some(now), Some(prior)) if now == prior)
+}
+
 pub(super) fn profile_events(
     candles: &[Candle],
     readings: &Readings,
@@ -224,7 +233,8 @@ pub(super) fn profile_events(
         }
         if let Some(poc) = extended.session_profile_poc.get(bar)
             && close_in_level_band(close, poc, tolerance)
-            && !previous_band_close(candles, &extended.session_profile_poc, bar, tolerance)
+            && !(same_session_as_previous(extended, bar)
+                && previous_band_close(candles, &extended.session_profile_poc, bar, tolerance))
         {
             push_unique(
                 events,
@@ -352,7 +362,7 @@ pub(super) fn profile_events(
     if let (Some(session_vah), Some(session_val)) = (
         extended.session_profile_vah.get(bar),
         extended.session_profile_val.get(bar),
-    ) && bar > 0
+    ) && same_session_as_previous(extended, bar)
         && let (Some(previous_vah), Some(previous_val), Some(previous_close)) = (
             extended.session_profile_vah.get(bar - 1),
             extended.session_profile_val.get(bar - 1),
@@ -388,13 +398,7 @@ pub(super) fn profile_events(
             );
         }
     }
-    if profile_acceptance(
-        candles,
-        &extended.session_profile_vah,
-        &extended.session_profile_val,
-        bar,
-        config.profile_acceptance_bars(),
-    ) {
+    if session_profile_acceptance(candles, extended, bar, config.profile_acceptance_bars()) {
         let above = extended
             .session_profile_vah
             .get(bar)
@@ -548,4 +552,51 @@ fn profile_acceptance(
     };
     let prior_close = prior_candle.close();
     prior_close >= prior_val && prior_close <= prior_vah
+}
+
+fn session_profile_acceptance(
+    candles: &[Candle],
+    extended: &ExtendedReadings,
+    bar: usize,
+    bars: usize,
+) -> bool {
+    let bars = bars.max(1);
+    if bar + 1 < bars {
+        return false;
+    }
+    let Some(session) = extended.profile_session_ids.get(bar).copied().flatten() else {
+        return false;
+    };
+    let current_above = extended
+        .session_profile_vah
+        .get(bar)
+        .is_some_and(|level| candles[bar].close() > level);
+    let current_below = extended
+        .session_profile_val
+        .get(bar)
+        .is_some_and(|level| candles[bar].close() < level);
+    if !current_above && !current_below {
+        return false;
+    }
+    for offset in 0..bars {
+        let index = bar - offset;
+        if extended.profile_session_ids.get(index).copied().flatten() != Some(session) {
+            return false;
+        }
+        let same = if current_above {
+            extended
+                .session_profile_vah
+                .get(index)
+                .is_some_and(|level| candles[index].close() > level)
+        } else {
+            extended
+                .session_profile_val
+                .get(index)
+                .is_some_and(|level| candles[index].close() < level)
+        };
+        if !same {
+            return false;
+        }
+    }
+    true
 }

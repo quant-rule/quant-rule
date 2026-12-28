@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.claim-relationships/v1",
-  "version": "2026-12-29.2",
+  "version": "2026-12-30.1",
   "entries": [
     {
       "claim_id": "CLM-0000",
@@ -9780,6 +9780,42 @@
     {
       "claim_id": "CLM-0462",
       "subject": "level.fib_confluence_test",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "fibonacci"
+      ]
+    },
+    {
+      "claim_id": "CLM-0463",
+      "subject": "volume_profile",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0464",
+      "subject": "fibonacci",
       "model_owner": "structure",
       "primitive_family": "structure",
       "related_claims": [],

@@ -108,6 +108,9 @@ fn acceptance_events() -> Vec<EventRecord> {
         extended.val = series(20, &[(16, 90.0), (17, 90.0), (18, 90.0)]);
         extended.session_profile_vah = series(20, &[(16, 95.0), (17, 95.0), (18, 95.0)]);
         extended.session_profile_val = series(20, &[(16, 85.0), (17, 85.0), (18, 85.0)]);
+        extended.profile_session_ids = (0..20)
+            .map(|bar| ((16..=18).contains(&bar)).then_some(1))
+            .collect();
     })
 }
 
@@ -122,6 +125,9 @@ fn node_events() -> Vec<EventRecord> {
         extended.session_profile_vah = series(20, &[(16, 101.0), (17, 101.0)]);
         extended.session_profile_val = series(20, &[(16, 99.0), (17, 99.0)]);
         extended.naked_poc_tests = vec![(17, 97.0)];
+        extended.profile_session_ids = (0..20)
+            .map(|bar| ((16..=17).contains(&bar)).then_some(1))
+            .collect();
     })
 }
 
@@ -139,6 +145,15 @@ fn fib_edit(len: usize, extended: &mut ExtendedReadings) {
     extended.fib_1272 = series(len, &[(14, 22.72), (15, 22.72), (16, 22.72), (17, 22.72)]);
     extended.fib_1618 = series(len, &[(14, 26.18), (15, 26.18), (16, 26.18), (17, 26.18)]);
     extended.fib_2618 = series(len, &[(14, 36.18), (15, 36.18), (16, 36.18), (17, 36.18)]);
+    extended.fib_leg_ids = (0..len)
+        .map(|bar| ((14..=17).contains(&bar)).then_some(1))
+        .collect();
+    extended.fib_leg_directions = (0..len)
+        .map(|bar| ((14..=17).contains(&bar)).then_some(1))
+        .collect();
+    extended.fib_leg_origins = (0..len)
+        .map(|bar| ((14..=17).contains(&bar)).then_some(10.0))
+        .collect();
 }
 
 fn fib_reaction_candles() -> Vec<Candle> {
@@ -596,4 +611,245 @@ fn profile_val_test_rearms_after_the_previous_low_leaves_the_band() {
         .map(|event| event.available_bar_index)
         .collect();
     assert_eq!(bars, vec![16, 19]);
+}
+
+fn session_ids(len: usize, pairs: &[(usize, u64)]) -> Vec<Option<u64>> {
+    let mut ids = vec![None; len];
+    for (bar, id) in pairs {
+        ids[*bar] = Some(*id);
+    }
+    ids
+}
+
+#[test]
+fn profile_node_and_session_tests_rearm_only_after_leaving() {
+    let mut candles = flat_candles(22);
+    let touch = |index: usize| candle(index as u64, 100.0, 101.0, 99.5, 100.0, 10.0);
+    let outside = |index: usize| candle(index as u64, 120.0, 121.0, 119.5, 120.0, 10.0);
+    candles[16] = touch(16);
+    candles[17] = touch(17);
+    candles[18] = outside(18);
+    candles[19] = touch(19);
+    candles[20] = touch(20);
+    candles[21] = outside(21);
+    let events = computing(&candles, |extended| {
+        extended.profile_hvn_nearest = series(
+            22,
+            &[
+                (16, 100.2),
+                (17, 100.2),
+                (18, 100.2),
+                (19, 100.2),
+                (20, 100.2),
+                (21, 100.2),
+            ],
+        );
+        extended.profile_lvn_nearest = series(
+            22,
+            &[
+                (16, 99.6),
+                (17, 99.6),
+                (18, 99.6),
+                (19, 99.6),
+                (20, 99.6),
+                (21, 99.6),
+            ],
+        );
+        extended.session_profile_poc = series(
+            22,
+            &[
+                (16, 99.8),
+                (17, 99.8),
+                (18, 99.8),
+                (19, 99.8),
+                (20, 99.8),
+                (21, 99.8),
+            ],
+        );
+        extended.profile_session_ids = session_ids(
+            22,
+            &[
+                (14, 1),
+                (15, 1),
+                (16, 1),
+                (17, 1),
+                (18, 1),
+                (19, 1),
+                (20, 1),
+                (21, 1),
+            ],
+        );
+    });
+    for code in [
+        codes::LEVEL_PROFILE_HVN_TEST,
+        codes::LEVEL_PROFILE_LVN_TEST,
+        codes::LEVEL_PROFILE_SESSION_POC_TEST,
+    ] {
+        let bars: Vec<usize> = events
+            .iter()
+            .filter(|event| event.event_code == code)
+            .map(|event| event.available_bar_index)
+            .collect();
+        assert_eq!(bars, vec![16, 19], "code {code}");
+    }
+}
+
+#[test]
+fn profile_session_va_break_does_not_cross_session_boundary() {
+    let mut candles = flat_candles(20);
+    candles[14] = candle(14, 100.0, 101.0, 99.0, 100.0, 10.0);
+    candles[15] = candle(15, 110.0, 111.0, 109.0, 110.0, 10.0);
+    let events = computing(&candles, |extended| {
+        extended.session_profile_vah = series(20, &[(14, 110.0), (15, 100.0)]);
+        extended.session_profile_val = series(20, &[(14, 90.0), (15, 90.0)]);
+        extended.profile_session_ids = session_ids(20, &[(14, 1), (15, 2)]);
+    });
+    assert!(!has(&events, codes::LEVEL_PROFILE_SESSION_VA_BREAK));
+}
+
+#[test]
+fn profile_session_poc_test_rearms_at_new_session() {
+    let candles = flat_candles(20);
+    let events = computing(&candles, |extended| {
+        extended.session_profile_poc = series(20, &[(14, 100.0), (15, 100.0)]);
+        extended.profile_session_ids = session_ids(20, &[(14, 1), (15, 2)]);
+    });
+    let bars: Vec<usize> = events
+        .iter()
+        .filter(|event| event.event_code == codes::LEVEL_PROFILE_SESSION_POC_TEST)
+        .map(|event| event.available_bar_index)
+        .collect();
+    assert!(bars.contains(&15));
+}
+
+#[test]
+fn profile_session_va_acceptance_has_no_inside_close_requirement() {
+    let mut candles = flat_candles(20);
+    candles[14] = candle(14, 120.0, 121.0, 119.0, 120.0, 10.0);
+    candles[15] = candle(15, 101.0, 102.0, 100.0, 101.0, 10.0);
+    candles[16] = candle(16, 102.0, 103.0, 101.0, 102.0, 10.0);
+    let events = computing(&candles, |extended| {
+        extended.session_profile_vah = series(20, &[(14, 100.0), (15, 100.0), (16, 100.0)]);
+        extended.session_profile_val = series(20, &[(14, 90.0), (15, 90.0), (16, 90.0)]);
+        extended.profile_session_ids = session_ids(20, &[(14, 0), (15, 1), (16, 1)]);
+    });
+    let acceptance: Vec<_> = events
+        .iter()
+        .filter(|event| event.event_code == codes::SIGNAL_PROFILE_SESSION_VA_ACCEPTANCE)
+        .collect();
+    assert_eq!(acceptance.len(), 1);
+    assert_eq!(acceptance[0].available_bar_index, 16);
+}
+
+#[test]
+fn profile_session_va_acceptance_does_not_span_sessions() {
+    let mut candles = flat_candles(20);
+    candles[15] = candle(15, 101.0, 102.0, 100.0, 101.0, 10.0);
+    candles[16] = candle(16, 102.0, 103.0, 101.0, 102.0, 10.0);
+    let events = computing(&candles, |extended| {
+        extended.session_profile_vah = series(20, &[(15, 100.0), (16, 100.0)]);
+        extended.session_profile_val = series(20, &[(15, 90.0), (16, 90.0)]);
+        extended.profile_session_ids = session_ids(20, &[(15, 1), (16, 2)]);
+    });
+    assert!(!has(&events, codes::SIGNAL_PROFILE_SESSION_VA_ACCEPTANCE));
+}
+
+fn override_fib_legs(extended: &mut ExtendedReadings, len: usize, ids: &[(usize, u64)]) {
+    extended.fib_leg_ids = (0..len)
+        .map(|bar| {
+            ids.iter()
+                .find(|(index, _)| *index == bar)
+                .map(|(_, id)| *id)
+        })
+        .collect();
+    extended.fib_leg_directions = (0..len)
+        .map(|bar| (14..=17).contains(&bar).then_some(1))
+        .collect();
+    extended.fib_leg_origins = (0..len)
+        .map(|bar| (14..=17).contains(&bar).then_some(10.0))
+        .collect();
+}
+
+#[test]
+fn fibonacci_leg_supersession_resets_open_episodes_and_rearms() {
+    let candles = fib_reaction_candles();
+    let events = computing(&candles, |extended| {
+        fib_edit(20, extended);
+        override_fib_legs(extended, 20, &[(14, 1), (15, 1), (16, 2), (17, 2)]);
+    });
+    let reactions: Vec<_> = events
+        .iter()
+        .filter(|event| event.event_code == codes::SIGNAL_FIB_REACTION)
+        .collect();
+    assert!(!reactions.iter().any(|event| event.occurred_bar_index == 15));
+    assert!(reactions.iter().any(|event| event.occurred_bar_index == 16));
+    assert!(
+        events
+            .iter()
+            .any(|event| event.event_code == codes::LEVEL_FIB_TEST
+                && event.available_bar_index == 16)
+    );
+}
+
+#[test]
+fn fibonacci_supersession_is_not_an_invalidation_event() {
+    let events = computing(&fib_reaction_candles(), |extended| {
+        fib_edit(20, extended);
+        override_fib_legs(extended, 20, &[(14, 1), (15, 1), (16, 2), (17, 2)]);
+    });
+    assert!(!has(&events, codes::LEVEL_FIB_INVALIDATION));
+}
+
+#[test]
+fn fibonacci_invalidation_then_new_leg_emits_once_per_leg() {
+    let mut candles = fib_reaction_candles();
+    candles[16] = candle(16, 10.0, 11.0, 9.0, 10.0, 10.0);
+    candles[17] = candle(17, 11.0, 12.0, 10.5, 11.0, 10.0);
+    candles[18] = candle(18, 9.0, 10.0, 8.5, 9.0, 10.0);
+    let events = computing(&candles, |extended| {
+        fib_edit(20, extended);
+        extended.fib_leg_state =
+            series(20, &[(14, 1.0), (15, 1.0), (16, 2.0), (17, 1.0), (18, 2.0)]);
+        override_fib_legs(extended, 20, &[(14, 1), (15, 1), (16, 1), (17, 2), (18, 2)]);
+    });
+    let invalidations: Vec<_> = events
+        .iter()
+        .filter(|event| event.event_code == codes::LEVEL_FIB_INVALIDATION)
+        .collect();
+    assert_eq!(invalidations.len(), 2);
+    assert_eq!(invalidations[0].available_bar_index, 16);
+    assert_eq!(invalidations[1].available_bar_index, 18);
+}
+
+#[test]
+fn fibonacci_break_is_suppressed_after_invalidation() {
+    let mut candles = fib_reaction_candles();
+    candles[16] = candle(16, 10.0, 11.0, 9.0, 10.0, 10.0);
+    let events = computing(&candles, |extended| {
+        fib_edit(20, extended);
+        extended.fib_leg_state = series(20, &[(14, 1.0), (15, 1.0), (16, 2.0), (17, 2.0)]);
+    });
+    assert!(has(&events, codes::LEVEL_FIB_INVALIDATION));
+    assert!(!has(&events, codes::LEVEL_FIB_BREAK));
+}
+
+#[test]
+fn fibonacci_reaction_is_not_emitted_after_the_window() {
+    let mut candles = flat_candles(22);
+    candles[14] = candle(14, 111.0, 112.0, 110.0, 111.0, 10.0);
+    candles[15] = candle(15, 100.0, 100.5, 99.5, 100.0, 10.0);
+    for (index, slot) in candles.iter_mut().enumerate().take(19).skip(16) {
+        *slot = candle(index as u64, 100.0, 100.5, 99.5, 100.0, 10.0);
+    }
+    candles[19] = candle(19, 101.0, 101.5, 100.5, 101.0, 10.0);
+    let events = computing(&candles, |extended| {
+        set_fib_active(extended, 14, 21);
+    });
+    assert!(
+        events
+            .iter()
+            .any(|event| event.event_code == codes::LEVEL_FIB_TEST
+                && event.available_bar_index == 15)
+    );
+    assert!(!has(&events, codes::SIGNAL_FIB_REACTION));
 }

@@ -373,6 +373,8 @@ pub struct ExtendedReadings {
     pub choppiness_index: ReadingSeries,
     /// Per-bar first touches of pending naked POCs (internal event feed).
     pub(crate) naked_poc_tests: Vec<(usize, f64)>,
+    /// Internal development-session identity per bar for session-scoped events.
+    pub(crate) profile_session_ids: Vec<Option<u64>>,
     /// Internal primary Fibonacci leg identity per bar.
     pub(crate) fib_leg_ids: Vec<Option<u64>>,
     /// Internal primary Fibonacci leg direction per bar.

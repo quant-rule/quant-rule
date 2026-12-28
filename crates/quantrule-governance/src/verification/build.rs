@@ -291,6 +291,13 @@ fn indicator_entry(indicator: &Value, claims: &BTreeMap<String, Value>, events: 
         // per-row contract; the golden fixture still pins the first valid bar.
         map.set("availability", slot(formula_scope, tests.clone()));
     }
+    for name in ["causality", "determinism", "golden"] {
+        if let Some(extra) = evidence::indicator_class_extra(&ident, name) {
+            let mut existing = map.get(name).tests.clone();
+            existing.extend(extra.iter().map(|test| (*test).to_owned()));
+            map.set(name, slot("row", existing));
+        }
+    }
     Entry {
         id: ident,
         kind: "indicator",

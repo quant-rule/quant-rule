@@ -11,6 +11,36 @@ pub use events::{
     row_event_precedence, row_event_tests,
 };
 
+/// Additional per-class indicator evidence appended after the row contract.
+pub fn indicator_class_extra(ident: &str, class: &str) -> Option<&'static [&'static str]> {
+    match (ident, class) {
+        ("volume_profile", "causality") => Some(&[
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "extended_readings_golden::appending_bars_does_not_change_past_readings",
+        ]),
+        ("volume_profile", "determinism") => Some(&[
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "extended_readings_golden::repeated_computation_is_identical",
+        ]),
+        ("volume_profile", "golden") => Some(&[
+            "extended_readings_golden::the_extended_readings_match_the_golden_fixture",
+            "profile_session_golden::multi_session_volume_profile_matches_the_golden_fixture",
+        ]),
+        ("fibonacci", "causality") => Some(&[
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "extended_readings_golden::appending_bars_does_not_change_past_readings",
+        ]),
+        ("fibonacci", "determinism") => Some(&[
+            "domain_properties::domain_readings_are_causal_and_deterministic",
+            "extended_readings_golden::repeated_computation_is_identical",
+        ]),
+        ("fibonacci", "golden") => {
+            Some(&["extended_readings_golden::the_extended_readings_match_the_golden_fixture"])
+        }
+        _ => None,
+    }
+}
+
 /// Indicator families in the generated matrix.
 pub const AREAS: &[(&str, &[&str])] = &[
     (

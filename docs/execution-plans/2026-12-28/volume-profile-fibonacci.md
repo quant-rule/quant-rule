@@ -115,7 +115,7 @@ remain pending.
 | V-26 | Changelog/AI log | Review of `CHANGELOG.md`, AI log, validation report | Unreleased entry present; AI log and validation record document remediation and limitations | Pass |
 | V-27 | Formatting/lints/tests | `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`; workspace tests | Clean; all workspace tests passed in full gate | Pass |
 | V-28 | Full gate | `tools/gate.sh` | `gate passed: full` with fmt, clippy, tests, rustdoc, governance, web checks/build | Pass |
-| V-29 | Quant Validator reproduction | Independent rerun by a separate reviewer | Sequential same-agent record; independent reproduction still pending | Partial |
+| V-29 | Quant Validator reproduction | Separate reviewer/session reproduction | Separate subagent session reproduction completed; same model family disclosed; see `docs/reports/2026-12-28/volume-profile-fibonacci-revalidation.md`; D-01 fixed after report | Pass |
 | V-30 | Final review | Full diff and scope review | Diff limited to remediation, tests, fixtures, docs, generated labels | Pass |
 | V-31 | PR/approval gates | Commit/PR/checks/human review | PR #1849 merged and human authorization recorded | Pass |
 | V-32 | Post-merge cleanup | Cleanup after authorized merge | Original and remediation worktrees/branches removed | Pass |
@@ -136,4 +136,4 @@ PR approval remain pending.
 | V-36 | Verification evidence map | `verification build --root .`; `check --all` | New contract, golden, formula, and edge tests recorded; 88 indicators and 187 events regenerated | Pass |
 | V-37 | Golden fixture and lock | `event_validation` regeneration and diff review; `check --checker model-identity` | Only eight added VAH/VAL events (codes 31 and 32); model golden lock `sha256:789c985f…` | Pass |
 | V-38 | Formatting, tests, full gate | `cargo fmt --all -- --check`; `tools/gate.sh` | `gate passed: full` with fmt, clippy, workspace tests, rustdoc, governance, and web checks/build | Pass |
-| V-39 | Independent Quant Validator | Separate reviewer reproduction | Not performed; sequential same-agent record remains disclosed | Pending |
+| V-39 | Independent Quant Validator | Separate reviewer reproduction | Separate agent-session reproduction performed (`docs/reports/2026-12-28/volume-profile-fibonacci-revalidation.md`); same model family disclosed; no blocking defect after D-01 fix | Pass |

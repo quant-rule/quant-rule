@@ -43,6 +43,7 @@ pub(super) struct ProfileSeries {
     pub(super) naked_poc_below_distance_atr: Vec<Option<f64>>,
     pub(super) naked_poc_count: Vec<Option<f64>>,
     pub(super) naked_poc_tests: Vec<(usize, f64)>,
+    pub(super) session_ids: Vec<Option<u64>>,
     pub(super) balance_price: Vec<Option<f64>>,
     pub(super) balance_price_displacement_atr: Vec<Option<f64>>,
     pub(super) balance_price_reclaim_signal: Vec<Option<f64>>,
@@ -87,6 +88,7 @@ impl ProfileSeries {
             naked_poc_below_distance_atr: null(),
             naked_poc_count: null(),
             naked_poc_tests: Vec::new(),
+            session_ids: vec![None; len],
             balance_price: null(),
             balance_price_displacement_atr: null(),
             balance_price_reclaim_signal: null(),
@@ -138,6 +140,7 @@ impl ProfileSeries {
             naked_poc_below_distance_atr: null(),
             naked_poc_count: null(),
             naked_poc_tests: Vec::new(),
+            session_ids: vec![None; len],
             balance_price: null(),
             balance_price_displacement_atr: null(),
             balance_price_reclaim_signal: null(),
@@ -308,8 +311,12 @@ impl ProfileSeries {
         let ranges = session_ranges(candles, &session_config, interval, convention);
         let mut range_of_bar = vec![None; len];
         for (index, range) in ranges.iter().enumerate() {
-            for entry in &mut range_of_bar[range.start..=range.end] {
-                *entry = Some((index, range.start));
+            for (slot, session) in range_of_bar[range.start..=range.end]
+                .iter_mut()
+                .zip(self.session_ids[range.start..=range.end].iter_mut())
+            {
+                *slot = Some((index, range.start));
+                *session = Some(index as u64);
             }
         }
         for (bar, candle) in candles.iter().enumerate() {

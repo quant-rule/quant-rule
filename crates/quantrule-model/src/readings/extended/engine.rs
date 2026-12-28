@@ -58,6 +58,7 @@ impl ExtendedReadings {
             naked_poc_above_distance_atr: null(),
             naked_poc_below_distance_atr: null(),
             naked_poc_count: null(),
+            profile_session_ids: vec![None; len],
             balance_price: null(),
             balance_price_displacement_atr: null(),
             balance_price_reclaim_signal: null(),
@@ -501,6 +502,7 @@ impl ExtendedReadings {
             naked_poc_above_distance_atr: ReadingSeries::new(profile.naked_poc_above_distance_atr),
             naked_poc_below_distance_atr: ReadingSeries::new(profile.naked_poc_below_distance_atr),
             naked_poc_count: ReadingSeries::new(profile.naked_poc_count),
+            profile_session_ids: profile.session_ids,
             balance_price: ReadingSeries::new(profile.balance_price),
             balance_price_displacement_atr: ReadingSeries::new(
                 profile.balance_price_displacement_atr,
