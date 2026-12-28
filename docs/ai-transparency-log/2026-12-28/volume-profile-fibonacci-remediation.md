@@ -85,12 +85,12 @@ dependency, or external data source is added.
   blocking behavioral defect and raised one non-blocking drift D-01 on
   `level.fib_confluence_test` (code 191). The implementation session fixed D-01
   (leg-scoped formula, revision 2, contract source version `2026-12-30.1`) and
-  the validator's follow-up verified D-01 and O-01 cleared with no blocking
-  defect remaining. The session VA acceptance wording was clarified to "same
-  side (above VAH or below VAL) of each bar's developing session value area",
-  and original plan V-29/V-39 rows were updated. The validator is a separate
-  session but the same model family, not a human or separate-model independent
-  review.
+  the validator's follow-ups verified D-01 and O-01 cleared and R-01/P-01
+  resolved with no blocking defect remaining. The session VA acceptance wording
+  was clarified to "same side (above VAH or below VAL) of each bar's developing
+  session value area", and original plan V-29/V-39 rows were updated. The
+  validator is a separate session but the same model family, not a human or
+  separate-model independent review.
 
 ## Learning
 
