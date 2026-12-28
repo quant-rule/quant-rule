@@ -465,6 +465,13 @@ const VOLUME_COLUMNS: &[&str] = &[
     "profile_concentration",
     "poc_migration",
     "balance_price",
+    "balance_price_displacement_atr",
+    "balance_price_reclaim_signal",
+    "balance_price_migration_atr",
+    "balance_price_compression_atr",
+    "abs_balance_price_displacement_atr",
+    "balance_price_upper_stretch_atr",
+    "balance_price_poc_relation",
     "anchored_vwap",
     "available_at",
 ];

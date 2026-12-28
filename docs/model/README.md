@@ -1,8 +1,8 @@
 # Model Index
 
 - Status: Current
-- Model: `model:price-core@2026-12-28`
-- Registry: [`docs/registry/README.md`](../registry/README.md), version `2026-12-28.1`
+- Model: `model:price-core@2026-12-29`
+- Registry: [`docs/registry/README.md`](../registry/README.md), version `2026-12-29.1`
 - Identity contract: [`docs/architecture/identity-and-naming.md`](../architecture/identity-and-naming.md)
 
 This folder holds the analytical model contract and the evidence that the
@@ -11,7 +11,7 @@ event counts; the verification matrices are generated from it.
 
 | Contract | Status | Path |
 |---|---|---|
-| `price-core` model | Current; flat per-timeframe model with momentum, volatility, and risk families plus the diagnostic `balance_price` volume-profile median reading; no baseline is accepted for this edition; the historical accepted baseline `MODEL-2026-12-25-01` remains for `model:price-core@2026-12-25` | [`2026-12-28/price-core.md`](2026-12-28/price-core.md) |
+| `price-core` model | Current; flat per-timeframe model with momentum, volatility, and risk families plus the diagnostic `balance_price` volume-profile constructs (seven derived readings and `level.balance_price_test`); no baseline is accepted for this edition; the historical accepted baseline `MODEL-2026-12-25-01` remains for `model:price-core@2026-12-25` | [`2026-12-29/price-core.md`](2026-12-29/price-core.md) |
 | Multi-model portfolio contracts | Current for Phase 0/1 and all 16 executable models (15 single-series plus the panel `cross-asset` line); four contract boundaries, candidate 16-line inventory, canonical OHLCV and causal availability requirements | [`2026-12-17/multi-model-contracts.md`](2026-12-17/multi-model-contracts.md) |
 | Claim, evidence, and four-schema contract | Current; indicator/event/claim/evidence separation, dependency-relationship registry, grading rubric, strategy v12 validation | [`2026-12-17/claim-contract.md`](2026-12-17/claim-contract.md) |
 | New OHLCV construct contracts | Current; D3/D4 decisions, canonical renamed constructs, reconstructed VWAP/profile allocation, availability/ambiguity rules | [`2026-12-17/model-constructs.md`](2026-12-17/model-constructs.md) |
@@ -23,8 +23,8 @@ event counts; the verification matrices are generated from it.
 | Trend research wave contract | Closed on `model_dev` 2026-12-18; all primary cells retired after the frozen screen | [`2026-12-17/trend-research-wave.md`](2026-12-17/trend-research-wave.md) |
 | Typed model claims | Current; direction, magnitude, risk, context, structure, and diagnostic claims; direction is one claim type | [`2026-12-14/typed-claims.md`](2026-12-14/typed-claims.md) |
 | Indicator verification matrix | Current; 88 rows, generated from the evidence map | [`2026-11-06/indicator-verification.md`](2026-11-06/indicator-verification.md) |
-| Event verification matrix | Current; 174 rows, generated from the evidence map | [`2026-11-06/event-verification.md`](2026-11-06/event-verification.md) |
-| Indicator and parameter registry | Current; 88 indicators, 174 active events, 449 validation claims, 152 parameters | [`docs/registry/README.md`](../registry/README.md) |
+| Event verification matrix | Current; 175 rows, generated from the evidence map | [`2026-11-06/event-verification.md`](2026-11-06/event-verification.md) |
+| Indicator and parameter registry | Current; 88 indicators, 175 active events, 450 validation claims, 154 parameters | [`docs/registry/README.md`](../registry/README.md) |
 | Model change workflow | Current; contract, registry, implementation, tests, validation, verification | [`docs/workflows/model-change.md`](../workflows/model-change.md) |
 | Model research workflow | Current; hypothesis, pre-registration, validation boundary | [`docs/workflows/model-research.md`](../workflows/model-research.md) |
 | Simulation research | Current; chart-first hindsight research consumes a recorded bundle | [`docs/workflows/simulation-research.md`](../workflows/simulation-research.md) |

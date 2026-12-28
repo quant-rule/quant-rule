@@ -151,14 +151,15 @@ of the release under test.
 A value that differs is a finding, not a new expectation. The report names the
 phase, the expected value, the observed value, and the disposition.
 
-Reference update 2026-12-25: the v4/v5 digests above reflect the 2026-12-24
+Reference update 2026-12-28: the v4/v5 digests above reflect the 2026-12-24
 reference and the 2026-12-25 model edition freeze (`model:price-core@2026-12-25`
-with registry `2026-12-28.1`). The 2026-12-28 edition adds the diagnostic
-`balance_price` reading; the 2026-12-25 edition fixed five model
-availability/event edge cases without changing the accepted magnitude claim
-definitions; the reference digests are re-recorded when the final-run evidence
-is regenerated. The `verify-mini` data version is unchanged; both replica pairs
-still produce one digest each.
+with registry `2026-12-25.1`). The 2026-12-28 edition adds the diagnostic
+`balance_price` reading, and the 2026-12-29 edition adds its derived readings
+and diagnostic test event under registry `2026-12-29.1`; the 2026-12-25 edition
+fixed five model availability/event edge cases without changing the accepted
+magnitude claim definitions; the reference digests are re-recorded when the
+final-run evidence is regenerated. The `verify-mini` data version is unchanged;
+both replica pairs still produce one digest each.
 
 Baselines are profile-scoped. The `default` profile carries six seeded model
 baselines: three historical seeds, superseded `MODEL-2026-12-15-01` and

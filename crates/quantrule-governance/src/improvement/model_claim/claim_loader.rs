@@ -25,11 +25,17 @@ pub(super) fn load_claim_value(document: &Value, claim_id: &str) -> Result<Value
             .cloned()
             .ok_or_else(|| format!("claim {claim_id} is not registered"))?;
         if let Some(object) = found.as_object_mut() {
-            let subject = object
-                .get("id")
-                .cloned()
-                .unwrap_or_else(|| Value::String(claim_id.to_owned()));
-            object.insert("subject".to_owned(), subject);
+            let has_subject = object
+                .get("subject")
+                .and_then(Value::as_str)
+                .is_some_and(|value| !value.trim().is_empty());
+            if !has_subject {
+                let subject = object
+                    .get("id")
+                    .cloned()
+                    .unwrap_or_else(|| Value::String(claim_id.to_owned()));
+                object.insert("subject".to_owned(), subject);
+            }
         }
         return Ok(found);
     }
@@ -110,4 +116,27 @@ fn claim_history_closed(claim: &Value) -> bool {
             .and_then(Value::as_str),
         Some("superseded" | "retired")
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn a_v2_claim_keeps_its_explicit_subject_and_defaults_to_its_id() {
+        let document = json!({
+            "schema": CLAIM_SCHEMA_V2,
+            "claims": [
+                {"id": "BP-07-test", "subject": "level.balance_price_test", "kind": "event"},
+                {"id": "signal.ema_pair_cross", "kind": "event"}
+            ]
+        });
+        let explicit = load_claim_value(&document, "BP-07-test").expect("explicit subject");
+        assert_eq!(explicit["subject"], "level.balance_price_test");
+        assert_eq!(explicit["id"], "BP-07-test");
+        let implicit =
+            load_claim_value(&document, "signal.ema_pair_cross").expect("default subject");
+        assert_eq!(implicit["subject"], "signal.ema_pair_cross");
+    }
 }

@@ -1,0 +1,76 @@
+{
+  "alpha": 0.05,
+  "baseline": "target_claim",
+  "campaign_verdict": "fail",
+  "claim_id": "BP-09-test-volume",
+  "claim_type": "context",
+  "corrected_alpha": 0.000055126791620727676,
+  "cost_bps": 0.0,
+  "dependence": {
+    "bandwidth_bars": 60,
+    "method": "hac_bartlett",
+    "scales": [
+      {
+        "bandwidth_bars": 20,
+        "lcb_corrected": -0.6373016776055382,
+        "primary": false,
+        "se": 0.16523109685533058,
+        "ucb_corrected": 0.6953713199363736
+      },
+      {
+        "bandwidth_bars": 40,
+        "lcb_corrected": -0.6320343040419476,
+        "primary": false,
+        "se": 0.16392494911606645,
+        "ucb_corrected": 0.6901039463727829
+      },
+      {
+        "bandwidth_bars": 60,
+        "lcb_corrected": -0.6280154846659122,
+        "primary": true,
+        "se": 0.16292840467524627,
+        "ucb_corrected": 0.6860851269967475
+      }
+    ]
+  },
+  "effect": 0.029034821165417668,
+  "effect_lcb": -0.29030485199806505,
+  "effect_lcb_corrected": -0.6280154846659122,
+  "effect_ratio": null,
+  "effect_ucb": 0.3483744943289004,
+  "effect_ucb_corrected": 0.6860851269967475,
+  "expected_direction": "increase",
+  "horizon_bars": 20,
+  "instrument_effects": [
+    {
+      "effect": -0.12385306100745286,
+      "instrument": "BTCUSDT",
+      "n_in": 291,
+      "n_out": 2854,
+      "positive": false
+    },
+    {
+      "effect": 0.5521585170193948,
+      "instrument": "EURUSD",
+      "n_in": 71,
+      "n_out": 559,
+      "positive": true
+    }
+  ],
+  "limitations": [
+    "Interaction delta compares the target claim's forward outcome inside and outside the declared state gate.",
+    "It is context only and never selects a side."
+  ],
+  "metric": "interaction_delta",
+  "min_instruments": 2,
+  "n": 3775,
+  "partition": "model_dev",
+  "primary_cells": 907,
+  "purged": 393,
+  "replication": 1,
+  "schema": "quantrule.model-claim/v1",
+  "seed": 0,
+  "target_claim": "BP-07-test",
+  "target_metric": "path_reaction",
+  "verdict": "fail"
+}

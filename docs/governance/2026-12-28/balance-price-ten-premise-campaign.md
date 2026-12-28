@@ -2,7 +2,7 @@
 
 - Date: 2026-12-28 (UTC)
 - Program ID: `PROGRAM-2026-12-28-01`
-- Status: Approved pre-registration; blocked on prerequisite Model Change; no cell run; no claim or baseline accepted
+- Status: Closed `no_edge`; prerequisite Model Change completed; 9/10 cells evaluated and failed, 1 evaluator stop; all cells retired; no claim or baseline accepted
 - Owner: human
 - Approved by: human instruction, 2026-12-28 (UTC), `aproved proceed`
 - Coordinator: agent operator (sequential Quant Researcher / Quant Developer passes; not independent review)
@@ -44,8 +44,8 @@ open a validation partition, accept a claim, or accept a baseline.
 | Changed | model claim set under evaluation |
 | Frozen | strategy, portfolio |
 | Frozen other | execution, analytics |
-| Current model | `model:price-core@2026-12-28`; no baseline accepted for this edition |
-| Registry | `2026-12-28.1`; prerequisite Model Change must freeze the derived construct edition |
+| Current model | `model:price-core@2026-12-29` (recorded 2026-12-28 UTC under human one-freeze-per-day exception); no baseline accepted for this edition |
+| Registry | `2026-12-29.1`; prerequisite Model Change frozen the derived construct edition |
 | Data | `model_dev` 2018-01-01..2020-12-31, 1h |
 | Cohort | BTCUSDT 2018–2020 and EURUSD 2018–2019 (five evaluation bundles) |
 | Outcome | 20-bar forward horizon; direction barrier 1 ATR target / 1 ATR stop; typed reading outcomes |
@@ -63,26 +63,28 @@ open a validation partition, accept a claim, or accept a baseline.
 
 ### 3.2 Prerequisite Model Change and evaluator gates
 
-No cell may run until all of the following are satisfied:
+All prerequisites were completed before any cell outcome:
 
-1. A Model Change registers the derived readings and event in §4.1 with exact
-   formulas, availability, null rules, role, parameters, claims, contracts, and
-   causality/determinism/golden/edge tests. Model `price-core` already froze on
-   2026-12-28; the new edition date must be assigned by the human on a later UTC
-   day under the one-freeze-per-day rule, or through another explicitly
-   approved model identity path.
-2. The `level.balance_price_test` event definition freezes its tolerance,
-   direction/neutral semantics, and `available_at` semantics without intrabar
-   ordering assumptions.
-3. The evaluator supports `interaction_delta` for `CELL-09` where the target is
-   the `BP-07-test` structure claim, or the human approves a new pre-registered
-   target before any run. `CELL-10` uses the support direction claim
-   `BP-SUPPORT-va-direction`; `CELL-08` targets `BP-02-reclaim`.
-4. Fresh deterministic `model_dev` evaluation bundles are composed from the
-   new model edition with the derived columns and event; the archived
-   2026-12-20 bundles do not contain them.
-5. The pre-registered claims and cell configs remain unchanged after the first
-   result. A failed prerequisite stops the programme before outcomes.
+1. Completed: [`balance-price-model-change.md`](../../execution-plans/2026-12-28/balance-price-model-change.md)
+   registers the derived readings and event in §4.1 under
+   `model:price-core@2026-12-29` / registry `2026-12-29.1` with exact formulas,
+   availability, null rules, roles, parameters, claims, contracts, and
+   causality/determinism/golden/edge tests. The edition date `2026-12-29` was
+   explicitly approved by the human under the one-freeze-per-day exception.
+2. Completed: `level.balance_price_test` freezes the inclusive `0.25*ATR`
+   tolerance, direction `+1` upper / `-1` lower mirror, and
+   occurred = available = bar-close semantics without intrabar ordering
+   assumptions; equality is not an approach.
+3. Completed: `interaction_delta` evaluates the `BP-07-test` structure event
+   target for `CELL-09` (using the `path_reaction`/`range_atr` outcome) and the
+   direction target `BP-02-reclaim`; `CELL-10` uses the support direction claim
+   `BP-SUPPORT-va-direction`.
+4. Completed: five fresh deterministic `model_dev` evaluation bundles were
+   composed from the new model edition with the derived columns and event; their
+   manifests are committed under
+   `docs/reports/2026-12-28/balance-price-results/evaluation-manifests/`.
+5. The pre-registered claims and cell configs remained unchanged after the
+   first result; no cell was retuned or re-registered.
 
 ### 3.3 Autonomous campaign
 
@@ -117,21 +119,21 @@ claim snapshot is in its `cells/CELL-xx/claim.json`.
 All cells are exploratory. A failed cell is retired and is not retried with a
 changed measurement, timeframe, target, stop, horizon, filter, or cost.
 
-### 4.1 Required derived constructs (not yet registered)
+### 4.1 Required derived constructs (registered in `model:price-core@2026-12-29`)
 
-These names and formulas are frozen for the prerequisite Model Change; they are
-not current model outputs.
+These names and formulas are frozen and now current model outputs in the
+prerequisite Model Change; they remain diagnostic only.
 
 | Construct | Kind | Definition |
 |---|---|---|
 | `balance_price_displacement_atr` | reading | `(close - balance_price) / atr`; null if `balance_price` or positive ATR is unavailable |
-| `balance_price_reclaim_signal` | reading | `+1` when close crosses from `<= balance_price` to `> balance_price`; `-1` on the opposite cross; null otherwise |
-| `balance_price_migration_atr` | reading | `(balance_price[t] - balance_price[t-20]) / atr[t]`; null if either endpoint or ATR is unavailable |
+| `balance_price_reclaim_signal` | reading | `+1` when close crosses from `<= balance_price[t-1]` to `> balance_price[t]`; `-1` on the opposite cross; null otherwise; needs both consecutive balance prices |
+| `balance_price_migration_atr` | reading | `(balance_price[t] - balance_price[t-20]) / atr[t]`; null if either endpoint or positive ATR is unavailable |
 | `balance_price_compression_atr` | reading | `-abs(balance_price[t] - balance_price[t-20]) / atr[t]`; higher means more stable |
-| `abs_balance_price_displacement_atr` | reading | `abs(close - balance_price) / atr` |
-| `balance_price_upper_stretch_atr` | reading | `max(0, (close - balance_price) / atr)` |
+| `abs_balance_price_displacement_atr` | reading | `abs(close - balance_price) / atr`; null without `balance_price` or positive ATR |
+| `balance_price_upper_stretch_atr` | reading | `max(0, (close - balance_price) / atr)`; null without `balance_price` or positive ATR |
 | `balance_price_poc_relation` | reading | `sign(POC - balance_price)`: `+1`, `-1`, or `0`; null when either reading is unavailable |
-| `level.balance_price_test` | event | close tests `balance_price` within a frozen ATR tolerance and closes back on the approached side; exact tolerance, direction, and `available_at` frozen by Model Change |
+| `level.balance_price_test` | event | code 179, diagnostic; upper test: previous close and close `> balance_price`, `abs(low - balance_price) <= 0.25*ATR` -> `+1`; lower mirror with `abs(high - balance_price) <= 0.25*ATR` -> `-1`; requires available `balance_price` and positive ATR; occurred = available = bar close; no intrabar ordering assumption |
 
 ## 5. Partitions and data budget
 
@@ -230,9 +232,9 @@ variant.
 
 | Field | Value |
 |---|---|
-| Status | Approved pre-registration; blocked on prerequisite Model Change; 0/10 cells run |
-| Verdict | not run; no claim or baseline accepted |
+| Status | Closed `no_edge`; prerequisite Model Change completed; 9/10 cells evaluated and failed, 1 evaluator stop (`CELL-10`); all ten cells retired |
+| Verdict | no cell passed the pre-registered screen; no claim or baseline accepted; no validation, confirmation, strategy, or portfolio access |
 | Accepted baseline | none |
 | Registry | [`docs/improvement/programmes.md`](../../improvement/programmes.md) |
-| Evidence | no evaluation evidence yet; pre-registration only |
-| Cleanup | worktree and branch removed after charter merge |
+| Evidence | [`balance-price-ten-premise-campaign.md`](../../reports/2026-12-28/balance-price-ten-premise-campaign.md) and `docs/reports/2026-12-28/balance-price-results/CELL-01`..`CELL-10` with committed evaluation manifests |
+| Cleanup | worktree and branch removed after merge |

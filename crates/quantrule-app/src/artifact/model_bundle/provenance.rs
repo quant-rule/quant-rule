@@ -101,6 +101,8 @@ pub(super) fn spec_v2_provenance(
             "profile_window": extended.profile_window,
             "profile_bins": extended.profile_bins,
             "profile_value_area": extended.profile_value_area,
+            "balance_price_migration_bars": extended.balance_price_migration_bars,
+            "balance_price_test_atr": extended.balance_price_test_atr,
             "rvol_fast": extended.rvol_fast,
             "rvol_slow": extended.rvol_slow,
             "volume_oscillator": extended.volume_oscillator,

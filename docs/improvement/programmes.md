@@ -2,7 +2,7 @@
 
 - Date: 2026-12-12 (UTC)
 - Updated: 2026-12-17 (UTC) with the RVOL methodology advisory
-- Status: Current; `PROGRAM-2026-12-28-01` is approved pre-registration, blocked on prerequisite Model Change; no cell run
+- Status: Current; `PROGRAM-2026-12-28-01` is closed `no_edge` with all ten cells retired; no claim or baseline accepted
 - Charter template: [`docs/governance/2026-11-04/program-charter-template.md`](../governance/2026-11-04/program-charter-template.md)
 - Mandate: [`docs/governance/2026-11-04/research-mandate.md`](../governance/2026-11-04/research-mandate.md)
 - Claim type: programme registry; no edge claim
@@ -126,15 +126,20 @@ ELPM remained diagnostic-only with Record B incomplete. The evidence is
 [`model-verification-premise-campaign.md`](../reports/2026-12-20/model-verification-premise-campaign.md)
 and `docs/reports/2026-12-20/model-verification-results/`.
 
-The approved pre-registration
+The balance-price ten-premise campaign
 [`PROGRAM-2026-12-28-01`](../governance/2026-12-28/balance-price-ten-premise-campaign.md)
-defines ten exploratory model-tier premises using the diagnostic `balance_price`
-volume-profile median reading and the derived readings/event frozen in its
-charter. It was approved on 2026-12-28 and is blocked before outcomes: no cell
-has run, and the prerequisite Model Change (derived readings, `level.balance_price_test`,
-a later model freeze date, fresh evaluation bundles, and `CELL-09` interaction
-support) must be approved and completed first. No claim or baseline is accepted
-and no validation partition is open.
+was pre-registered for exploratory model-tier premises using the diagnostic
+`balance_price` constructs frozen in `model:price-core@2026-12-29` / registry
+`2026-12-29.1`. After the prerequisite Model Change, five fresh `model_dev`
+evaluation bundles were composed and ten cells were evaluated once under the
+cumulative 907-opportunity correction (`alpha = 0.05/907`). `CELL-01`..`CELL-09`
+all failed the pre-registered screen and `CELL-10` is an evaluator stop
+(`interaction_delta` had no out-of-state entries in its frozen state gate); all
+ten cells are retired, the programme closed `no_edge`, and no claim or baseline
+was accepted and no validation, confirmation, strategy, or portfolio partition
+was opened. The evidence is
+[`balance-price-ten-premise-campaign.md`](../reports/2026-12-28/balance-price-ten-premise-campaign.md)
+and `docs/reports/2026-12-28/balance-price-results/`.
 
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.

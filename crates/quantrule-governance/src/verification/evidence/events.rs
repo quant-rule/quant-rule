@@ -105,6 +105,10 @@ pub fn row_event_tests(ident: &str) -> Option<&'static [&'static str]> {
         "level.absorption_test" => {
             Some(&["events::extended::row_tests::level_absorption_test_row_contract"])
         }
+        "level.balance_price_test" => Some(&[
+            "per_row_balance_price_event::level_balance_price_test_row_contract",
+            "per_row_balance_price_event::level_balance_price_test_tolerance_edge_contract",
+        ]),
         "level.band_test" => {
             Some(&["per_row_extended_session_events::level_band_test_row_contract"])
         }
@@ -547,6 +551,7 @@ pub fn row_event_golden(ident: &str) -> bool {
             | "divergence.vwap_hidden_bullish"
             | "divergence.vwap_regular_bullish"
             | "level.absorption_test"
+            | "level.balance_price_test"
             | "level.band_test"
             | "level.break"
             | "level.cross"

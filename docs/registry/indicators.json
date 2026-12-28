@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2026-12-28.1",
+  "version": "2026-12-29.1",
   "indicators": [
     {
       "id": "ema",
@@ -3131,22 +3131,35 @@
       "taxonomy": "volume",
       "role": "diagnostic",
       "claim": "The volume-weighted median bin center of the rolling profile splits the window's typical-price-allocated volume into equal halves; descriptive only and never enters a strategy.",
-      "formula": "TP=(H+L+C)/3; window=96 bars (model.profile.window), bins=24 (model.profile.bins); width=(high-low)/bins; V_j=sum(V_i where TP_i in bin j); total=sum(V_j); b=min j with sum_{k<=j} V_k >= total/2; balance_price=low+(b+0.5)*width; null when window incomplete, any volume missing, total<=0, or high<=low",
+      "formula": "TP=(H+L+C)/3; window=96 bars (model.profile.window), bins=24 (model.profile.bins); width=(high-low)/bins; V_j=sum(V_i where TP_i in bin j); total=sum(V_j); b=min j with sum_{k<=j} V_k >= total/2; balance_price=low+(b+0.5)*width; displacement=(C-balance_price)/ATR; reclaim=+1 when C[t-1]<=balance_price[t-1] and C[t]>balance_price[t], -1 when C[t-1]>=balance_price[t-1] and C[t]<balance_price[t], otherwise null; migration=(balance_price[t]-balance_price[t-20])/ATR; compression=-abs(balance_price[t]-balance_price[t-20])/ATR; abs_displacement=abs(C-balance_price)/ATR; upper_stretch=max(0,(C-balance_price)/ATR); poc_relation=sign(POC-balance_price); null when balance_price or positive ATR is unavailable (and reclaim also needs both consecutive balance prices)",
       "inputs": [
         "high",
         "low",
         "close",
-        "volume"
+        "volume",
+        "atr",
+        "poc"
       ],
       "parameters": [
         "model.profile.window",
-        "model.profile.bins"
+        "model.profile.bins",
+        "model.balance_price.migration_bars",
+        "model.balance_price.test_atr"
       ],
       "outputs": [
-        "balance_price"
+        "balance_price",
+        "balance_price_displacement_atr",
+        "balance_price_reclaim_signal",
+        "balance_price_migration_atr",
+        "balance_price_compression_atr",
+        "abs_balance_price_displacement_atr",
+        "balance_price_upper_stretch_atr",
+        "balance_price_poc_relation"
       ],
-      "availability": "96 closed bars (model.profile.window) with complete positive volume and high > low over the window",
-      "events": [],
+      "availability": "96 closed bars (model.profile.window) with complete positive volume and high > low over the window; ATR-normalized outputs need an available positive ATR and migration/compression need 20 further closed bars; reclaim needs the previous bar",
+      "events": [
+        "level.balance_price_test"
+      ],
       "tests": [
         "causality",
         "determinism",
@@ -3155,7 +3168,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     }
   ],
   "events": [
@@ -6998,6 +7011,28 @@
       ],
       "status": "active",
       "implementation_revision": "3"
+    },
+    {
+      "id": "level.balance_price_test",
+      "code": 179,
+      "event_type": 1,
+      "subtype": 1,
+      "source": 20,
+      "indicator": "balance_price",
+      "role": "diagnostic",
+      "claim": "none",
+      "formula": "bar closes back on the approached side after testing balance_price within 0.25*ATR: previous close > balance_price and close > balance_price and abs(low - balance_price) <= 0.25*ATR -> direction +1; previous close < balance_price and close < balance_price and abs(high - balance_price) <= 0.25*ATR -> direction -1; requires available balance_price and positive ATR; occurred and available at bar close",
+      "parameters": [
+        "model.balance_price.test_atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "1"
     }
   ],
   "parameters": [
@@ -8938,6 +8973,34 @@
       },
       "unit": "bars",
       "configurable": true,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.balance_price.migration_bars",
+      "path": "fixed",
+      "type": "integer",
+      "default": 20,
+      "min": 1,
+      "max": 10000,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.balance_price.test_atr",
+      "path": "fixed",
+      "type": "number",
+      "default": 0.25,
+      "min": 0,
+      "max": 2,
+      "unit": "atr",
+      "configurable": false,
       "affects": [
         "model"
       ],

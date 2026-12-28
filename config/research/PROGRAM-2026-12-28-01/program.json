@@ -1,7 +1,9 @@
 {
   "schema": "quantrule.research-program/v1",
   "program_id": "PROGRAM-2026-12-28-01",
-  "status": "approved_preregistered_blocked_on_model_change",
+  "status": "closed_no_edge",
+  "retired": true,
+  "retirement_note": "Closed 2026-12-28 after one evaluator pass per cell on model_dev with the cumulative 907-opportunity correction; 9 cells failed and CELL-10 is an evaluator stop; all cells retired; no claim or baseline accepted and no validation or confirmatory access.",
   "owner": "human",
   "approved_on": "2026-12-28",
   "premise": "Ten model-tier premises test whether the causal balance_price volume-profile median reading and the derived state/event transforms named in the charter carry forward directional, magnitude, risk, structural, and context information on model_dev.",
@@ -26,7 +28,7 @@
     "funding": 0
   },
   "seed": 0,
-  "registry": "pending Model Change edition derived from 2026-12-28.1",
+  "registry": "2026-12-29.1",
   "model_bundle_cohort": "five model_dev evaluation bundles: BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h, recomposed after the prerequisite Model Change",
   "correction": {
     "method": "bonferroni",
@@ -47,7 +49,7 @@
   "max_parallel": 1,
   "iteration_cap": 1,
   "validation_access": "none",
-  "prerequisite": "Model Change must register the derived balance_price readings and level.balance_price_test event named in the charter, freeze its edition, and fresh evaluation bundles must be composed from that model before any cell run. CELL-09 additionally requires interaction evaluation of its structure target.",
+  "prerequisite": "Completed in model:price-core@2026-12-29 / registry 2026-12-29.1: derived balance_price readings, level.balance_price_test event, fresh evaluation bundles, and CELL-09 structure-target interaction support.",
   "claims_file": "config/research/PROGRAM-2026-12-28-01/claims.json",
   "cells": [
     {

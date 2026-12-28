@@ -1,18 +1,22 @@
 # Current-Architecture History Index
 
-- Date: 2026-12-28 (UTC)
+- Date: 2026-12-29 (UTC); recorded 2026-12-28 UTC
 - Status: Current boundary after the identity and model-family reset
 - Purpose: record the reset and point to Git history for retired artifacts
 
 ## 1. Current surface
 
-The working product keeps one current model: `model:price-core@2026-12-28`. Its
-registry is version `2026-12-28.1` and the contract is
-[`docs/model/2026-12-28/price-core.md`](../model/2026-12-28/price-core.md).
-Version `2026-12-28.1` adds the diagnostic `balance_price` volume-profile median
+The working product keeps one current model: `model:price-core@2026-12-29`. Its
+registry is version `2026-12-29.1` and the contract is
+[`docs/model/2026-12-29/price-core.md`](../model/2026-12-29/price-core.md).
+Version `2026-12-29.1` adds the seven derived diagnostic `balance_price`
+readings, the diagnostic `level.balance_price_test` event, two fixed
+parameters, and claim `CLM-0450` (88 indicators, 175 active events, 450 claims,
+154 parameters); the constructs remain not strategy-readable. Version
+`2026-12-28.1` added the diagnostic `balance_price` volume-profile median
 reading and claim `CLM-0449` (88 indicators, 174 active events, 449 claims, 152
 parameters) without events, new parameters, or strategy eligibility; the
-`2026-12-25` contract and `model:price-core@2026-12-25` edition remain
+`2026-12-28` contract and `model:price-core@2026-12-28` edition remain
 historical. Version `2026-12-25.1` froze the 2026-12-25 audit correction set
 and bumped the changed indicator/event implementation revisions; the
 `2026-12-24` contract and `model:price-core@2026-12-24` edition remain
@@ -37,7 +41,8 @@ The current surface is:
 | `crates/quantrule-app/**` | Shared application use cases |
 | `crates/quantrule-*/**` | Contracts, runtime, services, governance, shell |
 | `docs/registry/**` | Registry, validation, verification, this boundary |
-| `docs/model/2026-12-28/**` | Current model contract |
+| `docs/model/2026-12-29/**` | Current model contract |
+| `docs/model/2026-12-28/**` | Historical 2026-12-28 model contract |
 | `docs/model/2026-12-25/**` | Historical 2026-12-25 model contract |
 | `docs/model/2026-12-24/**` | Historical 2026-12-24 model contract |
 | `docs/model/2026-11-06/**` | Current generated verification matrices |

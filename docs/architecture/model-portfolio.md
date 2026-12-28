@@ -17,8 +17,9 @@ manifest, tests, evidence, and baseline. A strategy selects one or more accepted
 domain-model identities and consumes only their accepted claims.
 
 `model:price-core@2026-12-25` and `MODEL-2026-12-25-01` remain frozen history.
-Current `model:price-core@2026-12-28` adds only diagnostic `balance_price` and
-claim `CLM-0449`; no baseline is accepted or migration added.
+Current `model:price-core@2026-12-29` adds the diagnostic `balance_price`
+derived readings, the diagnostic `level.balance_price_test` event, and claim
+`CLM-0450`; no baseline is accepted or migration added.
 
 ## 2. Model Portfolio Contract
 
@@ -166,5 +167,4 @@ acceptance (claim/baseline registry). The wave-one trend/volatility additions
 `chaikin_volatility`) are implemented and closed with no accepted claim;
 existing formulas are unchanged, the legacy `price-core` path disables the
 additive wave gate, no confirmation data is consumed, and no claims or
-baselines are accepted. The risk/claim contract remains deterministic;
-statistics belongs to evaluation and grading, not to runtime model output.
+baselines are accepted. The risk/claim contract stays deterministic; statistics belongs to evaluation and grading, not runtime output.

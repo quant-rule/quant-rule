@@ -972,8 +972,7 @@ fn a_confirmed_pivot_breaks_the_current_level() {
     );
 }
 
-mod fibonacci;
-
 mod audit;
-
+mod balance_price;
+mod fibonacci;
 mod precedence;

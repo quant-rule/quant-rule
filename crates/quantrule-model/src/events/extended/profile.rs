@@ -13,13 +13,42 @@ pub(super) fn profile_events(
     bar: usize,
     events: &mut Vec<EventRecord>,
 ) {
-    let Some(poc) = extended.poc.get(bar) else {
-        return;
-    };
     let candle = candles[bar];
     let close = candle.close();
     let timeframe = config.timeframe_secs();
     let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
+    if let (Some(balance_price), Some(atr), Some(previous_close)) = (
+        extended.balance_price.get(bar),
+        atr,
+        bar.checked_sub(1)
+            .and_then(|previous| candles.get(previous))
+            .map(Candle::close),
+    ) {
+        let tolerance = config.balance_price_test_atr() * atr;
+        let upper = previous_close > balance_price
+            && close > balance_price
+            && (candle.low() - balance_price).abs() <= tolerance;
+        let lower = previous_close < balance_price
+            && close < balance_price
+            && (candle.high() - balance_price).abs() <= tolerance;
+        if upper || lower {
+            push(
+                events,
+                codes::LEVEL_BALANCE_PRICE_TEST,
+                EventType::Level,
+                1,
+                PROFILE_SOURCE_CODE,
+                timeframe,
+                bar,
+                if upper { 1 } else { -1 },
+                Some(close),
+                Some(balance_price),
+            );
+        }
+    }
+    let Some(poc) = extended.poc.get(bar) else {
+        return;
+    };
     if let (Some(atr), Some(vah)) = (atr, extended.vah.get(bar))
         && (candle.high() - vah).abs() <= config.level_atr * atr
     {

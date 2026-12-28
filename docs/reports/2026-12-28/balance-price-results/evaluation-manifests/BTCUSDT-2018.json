@@ -1,0 +1,27 @@
+{
+  "common_columns": [
+    "timeframe_secs",
+    "bar",
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume"
+  ],
+  "events_columns": 13,
+  "events_rows": 102509,
+  "events_sha256": "43582fb6d2be2cd9944b9e77c6e160997325c075cd96124b112cd55accea0bb3",
+  "readings_columns": 136,
+  "readings_rows": 8690,
+  "readings_sha256": "aef3eeed77cd4bad4ce396844ae29dbc6c1a1301f6ca4a0e4f5618922bd4e8be",
+  "schema": "quantrule.evaluation-bundle/v1",
+  "sources": [
+    {
+      "events_sha256": "1e728e60831349f15d058c208e405a7b65a309fc31e285af3224b0cc2db3f27a",
+      "name": "price-core",
+      "provenance_sha256": "4131aef9c921d8906ed8829ad777d30873055c3a4246a38273d1f2633c6eebcb",
+      "readings_sha256": "bbe3bad997e608866f06c6a21b7710776d1b86ed804b0b7fc7c30aecf2ace7a4"
+    }
+  ]
+}

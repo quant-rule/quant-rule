@@ -1,0 +1,247 @@
+{
+  "alpha": 0.05,
+  "baseline": "matched_barrier",
+  "campaign_verdict": "fail",
+  "claim_id": "BP-02-reclaim",
+  "claim_type": "direction",
+  "clusters": 447,
+  "controls": {
+    "back_lag_lift": -0.003621883775584034,
+    "random_at_resolution_boundary": false,
+    "random_draws": 18139,
+    "random_draws_requested": 2000,
+    "random_exceedances": 8183,
+    "random_min_attainable_p": 0.000055126791620727676,
+    "random_p": 0.4511576626240353,
+    "random_valid_draws": 18139,
+    "shuffle_at_resolution_boundary": false,
+    "shuffle_draws": 18139,
+    "shuffle_draws_requested": 2000,
+    "shuffle_exceedances": 9730,
+    "shuffle_min_attainable_p": 0.000055126791620727676,
+    "shuffle_p": 0.5364388092613009,
+    "shuffle_valid_draws": 18139
+  },
+  "corrected_alpha": 0.000055126791620727676,
+  "cost_bps": 0.0,
+  "effect": 0.0032243938967010943,
+  "effect_lcb": -0.030239684542713995,
+  "folds": {
+    "2018": {
+      "base_rate": 0.4930950800672943,
+      "clusters": 171,
+      "hit_rate": 0.48642266824085006,
+      "lift": -0.006672411826444236,
+      "n": 847
+    },
+    "2019": {
+      "base_rate": 0.4890795332606578,
+      "clusters": 169,
+      "hit_rate": 0.4774774774774775,
+      "lift": -0.011602055783180298,
+      "n": 777
+    },
+    "2020": {
+      "base_rate": 0.48897011440579197,
+      "clusters": 107,
+      "hit_rate": 0.532,
+      "lift": 0.04302988559420806,
+      "n": 500
+    }
+  },
+  "horizon_bars": 20,
+  "instruments": {
+    "BTCUSDT": {
+      "base_rate": 0.4904473390830828,
+      "clusters": 326,
+      "hit_rate": 0.4921875,
+      "lift": 0.0017401609169171994,
+      "n": 1664,
+      "positive": true
+    },
+    "EURUSD": {
+      "base_rate": 0.49140655462863275,
+      "clusters": 121,
+      "hit_rate": 0.5,
+      "lift": 0.008593445371367248,
+      "n": 460,
+      "positive": true
+    }
+  },
+  "limitations": [
+    "Direction/context evaluation reuses the registered model-prediction barrier evaluator.",
+    "Event predictions use direction_code at available_bar_index; indicator predictions use the sign of the registered reading.",
+    "Context claims resolve target_claim to its registered event or indicator prediction source.",
+    "No execution, position sizing, or P&L is evaluated."
+  ],
+  "metric": "barrier_net",
+  "n": 2124,
+  "partition": "model_dev",
+  "prediction_source": "reading:balance_price_reclaim_signal",
+  "primary_cells": 907,
+  "result": {
+    "alpha": 0.05,
+    "back_lag": 20,
+    "bundles": [
+      {
+        "name": "BTCUSDT-2018",
+        "predictions": "/home/zantgo/quant-rule-data/tmp/balance-price-program-2026-12-28/eval-bundles/BTCUSDT-2018/prediction.csv",
+        "readings": "/home/zantgo/quant-rule-data/tmp/balance-price-program-2026-12-28/eval-bundles/BTCUSDT-2018/readings.csv"
+      },
+      {
+        "name": "BTCUSDT-2019",
+        "predictions": "/home/zantgo/quant-rule-data/tmp/balance-price-program-2026-12-28/eval-bundles/BTCUSDT-2019/prediction.csv",
+        "readings": "/home/zantgo/quant-rule-data/tmp/balance-price-program-2026-12-28/eval-bundles/BTCUSDT-2019/readings.csv"
+      },
+      {
+        "name": "BTCUSDT-2020",
+        "predictions": "/home/zantgo/quant-rule-data/tmp/balance-price-program-2026-12-28/eval-bundles/BTCUSDT-2020/prediction.csv",
+        "readings": "/home/zantgo/quant-rule-data/tmp/balance-price-program-2026-12-28/eval-bundles/BTCUSDT-2020/readings.csv"
+      },
+      {
+        "name": "EURUSD-2018",
+        "predictions": "/home/zantgo/quant-rule-data/tmp/balance-price-program-2026-12-28/eval-bundles/EURUSD-2018/prediction.csv",
+        "readings": "/home/zantgo/quant-rule-data/tmp/balance-price-program-2026-12-28/eval-bundles/EURUSD-2018/readings.csv"
+      },
+      {
+        "name": "EURUSD-2019",
+        "predictions": "/home/zantgo/quant-rule-data/tmp/balance-price-program-2026-12-28/eval-bundles/EURUSD-2019/prediction.csv",
+        "readings": "/home/zantgo/quant-rule-data/tmp/balance-price-program-2026-12-28/eval-bundles/EURUSD-2019/readings.csv"
+      }
+    ],
+    "corrected_alpha": 0.000055126791620727676,
+    "cost_bps": 0.0,
+    "criteria": {
+      "control_alpha": 0.000055126791620727676,
+      "min_clusters": 20,
+      "min_events": 200,
+      "min_instrument_events": 30,
+      "min_instruments": 2,
+      "min_lift": 0.02
+    },
+    "criteria_status": {
+      "back_lag": true,
+      "controls": false,
+      "lift": false,
+      "replication": true,
+      "sample": true
+    },
+    "family": "direction",
+    "grade": "C",
+    "horizon": 20,
+    "instrument": "pooled",
+    "limitations": [
+      "Prediction evaluation only; no execution, position sizing, or P&L.",
+      "Base rate is direction-matched and unconditional within the evaluated partition.",
+      "Overlapping outcomes are clustered by entry bar with a horizon gap.",
+      "The forward outcome is joined after the model run; it never enters the model.",
+      "Permutation draws were raised to the minimum resolution required by the corrected alpha."
+    ],
+    "metrics": {
+      "back_lag_lift": -0.003621883775584034,
+      "back_lag_n": 1928,
+      "back_lag_rate": 0.4870331950207469,
+      "base_rate": 0.4906550787963309,
+      "cluster_se": 0.008298069212771726,
+      "clusters": 447,
+      "coverage": 0.9053708439897699,
+      "folds": {
+        "2018": {
+          "base_rate": 0.4930950800672943,
+          "clusters": 171,
+          "hit_rate": 0.48642266824085006,
+          "lift": -0.006672411826444236,
+          "n": 847
+        },
+        "2019": {
+          "base_rate": 0.4890795332606578,
+          "clusters": 169,
+          "hit_rate": 0.4774774774774775,
+          "lift": -0.011602055783180298,
+          "n": 777
+        },
+        "2020": {
+          "base_rate": 0.48897011440579197,
+          "clusters": 107,
+          "hit_rate": 0.532,
+          "lift": 0.04302988559420806,
+          "n": 500
+        }
+      },
+      "gaps": 290,
+      "hit_rate": 0.493879472693032,
+      "hits": 1049,
+      "instruments": {
+        "BTCUSDT": {
+          "base_rate": 0.4904473390830828,
+          "clusters": 326,
+          "hit_rate": 0.4921875,
+          "lift": 0.0017401609169171994,
+          "n": 1664,
+          "positive": true
+        },
+        "EURUSD": {
+          "base_rate": 0.49140655462863275,
+          "clusters": 121,
+          "hit_rate": 0.5,
+          "lift": 0.008593445371367248,
+          "n": 460,
+          "positive": true
+        }
+      },
+      "lcb_method": "cluster",
+      "lift": 0.0032243938967010943,
+      "lift_lcb": -0.030239684542713995,
+      "n": 2124,
+      "predictions": 2346,
+      "purged": 0,
+      "random_at_resolution_boundary": false,
+      "random_exceedances": 8183,
+      "random_mean": 0.49091987808313076,
+      "random_min_attainable_p": 0.000055126791620727676,
+      "random_p": 0.4511576626240353,
+      "random_p95": 0.527306967984934,
+      "random_valid_draws": 18139,
+      "regime_folds": {},
+      "replication": 2,
+      "scope": "unconditional",
+      "shuffle_at_resolution_boundary": false,
+      "shuffle_exceedances": 9730,
+      "shuffle_mean": 0.4944583878272474,
+      "shuffle_min_attainable_p": 0.000055126791620727676,
+      "shuffle_p": 0.5364388092613009,
+      "shuffle_p95": 0.5089453860640302,
+      "shuffle_valid_draws": 18139
+    },
+    "outcome": "barrier",
+    "partition": "model_dev",
+    "primary_cells": 907,
+    "random_draws": 18139,
+    "random_draws_requested": 2000,
+    "schema": "quantrule.model-prediction/v1",
+    "seed": 0,
+    "shuffle_draws": 18139,
+    "shuffle_draws_requested": 2000,
+    "spec_id": "BP-02-reclaim",
+    "split_end": "2020-12-31",
+    "split_start": "2018-01-01",
+    "state_gate": null,
+    "state_increment": null,
+    "stop_atr": 1.0,
+    "target_atr": 1.0,
+    "timeframe_secs": 3600,
+    "unconditional_metrics": null,
+    "verdict": "fail",
+    "z": 4.032754798900671
+  },
+  "schema": "quantrule.model-claim/v1",
+  "seed": 0,
+  "state_increment": null,
+  "state_lift": 0.0032243938967010943,
+  "state_lift_lcb": -0.030239684542713995,
+  "stop_atr": 1.0,
+  "target_atr": 1.0,
+  "target_claim": null,
+  "unconditional_lift": null,
+  "verdict": "fail"
+}

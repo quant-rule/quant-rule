@@ -95,7 +95,7 @@
 | 85 | `opening_range_extension` | 85 | — | 0/0/1 | ✅ | per_row_extended_indicators::opening_range_extension_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 86 | `calendar_seasonality_baseline` | 86 | — | 0/0/0 | ✅ | per_row_extended_indicators::calendar_seasonality_baseline_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 87 | `anchored_price_activity` | 87 | 11 Liquidation pressure | 0/0/0 | ✅ | elpm_activity_golden::anchored_price_activity_row_contract | not_applicable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
-| 88 | `balance_price` | 88 | 2 Volume by price | 0/0/0 | ✅ | per_row_extended_indicators::balance_price_row_contract | not_applicable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 88 | `balance_price` | 88 | 2 Volume by price | 1/0/0 | ✅ | per_row_extended_indicators::balance_price_row_contract | not_applicable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 
 ## Area totals
 
@@ -103,7 +103,7 @@
 |---|---:|---:|---:|---:|---:|
 | Base | 10 | 0 | 4 | 15 | 19 |
 | 1 Volume-weighted price | 1 | 3 | 4 | 3 | 10 |
-| 2 Volume by price | 2 | 5 | 2 | 4 | 11 |
+| 2 Volume by price | 2 | 6 | 2 | 4 | 12 |
 | 3 Participation | 4 | 1 | 4 | 8 | 13 |
 | 4 Volume-price flow | 4 | 0 | 14 | 7 | 21 |
 | 5 Volatility structure | 6 | 1 | 2 | 9 | 12 |
@@ -113,4 +113,4 @@
 | 9 Cross-asset | 5 | 0 | 6 | 5 | 11 |
 | 10 Calendar and session | 5 | 2 | 0 | 10 | 12 |
 | 11 Liquidation pressure | 1 | 0 | 0 | 0 | 0 |
-| **Total** | **88** | **27** | **36** | **111** | **174** |
+| **Total** | **88** | **28** | **36** | **111** | **175** |

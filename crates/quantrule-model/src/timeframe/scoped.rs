@@ -353,7 +353,8 @@ pub(super) fn compute(
                 .with_structure_scale(config.structure_scale)
                 .with_high_activity_response_bars(config.extended().high_activity_response_bars)
                 .with_measured_move_test_atr(config.extended().measured_move_test_atr)
-                .with_absorption_level_atr(config.extended().absorption_level_atr),
+                .with_absorption_level_atr(config.extended().absorption_level_atr)
+                .with_balance_price_test_atr(config.extended().balance_price_test_atr),
             scope,
         )
     } else {

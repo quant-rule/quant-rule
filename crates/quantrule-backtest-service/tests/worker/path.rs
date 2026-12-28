@@ -571,10 +571,10 @@ async fn a_queued_run_matches_the_coupled_baseline() {
     // The coupled `backtest run` digest for the 250-minute fixture. It is the
     // regression oracle: a stage rule, a reading, or an artifact change fails
     // this line before it can reach a run. Updated deliberately on 2026-12-28
-    // for the diagnostic `balance_price` reading and registry 2026-12-28.1.
+    // for the balance_price derived-construct edition and registry 2026-12-29.1.
     assert_eq!(
         fixture.baseline_digest.to_string(),
-        "sha256:2b202fa42531126cf0c310ec75c4fcc8d2ca0f5fc46c7c068476e9d97a660c9b"
+        "sha256:d8bd4c0cb1b910c6cc7a0f59dcb09c4fb89f4a681736514d70f76ac12079f169"
     );
     assert_eq!(
         process(fixture.run_id.clone(), None, &fixture.services)

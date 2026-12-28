@@ -860,6 +860,8 @@ fn extended_is_valid(config: crate::readings::ExtendedConfig) -> bool {
         && config.profile_window > 0
         && config.profile_bins > 0
         && (0.0..=1.0).contains(&config.profile_value_area)
+        && config.balance_price_migration_bars > 0
+        && (0.0..=2.0).contains(&config.balance_price_test_atr)
         && config.rvol_fast > 0
         && config.rvol_slow > 0
         && config.volume_oscillator > 0

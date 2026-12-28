@@ -13,6 +13,13 @@ pub(super) struct ProfileSeries {
     pub(super) concentration: Vec<Option<f64>>,
     pub(super) poc_migration: Vec<Option<f64>>,
     pub(super) balance_price: Vec<Option<f64>>,
+    pub(super) balance_price_displacement_atr: Vec<Option<f64>>,
+    pub(super) balance_price_reclaim_signal: Vec<Option<f64>>,
+    pub(super) balance_price_migration_atr: Vec<Option<f64>>,
+    pub(super) balance_price_compression_atr: Vec<Option<f64>>,
+    pub(super) abs_balance_price_displacement_atr: Vec<Option<f64>>,
+    pub(super) balance_price_upper_stretch_atr: Vec<Option<f64>>,
+    pub(super) balance_price_poc_relation: Vec<Option<f64>>,
 }
 
 impl ProfileSeries {
@@ -28,6 +35,13 @@ impl ProfileSeries {
             concentration: null(),
             poc_migration: null(),
             balance_price: null(),
+            balance_price_displacement_atr: null(),
+            balance_price_reclaim_signal: null(),
+            balance_price_migration_atr: null(),
+            balance_price_compression_atr: null(),
+            abs_balance_price_displacement_atr: null(),
+            balance_price_upper_stretch_atr: null(),
+            balance_price_poc_relation: null(),
         }
     }
 
@@ -47,6 +61,13 @@ impl ProfileSeries {
             concentration: vec![None; len],
             poc_migration: vec![None; len],
             balance_price: vec![None; len],
+            balance_price_displacement_atr: vec![None; len],
+            balance_price_reclaim_signal: vec![None; len],
+            balance_price_migration_atr: vec![None; len],
+            balance_price_compression_atr: vec![None; len],
+            abs_balance_price_displacement_atr: vec![None; len],
+            balance_price_upper_stretch_atr: vec![None; len],
+            balance_price_poc_relation: vec![None; len],
         };
         let window = config.profile_window;
         let bins = config.profile_bins;
@@ -100,7 +121,21 @@ impl ProfileSeries {
                     break;
                 }
             }
-            series.balance_price[bar] = Some(low + (balance_index as f64 + 0.5) * width);
+            let balance_price = low + (balance_index as f64 + 0.5) * width;
+            series.balance_price[bar] = Some(balance_price);
+            series.balance_price_poc_relation[bar] = Some(crate::kernel::sign(poc - balance_price));
+            if bar > 0
+                && let (Some(previous_balance), Some(previous_candle)) =
+                    (series.balance_price[bar - 1], candles.get(bar - 1))
+            {
+                let previous_close = previous_candle.close();
+                if previous_close <= previous_balance && candles[bar].close() > balance_price {
+                    series.balance_price_reclaim_signal[bar] = Some(1.0);
+                } else if previous_close >= previous_balance && candles[bar].close() < balance_price
+                {
+                    series.balance_price_reclaim_signal[bar] = Some(-1.0);
+                }
+            }
             let (lower, upper) = value_area(&buckets, poc_index, total * config.profile_value_area);
             let vah = low + (upper as f64 + 1.0) * width;
             let val = low + lower as f64 * width;
@@ -117,7 +152,20 @@ impl ProfileSeries {
                 series.poc_migration[bar] = Some(poc - previous);
             }
             if let Some(atr) = readings.atr14.get(bar).filter(|atr| *atr > 0.0) {
+                let displacement = (candles[bar].close() - balance_price) / atr;
                 series.poc_distance_atr[bar] = Some((candles[bar].close() - poc) / atr);
+                series.balance_price_displacement_atr[bar] = Some(displacement);
+                series.abs_balance_price_displacement_atr[bar] = Some(displacement.abs());
+                series.balance_price_upper_stretch_atr[bar] = Some(displacement.max(0.0));
+                let migration_bars = config.balance_price_migration_bars;
+                if migration_bars > 0
+                    && bar >= migration_bars
+                    && let Some(previous) = series.balance_price[bar - migration_bars]
+                {
+                    let migration = (balance_price - previous) / atr;
+                    series.balance_price_migration_atr[bar] = Some(migration);
+                    series.balance_price_compression_atr[bar] = Some(-migration.abs());
+                }
             }
             if vah > val {
                 series.va_position[bar] = Some((candles[bar].close() - val) / (vah - val));
