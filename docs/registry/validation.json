@@ -21203,6 +21203,94 @@
           "note": "Registered with the range-aware volume-profile and multi-leg Fibonacci model change; no predictive evidence yet."
         }
       ]
+    },
+    {
+      "claim_id": "CLM-0463",
+      "subject": "volume_profile",
+      "kind": "indicator",
+      "definition": {
+        "baseline": "target_claim",
+        "claim_type": "context",
+        "construct_status": "covered",
+        "construct_tests": [
+          "volume_profile_fibonacci_contract::volume_profile_hvn_lvn_include_a_qualifying_poc",
+          "volume_profile_fibonacci_remediation::profile_poc_equal_bin_tie_chooses_lowest_bin",
+          "volume_profile_fibonacci_remediation::value_area_tie_expands_lower_side",
+          "profile_session_golden::multi_session_volume_profile_matches_the_golden_fixture"
+        ],
+        "data_partitions": [],
+        "horizon_bars": 20,
+        "metric": "lift_delta",
+        "min_effect": 0.01,
+        "model_version": "model:price-core@2026-12-31",
+        "preregistration": null,
+        "primary_outcome": "participation",
+        "source_version": "docs/registry/indicators.json@2026-12-30.1",
+        "state_column": "composite_poc_distance_atr",
+        "state_min": 1.0,
+        "target_claim": "CLM-0163",
+        "timeframes": [],
+        "units": null,
+        "validation_results": []
+      },
+      "definition_sha256": "8b4d6dbdbb29afc7940ef05ca33f6c6f0dae5369b136ae124e93e6256ec2bec1",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-28",
+          "event": "registered",
+          "actor": "quant-developer",
+          "definition_sha256": "8b4d6dbdbb29afc7940ef05ca33f6c6f0dae5369b136ae124e93e6256ec2bec1",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the volume-profile and Fibonacci remediation; no predictive evidence yet."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0464",
+      "subject": "fibonacci",
+      "kind": "indicator",
+      "definition": {
+        "construct_status": "covered",
+        "primary_outcome": "path_directional",
+        "source_version": "docs/registry/indicators.json@2026-12-30.1",
+        "model_version": "model:price-core@2026-12-31",
+        "units": null,
+        "timeframes": [],
+        "preregistration": null,
+        "data_partitions": [],
+        "validation_results": [],
+        "claim_type": "direction",
+        "metric": "barrier_net",
+        "horizon_bars": 20,
+        "target_atr": 1.0,
+        "stop_atr": 1.0,
+        "baseline": "matched_barrier",
+        "source_column": "fib_direction",
+        "construct_tests": [
+          "volume_profile_fibonacci_contract::fibonacci_levels_confluence_and_invalidation_follow_the_contract",
+          "volume_profile_fibonacci_contract::fibonacci_missing_atr_suppresses_atr_outputs_and_events_but_not_invalidation",
+          "readings::extended::fibonacci::tests::retracement_and_extension_formulas_match_up_and_down_legs",
+          "readings::extended::fibonacci::tests::confluence_is_single_linkage_with_exact_tolerance_mean_and_minimum_two"
+        ],
+        "notes": "Reported confirmed primary leg direction predicts the forward barrier-net direction in the same direction more often than a matched barrier base; construct claim only with pending evidence."
+      },
+      "definition_sha256": "b872abfd7e40e1cb8ef2d3bd53198ff487d85d56d88d21317c7063a85ce4c5ff",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-28",
+          "event": "registered",
+          "actor": "quant-developer",
+          "definition_sha256": "b872abfd7e40e1cb8ef2d3bd53198ff487d85d56d88d21317c7063a85ce4c5ff",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the volume-profile and Fibonacci remediation; no predictive evidence yet."
+        }
+      ]
     }
   ]
 }

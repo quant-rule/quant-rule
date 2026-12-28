@@ -37,10 +37,11 @@ use tower::ServiceExt;
 /// derived-construct edition advances the identity to
 /// `model:price-core@2026-12-29` / registry `2026-12-29.1` and changes the
 /// extended reading surface; the 2026-12-30 range-aware profile and multi-leg
-/// Fibonacci edition and registry `2026-12-29.2` move the oracle again; the
+/// Fibonacci edition and registry `2026-12-29.2` moved the oracle; the
+/// 2026-12-31 remediation edition and registry `2026-12-30.1` move it again; the
 /// earlier `1.6.0`–`2.0.4` oracle hashes are recorded in Git history.
 const BASELINE_SHA256: &str =
-    "sha256:b96410427b76fb3e7c0916c3a7cacf7bcf95e7e444d16961c553b9d4e0e3d990";
+    "sha256:523381b6534ed37baa4e187b40c35070c6e089edc23f4dde0859fdf58fabeafe";
 const BASELINE_BYTES: u64 = 67_624;
 
 async fn compute(
@@ -81,13 +82,13 @@ async fn the_full_ladder_is_stored_and_reused() {
         ]
     );
     assert_eq!(object.data_version, seed.data_version);
-    assert_eq!(object.model_version, "model:price-core@2026-12-30");
+    assert_eq!(object.model_version, "model:price-core@2026-12-31");
     assert_eq!(
         object.object_key,
         format!(
             "model/c39ffbe3a18015ef81c33173615167b1ca7d8aeddf31df589f670868ac496d71/\
              ec654fac9599f62e79e2706abef23dfb7c07c08185aa86db4d8695f0b718d1b3/\
-             2026-12-29.2/{}/no-image/1m-5m-15m-1h.json",
+             2026-12-30.1/{}/no-image/1m-5m-15m-1h.json",
             env!("CARGO_PKG_VERSION")
         )
     );

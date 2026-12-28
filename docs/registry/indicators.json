@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2026-12-29.2",
+  "version": "2026-12-30.1",
   "indicators": [
     {
       "id": "ema",
@@ -529,7 +529,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "3"
+      "implementation_revision": "4"
     },
     {
       "id": "volume_climax",
@@ -1873,7 +1873,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "horizontal_band",
@@ -6396,7 +6396,7 @@
       "indicator": "fibonacci",
       "role": "signal",
       "claim": "A test of a Fibonacci retracement level of the last confirmed major swing leg is followed by a reaction in the leg direction more often than the base rate.",
-      "formula": "H>=level-test_atr*ATR and L<=level+test_atr*ATR for each active primary retracement ratio on entering the band; one event per band entry",
+      "formula": "H>=level-test_atr*ATR and L<=level+test_atr*ATR for each active primary retracement ratio on entering the band within one confirmed leg; one event per band entry; re-arms after leaving or on a new leg identity",
       "parameters": [
         "model.fibonacci.test_atr"
       ],
@@ -6410,7 +6410,7 @@
       "sources": [
         56
       ],
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "level.band_test",
@@ -7181,7 +7181,7 @@
       "indicator": "volume_profile",
       "role": "context",
       "claim": "A close within the test band of the developing session POC marks a session POC test.",
-      "formula": "abs(C - session_profile_poc) <= test_atr*ATR on entering the band",
+      "formula": "abs(C - session_profile_poc) <= test_atr*ATR on entering the band within the current developing session; the previous bar must belong to the same session for re-arm",
       "parameters": [
         "model.profile.test_atr"
       ],
@@ -7192,7 +7192,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.profile_session_va_break",
@@ -7203,7 +7203,7 @@
       "indicator": "volume_profile",
       "role": "context",
       "claim": "A close beyond the developing session value area after an inside close marks a session value-area break.",
-      "formula": "C > session_profile_vah or C < session_profile_val after a close inside the session value area",
+      "formula": "C > session_profile_vah or C < session_profile_val after a close inside the session value area, with both bars in the same developing session",
       "parameters": [],
       "tests": [
         "event",
@@ -7212,7 +7212,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.profile_session_va_acceptance",
@@ -7223,7 +7223,7 @@
       "indicator": "volume_profile",
       "role": "signal",
       "claim": "A session value-area breakout accepted by two consecutive closes continues in the breakout direction more often than a matched barrier base.",
-      "formula": "two consecutive closes beyond the same session VAH/VAL boundary after a close inside the session value area; available on the second close",
+      "formula": "two consecutive closes beyond the same side (above VAH or below VAL) of each bar's developing session value area within one developing session; available on the second close",
       "parameters": [
         "model.profile.acceptance_bars"
       ],
@@ -7234,7 +7234,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.profile_naked_poc_test",
@@ -7268,7 +7268,7 @@
       "indicator": "fibonacci",
       "role": "context",
       "claim": "A bar range entering an active Fibonacci extension level marks an extension test.",
-      "formula": "H >= extension - test_atr*ATR and L <= extension + test_atr*ATR for each extension ratio; one event per band entry",
+      "formula": "H >= extension - test_atr*ATR and L <= extension + test_atr*ATR for each extension ratio on entering the band within one confirmed leg; one event per band entry; re-arms after leaving or on a new leg identity",
       "parameters": [
         "model.fibonacci.extensions",
         "model.fibonacci.test_atr"
@@ -7280,7 +7280,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.fib_reaction",
@@ -7291,7 +7291,7 @@
       "indicator": "fibonacci",
       "role": "signal",
       "claim": "A tested Fibonacci retracement level followed by a close back in the leg direction within the reaction window is followed by continuation in the leg direction more often than a matched barrier base.",
-      "formula": "after a retracement test, close beyond the tested level in leg direction by reaction_atr*ATR within reaction_bars bars; occurred at the test bar and available at confirmation",
+      "formula": "after a retracement test, close beyond the tested level in leg direction by reaction_atr*ATR within reaction_bars bars; occurred at the test bar and available at confirmation; one episode per tested leg and ratio; cancelled on leg invalidation or supersession",
       "parameters": [
         "model.fibonacci.reaction_bars",
         "model.fibonacci.reaction_atr",
@@ -7304,7 +7304,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.fib_break",
@@ -7315,7 +7315,7 @@
       "indicator": "fibonacci",
       "role": "context",
       "claim": "A close beyond a tested retracement level against the leg direction marks a Fibonacci level break.",
-      "formula": "after a retracement test, close beyond the tested level against the leg direction by break_atr*ATR; one event per test episode",
+      "formula": "after a retracement test, close beyond the tested level against the leg direction by break_atr*ATR; one event per test episode within one confirmed leg; cancelled on leg invalidation or supersession",
       "parameters": [
         "model.fibonacci.break_atr"
       ],
@@ -7326,7 +7326,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.fib_invalidation",
@@ -7337,7 +7337,7 @@
       "indicator": "fibonacci",
       "role": "context",
       "claim": "A close beyond the leg origin invalidates the active Fibonacci leg.",
-      "formula": "up leg: close < leg_low; down leg: close > leg_high; one event per leg",
+      "formula": "up leg: close < leg_low; down leg: close > leg_high; one event per confirmed leg identity",
       "parameters": [],
       "tests": [
         "event",
@@ -7346,7 +7346,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.fib_confluence_test",
@@ -7357,7 +7357,7 @@
       "indicator": "fibonacci",
       "role": "context",
       "claim": "A bar range entering a confluence cluster of at least two Fibonacci levels marks a confluence test.",
-      "formula": "bar range intersects the nearest confluence cluster within test_atr*ATR on entering the band; one event per band entry",
+      "formula": "bar range intersects the nearest confluence cluster within test_atr*ATR on entering the band within one confirmed leg; one event per band entry; re-arms after leaving or on a new leg identity",
       "parameters": [
         "model.fibonacci.confluence_atr",
         "model.fibonacci.test_atr"
@@ -7369,7 +7369,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     }
   ],
   "parameters": [

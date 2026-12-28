@@ -1,18 +1,22 @@
 # Current-Architecture History Index
 
-- Date: 2026-12-29 (UTC); recorded 2026-12-28 UTC
+- Date: 2026-12-28 (UTC)
 - Status: Current boundary after the identity and model-family reset
 - Purpose: record the reset and point to Git history for retired artifacts
 
 ## 1. Current surface
 
-The working product keeps one current model: `model:price-core@2026-12-30`. Its
-registry is version `2026-12-29.2` and the contract is
-[`docs/model/2026-12-30/price-core.md`](../model/2026-12-30/price-core.md).
-Version `2026-12-29.2` adds range-aware volume-profile scopes and multi-leg
-Fibonacci measurements with 12 new events, 12 fixed parameters, and claims
-`CLM-0451`..`CLM-0462` (88 indicators, 187 active events, 462 claims, 166
-parameters); `model:price-core@2026-12-29` and registry `2026-12-29.1` remain
+The working product keeps one current model: `model:price-core@2026-12-31`. Its
+registry is version `2026-12-30.1` and the contract is
+[`docs/model/2026-12-31/price-core.md`](../model/2026-12-31/price-core.md).
+Version `2026-12-30.1` corrects Fibonacci leg-identity event state and
+session-boundary profile event semantics and adds indicator claims
+`CLM-0463`..`CLM-0464` (88 indicators, 187 active events, 464 claims, 166
+parameters); `model:price-core@2026-12-30` / registry `2026-12-29.2` added
+range-aware volume-profile scopes and multi-leg Fibonacci measurements with 12
+new events, 12 fixed parameters, and claims `CLM-0451`..`CLM-0462` (88
+indicators, 187 active events, 462 claims, 166 parameters) and remains
+historical; `model:price-core@2026-12-29` and registry `2026-12-29.1` remain
 historical. Version `2026-12-29.1` added the seven derived diagnostic `balance_price`
 readings, the diagnostic `level.balance_price_test` event, two fixed
 parameters, and claim `CLM-0450` (88 indicators, 175 active events, 450 claims,

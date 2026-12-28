@@ -525,39 +525,121 @@ pub fn row_event_tests(ident: &str) -> Option<&'static [&'static str]> {
         }
         "signal.profile_va_acceptance" => Some(&[
             "events::extended::tests::profile_fib_extended::profile_va_acceptance_row_contract",
+            "events::extended::tests::profile_fib_extended::profile_acceptance_events_require_two_consecutive_closes",
+            "events::extended::tests::profile_fib_extended::profile_acceptance_requires_an_available_inside_close",
+            "event_validation::appending_bars_does_not_change_past_events",
+            "event_validation::repeated_model_runs_publish_the_same_events",
+            "event_validation::every_batch_respects_availability_and_order",
+            "event_validation::one_occurrence_is_recorded_once",
+            "event_validation::extended_and_session_events_match_their_fixtures",
         ]),
-        "level.profile_hvn_test" => {
-            Some(&["events::extended::tests::profile_fib_extended::profile_hvn_test_row_contract"])
-        }
-        "level.profile_lvn_test" => {
-            Some(&["events::extended::tests::profile_fib_extended::profile_lvn_test_row_contract"])
-        }
+        "level.profile_hvn_test" => Some(&[
+            "events::extended::tests::profile_fib_extended::profile_hvn_test_row_contract",
+            "events::extended::tests::profile_fib_extended::profile_node_and_session_tests_rearm_only_after_leaving",
+            "event_validation::appending_bars_does_not_change_past_events",
+            "event_validation::repeated_model_runs_publish_the_same_events",
+            "event_validation::every_batch_respects_availability_and_order",
+            "event_validation::one_occurrence_is_recorded_once",
+            "event_validation::extended_and_session_events_match_their_fixtures",
+        ]),
+        "level.profile_lvn_test" => Some(&[
+            "events::extended::tests::profile_fib_extended::profile_lvn_test_row_contract",
+            "events::extended::tests::profile_fib_extended::profile_node_and_session_tests_rearm_only_after_leaving",
+            "event_validation::appending_bars_does_not_change_past_events",
+            "event_validation::repeated_model_runs_publish_the_same_events",
+            "event_validation::every_batch_respects_availability_and_order",
+            "event_validation::one_occurrence_is_recorded_once",
+            "event_validation::extended_and_session_events_match_their_fixtures",
+        ]),
         "level.profile_session_poc_test" => Some(&[
             "events::extended::tests::profile_fib_extended::profile_session_poc_test_row_contract",
+            "events::extended::tests::profile_fib_extended::profile_node_and_session_tests_rearm_only_after_leaving",
+            "events::extended::tests::profile_fib_extended::profile_session_poc_test_rearms_at_new_session",
+            "event_validation::appending_bars_does_not_change_past_events",
+            "event_validation::repeated_model_runs_publish_the_same_events",
+            "event_validation::every_batch_respects_availability_and_order",
+            "event_validation::one_occurrence_is_recorded_once",
+            "event_validation::extended_and_session_events_match_their_fixtures",
         ]),
         "level.profile_session_va_break" => Some(&[
             "events::extended::tests::profile_fib_extended::profile_session_va_break_row_contract",
+            "events::extended::tests::profile_fib_extended::profile_session_va_break_does_not_cross_session_boundary",
+            "events::extended::tests::profile_fib_extended::profile_session_va_break_requires_inside_prior_close",
+            "event_validation::appending_bars_does_not_change_past_events",
+            "event_validation::repeated_model_runs_publish_the_same_events",
+            "event_validation::every_batch_respects_availability_and_order",
+            "event_validation::one_occurrence_is_recorded_once",
+            "event_validation::extended_and_session_events_match_their_fixtures",
         ]),
         "signal.profile_session_va_acceptance" => Some(&[
             "events::extended::tests::profile_fib_extended::profile_session_va_acceptance_row_contract",
+            "events::extended::tests::profile_fib_extended::profile_session_va_acceptance_has_no_inside_close_requirement",
+            "events::extended::tests::profile_fib_extended::profile_session_va_acceptance_does_not_span_sessions",
+            "event_validation::appending_bars_does_not_change_past_events",
+            "event_validation::repeated_model_runs_publish_the_same_events",
+            "event_validation::every_batch_respects_availability_and_order",
+            "event_validation::one_occurrence_is_recorded_once",
+            "event_validation::extended_and_session_events_match_their_fixtures",
         ]),
         "level.profile_naked_poc_test" => Some(&[
             "events::extended::tests::profile_fib_extended::profile_naked_poc_test_row_contract",
+            "volume_profile_fibonacci_remediation::naked_poc_exact_tolerance_boundary_touches_once",
+            "volume_profile_fibonacci_remediation::naked_poc_gap_through_without_range_intersection_does_not_touch",
+            "volume_profile_fibonacci_remediation::multiple_naked_pocs_touched_same_bar_emit_deterministically",
+            "event_validation::appending_bars_does_not_change_past_events",
+            "event_validation::repeated_model_runs_publish_the_same_events",
+            "event_validation::one_occurrence_is_recorded_once",
+            "event_validation::extended_and_session_events_match_their_fixtures",
         ]),
         "level.fib_extension_test" => Some(&[
             "events::extended::tests::profile_fib_extended::fib_extension_test_row_contract",
+            "events::extended::tests::profile_fib_extended::fib_extension_confluence_and_invalidation_events_construct",
+            "events::extended::tests::profile_fib_extended::fibonacci_leg_supersession_resets_open_episodes_and_rearms",
+            "event_validation::appending_bars_does_not_change_past_events",
+            "event_validation::repeated_model_runs_publish_the_same_events",
+            "event_validation::one_occurrence_is_recorded_once",
+            "event_validation::extended_and_session_events_match_their_fixtures",
         ]),
-        "signal.fib_reaction" => {
-            Some(&["events::extended::tests::profile_fib_extended::fib_reaction_row_contract"])
-        }
-        "level.fib_break" => {
-            Some(&["events::extended::tests::profile_fib_extended::fib_break_row_contract"])
-        }
-        "level.fib_invalidation" => {
-            Some(&["events::extended::tests::profile_fib_extended::fib_invalidation_row_contract"])
-        }
+        "signal.fib_reaction" => Some(&[
+            "events::extended::tests::profile_fib_extended::fib_reaction_row_contract",
+            "events::extended::tests::profile_fib_extended::fib_reaction_and_break_events_construct_with_confirmation_bar",
+            "events::extended::tests::profile_fib_extended::fibonacci_reaction_is_available_on_the_last_window_bar",
+            "events::extended::tests::profile_fib_extended::fibonacci_invalidation_cancels_open_reaction_episodes",
+            "events::extended::tests::profile_fib_extended::fibonacci_leg_supersession_resets_open_episodes_and_rearms",
+            "events::extended::tests::profile_fib_extended::fibonacci_reaction_is_not_emitted_after_the_window",
+            "event_validation::appending_bars_does_not_change_past_events",
+            "event_validation::repeated_model_runs_publish_the_same_events",
+            "event_validation::one_occurrence_is_recorded_once",
+            "event_validation::extended_and_session_events_match_their_fixtures",
+        ]),
+        "level.fib_break" => Some(&[
+            "events::extended::tests::profile_fib_extended::fib_break_row_contract",
+            "events::extended::tests::profile_fib_extended::fib_reaction_and_break_events_construct_with_confirmation_bar",
+            "events::extended::tests::profile_fib_extended::fibonacci_break_is_suppressed_after_invalidation",
+            "events::extended::tests::profile_fib_extended::fibonacci_leg_supersession_resets_open_episodes_and_rearms",
+            "event_validation::appending_bars_does_not_change_past_events",
+            "event_validation::repeated_model_runs_publish_the_same_events",
+            "event_validation::one_occurrence_is_recorded_once",
+            "event_validation::extended_and_session_events_match_their_fixtures",
+        ]),
+        "level.fib_invalidation" => Some(&[
+            "events::extended::tests::profile_fib_extended::fib_invalidation_row_contract",
+            "events::extended::tests::profile_fib_extended::fibonacci_invalidation_is_recorded_once_per_leg_identity",
+            "events::extended::tests::profile_fib_extended::fibonacci_invalidation_then_new_leg_emits_once_per_leg",
+            "events::extended::tests::profile_fib_extended::fibonacci_supersession_is_not_an_invalidation_event",
+            "event_validation::appending_bars_does_not_change_past_events",
+            "event_validation::repeated_model_runs_publish_the_same_events",
+            "event_validation::one_occurrence_is_recorded_once",
+            "event_validation::extended_and_session_events_match_their_fixtures",
+        ]),
         "level.fib_confluence_test" => Some(&[
             "events::extended::tests::profile_fib_extended::fib_confluence_test_row_contract",
+            "events::extended::tests::profile_fib_extended::fibonacci_confluence_test_is_neutral_and_rearms_after_leaving",
+            "readings::extended::fibonacci::tests::confluence_is_single_linkage_with_exact_tolerance_mean_and_minimum_two",
+            "event_validation::appending_bars_does_not_change_past_events",
+            "event_validation::repeated_model_runs_publish_the_same_events",
+            "event_validation::one_occurrence_is_recorded_once",
+            "event_validation::extended_and_session_events_match_their_fixtures",
         ]),
         _ => None,
     }
@@ -773,12 +855,18 @@ pub fn indicator_formula_extra(ident: &str) -> Option<&'static [&'static str]> {
             "readings::extended::fibonacci::tests::confluence_is_single_linkage_with_exact_tolerance_mean_and_minimum_two",
             "profile_fibonacci_extended::fibonacci_publishes_extensions_secondary_leg_and_confluence",
             "volume_profile_fibonacci_contract::fibonacci_levels_confluence_and_invalidation_follow_the_contract",
+            "volume_profile_fibonacci_remediation::session_and_fibonacci_events_are_causal_and_deterministic",
         ]),
         "volume_profile" => Some(&[
             "profile_fibonacci_extended::volume_profile_spreads_volume_across_the_bar_range",
             "profile_fibonacci_extended::session_composite_and_naked_poc_readings_develop_and_bound",
             "volume_profile_fibonacci_contract::volume_profile_hvn_lvn_include_a_qualifying_poc",
             "profile_session_golden::multi_session_volume_profile_matches_the_golden_fixture",
+            "volume_profile_fibonacci_remediation::profile_poc_equal_bin_tie_chooses_lowest_bin",
+            "volume_profile_fibonacci_remediation::value_area_tie_expands_lower_side",
+            "volume_profile_fibonacci_remediation::partial_session_starts_from_first_observed_session_bar",
+            "volume_profile_fibonacci_remediation::insufficient_composite_sessions_publish_null_until_third_session",
+            "volume_profile_fibonacci_remediation::naked_poc_retention_evicts_oldest_completed_session",
         ]),
         "horizontal_band" => Some(&[
             "readings::extended::tests::horizontal_band_selects_the_largest_nearest_cluster",
@@ -797,10 +885,20 @@ pub fn indicator_edge_extra(ident: &str) -> Option<&'static [&'static str]> {
             "readings::extended::tests::fibonacci_nulls_a_zero_span_leg",
             "volume_profile_fibonacci_contract::fibonacci_missing_atr_suppresses_atr_outputs_and_events_but_not_invalidation",
             "volume_profile_fibonacci_contract::fibonacci_short_series_and_missing_pivots_publish_no_levels",
+            "events::extended::tests::profile_fib_extended::fibonacci_leg_supersession_resets_open_episodes_and_rearms",
+            "events::extended::tests::profile_fib_extended::fibonacci_supersession_is_not_an_invalidation_event",
+            "events::extended::tests::profile_fib_extended::fibonacci_invalidation_then_new_leg_emits_once_per_leg",
         ]),
         "volume_profile" => Some(&[
             "volume_profile_fibonacci_contract::volume_profile_edge_cases_are_null_or_deterministic",
             "volume_profile_fibonacci_contract::profile_handles_continuous_24h_bars_and_out_of_session_boundaries",
+            "volume_profile_fibonacci_remediation::profile_poc_equal_bin_tie_chooses_lowest_bin",
+            "volume_profile_fibonacci_remediation::value_area_tie_expands_lower_side",
+            "volume_profile_fibonacci_remediation::naked_poc_exact_tolerance_boundary_touches_once",
+            "volume_profile_fibonacci_remediation::naked_poc_gap_through_without_range_intersection_does_not_touch",
+            "volume_profile_fibonacci_remediation::multiple_naked_pocs_touched_same_bar_emit_deterministically",
+            "volume_profile_fibonacci_remediation::partial_session_starts_from_first_observed_session_bar",
+            "volume_profile_fibonacci_remediation::naked_poc_retention_evicts_oldest_completed_session",
         ]),
         "horizontal_band" => Some(&[
             "readings::extended::tests::horizontal_band_is_null_without_two_levels_or_atr",

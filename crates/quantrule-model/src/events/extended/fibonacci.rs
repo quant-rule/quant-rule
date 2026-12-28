@@ -20,6 +20,7 @@ struct OpenTest {
     level: f64,
     test_bar: usize,
     direction: i8,
+    leg_id: u64,
 }
 
 pub(super) fn fibonacci_events(
@@ -32,20 +33,22 @@ pub(super) fn fibonacci_events(
     let timeframe = config.timeframe_secs();
     let tolerance_factor = config.fib_test_atr();
     let mut open: Vec<OpenTest> = Vec::new();
-    let mut previous_key: Option<(u64, u64, i64)> = None;
     let mut previous_state: Option<f64> = None;
     let mut last_direction: Option<i8> = None;
     let mut last_emitted_leg: Option<u64> = None;
+    let mut previous_leg_id: Option<u64> = None;
+    let mut previous_active = false;
     for bar in 0..candles.len() {
         let candle = candles[bar];
         let close = candle.close();
         let state = extended.fib_leg_state.get(bar);
+        let current_leg_id = extended.fib_leg_ids.get(bar).copied().flatten();
         let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
         if let Some(direction) = extended.fib_direction.get(bar) {
             last_direction = Some(if direction > 0.0 { 1 } else { -1 });
         }
         if state == Some(2.0) {
-            let leg_id = extended.fib_leg_ids.get(bar).copied().flatten();
+            let leg_id = current_leg_id;
             let should_emit = match leg_id {
                 Some(id) => last_emitted_leg != Some(id),
                 None => previous_state != Some(2.0),
@@ -82,33 +85,38 @@ pub(super) fn fibonacci_events(
                 }
             }
             open.clear();
+            previous_state = state;
+            previous_leg_id = current_leg_id;
+            previous_active = false;
+            continue;
         }
-        let key = match (
-            extended.fib_low.get(bar),
-            extended.fib_high.get(bar),
-            extended.fib_direction.get(bar),
-        ) {
-            (Some(low), Some(high), Some(direction)) => Some((
-                low.to_bits(),
-                high.to_bits(),
-                if direction > 0.0 { 1 } else { -1 },
-            )),
-            _ => None,
-        };
-        let leg_changed = key != previous_key;
-        if leg_changed {
+
+        let active = state == Some(1.0) && current_leg_id.is_some();
+        if !active {
+            open.clear();
+        } else if !previous_active || previous_leg_id != current_leg_id {
+            // A new confirmed leg is a new episode boundary even when its
+            // low, high, and direction equal the superseded leg.
             open.clear();
         }
-        previous_key = key.or(previous_key);
+        if let Some(leg_id) = current_leg_id {
+            open.retain(|test| test.leg_id == leg_id);
+        } else {
+            open.clear();
+        }
+        let previous_same_leg =
+            active && previous_active && previous_leg_id == current_leg_id && bar > 0;
         previous_state = state;
+        previous_leg_id = current_leg_id;
+        previous_active = active;
 
-        let active = state == Some(1.0) && key.is_some();
         let Some(atr) = atr else {
             continue;
         };
         let tolerance = tolerance_factor * atr;
 
         if active {
+            let leg_id = current_leg_id.unwrap_or_default();
             let direction = extended
                 .fib_direction
                 .get(bar)
@@ -122,30 +130,30 @@ pub(super) fn fibonacci_events(
                 extended.fib_786.get(bar),
             ];
             let previous_levels = [
-                if leg_changed {
-                    None
+                if previous_same_leg {
+                    extended.fib_236.get(bar - 1)
                 } else {
-                    extended.fib_236.get(bar.wrapping_sub(1))
+                    None
                 },
-                if leg_changed {
-                    None
+                if previous_same_leg {
+                    extended.fib_382.get(bar - 1)
                 } else {
-                    extended.fib_382.get(bar.wrapping_sub(1))
+                    None
                 },
-                if leg_changed {
-                    None
+                if previous_same_leg {
+                    extended.fib_500.get(bar - 1)
                 } else {
-                    extended.fib_500.get(bar.wrapping_sub(1))
+                    None
                 },
-                if leg_changed {
-                    None
+                if previous_same_leg {
+                    extended.fib_618.get(bar - 1)
                 } else {
-                    extended.fib_618.get(bar.wrapping_sub(1))
+                    None
                 },
-                if leg_changed {
-                    None
+                if previous_same_leg {
+                    extended.fib_786.get(bar - 1)
                 } else {
-                    extended.fib_786.get(bar.wrapping_sub(1))
+                    None
                 },
             ];
             for (index, ratio) in RETRACEMENT_CODES.into_iter().enumerate() {
@@ -170,15 +178,15 @@ pub(super) fn fibonacci_events(
                         Some(close),
                         Some(level),
                     );
-                    if !open
-                        .iter()
-                        .any(|test| test.ratio == ratio && test.test_bar == bar)
-                    {
+                    if !open.iter().any(|test| {
+                        test.ratio == ratio && test.test_bar == bar && test.leg_id == leg_id
+                    }) {
                         open.push(OpenTest {
                             ratio,
                             level,
                             test_bar: bar,
                             direction,
+                            leg_id,
                         });
                     }
                 }
@@ -189,20 +197,20 @@ pub(super) fn fibonacci_events(
                 extended.fib_2618.get(bar),
             ];
             let previous_extensions = [
-                if leg_changed {
-                    None
+                if previous_same_leg {
+                    extended.fib_1272.get(bar - 1)
                 } else {
-                    extended.fib_1272.get(bar.wrapping_sub(1))
+                    None
                 },
-                if leg_changed {
-                    None
+                if previous_same_leg {
+                    extended.fib_1618.get(bar - 1)
                 } else {
-                    extended.fib_1618.get(bar.wrapping_sub(1))
+                    None
                 },
-                if leg_changed {
-                    None
+                if previous_same_leg {
+                    extended.fib_2618.get(bar - 1)
                 } else {
-                    extended.fib_2618.get(bar.wrapping_sub(1))
+                    None
                 },
             ];
             for (index, ratio) in EXTENSION_CODES.into_iter().enumerate() {
@@ -235,10 +243,10 @@ pub(super) fn fibonacci_events(
                     .get(bar)
                     .map(|value| value as u32);
                 let touched_now = touched(&candle, cluster, tolerance);
-                let previous_cluster = if leg_changed {
-                    None
+                let previous_cluster = if previous_same_leg {
+                    extended.fib_confluence_price.get(bar - 1)
                 } else {
-                    extended.fib_confluence_price.get(bar.wrapping_sub(1))
+                    None
                 };
                 let previous_touched = bar > 0
                     && previous_cluster

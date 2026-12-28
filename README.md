@@ -34,7 +34,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > apt/OpenSSL runtime packages without an allowlist waiver;
 > `v2.4.1` is the previous release-workflow fix for the frontend UX evolution,
 > whole-project audit remediation, and structural refactor release. The current
-> model edition is `model:price-core@2026-12-30` with registry `2026-12-29.2`,
+> model edition is `model:price-core@2026-12-31` with registry `2026-12-30.1`,
 > adding range-aware volume-profile scopes, HVN/LVN and naked-POC readings,
 > multi-leg Fibonacci extensions/confluence/invalidation events, and the
 > diagnostic `balance_price` derived readings; the
@@ -458,7 +458,7 @@ as presentation-only). The canonical record and digest are unchanged. The contra
 | [Stage to backtest tutorial](docs/tutorials/2026-11-17/stage-to-backtest.md) | Diagnostic stages to a promoted evidence run |
 | [End-to-end verification tutorial](docs/tutorials/2026-11-17/end-to-end-verification.md) | Clean-stack proof and the two-run digest |
 | [`docs/workflows/README.md`](docs/workflows/README.md) | Workflow index |
-| [`docs/model/2026-12-30/price-core.md`](docs/model/2026-12-30/price-core.md) | Current model contract |
+| [`docs/model/2026-12-31/price-core.md`](docs/model/2026-12-31/price-core.md) | Current model contract |
 | [`CHANGELOG.md`](CHANGELOG.md) | Grouped release history |
 | [`AGENTS.md`](AGENTS.md) | Repository rules and approval gates |
 
