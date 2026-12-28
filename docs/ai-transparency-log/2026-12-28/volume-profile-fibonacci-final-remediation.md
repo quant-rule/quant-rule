@@ -67,8 +67,10 @@ added.
   workspace tests, rustdoc, governance checks, and web checks/build (382 web
   tests passed, 0 failed). Follow-up plan/AI-log updates were checked with
   `governance check --all` afterward.
-- No commit, push, PR, or merge was performed; changes remain in the task
-  worktree for the human Git approval gate.
+- With explicit human authorization (`APROVE PROCEED`), committed the
+  remediation as `5bc08e76`, pushed `fix/volume-profile-fibonacci-final-remediation`,
+  and opened PR #1852. No merge was performed; human review and acceptance
+  remain pending.
 
 ## Learning
 

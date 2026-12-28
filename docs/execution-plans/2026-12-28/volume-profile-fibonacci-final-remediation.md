@@ -1,6 +1,6 @@
 # Volume Profile and Fibonacci Final Remediation — Execution Plan
 
-- Status: In Progress
+- Status: In Review
 - Date: 2026-12-28 (UTC)
 - Issue: unassigned (agreed slug `volume-profile-fibonacci-final-remediation`)
 - Claim type: Behaviour Claim
@@ -11,6 +11,7 @@
 - AI log: `docs/ai-transparency-log/2026-12-28/volume-profile-fibonacci-final-remediation.md`
 - Worktree / branch: `../quant-rule--volume-profile-fibonacci-final-remediation` / `fix/volume-profile-fibonacci-final-remediation`
 - Baseline: `main` at `e3567e48`
+- Pull request: #1852 (open; review pending)
 
 ## 1. Intent
 
