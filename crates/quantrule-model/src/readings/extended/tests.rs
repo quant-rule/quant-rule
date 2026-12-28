@@ -955,7 +955,9 @@ fn fibonacci_nulls_a_zero_span_leg() {
     let candles = zero_span_candles();
     let extended =
         ExtendedReadings::compute(&candles, &readings(&candles), &ExtendedConfig::DEFAULT);
-    assert!(extended.fib_direction.get(29).is_some());
+    assert_eq!(extended.fib_leg_state.get(29), Some(2.0));
+    assert!(extended.fib_direction.get(29).is_none());
+    assert_eq!(extended.fib_leg_state.get(30), Some(0.0));
     assert!(extended.fib_direction.get(30).is_none());
     assert!(extended.fib_low.get(30).is_none());
     assert!(extended.fib_high.get(30).is_none());

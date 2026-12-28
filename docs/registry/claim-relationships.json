@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.claim-relationships/v1",
-  "version": "2026-12-29.1",
+  "version": "2026-12-29.2",
   "entries": [
     {
       "claim_id": "CLM-0000",
@@ -9577,6 +9577,222 @@
       "composition_policy": "explicit_evidence_required",
       "source_indicators": [
         "balance_price"
+      ]
+    },
+    {
+      "claim_id": "CLM-0451",
+      "subject": "signal.profile_va_acceptance",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0452",
+      "subject": "level.profile_hvn_test",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0453",
+      "subject": "level.profile_lvn_test",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0454",
+      "subject": "level.profile_session_poc_test",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0455",
+      "subject": "level.profile_session_va_break",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0456",
+      "subject": "signal.profile_session_va_acceptance",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0457",
+      "subject": "level.profile_naked_poc_test",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0458",
+      "subject": "level.fib_extension_test",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "fibonacci"
+      ]
+    },
+    {
+      "claim_id": "CLM-0459",
+      "subject": "signal.fib_reaction",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "fibonacci"
+      ]
+    },
+    {
+      "claim_id": "CLM-0460",
+      "subject": "level.fib_break",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "fibonacci"
+      ]
+    },
+    {
+      "claim_id": "CLM-0461",
+      "subject": "level.fib_invalidation",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "fibonacci"
+      ]
+    },
+    {
+      "claim_id": "CLM-0462",
+      "subject": "level.fib_confluence_test",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "fibonacci"
       ]
     }
   ]

@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.contract-records/v1",
-  "registry_version": "2026-12-29.1",
+  "registry_version": "2026-12-29.2",
   "validation_version": "quantrule.validation/v3",
   "indicators": [
     {
@@ -326,7 +326,7 @@
       "owner_library": "shared_registry",
       "taxonomy": "volume",
       "role": "context",
-      "formula": "96 bars, 24 price bins; bin_j=sum(V_i where TP_i in bin_j); POC=argmax(bin); VAH/VAL expand from POC until sum(bin)>=0.7*sum(V); PD=(C-POC)/ATR; VP=(C-VAL)/(VAH-VAL); SK=(V above POC - V below POC)/sum(V); CO=max(bin)/sum(V); PM=POC-POC[n]",
+      "formula": "Range-aware reconstructed profile over rolling 96 bars, developing London session, and last 3-session composite; volume is spread across bins by high-low overlap; POC=argmax(bin) lowest-index tie; VAH/VAL expand to 70% volume; HVN >=1.5*mean local max; LVN <=0.5*mean local min; naked prior-session POC pending until first touch; session POC/VA and composite POC/VA publish as-of each bar; PD=(C-POC)/ATR; VP=(C-VAL)/(VAH-VAL); SK=(V above POC - V below POC)/total; CO=max(bin)/total; PM=POC-POC[n]",
       "inputs": [
         "high",
         "low",
@@ -337,18 +337,25 @@
       "parameters": [
         "model.profile.window",
         "model.profile.bins",
-        "model.profile.value_area"
+        "model.profile.value_area",
+        "model.profile.composite_sessions",
+        "model.profile.naked_poc_retention",
+        "model.profile.naked_poc_tolerance_atr",
+        "model.profile.test_atr",
+        "model.profile.hvn_ratio",
+        "model.profile.lvn_ratio",
+        "model.profile.acceptance_bars"
       ],
       "units": "model-defined",
-      "warmup": "n closed bars and sum(V,n) > 0",
+      "warmup": "rolling: 96 closed bars with complete volume; session: first bar of a London session; composite: 3 observed sessions; naked POC: first completed session",
       "numerical_behavior": "Deterministic rule-pure arithmetic; null when unavailable; see formula and edge cases.",
       "dependencies": [
         "atr"
       ],
-      "available_at": "n closed bars and sum(V,n) > 0",
-      "edge_cases": "Empty, short, zero-range, zero-volume, and missing-history inputs return null; see row tests.",
-      "source_version": "docs/registry/indicators.json@2026-12-17.2",
-      "reconstruction_methodology": "Reconstructed OHLCV measure with the frozen allocation methodology in docs/model/2026-12-17/model-constructs.md.",
+      "available_at": "rolling: 96 closed bars with complete volume; session: first bar of a London session; composite: 3 observed sessions; naked POC: first completed session",
+      "edge_cases": "Empty, short, zero-range, zero-volume, missing-history, session-boundary, tie, and retention-eviction inputs return null or deterministic values; see row and edge tests.",
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "reconstruction_methodology": "Reconstructed OHLCV measure: each bar's volume is allocated uniformly across every price bin its high-low range intersects; rolling, London-session developing, 3-session composite, and naked prior-session POC scopes are deterministic and causal.",
       "owner": "shared_registry",
       "created_date": "2026-12-17"
     },
@@ -1293,7 +1300,7 @@
       "owner_library": "shared_registry",
       "taxonomy": "structure",
       "role": "signal",
-      "formula": "leg=latest confirmed major pivot and prior confirmed major pivot of the opposite kind; levels(r)=H-r(H-L) up or L+r(H-L) down for r in {0.236,0.382,0.5,0.618,0.786}",
+      "formula": "primary leg=latest confirmed major pivot and prior opposite major pivot; secondary leg=same on confirmed minor pivots; retracements r in {0.236,0.382,0.5,0.618,0.786}: H-r(H-L) up or L+r(H-L) down; extensions r in {1.272,1.618,2.618}: L+r(H-L) up or H-r(H-L) down; origin=leg start; invalidation on close beyond origin; confluence clusters active levels within confluence_atr*ATR and publishes the nearest cluster with >=2 levels",
       "inputs": [
         "high",
         "low",
@@ -1302,17 +1309,22 @@
       ],
       "parameters": [
         "model.fibonacci.ratios",
-        "model.fibonacci.test_atr"
+        "model.fibonacci.test_atr",
+        "model.fibonacci.extensions",
+        "model.fibonacci.confluence_atr",
+        "model.fibonacci.reaction_bars",
+        "model.fibonacci.reaction_atr",
+        "model.fibonacci.break_atr"
       ],
       "units": "model-defined",
-      "warmup": "confirmation bar of both leg pivots",
+      "warmup": "confirmation bar of both leg pivots; confluence requires an active primary and at least two active levels plus ATR",
       "numerical_behavior": "Deterministic rule-pure arithmetic; null when unavailable; see formula and edge cases.",
       "dependencies": [
         "atr"
       ],
-      "available_at": "confirmation bar of both leg pivots",
-      "edge_cases": "Empty, short, zero-range, zero-volume, and missing-history inputs return null; see row tests.",
-      "source_version": "docs/registry/indicators.json@2026-12-17.2",
+      "available_at": "confirmation bar of both leg pivots; confluence requires an active primary and at least two active levels plus ATR",
+      "edge_cases": "Empty, short, zero-range, missing-pivot, missing-ATR, tie, invalidation, and confluence-boundary inputs return null or deterministic values; see row and edge tests.",
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
       "owner": "shared_registry",
       "created_date": "2026-12-17"
     },
@@ -3072,7 +3084,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 30,
       "owner_model": "volume",
-      "trigger": "abs(C - POC) <= 0.2*ATR",
+      "trigger": "abs(C - POC) <= test_atr*ATR on entering the band; one event per band entry",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -3094,7 +3106,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 31,
       "owner_model": "volume",
-      "trigger": "abs(H - VAH) <= 0.2*ATR",
+      "trigger": "abs(H - VAH) <= test_atr*ATR on entering the band; one event per band entry",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -3116,7 +3128,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 32,
       "owner_model": "volume",
-      "trigger": "abs(L - VAL) <= 0.2*ATR",
+      "trigger": "abs(L - VAL) <= test_atr*ATR on entering the band; one event per band entry",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -5602,7 +5614,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 149,
       "owner_model": "structure",
-      "trigger": "H>=L_fib-test_atr*ATR and L<=L_fib+test_atr*ATR for each ratio; emit each tested ratio",
+      "trigger": "H>=level-test_atr*ATR and L<=level+test_atr*ATR for each active primary retracement ratio on entering the band; one event per band entry",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -6277,6 +6289,270 @@
       "source_version": "docs/registry/indicators.json@2026-12-29.1",
       "owner": "volume",
       "created_date": "2026-12-28",
+      "observation_resolution_split": false
+    },
+    {
+      "record_id": "signal.profile_va_acceptance",
+      "schema_version": "quantrule.event-contract/v1",
+      "code": 180,
+      "owner_model": "volume",
+      "trigger": "two consecutive closes beyond the same VAH/VAL boundary after a close inside the value area; available on the second close",
+      "event_time": "occurred_bar_index timestamp on the event timeframe",
+      "confirmation": "available at available_bar_index on the event timeframe",
+      "lifecycle": [
+        "occurred",
+        "available"
+      ],
+      "available_at": "close of available_bar_index on the event timeframe",
+      "source_indicator_bindings": [
+        "volume_profile"
+      ],
+      "precedence": [],
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "owner": "volume",
+      "created_date": "2026-12-29",
+      "observation_resolution_split": false
+    },
+    {
+      "record_id": "level.profile_hvn_test",
+      "schema_version": "quantrule.event-contract/v1",
+      "code": 181,
+      "owner_model": "volume",
+      "trigger": "high >= HVN - test_atr*ATR and low <= HVN + test_atr*ATR on entering the band; one event per band entry",
+      "event_time": "occurred_bar_index timestamp on the event timeframe",
+      "confirmation": "available at available_bar_index on the event timeframe",
+      "lifecycle": [
+        "occurred",
+        "available"
+      ],
+      "available_at": "close of available_bar_index on the event timeframe",
+      "source_indicator_bindings": [
+        "volume_profile"
+      ],
+      "precedence": [],
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "owner": "volume",
+      "created_date": "2026-12-29",
+      "observation_resolution_split": false
+    },
+    {
+      "record_id": "level.profile_lvn_test",
+      "schema_version": "quantrule.event-contract/v1",
+      "code": 182,
+      "owner_model": "volume",
+      "trigger": "high >= LVN - test_atr*ATR and low <= LVN + test_atr*ATR on entering the band; one event per band entry",
+      "event_time": "occurred_bar_index timestamp on the event timeframe",
+      "confirmation": "available at available_bar_index on the event timeframe",
+      "lifecycle": [
+        "occurred",
+        "available"
+      ],
+      "available_at": "close of available_bar_index on the event timeframe",
+      "source_indicator_bindings": [
+        "volume_profile"
+      ],
+      "precedence": [],
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "owner": "volume",
+      "created_date": "2026-12-29",
+      "observation_resolution_split": false
+    },
+    {
+      "record_id": "level.profile_session_poc_test",
+      "schema_version": "quantrule.event-contract/v1",
+      "code": 183,
+      "owner_model": "volume",
+      "trigger": "abs(C - session_profile_poc) <= test_atr*ATR on entering the band",
+      "event_time": "occurred_bar_index timestamp on the event timeframe",
+      "confirmation": "available at available_bar_index on the event timeframe",
+      "lifecycle": [
+        "occurred",
+        "available"
+      ],
+      "available_at": "close of available_bar_index on the event timeframe",
+      "source_indicator_bindings": [
+        "volume_profile"
+      ],
+      "precedence": [],
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "owner": "volume",
+      "created_date": "2026-12-29",
+      "observation_resolution_split": false
+    },
+    {
+      "record_id": "level.profile_session_va_break",
+      "schema_version": "quantrule.event-contract/v1",
+      "code": 184,
+      "owner_model": "volume",
+      "trigger": "C > session_profile_vah or C < session_profile_val after a close inside the session value area",
+      "event_time": "occurred_bar_index timestamp on the event timeframe",
+      "confirmation": "available at available_bar_index on the event timeframe",
+      "lifecycle": [
+        "occurred",
+        "available"
+      ],
+      "available_at": "close of available_bar_index on the event timeframe",
+      "source_indicator_bindings": [
+        "volume_profile"
+      ],
+      "precedence": [],
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "owner": "volume",
+      "created_date": "2026-12-29",
+      "observation_resolution_split": false
+    },
+    {
+      "record_id": "signal.profile_session_va_acceptance",
+      "schema_version": "quantrule.event-contract/v1",
+      "code": 185,
+      "owner_model": "volume",
+      "trigger": "two consecutive closes beyond the same session VAH/VAL boundary after a close inside the session value area; available on the second close",
+      "event_time": "occurred_bar_index timestamp on the event timeframe",
+      "confirmation": "available at available_bar_index on the event timeframe",
+      "lifecycle": [
+        "occurred",
+        "available"
+      ],
+      "available_at": "close of available_bar_index on the event timeframe",
+      "source_indicator_bindings": [
+        "volume_profile"
+      ],
+      "precedence": [],
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "owner": "volume",
+      "created_date": "2026-12-29",
+      "observation_resolution_split": false
+    },
+    {
+      "record_id": "level.profile_naked_poc_test",
+      "schema_version": "quantrule.event-contract/v1",
+      "code": 186,
+      "owner_model": "volume",
+      "trigger": "first bar whose range intersects a pending prior-session POC within naked_poc_tolerance_atr*ATR; emitted once per POC",
+      "event_time": "occurred_bar_index timestamp on the event timeframe",
+      "confirmation": "available at available_bar_index on the event timeframe",
+      "lifecycle": [
+        "occurred",
+        "available"
+      ],
+      "available_at": "close of available_bar_index on the event timeframe",
+      "source_indicator_bindings": [
+        "volume_profile"
+      ],
+      "precedence": [],
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "owner": "volume",
+      "created_date": "2026-12-29",
+      "observation_resolution_split": false
+    },
+    {
+      "record_id": "level.fib_extension_test",
+      "schema_version": "quantrule.event-contract/v1",
+      "code": 187,
+      "owner_model": "structure",
+      "trigger": "H >= extension - test_atr*ATR and L <= extension + test_atr*ATR for each extension ratio; one event per band entry",
+      "event_time": "occurred_bar_index timestamp on the event timeframe",
+      "confirmation": "available at available_bar_index on the event timeframe",
+      "lifecycle": [
+        "occurred",
+        "available"
+      ],
+      "available_at": "close of available_bar_index on the event timeframe",
+      "source_indicator_bindings": [
+        "fibonacci"
+      ],
+      "precedence": [],
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "owner": "structure",
+      "created_date": "2026-12-29",
+      "observation_resolution_split": false
+    },
+    {
+      "record_id": "signal.fib_reaction",
+      "schema_version": "quantrule.event-contract/v1",
+      "code": 188,
+      "owner_model": "structure",
+      "trigger": "after a retracement test, close beyond the tested level in leg direction by reaction_atr*ATR within reaction_bars bars; occurred at the test bar and available at confirmation",
+      "event_time": "occurred_bar_index timestamp on the event timeframe",
+      "confirmation": "available at available_bar_index on the event timeframe",
+      "lifecycle": [
+        "occurred",
+        "available"
+      ],
+      "available_at": "close of available_bar_index on the event timeframe",
+      "source_indicator_bindings": [
+        "fibonacci"
+      ],
+      "precedence": [],
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "owner": "structure",
+      "created_date": "2026-12-29",
+      "observation_resolution_split": true
+    },
+    {
+      "record_id": "level.fib_break",
+      "schema_version": "quantrule.event-contract/v1",
+      "code": 189,
+      "owner_model": "structure",
+      "trigger": "after a retracement test, close beyond the tested level against the leg direction by break_atr*ATR; one event per test episode",
+      "event_time": "occurred_bar_index timestamp on the event timeframe",
+      "confirmation": "available at available_bar_index on the event timeframe",
+      "lifecycle": [
+        "occurred",
+        "available"
+      ],
+      "available_at": "close of available_bar_index on the event timeframe",
+      "source_indicator_bindings": [
+        "fibonacci"
+      ],
+      "precedence": [],
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "owner": "structure",
+      "created_date": "2026-12-29",
+      "observation_resolution_split": false
+    },
+    {
+      "record_id": "level.fib_invalidation",
+      "schema_version": "quantrule.event-contract/v1",
+      "code": 190,
+      "owner_model": "structure",
+      "trigger": "up leg: close < leg_low; down leg: close > leg_high; one event per leg",
+      "event_time": "occurred_bar_index timestamp on the event timeframe",
+      "confirmation": "available at available_bar_index on the event timeframe",
+      "lifecycle": [
+        "occurred",
+        "available"
+      ],
+      "available_at": "close of available_bar_index on the event timeframe",
+      "source_indicator_bindings": [
+        "fibonacci"
+      ],
+      "precedence": [],
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "owner": "structure",
+      "created_date": "2026-12-29",
+      "observation_resolution_split": false
+    },
+    {
+      "record_id": "level.fib_confluence_test",
+      "schema_version": "quantrule.event-contract/v1",
+      "code": 191,
+      "owner_model": "structure",
+      "trigger": "bar range intersects the nearest confluence cluster within test_atr*ATR on entering the band; one event per band entry",
+      "event_time": "occurred_bar_index timestamp on the event timeframe",
+      "confirmation": "available at available_bar_index on the event timeframe",
+      "lifecycle": [
+        "occurred",
+        "available"
+      ],
+      "available_at": "close of available_bar_index on the event timeframe",
+      "source_indicator_bindings": [
+        "fibonacci"
+      ],
+      "precedence": [],
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "owner": "structure",
+      "created_date": "2026-12-29",
       "observation_resolution_split": false
     }
   ],
@@ -28008,6 +28284,546 @@
       "owner": "volume",
       "source_version": "docs/registry/indicators.json@2026-12-29.1",
       "created_date": "2026-12-28"
+    },
+    {
+      "claim_id": "CLM-0451",
+      "schema_version": "quantrule.claim-contract/v1",
+      "model_owner": "volume",
+      "claim_type": "direction",
+      "target_variable": "barrier_net",
+      "horizon": "20 bars",
+      "units": "model_defined",
+      "evaluation_population": "registry_construct_claim",
+      "available_at": "bar close of available_bar_index for events",
+      "event_time": "occurred_bar_index timestamp for events",
+      "causal_provenance": "source_version=docs/registry/indicators.json@2026-12-29.2; model_version=model:price-core@2026-12-30",
+      "null_hypothesis": "No pre-registered effect on the declared target relative to the declared baseline.",
+      "expected_direction": "directional",
+      "minimum_meaningful_effect": 0.05,
+      "evaluation_metric": "barrier_net",
+      "baseline": "matched_barrier",
+      "correction_family": "allowed",
+      "validation_requirements": [
+        "construct_test:events::extended::tests::profile_fib_extended::profile_va_acceptance_row_contract"
+      ],
+      "source_bindings": [
+        "event:signal.profile_va_acceptance"
+      ],
+      "primitive_family": "volume",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "permitted_composition": {
+        "policy": "allowed"
+      },
+      "source_indicators": [
+        "volume_profile"
+      ],
+      "preregistration_reference": "docs/registry/validation.json#CLM-0451",
+      "record_id": "CLM-0451",
+      "owner": "volume",
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "created_date": "2026-12-29"
+    },
+    {
+      "claim_id": "CLM-0452",
+      "schema_version": "quantrule.claim-contract/v1",
+      "model_owner": "volume",
+      "claim_type": "context",
+      "target_variable": "lift_delta",
+      "horizon": "20 bars",
+      "units": "model_defined",
+      "evaluation_population": "registry_construct_claim",
+      "available_at": "bar close of available_bar_index for events",
+      "event_time": "occurred_bar_index timestamp for events",
+      "causal_provenance": "source_version=docs/registry/indicators.json@2026-12-29.2; model_version=model:price-core@2026-12-30",
+      "null_hypothesis": "No pre-registered context lift relative to the declared target claim.",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.01,
+      "evaluation_metric": "lift_delta",
+      "baseline": "target_claim",
+      "correction_family": "allowed",
+      "validation_requirements": [
+        "construct_test:events::extended::tests::profile_fib_extended::profile_hvn_test_row_contract"
+      ],
+      "source_bindings": [
+        "event:level.profile_hvn_test"
+      ],
+      "primitive_family": "volume",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "permitted_composition": {
+        "policy": "allowed"
+      },
+      "source_indicators": [
+        "volume_profile"
+      ],
+      "preregistration_reference": "docs/registry/validation.json#CLM-0452",
+      "record_id": "CLM-0452",
+      "owner": "volume",
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "created_date": "2026-12-29"
+    },
+    {
+      "claim_id": "CLM-0453",
+      "schema_version": "quantrule.claim-contract/v1",
+      "model_owner": "volume",
+      "claim_type": "context",
+      "target_variable": "lift_delta",
+      "horizon": "20 bars",
+      "units": "model_defined",
+      "evaluation_population": "registry_construct_claim",
+      "available_at": "bar close of available_bar_index for events",
+      "event_time": "occurred_bar_index timestamp for events",
+      "causal_provenance": "source_version=docs/registry/indicators.json@2026-12-29.2; model_version=model:price-core@2026-12-30",
+      "null_hypothesis": "No pre-registered context lift relative to the declared target claim.",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.01,
+      "evaluation_metric": "lift_delta",
+      "baseline": "target_claim",
+      "correction_family": "allowed",
+      "validation_requirements": [
+        "construct_test:events::extended::tests::profile_fib_extended::profile_lvn_test_row_contract"
+      ],
+      "source_bindings": [
+        "event:level.profile_lvn_test"
+      ],
+      "primitive_family": "volume",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "permitted_composition": {
+        "policy": "allowed"
+      },
+      "source_indicators": [
+        "volume_profile"
+      ],
+      "preregistration_reference": "docs/registry/validation.json#CLM-0453",
+      "record_id": "CLM-0453",
+      "owner": "volume",
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "created_date": "2026-12-29"
+    },
+    {
+      "claim_id": "CLM-0454",
+      "schema_version": "quantrule.claim-contract/v1",
+      "model_owner": "volume",
+      "claim_type": "context",
+      "target_variable": "lift_delta",
+      "horizon": "20 bars",
+      "units": "model_defined",
+      "evaluation_population": "registry_construct_claim",
+      "available_at": "bar close of available_bar_index for events",
+      "event_time": "occurred_bar_index timestamp for events",
+      "causal_provenance": "source_version=docs/registry/indicators.json@2026-12-29.2; model_version=model:price-core@2026-12-30",
+      "null_hypothesis": "No pre-registered context lift relative to the declared target claim.",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.01,
+      "evaluation_metric": "lift_delta",
+      "baseline": "target_claim",
+      "correction_family": "allowed",
+      "validation_requirements": [
+        "construct_test:events::extended::tests::profile_fib_extended::profile_session_poc_test_row_contract"
+      ],
+      "source_bindings": [
+        "event:level.profile_session_poc_test"
+      ],
+      "primitive_family": "volume",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "permitted_composition": {
+        "policy": "allowed"
+      },
+      "source_indicators": [
+        "volume_profile"
+      ],
+      "preregistration_reference": "docs/registry/validation.json#CLM-0454",
+      "record_id": "CLM-0454",
+      "owner": "volume",
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "created_date": "2026-12-29"
+    },
+    {
+      "claim_id": "CLM-0455",
+      "schema_version": "quantrule.claim-contract/v1",
+      "model_owner": "volume",
+      "claim_type": "context",
+      "target_variable": "lift_delta",
+      "horizon": "20 bars",
+      "units": "model_defined",
+      "evaluation_population": "registry_construct_claim",
+      "available_at": "bar close of available_bar_index for events",
+      "event_time": "occurred_bar_index timestamp for events",
+      "causal_provenance": "source_version=docs/registry/indicators.json@2026-12-29.2; model_version=model:price-core@2026-12-30",
+      "null_hypothesis": "No pre-registered context lift relative to the declared target claim.",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.01,
+      "evaluation_metric": "lift_delta",
+      "baseline": "target_claim",
+      "correction_family": "allowed",
+      "validation_requirements": [
+        "construct_test:events::extended::tests::profile_fib_extended::profile_session_va_break_row_contract"
+      ],
+      "source_bindings": [
+        "event:level.profile_session_va_break"
+      ],
+      "primitive_family": "volume",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "permitted_composition": {
+        "policy": "allowed"
+      },
+      "source_indicators": [
+        "volume_profile"
+      ],
+      "preregistration_reference": "docs/registry/validation.json#CLM-0455",
+      "record_id": "CLM-0455",
+      "owner": "volume",
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "created_date": "2026-12-29"
+    },
+    {
+      "claim_id": "CLM-0456",
+      "schema_version": "quantrule.claim-contract/v1",
+      "model_owner": "volume",
+      "claim_type": "direction",
+      "target_variable": "barrier_net",
+      "horizon": "20 bars",
+      "units": "model_defined",
+      "evaluation_population": "registry_construct_claim",
+      "available_at": "bar close of available_bar_index for events",
+      "event_time": "occurred_bar_index timestamp for events",
+      "causal_provenance": "source_version=docs/registry/indicators.json@2026-12-29.2; model_version=model:price-core@2026-12-30",
+      "null_hypothesis": "No pre-registered effect on the declared target relative to the declared baseline.",
+      "expected_direction": "directional",
+      "minimum_meaningful_effect": 0.05,
+      "evaluation_metric": "barrier_net",
+      "baseline": "matched_barrier",
+      "correction_family": "allowed",
+      "validation_requirements": [
+        "construct_test:events::extended::tests::profile_fib_extended::profile_session_va_acceptance_row_contract"
+      ],
+      "source_bindings": [
+        "event:signal.profile_session_va_acceptance"
+      ],
+      "primitive_family": "volume",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "permitted_composition": {
+        "policy": "allowed"
+      },
+      "source_indicators": [
+        "volume_profile"
+      ],
+      "preregistration_reference": "docs/registry/validation.json#CLM-0456",
+      "record_id": "CLM-0456",
+      "owner": "volume",
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "created_date": "2026-12-29"
+    },
+    {
+      "claim_id": "CLM-0457",
+      "schema_version": "quantrule.claim-contract/v1",
+      "model_owner": "volume",
+      "claim_type": "context",
+      "target_variable": "lift_delta",
+      "horizon": "20 bars",
+      "units": "model_defined",
+      "evaluation_population": "registry_construct_claim",
+      "available_at": "bar close of available_bar_index for events",
+      "event_time": "occurred_bar_index timestamp for events",
+      "causal_provenance": "source_version=docs/registry/indicators.json@2026-12-29.2; model_version=model:price-core@2026-12-30",
+      "null_hypothesis": "No pre-registered context lift relative to the declared target claim.",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.01,
+      "evaluation_metric": "lift_delta",
+      "baseline": "target_claim",
+      "correction_family": "allowed",
+      "validation_requirements": [
+        "construct_test:events::extended::tests::profile_fib_extended::profile_naked_poc_test_row_contract"
+      ],
+      "source_bindings": [
+        "event:level.profile_naked_poc_test"
+      ],
+      "primitive_family": "volume",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "permitted_composition": {
+        "policy": "allowed"
+      },
+      "source_indicators": [
+        "volume_profile"
+      ],
+      "preregistration_reference": "docs/registry/validation.json#CLM-0457",
+      "record_id": "CLM-0457",
+      "owner": "volume",
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "created_date": "2026-12-29"
+    },
+    {
+      "claim_id": "CLM-0458",
+      "schema_version": "quantrule.claim-contract/v1",
+      "model_owner": "structure",
+      "claim_type": "context",
+      "target_variable": "lift_delta",
+      "horizon": "20 bars",
+      "units": "model_defined",
+      "evaluation_population": "registry_construct_claim",
+      "available_at": "bar close of available_bar_index for events",
+      "event_time": "occurred_bar_index timestamp for events",
+      "causal_provenance": "source_version=docs/registry/indicators.json@2026-12-29.2; model_version=model:price-core@2026-12-30",
+      "null_hypothesis": "No pre-registered context lift relative to the declared target claim.",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.01,
+      "evaluation_metric": "lift_delta",
+      "baseline": "target_claim",
+      "correction_family": "allowed",
+      "validation_requirements": [
+        "construct_test:events::extended::tests::profile_fib_extended::fib_extension_test_row_contract"
+      ],
+      "source_bindings": [
+        "event:level.fib_extension_test"
+      ],
+      "primitive_family": "structure",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "permitted_composition": {
+        "policy": "allowed"
+      },
+      "source_indicators": [
+        "fibonacci"
+      ],
+      "preregistration_reference": "docs/registry/validation.json#CLM-0458",
+      "record_id": "CLM-0458",
+      "owner": "structure",
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "created_date": "2026-12-29"
+    },
+    {
+      "claim_id": "CLM-0459",
+      "schema_version": "quantrule.claim-contract/v1",
+      "model_owner": "structure",
+      "claim_type": "direction",
+      "target_variable": "barrier_net",
+      "horizon": "20 bars",
+      "units": "model_defined",
+      "evaluation_population": "registry_construct_claim",
+      "available_at": "bar close of available_bar_index for events",
+      "event_time": "occurred_bar_index timestamp for events",
+      "causal_provenance": "source_version=docs/registry/indicators.json@2026-12-29.2; model_version=model:price-core@2026-12-30",
+      "null_hypothesis": "No pre-registered effect on the declared target relative to the declared baseline.",
+      "expected_direction": "directional",
+      "minimum_meaningful_effect": 0.05,
+      "evaluation_metric": "barrier_net",
+      "baseline": "matched_barrier",
+      "correction_family": "allowed",
+      "validation_requirements": [
+        "construct_test:events::extended::tests::profile_fib_extended::fib_reaction_row_contract"
+      ],
+      "source_bindings": [
+        "event:signal.fib_reaction"
+      ],
+      "primitive_family": "structure",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "permitted_composition": {
+        "policy": "allowed"
+      },
+      "source_indicators": [
+        "fibonacci"
+      ],
+      "preregistration_reference": "docs/registry/validation.json#CLM-0459",
+      "record_id": "CLM-0459",
+      "owner": "structure",
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "created_date": "2026-12-29"
+    },
+    {
+      "claim_id": "CLM-0460",
+      "schema_version": "quantrule.claim-contract/v1",
+      "model_owner": "structure",
+      "claim_type": "context",
+      "target_variable": "lift_delta",
+      "horizon": "20 bars",
+      "units": "model_defined",
+      "evaluation_population": "registry_construct_claim",
+      "available_at": "bar close of available_bar_index for events",
+      "event_time": "occurred_bar_index timestamp for events",
+      "causal_provenance": "source_version=docs/registry/indicators.json@2026-12-29.2; model_version=model:price-core@2026-12-30",
+      "null_hypothesis": "No pre-registered context lift relative to the declared target claim.",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.01,
+      "evaluation_metric": "lift_delta",
+      "baseline": "target_claim",
+      "correction_family": "allowed",
+      "validation_requirements": [
+        "construct_test:events::extended::tests::profile_fib_extended::fib_break_row_contract"
+      ],
+      "source_bindings": [
+        "event:level.fib_break"
+      ],
+      "primitive_family": "structure",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "permitted_composition": {
+        "policy": "allowed"
+      },
+      "source_indicators": [
+        "fibonacci"
+      ],
+      "preregistration_reference": "docs/registry/validation.json#CLM-0460",
+      "record_id": "CLM-0460",
+      "owner": "structure",
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "created_date": "2026-12-29"
+    },
+    {
+      "claim_id": "CLM-0461",
+      "schema_version": "quantrule.claim-contract/v1",
+      "model_owner": "structure",
+      "claim_type": "context",
+      "target_variable": "lift_delta",
+      "horizon": "20 bars",
+      "units": "model_defined",
+      "evaluation_population": "registry_construct_claim",
+      "available_at": "bar close of available_bar_index for events",
+      "event_time": "occurred_bar_index timestamp for events",
+      "causal_provenance": "source_version=docs/registry/indicators.json@2026-12-29.2; model_version=model:price-core@2026-12-30",
+      "null_hypothesis": "No pre-registered context lift relative to the declared target claim.",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.01,
+      "evaluation_metric": "lift_delta",
+      "baseline": "target_claim",
+      "correction_family": "allowed",
+      "validation_requirements": [
+        "construct_test:events::extended::tests::profile_fib_extended::fib_invalidation_row_contract"
+      ],
+      "source_bindings": [
+        "event:level.fib_invalidation"
+      ],
+      "primitive_family": "structure",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "permitted_composition": {
+        "policy": "allowed"
+      },
+      "source_indicators": [
+        "fibonacci"
+      ],
+      "preregistration_reference": "docs/registry/validation.json#CLM-0461",
+      "record_id": "CLM-0461",
+      "owner": "structure",
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "created_date": "2026-12-29"
+    },
+    {
+      "claim_id": "CLM-0462",
+      "schema_version": "quantrule.claim-contract/v1",
+      "model_owner": "structure",
+      "claim_type": "context",
+      "target_variable": "lift_delta",
+      "horizon": "20 bars",
+      "units": "model_defined",
+      "evaluation_population": "registry_construct_claim",
+      "available_at": "bar close of available_bar_index for events",
+      "event_time": "occurred_bar_index timestamp for events",
+      "causal_provenance": "source_version=docs/registry/indicators.json@2026-12-29.2; model_version=model:price-core@2026-12-30",
+      "null_hypothesis": "No pre-registered context lift relative to the declared target claim.",
+      "expected_direction": "two_sided",
+      "minimum_meaningful_effect": 0.01,
+      "evaluation_metric": "lift_delta",
+      "baseline": "target_claim",
+      "correction_family": "allowed",
+      "validation_requirements": [
+        "construct_test:events::extended::tests::profile_fib_extended::fib_confluence_test_row_contract"
+      ],
+      "source_bindings": [
+        "event:level.fib_confluence_test"
+      ],
+      "primitive_family": "structure",
+      "related_claims": [],
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md"
+      ],
+      "permitted_composition": {
+        "policy": "allowed"
+      },
+      "source_indicators": [
+        "fibonacci"
+      ],
+      "preregistration_reference": "docs/registry/validation.json#CLM-0462",
+      "record_id": "CLM-0462",
+      "owner": "structure",
+      "source_version": "docs/registry/indicators.json@2026-12-29.2",
+      "created_date": "2026-12-29"
     }
   ]
 }

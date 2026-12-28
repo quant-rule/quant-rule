@@ -523,6 +523,42 @@ pub fn row_event_tests(ident: &str) -> Option<&'static [&'static str]> {
         "signal.opening_range_extension" => {
             Some(&["per_row_extended_session_events::signal_opening_range_extension_row_contract"])
         }
+        "signal.profile_va_acceptance" => Some(&[
+            "events::extended::tests::profile_fib_extended::profile_va_acceptance_row_contract",
+        ]),
+        "level.profile_hvn_test" => {
+            Some(&["events::extended::tests::profile_fib_extended::profile_hvn_test_row_contract"])
+        }
+        "level.profile_lvn_test" => {
+            Some(&["events::extended::tests::profile_fib_extended::profile_lvn_test_row_contract"])
+        }
+        "level.profile_session_poc_test" => Some(&[
+            "events::extended::tests::profile_fib_extended::profile_session_poc_test_row_contract",
+        ]),
+        "level.profile_session_va_break" => Some(&[
+            "events::extended::tests::profile_fib_extended::profile_session_va_break_row_contract",
+        ]),
+        "signal.profile_session_va_acceptance" => Some(&[
+            "events::extended::tests::profile_fib_extended::profile_session_va_acceptance_row_contract",
+        ]),
+        "level.profile_naked_poc_test" => Some(&[
+            "events::extended::tests::profile_fib_extended::profile_naked_poc_test_row_contract",
+        ]),
+        "level.fib_extension_test" => Some(&[
+            "events::extended::tests::profile_fib_extended::fib_extension_test_row_contract",
+        ]),
+        "signal.fib_reaction" => {
+            Some(&["events::extended::tests::profile_fib_extended::fib_reaction_row_contract"])
+        }
+        "level.fib_break" => {
+            Some(&["events::extended::tests::profile_fib_extended::fib_break_row_contract"])
+        }
+        "level.fib_invalidation" => {
+            Some(&["events::extended::tests::profile_fib_extended::fib_invalidation_row_contract"])
+        }
+        "level.fib_confluence_test" => Some(&[
+            "events::extended::tests::profile_fib_extended::fib_confluence_test_row_contract",
+        ]),
         _ => None,
     }
 }
@@ -705,6 +741,18 @@ pub fn row_event_golden(ident: &str) -> bool {
             | "level.measured_move_target_test"
             | "signal.leadership_rotation"
             | "signal.opening_range_extension"
+            | "signal.profile_va_acceptance"
+            | "level.profile_hvn_test"
+            | "level.profile_lvn_test"
+            | "level.profile_session_poc_test"
+            | "level.profile_session_va_break"
+            | "signal.profile_session_va_acceptance"
+            | "level.profile_naked_poc_test"
+            | "level.fib_extension_test"
+            | "signal.fib_reaction"
+            | "level.fib_break"
+            | "level.fib_invalidation"
+            | "level.fib_confluence_test"
     )
 }
 
@@ -719,9 +767,14 @@ pub fn row_event_precedence(ident: &str) -> Option<&'static str> {
 
 pub fn indicator_formula_extra(ident: &str) -> Option<&'static [&'static str]> {
     match ident {
-        "fibonacci" => {
-            Some(&["readings::extended::tests::fibonacci_reads_the_confirmed_major_leg"])
-        }
+        "fibonacci" => Some(&[
+            "readings::extended::tests::fibonacci_reads_the_confirmed_major_leg",
+            "profile_fibonacci_extended::fibonacci_publishes_extensions_secondary_leg_and_confluence",
+        ]),
+        "volume_profile" => Some(&[
+            "profile_fibonacci_extended::volume_profile_spreads_volume_across_the_bar_range",
+            "profile_fibonacci_extended::session_composite_and_naked_poc_readings_develop_and_bound",
+        ]),
         "horizontal_band" => Some(&[
             "readings::extended::tests::horizontal_band_selects_the_largest_nearest_cluster",
             "readings::extended::band::tests::horizontal_band_largest_cluster_wins",
@@ -801,6 +854,20 @@ pub fn event_golden_override(ident: &str) -> Option<&'static [&'static str]> {
     match ident {
         "signal.breakout_retest_hold" => {
             Some(&["retest_events_golden::the_retest_events_match_the_golden_fixture"])
+        }
+        "signal.profile_va_acceptance"
+        | "level.profile_hvn_test"
+        | "level.profile_lvn_test"
+        | "level.profile_session_poc_test"
+        | "level.profile_session_va_break"
+        | "signal.profile_session_va_acceptance"
+        | "level.profile_naked_poc_test"
+        | "level.fib_extension_test"
+        | "signal.fib_reaction"
+        | "level.fib_break"
+        | "level.fib_invalidation"
+        | "level.fib_confluence_test" => {
+            Some(&["event_validation::extended_and_session_events_match_their_fixtures"])
         }
         _ => None,
     }

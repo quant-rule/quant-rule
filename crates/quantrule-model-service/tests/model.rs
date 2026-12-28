@@ -35,11 +35,12 @@ use tower::ServiceExt;
 /// the 2026-12-28 diagnostic `balance_price` edition advanced the identity to
 /// `model:price-core@2026-12-28` / registry `2026-12-28.1`. The 2026-12-29
 /// derived-construct edition advances the identity to
-/// `model:price-core@2026-12-29` / registry `2026-12-29.1` and changes the
-/// extended reading surface; the earlier `1.6.0`–`2.0.4` oracle hashes are
-/// recorded in Git history.
+/// `model:price-core@2026-12-30` / registry `2026-12-29.2` and changes the
+/// extended reading surface; the 2026-12-30 range-aware profile and multi-leg
+/// Fibonacci edition and registry `2026-12-29.2` move the oracle again; the
+/// earlier `1.6.0`–`2.0.4` oracle hashes are recorded in Git history.
 const BASELINE_SHA256: &str =
-    "sha256:402b6202e2c75dd86f0d6125d2de81385e131863e4576393941e7542f54c0ca6";
+    "sha256:0152d1576c16a2e503e8f9e12f8d9c98cee17e3301674bf014e1cdd9464170ae";
 const BASELINE_BYTES: u64 = 67_624;
 
 async fn compute(
@@ -80,13 +81,13 @@ async fn the_full_ladder_is_stored_and_reused() {
         ]
     );
     assert_eq!(object.data_version, seed.data_version);
-    assert_eq!(object.model_version, "model:price-core@2026-12-29");
+    assert_eq!(object.model_version, "model:price-core@2026-12-30");
     assert_eq!(
         object.object_key,
         format!(
             "model/c39ffbe3a18015ef81c33173615167b1ca7d8aeddf31df589f670868ac496d71/\
              ec654fac9599f62e79e2706abef23dfb7c07c08185aa86db4d8695f0b718d1b3/\
-             2026-12-29.1/{}/no-image/1m-5m-15m-1h.json",
+             2026-12-29.2/{}/no-image/1m-5m-15m-1h.json",
             env!("CARGO_PKG_VERSION")
         )
     );

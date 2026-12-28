@@ -860,6 +860,13 @@ fn extended_is_valid(config: crate::readings::ExtendedConfig) -> bool {
         && config.profile_window > 0
         && config.profile_bins > 0
         && (0.0..=1.0).contains(&config.profile_value_area)
+        && config.profile_composite_sessions > 0
+        && config.profile_naked_poc_retention > 0
+        && (0.0..=2.0).contains(&config.profile_naked_poc_tolerance_atr)
+        && (0.0..=2.0).contains(&config.profile_test_atr)
+        && config.profile_hvn_ratio > 0.0
+        && config.profile_lvn_ratio > 0.0
+        && config.profile_acceptance_bars > 0
         && config.balance_price_migration_bars > 0
         && (0.0..=2.0).contains(&config.balance_price_test_atr)
         && config.rvol_fast > 0
@@ -890,6 +897,10 @@ fn extended_is_valid(config: crate::readings::ExtendedConfig) -> bool {
         && config.candle_close > 0.0
         && config.gap_atr > 0.0
         && (0.0..=2.0).contains(&config.fib_test_atr)
+        && (0.0..=2.0).contains(&config.fib_confluence_atr)
+        && config.fib_reaction_bars > 0
+        && (0.0..=2.0).contains(&config.fib_reaction_atr)
+        && (0.0..=2.0).contains(&config.fib_break_atr)
         && (0.0..=2.0).contains(&config.band_atr)
 }
 

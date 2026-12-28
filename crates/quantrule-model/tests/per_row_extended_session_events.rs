@@ -12,9 +12,12 @@ use std::collections::BTreeSet;
 use quantrule_data::Candle;
 use quantrule_model::events::EventRecord;
 use quantrule_model::events::codes;
+use quantrule_model::events::extended::{ExtendedEventConfig, ExtendedEventSeries};
 use quantrule_model::events::session::SessionEventSeries;
 use quantrule_model::input::{MarketStateConfig, TimeframeInput};
-use quantrule_model::readings::{Readings, ReadingsConfig};
+use quantrule_model::readings::{
+    ExtendedConfig, ExtendedReadings, ReadingSeries, Readings, ReadingsConfig,
+};
 use quantrule_model::sessions::{SessionConfig, SessionReadings};
 use quantrule_model::timeframe::TimeframeModel;
 
@@ -333,7 +336,44 @@ fn divergence_profile_poc_bullish_row_contract() {
 
 #[test]
 fn divergence_profile_poc_bearish_row_contract() {
-    assert_row(Family::Extended, codes::DIVERGENCE_PROFILE_POC_BEARISH);
+    let candles: Vec<Candle> = (0..30)
+        .map(|index| {
+            let index = index as u64;
+            let high = if index == 5 {
+                101.0
+            } else if index == 15 {
+                102.0
+            } else {
+                100.0
+            };
+            Candle::new(
+                index,
+                index as i64 * 300,
+                100.0,
+                high,
+                99.5,
+                100.0,
+                Some(10.0),
+            )
+            .expect("valid candle")
+        })
+        .collect();
+    let readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+    let mut extended = ExtendedReadings::compute(&candles, &readings, &ExtendedConfig::DEFAULT);
+    let mut values = vec![None; candles.len()];
+    values[5] = Some(1.5);
+    values[15] = Some(0.5);
+    extended.poc = ReadingSeries::new(values);
+    let config = ExtendedEventConfig::from_secs(300).expect("timeframe");
+    let series = ExtendedEventSeries::compute(&candles, &readings, &extended, &config);
+    let event = series
+        .events()
+        .iter()
+        .find(|event| event.event_code == codes::DIVERGENCE_PROFILE_POC_BEARISH)
+        .expect("a higher high with a lower POC emits the bearish divergence");
+    assert_eq!(event.direction_code, -1);
+    assert_eq!(event.primary_value, Some(102.0));
+    assert_eq!(event.reference_value, Some(0.5));
 }
 
 #[test]

@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2026-12-29.1",
+  "version": "2026-12-29.2",
   "indicators": [
     {
       "id": "ema",
@@ -445,11 +445,11 @@
     {
       "id": "volume_profile",
       "code": 12,
-      "name": "Rolling volume profile",
+      "name": "Volume profile",
       "taxonomy": "volume",
       "role": "context",
-      "claim": "A value-area breakout or POC cross reaches the ATR target before the stop more often than a matched barrier base.",
-      "formula": "96 bars, 24 price bins; bin_j=sum(V_i where TP_i in bin_j); POC=argmax(bin); VAH/VAL expand from POC until sum(bin)>=0.7*sum(V); PD=(C-POC)/ATR; VP=(C-VAL)/(VAH-VAL); SK=(V above POC - V below POC)/sum(V); CO=max(bin)/sum(V); PM=POC-POC[n]",
+      "claim": "A value-area breakout, POC cross, node test, or naked-POC test reaches the ATR target before the stop more often than a matched barrier base.",
+      "formula": "Range-aware reconstructed profile over rolling 96 bars, developing London session, and last 3-session composite; volume is spread across bins by high-low overlap; POC=argmax(bin) lowest-index tie; VAH/VAL expand to 70% volume; HVN >=1.5*mean local max; LVN <=0.5*mean local min; naked prior-session POC pending until first touch; session POC/VA and composite POC/VA publish as-of each bar; PD=(C-POC)/ATR; VP=(C-VAL)/(VAH-VAL); SK=(V above POC - V below POC)/total; CO=max(bin)/total; PM=POC-POC[n]",
       "inputs": [
         "high",
         "low",
@@ -460,7 +460,14 @@
       "parameters": [
         "model.profile.window",
         "model.profile.bins",
-        "model.profile.value_area"
+        "model.profile.value_area",
+        "model.profile.composite_sessions",
+        "model.profile.naked_poc_retention",
+        "model.profile.naked_poc_tolerance_atr",
+        "model.profile.test_atr",
+        "model.profile.hvn_ratio",
+        "model.profile.lvn_ratio",
+        "model.profile.acceptance_bars"
       ],
       "outputs": [
         "poc",
@@ -470,9 +477,30 @@
         "va_position",
         "profile_skew",
         "profile_concentration",
-        "poc_migration"
+        "poc_migration",
+        "profile_hvn_nearest",
+        "profile_lvn_nearest",
+        "profile_hvn_count",
+        "profile_lvn_count",
+        "session_profile_poc",
+        "session_profile_vah",
+        "session_profile_val",
+        "session_profile_va_position",
+        "session_profile_poc_distance_atr",
+        "session_profile_poc_migration",
+        "session_profile_ready",
+        "composite_poc",
+        "composite_vah",
+        "composite_val",
+        "composite_va_position",
+        "composite_poc_distance_atr",
+        "naked_poc_above",
+        "naked_poc_below",
+        "naked_poc_above_distance_atr",
+        "naked_poc_below_distance_atr",
+        "naked_poc_count"
       ],
-      "availability": "n closed bars and sum(V,n) > 0",
+      "availability": "rolling: 96 closed bars with complete volume; session: first bar of a London session; composite: 3 observed sessions; naked POC: first completed session",
       "events": [
         "level.profile_poc_test",
         "level.profile_vah_test",
@@ -484,7 +512,14 @@
         "signal.profile_va_breakout",
         "signal.profile_poc_cross",
         "signal.profile_skew",
-        "signal.profile_concentration"
+        "signal.profile_concentration",
+        "signal.profile_va_acceptance",
+        "level.profile_hvn_test",
+        "level.profile_lvn_test",
+        "level.profile_session_poc_test",
+        "level.profile_session_va_break",
+        "signal.profile_session_va_acceptance",
+        "level.profile_naked_poc_test"
       ],
       "tests": [
         "causality",
@@ -494,7 +529,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "volume_climax",
@@ -1767,11 +1802,11 @@
     {
       "id": "fibonacci",
       "code": 48,
-      "name": "Fibonacci retracement",
+      "name": "Fibonacci retracement and extension",
       "taxonomy": "structure",
       "role": "signal",
-      "claim": "A test of a Fibonacci retracement level of the last confirmed major swing leg is followed by a reaction in the leg direction more often than the base rate.",
-      "formula": "leg=latest confirmed major pivot and prior confirmed major pivot of the opposite kind; levels(r)=H-r(H-L) up or L+r(H-L) down for r in {0.236,0.382,0.5,0.618,0.786}",
+      "claim": "A test, confirmed reaction, extension, or confluence cluster of the confirmed major or minor swing leg is followed by a directional move in the leg direction more often than the base rate.",
+      "formula": "primary leg=latest confirmed major pivot and prior opposite major pivot; secondary leg=same on confirmed minor pivots; retracements r in {0.236,0.382,0.5,0.618,0.786}: H-r(H-L) up or L+r(H-L) down; extensions r in {1.272,1.618,2.618}: L+r(H-L) up or H-r(H-L) down; origin=leg start; invalidation on close beyond origin; confluence clusters active levels within confluence_atr*ATR and publishes the nearest cluster with >=2 levels",
       "inputs": [
         "high",
         "low",
@@ -1780,7 +1815,12 @@
       ],
       "parameters": [
         "model.fibonacci.ratios",
-        "model.fibonacci.test_atr"
+        "model.fibonacci.test_atr",
+        "model.fibonacci.extensions",
+        "model.fibonacci.confluence_atr",
+        "model.fibonacci.reaction_bars",
+        "model.fibonacci.reaction_atr",
+        "model.fibonacci.break_atr"
       ],
       "outputs": [
         "fib_direction",
@@ -1793,11 +1833,37 @@
         "fib_786",
         "fib_position",
         "fib_nearest_ratio",
-        "fib_nearest_atr"
+        "fib_nearest_atr",
+        "fib_leg_state",
+        "fib_leg_age_bars",
+        "fib_origin",
+        "fib_1272",
+        "fib_1618",
+        "fib_2618",
+        "fib_nearest_extension_ratio",
+        "fib_nearest_extension_atr",
+        "fib_secondary_direction",
+        "fib_secondary_low",
+        "fib_secondary_high",
+        "fib_secondary_236",
+        "fib_secondary_382",
+        "fib_secondary_500",
+        "fib_secondary_618",
+        "fib_secondary_786",
+        "fib_secondary_position",
+        "fib_secondary_nearest_ratio",
+        "fib_confluence_price",
+        "fib_confluence_count",
+        "fib_confluence_distance_atr"
       ],
-      "availability": "confirmation bar of both leg pivots",
+      "availability": "confirmation bar of both leg pivots; confluence requires an active primary and at least two active levels plus ATR",
       "events": [
-        "level.fib_test"
+        "level.fib_test",
+        "level.fib_extension_test",
+        "signal.fib_reaction",
+        "level.fib_break",
+        "level.fib_invalidation",
+        "level.fib_confluence_test"
       ],
       "tests": [
         "causality",
@@ -1807,7 +1873,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "horizontal_band",
@@ -3180,7 +3246,7 @@
       "source": 1,
       "indicator": "pivots",
       "role": "signal",
-      "claim": "A bar range intersects a confirmed or dynamic level; the touch is followed by a path reaction — the target is reached before the stop — more often than a matched barrier baseline.",
+      "claim": "A bar range intersects a confirmed or dynamic level; the touch is followed by a path reaction \u2014 the target is reached before the stop \u2014 more often than a matched barrier baseline.",
       "parameters": [
         "model.level.references",
         "model.level.test_atr"
@@ -3211,7 +3277,7 @@
       "source": 1,
       "indicator": "pivots",
       "role": "signal",
-      "claim": "A close crosses a level; the cross is followed by a path continuation — the target is reached before the stop — more often than a matched barrier baseline.",
+      "claim": "A close crosses a level; the cross is followed by a path continuation \u2014 the target is reached before the stop \u2014 more often than a matched barrier baseline.",
       "parameters": [
         "model.level.references",
         "model.level.test_atr"
@@ -3244,7 +3310,7 @@
       "source": 1,
       "indicator": "pivots",
       "role": "signal",
-      "claim": "A close crosses a level and finishes beyond it; the break is followed by a path continuation — the continuation target is reached before the reversal stop — more often than a matched barrier baseline.",
+      "claim": "A close crosses a level and finishes beyond it; the break is followed by a path continuation \u2014 the continuation target is reached before the reversal stop \u2014 more often than a matched barrier baseline.",
       "parameters": [
         "model.level.references",
         "model.level.break_atr"
@@ -3290,7 +3356,7 @@
         "property"
       ],
       "status": "active",
-      "formula": "L[t] < L[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p±w, w = model.divergence.window",
+      "formula": "L[t] < L[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p\u00b1w, w = model.divergence.window",
       "implementation_revision": "1"
     },
     {
@@ -3313,7 +3379,7 @@
         "property"
       ],
       "status": "active",
-      "formula": "H[t] > H[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p±w, w = model.divergence.window",
+      "formula": "H[t] > H[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p\u00b1w, w = model.divergence.window",
       "implementation_revision": "1"
     },
     {
@@ -3336,7 +3402,7 @@
         "property"
       ],
       "status": "active",
-      "formula": "L[t] > L[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p±w, w = model.divergence.window",
+      "formula": "L[t] > L[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p\u00b1w, w = model.divergence.window",
       "implementation_revision": "1"
     },
     {
@@ -3359,7 +3425,7 @@
         "property"
       ],
       "status": "active",
-      "formula": "H[t] < H[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p±w, w = model.divergence.window",
+      "formula": "H[t] < H[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p\u00b1w, w = model.divergence.window",
       "implementation_revision": "1"
     },
     {
@@ -3891,8 +3957,10 @@
       "indicator": "volume_profile",
       "role": "context",
       "claim": "A close within the test band of the point of control marks a test of the profile POC.",
-      "formula": "abs(C - POC) <= 0.2*ATR",
-      "parameters": [],
+      "formula": "abs(C - POC) <= test_atr*ATR on entering the band; one event per band entry",
+      "parameters": [
+        "model.profile.test_atr"
+      ],
       "tests": [
         "event",
         "causality",
@@ -3900,7 +3968,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "level.profile_vah_test",
@@ -3911,8 +3979,10 @@
       "indicator": "volume_profile",
       "role": "context",
       "claim": "A high within the test band of the value-area high marks a test of the VAH.",
-      "formula": "abs(H - VAH) <= 0.2*ATR",
-      "parameters": [],
+      "formula": "abs(H - VAH) <= test_atr*ATR on entering the band; one event per band entry",
+      "parameters": [
+        "model.profile.test_atr"
+      ],
       "tests": [
         "event",
         "causality",
@@ -3920,7 +3990,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "level.profile_val_test",
@@ -3931,8 +4001,10 @@
       "indicator": "volume_profile",
       "role": "context",
       "claim": "A low within the test band of the value-area low marks a test of the VAL.",
-      "formula": "abs(L - VAL) <= 0.2*ATR",
-      "parameters": [],
+      "formula": "abs(L - VAL) <= test_atr*ATR on entering the band; one event per band entry",
+      "parameters": [
+        "model.profile.test_atr"
+      ],
       "tests": [
         "event",
         "causality",
@@ -3940,7 +4012,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "level.profile_va_break",
@@ -6324,7 +6396,7 @@
       "indicator": "fibonacci",
       "role": "signal",
       "claim": "A test of a Fibonacci retracement level of the last confirmed major swing leg is followed by a reaction in the leg direction more often than the base rate.",
-      "formula": "H>=L_fib-test_atr*ATR and L<=L_fib+test_atr*ATR for each ratio; emit each tested ratio",
+      "formula": "H>=level-test_atr*ATR and L<=level+test_atr*ATR for each active primary retracement ratio on entering the band; one event per band entry",
       "parameters": [
         "model.fibonacci.test_atr"
       ],
@@ -6338,7 +6410,7 @@
       "sources": [
         56
       ],
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "level.band_test",
@@ -7033,6 +7105,271 @@
       ],
       "status": "active",
       "implementation_revision": "1"
+    },
+    {
+      "id": "signal.profile_va_acceptance",
+      "code": 180,
+      "event_type": 3,
+      "subtype": 13,
+      "source": 20,
+      "indicator": "volume_profile",
+      "role": "signal",
+      "claim": "A value-area breakout accepted by two consecutive closes continues in the breakout direction more often than a matched barrier base.",
+      "formula": "two consecutive closes beyond the same VAH/VAL boundary after a close inside the value area; available on the second close",
+      "parameters": [
+        "model.profile.acceptance_bars"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "1"
+    },
+    {
+      "id": "level.profile_hvn_test",
+      "code": 181,
+      "event_type": 1,
+      "subtype": 1,
+      "source": 20,
+      "indicator": "volume_profile",
+      "role": "context",
+      "claim": "A bar range entering the nearest high-volume node marks a high-volume node test.",
+      "formula": "high >= HVN - test_atr*ATR and low <= HVN + test_atr*ATR on entering the band; one event per band entry",
+      "parameters": [
+        "model.profile.test_atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "1"
+    },
+    {
+      "id": "level.profile_lvn_test",
+      "code": 182,
+      "event_type": 1,
+      "subtype": 1,
+      "source": 20,
+      "indicator": "volume_profile",
+      "role": "context",
+      "claim": "A bar range entering the nearest low-volume node marks a low-volume node test.",
+      "formula": "high >= LVN - test_atr*ATR and low <= LVN + test_atr*ATR on entering the band; one event per band entry",
+      "parameters": [
+        "model.profile.test_atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "1"
+    },
+    {
+      "id": "level.profile_session_poc_test",
+      "code": 183,
+      "event_type": 1,
+      "subtype": 1,
+      "source": 20,
+      "indicator": "volume_profile",
+      "role": "context",
+      "claim": "A close within the test band of the developing session POC marks a session POC test.",
+      "formula": "abs(C - session_profile_poc) <= test_atr*ATR on entering the band",
+      "parameters": [
+        "model.profile.test_atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "1"
+    },
+    {
+      "id": "level.profile_session_va_break",
+      "code": 184,
+      "event_type": 1,
+      "subtype": 3,
+      "source": 20,
+      "indicator": "volume_profile",
+      "role": "context",
+      "claim": "A close beyond the developing session value area after an inside close marks a session value-area break.",
+      "formula": "C > session_profile_vah or C < session_profile_val after a close inside the session value area",
+      "parameters": [],
+      "tests": [
+        "event",
+        "causality",
+        "determinism",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "1"
+    },
+    {
+      "id": "signal.profile_session_va_acceptance",
+      "code": 185,
+      "event_type": 3,
+      "subtype": 13,
+      "source": 20,
+      "indicator": "volume_profile",
+      "role": "signal",
+      "claim": "A session value-area breakout accepted by two consecutive closes continues in the breakout direction more often than a matched barrier base.",
+      "formula": "two consecutive closes beyond the same session VAH/VAL boundary after a close inside the session value area; available on the second close",
+      "parameters": [
+        "model.profile.acceptance_bars"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "1"
+    },
+    {
+      "id": "level.profile_naked_poc_test",
+      "code": 186,
+      "event_type": 1,
+      "subtype": 1,
+      "source": 20,
+      "indicator": "volume_profile",
+      "role": "context",
+      "claim": "The first touch of an untested prior-session POC marks a naked-POC test.",
+      "formula": "first bar whose range intersects a pending prior-session POC within naked_poc_tolerance_atr*ATR; emitted once per POC",
+      "parameters": [
+        "model.profile.naked_poc_tolerance_atr",
+        "model.profile.naked_poc_retention"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "1"
+    },
+    {
+      "id": "level.fib_extension_test",
+      "code": 187,
+      "event_type": 1,
+      "subtype": 1,
+      "source": 56,
+      "indicator": "fibonacci",
+      "role": "context",
+      "claim": "A bar range entering an active Fibonacci extension level marks an extension test.",
+      "formula": "H >= extension - test_atr*ATR and L <= extension + test_atr*ATR for each extension ratio; one event per band entry",
+      "parameters": [
+        "model.fibonacci.extensions",
+        "model.fibonacci.test_atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "1"
+    },
+    {
+      "id": "signal.fib_reaction",
+      "code": 188,
+      "event_type": 3,
+      "subtype": 19,
+      "source": 56,
+      "indicator": "fibonacci",
+      "role": "signal",
+      "claim": "A tested Fibonacci retracement level followed by a close back in the leg direction within the reaction window is followed by continuation in the leg direction more often than a matched barrier base.",
+      "formula": "after a retracement test, close beyond the tested level in leg direction by reaction_atr*ATR within reaction_bars bars; occurred at the test bar and available at confirmation",
+      "parameters": [
+        "model.fibonacci.reaction_bars",
+        "model.fibonacci.reaction_atr",
+        "model.fibonacci.test_atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "1"
+    },
+    {
+      "id": "level.fib_break",
+      "code": 189,
+      "event_type": 1,
+      "subtype": 3,
+      "source": 56,
+      "indicator": "fibonacci",
+      "role": "context",
+      "claim": "A close beyond a tested retracement level against the leg direction marks a Fibonacci level break.",
+      "formula": "after a retracement test, close beyond the tested level against the leg direction by break_atr*ATR; one event per test episode",
+      "parameters": [
+        "model.fibonacci.break_atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "1"
+    },
+    {
+      "id": "level.fib_invalidation",
+      "code": 190,
+      "event_type": 1,
+      "subtype": 3,
+      "source": 56,
+      "indicator": "fibonacci",
+      "role": "context",
+      "claim": "A close beyond the leg origin invalidates the active Fibonacci leg.",
+      "formula": "up leg: close < leg_low; down leg: close > leg_high; one event per leg",
+      "parameters": [],
+      "tests": [
+        "event",
+        "causality",
+        "determinism",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "1"
+    },
+    {
+      "id": "level.fib_confluence_test",
+      "code": 191,
+      "event_type": 1,
+      "subtype": 1,
+      "source": 56,
+      "indicator": "fibonacci",
+      "role": "context",
+      "claim": "A bar range entering a confluence cluster of at least two Fibonacci levels marks a confluence test.",
+      "formula": "bar range intersects the nearest confluence cluster within test_atr*ATR on entering the band; one event per band entry",
+      "parameters": [
+        "model.fibonacci.confluence_atr",
+        "model.fibonacci.test_atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "1"
     }
   ],
   "parameters": [
@@ -7543,7 +7880,7 @@
       "path": "defaults.adx.threshold",
       "type": "number",
       "default": 25,
-      "min": 0.000001,
+      "min": 1e-06,
       "unit": "none",
       "configurable": true,
       "affects": [
@@ -8997,6 +9334,168 @@
       "path": "fixed",
       "type": "number",
       "default": 0.25,
+      "min": 0,
+      "max": 2,
+      "unit": "atr",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.profile.composite_sessions",
+      "path": "fixed",
+      "type": "integer",
+      "default": 3,
+      "unit": "none",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.profile.naked_poc_retention",
+      "path": "fixed",
+      "type": "integer",
+      "default": 10,
+      "unit": "none",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.profile.naked_poc_tolerance_atr",
+      "path": "fixed",
+      "type": "number",
+      "default": 0.2,
+      "min": 0,
+      "max": 2,
+      "unit": "atr",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.profile.test_atr",
+      "path": "fixed",
+      "type": "number",
+      "default": 0.2,
+      "min": 0,
+      "max": 2,
+      "unit": "atr",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.profile.hvn_ratio",
+      "path": "fixed",
+      "type": "number",
+      "default": 1.5,
+      "min": 0,
+      "max": 10,
+      "unit": "none",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.profile.lvn_ratio",
+      "path": "fixed",
+      "type": "number",
+      "default": 0.5,
+      "min": 0,
+      "max": 10,
+      "unit": "none",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.profile.acceptance_bars",
+      "path": "fixed",
+      "type": "integer",
+      "default": 2,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.fibonacci.extensions",
+      "path": "fixed",
+      "type": "array<number>",
+      "default": [
+        1.272,
+        1.618,
+        2.618
+      ],
+      "unit": "fraction",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.fibonacci.confluence_atr",
+      "path": "fixed",
+      "type": "number",
+      "default": 0.25,
+      "min": 0,
+      "max": 2,
+      "unit": "atr",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.fibonacci.reaction_bars",
+      "path": "fixed",
+      "type": "integer",
+      "default": 3,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.fibonacci.reaction_atr",
+      "path": "fixed",
+      "type": "number",
+      "default": 0.1,
+      "min": 0,
+      "max": 2,
+      "unit": "atr",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.fibonacci.break_atr",
+      "path": "fixed",
+      "type": "number",
+      "default": 0.1,
       "min": 0,
       "max": 2,
       "unit": "atr",

@@ -15,6 +15,11 @@ const READINGS_FIXTURE: &str = include_str!("fixtures/extended_readings_golden.c
 const CANDLES_HEADER: &str = "bar,timestamp,open,high,low,close,volume,ema20,ema50,ema200,rsi14,atr14,rvol20,minor_candidate_high,minor_candidate_low,minor_pivot_high,minor_pivot_low,minor_pivot_occurred_at,major_candidate_high,major_candidate_low,major_pivot_high,major_pivot_low,major_pivot_occurred_at";
 const CUTOFF: usize = 200;
 type Columns = Vec<(&'static str, ReadingSeries)>;
+macro_rules! columns {
+    ($extended:expr; $($name:ident),+ $(,)?) => {
+        vec![$( (stringify!($name), $extended.$name.clone()) ),+]
+    };
+}
 struct Fixture {
     header: Vec<String>,
     rows: Vec<Vec<String>>,
@@ -142,18 +147,16 @@ fn vwap_row_contract() {
 #[test]
 fn volume_profile_row_contract() {
     assert_extended_indicator("volume_profile", |extended| {
-        vec![
-            ("poc", extended.poc.clone()),
-            ("vah", extended.vah.clone()),
-            ("val", extended.val.clone()),
-            ("poc_distance_atr", extended.poc_distance_atr.clone()),
-            ("va_position", extended.va_position.clone()),
-            ("profile_skew", extended.profile_skew.clone()),
-            (
-                "profile_concentration",
-                extended.profile_concentration.clone(),
-            ),
-            ("poc_migration", extended.poc_migration.clone()),
+        columns![
+            extended;
+            poc, vah, val, poc_distance_atr, va_position, profile_skew,
+            profile_concentration, poc_migration, profile_hvn_nearest, profile_lvn_nearest,
+            profile_hvn_count, profile_lvn_count, session_profile_poc, session_profile_vah,
+            session_profile_val, session_profile_va_position, session_profile_poc_distance_atr,
+            session_profile_poc_migration, session_profile_ready, composite_poc, composite_vah,
+            composite_val, composite_va_position, composite_poc_distance_atr, naked_poc_above,
+            naked_poc_below, naked_poc_above_distance_atr, naked_poc_below_distance_atr,
+            naked_poc_count,
         ]
     });
 }
@@ -492,18 +495,16 @@ fn pivot_sequence_row_contract() {
 #[test]
 fn fibonacci_row_contract() {
     assert_extended_indicator("fibonacci", |extended| {
-        vec![
-            ("fib_direction", extended.fib_direction.clone()),
-            ("fib_low", extended.fib_low.clone()),
-            ("fib_high", extended.fib_high.clone()),
-            ("fib_236", extended.fib_236.clone()),
-            ("fib_382", extended.fib_382.clone()),
-            ("fib_500", extended.fib_500.clone()),
-            ("fib_618", extended.fib_618.clone()),
-            ("fib_786", extended.fib_786.clone()),
-            ("fib_position", extended.fib_position.clone()),
-            ("fib_nearest_ratio", extended.fib_nearest_ratio.clone()),
-            ("fib_nearest_atr", extended.fib_nearest_atr.clone()),
+        columns![
+            extended;
+            fib_direction, fib_low, fib_high, fib_236, fib_382, fib_500, fib_618, fib_786,
+            fib_position, fib_nearest_ratio, fib_nearest_atr, fib_leg_state, fib_leg_age_bars,
+            fib_origin, fib_1272, fib_1618, fib_2618, fib_nearest_extension_ratio,
+            fib_nearest_extension_atr, fib_secondary_direction, fib_secondary_low,
+            fib_secondary_high, fib_secondary_236, fib_secondary_382, fib_500,
+            fib_secondary_618, fib_secondary_786, fib_secondary_position,
+            fib_secondary_nearest_ratio, fib_confluence_price, fib_confluence_count,
+            fib_confluence_distance_atr,
         ]
     });
 }

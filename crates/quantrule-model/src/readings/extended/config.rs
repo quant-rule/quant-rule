@@ -13,6 +13,20 @@ pub struct ExtendedConfig {
     pub profile_bins: usize,
     /// Fraction of volume included in the value area.
     pub profile_value_area: f64,
+    /// Number of sessions included in the composite profile.
+    pub profile_composite_sessions: usize,
+    /// Number of completed sessions whose naked POCs are retained.
+    pub profile_naked_poc_retention: usize,
+    /// Naked-POC touch tolerance in ATR units.
+    pub profile_naked_poc_tolerance_atr: f64,
+    /// Level-test tolerance for profile events in ATR units.
+    pub profile_test_atr: f64,
+    /// High-volume-node threshold multiple of the mean bin volume.
+    pub profile_hvn_ratio: f64,
+    /// Low-volume-node threshold multiple of the mean bin volume.
+    pub profile_lvn_ratio: f64,
+    /// Consecutive closes required for value-area acceptance.
+    pub profile_acceptance_bars: usize,
     /// Lookback in bars for the balance-price migration and compression readings.
     pub balance_price_migration_bars: usize,
     /// Test tolerance around the balance-price level in ATR units.
@@ -73,6 +87,14 @@ pub struct ExtendedConfig {
     pub gap_atr: f64,
     /// Fibonacci level test tolerance in ATR.
     pub fib_test_atr: f64,
+    /// Fibonacci confluence cluster tolerance in ATR units.
+    pub fib_confluence_atr: f64,
+    /// Bars allowed for a confirmed reaction after a Fibonacci test.
+    pub fib_reaction_bars: usize,
+    /// Close distance beyond a tested level required for a reaction, in ATR.
+    pub fib_reaction_atr: f64,
+    /// Close distance beyond a tested level required for a break, in ATR.
+    pub fib_break_atr: f64,
     /// Horizontal band cluster tolerance in ATR.
     pub band_atr: f64,
     /// Whether the additive wave-one trend/volatility indicators are active.
@@ -122,6 +144,13 @@ impl ExtendedConfig {
         profile_window: 96,
         profile_bins: 24,
         profile_value_area: 0.7,
+        profile_composite_sessions: 3,
+        profile_naked_poc_retention: 10,
+        profile_naked_poc_tolerance_atr: 0.2,
+        profile_test_atr: 0.2,
+        profile_hvn_ratio: 1.5,
+        profile_lvn_ratio: 0.5,
+        profile_acceptance_bars: 2,
         balance_price_migration_bars: 20,
         balance_price_test_atr: 0.25,
         rvol_fast: 5,
@@ -152,6 +181,10 @@ impl ExtendedConfig {
         candle_close: 0.8,
         gap_atr: 0.5,
         fib_test_atr: 0.2,
+        fib_confluence_atr: 0.25,
+        fib_reaction_bars: 3,
+        fib_reaction_atr: 0.1,
+        fib_break_atr: 0.1,
         band_atr: 0.25,
         premise_wave1: true,
         extreme_range_window: 100,

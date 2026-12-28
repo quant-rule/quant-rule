@@ -232,6 +232,18 @@ pub fn event_name(code: u16) -> &'static str {
         177 => "signal.leadership_rotation",
         178 => "signal.opening_range_extension",
         179 => "level.balance_price_test",
+        180 => "signal.profile_va_acceptance",
+        181 => "level.profile_hvn_test",
+        182 => "level.profile_lvn_test",
+        183 => "level.profile_session_poc_test",
+        184 => "level.profile_session_va_break",
+        185 => "signal.profile_session_va_acceptance",
+        186 => "level.profile_naked_poc_test",
+        187 => "level.fib_extension_test",
+        188 => "signal.fib_reaction",
+        189 => "level.fib_break",
+        190 => "level.fib_invalidation",
+        191 => "level.fib_confluence_test",
         _ => "unknown",
     }
 }
@@ -466,6 +478,8 @@ mod tests {
     fn the_event_names_are_labelled() {
         assert_eq!(event_name(1), "level.test");
         assert_eq!(event_name(149), "level.fib_test");
+        assert_eq!(event_name(180), "signal.profile_va_acceptance");
+        assert_eq!(event_name(191), "level.fib_confluence_test");
         assert_eq!(event_name(999), "unknown");
     }
 

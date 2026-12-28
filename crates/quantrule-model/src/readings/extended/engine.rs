@@ -1,6 +1,6 @@
 //! Computation engine for the extended-reading aggregate.
 
-use quantrule_data::Candle;
+use quantrule_data::{Candle, TimestampConvention};
 
 use crate::scope::ComputeScope;
 
@@ -37,6 +37,27 @@ impl ExtendedReadings {
             profile_skew: null(),
             profile_concentration: null(),
             poc_migration: null(),
+            profile_hvn_nearest: null(),
+            profile_lvn_nearest: null(),
+            profile_hvn_count: null(),
+            profile_lvn_count: null(),
+            session_profile_poc: null(),
+            session_profile_vah: null(),
+            session_profile_val: null(),
+            session_profile_va_position: null(),
+            session_profile_poc_distance_atr: null(),
+            session_profile_poc_migration: null(),
+            session_profile_ready: null(),
+            composite_poc: null(),
+            composite_vah: null(),
+            composite_val: null(),
+            composite_va_position: null(),
+            composite_poc_distance_atr: null(),
+            naked_poc_above: null(),
+            naked_poc_below: null(),
+            naked_poc_above_distance_atr: null(),
+            naked_poc_below_distance_atr: null(),
+            naked_poc_count: null(),
             balance_price: null(),
             balance_price_displacement_atr: null(),
             balance_price_reclaim_signal: null(),
@@ -92,6 +113,27 @@ impl ExtendedReadings {
             fib_position: null(),
             fib_nearest_ratio: null(),
             fib_nearest_atr: null(),
+            fib_leg_state: null(),
+            fib_leg_age_bars: null(),
+            fib_origin: null(),
+            fib_1272: null(),
+            fib_1618: null(),
+            fib_2618: null(),
+            fib_nearest_extension_ratio: null(),
+            fib_nearest_extension_atr: null(),
+            fib_secondary_direction: null(),
+            fib_secondary_low: null(),
+            fib_secondary_high: null(),
+            fib_secondary_236: null(),
+            fib_secondary_382: null(),
+            fib_secondary_500: null(),
+            fib_secondary_618: null(),
+            fib_secondary_786: null(),
+            fib_secondary_position: null(),
+            fib_secondary_nearest_ratio: null(),
+            fib_confluence_price: null(),
+            fib_confluence_count: null(),
+            fib_confluence_distance_atr: null(),
             band_upper: null(),
             band_lower: null(),
             band_center: null(),
@@ -165,6 +207,7 @@ impl ExtendedReadings {
             bar_overlap_ratio: null(),
             range_compression_ratio: null(),
             choppiness_index: null(),
+            naked_poc_tests: Vec::new(),
         }
     }
 
@@ -206,6 +249,26 @@ impl ExtendedReadings {
         structure_scale: PivotScale,
         scope: &ComputeScope,
     ) -> Self {
+        Self::compute_with_scope_convention(
+            candles,
+            readings,
+            config,
+            structure_scale,
+            scope,
+            0,
+            TimestampConvention::Open,
+        )
+    }
+
+    pub(crate) fn compute_with_scope_convention(
+        candles: &[Candle],
+        readings: &Readings,
+        config: &ExtendedConfig,
+        structure_scale: PivotScale,
+        scope: &ComputeScope,
+        timeframe_secs: u64,
+        convention: TimestampConvention,
+    ) -> Self {
         let len = candles.len();
         let need_vwap =
             scope.needs_any_indicator(&["vwap", "absorption", "high_activity_limited_progress"]);
@@ -245,7 +308,13 @@ impl ExtendedReadings {
             "absorption",
             "high_activity_limited_progress",
         ]) {
-            ProfileSeries::compute(candles, readings, config)
+            ProfileSeries::compute_with_convention(
+                candles,
+                readings,
+                config,
+                timeframe_secs,
+                convention,
+            )
         } else {
             ProfileSeries::empty(len)
         };
@@ -302,7 +371,7 @@ impl ExtendedReadings {
             StructureReadings::empty(len)
         };
         let fibonacci = if scope.needs_indicator("fibonacci") {
-            fibonacci_series(candles, readings)
+            fibonacci_series(candles, readings, config)
         } else {
             FibonacciReadings::empty(len)
         };
@@ -404,6 +473,31 @@ impl ExtendedReadings {
             profile_skew: ReadingSeries::new(profile.skew),
             profile_concentration: ReadingSeries::new(profile.concentration),
             poc_migration: ReadingSeries::new(profile.poc_migration),
+            profile_hvn_nearest: ReadingSeries::new(profile.hvn_nearest),
+            profile_lvn_nearest: ReadingSeries::new(profile.lvn_nearest),
+            profile_hvn_count: ReadingSeries::new(profile.hvn_count),
+            profile_lvn_count: ReadingSeries::new(profile.lvn_count),
+            session_profile_poc: ReadingSeries::new(profile.session_profile_poc),
+            session_profile_vah: ReadingSeries::new(profile.session_profile_vah),
+            session_profile_val: ReadingSeries::new(profile.session_profile_val),
+            session_profile_va_position: ReadingSeries::new(profile.session_profile_va_position),
+            session_profile_poc_distance_atr: ReadingSeries::new(
+                profile.session_profile_poc_distance_atr,
+            ),
+            session_profile_poc_migration: ReadingSeries::new(
+                profile.session_profile_poc_migration,
+            ),
+            session_profile_ready: ReadingSeries::new(profile.session_profile_ready),
+            composite_poc: ReadingSeries::new(profile.composite_poc),
+            composite_vah: ReadingSeries::new(profile.composite_vah),
+            composite_val: ReadingSeries::new(profile.composite_val),
+            composite_va_position: ReadingSeries::new(profile.composite_va_position),
+            composite_poc_distance_atr: ReadingSeries::new(profile.composite_poc_distance_atr),
+            naked_poc_above: ReadingSeries::new(profile.naked_poc_above),
+            naked_poc_below: ReadingSeries::new(profile.naked_poc_below),
+            naked_poc_above_distance_atr: ReadingSeries::new(profile.naked_poc_above_distance_atr),
+            naked_poc_below_distance_atr: ReadingSeries::new(profile.naked_poc_below_distance_atr),
+            naked_poc_count: ReadingSeries::new(profile.naked_poc_count),
             balance_price: ReadingSeries::new(profile.balance_price),
             balance_price_displacement_atr: ReadingSeries::new(
                 profile.balance_price_displacement_atr,
@@ -467,6 +561,27 @@ impl ExtendedReadings {
             fib_position: ReadingSeries::new(fibonacci.position),
             fib_nearest_ratio: ReadingSeries::new(fibonacci.nearest_ratio),
             fib_nearest_atr: ReadingSeries::new(fibonacci.nearest_atr),
+            fib_leg_state: ReadingSeries::new(fibonacci.leg_state),
+            fib_leg_age_bars: ReadingSeries::new(fibonacci.leg_age_bars),
+            fib_origin: ReadingSeries::new(fibonacci.origin),
+            fib_1272: ReadingSeries::new(fibonacci.level_1272),
+            fib_1618: ReadingSeries::new(fibonacci.level_1618),
+            fib_2618: ReadingSeries::new(fibonacci.level_2618),
+            fib_nearest_extension_ratio: ReadingSeries::new(fibonacci.nearest_extension_ratio),
+            fib_nearest_extension_atr: ReadingSeries::new(fibonacci.nearest_extension_atr),
+            fib_secondary_direction: ReadingSeries::new(fibonacci.secondary_direction),
+            fib_secondary_low: ReadingSeries::new(fibonacci.secondary_low),
+            fib_secondary_high: ReadingSeries::new(fibonacci.secondary_high),
+            fib_secondary_236: ReadingSeries::new(fibonacci.secondary_236),
+            fib_secondary_382: ReadingSeries::new(fibonacci.secondary_382),
+            fib_secondary_500: ReadingSeries::new(fibonacci.secondary_500),
+            fib_secondary_618: ReadingSeries::new(fibonacci.secondary_618),
+            fib_secondary_786: ReadingSeries::new(fibonacci.secondary_786),
+            fib_secondary_position: ReadingSeries::new(fibonacci.secondary_position),
+            fib_secondary_nearest_ratio: ReadingSeries::new(fibonacci.secondary_nearest_ratio),
+            fib_confluence_price: ReadingSeries::new(fibonacci.confluence_price),
+            fib_confluence_count: ReadingSeries::new(fibonacci.confluence_count),
+            fib_confluence_distance_atr: ReadingSeries::new(fibonacci.confluence_distance_atr),
             band_upper: ReadingSeries::new(band.upper),
             band_lower: ReadingSeries::new(band.lower),
             band_center: ReadingSeries::new(band.center),
@@ -548,6 +663,7 @@ impl ExtendedReadings {
             bar_overlap_ratio: ReadingSeries::new(domain_extra.bar_overlap_ratio),
             range_compression_ratio: ReadingSeries::new(domain_extra.range_compression_ratio),
             choppiness_index: ReadingSeries::new(domain_extra.choppiness_index),
+            naked_poc_tests: profile.naked_poc_tests.clone(),
         }
     }
 }

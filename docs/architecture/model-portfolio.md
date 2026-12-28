@@ -17,7 +17,7 @@ manifest, tests, evidence, and baseline. A strategy selects one or more accepted
 domain-model identities and consumes only their accepted claims.
 
 `model:price-core@2026-12-25` and `MODEL-2026-12-25-01` remain frozen history.
-Current `model:price-core@2026-12-29` adds the diagnostic `balance_price`
+Current `model:price-core@2026-12-30` adds range-aware volume-profile scopes and multi-leg Fibonacci measurements; `model:price-core@2026-12-29` added the diagnostic `balance_price`
 derived readings, the diagnostic `level.balance_price_test` event, and claim
 `CLM-0450`; no baseline is accepted or migration added.
 

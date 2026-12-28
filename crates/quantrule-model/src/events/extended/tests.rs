@@ -976,3 +976,4 @@ mod audit;
 mod balance_price;
 mod fibonacci;
 mod precedence;
+mod profile_fib_extended;

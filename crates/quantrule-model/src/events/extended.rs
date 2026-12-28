@@ -45,6 +45,12 @@ pub struct ExtendedEventConfig {
     measured_move_test_atr: f64,
     absorption_level_atr: f64,
     balance_price_test_atr: f64,
+    profile_test_atr: f64,
+    profile_acceptance_bars: usize,
+    fib_reaction_bars: usize,
+    fib_reaction_atr: f64,
+    fib_break_atr: f64,
+    fib_confluence_atr: f64,
 }
 
 impl ExtendedEventConfig {
@@ -68,6 +74,12 @@ impl ExtendedEventConfig {
             measured_move_test_atr: 0.25,
             absorption_level_atr: 0.25,
             balance_price_test_atr: 0.25,
+            profile_test_atr: 0.2,
+            profile_acceptance_bars: 2,
+            fib_reaction_bars: 3,
+            fib_reaction_atr: 0.1,
+            fib_break_atr: 0.1,
+            fib_confluence_atr: 0.25,
         }
     }
 
@@ -127,6 +139,48 @@ impl ExtendedEventConfig {
     #[must_use]
     pub const fn level_atr(self) -> f64 {
         self.level_atr
+    }
+
+    /// The Fibonacci level-test tolerance in ATR.
+    #[must_use]
+    pub const fn fib_test_atr(self) -> f64 {
+        self.fib_test_atr
+    }
+
+    /// Profile level-test tolerance in ATR units.
+    #[must_use]
+    pub const fn profile_test_atr(self) -> f64 {
+        self.profile_test_atr
+    }
+
+    /// Consecutive closes required for value-area acceptance.
+    #[must_use]
+    pub const fn profile_acceptance_bars(self) -> usize {
+        self.profile_acceptance_bars
+    }
+
+    /// Bars allowed for a confirmed Fibonacci reaction.
+    #[must_use]
+    pub const fn fib_reaction_bars(self) -> usize {
+        self.fib_reaction_bars
+    }
+
+    /// Close distance beyond a Fibonacci level required for a reaction.
+    #[must_use]
+    pub const fn fib_reaction_atr(self) -> f64 {
+        self.fib_reaction_atr
+    }
+
+    /// Close distance beyond a Fibonacci level required for a break.
+    #[must_use]
+    pub const fn fib_break_atr(self) -> f64 {
+        self.fib_break_atr
+    }
+
+    /// Fibonacci confluence cluster tolerance in ATR units.
+    #[must_use]
+    pub const fn fib_confluence_atr(self) -> f64 {
+        self.fib_confluence_atr
     }
 
     /// Uses the configured structure pivot scale for the sequence events.
@@ -383,15 +437,15 @@ impl ExtendedEventSeries {
             if sequence {
                 structure_sequence_events(readings, extended, config, bar, &mut events);
             }
-            if fibonacci {
-                fibonacci_events(candles, readings, extended, config, bar, &mut events);
-            }
             if band {
                 band_events(candles, readings, extended, config, bar, &mut events);
             }
             if families {
                 families::events(extended, config, bar, &mut events);
             }
+        }
+        if fibonacci {
+            fibonacci_events(candles, readings, extended, config, &mut events);
         }
         if divergence {
             divergence_events(readings, extended, config, &mut events);

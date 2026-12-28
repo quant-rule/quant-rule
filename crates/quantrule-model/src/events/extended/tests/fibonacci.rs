@@ -29,8 +29,8 @@ fn a_fibonacci_level_inside_the_bar_range_is_tested() {
     let event = events
         .events()
         .iter()
-        .find(|event| event.event_code == codes::LEVEL_FIB_TEST && event.available_bar_index == 36)
-        .expect("the bar spans the 0.236 level");
+        .find(|event| event.event_code == codes::LEVEL_FIB_TEST && event.available_bar_index == 35)
+        .expect("the confirming bar tests the 0.236 level");
     assert_eq!(event.reference_code, Some(236));
     assert_eq!(event.direction_code, 1);
     assert!((event.reference_value.expect("level") - 115.544).abs() < 1e-9);
@@ -50,7 +50,7 @@ fn every_tested_fibonacci_level_emits_an_event() {
         .filter_map(|event| event.reference_code)
         .collect();
     ratios.sort_unstable();
-    assert_eq!(ratios, [236, 382, 500, 618, 786]);
+    assert_eq!(ratios, [382, 500, 618, 786]);
 }
 
 #[test]

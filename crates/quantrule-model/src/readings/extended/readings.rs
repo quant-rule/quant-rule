@@ -31,6 +31,48 @@ pub struct ExtendedReadings {
     pub profile_concentration: ReadingSeries,
     /// `POC - POC[n]`.
     pub poc_migration: ReadingSeries,
+    /// Nearest high-volume-node price in the rolling profile.
+    pub profile_hvn_nearest: ReadingSeries,
+    /// Nearest low-volume-node price in the rolling profile.
+    pub profile_lvn_nearest: ReadingSeries,
+    /// Number of high-volume nodes in the rolling profile.
+    pub profile_hvn_count: ReadingSeries,
+    /// Number of low-volume nodes in the rolling profile.
+    pub profile_lvn_count: ReadingSeries,
+    /// Developing session-profile point of control.
+    pub session_profile_poc: ReadingSeries,
+    /// Developing session-profile value-area high.
+    pub session_profile_vah: ReadingSeries,
+    /// Developing session-profile value-area low.
+    pub session_profile_val: ReadingSeries,
+    /// Developing session-profile value-area position.
+    pub session_profile_va_position: ReadingSeries,
+    /// Distance from close to the session POC in ATR.
+    pub session_profile_poc_distance_atr: ReadingSeries,
+    /// Session POC change from the prior bar.
+    pub session_profile_poc_migration: ReadingSeries,
+    /// One when the developing session profile has volume.
+    pub session_profile_ready: ReadingSeries,
+    /// Composite-profile point of control.
+    pub composite_poc: ReadingSeries,
+    /// Composite-profile value-area high.
+    pub composite_vah: ReadingSeries,
+    /// Composite-profile value-area low.
+    pub composite_val: ReadingSeries,
+    /// Composite-profile value-area position.
+    pub composite_va_position: ReadingSeries,
+    /// Distance from close to the composite POC in ATR.
+    pub composite_poc_distance_atr: ReadingSeries,
+    /// Nearest untested prior-session POC above close.
+    pub naked_poc_above: ReadingSeries,
+    /// Nearest untested prior-session POC below close.
+    pub naked_poc_below: ReadingSeries,
+    /// Distance to the nearest naked POC above in ATR.
+    pub naked_poc_above_distance_atr: ReadingSeries,
+    /// Distance to the nearest naked POC below in ATR.
+    pub naked_poc_below_distance_atr: ReadingSeries,
+    /// Number of pending naked POCs.
+    pub naked_poc_count: ReadingSeries,
     /// Volume-weighted median bin center of the rolling profile.
     pub balance_price: ReadingSeries,
     /// `(close - balance_price) / ATR`.
@@ -141,6 +183,48 @@ pub struct ExtendedReadings {
     pub fib_nearest_ratio: ReadingSeries,
     /// Distance to the nearest Fibonacci level in ATR.
     pub fib_nearest_atr: ReadingSeries,
+    /// Primary leg lifecycle state: 0 none, 1 active, 2 invalidated.
+    pub fib_leg_state: ReadingSeries,
+    /// Age of the primary leg in bars.
+    pub fib_leg_age_bars: ReadingSeries,
+    /// Primary leg origin price.
+    pub fib_origin: ReadingSeries,
+    /// 1.272 extension level.
+    pub fib_1272: ReadingSeries,
+    /// 1.618 extension level.
+    pub fib_1618: ReadingSeries,
+    /// 2.618 extension level.
+    pub fib_2618: ReadingSeries,
+    /// Nearest Fibonacci extension ratio.
+    pub fib_nearest_extension_ratio: ReadingSeries,
+    /// Distance to the nearest Fibonacci extension in ATR.
+    pub fib_nearest_extension_atr: ReadingSeries,
+    /// Secondary leg direction.
+    pub fib_secondary_direction: ReadingSeries,
+    /// Secondary leg low.
+    pub fib_secondary_low: ReadingSeries,
+    /// Secondary leg high.
+    pub fib_secondary_high: ReadingSeries,
+    /// Secondary 0.236 retracement.
+    pub fib_secondary_236: ReadingSeries,
+    /// Secondary 0.382 retracement.
+    pub fib_secondary_382: ReadingSeries,
+    /// Secondary 0.500 retracement.
+    pub fib_secondary_500: ReadingSeries,
+    /// Secondary 0.618 retracement.
+    pub fib_secondary_618: ReadingSeries,
+    /// Secondary 0.786 retracement.
+    pub fib_secondary_786: ReadingSeries,
+    /// Position in the secondary leg.
+    pub fib_secondary_position: ReadingSeries,
+    /// Nearest secondary Fibonacci ratio.
+    pub fib_secondary_nearest_ratio: ReadingSeries,
+    /// Confluence cluster price.
+    pub fib_confluence_price: ReadingSeries,
+    /// Number of levels in the confluence cluster.
+    pub fib_confluence_count: ReadingSeries,
+    /// Distance to the nearest confluence cluster in ATR.
+    pub fib_confluence_distance_atr: ReadingSeries,
     /// Horizontal band upper edge.
     pub band_upper: ReadingSeries,
     /// Horizontal band lower edge.
@@ -287,4 +371,6 @@ pub struct ExtendedReadings {
     pub range_compression_ratio: ReadingSeries,
     /// Choppiness index.
     pub choppiness_index: ReadingSeries,
+    /// Per-bar first touches of pending naked POCs (internal event feed).
+    pub(crate) naked_poc_tests: Vec<(usize, f64)>,
 }
