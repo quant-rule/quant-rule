@@ -69,8 +69,9 @@ added.
   `governance check --all` afterward.
 - With explicit human authorization (`APROVE PROCEED`), committed the
   remediation as `5bc08e76`, pushed `fix/volume-profile-fibonacci-final-remediation`,
-  and opened PR #1852. No merge was performed; human review and acceptance
-  remain pending.
+  and opened PR #1852. The human then instructed `APROVE PROCEED` again to
+  accept and merge PR #1852; the plan verification table is complete and marked
+  `Verified`.
 
 ## Learning
 
