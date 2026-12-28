@@ -1,0 +1,19 @@
+{
+  "id": "BP-10-va-side",
+  "subject": "balance_price",
+  "kind": "indicator",
+  "claim_type": "context",
+  "metric": "interaction_delta",
+  "horizon_bars": 20,
+  "baseline": "target_claim",
+  "target_claim": "BP-SUPPORT-va-direction",
+  "state_all": [
+    {
+      "column": "balance_price_displacement_atr",
+      "match_prediction": true
+    }
+  ],
+  "min_effect": 0.01,
+  "expected_direction": "increase",
+  "notes": "PROGRAM-2026-12-28-01 CELL-10: a value-area breakout aligned with the balance_price side has a larger forward directional effect than a breakout against the balance_price side."
+}

@@ -1,0 +1,134 @@
+{
+  "schema": "quantrule.research-program/v1",
+  "program_id": "PROGRAM-2026-12-28-01",
+  "status": "approved_preregistered_blocked_on_model_change",
+  "owner": "human",
+  "approved_on": "2026-12-28",
+  "premise": "Ten model-tier premises test whether the causal balance_price volume-profile median reading and the derived state/event transforms named in the charter carry forward directional, magnitude, risk, structural, and context information on model_dev.",
+  "economic_rationale": "balance_price is the volume-weighted median of the rolling profile: the price splitting recent traded volume into equal halves. Its displacement, reclaim, migration, stability, stretch, test, and interaction with POC, relative volume, and value-area breakouts describe accepted value, equilibrium pressure, value migration, and adverse path risk distinct from POC, VWAP, and value-area boundaries. Each is a deterministic OHLCV construct with one typed claim; no result is an edge claim.",
+  "tier": "model",
+  "changed": "model",
+  "frozen": [
+    "strategy",
+    "portfolio"
+  ],
+  "frozen_other": [
+    "execution",
+    "analytics"
+  ],
+  "partition_dev": "model_dev",
+  "partition_validation": "model_validation",
+  "timeframe_secs": 3600,
+  "horizon_bars": 20,
+  "costs": {
+    "commission_bps": 0,
+    "slippage_bps": 0,
+    "funding": 0
+  },
+  "seed": 0,
+  "registry": "pending Model Change edition derived from 2026-12-28.1",
+  "model_bundle_cohort": "five model_dev evaluation bundles: BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h, recomposed after the prerequisite Model Change",
+  "correction": {
+    "method": "bonferroni",
+    "primary_cells": 10,
+    "program_family_alpha": 0.005,
+    "familywise_alpha": 0.05,
+    "cumulative_opportunities": 907,
+    "cumulative_alpha": 0.000055126791620727676,
+    "notes": "Prior recorded search ledger 897 plus this programme's 10 cells; the evaluator receives --primary-cells 907 so corrected bounds and campaign verdicts use the cumulative family."
+  },
+  "green_criteria": {
+    "min_entries": 200,
+    "min_clusters": 20,
+    "min_positive_instruments": 2,
+    "alpha": 0.05,
+    "notes": "Exploratory screen only: evaluator verdict and campaign verdict pass at the declared cumulative alpha, n >= 200, clusters >= 20, positive at least two instruments, and no claim acceptance or baseline."
+  },
+  "max_parallel": 1,
+  "iteration_cap": 1,
+  "validation_access": "none",
+  "prerequisite": "Model Change must register the derived balance_price readings and level.balance_price_test event named in the charter, freeze its edition, and fresh evaluation bundles must be composed from that model before any cell run. CELL-09 additionally requires interaction evaluation of its structure target.",
+  "claims_file": "config/research/PROGRAM-2026-12-28-01/claims.json",
+  "cells": [
+    {
+      "cell_id": "CELL-01",
+      "hypothesis": "balance_price displacement sign predicts the forward barrier outcome in its sign direction",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-28-01/cells/CELL-01",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "BP-01-side", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-02",
+      "hypothesis": "balance_price close reclaim signals continuation and loss signals negative direction",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-28-01/cells/CELL-02",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "BP-02-reclaim", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-03",
+      "hypothesis": "balance_price migration sign predicts the forward barrier outcome in its sign direction",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-28-01/cells/CELL-03",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "BP-03-migration", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-04",
+      "hypothesis": "higher balance_price stability precedes a wider forward realized range",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-28-01/cells/CELL-04",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "BP-04-compression", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-05",
+      "hypothesis": "larger absolute displacement from balance_price ranks forward realized range higher",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-28-01/cells/CELL-05",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "BP-05-stretch", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-06",
+      "hypothesis": "larger upper balance_price stretch ranks forward downside excursion higher",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-28-01/cells/CELL-06",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "BP-06-downside-risk", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-07",
+      "hypothesis": "a balance_price test produces a stronger path reaction than matched non-event bars",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-28-01/cells/CELL-07",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "BP-07-test", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-08",
+      "hypothesis": "POC above balance_price increases the directional effect of a balance_price reclaim",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-28-01/cells/CELL-08",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "BP-08-poc-skew", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-09",
+      "hypothesis": "elevated relative volume increases the path reaction of a balance_price test",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-28-01/cells/CELL-09",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "BP-09-test-volume", "--out", "{out}"],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-10",
+      "hypothesis": "a value-area breakout aligned with the balance_price side has a larger directional effect",
+      "primary": true,
+      "config_dir": "config/research/PROGRAM-2026-12-28-01/cells/CELL-10",
+      "command": ["qr-governance", "improvement", "model-claim", "--claim-id", "BP-10-va-side", "--out", "{out}"],
+      "result_parser": "summary_json"
+    }
+  ]
+}

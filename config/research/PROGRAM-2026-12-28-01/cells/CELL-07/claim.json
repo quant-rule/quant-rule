@@ -1,0 +1,12 @@
+{
+  "id": "BP-07-test",
+  "subject": "level.balance_price_test",
+  "kind": "event",
+  "claim_type": "structure",
+  "metric": "path_reaction",
+  "horizon_bars": 20,
+  "baseline": "matched_non_event",
+  "min_effect": 0.05,
+  "expected_direction": "increase",
+  "notes": "PROGRAM-2026-12-28-01 CELL-07: a balance_price test followed by a close back on the approached side produces a stronger path reaction than matched non-event bars; requires the registered level.balance_price_test event."
+}

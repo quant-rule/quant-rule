@@ -2,7 +2,7 @@
 
 - Date: 2026-12-12 (UTC)
 - Updated: 2026-12-17 (UTC) with the RVOL methodology advisory
-- Status: Current; no active programme
+- Status: Current; `PROGRAM-2026-12-28-01` is approved pre-registration, blocked on prerequisite Model Change; no cell run
 - Charter template: [`docs/governance/2026-11-04/program-charter-template.md`](../governance/2026-11-04/program-charter-template.md)
 - Mandate: [`docs/governance/2026-11-04/research-mandate.md`](../governance/2026-11-04/research-mandate.md)
 - Claim type: programme registry; no edge claim
@@ -125,6 +125,16 @@ baseline changed, no validation or confirmation partition was accessed, and
 ELPM remained diagnostic-only with Record B incomplete. The evidence is
 [`model-verification-premise-campaign.md`](../reports/2026-12-20/model-verification-premise-campaign.md)
 and `docs/reports/2026-12-20/model-verification-results/`.
+
+The approved pre-registration
+[`PROGRAM-2026-12-28-01`](../governance/2026-12-28/balance-price-ten-premise-campaign.md)
+defines ten exploratory model-tier premises using the diagnostic `balance_price`
+volume-profile median reading and the derived readings/event frozen in its
+charter. It was approved on 2026-12-28 and is blocked before outcomes: no cell
+has run, and the prerequisite Model Change (derived readings, `level.balance_price_test`,
+a later model freeze date, fresh evaluation bundles, and `CELL-09` interaction
+support) must be approved and completed first. No claim or baseline is accepted
+and no validation partition is open.
 
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.
