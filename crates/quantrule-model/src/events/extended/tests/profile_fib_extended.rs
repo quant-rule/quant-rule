@@ -853,3 +853,83 @@ fn fibonacci_reaction_is_not_emitted_after_the_window() {
     );
     assert!(!has(&events, codes::SIGNAL_FIB_REACTION));
 }
+
+#[test]
+fn profile_band_rearm_uses_the_previous_bar_atr() {
+    let mut candles = flat_candles(20);
+    candles[16] = candle(16, 100.3, 100.6, 100.1, 100.3, 10.0);
+    candles[17] = candle(17, 100.05, 100.2, 99.9, 100.05, 10.0);
+    candles[18] = candle(18, 105.0, 105.2, 104.8, 105.0, 10.0);
+    candles[19] = candle(19, 100.05, 100.2, 99.9, 100.05, 10.0);
+    let mut atr = vec![Some(2.0); 20];
+    atr[16] = Some(2.0);
+    atr[17] = Some(0.5);
+    atr[18] = Some(0.5);
+    atr[19] = Some(0.5);
+    let events = computing_with_readings(
+        &candles,
+        |readings| readings.atr14 = ReadingSeries::new(atr),
+        |extended| {
+            extended.poc = series(20, &[(16, 100.0), (17, 100.0), (18, 100.0), (19, 100.0)]);
+        },
+    );
+    let bars: Vec<usize> = events
+        .iter()
+        .filter(|event| event.event_code == codes::LEVEL_PROFILE_POC_TEST)
+        .map(|event| event.available_bar_index)
+        .collect();
+    assert_eq!(bars, vec![16, 19]);
+}
+
+#[test]
+fn fibonacci_band_rearm_uses_the_previous_bar_atr() {
+    let mut candles = flat_candles(20);
+    candles[16] = candle(16, 100.3, 100.4, 100.2, 100.3, 10.0);
+    candles[17] = candle(17, 100.0, 100.05, 99.95, 100.0, 10.0);
+    candles[18] = candle(18, 108.0, 108.2, 107.8, 108.0, 10.0);
+    candles[19] = candle(19, 100.0, 100.05, 99.95, 100.0, 10.0);
+    let mut atr = vec![Some(2.0); 20];
+    atr[16] = Some(2.0);
+    atr[17] = Some(0.5);
+    atr[18] = Some(0.5);
+    atr[19] = Some(0.5);
+    let events = computing_with_readings(
+        &candles,
+        |readings| readings.atr14 = ReadingSeries::new(atr),
+        |extended| set_fib_active(extended, 16, 19),
+    );
+    let bars: Vec<usize> = events
+        .iter()
+        .filter(|event| event.event_code == codes::LEVEL_FIB_TEST)
+        .map(|event| event.available_bar_index)
+        .collect();
+    assert_eq!(bars, vec![16, 19]);
+}
+
+#[test]
+fn fibonacci_episode_window_expires_while_atr_is_missing() {
+    for (open, high, low, close, blocked_code) in [
+        (101.0, 101.8, 100.8, 101.5, codes::SIGNAL_FIB_REACTION),
+        (98.0, 99.0, 97.5, 98.0, codes::LEVEL_FIB_BREAK),
+    ] {
+        let mut candles = fib_reaction_fixture();
+        candles[19] = candle(19, open, high, low, close, 10.0);
+        let mut atr = vec![Some(1.0); 22];
+        for slot in atr.iter_mut().take(19).skip(16) {
+            *slot = None;
+        }
+        let events = computing_with_readings(
+            &candles,
+            |readings| readings.atr14 = ReadingSeries::new(atr),
+            |extended| set_fib_active(extended, 15, 21),
+        );
+        assert!(
+            has(&events, codes::LEVEL_FIB_TEST),
+            "the episode must begin on bar 15"
+        );
+        assert!(
+            !has(&events, blocked_code),
+            "missing-ATR bars must not extend the episode past its window"
+        );
+    }
+}

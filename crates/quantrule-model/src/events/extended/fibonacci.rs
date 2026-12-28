@@ -44,6 +44,11 @@ pub(super) fn fibonacci_events(
         let state = extended.fib_leg_state.get(bar);
         let current_leg_id = extended.fib_leg_ids.get(bar).copied().flatten();
         let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
+        let previous_tolerance = bar
+            .checked_sub(1)
+            .and_then(|previous| readings.atr14.get(previous))
+            .filter(|atr| *atr > 0.0)
+            .map(|atr| tolerance_factor * atr);
         if let Some(direction) = extended.fib_direction.get(bar) {
             last_direction = Some(if direction > 0.0 { 1 } else { -1 });
         }
@@ -111,6 +116,10 @@ pub(super) fn fibonacci_events(
         previous_active = active;
 
         let Some(atr) = atr else {
+            // A missing or non-positive ATR suppresses new tests and
+            // confirmations, but it does not pause the episode clock.
+            let horizon = config.fib_reaction_bars();
+            open.retain(|test| bar < test.test_bar + horizon);
             continue;
         };
         let tolerance = tolerance_factor * atr;
@@ -161,9 +170,11 @@ pub(super) fn fibonacci_events(
                     continue;
                 };
                 let hit = touched(&candle, level, tolerance);
-                let previous_touched = bar > 0
-                    && previous_levels[index]
-                        .is_some_and(|previous| touched(&candles[bar - 1], previous, tolerance));
+                let previous_touched = previous_tolerance.is_some_and(|previous_tolerance| {
+                    previous_levels[index].is_some_and(|previous| {
+                        touched(&candles[bar - 1], previous, previous_tolerance)
+                    })
+                });
                 if hit && !previous_touched {
                     push_with_reference(
                         events,
@@ -218,9 +229,11 @@ pub(super) fn fibonacci_events(
                     continue;
                 };
                 let touched_now = touched(&candle, level, tolerance);
-                let previous_touched = bar > 0
-                    && previous_extensions[index]
-                        .is_some_and(|previous| touched(&candles[bar - 1], previous, tolerance));
+                let previous_touched = previous_tolerance.is_some_and(|previous_tolerance| {
+                    previous_extensions[index].is_some_and(|previous| {
+                        touched(&candles[bar - 1], previous, previous_tolerance)
+                    })
+                });
                 if touched_now && !previous_touched {
                     push_with_reference(
                         events,
@@ -248,9 +261,11 @@ pub(super) fn fibonacci_events(
                 } else {
                     None
                 };
-                let previous_touched = bar > 0
-                    && previous_cluster
-                        .is_some_and(|previous| touched(&candles[bar - 1], previous, tolerance));
+                let previous_touched = previous_tolerance.is_some_and(|previous_tolerance| {
+                    previous_cluster.is_some_and(|previous| {
+                        touched(&candles[bar - 1], previous, previous_tolerance)
+                    })
+                });
                 if touched_now && !previous_touched {
                     push_with_reference(
                         events,

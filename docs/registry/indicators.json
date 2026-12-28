@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2026-12-30.1",
+  "version": "2026-12-31.1",
   "indicators": [
     {
       "id": "ema",
@@ -3957,7 +3957,7 @@
       "indicator": "volume_profile",
       "role": "context",
       "claim": "A close within the test band of the point of control marks a test of the profile POC.",
-      "formula": "abs(C - POC) <= test_atr*ATR on entering the band; one event per band entry",
+      "formula": "abs(C - POC) <= test_atr*ATR on entering the band; one event per band entry; previous-bar band uses previous-bar ATR",
       "parameters": [
         "model.profile.test_atr"
       ],
@@ -3968,7 +3968,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "3"
+      "implementation_revision": "4"
     },
     {
       "id": "level.profile_vah_test",
@@ -3979,7 +3979,7 @@
       "indicator": "volume_profile",
       "role": "context",
       "claim": "A high within the test band of the value-area high marks a test of the VAH.",
-      "formula": "abs(H - VAH) <= test_atr*ATR on entering the band; one event per band entry",
+      "formula": "abs(H - VAH) <= test_atr*ATR on entering the band; one event per band entry; previous-bar band uses previous-bar ATR",
       "parameters": [
         "model.profile.test_atr"
       ],
@@ -3990,7 +3990,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "3"
+      "implementation_revision": "4"
     },
     {
       "id": "level.profile_val_test",
@@ -4001,7 +4001,7 @@
       "indicator": "volume_profile",
       "role": "context",
       "claim": "A low within the test band of the value-area low marks a test of the VAL.",
-      "formula": "abs(L - VAL) <= test_atr*ATR on entering the band; one event per band entry",
+      "formula": "abs(L - VAL) <= test_atr*ATR on entering the band; one event per band entry; previous-bar band uses previous-bar ATR",
       "parameters": [
         "model.profile.test_atr"
       ],
@@ -4012,7 +4012,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "3"
+      "implementation_revision": "4"
     },
     {
       "id": "level.profile_va_break",
@@ -6396,7 +6396,7 @@
       "indicator": "fibonacci",
       "role": "signal",
       "claim": "A test of a Fibonacci retracement level of the last confirmed major swing leg is followed by a reaction in the leg direction more often than the base rate.",
-      "formula": "H>=level-test_atr*ATR and L<=level+test_atr*ATR for each active primary retracement ratio on entering the band within one confirmed leg; one event per band entry; re-arms after leaving or on a new leg identity",
+      "formula": "H>=level-test_atr*ATR and L<=level+test_atr*ATR for each active primary retracement ratio on entering the band within one confirmed leg; one event per band entry; re-arms after leaving or on a new leg identity; previous-bar band uses previous-bar ATR",
       "parameters": [
         "model.fibonacci.test_atr"
       ],
@@ -6410,7 +6410,7 @@
       "sources": [
         56
       ],
-      "implementation_revision": "3"
+      "implementation_revision": "4"
     },
     {
       "id": "level.band_test",
@@ -7137,51 +7137,7 @@
       "indicator": "volume_profile",
       "role": "context",
       "claim": "A bar range entering the nearest high-volume node marks a high-volume node test.",
-      "formula": "high >= HVN - test_atr*ATR and low <= HVN + test_atr*ATR on entering the band; one event per band entry",
-      "parameters": [
-        "model.profile.test_atr"
-      ],
-      "tests": [
-        "event",
-        "causality",
-        "determinism",
-        "property"
-      ],
-      "status": "active",
-      "implementation_revision": "1"
-    },
-    {
-      "id": "level.profile_lvn_test",
-      "code": 182,
-      "event_type": 1,
-      "subtype": 1,
-      "source": 20,
-      "indicator": "volume_profile",
-      "role": "context",
-      "claim": "A bar range entering the nearest low-volume node marks a low-volume node test.",
-      "formula": "high >= LVN - test_atr*ATR and low <= LVN + test_atr*ATR on entering the band; one event per band entry",
-      "parameters": [
-        "model.profile.test_atr"
-      ],
-      "tests": [
-        "event",
-        "causality",
-        "determinism",
-        "property"
-      ],
-      "status": "active",
-      "implementation_revision": "1"
-    },
-    {
-      "id": "level.profile_session_poc_test",
-      "code": 183,
-      "event_type": 1,
-      "subtype": 1,
-      "source": 20,
-      "indicator": "volume_profile",
-      "role": "context",
-      "claim": "A close within the test band of the developing session POC marks a session POC test.",
-      "formula": "abs(C - session_profile_poc) <= test_atr*ATR on entering the band within the current developing session; the previous bar must belong to the same session for re-arm",
+      "formula": "high >= HVN - test_atr*ATR and low <= HVN + test_atr*ATR on entering the band; one event per band entry; previous-bar band uses previous-bar ATR",
       "parameters": [
         "model.profile.test_atr"
       ],
@@ -7193,6 +7149,50 @@
       ],
       "status": "active",
       "implementation_revision": "2"
+    },
+    {
+      "id": "level.profile_lvn_test",
+      "code": 182,
+      "event_type": 1,
+      "subtype": 1,
+      "source": 20,
+      "indicator": "volume_profile",
+      "role": "context",
+      "claim": "A bar range entering the nearest low-volume node marks a low-volume node test.",
+      "formula": "high >= LVN - test_atr*ATR and low <= LVN + test_atr*ATR on entering the band; one event per band entry; previous-bar band uses previous-bar ATR",
+      "parameters": [
+        "model.profile.test_atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "2"
+    },
+    {
+      "id": "level.profile_session_poc_test",
+      "code": 183,
+      "event_type": 1,
+      "subtype": 1,
+      "source": 20,
+      "indicator": "volume_profile",
+      "role": "context",
+      "claim": "A close within the test band of the developing session POC marks a session POC test.",
+      "formula": "abs(C - session_profile_poc) <= test_atr*ATR on entering the band within the current developing session; the previous bar must belong to the same session and use that bar's ATR for re-arm",
+      "parameters": [
+        "model.profile.test_atr"
+      ],
+      "tests": [
+        "event",
+        "causality",
+        "determinism",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "3"
     },
     {
       "id": "level.profile_session_va_break",
@@ -7268,7 +7268,7 @@
       "indicator": "fibonacci",
       "role": "context",
       "claim": "A bar range entering an active Fibonacci extension level marks an extension test.",
-      "formula": "H >= extension - test_atr*ATR and L <= extension + test_atr*ATR for each extension ratio on entering the band within one confirmed leg; one event per band entry; re-arms after leaving or on a new leg identity",
+      "formula": "H >= extension - test_atr*ATR and L <= extension + test_atr*ATR for each extension ratio on entering the band within one confirmed leg; one event per band entry; re-arms after leaving or on a new leg identity; previous-bar band uses previous-bar ATR",
       "parameters": [
         "model.fibonacci.extensions",
         "model.fibonacci.test_atr"
@@ -7280,7 +7280,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "signal.fib_reaction",
@@ -7291,7 +7291,7 @@
       "indicator": "fibonacci",
       "role": "signal",
       "claim": "A tested Fibonacci retracement level followed by a close back in the leg direction within the reaction window is followed by continuation in the leg direction more often than a matched barrier base.",
-      "formula": "after a retracement test, close beyond the tested level in leg direction by reaction_atr*ATR within reaction_bars bars; occurred at the test bar and available at confirmation; one episode per tested leg and ratio; cancelled on leg invalidation or supersession",
+      "formula": "after a retracement test, close beyond the tested level in leg direction by reaction_atr*ATR within reaction_bars bars; occurred at the test bar and available at confirmation; one episode per tested leg and ratio; cancelled on leg invalidation or supersession; episodes expire after reaction_bars even when ATR is missing or non-positive; no confirmation without positive ATR",
       "parameters": [
         "model.fibonacci.reaction_bars",
         "model.fibonacci.reaction_atr",
@@ -7304,7 +7304,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "level.fib_break",
@@ -7315,7 +7315,7 @@
       "indicator": "fibonacci",
       "role": "context",
       "claim": "A close beyond a tested retracement level against the leg direction marks a Fibonacci level break.",
-      "formula": "after a retracement test, close beyond the tested level against the leg direction by break_atr*ATR; one event per test episode within one confirmed leg; cancelled on leg invalidation or supersession",
+      "formula": "after a retracement test, close beyond the tested level against the leg direction by break_atr*ATR; one event per test episode within one confirmed leg; cancelled on leg invalidation or supersession; episodes expire after reaction_bars even when ATR is missing or non-positive; no confirmation without positive ATR",
       "parameters": [
         "model.fibonacci.break_atr"
       ],
@@ -7326,7 +7326,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "level.fib_invalidation",
@@ -7357,7 +7357,7 @@
       "indicator": "fibonacci",
       "role": "context",
       "claim": "A bar range entering a confluence cluster of at least two Fibonacci levels marks a confluence test.",
-      "formula": "bar range intersects the nearest confluence cluster within test_atr*ATR on entering the band within one confirmed leg; one event per band entry; re-arms after leaving or on a new leg identity",
+      "formula": "bar range intersects the nearest confluence cluster within test_atr*ATR on entering the band within one confirmed leg; one event per band entry; re-arms after leaving or on a new leg identity; previous-bar band uses previous-bar ATR",
       "parameters": [
         "model.fibonacci.confluence_atr",
         "model.fibonacci.test_atr"
@@ -7369,7 +7369,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     }
   ],
   "parameters": [

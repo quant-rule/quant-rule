@@ -41,6 +41,29 @@ pub fn indicator_class_extra(ident: &str, class: &str) -> Option<&'static [&'sta
     }
 }
 
+/// Additional event evidence for the profile/Fibonacci ATR semantics fix.
+pub(super) fn profile_fibonacci_event_formula(ident: &str) -> Option<&'static [&'static str]> {
+    match ident {
+        "level.fib_test" | "level.fib_extension_test" | "level.fib_confluence_test" => Some(&[
+            "events::extended::tests::profile_fib_extended::fibonacci_band_rearm_uses_the_previous_bar_atr",
+        ]),
+        "level.profile_poc_test" => Some(&[
+            "events::extended::tests::profile_fib_extended::profile_band_rearm_uses_the_previous_bar_atr",
+        ]),
+        "level.profile_vah_test"
+        | "level.profile_val_test"
+        | "level.profile_hvn_test"
+        | "level.profile_lvn_test"
+        | "level.profile_session_poc_test" => Some(&[
+            "events::extended::tests::profile_fib_extended::profile_node_and_session_tests_rearm_only_after_leaving",
+        ]),
+        "signal.fib_reaction" | "level.fib_break" => Some(&[
+            "events::extended::tests::profile_fib_extended::fibonacci_episode_window_expires_while_atr_is_missing",
+        ]),
+        _ => None,
+    }
+}
+
 /// Indicator families in the generated matrix.
 pub const AREAS: &[(&str, &[&str])] = &[
     (
