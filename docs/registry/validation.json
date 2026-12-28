@@ -20636,6 +20636,46 @@
           "note": "Registered by approved ELPM production integration plan D1-D3; diagnostic only; no accepted evidence or baseline."
         }
       ]
+    },
+    {
+      "claim_id": "CLM-0449",
+      "subject": "balance_price",
+      "kind": "indicator",
+      "definition": {
+        "construct_tests": [
+          "per_row_extended_indicators::balance_price_row_contract"
+        ],
+        "construct_status": "covered",
+        "primary_outcome": "none",
+        "claim_type": "diagnostic",
+        "source_version": "docs/registry/indicators.json@2026-12-28.1",
+        "model_version": "model:price-core@2026-12-28",
+        "units": "price",
+        "timeframes": [
+          "1m",
+          "5m",
+          "15m",
+          "1h"
+        ],
+        "preregistration": null,
+        "data_partitions": [],
+        "validation_results": [],
+        "notes": "Diagnostic descriptive construct claim for the balance_price volume-profile median reading; not strategy-eligible; no accepted evidence or baseline."
+      },
+      "definition_sha256": "a0685a89e5e4b30629359ef4ca0c20305b7165ff9b807d5300a1924d7d082919",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-28",
+          "event": "registered",
+          "actor": "human",
+          "definition_sha256": "a0685a89e5e4b30629359ef4ca0c20305b7165ff9b807d5300a1924d7d082919",
+          "predictive_status": "not_applicable",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered by approved balance price diagnostic plan; descriptive only; not strategy-eligible; no accepted evidence or baseline."
+        }
+      ]
     }
   ]
 }

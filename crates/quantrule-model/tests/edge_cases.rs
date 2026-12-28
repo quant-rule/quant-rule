@@ -71,6 +71,7 @@ fn assert_extended_safe(extended: &ExtendedReadings) {
     assert_safe(&extended.profile_skew);
     assert_safe(&extended.profile_concentration);
     assert_safe(&extended.poc_migration);
+    assert_safe(&extended.balance_price);
     assert_safe(&extended.rvol_fast);
     assert_safe(&extended.rvol_slow);
     assert_safe(&extended.rvol_ratio);
@@ -207,6 +208,7 @@ fn assert_extended_empty(extended: &ExtendedReadings) {
     assert_empty(&extended.profile_skew);
     assert_empty(&extended.profile_concentration);
     assert_empty(&extended.poc_migration);
+    assert_empty(&extended.balance_price);
     assert_empty(&extended.rvol_fast);
     assert_empty(&extended.rvol_slow);
     assert_empty(&extended.rvol_ratio);
@@ -404,6 +406,7 @@ fn a_short_series_keeps_unavailable_readings_null() {
     assert!(extended.vwap.get(4).is_none());
     assert!(extended.atr_ratio.get(4).is_none());
     assert!(extended.poc.get(4).is_none());
+    assert!(extended.balance_price.get(4).is_none());
 }
 
 #[test]
@@ -416,6 +419,7 @@ fn a_flat_series_does_not_divide_by_zero() {
     assert_eq!(extended.range_expansion.get(39), None);
     assert_eq!(extended.keltner_position.get(39), None);
     assert_eq!(extended.poc.get(39), None);
+    assert_eq!(extended.balance_price.get(39), None);
     assert_eq!(extended.upside_share.get(39), None);
     assert_eq!(extended.volatility_asymmetry.get(39), None);
     assert_eq!(extended.downside_risk.get(39), None);
@@ -437,6 +441,7 @@ fn zero_volume_publishes_no_volume_weighted_readings() {
     assert_extended_safe(&extended);
     assert_eq!(extended.vwap.get(39), None);
     assert_eq!(extended.poc.get(39), None);
+    assert_eq!(extended.balance_price.get(39), None);
     assert_eq!(extended.rvol_ratio.get(39), None);
 }
 
@@ -485,6 +490,7 @@ fn missing_volume_publishes_no_volume_weighted_readings() {
     assert_extended_safe(&extended);
     assert_eq!(extended.vwap.get(39), None);
     assert_eq!(extended.poc.get(39), None);
+    assert_eq!(extended.balance_price.get(39), None);
     assert_eq!(extended.rvol_fast.get(39), None);
     assert_eq!(extended.rvol_ratio.get(39), None);
     assert_eq!(extended.volume_oscillator.get(39), None);

@@ -492,6 +492,7 @@ export const INDICATORS: Readonly<Record<number, string>> = {
   85: "Opening range extension",
   86: "Calendar seasonality baseline",
   87: "Anchored price activity",
+  88: "Balance price",
 };
 
 export function unknownCode(code: number): string {

@@ -464,6 +464,7 @@ const VOLUME_COLUMNS: &[&str] = &[
     "profile_skew",
     "profile_concentration",
     "poc_migration",
+    "balance_price",
     "anchored_vwap",
     "available_at",
 ];

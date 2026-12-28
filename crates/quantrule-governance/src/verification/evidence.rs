@@ -29,7 +29,7 @@ pub const AREAS: &[(&str, &[&str])] = &[
         ],
     ),
     ("1 Volume-weighted price", &["vwap"]),
-    ("2 Volume by price", &["volume_profile"]),
+    ("2 Volume by price", &["volume_profile", "balance_price"]),
     (
         "3 Participation",
         &["rvol", "volume_climax", "absorption", "volume_oscillator"],
@@ -160,6 +160,7 @@ pub const ROW_INDICATOR_CONTRACTS: &[&str] = &[
     "volume_climax",
     "volume_oscillator",
     "volume_profile",
+    "balance_price",
     "volatility_asymmetry",
     "vwap",
 ];

@@ -153,7 +153,8 @@ phase, the expected value, the observed value, and the disposition.
 
 Reference update 2026-12-25: the v4/v5 digests above reflect the 2026-12-24
 reference and the 2026-12-25 model edition freeze (`model:price-core@2026-12-25`
-with registry `2026-12-25.1`). The 2026-12-25 edition fixes five model
+with registry `2026-12-28.1`). The 2026-12-28 edition adds the diagnostic
+`balance_price` reading; the 2026-12-25 edition fixed five model
 availability/event edge cases without changing the accepted magnitude claim
 definitions; the reference digests are re-recorded when the final-run evidence
 is regenerated. The `verify-mini` data version is unchanged; both replica pairs

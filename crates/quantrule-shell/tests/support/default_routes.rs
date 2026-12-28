@@ -361,7 +361,7 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
             200,
             &json!({
                 "schema": "quantrule.model-portfolio-view/v1",
-                "registry_version": "2026-12-25.1",
+                "registry_version": "2026-12-28.1",
                 "models": [{
                     "line": "trend",
                     "area": "trend",

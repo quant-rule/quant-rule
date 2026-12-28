@@ -239,6 +239,11 @@ fn appending_future_bars_does_not_change_past_values() {
         assert_eq!(full.poc.get(bar), prefix.poc.get(bar), "poc {bar}");
         assert_eq!(full.vah.get(bar), prefix.vah.get(bar), "vah {bar}");
         assert_eq!(full.val.get(bar), prefix.val.get(bar), "val {bar}");
+        assert_eq!(
+            full.balance_price.get(bar),
+            prefix.balance_price.get(bar),
+            "balance_price {bar}"
+        );
     }
 }
 
@@ -976,5 +981,6 @@ fn direction_changes_counts_a_zero_delta_as_a_sign_side() {
     assert_eq!(extended.direction_changes.get(19), Some(0.15));
 }
 
+mod balance_price;
 mod band_atr;
 mod volume_flow;

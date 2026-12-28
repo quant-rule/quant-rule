@@ -177,6 +177,13 @@ fn volume_profile_row_contract() {
 }
 
 #[test]
+fn balance_price_row_contract() {
+    assert_extended_indicator("balance_price", |extended| {
+        vec![("balance_price", extended.balance_price.clone())]
+    });
+}
+
+#[test]
 fn rvol_row_contract() {
     assert_extended_indicator("rvol", |extended| {
         vec![

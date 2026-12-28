@@ -61,6 +61,6 @@
   "legacy_experiment_ledger": "config/research/PROGRAM-2026-12-17-01/experiment-ledger.json",
   "legacy_validation_manifest": {
     "path": "docs/registry/validation.json",
-    "sha256": "sha256:1004b47423af43838e75be823aa186946c80df4a3f5e5c04e0cbf7eadaaac77c"
+    "sha256": "sha256:3daf5cfe55ac5433200804cf858e5a46de16e53afac2c092e4874e7d8ccf58e6"
   }
 }
