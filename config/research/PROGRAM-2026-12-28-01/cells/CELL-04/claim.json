@@ -1,0 +1,13 @@
+{
+  "id": "BP-04-compression",
+  "subject": "balance_price",
+  "kind": "indicator",
+  "claim_type": "magnitude",
+  "metric": "range_atr",
+  "horizon_bars": 20,
+  "baseline": "unconditional",
+  "source_column": "balance_price_compression_atr",
+  "min_effect": 0.05,
+  "expected_direction": "increase",
+  "notes": "PROGRAM-2026-12-28-01 CELL-04: higher balance_price stability over 20 bars precedes a wider forward realized range than lower stability."
+}

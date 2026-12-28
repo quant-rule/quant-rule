@@ -1,0 +1,13 @@
+{
+  "id": "BP-05-stretch",
+  "subject": "balance_price",
+  "kind": "indicator",
+  "claim_type": "magnitude",
+  "metric": "range_atr",
+  "horizon_bars": 20,
+  "baseline": "unconditional",
+  "source_column": "abs_balance_price_displacement_atr",
+  "min_effect": 0.05,
+  "expected_direction": "increase",
+  "notes": "PROGRAM-2026-12-28-01 CELL-05: larger absolute displacement from balance_price in ATR units ranks forward realized range higher than smaller displacement."
+}

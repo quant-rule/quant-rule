@@ -1,0 +1,14 @@
+{
+  "id": "BP-02-reclaim",
+  "subject": "balance_price",
+  "kind": "indicator",
+  "claim_type": "direction",
+  "metric": "barrier_net",
+  "horizon_bars": 20,
+  "target_atr": 1.0,
+  "stop_atr": 1.0,
+  "baseline": "matched_barrier",
+  "min_effect": 0.05,
+  "source_column": "balance_price_reclaim_signal",
+  "notes": "PROGRAM-2026-12-28-01 CELL-02: an upward close cross of balance_price signals positive forward barrier direction and a downward cross signals negative direction; indicator-state direction claim with Quant Researcher rationale."
+}

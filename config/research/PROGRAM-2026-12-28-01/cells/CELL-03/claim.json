@@ -1,0 +1,14 @@
+{
+  "id": "BP-03-migration",
+  "subject": "balance_price",
+  "kind": "indicator",
+  "claim_type": "direction",
+  "metric": "barrier_net",
+  "horizon_bars": 20,
+  "target_atr": 1.0,
+  "stop_atr": 1.0,
+  "baseline": "matched_barrier",
+  "min_effect": 0.05,
+  "source_column": "balance_price_migration_atr",
+  "notes": "PROGRAM-2026-12-28-01 CELL-03: the sign of balance_price migration over 20 bars predicts the forward barrier outcome in the same direction; indicator-state direction claim with Quant Researcher rationale."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "BP-08-poc-skew",
+  "subject": "balance_price",
+  "kind": "indicator",
+  "claim_type": "context",
+  "metric": "interaction_delta",
+  "horizon_bars": 20,
+  "baseline": "target_claim",
+  "target_claim": "BP-02-reclaim",
+  "state_column": "balance_price_poc_relation",
+  "state_values": [
+    1
+  ],
+  "min_effect": 0.01,
+  "expected_direction": "increase",
+  "notes": "PROGRAM-2026-12-28-01 CELL-08: a balance_price reclaim has a larger directional effect when POC is above balance_price than when it is not; median-versus-mode volume distribution skew context."
+}

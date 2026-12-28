@@ -1,0 +1,15 @@
+{
+  "id": "BP-09-test-volume",
+  "subject": "balance_price",
+  "kind": "indicator",
+  "claim_type": "context",
+  "metric": "interaction_delta",
+  "horizon_bars": 20,
+  "baseline": "target_claim",
+  "target_claim": "BP-07-test",
+  "state_column": "rvol_fast",
+  "state_min": 1.5,
+  "min_effect": 0.01,
+  "expected_direction": "increase",
+  "notes": "PROGRAM-2026-12-28-01 CELL-09: a balance_price test on elevated relative volume has a larger path reaction than the same test on low relative volume; requires interaction evaluation of the structure target."
+}
