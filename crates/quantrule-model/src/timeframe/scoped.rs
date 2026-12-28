@@ -111,12 +111,14 @@ pub(super) fn compute(
     readings_config.rvol_active &= needs_rvol;
     readings_config.adx_active &= needs_adx;
     let readings = Readings::compute_with_scope(input.candles, &readings_config, needs_pivots);
-    let extended = ExtendedReadings::compute_with_scope(
+    let extended = ExtendedReadings::compute_with_scope_convention(
         input.candles,
         &readings,
         &config.extended(),
         config.structure_scale,
         scope,
+        input.timeframe_secs,
+        config.timestamp_convention(),
     );
     let event_settings = config.events_for(input.timeframe_secs);
     let progression_settings = config.progression_for(input.timeframe_secs);

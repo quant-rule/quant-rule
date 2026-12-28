@@ -480,6 +480,20 @@ fn result_values(state: &DayState, candle: Candle, atr: Option<f64>) -> Values {
     }
 }
 
+/// Returns the local session day containing a bar timestamp, or `None`
+/// outside the configured session hours.
+///
+/// The volume-profile session scope uses this shared calendar rule so its
+/// session boundaries agree with the session readings.
+pub(crate) fn session_bucket(timestamp: i64, config: &SessionConfig) -> Option<i64> {
+    let local = timestamp + offset_seconds(timestamp, config.zone);
+    let hour = (local.rem_euclid(86_400) / 3_600) as u32;
+    if hour < config.start_hour || hour >= config.end_hour {
+        return None;
+    }
+    Some(local.div_euclid(86_400))
+}
+
 fn offset_seconds(timestamp: i64, zone: SessionZone) -> i64 {
     match zone {
         SessionZone::Utc => 0,

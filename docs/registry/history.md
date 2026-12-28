@@ -6,10 +6,14 @@
 
 ## 1. Current surface
 
-The working product keeps one current model: `model:price-core@2026-12-29`. Its
-registry is version `2026-12-29.1` and the contract is
-[`docs/model/2026-12-29/price-core.md`](../model/2026-12-29/price-core.md).
-Version `2026-12-29.1` adds the seven derived diagnostic `balance_price`
+The working product keeps one current model: `model:price-core@2026-12-30`. Its
+registry is version `2026-12-29.2` and the contract is
+[`docs/model/2026-12-30/price-core.md`](../model/2026-12-30/price-core.md).
+Version `2026-12-29.2` adds range-aware volume-profile scopes and multi-leg
+Fibonacci measurements with 12 new events, 12 fixed parameters, and claims
+`CLM-0451`..`CLM-0462` (88 indicators, 187 active events, 462 claims, 166
+parameters); `model:price-core@2026-12-29` and registry `2026-12-29.1` remain
+historical. Version `2026-12-29.1` added the seven derived diagnostic `balance_price`
 readings, the diagnostic `level.balance_price_test` event, two fixed
 parameters, and claim `CLM-0450` (88 indicators, 175 active events, 450 claims,
 154 parameters); the constructs remain not strategy-readable. Version

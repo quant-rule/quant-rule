@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.verification/v1",
-  "version": "2026-12-29.1",
+  "version": "2026-12-29.2",
   "indicators": [
     {
       "id": "ema",
@@ -840,7 +840,9 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "per_row_extended_indicators::volume_profile_row_contract"
+            "per_row_extended_indicators::volume_profile_row_contract",
+            "profile_fibonacci_extended::volume_profile_spreads_volume_across_the_bar_range",
+            "profile_fibonacci_extended::session_composite_and_naked_poc_readings_develop_and_bound"
           ]
         },
         "causality": {
@@ -898,7 +900,9 @@
         "math": {
           "scope": "family",
           "tests": [
-            "profile_poc_is_the_highest_volume_bin"
+            "profile_poc_is_the_highest_volume_bin",
+            "profile_fibonacci_extended::volume_profile_spreads_volume_across_the_bar_range",
+            "profile_fibonacci_extended::session_composite_and_naked_poc_readings_develop_and_bound"
           ]
         },
         "spec": {
@@ -3669,7 +3673,8 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::fibonacci_row_contract",
-            "readings::extended::tests::fibonacci_reads_the_confirmed_major_leg"
+            "readings::extended::tests::fibonacci_reads_the_confirmed_major_leg",
+            "profile_fibonacci_extended::fibonacci_publishes_extensions_secondary_leg_and_confluence"
           ]
         },
         "causality": {
@@ -3730,7 +3735,8 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::fibonacci_row_contract",
-            "readings::extended::tests::fibonacci_reads_the_confirmed_major_leg"
+            "readings::extended::tests::fibonacci_reads_the_confirmed_major_leg",
+            "profile_fibonacci_extended::fibonacci_publishes_extensions_secondary_leg_and_confluence"
           ]
         },
         "spec": {
@@ -20506,6 +20512,930 @@
           "tests": [
             "per_row_balance_price_event::level_balance_price_test_row_contract",
             "per_row_balance_price_event::level_balance_price_test_tolerance_edge_contract"
+          ]
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker registry"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker event-emitters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "signal.profile_va_acceptance",
+      "kind": "event",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_va_acceptance_row_contract"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_va_acceptance_row_contract"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_va_acceptance_row_contract"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_va_acceptance_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
+        "edge": {
+          "scope": "family",
+          "tests": [
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_va_acceptance_row_contract"
+          ]
+        },
+        "no_double_count": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_va_acceptance_row_contract"
+          ]
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker registry"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker event-emitters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "level.profile_hvn_test",
+      "kind": "event",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_hvn_test_row_contract"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_hvn_test_row_contract"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_hvn_test_row_contract"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_hvn_test_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
+        "edge": {
+          "scope": "family",
+          "tests": [
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_hvn_test_row_contract"
+          ]
+        },
+        "no_double_count": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_hvn_test_row_contract"
+          ]
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker registry"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker event-emitters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "level.profile_lvn_test",
+      "kind": "event",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_lvn_test_row_contract"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_lvn_test_row_contract"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_lvn_test_row_contract"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_lvn_test_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
+        "edge": {
+          "scope": "family",
+          "tests": [
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_lvn_test_row_contract"
+          ]
+        },
+        "no_double_count": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_lvn_test_row_contract"
+          ]
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker registry"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker event-emitters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "level.profile_session_poc_test",
+      "kind": "event",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_poc_test_row_contract"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_poc_test_row_contract"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_poc_test_row_contract"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_poc_test_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
+        "edge": {
+          "scope": "family",
+          "tests": [
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_poc_test_row_contract"
+          ]
+        },
+        "no_double_count": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_poc_test_row_contract"
+          ]
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker registry"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker event-emitters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "level.profile_session_va_break",
+      "kind": "event",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_va_break_row_contract"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_va_break_row_contract"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_va_break_row_contract"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_va_break_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
+        "edge": {
+          "scope": "family",
+          "tests": [
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_va_break_row_contract"
+          ]
+        },
+        "no_double_count": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_va_break_row_contract"
+          ]
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker registry"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker event-emitters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "signal.profile_session_va_acceptance",
+      "kind": "event",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_va_acceptance_row_contract"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_va_acceptance_row_contract"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_va_acceptance_row_contract"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_va_acceptance_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
+        "edge": {
+          "scope": "family",
+          "tests": [
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_va_acceptance_row_contract"
+          ]
+        },
+        "no_double_count": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_session_va_acceptance_row_contract"
+          ]
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker registry"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker event-emitters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "level.profile_naked_poc_test",
+      "kind": "event",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_naked_poc_test_row_contract"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_naked_poc_test_row_contract"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_naked_poc_test_row_contract"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_naked_poc_test_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
+        "edge": {
+          "scope": "family",
+          "tests": [
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_naked_poc_test_row_contract"
+          ]
+        },
+        "no_double_count": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::profile_naked_poc_test_row_contract"
+          ]
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker registry"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker event-emitters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "level.fib_extension_test",
+      "kind": "event",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_extension_test_row_contract"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_extension_test_row_contract"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_extension_test_row_contract"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_extension_test_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
+        "edge": {
+          "scope": "family",
+          "tests": [
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_extension_test_row_contract"
+          ]
+        },
+        "no_double_count": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_extension_test_row_contract"
+          ]
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker registry"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker event-emitters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "signal.fib_reaction",
+      "kind": "event",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_reaction_row_contract"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_reaction_row_contract"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_reaction_row_contract"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_reaction_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
+        "edge": {
+          "scope": "family",
+          "tests": [
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_reaction_row_contract"
+          ]
+        },
+        "no_double_count": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_reaction_row_contract"
+          ]
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker registry"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker event-emitters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "level.fib_break",
+      "kind": "event",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_break_row_contract"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_break_row_contract"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_break_row_contract"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_break_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
+        "edge": {
+          "scope": "family",
+          "tests": [
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_break_row_contract"
+          ]
+        },
+        "no_double_count": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_break_row_contract"
+          ]
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker registry"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker event-emitters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "level.fib_invalidation",
+      "kind": "event",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_invalidation_row_contract"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_invalidation_row_contract"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_invalidation_row_contract"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_invalidation_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
+        "edge": {
+          "scope": "family",
+          "tests": [
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_invalidation_row_contract"
+          ]
+        },
+        "no_double_count": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_invalidation_row_contract"
+          ]
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker registry"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker event-emitters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "level.fib_confluence_test",
+      "kind": "event",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_confluence_test_row_contract"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_confluence_test_row_contract"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_confluence_test_row_contract"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_confluence_test_row_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
+        "edge": {
+          "scope": "family",
+          "tests": [
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_confluence_test_row_contract"
+          ]
+        },
+        "no_double_count": {
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::profile_fib_extended::fib_confluence_test_row_contract"
           ]
         },
         "precedence": {

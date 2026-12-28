@@ -5,6 +5,78 @@ use super::{
     Readings, codes, push,
 };
 use crate::kernel::sign;
+
+// Suppress an event whose physical occurrence already exists in the batch.
+// The policy is one occurrence per source, bar, direction, and measured value;
+// two event codes may not republish the same observation.
+#[allow(clippy::too_many_arguments)]
+fn push_unique(
+    events: &mut Vec<EventRecord>,
+    event_code: u16,
+    event_type: EventType,
+    subtype: u8,
+    source: u16,
+    timeframe: u64,
+    bar: usize,
+    direction: i8,
+    primary: Option<f64>,
+    reference: Option<f64>,
+) {
+    let duplicate = events.iter().any(|event| {
+        event.source_code == source
+            && event.occurred_bar_index == bar
+            && event.available_bar_index == bar
+            && event.direction_code == direction
+            && event.reference_code.is_none()
+            && event.primary_value.map(f64::to_bits) == primary.map(f64::to_bits)
+            && event.reference_value.map(f64::to_bits) == reference.map(f64::to_bits)
+    });
+    if !duplicate {
+        push(
+            events, event_code, event_type, subtype, source, timeframe, bar, direction, primary,
+            reference,
+        );
+    }
+}
+
+fn close_in_level_band(close: f64, level: f64, tolerance: f64) -> bool {
+    (close - level).abs() <= tolerance
+}
+
+fn range_touches(candle: &Candle, level: f64, tolerance: f64) -> bool {
+    candle.high() >= level - tolerance && candle.low() <= level + tolerance
+}
+
+fn previous_band_close(
+    candles: &[Candle],
+    series: &crate::readings::ReadingSeries,
+    bar: usize,
+    tolerance: f64,
+) -> bool {
+    if bar == 0 {
+        return false;
+    }
+    match (candles.get(bar - 1), series.get(bar - 1)) {
+        (Some(candle), Some(level)) => close_in_level_band(candle.close(), level, tolerance),
+        _ => false,
+    }
+}
+
+fn previous_band_range(
+    candles: &[Candle],
+    series: &crate::readings::ReadingSeries,
+    bar: usize,
+    tolerance: f64,
+) -> bool {
+    if bar == 0 {
+        return false;
+    }
+    match (candles.get(bar - 1), series.get(bar - 1)) {
+        (Some(candle), Some(level)) => range_touches(candle, level, tolerance),
+        _ => false,
+    }
+}
+
 pub(super) fn profile_events(
     candles: &[Candle],
     readings: &Readings,
@@ -32,7 +104,7 @@ pub(super) fn profile_events(
             && close < balance_price
             && (candle.high() - balance_price).abs() <= tolerance;
         if upper || lower {
-            push(
+            push_unique(
                 events,
                 codes::LEVEL_BALANCE_PRICE_TEST,
                 EventType::Level,
@@ -46,45 +118,12 @@ pub(super) fn profile_events(
             );
         }
     }
-    let Some(poc) = extended.poc.get(bar) else {
-        return;
-    };
-    if let (Some(atr), Some(vah)) = (atr, extended.vah.get(bar))
-        && (candle.high() - vah).abs() <= config.level_atr * atr
+    let tolerance = atr.map_or(0.0, |atr| config.profile_test_atr() * atr);
+    if let Some(poc) = extended.poc.get(bar)
+        && close_in_level_band(close, poc, tolerance)
+        && !previous_band_close(candles, &extended.poc, bar, tolerance)
     {
-        push(
-            events,
-            codes::LEVEL_PROFILE_VAH_TEST,
-            EventType::Level,
-            1,
-            PROFILE_SOURCE_CODE,
-            timeframe,
-            bar,
-            0,
-            Some(candle.high()),
-            Some(vah),
-        );
-    }
-    if let (Some(atr), Some(val)) = (atr, extended.val.get(bar))
-        && (candle.low() - val).abs() <= config.level_atr * atr
-    {
-        push(
-            events,
-            codes::LEVEL_PROFILE_VAL_TEST,
-            EventType::Level,
-            1,
-            PROFILE_SOURCE_CODE,
-            timeframe,
-            bar,
-            0,
-            Some(candle.low()),
-            Some(val),
-        );
-    }
-    if let Some(atr) = atr
-        && (close - poc).abs() <= config.level_atr * atr
-    {
-        push(
+        push_unique(
             events,
             codes::LEVEL_PROFILE_POC_TEST,
             EventType::Level,
@@ -97,6 +136,80 @@ pub(super) fn profile_events(
             Some(poc),
         );
     }
+    if let Some(vah) = extended.vah.get(bar)
+        && (candle.high() - vah).abs() <= tolerance
+        && !previous_band_range(candles, &extended.vah, bar, tolerance)
+    {
+        push_unique(
+            events,
+            codes::LEVEL_PROFILE_VAH_TEST,
+            EventType::Level,
+            1,
+            PROFILE_SOURCE_CODE,
+            timeframe,
+            bar,
+            0,
+            Some(candle.high()),
+            Some(vah),
+        );
+    }
+    if let Some(val) = extended.val.get(bar)
+        && (candle.low() - val).abs() <= tolerance
+        && !previous_band_range(candles, &extended.val, bar, tolerance)
+    {
+        push_unique(
+            events,
+            codes::LEVEL_PROFILE_VAL_TEST,
+            EventType::Level,
+            1,
+            PROFILE_SOURCE_CODE,
+            timeframe,
+            bar,
+            0,
+            Some(candle.low()),
+            Some(val),
+        );
+    }
+    for (series, code) in [
+        (&extended.profile_hvn_nearest, codes::LEVEL_PROFILE_HVN_TEST),
+        (&extended.profile_lvn_nearest, codes::LEVEL_PROFILE_LVN_TEST),
+    ] {
+        if let Some(level) = series.get(bar)
+            && range_touches(&candle, level, tolerance)
+            && !previous_band_range(candles, series, bar, tolerance)
+        {
+            push_unique(
+                events,
+                code,
+                EventType::Level,
+                1,
+                PROFILE_SOURCE_CODE,
+                timeframe,
+                bar,
+                0,
+                Some(close),
+                Some(level),
+            );
+        }
+    }
+    if let Some(poc) = extended.session_profile_poc.get(bar)
+        && close_in_level_band(close, poc, tolerance)
+        && !previous_band_close(candles, &extended.session_profile_poc, bar, tolerance)
+    {
+        push_unique(
+            events,
+            codes::LEVEL_PROFILE_SESSION_POC_TEST,
+            EventType::Level,
+            1,
+            PROFILE_SOURCE_CODE,
+            timeframe,
+            bar,
+            0,
+            Some(close),
+            Some(poc),
+        );
+    }
+
     if let (Some(vah), Some(val)) = (extended.vah.get(bar), extended.val.get(bar)) {
         if bar > 0
             && let (Some(previous_vah), Some(previous_val), Some(previous_close)) = (
@@ -107,7 +220,7 @@ pub(super) fn profile_events(
         {
             let previous_inside = previous_close >= previous_val && previous_close <= previous_vah;
             if close > vah && previous_inside {
-                push(
+                push_unique(
                     events,
                     codes::LEVEL_PROFILE_VA_BREAK,
                     EventType::Level,
@@ -120,7 +233,7 @@ pub(super) fn profile_events(
                     Some(vah),
                 );
             } else if close < val && previous_inside {
-                push(
+                push_unique(
                     events,
                     codes::LEVEL_PROFILE_VA_BREAK,
                     EventType::Level,
@@ -134,7 +247,7 @@ pub(super) fn profile_events(
                 );
             }
             if close <= vah && previous_close > previous_vah {
-                push(
+                push_unique(
                     events,
                     codes::LEVEL_PROFILE_VA_REENTRY,
                     EventType::Level,
@@ -147,7 +260,7 @@ pub(super) fn profile_events(
                     Some(vah),
                 );
             } else if close >= val && previous_close < previous_val {
-                push(
+                push_unique(
                     events,
                     codes::LEVEL_PROFILE_VA_REENTRY,
                     EventType::Level,
@@ -165,7 +278,7 @@ pub(super) fn profile_events(
             && (close > vah || close < val)
             && rvol >= 1.5
         {
-            push(
+            push_unique(
                 events,
                 codes::SIGNAL_PROFILE_VA_BREAKOUT,
                 EventType::Signal,
@@ -179,15 +292,128 @@ pub(super) fn profile_events(
             );
         }
     }
+    if profile_acceptance(
+        candles,
+        &extended.vah,
+        &extended.val,
+        bar,
+        config.profile_acceptance_bars(),
+    ) {
+        let vah = extended.vah.get(bar);
+        let val = extended.val.get(bar);
+        let above = vah.is_some_and(|level| close > level);
+        let level = if above { vah } else { val };
+        if let Some(level) = level {
+            push_unique(
+                events,
+                codes::SIGNAL_PROFILE_VA_ACCEPTANCE,
+                EventType::Signal,
+                13,
+                PROFILE_SOURCE_CODE,
+                timeframe,
+                bar,
+                if above { 1 } else { -1 },
+                Some(close),
+                Some(level),
+            );
+        }
+    }
+    if let (Some(session_vah), Some(session_val)) = (
+        extended.session_profile_vah.get(bar),
+        extended.session_profile_val.get(bar),
+    ) && bar > 0
+        && let (Some(previous_vah), Some(previous_val), Some(previous_close)) = (
+            extended.session_profile_vah.get(bar - 1),
+            extended.session_profile_val.get(bar - 1),
+            candles.get(bar - 1).map(Candle::close),
+        )
+    {
+        let previous_inside = previous_close >= previous_val && previous_close <= previous_vah;
+        if close > session_vah && previous_inside {
+            push_unique(
+                events,
+                codes::LEVEL_PROFILE_SESSION_VA_BREAK,
+                EventType::Level,
+                3,
+                PROFILE_SOURCE_CODE,
+                timeframe,
+                bar,
+                1,
+                Some(close),
+                Some(session_vah),
+            );
+        } else if close < session_val && previous_inside {
+            push_unique(
+                events,
+                codes::LEVEL_PROFILE_SESSION_VA_BREAK,
+                EventType::Level,
+                3,
+                PROFILE_SOURCE_CODE,
+                timeframe,
+                bar,
+                -1,
+                Some(close),
+                Some(session_val),
+            );
+        }
+    }
+    if profile_acceptance(
+        candles,
+        &extended.session_profile_vah,
+        &extended.session_profile_val,
+        bar,
+        config.profile_acceptance_bars(),
+    ) {
+        let above = extended
+            .session_profile_vah
+            .get(bar)
+            .is_some_and(|level| close > level);
+        let level = if above {
+            extended.session_profile_vah.get(bar)
+        } else {
+            extended.session_profile_val.get(bar)
+        };
+        if let Some(level) = level {
+            push_unique(
+                events,
+                codes::SIGNAL_PROFILE_SESSION_VA_ACCEPTANCE,
+                EventType::Signal,
+                13,
+                PROFILE_SOURCE_CODE,
+                timeframe,
+                bar,
+                if above { 1 } else { -1 },
+                Some(close),
+                Some(level),
+            );
+        }
+    }
+    for (touch_bar, poc) in &extended.naked_poc_tests {
+        if *touch_bar == bar {
+            push_unique(
+                events,
+                codes::LEVEL_PROFILE_NAKED_POC_TEST,
+                EventType::Level,
+                1,
+                PROFILE_SOURCE_CODE,
+                timeframe,
+                bar,
+                0,
+                Some(close),
+                Some(*poc),
+            );
+        }
+    }
     if bar > 0 {
-        if let (Some(previous_poc), Some(previous_close)) = (
+        if let (Some(poc), Some(previous_poc), Some(previous_close)) = (
+            extended.poc.get(bar),
             extended.poc.get(bar - 1),
             candles.get(bar - 1).map(Candle::close),
         ) {
             let crossed_up = previous_close <= previous_poc && close > poc;
             let crossed_down = previous_close >= previous_poc && close < poc;
             if crossed_up || crossed_down {
-                push(
+                push_unique(
                     events,
                     codes::SIGNAL_PROFILE_POC_CROSS,
                     EventType::Signal,
@@ -206,7 +432,7 @@ pub(super) fn profile_events(
             extended.profile_skew.get(bar - 1),
         ) && sign(skew) != sign(previous)
         {
-            push(
+            push_unique(
                 events,
                 codes::SIGNAL_PROFILE_SKEW,
                 EventType::Signal,
@@ -233,7 +459,7 @@ pub(super) fn profile_events(
                 0
             };
             if direction != 0 {
-                push(
+                push_unique(
                     events,
                     codes::SIGNAL_PROFILE_CONCENTRATION,
                     EventType::Signal,
@@ -247,5 +473,48 @@ pub(super) fn profile_events(
                 );
             }
         }
+    }
+}
+
+fn profile_acceptance(
+    candles: &[Candle],
+    vah: &crate::readings::ReadingSeries,
+    val: &crate::readings::ReadingSeries,
+    bar: usize,
+    bars: usize,
+) -> bool {
+    let bars = bars.max(1);
+    if bar + 1 < bars + 1 {
+        return false;
+    }
+    let current_above = vah
+        .get(bar)
+        .is_some_and(|level| candles[bar].close() > level);
+    let current_below = val
+        .get(bar)
+        .is_some_and(|level| candles[bar].close() < level);
+    if !current_above && !current_below {
+        return false;
+    }
+    for offset in 1..bars {
+        let index = bar - offset;
+        let same = if current_above {
+            vah.get(index)
+                .is_some_and(|level| candles[index].close() > level)
+        } else {
+            val.get(index)
+                .is_some_and(|level| candles[index].close() < level)
+        };
+        if !same {
+            return false;
+        }
+    }
+    let prior = bar - bars;
+    if current_above {
+        vah.get(prior)
+            .is_none_or(|level| candles[prior].close() <= level)
+    } else {
+        val.get(prior)
+            .is_none_or(|level| candles[prior].close() >= level)
     }
 }

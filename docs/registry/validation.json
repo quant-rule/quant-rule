@@ -20717,6 +20717,492 @@
           "note": "Registered by approved balance price prerequisite Model Change; descriptive only; not strategy-eligible; no accepted evidence or baseline."
         }
       ]
+    },
+    {
+      "claim_id": "CLM-0451",
+      "subject": "signal.profile_va_acceptance",
+      "kind": "event",
+      "definition": {
+        "baseline": "matched_barrier",
+        "claim_type": "direction",
+        "construct_status": "covered",
+        "construct_tests": [
+          "events::extended::tests::profile_fib_extended::profile_va_acceptance_row_contract"
+        ],
+        "data_partitions": [],
+        "horizon_bars": 20,
+        "metric": "barrier_net",
+        "model_version": "model:price-core@2026-12-30",
+        "preregistration": null,
+        "primary_outcome": "path_directional",
+        "source_version": "docs/registry/indicators.json@2026-12-29.2",
+        "stop_atr": 1.0,
+        "target_atr": 1.0,
+        "timeframes": [],
+        "units": null,
+        "validation_results": []
+      },
+      "definition_sha256": "804679bac817a85d2d4abc48e9a78d37d0f0f792b3cc0c39f803ceec59924927",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-29",
+          "event": "registered",
+          "actor": "quant-developer",
+          "definition_sha256": "804679bac817a85d2d4abc48e9a78d37d0f0f792b3cc0c39f803ceec59924927",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the range-aware volume-profile and multi-leg Fibonacci model change; no predictive evidence yet."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0452",
+      "subject": "level.profile_hvn_test",
+      "kind": "event",
+      "definition": {
+        "baseline": "target_claim",
+        "claim_type": "context",
+        "construct_status": "covered",
+        "construct_tests": [
+          "events::extended::tests::profile_fib_extended::profile_hvn_test_row_contract"
+        ],
+        "data_partitions": [],
+        "horizon_bars": 20,
+        "metric": "lift_delta",
+        "min_effect": 0.01,
+        "model_version": "model:price-core@2026-12-30",
+        "preregistration": null,
+        "primary_outcome": "participation",
+        "source_version": "docs/registry/indicators.json@2026-12-29.2",
+        "state_column": "poc_distance_atr",
+        "state_min": 1.0,
+        "target_claim": "CLM-0163",
+        "timeframes": [],
+        "units": null,
+        "validation_results": []
+      },
+      "definition_sha256": "d3b9072d0c6f3ca6067853f8b9b105b57a372d4a413260906d5307c66f959997",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-29",
+          "event": "registered",
+          "actor": "quant-developer",
+          "definition_sha256": "d3b9072d0c6f3ca6067853f8b9b105b57a372d4a413260906d5307c66f959997",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the range-aware volume-profile and multi-leg Fibonacci model change; no predictive evidence yet."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0453",
+      "subject": "level.profile_lvn_test",
+      "kind": "event",
+      "definition": {
+        "baseline": "target_claim",
+        "claim_type": "context",
+        "construct_status": "covered",
+        "construct_tests": [
+          "events::extended::tests::profile_fib_extended::profile_lvn_test_row_contract"
+        ],
+        "data_partitions": [],
+        "horizon_bars": 20,
+        "metric": "lift_delta",
+        "min_effect": 0.01,
+        "model_version": "model:price-core@2026-12-30",
+        "preregistration": null,
+        "primary_outcome": "participation",
+        "source_version": "docs/registry/indicators.json@2026-12-29.2",
+        "state_column": "poc_distance_atr",
+        "state_min": 1.0,
+        "target_claim": "CLM-0163",
+        "timeframes": [],
+        "units": null,
+        "validation_results": []
+      },
+      "definition_sha256": "04e3fe2899c56e41fd8b384df524409fbf036a4d8e3e7cfbd6efb77de74844c1",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-29",
+          "event": "registered",
+          "actor": "quant-developer",
+          "definition_sha256": "04e3fe2899c56e41fd8b384df524409fbf036a4d8e3e7cfbd6efb77de74844c1",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the range-aware volume-profile and multi-leg Fibonacci model change; no predictive evidence yet."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0454",
+      "subject": "level.profile_session_poc_test",
+      "kind": "event",
+      "definition": {
+        "baseline": "target_claim",
+        "claim_type": "context",
+        "construct_status": "covered",
+        "construct_tests": [
+          "events::extended::tests::profile_fib_extended::profile_session_poc_test_row_contract"
+        ],
+        "data_partitions": [],
+        "horizon_bars": 20,
+        "metric": "lift_delta",
+        "min_effect": 0.01,
+        "model_version": "model:price-core@2026-12-30",
+        "preregistration": null,
+        "primary_outcome": "participation",
+        "source_version": "docs/registry/indicators.json@2026-12-29.2",
+        "state_column": "poc_distance_atr",
+        "state_min": 1.0,
+        "target_claim": "CLM-0163",
+        "timeframes": [],
+        "units": null,
+        "validation_results": []
+      },
+      "definition_sha256": "9aff77f8f5b40d3cefc728e778701946b9ca1c642a4482584f7428c6764420e3",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-29",
+          "event": "registered",
+          "actor": "quant-developer",
+          "definition_sha256": "9aff77f8f5b40d3cefc728e778701946b9ca1c642a4482584f7428c6764420e3",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the range-aware volume-profile and multi-leg Fibonacci model change; no predictive evidence yet."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0455",
+      "subject": "level.profile_session_va_break",
+      "kind": "event",
+      "definition": {
+        "baseline": "target_claim",
+        "claim_type": "context",
+        "construct_status": "covered",
+        "construct_tests": [
+          "events::extended::tests::profile_fib_extended::profile_session_va_break_row_contract"
+        ],
+        "data_partitions": [],
+        "horizon_bars": 20,
+        "metric": "lift_delta",
+        "min_effect": 0.01,
+        "model_version": "model:price-core@2026-12-30",
+        "preregistration": null,
+        "primary_outcome": "participation",
+        "source_version": "docs/registry/indicators.json@2026-12-29.2",
+        "state_column": "poc_distance_atr",
+        "state_min": 1.0,
+        "target_claim": "CLM-0163",
+        "timeframes": [],
+        "units": null,
+        "validation_results": []
+      },
+      "definition_sha256": "fefe66d4e4d7c1edbbcf2173261671a4dac5671b94835f20658f38f0aa066a5e",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-29",
+          "event": "registered",
+          "actor": "quant-developer",
+          "definition_sha256": "fefe66d4e4d7c1edbbcf2173261671a4dac5671b94835f20658f38f0aa066a5e",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the range-aware volume-profile and multi-leg Fibonacci model change; no predictive evidence yet."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0456",
+      "subject": "signal.profile_session_va_acceptance",
+      "kind": "event",
+      "definition": {
+        "baseline": "matched_barrier",
+        "claim_type": "direction",
+        "construct_status": "covered",
+        "construct_tests": [
+          "events::extended::tests::profile_fib_extended::profile_session_va_acceptance_row_contract"
+        ],
+        "data_partitions": [],
+        "horizon_bars": 20,
+        "metric": "barrier_net",
+        "model_version": "model:price-core@2026-12-30",
+        "preregistration": null,
+        "primary_outcome": "path_directional",
+        "source_version": "docs/registry/indicators.json@2026-12-29.2",
+        "stop_atr": 1.0,
+        "target_atr": 1.0,
+        "timeframes": [],
+        "units": null,
+        "validation_results": []
+      },
+      "definition_sha256": "7187d0a5375ea5ae775c59bb5a6f635e9970531409f12c48098f5650ff0c9fcf",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-29",
+          "event": "registered",
+          "actor": "quant-developer",
+          "definition_sha256": "7187d0a5375ea5ae775c59bb5a6f635e9970531409f12c48098f5650ff0c9fcf",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the range-aware volume-profile and multi-leg Fibonacci model change; no predictive evidence yet."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0457",
+      "subject": "level.profile_naked_poc_test",
+      "kind": "event",
+      "definition": {
+        "baseline": "target_claim",
+        "claim_type": "context",
+        "construct_status": "covered",
+        "construct_tests": [
+          "events::extended::tests::profile_fib_extended::profile_naked_poc_test_row_contract"
+        ],
+        "data_partitions": [],
+        "horizon_bars": 20,
+        "metric": "lift_delta",
+        "min_effect": 0.01,
+        "model_version": "model:price-core@2026-12-30",
+        "preregistration": null,
+        "primary_outcome": "participation",
+        "source_version": "docs/registry/indicators.json@2026-12-29.2",
+        "state_column": "poc_distance_atr",
+        "state_min": 1.0,
+        "target_claim": "CLM-0163",
+        "timeframes": [],
+        "units": null,
+        "validation_results": []
+      },
+      "definition_sha256": "08f55b1b29f4fb8444b526f8daf3d38d6e0c35201d355745e5ba889ca22221b1",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-29",
+          "event": "registered",
+          "actor": "quant-developer",
+          "definition_sha256": "08f55b1b29f4fb8444b526f8daf3d38d6e0c35201d355745e5ba889ca22221b1",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the range-aware volume-profile and multi-leg Fibonacci model change; no predictive evidence yet."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0458",
+      "subject": "level.fib_extension_test",
+      "kind": "event",
+      "definition": {
+        "baseline": "target_claim",
+        "claim_type": "context",
+        "construct_status": "covered",
+        "construct_tests": [
+          "events::extended::tests::profile_fib_extended::fib_extension_test_row_contract"
+        ],
+        "data_partitions": [],
+        "horizon_bars": 20,
+        "metric": "lift_delta",
+        "min_effect": 0.01,
+        "model_version": "model:price-core@2026-12-30",
+        "preregistration": null,
+        "primary_outcome": "structure",
+        "source_version": "docs/registry/indicators.json@2026-12-29.2",
+        "state_column": "fib_position",
+        "state_min": 0.5,
+        "target_claim": "CLM-0189",
+        "timeframes": [],
+        "units": null,
+        "validation_results": []
+      },
+      "definition_sha256": "d68d01458e5b50221c6d5ff69fd6c9197dc7e8b2bf022bec98a95e3064690df8",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-29",
+          "event": "registered",
+          "actor": "quant-developer",
+          "definition_sha256": "d68d01458e5b50221c6d5ff69fd6c9197dc7e8b2bf022bec98a95e3064690df8",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the range-aware volume-profile and multi-leg Fibonacci model change; no predictive evidence yet."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0459",
+      "subject": "signal.fib_reaction",
+      "kind": "event",
+      "definition": {
+        "baseline": "matched_barrier",
+        "claim_type": "direction",
+        "construct_status": "covered",
+        "construct_tests": [
+          "events::extended::tests::profile_fib_extended::fib_reaction_row_contract"
+        ],
+        "data_partitions": [],
+        "horizon_bars": 20,
+        "metric": "barrier_net",
+        "model_version": "model:price-core@2026-12-30",
+        "preregistration": null,
+        "primary_outcome": "path_directional",
+        "source_version": "docs/registry/indicators.json@2026-12-29.2",
+        "stop_atr": 1.0,
+        "target_atr": 1.0,
+        "timeframes": [],
+        "units": null,
+        "validation_results": []
+      },
+      "definition_sha256": "da927fc51c2c17d0d369eb62dd3fedab5fc90f48a371fa9b7b1c3e1b91e60df6",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-29",
+          "event": "registered",
+          "actor": "quant-developer",
+          "definition_sha256": "da927fc51c2c17d0d369eb62dd3fedab5fc90f48a371fa9b7b1c3e1b91e60df6",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the range-aware volume-profile and multi-leg Fibonacci model change; no predictive evidence yet."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0460",
+      "subject": "level.fib_break",
+      "kind": "event",
+      "definition": {
+        "baseline": "target_claim",
+        "claim_type": "context",
+        "construct_status": "covered",
+        "construct_tests": [
+          "events::extended::tests::profile_fib_extended::fib_break_row_contract"
+        ],
+        "data_partitions": [],
+        "horizon_bars": 20,
+        "metric": "lift_delta",
+        "min_effect": 0.01,
+        "model_version": "model:price-core@2026-12-30",
+        "preregistration": null,
+        "primary_outcome": "structure",
+        "source_version": "docs/registry/indicators.json@2026-12-29.2",
+        "state_column": "fib_position",
+        "state_min": 0.5,
+        "target_claim": "CLM-0189",
+        "timeframes": [],
+        "units": null,
+        "validation_results": []
+      },
+      "definition_sha256": "2e9c30d43446e7a99706e35e674bbb01b492d1db42a76b8bc97ec5349fd4c096",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-29",
+          "event": "registered",
+          "actor": "quant-developer",
+          "definition_sha256": "2e9c30d43446e7a99706e35e674bbb01b492d1db42a76b8bc97ec5349fd4c096",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the range-aware volume-profile and multi-leg Fibonacci model change; no predictive evidence yet."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0461",
+      "subject": "level.fib_invalidation",
+      "kind": "event",
+      "definition": {
+        "baseline": "target_claim",
+        "claim_type": "context",
+        "construct_status": "covered",
+        "construct_tests": [
+          "events::extended::tests::profile_fib_extended::fib_invalidation_row_contract"
+        ],
+        "data_partitions": [],
+        "horizon_bars": 20,
+        "metric": "lift_delta",
+        "min_effect": 0.01,
+        "model_version": "model:price-core@2026-12-30",
+        "preregistration": null,
+        "primary_outcome": "structure",
+        "source_version": "docs/registry/indicators.json@2026-12-29.2",
+        "state_column": "fib_position",
+        "state_min": 0.5,
+        "target_claim": "CLM-0189",
+        "timeframes": [],
+        "units": null,
+        "validation_results": []
+      },
+      "definition_sha256": "737cd2927b9c7748b3c84ee645514c0acf816c13142e6bc5a36430272cb584d6",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-29",
+          "event": "registered",
+          "actor": "quant-developer",
+          "definition_sha256": "737cd2927b9c7748b3c84ee645514c0acf816c13142e6bc5a36430272cb584d6",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the range-aware volume-profile and multi-leg Fibonacci model change; no predictive evidence yet."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0462",
+      "subject": "level.fib_confluence_test",
+      "kind": "event",
+      "definition": {
+        "baseline": "target_claim",
+        "claim_type": "context",
+        "construct_status": "covered",
+        "construct_tests": [
+          "events::extended::tests::profile_fib_extended::fib_confluence_test_row_contract"
+        ],
+        "data_partitions": [],
+        "horizon_bars": 20,
+        "metric": "lift_delta",
+        "min_effect": 0.01,
+        "model_version": "model:price-core@2026-12-30",
+        "preregistration": null,
+        "primary_outcome": "structure",
+        "source_version": "docs/registry/indicators.json@2026-12-29.2",
+        "state_column": "fib_position",
+        "state_min": 0.5,
+        "target_claim": "CLM-0189",
+        "timeframes": [],
+        "units": null,
+        "validation_results": []
+      },
+      "definition_sha256": "d5c517201e0f6a84dbecf1d039115792538a75075cf7978ce2aa0ff73c4d6b8a",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-29",
+          "event": "registered",
+          "actor": "quant-developer",
+          "definition_sha256": "d5c517201e0f6a84dbecf1d039115792538a75075cf7978ce2aa0ff73c4d6b8a",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the range-aware volume-profile and multi-leg Fibonacci model change; no predictive evidence yet."
+        }
+      ]
     }
   ]
 }

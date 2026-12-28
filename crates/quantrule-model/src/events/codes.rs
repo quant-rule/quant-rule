@@ -366,10 +366,10 @@ pub const SIGNAL_OPENING_RANGE_EXTENSION: u16 = 178;
 pub const LEVEL_BALANCE_PRICE_TEST: u16 = 179;
 
 /// The number of registered event codes.
-pub const COUNT: usize = 179;
+pub const COUNT: usize = 191;
 
 /// Every registered event code.
-pub const ALL: [u16; 179] = [
+pub const ALL: [u16; 191] = [
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
     27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
     51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74,
@@ -378,7 +378,7 @@ pub const ALL: [u16; 179] = [
     118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136,
     137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155,
     156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174,
-    175, 176, 177, 178, 179,
+    175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191,
 ];
 
 /// The registered family for each event code: `(code, type, subtype, sources)`.
@@ -562,7 +562,44 @@ pub const FAMILIES: &[(u16, u8, u8, &[u16])] = &[
     (177, 3, 22, &[88]),
     (178, 3, 23, &[93]),
     (179, 1, 1, &[20]),
+    (180, 3, 13, &[20]),
+    (181, 1, 1, &[20]),
+    (182, 1, 1, &[20]),
+    (183, 1, 1, &[20]),
+    (184, 1, 3, &[20]),
+    (185, 3, 13, &[20]),
+    (186, 1, 1, &[20]),
+    (187, 1, 1, &[56]),
+    (188, 3, 19, &[56]),
+    (189, 1, 3, &[56]),
+    (190, 1, 3, &[56]),
+    (191, 1, 1, &[56]),
 ];
+
+/// `signal.profile_va_acceptance`.
+pub const SIGNAL_PROFILE_VA_ACCEPTANCE: u16 = 180;
+/// `level.profile_hvn_test`.
+pub const LEVEL_PROFILE_HVN_TEST: u16 = 181;
+/// `level.profile_lvn_test`.
+pub const LEVEL_PROFILE_LVN_TEST: u16 = 182;
+/// `level.profile_session_poc_test`.
+pub const LEVEL_PROFILE_SESSION_POC_TEST: u16 = 183;
+/// `level.profile_session_va_break`.
+pub const LEVEL_PROFILE_SESSION_VA_BREAK: u16 = 184;
+/// `signal.profile_session_va_acceptance`.
+pub const SIGNAL_PROFILE_SESSION_VA_ACCEPTANCE: u16 = 185;
+/// `level.profile_naked_poc_test`.
+pub const LEVEL_PROFILE_NAKED_POC_TEST: u16 = 186;
+/// `level.fib_extension_test`.
+pub const LEVEL_FIB_EXTENSION_TEST: u16 = 187;
+/// `signal.fib_reaction`.
+pub const SIGNAL_FIB_REACTION: u16 = 188;
+/// `level.fib_break`.
+pub const LEVEL_FIB_BREAK: u16 = 189;
+/// `level.fib_invalidation`.
+pub const LEVEL_FIB_INVALIDATION: u16 = 190;
+/// `level.fib_confluence_test`.
+pub const LEVEL_FIB_CONFLUENCE_TEST: u16 = 191;
 
 #[cfg(test)]
 mod tests {

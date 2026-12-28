@@ -82,6 +82,39 @@ pub(crate) fn push_confirmed(
     );
 }
 
+/// Appends an event whose occurrence and availability bars differ and carries
+/// a numeric reference code.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn push_confirmed_with_reference(
+    events: &mut Vec<EventRecord>,
+    event_code: u16,
+    event_type: EventType,
+    subtype: u8,
+    source: u16,
+    timeframe: u64,
+    occurred: usize,
+    available: usize,
+    direction: i8,
+    reference_code: Option<u32>,
+    primary: Option<f64>,
+    reference: Option<f64>,
+) {
+    push_record(
+        events,
+        event_code,
+        event_type,
+        subtype,
+        source,
+        timeframe,
+        occurred,
+        available,
+        direction,
+        reference_code,
+        primary,
+        reference,
+    );
+}
+
 // The single EventRecord constructor. Keeping the field mapping in one place
 // prevents the occurrence and availability bars from drifting apart again.
 #[allow(clippy::too_many_arguments)]

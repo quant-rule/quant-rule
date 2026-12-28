@@ -19,7 +19,7 @@
 | 9 | `adx` | 9 | Base | 0/0/1 | ✅ | per_row_base_remaining_indicators::adx_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
 | 10 | `dmi` | 10 | Base | 0/0/1 | ✅ | per_row_base_remaining_indicators::dmi_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
 | 11 | `vwap` | 11 | 1 Volume-weighted price | 3/4/3 | ✅ | per_row_extended_indicators::vwap_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
-| 12 | `volume_profile` | 12 | 2 Volume by price | 5/2/4 | ✅ | per_row_extended_indicators::volume_profile_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
+| 12 | `volume_profile` | 12 | 2 Volume by price | 10/2/6 | ✅ | per_row_extended_indicators::volume_profile_row_contract, profile_fibonacci_extended::volume_profile_spreads_volume_across_the_bar_range, profile_fibonacci_extended::session_composite_and_naked_poc_readings_develop_and_bound | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
 | 13 | `volume_climax` | 13 | 3 Participation | 0/2/2 | ✅ | per_row_extended_indicators::volume_climax_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
 | 14 | `absorption` | 14 | 3 Participation | 1/0/2 | ✅ | per_row_extended_indicators::absorption_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 15 | `volume_oscillator` | 15 | 3 Participation | 0/0/1 | ✅ | per_row_extended_indicators::volume_oscillator_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
@@ -55,7 +55,7 @@
 | 45 | `session_range` | 45 | 10 Calendar and session | 0/0/2 | ✅ | per_row_session_indicators::session_range_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 46 | `calendar_bucket` | 46 | 10 Calendar and session | 0/0/0 | ✅ | per_row_session_indicators::calendar_bucket_row_contract | not_applicable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
 | 47 | `pivot_sequence` | 47 | 6 Structure | 0/0/2 | ✅ | per_row_extended_indicators::pivot_sequence_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
-| 48 | `fibonacci` | 48 | 6 Structure | 1/0/0 | ✅ | per_row_extended_indicators::fibonacci_row_contract, readings::extended::tests::fibonacci_reads_the_confirmed_major_leg | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 48 | `fibonacci` | 48 | 6 Structure | 5/0/1 | ✅ | per_row_extended_indicators::fibonacci_row_contract, readings::extended::tests::fibonacci_reads_the_confirmed_major_leg, profile_fibonacci_extended::fibonacci_publishes_extensions_secondary_leg_and_confluence | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 49 | `horizontal_band` | 49 | 6 Structure | 1/0/0 | ✅ | per_row_extended_indicators::horizontal_band_row_contract, readings::extended::tests::horizontal_band_selects_the_largest_nearest_cluster, readings::extended::band::tests::horizontal_band_largest_cluster_wins, readings::extended::band::tests::horizontal_band_ties_go_to_nearest_close, readings::extended::band::tests::horizontal_band_equal_centers_go_to_lower | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 50 | `momentum` | 50 | — | 0/0/3 | ✅ | per_row_extended_indicators::momentum_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 51 | `volatility_asymmetry` | 51 | — | 0/0/2 | ✅ | per_row_extended_indicators::volatility_asymmetry_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
@@ -103,14 +103,14 @@
 |---|---:|---:|---:|---:|---:|
 | Base | 10 | 0 | 4 | 15 | 19 |
 | 1 Volume-weighted price | 1 | 3 | 4 | 3 | 10 |
-| 2 Volume by price | 2 | 6 | 2 | 4 | 12 |
+| 2 Volume by price | 2 | 11 | 2 | 6 | 19 |
 | 3 Participation | 4 | 1 | 4 | 8 | 13 |
 | 4 Volume-price flow | 4 | 0 | 14 | 7 | 21 |
 | 5 Volatility structure | 6 | 1 | 2 | 9 | 12 |
-| 6 Structure | 9 | 9 | 0 | 8 | 17 |
+| 6 Structure | 9 | 13 | 0 | 9 | 22 |
 | 7 Candle anatomy and gaps | 3 | 3 | 0 | 13 | 16 |
 | 8 Path and duration | 5 | 0 | 0 | 7 | 7 |
 | 9 Cross-asset | 5 | 0 | 6 | 5 | 11 |
 | 10 Calendar and session | 5 | 2 | 0 | 10 | 12 |
 | 11 Liquidation pressure | 1 | 0 | 0 | 0 | 0 |
-| **Total** | **88** | **28** | **36** | **111** | **175** |
+| **Total** | **88** | **37** | **36** | **114** | **187** |
