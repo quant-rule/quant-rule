@@ -501,7 +501,7 @@ fn fibonacci_row_contract() {
             fib_position, fib_nearest_ratio, fib_nearest_atr, fib_leg_state, fib_leg_age_bars,
             fib_origin, fib_1272, fib_1618, fib_2618, fib_nearest_extension_ratio,
             fib_nearest_extension_atr, fib_secondary_direction, fib_secondary_low,
-            fib_secondary_high, fib_secondary_236, fib_secondary_382, fib_500,
+            fib_secondary_high, fib_secondary_236, fib_secondary_382, fib_secondary_500,
             fib_secondary_618, fib_secondary_786, fib_secondary_position,
             fib_secondary_nearest_ratio, fib_confluence_price, fib_confluence_count,
             fib_confluence_distance_atr,

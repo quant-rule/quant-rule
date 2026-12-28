@@ -18,7 +18,7 @@ fn a_stale_table_is_reported() {
     fs::create_dir_all(root.join("crates/quantrule-model/src/events")).expect("tree");
     fs::write(
         root.join("docs/registry/indicators.json"),
-        r#"{"schema":"quantrule.registry/v1","version":"1","indicators":[],"events":[],"parameters":[],"codes":{"event_types":{},"level_subtypes":{},"divergence_subtypes":{},"signal_subtypes":{},"sources":{},"roles":{},"scales":{},"target_bases":{},"lifecycles":{},"stages":{},"unavailable_reasons":{},"elpm_unavailable_reasons":{},"elpm_distribution_coverage":{},"elpm_sides":{},"ema_stack_states":{},"rsi_zones":{},"atr_buckets":{}}}"#,
+        r#"{"schema":"quantrule.registry/v1","version":"1","indicators":[],"events":[],"parameters":[],"codes":{"event_types":{},"level_subtypes":{},"divergence_subtypes":{},"signal_subtypes":{},"sources":{},"roles":{},"scales":{},"target_bases":{},"lifecycles":{},"stages":{},"unavailable_reasons":{},"elpm_unavailable_reasons":{},"elpm_distribution_coverage":{},"elpm_sides":{},"ema_stack_states":{},"rsi_zones":{},"atr_buckets":{},"fib_leg_states":{}}}"#,
     )
     .expect("fixture");
     fs::write(
@@ -72,7 +72,8 @@ fn write_registry_fixture(root: &Path, indicators: Value, events: Value) {
         "elpm_sides": {"1": "x"},
         "ema_stack_states": {"1": "x"},
         "rsi_zones": {"1": "x"},
-        "atr_buckets": {"1": "x"}
+        "atr_buckets": {"1": "x"},
+        "fib_leg_states": {"1": "x"}
     });
     let registry = serde_json::json!({
         "schema": "quantrule.registry/v1",

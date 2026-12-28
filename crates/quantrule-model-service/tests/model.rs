@@ -40,7 +40,7 @@ use tower::ServiceExt;
 /// Fibonacci edition and registry `2026-12-29.2` move the oracle again; the
 /// earlier `1.6.0`–`2.0.4` oracle hashes are recorded in Git history.
 const BASELINE_SHA256: &str =
-    "sha256:0152d1576c16a2e503e8f9e12f8d9c98cee17e3301674bf014e1cdd9464170ae";
+    "sha256:b96410427b76fb3e7c0916c3a7cacf7bcf95e7e444d16961c553b9d4e0e3d990";
 const BASELINE_BYTES: u64 = 67_624;
 
 async fn compute(

@@ -137,15 +137,17 @@ never strategy-readable; a `diagnostic` event has `claim: "none"`.
 `validation.json` carries immutable claim records with append-only history.
 The current schema is `quantrule.validation/v3` (migrated from `v2` on
 2026-12-16; historical replaced claims remain as `superseded` records). The
-registry holds 450 records: 208 migration records, 26 RVOL characterization
+registry holds 462 records: 208 migration records, 26 RVOL characterization
 claims `CLM-0209`..`CLM-0234` registered on 2026-12-16 for
 `model:price-core@2026-12-16`, 7 wave-one claims `CLM-0235`..`CLM-0241`, 47
 wave-two construct claims `CLM-0242`..`CLM-0288`, 12 trend-wave premise/target
 claims `CLM-0289`..`CLM-0300` registered on 2026-12-17, 147 remaining-wave
 protocol/support claims `CLM-0301`..`CLM-0447` registered on 2026-12-18,
 diagnostic ELPM claim `CLM-0448` registered on 2026-12-20, diagnostic
-`balance_price` claim `CLM-0449` registered on 2026-12-28, and diagnostic
-`level.balance_price_test` claim `CLM-0450` registered on 2026-12-28. The ELPM indicator `anchored_price_activity` carries an additive `output_contract` declaring `quantrule.indicator-typed-output/v1` sparse distribution semantics; existing scalar indicator contracts are unchanged. The `liquidation_pressure` taxonomy binds the diagnostic `liquidation-pressure` candidate line. The
+`balance_price` claim `CLM-0449` registered on 2026-12-28, diagnostic
+`level.balance_price_test` claim `CLM-0450` registered on 2026-12-28, and twelve
+range-aware volume-profile / multi-leg Fibonacci event claims
+`CLM-0451`..`CLM-0462` registered on 2026-12-29. The ELPM indicator `anchored_price_activity` carries an additive `output_contract` declaring `quantrule.indicator-typed-output/v1` sparse distribution semantics; existing scalar indicator contracts are unchanged. The `liquidation_pressure` taxonomy binds the diagnostic `liquidation-pressure` candidate line. The
 remaining-wave claims and closed programme dispositions are recorded in
 `docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md`; no pending,
 retired, legacy, or non-accepted claim is eligible until a human acceptance

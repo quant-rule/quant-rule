@@ -71,7 +71,7 @@ const PARAMETER_KEYS: [&str; 11] = [
     "affects",
     "status",
 ];
-const CODE_KEYS: [&str; 17] = [
+const CODE_KEYS: [&str; 18] = [
     "event_types",
     "level_subtypes",
     "divergence_subtypes",
@@ -89,6 +89,7 @@ const CODE_KEYS: [&str; 17] = [
     "ema_stack_states",
     "rsi_zones",
     "atr_buckets",
+    "fib_leg_states",
 ];
 const ROLES: [&str; 3] = ["signal", "context", "diagnostic"];
 const STATUSES: [&str; 4] = ["active", "planned", "retired", "experimental"];

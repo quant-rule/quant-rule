@@ -483,3 +483,4 @@
 - **ema_stack_states**: -1 = bear, 0 = mixed, 1 = bull
 - **rsi_zones**: -1 = oversold, 0 = middle, 1 = overbought
 - **atr_buckets**: 0 = lt1, 1 = ge1
+- **fib_leg_states**: 0 = none, 1 = active, 2 = invalidated

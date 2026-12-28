@@ -12,6 +12,7 @@ event counts; the verification matrices are generated from it.
 | Contract | Status | Path |
 |---|---|---|
 | `price-core` model | Current; flat per-timeframe model with momentum, volatility, and risk families plus range-aware volume-profile scopes and multi-leg Fibonacci retracements, extensions, and confluence; no baseline is accepted for this edition; the historical accepted baseline `MODEL-2026-12-25-01` remains for `model:price-core@2026-12-25` | [`2026-12-30/price-core.md`](2026-12-30/price-core.md) |
+| Volume profile and Fibonacci | Current; exact allocation, scopes, structure, lifecycles, events, parameters, and edge cases for indicators 12 and 48 | [`2026-12-30/volume-profile-fibonacci.md`](2026-12-30/volume-profile-fibonacci.md) |
 | Multi-model portfolio contracts | Current for Phase 0/1 and all 16 executable models (15 single-series plus the panel `cross-asset` line); four contract boundaries, candidate 16-line inventory, canonical OHLCV and causal availability requirements | [`2026-12-17/multi-model-contracts.md`](2026-12-17/multi-model-contracts.md) |
 | Claim, evidence, and four-schema contract | Current; indicator/event/claim/evidence separation, dependency-relationship registry, grading rubric, strategy v12 validation | [`2026-12-17/claim-contract.md`](2026-12-17/claim-contract.md) |
 | New OHLCV construct contracts | Current; D3/D4 decisions, canonical renamed constructs, reconstructed VWAP/profile allocation, availability/ambiguity rules | [`2026-12-17/model-constructs.md`](2026-12-17/model-constructs.md) |

@@ -56,3 +56,47 @@ or external data was added.
   it on every bar as a valid zero preserved causality for prefixes.
 - Claims and contracts are historical records: new behavior is appended as new
   claims/edition rather than rewriting the frozen 2026-12-29 edition.
+
+## Remediation pass (2026-12-28 UTC)
+
+A read-only audit of the merged implementation found correctness and evidence
+gaps. The human approved remediation (`aprove proceed`) in a dedicated worktree
+(`quant-rule--volume-profile-fibonacci-fix`, branch
+`fix/volume-profile-fibonacci-remediation`).
+
+### Implemented corrections
+
+- `volume_profile`: a qualifying POC is now included in HVN/LVN; value-area
+  acceptance requires an available prior close inside `[VAL, VAH]`; all
+  ATR-dependent tests and naked-POC touches require positive ATR instead of
+  substituting zero; allocation is factored through a tested helper; HVN/LVN,
+  session/composite, naked-POC lifecycle, re-arm, missing-ATR, causality, and
+  determinism tests were added.
+- `fibonacci`: invalidated legs now publish null `fib_origin` as well as null
+  retracement/extension levels; confluence requires an active primary leg;
+  internal leg identities guarantee one invalidation event per leg even when a
+  replacement leg invalidates on its confirmation bar; formula, confluence mean/
+  tie, reaction-window, cancellation, missing-ATR, and causal tests were added.
+- Evidence and docs: fixed the skipped `fib_secondary_500` row-contract column;
+  added a multi-session golden fixture (`profile_session_golden.csv`), the
+  detailed contract `docs/model/2026-12-30/volume-profile-fibonacci.md`, corrected
+  stale counts/README descriptions, and added generated `fib_leg_states` labels.
+  Golden lock and deliberate model/coupled/v5 digests were regenerated.
+
+### Verification and evidence
+
+- `cargo test -p quantrule-model --test volume_profile_fibonacci_contract`: 9 passed.
+- `cargo test -p quantrule-model --lib profile_fib_extended`: 25 passed.
+- `cargo check -p quantrule-shell` and `cargo clippy --workspace --all-targets -- -D warnings`: clean.
+- `cargo run -q -p quantrule-governance -- check --all`: `governance check ok`.
+- `tools/gate.sh`: `gate passed: full` (see the plan verification table for the
+  final run).
+- Updated deliberate digests: model golden lock `sha256:101400ed…`, model-service
+  oracle `sha256:b9641042…`, coupled run `sha256:57e32c71…`, v5 run
+  `sha256:4f9b979a…`.
+
+### Limitations
+
+Claims `CLM-0451`..`CLM-0462` remain pending. This remediation is still a
+sequential same-agent pass, not independent Quant validation; human review and
+an independent reproduction remain required. No edge or baseline is claimed.

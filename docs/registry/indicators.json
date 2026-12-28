@@ -449,7 +449,7 @@
       "taxonomy": "volume",
       "role": "context",
       "claim": "A value-area breakout, POC cross, node test, or naked-POC test reaches the ATR target before the stop more often than a matched barrier base.",
-      "formula": "Range-aware reconstructed profile over rolling 96 bars, developing London session, and last 3-session composite; volume is spread across bins by high-low overlap; POC=argmax(bin) lowest-index tie; VAH/VAL expand to 70% volume; HVN >=1.5*mean local max; LVN <=0.5*mean local min; naked prior-session POC pending until first touch; session POC/VA and composite POC/VA publish as-of each bar; PD=(C-POC)/ATR; VP=(C-VAL)/(VAH-VAL); SK=(V above POC - V below POC)/total; CO=max(bin)/total; PM=POC-POC[n]",
+      "formula": "Range-aware reconstructed profile over rolling 96 bars, developing London session, and last 3-session composite; volume is spread across bins by high-low overlap and a zero-range bar uses its typical-price bin; POC=argmax(bin) lowest-index tie; VAH/VAL expand to 70% volume with lower-side tie; HVN >=1.5*mean local max including a qualifying POC; LVN positive bin <=0.5*mean local min; naked prior-session POC pending until first touch with positive ATR, bounded to last 10 sessions; session POC/VA and composite POC/VA publish as-of each bar; PD=(C-POC)/ATR; VP=(C-VAL)/(VAH-VAL); SK=(V above POC - V below POC)/total; CO=max(bin)/total; PM=POC-POC[n]",
       "inputs": [
         "high",
         "low",
@@ -1806,7 +1806,7 @@
       "taxonomy": "structure",
       "role": "signal",
       "claim": "A test, confirmed reaction, extension, or confluence cluster of the confirmed major or minor swing leg is followed by a directional move in the leg direction more often than the base rate.",
-      "formula": "primary leg=latest confirmed major pivot and prior opposite major pivot; secondary leg=same on confirmed minor pivots; retracements r in {0.236,0.382,0.5,0.618,0.786}: H-r(H-L) up or L+r(H-L) down; extensions r in {1.272,1.618,2.618}: L+r(H-L) up or H-r(H-L) down; origin=leg start; invalidation on close beyond origin; confluence clusters active levels within confluence_atr*ATR and publishes the nearest cluster with >=2 levels",
+      "formula": "primary leg=latest confirmed major pivot and prior opposite major pivot; secondary leg=same on confirmed minor pivots; retracements r in {0.236,0.382,0.5,0.618,0.786}: H-r(H-L) up or L+r(H-L) down; extensions r in {1.272,1.618,2.618}: L+r(H-L) up or H-r(H-L) down; origin=leg start; invalidation on close beyond origin nulls all primary levels and excludes them from confluence; confluence requires an active primary leg, clusters active primary retracements, primary extensions, and secondary retracements within confluence_atr*ATR (single linkage), and publishes the nearest cluster mean with >=2 levels",
       "inputs": [
         "high",
         "low",
@@ -9711,6 +9711,11 @@
     "atr_buckets": {
       "0": "lt1",
       "1": "ge1"
+    },
+    "fib_leg_states": {
+      "0": "none",
+      "1": "active",
+      "2": "invalidated"
     }
   }
 }

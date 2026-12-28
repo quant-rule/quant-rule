@@ -803,6 +803,27 @@ mod tests {
         let readings = readings_csv(&run, &ladder);
         assert!(readings.starts_with("timeframe_secs,bar,timestamp"));
         assert_eq!(readings.lines().count(), 91);
+        let header: Vec<&str> = readings
+            .lines()
+            .next()
+            .expect("readings header")
+            .split(',')
+            .collect();
+        assert!(
+            readings
+                .lines()
+                .skip(1)
+                .all(|line| line.split(',').count() == header.len())
+        );
+        let fib_state = header
+            .iter()
+            .position(|column| *column == "fib_leg_state")
+            .expect("fib_leg_state column");
+        assert!(readings.lines().skip(1).any(|line| {
+            line.split(',')
+                .nth(fib_state)
+                .is_some_and(|value| !value.is_empty())
+        }));
 
         let events = events_csv(&run, &ladder);
         assert!(events.starts_with("timeframe_secs,event_index,event_code,event_type_code"));
@@ -852,6 +873,22 @@ mod tests {
         assert!(unique.contains("abs_balance_price_displacement_atr"));
         assert!(unique.contains("balance_price_upper_stretch_atr"));
         assert!(unique.contains("balance_price_poc_relation"));
+        for column in "profile_hvn_nearest profile_lvn_nearest profile_hvn_count \
+            profile_lvn_count session_profile_poc session_profile_vah session_profile_val \
+            session_profile_va_position session_profile_poc_distance_atr \
+            session_profile_poc_migration session_profile_ready composite_poc composite_vah \
+            composite_val composite_va_position composite_poc_distance_atr naked_poc_above \
+            naked_poc_below naked_poc_above_distance_atr naked_poc_below_distance_atr \
+            naked_poc_count fib_leg_state fib_leg_age_bars fib_origin fib_1272 fib_1618 \
+            fib_2618 fib_nearest_extension_ratio fib_nearest_extension_atr \
+            fib_secondary_direction fib_secondary_low fib_secondary_high fib_secondary_236 \
+            fib_secondary_382 fib_secondary_500 fib_secondary_618 fib_secondary_786 \
+            fib_secondary_position fib_secondary_nearest_ratio fib_confluence_price \
+            fib_confluence_count fib_confluence_distance_atr"
+            .split_whitespace()
+        {
+            assert!(unique.contains(column), "missing new column {column}");
+        }
         for extra in [
             "progress",
             "leg_direction",
@@ -861,7 +898,6 @@ mod tests {
             assert!(!unique.contains(extra), "legacy header gained {extra}");
         }
     }
-
     #[test]
     fn domain_readings_add_only_declared_progression_and_session_columns() {
         let candles = candles();
