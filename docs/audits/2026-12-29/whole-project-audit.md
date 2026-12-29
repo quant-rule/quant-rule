@@ -5,8 +5,8 @@
 - Baseline: commit `759156ef94aba2761606e4eb543ffd5110b984de` (`main`)
 - Scope: whole repository — data/model/backtest engines, application service, API/service contracts, distributed services, shell, browser client, simulation/research/document/governance/deploy crates, registry/contracts/configs, tools, Compose/deploy/CI, and living documentation.
 - Method: read-only code and document inspection, targeted command execution, and the workspace gate. No implementation changes, tests, issues, branches, commits, or PRs were created. Pre-existing files under `docs/audits/` were not consulted, per instruction.
-- Result: 18 Major, 22 Minor, 0 Critical confirmed findings. Remediation status: 39 `Fixed`, 1 `Open` (`AUD-2026-12-29-03`, pending human identity decision).
-- Remediation: [`docs/execution-plans/2026-12-29/whole-project-audit-remediation.md`](../../execution-plans/2026-12-29/whole-project-audit-remediation.md); validation record [`docs/reports/2026-12-29/whole-project-audit-remediation-validation.md`](../../reports/2026-12-29/whole-project-audit-remediation-validation.md).
+- Result: 18 Major, 22 Minor, 0 Critical confirmed findings. Remediation status: all 40 findings `Fixed`.
+- Remediation: [`docs/execution-plans/2026-12-29/whole-project-audit-remediation.md`](../../execution-plans/2026-12-29/whole-project-audit-remediation.md); identity-date plan [`audit-model-identity-date-decision.md`](../../execution-plans/2026-12-29/audit-model-identity-date-decision.md); validation record [`docs/reports/2026-12-29/whole-project-audit-remediation-validation.md`](../../reports/2026-12-29/whole-project-audit-remediation-validation.md).
 - Limitations: the original audit used static review plus the workspace gate, without Docker/Compose/Postgres/RabbitMQ/MinIO/Swarm/Playwright runtime tiers, network/CVE/SBOM/GHCR checks, or `deploy/v3/evidence` (permission-denied); static review is not exhaustive.
 
 ## Baseline verification
@@ -27,7 +27,7 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 | AUD-2026-12-29-01 | Major | store | Evidence reference tombstone permanently suppresses a later release for a re-used run/stage reference | `postgres_erase.rs:72-75`; `postgres_outbox.rs:231-254`; `reconcile.rs:178-213`; `routes/runs/submit.rs:227-234,314-321`; `stage/postgres/delete.rs:121-125`; `stage/postgres_retention.rs:186-189` | Second erase leaves dataset reference leaked and erasure blocked | A / B | A | Erase → resubmit → erase integration test; failed-release retry test | Fixed | — |
 | AUD-2026-12-29-02 | Major | store | Superseded/pre-reset model baselines are accepted by strategy selection and submission gates | `routes/strategy_selection.rs:126-153`; `routes/models.rs:133-178`; `routes/research/mod.rs:238-256`; `run-contract.md:265-279` | A strategy can pass the baseline gate with a historical baseline | A / B | A | Reject superseded/pre-reset baseline tests; accept current baseline test | Fixed | — |
-| AUD-2026-12-29-03 | Major | model | Model editions, registry version, and claim dates are future-dated relative to UTC freeze date | `docs/model/2027-01-02/price-core.md:1-5`; `docs/registry/indicators.json:3`; `model/src/lib.rs:51`; `identity-and-naming.md:42-47`; commits `8853ccae`, `2d2be67f`, `5bc08e76`, `f330bfdf` | Invalid identity chronology and freeze provenance | A / B | A | Future-date checker over model/registry/claim dates; consistency review | Open | — |
+| AUD-2026-12-29-03 | Major | model | Model editions, registry version, and claim dates are future-dated relative to UTC freeze date | `docs/model/2027-01-02/price-core.md:1-5`; `docs/registry/indicators.json:3`; `model/src/lib.rs:51`; `identity-and-naming.md:42-47`; commits `8853ccae`, `2d2be67f`, `5bc08e76`, `f330bfdf` | Invalid identity chronology and freeze provenance | A / B | A | Future-date checker over model/registry/claim dates; consistency review | Fixed | — |
 | AUD-2026-12-29-04 | Major | model | `balance_price_poc_relation` uses an internal histogram POC instead of the published rolling POC | `readings/extended/profile.rs:246-265` vs `574-592`; `price-core.md:164`; `extended_readings_golden.csv` (39/260 mismatches) | Published reading contradicts its own published POC and contract | A / B | A | Invariant test `sign(poc - balance_price)`; regenerated golden fixture | Fixed | — |
 | AUD-2026-12-29-05 | Major | model | Scoped `price-action` artifact cannot emit registered `level.wick_test` (81) | `events/extended/levels.rs:139-169`; `readings/extended/structure.rs:113,204-221`; `readings/extended/engine.rs:362-375`; `portfolio.rs:562`; registry event 81 | Registered context event silently absent from scoped artifact | A / B | A | Scoped price-action regression for event 81; full-vs-scoped parity test | Fixed | — |
 | AUD-2026-12-29-06 | Major (latent) | model | Typed measurement projection supports only 8 advertised reading columns; others silently become `None` | `model/src/timeframe.rs:437-447`; `app/src/stages/backtest/feed.rs:136-144`; `backtest/src/strategy/registry.rs:160-169`; `validation.json` advertised columns | Future accepted claim can silently receive missing values | A / B | A | Table-driven test over all `MEASUREMENT_COLUMNS` | Fixed | — |
@@ -108,7 +108,7 @@ Add tests submitting v12 configs with `MODEL-2026-12-15-01`, `MODEL-2026-12-24-0
 
 ### AUD-2026-12-29-03 — Model editions and registry version are future-dated
 
-- Severity: Major | Area: model | Status: Open
+- Severity: Major | Area: model | Status: Fixed
 - Expected invariant: The date in `model:<line>@<YYYY-MM-DD>` and the registry date are the UTC freeze date assigned by a human; a second same-day freeze waits for the next UTC day (`docs/architecture/identity-and-naming.md:42-47`). Recorded exceptions must be explicit (the `2026-12-29` edition records a `2026-12-28` exception in `docs/model/2026-12-29/price-core.md:3-4`).
 - Observed: Current audit date is 2026-12-29 UTC, while current model is `model:price-core@2027-01-02` with registry `2027-01-01.1` (`docs/model/2027-01-02/price-core.md:1-5`, `docs/registry/indicators.json:3`, `crates/quantrule-model/src/lib.rs:51`). Commit metadata shows the editions were created on 2026-12-28/29 (`8853ccae` 2026-12-28 12:10 +0100 → Dec 30 edition; `2d2be67f` 2026-12-28 18:06 +0100 → Dec 31; `5bc08e76` 2026-12-29 00:08 +0100 → Jan 1; `f330bfdf` 2026-12-29 02:01 +0100 → Jan 2). No exception is recorded for those later editions; the existing governance checks do not reject future dates.
 - Root cause: Edition/registry dates were advanced ahead of the actual UTC freeze day rather than waiting for the next UTC day or recording human approval.
@@ -122,8 +122,10 @@ B. Explicitly approve future-dated freezes as a human-owned policy change, recor
 Option A, with explicit human confirmation because identity changes are gated.
 #### Verification
 Confirm model path/ID, registry version, `REGISTRY_VERSION`, and claim dates agree and are not later than the recorded freeze/commit date; rerun identity/registry checks and the new future-date guard.
+#### Remediation
+Option B applied by human instruction `APROVE PROCEED` on 2026-12-29: existing future-dated editions and registry revisions are declared as dated exceptions in `docs/registry/model-freeze-exceptions.json`, the approval is recorded in `docs/governance/2026-12-29/future-dated-model-freeze-approval.md`, `identity-and-naming.md` and the registry README describe the policy, and the `model-dates` checker rejects undeclared future-dated editions, registry versions, claim dates, future approval dates, and duplicate same-line same-day freezes.
 #### Links
-—
+[`audit-model-identity-date-decision.md`](../../execution-plans/2026-12-29/audit-model-identity-date-decision.md)
 
 ### AUD-2026-12-29-04 — `balance_price_poc_relation` uses an internal histogram POC
 

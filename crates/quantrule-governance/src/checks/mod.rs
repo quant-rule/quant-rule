@@ -34,6 +34,7 @@ pub mod manual;
 pub mod markdown;
 pub mod model_contract_alignment;
 pub mod model_contracts;
+pub mod model_dates;
 pub mod model_identity;
 pub mod partitions;
 pub mod port_parity;
@@ -188,6 +189,10 @@ pub const CHECKERS: &[Checker] = &[
         run: model_contracts::check,
     },
     Checker {
+        name: "model-dates",
+        run: model_dates::check,
+    },
+    Checker {
         name: "model-identity",
         run: model_identity::check,
     },
@@ -304,7 +309,7 @@ mod tests {
 
     #[test]
     fn the_registry_has_one_unique_name_per_checker() {
-        assert_eq!(CHECKERS.len(), 47);
+        assert_eq!(CHECKERS.len(), 48);
         let names: BTreeSet<_> = CHECKERS.iter().map(|checker| checker.name).collect();
         assert_eq!(names.len(), CHECKERS.len());
     }

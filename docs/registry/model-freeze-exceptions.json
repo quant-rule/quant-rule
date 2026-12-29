@@ -1,0 +1,54 @@
+{
+  "schema": "quantrule.model-freeze-exceptions/v1",
+  "approved_on": "2026-12-29",
+  "decision": "docs/governance/2026-12-29/future-dated-model-freeze-approval.md",
+  "model_editions": [
+    {
+      "model_id": "model:price-core@2026-12-29",
+      "approved_on": "2026-12-28",
+      "reason": "Human-approved one-freeze-per-day exception recorded in docs/model/2026-12-29/price-core.md; the edition is no longer future-dated as of 2026-12-29."
+    },
+    {
+      "model_id": "model:price-core@2026-12-30",
+      "approved_on": "2026-12-29",
+      "reason": "Declared future-dated edition for the range-aware volume-profile and multi-leg Fibonacci measurement set; historical edition retained unchanged."
+    },
+    {
+      "model_id": "model:price-core@2026-12-31",
+      "approved_on": "2026-12-29",
+      "reason": "Declared future-dated edition for Fibonacci leg-identity and session-boundary profile corrections; historical edition retained unchanged."
+    },
+    {
+      "model_id": "model:price-core@2027-01-01",
+      "approved_on": "2026-12-29",
+      "reason": "Declared future-dated edition for previous-bar band ATR and reaction/break episode expiry corrections; historical edition retained unchanged."
+    },
+    {
+      "model_id": "model:price-core@2027-01-02",
+      "approved_on": "2026-12-29",
+      "reason": "Declared future-dated current edition for session value-area acceptance and Fibonacci reaction wording corrections; retained unchanged and pending release/baseline acceptance."
+    }
+  ],
+  "registry_versions": [
+    {
+      "version": "2026-12-29.2",
+      "approved_on": "2026-12-29",
+      "reason": "Declared exception for the volume-profile and Fibonacci registry revision."
+    },
+    {
+      "version": "2026-12-30.1",
+      "approved_on": "2026-12-29",
+      "reason": "Declared future-dated registry revision for the 2026-12-31 edition."
+    },
+    {
+      "version": "2026-12-31.1",
+      "approved_on": "2026-12-29",
+      "reason": "Declared future-dated registry revision for the 2027-01-01 edition."
+    },
+    {
+      "version": "2027-01-01.1",
+      "approved_on": "2026-12-29",
+      "reason": "Declared future-dated current registry revision for the 2027-01-02 edition."
+    }
+  ]
+}
