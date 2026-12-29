@@ -36,6 +36,17 @@ fn profile_create_derives_a_slug_and_sends_the_contract_body() {
 }
 
 #[test]
+fn profile_create_accepts_a_literal_global_flag_after_the_terminator() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["profile", "create", "--", "--json"]);
+    assert_success(&output);
+    assert_eq!(
+        fixture.last_request().json(),
+        json!({ "profile_id": "json", "name": "--json" })
+    );
+}
+
+#[test]
 fn profile_use_confirms_the_profile_and_stores_it() {
     let fixture = Fixture::start();
     let output = fixture.run(&["profile", "use", "alpha"]);

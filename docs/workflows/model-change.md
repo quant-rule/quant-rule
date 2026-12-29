@@ -87,7 +87,7 @@ unknown unless a pre-registered conservative rule resolves it. See
 ## 5. Model family and edition
 
 - A model identity is `<kind>:<line>@<YYYY-MM-DD>`, for example
-  `model:price-core@2026-12-25`.
+  `model:price-core@2027-01-02`.
 - A model and a strategy never share an identity; the run config names both.
 - The line names the premise; the UTC date is the freeze date.
 - A changed premise is a new line. A changed rule within the same premise is a

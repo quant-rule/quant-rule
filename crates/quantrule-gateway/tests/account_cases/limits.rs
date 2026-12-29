@@ -81,6 +81,74 @@ async fn a_code_requires_the_address_it_was_sent_to() {
 }
 
 #[tokio::test]
+async fn a_dual_token_and_code_verify_request_is_rejected() {
+    let fixture = fixture(None).await;
+    let response = post(
+        &fixture.state,
+        "/api/v1/auth/verify",
+        serde_json::json!({
+            "token": "qrl_dual_token",
+            "code": "ABCD-EFGH",
+            "email": "alice@quantrule.test",
+            "client": "cli"
+        }),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+    let body = axum::body::to_bytes(response.into_body(), 65_536)
+        .await
+        .expect("body");
+    let body: serde_json::Value = serde_json::from_slice(&body).expect("json");
+    assert_eq!(body["error"]["code"], "auth.invalid");
+    assert!(
+        body["error"]["message"]
+            .as_str()
+            .is_some_and(|message| message.contains("not both"))
+    );
+}
+
+#[tokio::test]
+async fn known_and_unknown_addresses_have_the_same_request_status_sequence() {
+    let fixture = fixture_with(None, Registration::Closed, None, "http://localhost:8081").await;
+    fixture
+        .store
+        .create_user(UserRecord {
+            user_id: "u-known".to_owned(),
+            email: "known@quantrule.test".to_owned(),
+            status: "active".to_owned(),
+            created_at: "2026-12-04T00:00:00Z".to_owned(),
+            email_verified_at: Some("2026-12-04T00:00:00Z".to_owned()),
+        })
+        .await
+        .expect("user");
+    let mut known = Vec::new();
+    let mut unknown = Vec::new();
+    for _ in 0..2 {
+        let response = post(
+            &fixture.state,
+            "/api/v1/auth/request",
+            serde_json::json!({"email": "known@quantrule.test"}),
+        )
+        .await;
+        known.push(response.status());
+    }
+    for _ in 0..2 {
+        let response = post(
+            &fixture.state,
+            "/api/v1/auth/request",
+            serde_json::json!({"email": "unknown@quantrule.test"}),
+        )
+        .await;
+        unknown.push(response.status());
+    }
+    assert_eq!(
+        known,
+        vec![StatusCode::ACCEPTED, StatusCode::TOO_MANY_REQUESTS]
+    );
+    assert_eq!(unknown, known);
+}
+
+#[tokio::test]
 async fn an_unknown_address_is_answered_but_not_emailed_when_registration_is_closed() {
     let fixture = fixture_with(None, Registration::Closed, None, "http://localhost:8081").await;
     let response = post(

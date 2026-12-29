@@ -11,6 +11,8 @@
   import { onMount, tick } from "svelte";
   import { errorText } from "./api";
   import CommandPreview from "./CommandPreview.svelte";
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import ConfirmDialog from "./ConfirmDialog.svelte";
   import Dialog from "./Dialog.svelte";
   import { scopeRevision } from "./profileScope.svelte";
@@ -59,6 +61,8 @@
   import ResearchSubmitStep from "./ResearchSubmitStep.svelte";
 
   const view = $derived(research());
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
   const createSpec = requireCommand("research.create");
   const historyArchiveSpec = requireCommand("history.archive");
   const historyEraseSpec = requireCommand("history.erase");
@@ -194,6 +198,9 @@
   }
 
   async function validatePreflight(): Promise<void> {
+    if (!mutable) {
+      return;
+    }
     goStep("preflight");
     const input = preflightInput;
     if (input === null) {
@@ -230,6 +237,9 @@
   }
 
   async function createImprovement(values: FormValues): Promise<void> {
+    if (!mutable) {
+      return;
+    }
     const input = buildInput(values);
     if (input === null) {
       formError =
@@ -305,7 +315,7 @@
   }
 
   async function confirmArchive(): Promise<void> {
-    if (selectedSummary !== null) {
+    if (selectedSummary !== null && mutable) {
       await archive(selectedSummary.improvement_id);
       archiveOpen = false;
     }
@@ -323,7 +333,7 @@
 
   async function confirmErase(): Promise<void> {
     const id = selectedSummary?.improvement_id;
-    if (id === undefined) {
+    if (id === undefined || !mutable) {
       return;
     }
     const ok = await erase(id, eraseConfirmation);
@@ -559,7 +569,7 @@
         class="danger"
         data-testid="research-confirm-erase"
         onclick={() => void confirmErase()}
-        disabled={view.erasing || eraseConfirmation !== selectedSummary?.improvement_id}
+        disabled={view.erasing || eraseConfirmation !== selectedSummary?.improvement_id || !mutable}
       >
         {view.erasing ? "Working…" : "Erase"}
       </button>

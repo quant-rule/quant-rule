@@ -175,7 +175,9 @@
       authReady = true;
       return;
     }
-    await loadProfiles();
+    if (profiles().items.length === 0) {
+      await loadProfiles();
+    }
     await loadCounts();
     authReady = true;
   }

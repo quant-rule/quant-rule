@@ -8,6 +8,8 @@
    * recomputes a return, a hit rate, or a captured share.
    */
   import { errorText } from "./api";
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import { formatDecimal, formatInteger, formatPercent, formatTimestamp } from "./format";
   import {
     runExitLab,
@@ -17,6 +19,8 @@
   } from "./simulation";
 
   let { simId }: { simId: string } = $props();
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
 
   const DEFAULTS: ExitLabConfig = {
     horizon_bars: 60,
@@ -33,6 +37,9 @@
   let advanced = $state(false);
 
   async function run(): Promise<void> {
+    if (!mutable) {
+      return;
+    }
     loading = true;
     error = null;
     try {
@@ -79,7 +86,7 @@
     <h3>Exit lab</h3>
     <span class="badge">descriptive · not evidence</span>
     <span class="spacer"></span>
-    <button type="button" data-testid="simulation-exit-lab-run" disabled={loading} onclick={() => void run()}>
+    <button type="button" data-testid="simulation-exit-lab-run" disabled={loading || !mutable} onclick={() => void run()}>
       {loading ? "Comparing…" : "Run exit lab"}
     </button>
   </div>

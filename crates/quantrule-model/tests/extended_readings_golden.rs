@@ -240,6 +240,38 @@ fn the_extended_readings_match_the_golden_fixture() {
 }
 
 #[test]
+fn balance_price_poc_relation_matches_published_poc_and_balance_price() {
+    let candles = load_candles();
+    let extended = compute(&candles);
+    let mut relation_bars = 0_usize;
+    for bar in 0..candles.len() {
+        let relation = extended.balance_price_poc_relation.get(bar);
+        match (extended.poc.get(bar), extended.balance_price.get(bar)) {
+            (Some(poc), Some(balance)) => {
+                let expected = if poc > balance {
+                    1.0
+                } else if poc < balance {
+                    -1.0
+                } else {
+                    0.0
+                };
+                assert_eq!(
+                    relation,
+                    Some(expected),
+                    "bar {bar}: poc={poc} balance={balance}"
+                );
+                relation_bars += 1;
+            }
+            _ => assert_eq!(
+                relation, None,
+                "bar {bar} has a relation without both inputs"
+            ),
+        }
+    }
+    assert!(relation_bars > 0, "the fixture must cover the relation");
+}
+
+#[test]
 fn appending_bars_does_not_change_past_readings() {
     let candles = load_candles();
     let full = render(&candles, &compute(&candles));

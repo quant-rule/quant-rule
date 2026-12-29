@@ -6,6 +6,8 @@
    * explicit click; the caller owns the action and its busy state.
    */
   import CommandPreview from "./CommandPreview.svelte";
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import Dialog from "./Dialog.svelte";
   import type { CommandSpec } from "./generated/contract";
   import type { FormValues } from "./optionForm";
@@ -37,6 +39,9 @@
     onCancel: () => void;
     testId?: string;
   } = $props();
+
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
 </script>
 
 <Dialog {open} {title} onClose={onCancel} {testId}>
@@ -54,7 +59,7 @@
       class:danger={danger}
       class:primary={!danger}
       onclick={onConfirm}
-      disabled={busy}
+      disabled={busy || !mutable}
     >
       {busy ? "Working…" : confirmLabel}
     </button>

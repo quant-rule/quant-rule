@@ -333,6 +333,59 @@ fn run_lineage_parses_one_run_id() {
     assert!(parse_line("run lineage").is_err());
 }
 
+#[test]
+fn a_literal_global_flag_is_an_option_value_not_a_global() {
+    let parsed = parse_line("run annotate r --note --json")
+        .expect("the line parses")
+        .expect("a command");
+    assert!(!parsed.globals.json);
+    assert!(matches!(
+        parsed.command,
+        Command::RunAnnotate { note: Some(ref note), .. } if note == "--json"
+    ));
+
+    let token = parse_line("run annotate r --note --token=secret-token")
+        .expect("the line parses")
+        .expect("a command");
+    assert!(token.globals.token.is_none());
+    assert!(matches!(
+        token.command,
+        Command::RunAnnotate { note: Some(ref note), .. } if note == "--token=secret-token"
+    ));
+}
+
+#[test]
+fn a_literal_profile_value_is_not_stolen_by_the_global_parser() {
+    let parsed = parse_line("run annotate r --note --profile")
+        .expect("the line parses")
+        .expect("a command");
+    assert!(parsed.globals.profile.is_none());
+    assert!(matches!(
+        parsed.command,
+        Command::RunAnnotate { note: Some(ref note), .. } if note == "--profile"
+    ));
+
+    // The trailing argument is unexpected, not a stolen `--profile alpha`.
+    let error = parse_line("run annotate r --note --profile alpha")
+        .expect_err("the extra argument is refused");
+    assert!(
+        error.to_string().contains("unexpected argument 'alpha'"),
+        "{error}"
+    );
+}
+
+#[test]
+fn a_double_dash_terminates_global_and_option_parsing() {
+    let parsed = parse_line("profile create -- --json")
+        .expect("the line parses")
+        .expect("a command");
+    assert!(!parsed.globals.json);
+    assert!(matches!(
+        parsed.command,
+        Command::ProfileCreate { ref name, .. } if name == "--json"
+    ));
+}
+
 /// The checked-in client contract, the source the parser tables are generated from.
 const CONTRACT: &str = include_str!("../../../../../contracts/client-surface.json");
 

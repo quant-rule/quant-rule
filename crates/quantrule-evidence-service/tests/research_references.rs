@@ -141,6 +141,18 @@ impl ImprovementStore for RacedCreate {
         self.inner.list_including_archived(profile, limit)
     }
 
+    fn list_filtered(
+        &self,
+        profile: ProfileId,
+        tier: Option<quantrule_api::ImprovementTier>,
+        state: Option<quantrule_api::ImprovementRunState>,
+        include_archived: bool,
+        limit: usize,
+    ) -> BoxFuture<Result<Vec<ImprovementRunSummary>, ImprovementStoreError>> {
+        self.inner
+            .list_filtered(profile, tier, state, include_archived, limit)
+    }
+
     fn get(
         &self,
         profile: ProfileId,

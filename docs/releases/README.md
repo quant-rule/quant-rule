@@ -218,8 +218,8 @@ keeps its historical heading and states the prepared version in a tag note.
 
 - Included:
 - Deliberately excluded:
-- Infrastructure pins: 14 `images.*` digests are resolved; the app, `minio`, and
-  `minio_client` remain blockers until an operator supplies real digests.
+- Infrastructure pins: 16 `images.*` keys; 13 deployable pins plus the Patroni
+  base are resolved; the app, `minio`, `minio_client`, and the derived Patroni pgBackRest image remain blockers until an operator supplies real digests.
 
 ## Verification
 

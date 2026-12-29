@@ -47,16 +47,27 @@ simulation_owner_password=${QR_SIMULATION_OWNER_PASSWORD:-$role_password}
 simulation_app_password=${QR_SIMULATION_APP_PASSWORD:-$role_password}
 
 # The role and database names are fixed. Identifiers in the SQL below are
-# therefore literals, and a password is the only value interpolated.
-psql -q -v ON_ERROR_STOP=1 \
-  -v gateway_owner_password="$gateway_owner_password" \
-  -v gateway_app_password="$gateway_app_password" \
-  -v catalog_owner_password="$catalog_owner_password" \
-  -v catalog_app_password="$catalog_app_password" \
-  -v evidence_owner_password="$evidence_owner_password" \
-  -v evidence_app_password="$evidence_app_password" \
-  -v simulation_owner_password="$simulation_owner_password" \
-  -v simulation_app_password="$simulation_app_password" <<'SQL'
+# therefore literals, and a password is the only value interpolated. Pass the
+# passwords through psql's environment (read with \getenv) rather than argv so
+# another local user cannot observe them in the process list.
+export QR_BOOTSTRAP_GATEWAY_OWNER_PASSWORD="$gateway_owner_password"
+export QR_BOOTSTRAP_GATEWAY_APP_PASSWORD="$gateway_app_password"
+export QR_BOOTSTRAP_CATALOG_OWNER_PASSWORD="$catalog_owner_password"
+export QR_BOOTSTRAP_CATALOG_APP_PASSWORD="$catalog_app_password"
+export QR_BOOTSTRAP_EVIDENCE_OWNER_PASSWORD="$evidence_owner_password"
+export QR_BOOTSTRAP_EVIDENCE_APP_PASSWORD="$evidence_app_password"
+export QR_BOOTSTRAP_SIMULATION_OWNER_PASSWORD="$simulation_owner_password"
+export QR_BOOTSTRAP_SIMULATION_APP_PASSWORD="$simulation_app_password"
+
+psql -q -v ON_ERROR_STOP=1 <<'SQL'
+\getenv gateway_owner_password QR_BOOTSTRAP_GATEWAY_OWNER_PASSWORD
+\getenv gateway_app_password QR_BOOTSTRAP_GATEWAY_APP_PASSWORD
+\getenv catalog_owner_password QR_BOOTSTRAP_CATALOG_OWNER_PASSWORD
+\getenv catalog_app_password QR_BOOTSTRAP_CATALOG_APP_PASSWORD
+\getenv evidence_owner_password QR_BOOTSTRAP_EVIDENCE_OWNER_PASSWORD
+\getenv evidence_app_password QR_BOOTSTRAP_EVIDENCE_APP_PASSWORD
+\getenv simulation_owner_password QR_BOOTSTRAP_SIMULATION_OWNER_PASSWORD
+\getenv simulation_app_password QR_BOOTSTRAP_SIMULATION_APP_PASSWORD
 -- Roles. CREATE ROLE has no IF NOT EXISTS, so the catalogue check decides
 -- whether the statement is emitted. ALTER ROLE always runs and keeps a re-run
 -- aligned with the current secret.

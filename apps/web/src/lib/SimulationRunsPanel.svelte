@@ -7,6 +7,7 @@
     connection,
     refresh as refreshConnection,
   } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import { VIEWS } from "./generated/contract";
   import { shortId } from "./runs";
   import {
@@ -36,6 +37,7 @@
 
   const view = $derived(simulations());
   const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
   const active = $derived(profiles().active);
   const states = SIMULATION_STATUSES;
 
@@ -137,7 +139,7 @@
 
   async function submit(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    if (view.creating) {
+    if (view.creating || !mutable) {
       return;
     }
     if (scopeRevision() !== seenRevision || profiles().active !== seenActive) {
@@ -359,7 +361,7 @@
         <div class="row">
           <button
             type="submit"
-            disabled={view.creating}
+            disabled={view.creating || !mutable}
             data-testid="sim-create-submit"
           >
             {view.creating ? "Creating…" : "Create simulation"}

@@ -245,6 +245,36 @@ fn a_configured_gap_threshold_changes_the_event() {
 }
 
 #[test]
+fn profile_events_suppress_only_the_identical_same_bar_observation() {
+    let candles = flat_candles();
+    let mut readings = Readings::compute(&candles);
+    readings.atr14 = series_at(candles.len(), &[(29, 1.0)]);
+    let mut extended = ExtendedReadings::empty(candles.len());
+    // The POC and session-POC tests would emit the same close/level
+    // observation on bar 29; the dedup index keeps only the first event.
+    extended.poc = series_at(candles.len(), &[(29, 100.5)]);
+    extended.session_profile_poc = series_at(candles.len(), &[(29, 100.5)]);
+    // A different reference level on the same bar is a distinct observation.
+    extended.vah = series_at(candles.len(), &[(29, 101.0)]);
+    let mut events = Vec::new();
+    profile_events(
+        &candles,
+        &readings,
+        &extended,
+        &event_config(),
+        29,
+        &mut events,
+    );
+    let profile: Vec<_> = events
+        .iter()
+        .filter(|event| event.source_code == 20)
+        .collect();
+    assert_eq!(profile.len(), 2, "{profile:?}");
+    assert_eq!(profile[0].event_code, codes::LEVEL_PROFILE_POC_TEST);
+    assert_eq!(profile[1].event_code, codes::LEVEL_PROFILE_VAH_TEST);
+}
+
+#[test]
 fn a_profile_poc_cross_is_strict_and_reports_the_crossing_direction() {
     let case = |previous_close: f64, previous_poc: f64, close: f64, poc: f64| {
         let candles = [

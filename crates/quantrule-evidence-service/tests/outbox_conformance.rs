@@ -470,6 +470,55 @@ where
         data.releases.lock().expect("releases").as_slice(),
         [format!("run:{erase_id}")]
     );
+
+    // A re-created content-addressed run must record a new pending release
+    // after an earlier release was confirmed; a failed retry still stays pending.
+    let recreated = store
+        .submit(owner.clone(), run(b"conformance-erase"))
+        .await
+        .expect("recreate erased run");
+    assert!(recreated.created(), "the erased run was not re-created");
+    assert_eq!(recreated.record().run_id.to_string(), erase_id);
+    let recreate_term = claim(store, &erase_id).await;
+    store
+        .fail(
+            erase_id.clone(),
+            recreate_term,
+            "failed for the second erase test".to_owned(),
+            Vec::new(),
+        )
+        .await
+        .expect("second fail");
+    store
+        .archive(
+            owner.clone(),
+            erase_id.clone(),
+            "2026-11-22T00:00:01Z".to_owned(),
+        )
+        .await
+        .expect("second archive");
+    store
+        .erase(owner.clone(), erase_id.clone())
+        .await
+        .expect("second erase");
+    let pending = store.pending_releases().await.expect("second releases");
+    assert_eq!(pending.len(), 1);
+    assert_eq!(pending[0].reference_id, format!("run:{erase_id}"));
+
+    data.failing.store(true, Ordering::SeqCst);
+    assert!(release_all(store, &data).await.is_err());
+    assert_eq!(
+        store.pending_releases().await.expect("releases").len(),
+        1,
+        "a failed second release dropped its tombstone"
+    );
+    data.failing.store(false, Ordering::SeqCst);
+    assert_eq!(release_all(store, &data).await.expect("second release"), 1);
+    assert!(store.pending_releases().await.expect("releases").is_empty());
+    assert_eq!(
+        data.releases.lock().expect("releases").as_slice(),
+        [format!("run:{erase_id}"), format!("run:{erase_id}")]
+    );
 }
 
 #[tokio::test]

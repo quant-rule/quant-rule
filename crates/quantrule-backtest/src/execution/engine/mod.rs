@@ -701,11 +701,18 @@ impl ExecutionEngine {
                     .last_bar
                     .map(|(bar, _)| bar.saturating_sub(position.entry_bar) as u64)
                     .unwrap_or(0);
-                let unrealized_atr = match (self.last_close, position.entry_atr) {
-                    (Some(close), Some(atr)) if atr > 0.0 => {
+                let excursion_atr = position
+                    .entry_atr
+                    .filter(|atr| atr.is_finite() && *atr > 0.0);
+                let unrealized_atr = match (self.last_close, excursion_atr) {
+                    (Some(close), Some(atr)) => {
                         Some((close - position.entry_price) / atr * f64::from(position.side.code()))
                     }
                     _ => None,
+                };
+                let (mfe_atr, mae_atr) = match excursion_atr {
+                    Some(_) => (Some(position.mfe_atr), Some(position.mae_atr)),
+                    None => (None, None),
                 };
                 StrategyPosition {
                     side: Some(position.side),
@@ -714,8 +721,8 @@ impl ExecutionEngine {
                     entry_price: Some(position.entry_price),
                     entry_atr: position.entry_atr,
                     unrealized_atr,
-                    mfe_atr: Some(position.mfe_atr),
-                    mae_atr: Some(position.mae_atr),
+                    mfe_atr,
+                    mae_atr,
                 }
             }
             PositionState::Flat => StrategyPosition::flat(),
@@ -750,7 +757,10 @@ fn sizing_reject_reason(
 }
 
 fn update_excursions(position: &mut Position, bar: &Candle) {
-    let Some(atr) = position.entry_atr.filter(|atr| *atr > 0.0) else {
+    let Some(atr) = position
+        .entry_atr
+        .filter(|atr| atr.is_finite() && *atr > 0.0)
+    else {
         return;
     };
     let favorable = if position.is_long() {

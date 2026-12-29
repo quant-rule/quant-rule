@@ -144,6 +144,41 @@ async fn conformance(store: &dyn AuthStore) {
 
     store
         .create_login(login(
+            "auth-conformance-login-both",
+            EMAIL,
+            "link-both",
+            "code-both",
+            NOW,
+        ))
+        .await
+        .expect("the dual-credential login creates");
+    assert!(
+        store
+            .consume_login(
+                Some(EMAIL),
+                Some(&hash_secret("link-both")),
+                Some(&hash_secret("code-both")),
+                "2030-01-01T00:03:00Z",
+            )
+            .await
+            .expect("the ambiguous request")
+            .is_none(),
+        "both credential forms in one request must be refused"
+    );
+    let unambiguous = store
+        .consume_login(
+            Some(EMAIL),
+            Some(&hash_secret("link-both")),
+            None,
+            "2030-01-01T00:03:30Z",
+        )
+        .await
+        .expect("the unambiguous retry")
+        .expect("the grant");
+    assert_eq!(unambiguous.login_id, "auth-conformance-login-both");
+
+    store
+        .create_login(login(
             "auth-conformance-login-2",
             EMAIL,
             "link-2",

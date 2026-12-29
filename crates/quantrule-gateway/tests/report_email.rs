@@ -84,6 +84,8 @@ struct FakeArtifact {
 struct FakeEvidence {
     status: String,
     missing: bool,
+    config_failure: bool,
+    report_failure: bool,
     pdf: Vec<u8>,
     config_files: Vec<(String, String)>,
     artifacts: Vec<FakeArtifact>,
@@ -94,6 +96,8 @@ impl FakeEvidence {
         Self {
             status: status.to_owned(),
             missing,
+            config_failure: false,
+            report_failure: false,
             pdf: b"%PDF-1.7\nfake document bytes".to_vec(),
             config_files: Vec::new(),
             artifacts: Vec::new(),
@@ -114,6 +118,9 @@ async fn evidence(State(fake): State<FakeEvidence>, uri: Uri) -> Response {
             .into_response();
     }
     if path.starts_with("/internal/v1/configs/") {
+        if fake.config_failure {
+            return StatusCode::SERVICE_UNAVAILABLE.into_response();
+        }
         if fake.config_files.is_empty() {
             return StatusCode::NOT_FOUND.into_response();
         }
@@ -138,6 +145,9 @@ async fn evidence(State(fake): State<FakeEvidence>, uri: Uri) -> Response {
             .into_response();
     }
     if path.ends_with("/report") {
+        if fake.report_failure {
+            return StatusCode::SERVICE_UNAVAILABLE.into_response();
+        }
         return StatusCode::NOT_FOUND.into_response();
     }
     if path.contains("/runs/") {
@@ -749,6 +759,71 @@ async fn an_unavailable_artifact_is_omitted_with_its_reason_and_manifest() {
     assert_eq!(attachments[2]["name"], "delivery-manifest.json");
     let message = &mailer.messages()[0];
     assert_eq!(message.attachments.len(), 2);
+}
+
+#[tokio::test]
+async fn a_config_upstream_failure_fails_closed_without_sending() {
+    let mut fake = FakeEvidence::new("succeeded", false);
+    fake.config_failure = true;
+    let mailer = Arc::new(MemoryMailer::default());
+    let fixture = build_fake(
+        true,
+        "user-1",
+        fake,
+        Some(mailer.clone() as Arc<dyn Mailer>),
+    )
+    .await;
+    for _ in 0..2 {
+        let (status, body) = request(
+            Arc::clone(&fixture.state),
+            Some(TOKEN),
+            "alice",
+            &valid_run_id(1),
+        )
+        .await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{body}");
+        assert_eq!(body["error"]["code"], "service.unavailable");
+    }
+    assert_eq!(mailer.messages().len(), 0, "no partial message is sent");
+}
+
+#[tokio::test]
+async fn a_report_upstream_failure_fails_closed_without_sending() {
+    let mut fake = FakeEvidence::new("succeeded", false);
+    fake.report_failure = true;
+    let mailer = Arc::new(MemoryMailer::default());
+    let fixture = build_fake(
+        true,
+        "user-1",
+        fake,
+        Some(mailer.clone() as Arc<dyn Mailer>),
+    )
+    .await;
+    for _ in 0..2 {
+        let (status, body) = request(
+            Arc::clone(&fixture.state),
+            Some(TOKEN),
+            "alice",
+            &valid_run_id(1),
+        )
+        .await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{body}");
+        assert_eq!(body["error"]["code"], "service.unavailable");
+    }
+    assert_eq!(mailer.messages().len(), 0, "no partial message is sent");
+}
+
+#[tokio::test]
+async fn a_missing_config_and_report_are_stated_in_the_body() {
+    let (fixture, mailer) = fixture(true, "user-1", "succeeded", false).await;
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", &valid_run_id(1)).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let text = &mailer.messages()[0].text;
+    assert!(text.contains("Config files: unavailable"), "{text}");
+    assert!(
+        text.contains("Portfolio metrics: unavailable (the report record was not found)"),
+        "{text}"
+    );
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

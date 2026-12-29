@@ -8,7 +8,8 @@
    * condition or infers a missing reason.
    */
   import { formatDecimal, formatEpochSeconds, formatInteger } from "./format";
-  import StrategyEvidence, { structuredSummary, timeframeCode } from "./StrategyEvidence.svelte";
+  import StrategyEvidence from "./StrategyEvidence.svelte";
+  import { structuredSummary, timeframeCode } from "./strategyEvidence";
   import type { StageDecision } from "./types";
 
   let { decision }: { decision: StageDecision } = $props();

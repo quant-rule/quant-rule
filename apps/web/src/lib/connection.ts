@@ -23,6 +23,34 @@ export function blocksData(state: ConnectionState): boolean {
   return state === "mismatch" || state === "contract_mismatch";
 }
 
+/** Whether the gateway can be read from: connected or degraded. */
+export function connectionUsable(state: ConnectionState): boolean {
+  return state === "connected" || state === "degraded";
+}
+
+/** The reason a connection state blocks mutations, or null when writes are allowed. */
+export function mutationBlockReason(state: ConnectionState): string | null {
+  switch (state) {
+    case "connected":
+    case "degraded":
+      return null;
+    case "unknown":
+      return "The gateway connection is not established.";
+    case "unreachable":
+      return "The gateway is unreachable.";
+    case "unauthorized":
+      return "This gateway requires a bearer token.";
+    case "mismatch":
+    case "contract_mismatch":
+      return "The gateway contract does not match this client.";
+  }
+}
+
+/** Whether mutations are allowed in the given connection state. */
+export function canMutate(state: ConnectionState): boolean {
+  return mutationBlockReason(state) === null;
+}
+
 /** The verdict for one gateway answer. */
 export interface Classification {
   state: ConnectionState;

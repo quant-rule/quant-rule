@@ -1,6 +1,15 @@
 import { describe, expect, it } from "bun:test";
 import { ApiError } from "./api";
-import { classify, classifyFailure, blocksData, CONTRACT_MISMATCH, EXPECTED_API } from "./connection";
+import {
+  classify,
+  classifyFailure,
+  blocksData,
+  canMutate,
+  connectionUsable,
+  mutationBlockReason,
+  CONTRACT_MISMATCH,
+  EXPECTED_API,
+} from "./connection";
 import { CONTRACT_HASH } from "./generated/contract";
 import type { HealthReport, VersionInfo } from "./types";
 
@@ -86,6 +95,27 @@ describe("blocksData", () => {
     expect(blocksData("unreachable")).toBe(false);
     expect(blocksData("unauthorized")).toBe(false);
     expect(blocksData("unknown")).toBe(false);
+  });
+});
+
+describe("canMutate", () => {
+  it("blocks writes for every blocked connection state", () => {
+    for (const state of [
+      "unknown",
+      "unreachable",
+      "unauthorized",
+      "mismatch",
+      "contract_mismatch",
+    ] as const) {
+      expect(canMutate(state), state).toBe(false);
+      expect(mutationBlockReason(state), state).not.toBeNull();
+    }
+    expect(canMutate("connected")).toBe(true);
+    expect(canMutate("degraded")).toBe(true);
+    expect(mutationBlockReason("connected")).toBeNull();
+    expect(connectionUsable("connected")).toBe(true);
+    expect(connectionUsable("degraded")).toBe(true);
+    expect(connectionUsable("unreachable")).toBe(false);
   });
 });
 

@@ -76,7 +76,9 @@ impl std::error::Error for ReleaseLogError {}
 /// kept after it. `recorded` marks the release confirmed, or records the error
 /// and leaves it pending for the next pass.
 pub trait ReferenceReleaseLog: Send + Sync {
-    /// Record a release intent. A repeated record is idempotent.
+    /// Record a release intent. A repeated record re-arms a confirmed tombstone
+    /// for the same reference, because a re-created content-addressed reference
+    /// must be released again.
     fn record(&self, release: DatasetReferenceRelease) -> BoxFuture<Result<(), ReleaseLogError>>;
 
     /// The releases the reconciler has not confirmed.

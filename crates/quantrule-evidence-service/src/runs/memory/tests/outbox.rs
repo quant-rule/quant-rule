@@ -70,6 +70,26 @@ async fn an_erase_records_a_release_tombstone() {
 }
 
 #[tokio::test]
+async fn recording_a_confirmed_release_again_rearms_it() {
+    let store = MemoryRuns::default();
+    let release = DatasetReferenceRelease {
+        profile: profile("default"),
+        data_version: Digest::sha256(b"data"),
+        reference_id: "stage:recreated".to_owned(),
+        kind: DatasetReferenceKind::Stage,
+    };
+    store.record(release.clone()).await.expect("first");
+    let pending = store.pending_releases().await.expect("releases");
+    assert_eq!(pending.len(), 1);
+    store.recorded(&pending[0], None).await.expect("confirmed");
+    assert!(store.pending_releases().await.expect("releases").is_empty());
+    store.record(release).await.expect("re-record");
+    let pending = store.pending_releases().await.expect("releases");
+    assert_eq!(pending.len(), 1);
+    assert_eq!(pending[0].reference_id, "stage:recreated");
+}
+
+#[tokio::test]
 async fn recording_the_same_release_twice_keeps_one_tombstone() {
     let store = MemoryRuns::default();
     let release = DatasetReferenceRelease {

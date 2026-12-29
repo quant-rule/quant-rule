@@ -104,6 +104,36 @@ fn scoped_volume_publishes_the_rvol_dependent_va_breakout() {
     );
 }
 
+fn wick_test_candles() -> Vec<Candle> {
+    let mut candles = Vec::new();
+    for index in 0..31_usize {
+        let (open, high, low, close) = match index {
+            5 => (100.0, 101.0, 99.5, 100.0),
+            25 => (99.5, 101.0, 99.4, 99.5),
+            _ => (100.0, 100.5, 99.5, 100.0),
+        };
+        candles.push(candle(index, open, high, low, close, 10.0));
+    }
+    candles
+}
+
+#[test]
+fn scoped_price_action_publishes_the_wick_test_level_event() {
+    let candles = wick_test_candles();
+    let full = run(&candles, None);
+    assert!(
+        event_codes(&full).contains(&codes::LEVEL_WICK_TEST),
+        "the fixture must trigger event 81 in the full model"
+    );
+    let scoped = assert_scoped_matches_filtered_full("price-action", &candles);
+    assert!(
+        scoped.contains(&codes::LEVEL_WICK_TEST),
+        "scoped price-action must publish event 81: {scoped:?}"
+    );
+    let owned = portfolio::artifact_event_codes("price-action").expect("price-action events");
+    assert!(owned.contains(&codes::LEVEL_WICK_TEST));
+}
+
 #[test]
 fn scoped_participation_honors_extended_absorption_level_tolerance() {
     let mut candles = Vec::new();

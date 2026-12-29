@@ -411,6 +411,8 @@ pub struct RunEmail<'a> {
     pub digest: Option<&'a str>,
     /// Published report, when available.
     pub report: Option<&'a quantrule_api::RunReport>,
+    /// Why metrics are unavailable when no report record was returned.
+    pub metrics_note: Option<&'a str>,
     /// Configuration files and run artifacts, already capped by the caller.
     pub attachments: &'a [MailAttachment],
     /// A note when some artifacts were replaced by the manifest.
@@ -455,9 +457,17 @@ pub fn run_result_message(email: &RunEmail<'_>) -> MailMessage {
                     .map(|value| format!("{value:.4}"))
                     .unwrap_or_else(|| "unavailable".to_owned()),
             ));
-        } else if let Some(note) = &report.note {
+        } else {
+            let note = report
+                .note
+                .as_deref()
+                .or(email.metrics_note)
+                .unwrap_or("the report carries no metrics");
             body.push_str(&format!("Portfolio metrics: unavailable ({note})\n\n"));
         }
+    } else {
+        let note = email.metrics_note.unwrap_or("the report is unavailable");
+        body.push_str(&format!("Portfolio metrics: unavailable ({note})\n\n"));
     }
     if let Some(note) = email.attachment_note {
         body.push_str(note);
@@ -559,6 +569,7 @@ mod tests {
             data_version: "data",
             digest: Some("digest"),
             report: None,
+            metrics_note: Some("the report record was not found"),
             attachments: &attachments,
             attachment_note: Some("1 artifact did not fit"),
         });

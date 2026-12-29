@@ -556,3 +556,91 @@ async fn a_decided_research_record_refuses_erase() {
         ResearchEraseOutcome::Protected
     );
 }
+
+#[tokio::test]
+async fn filtered_list_finds_an_older_record_behind_more_than_a_thousand_newer_rows() {
+    use quantrule_api::{ImprovementPartition, ImprovementRunState};
+
+    let store = MemoryImprovementStore::default();
+    let owner = profile("filtered-list");
+    let mut old = manifest("STRATEGY-2026-11-01-01");
+    old.tier = ImprovementTier::Strategy;
+    old.changed = ImprovementTier::Strategy;
+    old.frozen = vec![ImprovementTier::Model, ImprovementTier::Portfolio];
+    old.partition = ImprovementPartition::StrategyDev;
+    old.criteria_id = Some("criteria-1".to_owned());
+    old.created_utc = "2026-11-01T00:00:00Z".to_owned();
+    old.hypothesis = "the older strategy record".to_owned();
+    store
+        .create(owner.clone(), old, "2026-11-01T00:00:00Z".to_owned())
+        .await
+        .expect("the older strategy record");
+    store
+        .link_run(
+            owner.clone(),
+            "STRATEGY-2026-11-01-01".to_owned(),
+            RunId(Digest::sha256(b"old-strategy-run")),
+            "2026-11-01T00:01:00Z".to_owned(),
+        )
+        .await
+        .expect("link old strategy");
+    store
+        .decide(
+            owner.clone(),
+            "STRATEGY-2026-11-01-01".to_owned(),
+            ImprovementDecision::Rejected,
+            "the older strategy was rejected".to_owned(),
+            "2026-11-01T00:02:00Z".to_owned(),
+        )
+        .await
+        .expect("decide old strategy");
+
+    for index in 0..1_000_u32 {
+        let day = 1 + index / 99;
+        let sequence = 1 + index % 99;
+        let id = format!("MODEL-2026-12-{day:02}-{sequence:02}");
+        let created = format!("2026-12-{day:02}T00:00:00Z");
+        let mut newer = manifest(&id);
+        newer.created_utc = created.clone();
+        newer.hypothesis = format!("newer model record {index}");
+        store
+            .create(owner.clone(), newer, created)
+            .await
+            .expect("a newer model record");
+    }
+
+    let unfiltered = store.list(owner.clone(), 1_000).await.expect("the list");
+    assert_eq!(unfiltered.len(), 1_000);
+    assert!(
+        unfiltered
+            .iter()
+            .all(|row| row.tier == ImprovementTier::Model)
+    );
+
+    let filtered = store
+        .list_filtered(
+            owner.clone(),
+            Some(ImprovementTier::Strategy),
+            Some(ImprovementRunState::Decided),
+            false,
+            50,
+        )
+        .await
+        .expect("the filtered list");
+    assert_eq!(filtered.len(), 1);
+    assert_eq!(filtered[0].improvement_id, "STRATEGY-2026-11-01-01");
+    assert_eq!(filtered[0].state, ImprovementRunState::Decided);
+
+    let by_state = store
+        .list_filtered(
+            owner.clone(),
+            None,
+            Some(ImprovementRunState::Decided),
+            false,
+            50,
+        )
+        .await
+        .expect("the state-filtered list");
+    assert_eq!(by_state.len(), 1);
+    assert_eq!(by_state[0].improvement_id, "STRATEGY-2026-11-01-01");
+}

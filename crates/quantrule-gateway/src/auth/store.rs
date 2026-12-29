@@ -356,6 +356,9 @@ impl AuthStore for MemoryAuthStore {
         let now = now.to_owned();
         let store = self.clone();
         Box::pin(async move {
+            if link_hash.is_some() && code_hash.is_some() {
+                return Ok(None);
+            }
             let mut inner = store.lock()?;
             // A link token is high entropy and identifies one row by itself.
             // A short code is not, so it is looked up under the address the

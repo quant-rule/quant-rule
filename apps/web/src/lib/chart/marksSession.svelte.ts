@@ -7,6 +7,8 @@
  */
 import { errorText } from "../api";
 import { actionState, type ActionRecord } from "../actions";
+import { connection } from "../connection.svelte";
+import { canMutate } from "../connection";
 import {
   markClassForKey,
   markClassLabel,
@@ -52,8 +54,14 @@ import { deleteMark, postMark } from "../simulation";
     let status = $state<string | null>(null);
     let postedIds = $state<string[]>([]);
 
-    const canMark = $derived(actionState(options.record(), "mark") === "enabled");
-    const canUnmark = $derived(actionState(options.record(), "unmark") === "enabled");
+    const link = $derived(connection());
+    const mutationAllowed = $derived(canMutate(link.state));
+    const canMark = $derived(
+      actionState(options.record(), "mark") === "enabled" && mutationAllowed,
+    );
+    const canUnmark = $derived(
+      actionState(options.record(), "unmark") === "enabled" && mutationAllowed,
+    );
     const undoable = $derived(lastSessionMark(options.marks(), postedIds));
 
     function reset(): void {

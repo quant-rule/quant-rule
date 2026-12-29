@@ -15,7 +15,10 @@
 # The files are mode 600 and the directory is mode 700. No value is printed.
 set -euo pipefail
 
-root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+root="$(cd -- "$script_dir/.." && pwd)"
+# shellcheck source=env_file.sh
+. "$script_dir/env_file.sh"
 out="${QR_SECRETS_DIR:-$root/secrets}"
 force=0
 
@@ -47,13 +50,21 @@ chmod 700 "$out"
 
 env_file="$out/compose.env"
 if [ "$force" -eq 0 ] && [ -f "$env_file" ]; then
-  # Read the existing infrastructure passwords so the generated role URLs and
-  # the running containers keep one identity. The file is our own KEY=VALUE
-  # output and contains only URL-safe hexadecimal values.
-  set -a
-  # shellcheck disable=SC1090
-  . "$env_file"
-  set +a
+  # Read the existing raw infrastructure passwords through the safe decoder so
+  # the generated role URLs and the running containers keep one identity. The
+  # file is never sourced: operator values are data, not shell syntax.
+  QR_POSTGRES_PASSWORD="$(qr_env_get "$env_file" QR_POSTGRES_PASSWORD)" || {
+    echo "secrets: cannot read QR_POSTGRES_PASSWORD from $env_file" >&2
+    exit 1
+  }
+  QR_RABBITMQ_PASSWORD="$(qr_env_get "$env_file" QR_RABBITMQ_PASSWORD)" || {
+    echo "secrets: cannot read QR_RABBITMQ_PASSWORD from $env_file" >&2
+    exit 1
+  }
+  QR_OBJECT_STORE_PASSWORD="$(qr_env_get "$env_file" QR_OBJECT_STORE_PASSWORD)" || {
+    echo "secrets: cannot read QR_OBJECT_STORE_PASSWORD from $env_file" >&2
+    exit 1
+  }
 elif [ "$force" -eq 0 ]; then
   if find "$out" -maxdepth 1 -type f ! -name compose.env ! -name bearer_token -print -quit | grep -q .; then
     echo "secrets: $out has secret files but no compose.env; remove the directory or rerun with --force" >&2
@@ -93,13 +104,81 @@ if [ "$force" -eq 1 ] || [ ! -f "$env_file" ]; then
   QR_POSTGRES_PASSWORD="${QR_POSTGRES_PASSWORD:-$(random_hex 32)}"
   QR_RABBITMQ_PASSWORD="${QR_RABBITMQ_PASSWORD:-$(random_hex 32)}"
   QR_OBJECT_STORE_PASSWORD="${QR_OBJECT_STORE_PASSWORD:-$(random_hex 32)}"
-  {
-    printf 'QR_POSTGRES_PASSWORD=%s\n' "$QR_POSTGRES_PASSWORD"
-    printf 'QR_RABBITMQ_PASSWORD=%s\n' "$QR_RABBITMQ_PASSWORD"
-    printf 'QR_OBJECT_STORE_PASSWORD=%s\n' "$QR_OBJECT_STORE_PASSWORD"
-  } > "$env_file"
-  chmod 600 "$env_file"
 fi
+
+# Compose and shell-compatible quoting: safe values stay unquoted, values
+# without a single quote use single quotes, and the remaining values use double
+# quotes with backslash, double-quote, and dollar escapes. Control characters,
+# newlines, and the single-quote-plus-backtick combination are refused.
+format_env_value() {
+  local LC_ALL=C
+  local value=$1 out="" char i
+  case "$value" in
+    *[[:cntrl:]]*)
+      echo "secrets: passwords must not contain control characters or newlines" >&2
+      return 1
+      ;;
+  esac
+  case "$value" in
+    *[!A-Za-z0-9._~/:?#@%+=-]* | '~'*)
+      ;;
+    *)
+      printf '%s' "$value"
+      return 0
+      ;;
+  esac
+  if [[ "$value" != *"'"* ]]; then
+    printf "'%s'" "$value"
+    return 0
+  fi
+  case "$value" in
+    *'`'*)
+      echo "secrets: passwords cannot combine a single quote and a backtick; choose a value without one of them" >&2
+      return 1
+      ;;
+  esac
+  for ((i = 0; i < ${#value}; i++)); do
+    char=${value:i:1}
+    case "$char" in
+      '\') out+='\\' ;;
+      '"') out+='\"' ;;
+      '$') out+='\$' ;;
+      *) out+="$char" ;;
+    esac
+  done
+  printf '"%s"' "$out"
+}
+
+encoded_postgres="$(format_env_value "$QR_POSTGRES_PASSWORD")" || exit 1
+encoded_rabbitmq="$(format_env_value "$QR_RABBITMQ_PASSWORD")" || exit 1
+encoded_object="$(format_env_value "$QR_OBJECT_STORE_PASSWORD")" || exit 1
+env_tmp="$env_file.tmp.$$"
+trap 'rm -f -- "$env_tmp"' EXIT
+{
+  printf 'QR_POSTGRES_PASSWORD=%s\n' "$encoded_postgres"
+  printf 'QR_RABBITMQ_PASSWORD=%s\n' "$encoded_rabbitmq"
+  printf 'QR_OBJECT_STORE_PASSWORD=%s\n' "$encoded_object"
+} > "$env_tmp"
+chmod 600 "$env_tmp"
+for pair in \
+  "QR_POSTGRES_PASSWORD=$QR_POSTGRES_PASSWORD" \
+  "QR_RABBITMQ_PASSWORD=$QR_RABBITMQ_PASSWORD" \
+  "QR_OBJECT_STORE_PASSWORD=$QR_OBJECT_STORE_PASSWORD"; do
+  key=${pair%%=*}
+  want=${pair#*=}
+  got="$(qr_env_get "$env_tmp" "$key")" || {
+    echo "secrets: generated $key is not parseable" >&2
+    exit 1
+  }
+  if [ "$got" != "$want" ]; then
+    echo "secrets: generated $key did not round-trip through the parser" >&2
+    exit 1
+  fi
+done
+cat -- "$env_tmp" > "$env_file"
+rm -f -- "$env_tmp"
+trap - EXIT
+chmod 600 "$env_file"
 
 # compose.env keeps the raw container passwords; only URL userinfo is encoded.
 QR_POSTGRES_PASSWORD=$(urlencode_userinfo "$QR_POSTGRES_PASSWORD")

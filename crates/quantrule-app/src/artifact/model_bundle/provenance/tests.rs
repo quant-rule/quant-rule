@@ -12,9 +12,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use quantrule_api::Digest;
 use serde_json::Value;
 
-use super::{config_files, resolve_spec_path};
+use super::{config_files, panel_provenance, resolve_spec_path};
 use crate::artifact::model_bundle::model_bundle_from;
 use crate::config::RunConfig;
+use crate::config::spec::v2::parse_model_spec_v2;
 use crate::pipeline;
 
 static NEXT: AtomicU64 = AtomicU64::new(1);
@@ -299,6 +300,73 @@ fn a_v4_strategy_content_change_keeps_the_model_bundle_identity() {
     assert_eq!(first, second);
     assert_eq!(first.get("provenance.json"), second.get("provenance.json"));
     assert_eq!(set_digest(&first), set_digest(&second));
+}
+
+const PANEL_SPEC: &str = r#"
+{
+  "schema": "quantrule.model-spec/v2",
+  "id": "M2.1",
+  "family": "M2",
+  "instrument": "XAU",
+  "timeframes": [3600],
+  "readings": {
+    "ema": {"fast": 10, "mid": 30, "slow": 90},
+    "rsi": {"period": 10}
+  },
+  "active_events": ["signal.rsi_threshold"],
+  "prediction": {
+    "kind": "vote",
+    "long": ["signal.rsi_threshold"],
+    "short": [],
+    "min_votes": 1
+  },
+  "panel": {
+    "leader": "BTC",
+    "sources": {"BTC": "btc.csv"}
+  },
+  "session": {
+    "zone": "london",
+    "start_hour": 8,
+    "end_hour": 16,
+    "opening_range_bars": 2
+  }
+}
+"#;
+
+#[test]
+fn panel_provenance_fails_closed_on_missing_or_non_file_sources() {
+    let fixture = Fixture::new("panel-provenance");
+    let config = fixture.load();
+    let parsed = parse_model_spec_v2(PANEL_SPEC).expect("the panel spec parses");
+    let spec_path = fixture.root.join("panel-spec.json");
+
+    let missing = panel_provenance(&spec_path, &parsed, &config)
+        .expect_err("a missing panel source must fail");
+    assert!(missing.contains("btc.csv"), "{missing}");
+
+    let directory = fixture.root.join("btc.csv");
+    fs::create_dir_all(&directory).expect("the directory fixture exists");
+    let directory_error = panel_provenance(&spec_path, &parsed, &config)
+        .expect_err("a directory panel source must fail");
+    assert!(
+        directory_error.contains("not a regular file"),
+        "{directory_error}"
+    );
+    fs::remove_dir_all(&directory).expect("the directory fixture is removed");
+
+    fs::write(&directory, b"not-a-csv").expect("the panel fixture file exists");
+    let provenance =
+        panel_provenance(&spec_path, &parsed, &config).expect("a readable panel source hashes");
+    let btc = provenance
+        .iter()
+        .find(|entry| entry["instrument"] == "BTC")
+        .expect("the BTC panel source is recorded");
+    assert!(
+        btc["content_hash"]
+            .as_str()
+            .is_some_and(|hash| hash.starts_with("sha256:") && hash.len() > "sha256:".len()),
+        "{btc}"
+    );
 }
 
 #[test]

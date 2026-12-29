@@ -9,7 +9,7 @@
 use std::collections::BTreeMap;
 
 use axum::body::Body;
-use axum::http::{Method, Request};
+use axum::http::{Method, Request, StatusCode};
 use quantrule_api::{
     Digest, EMAIL_DELIVERY_MANIFEST_SCHEMA, ErrorCode, PROFILE_HEADER, ProfileId,
     ReportEmailAttachment, ReportEmailAttachmentKind, RunDetailView,
@@ -114,10 +114,11 @@ pub(crate) async fn plan_run_attachments<F>(
 where
     F: Fn(&[MailAttachment], Option<&str>) -> MailMessage,
 {
+    let mut availability_notes = Vec::new();
     let config: Option<ConfigView> = if detail.run.config_id.is_empty() {
         None
     } else {
-        data_json(
+        match data_json_optional(
             state,
             profile,
             &format!(
@@ -126,7 +127,19 @@ where
             ),
         )
         .await
-        .ok()
+        {
+            Ok(Some(config)) => Some(config),
+            Ok(None) => {
+                availability_notes.push(format!(
+                    "Config files: unavailable (no config bundle was found for {}).",
+                    detail.run.config_id
+                ));
+                None
+            }
+            Err(error) => {
+                return Err(format!("the run config bundle is unavailable: {error}"));
+            }
+        }
     };
     let mut candidates = Vec::new();
     if status == "succeeded" {
@@ -237,13 +250,21 @@ where
     }
     let failed_note =
         (status != "succeeded").then_some("The report PDF is attached only when the run succeeds.");
+    let base_note = {
+        let mut parts = Vec::new();
+        if let Some(failed_note) = failed_note {
+            parts.push(failed_note.to_owned());
+        }
+        parts.extend(availability_notes);
+        (!parts.is_empty()).then(|| parts.join(" "))
+    };
 
     loop {
         let omitted = candidates
             .iter()
             .filter(|candidate| !candidate.mandatory && !candidate.included)
             .count();
-        let note = compose_note(failed_note, omitted);
+        let note = compose_note(base_note.as_deref(), omitted);
         let manifest = (omitted > 0).then(|| manifest_bytes(run_id, &candidates));
         let mut attachments: Vec<MailAttachment> = candidates
             .iter()
@@ -416,11 +437,11 @@ fn content_type(name: &str) -> &'static str {
     }
 }
 
-async fn data_json<T: serde::de::DeserializeOwned>(
+async fn data_json_optional<T: serde::de::DeserializeOwned>(
     state: &AppState,
     profile: &ProfileId,
     path: &str,
-) -> Result<T, String> {
+) -> Result<Option<T>, String> {
     let upstream = state
         .upstream
         .as_ref()
@@ -435,13 +456,18 @@ async fn data_json<T: serde::de::DeserializeOwned>(
         .forward_with_deadline(Service::Data, request, std::time::Duration::from_secs(30))
         .await
         .map_err(|error| error.public_message())?;
+    if response.status() == StatusCode::NOT_FOUND {
+        return Ok(None);
+    }
     if !response.status().is_success() {
         return Err(format!("the data service answered {}", response.status()));
     }
     let bytes = axum::body::to_bytes(response.into_body(), 8 * 1024 * 1024)
         .await
         .map_err(|error| error.to_string())?;
-    serde_json::from_slice(&bytes).map_err(|error| error.to_string())
+    serde_json::from_slice(&bytes)
+        .map(Some)
+        .map_err(|error| error.to_string())
 }
 
 async fn evidence_bytes(

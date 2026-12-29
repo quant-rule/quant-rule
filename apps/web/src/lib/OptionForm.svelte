@@ -7,6 +7,8 @@
    * values (for a row action) or receive them through `onSubmit`.
    */
   import CommandPreview from "./CommandPreview.svelte";
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import type { CommandSpec } from "./generated/contract";
   import {
     complete,
@@ -47,11 +49,13 @@
     onSubmit?: (payload: FormPayload, values: FormValues) => void;
   } = $props();
 
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
   const fields = $derived(formFields(command, only));
   const defaults = $derived(initialValues(fields));
   const values = $derived(effectiveValues(fields, value, defaults));
   const previewInput = $derived({ ...values, ...previewValues });
-  const canSubmit = $derived(!disabled && complete(fields, values));
+  const canSubmit = $derived(!disabled && mutable && complete(fields, values));
 
   function current(field: FormField): FormValue {
     const raw = value[field.name];

@@ -1,5 +1,7 @@
 <script lang="ts">
   /** Server-authoritative preview of one document email. */
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import Dialog from "./Dialog.svelte";
   import EmailAttachmentTable from "./EmailAttachmentTable.svelte";
   import { exactBytes } from "./emailLabels";
@@ -20,6 +22,9 @@
     onClose: () => void;
     onSend: () => void;
   } = $props();
+
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
 
   const documentLabel: Record<EmailDocumentKind, string> = {
     run_report: "Run report",
@@ -91,7 +96,7 @@
       class="primary"
       data-testid="email-preview-send"
       onclick={onSend}
-      disabled={sending || preview === null || preview.already_sent}
+      disabled={sending || preview === null || preview.already_sent || !mutable}
     >{sending ? "Sending…" : preview?.already_sent ? "Already accepted" : "Send email"}</button>
   {/snippet}
 </Dialog>

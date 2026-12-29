@@ -153,6 +153,160 @@ fn the_endpoint_targets_use_the_tls_ports() {
 }
 
 #[test]
+fn a_duplicate_or_downgraded_database_sslmode_is_rejected() {
+    for endpoint in [
+        "postgres://quantrule:db-secret-0123456789abcdef@10.10.0.20:5432/quantrule?sslmode=verify-full&sslmode=disable",
+        "postgres://quantrule:db-secret-0123456789abcdef@10.10.0.20:5432/quantrule?sslmode=verify-full&sslmode=prefer",
+        "postgres://quantrule:db-secret-0123456789abcdef@10.10.0.20:5432/quantrule?sslmode=disable",
+    ] {
+        let mut value = valid_example();
+        value["endpoints"]["database"] = serde_json::json!(endpoint);
+        let error = validate(&parse(value.clone())).expect_err("an ambiguous database sslmode");
+        assert!(error.to_string().contains("endpoints.database"), "{error}");
+        let error =
+            validate_with_secrets(&parse(value), &secrets()).expect_err("an ambiguous sslmode");
+        assert!(error.to_string().contains("endpoints.database"), "{error}");
+    }
+}
+
+#[test]
+fn a_spoofed_database_or_object_store_target_is_rejected() {
+    for endpoint in [
+        "postgres://quantrule:db-secret-0123456789abcdef@evil:5432/quantrule?ref=@10.10.0.20:5432/&sslmode=verify-full",
+        "postgres://quantrule:db-secret-0123456789abcdef@10.10.0.20:5432/quantrule?sslmode=verify-full&next=@10.10.0.20:5432/",
+        "postgres://quantrule:db-secret-0123456789abcdef@10.10.0.20:5432.evil/quantrule?sslmode=verify-full",
+    ] {
+        let mut value = valid_example();
+        value["endpoints"]["database"] = serde_json::json!(endpoint);
+        let error = validate_with_secrets(&parse(value), &secrets())
+            .expect_err("a spoofed database target");
+        assert!(error.to_string().contains("endpoints.database"), "{error}");
+    }
+    let mut value = valid_example();
+    value["endpoints"]["object_store"] = serde_json::json!("https://10.10.0.20:9000@evil");
+    let error = validate_with_secrets(&parse(value), &secrets())
+        .expect_err("a spoofed object store target");
+    assert!(
+        error.to_string().contains("endpoints.object_store"),
+        "{error}"
+    );
+}
+
+#[test]
+fn the_postgres_bootstrap_never_passes_passwords_in_psql_arguments() {
+    let script = include_str!("../../../../../deploy/postgres/bootstrap.sh");
+    for line in script.lines() {
+        let trimmed = line.trim_start();
+        assert!(
+            !(trimmed.starts_with("psql ") && line.contains("password=")),
+            "psql receives a password in argv: {line}"
+        );
+        assert!(
+            !line.contains("-v gateway_owner_password")
+                && !line.contains("-v gateway_app_password")
+                && !line.contains("-v catalog_owner_password")
+                && !line.contains("-v catalog_app_password")
+                && !line.contains("-v evidence_owner_password")
+                && !line.contains("-v evidence_app_password")
+                && !line.contains("-v simulation_owner_password")
+                && !line.contains("-v simulation_app_password"),
+            "psql receives a password variable in argv: {line}"
+        );
+    }
+    for name in [
+        "gateway_owner_password",
+        "gateway_app_password",
+        "catalog_owner_password",
+        "catalog_app_password",
+        "evidence_owner_password",
+        "evidence_app_password",
+        "simulation_owner_password",
+        "simulation_app_password",
+    ] {
+        assert!(
+            script.contains(&format!("\\getenv {name} ")),
+            "the bootstrap does not read {name} from the environment"
+        );
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn the_postgres_bootstrap_runs_psql_without_password_arguments() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let root = std::env::temp_dir().join(format!(
+        "qr-bootstrap-argv-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|duration| duration.as_nanos())
+            .unwrap_or(0)
+    ));
+    std::fs::create_dir_all(&root).expect("temp directory");
+    let args_path = root.join("args");
+    let env_path = root.join("env");
+    let stdin_path = root.join("stdin");
+    let psql = root.join("psql");
+    std::fs::write(
+        &psql,
+        format!(
+            "#!/bin/sh\nprintf '%s\\n' \"$@\" > '{}'\nenv > '{}'\ncat > '{}'\n",
+            args_path.display(),
+            env_path.display(),
+            stdin_path.display()
+        ),
+    )
+    .expect("fake psql");
+    std::fs::set_permissions(&psql, std::fs::Permissions::from_mode(0o755)).expect("mode");
+    let secrets = [
+        ("QR_GATEWAY_OWNER_PASSWORD", "gateway-owner-secret-0001"),
+        ("QR_GATEWAY_APP_PASSWORD", "gateway-app-secret-0002"),
+        ("QR_CATALOG_OWNER_PASSWORD", "catalog-owner-secret-0003"),
+        ("QR_CATALOG_APP_PASSWORD", "catalog-app-secret-0004"),
+        ("QR_EVIDENCE_OWNER_PASSWORD", "evidence-owner-secret-0005"),
+        ("QR_EVIDENCE_APP_PASSWORD", "evidence-app-secret-0006"),
+        (
+            "QR_SIMULATION_OWNER_PASSWORD",
+            "simulation-owner-secret-0007",
+        ),
+        ("QR_SIMULATION_APP_PASSWORD", "simulation-app-secret-0008"),
+    ];
+    let mut command = std::process::Command::new("sh");
+    command
+        .arg(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../deploy/postgres/bootstrap.sh"
+        ))
+        .env_clear()
+        .env("PATH", format!("{}:/usr/bin:/bin", root.display()))
+        .env("QR_DB_ROLE_PASSWORD", "unused-fallback-secret-9999");
+    for (name, value) in secrets {
+        command.env(name, value);
+    }
+    let status = command.status().expect("the bootstrap script runs");
+    assert!(status.success(), "bootstrap failed: {status}");
+    let args = std::fs::read_to_string(&args_path).expect("psql args");
+    for (_, secret) in secrets {
+        assert!(
+            !args.contains(secret),
+            "psql argv exposed the password {secret}: {args}"
+        );
+    }
+    let env = std::fs::read_to_string(&env_path).expect("psql env");
+    for (_, secret) in secrets {
+        assert!(
+            env.contains(secret),
+            "psql did not receive {secret} through its environment"
+        );
+    }
+    let stdin = std::fs::read_to_string(&stdin_path).expect("psql stdin");
+    assert!(stdin.contains("\\getenv gateway_owner_password"));
+    assert!(stdin.contains("\\getenv simulation_app_password"));
+    std::fs::remove_dir_all(&root).expect("cleanup");
+}
+
+#[test]
 fn a_second_public_service_is_rejected() {
     let mut value = valid_example();
     value["services"]["data"]["public"] = serde_json::json!(true);

@@ -55,6 +55,8 @@ let current = $state<Profiles>({
 
 /** A counter that makes an in-flight read from a previous scope stale. */
 let generation = 0;
+let pending: Promise<void> | null = null;
+let pendingGeneration = -1;
 
 /** Read the current profiles state. */
 export function profiles(): Profiles {
@@ -62,33 +64,47 @@ export function profiles(): Profiles {
 }
 
 /** Load the profile list and resolve the active id against it. */
-export async function load(): Promise<void> {
-  const at = generation;
-  current = { ...current, loading: true, error: null };
-  try {
-    const items = await call<ProfileSummary[]>("/profiles");
-    if (at !== generation) {
-      return;
-    }
-    const choice = chooseProfile(items, current.active);
-    setProfile(choice.active);
-    if (!choice.unknown) {
-      remember(choice.active);
-    }
-    current = {
-      items,
-      active: choice.active,
-      loading: false,
-      error: choice.unknown
-        ? `profile.not_found: profile ${choice.active} is unknown`
-        : null,
-    };
-  } catch (error) {
-    if (at !== generation) {
-      return;
-    }
-    current = { ...current, items: [], loading: false, error: errorText(error) };
+export function load(): Promise<void> {
+  if (pending !== null && pendingGeneration === generation) {
+    return pending;
   }
+  const at = generation;
+  const request = (async () => {
+    current = { ...current, loading: true, error: null };
+    try {
+      const items = await call<ProfileSummary[]>("/profiles");
+      if (at !== generation) {
+        return;
+      }
+      const choice = chooseProfile(items, current.active);
+      setProfile(choice.active);
+      if (!choice.unknown) {
+        remember(choice.active);
+      }
+      current = {
+        items,
+        active: choice.active,
+        loading: false,
+        error: choice.unknown
+          ? `profile.not_found: profile ${choice.active} is unknown`
+          : null,
+      };
+    } catch (error) {
+      if (at !== generation) {
+        return;
+      }
+      current = { ...current, items: [], loading: false, error: errorText(error) };
+    }
+  })();
+  pending = request;
+  pendingGeneration = at;
+  void request.finally(() => {
+    if (pending === request) {
+      pending = null;
+      pendingGeneration = -1;
+    }
+  });
+  return request;
 }
 
 /** Drop every profile row while keeping the active id. */

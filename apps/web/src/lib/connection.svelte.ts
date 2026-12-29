@@ -1,13 +1,23 @@
-import { call, callReadiness, errorText, setContractBlock, setToken } from "./api";
+import {
+  call,
+  callReadiness,
+  errorText,
+  setContractBlock,
+  setMutationBlock,
+  setToken,
+} from "./api";
 import {
   blocksData,
+  canMutate,
   classify,
   classifyFailure,
+  connectionUsable,
+  mutationBlockReason,
   type ConnectionState,
   EXPECTED_API,
 } from "./connection";
 import { rememberToken, storedToken } from "./token";
-import { clearProfileScope } from "./profileScope.svelte";
+import { clearProfileScope, loadProfileScope } from "./profileScope.svelte";
 import type { HealthReport, VersionInfo } from "./types";
 
 export { EXPECTED_API };
@@ -29,10 +39,43 @@ let current = $state<Connection>({
   error: null,
   tokenStored: false,
 });
+setMutationBlock(mutationBlockReason("unknown"));
 
 /** Read the current connection. */
 export function connection(): Connection {
   return current;
+}
+
+/** A counter that makes a recovery scope load stale. */
+let scopeSync = 0;
+
+function apply(next: Connection): void {
+  current = next;
+  setMutationBlock(mutationBlockReason(next.state));
+}
+
+/**
+ * Publish one connection state and reload the profile scope on recovery.
+ *
+ * An initial `unknown -> usable` transition is left to the boot path so the
+ * startup profile read happens once. Entering a token or recovering from a
+ * lost gateway, token rejection, or contract mismatch reloads the profile
+ * list and scoped resources; every scoped store keeps its own generation guard.
+ */
+async function commit(next: Connection, syncScope: boolean): Promise<void> {
+  const previous = current.state;
+  apply(next);
+  if (!connectionUsable(next.state)) {
+    scopeSync += 1;
+    return;
+  }
+  if (syncScope && !connectionUsable(previous) && previous !== "unknown") {
+    const at = ++scopeSync;
+    await loadProfileScope();
+    if (at !== scopeSync) {
+      return;
+    }
+  }
 }
 
 /**
@@ -58,13 +101,7 @@ export async function useToken(value: string): Promise<boolean> {
   const token = rememberToken(value);
   setToken(token);
   await refresh();
-  return (
-    token !== null &&
-    !blocksData(current.state) &&
-    current.state !== "unauthorized" &&
-    current.state !== "unreachable" &&
-    current.state !== "unknown"
-  );
+  return token !== null && canMutate(current.state);
 }
 
 /** Forget the stored token and re-check the gateway without one. */
@@ -84,12 +121,13 @@ export function invalidateToken(): void {
   rememberToken(null);
   setToken(null);
   clearProfileScope();
-  current = {
+  scopeSync += 1;
+  apply({
     ...current,
     state: "unauthorized",
     error: "This gateway requires a bearer token.",
     tokenStored: false,
-  };
+  });
 }
 
 /**
@@ -131,49 +169,61 @@ export async function refresh(): Promise<void> {
       // every data route before proving authorization or loading any screen.
       clearProfileScope();
       setContractBlock(verdict.error);
-      current = {
-        state: verdict.state,
-        version,
-        health,
-        error: verdict.error,
-        tokenStored: storedToken() !== null,
-      };
+      await commit(
+        {
+          state: verdict.state,
+          version,
+          health,
+          error: verdict.error,
+          tokenStored: storedToken() !== null,
+        },
+        false,
+      );
       return;
     }
     setContractBlock(null);
     // The gateway leaves /version and /health open even when a token is
     // required, so only a gated route proves the bearer token was accepted.
     await provesAuthorization();
-    current = {
-      state: verdict.state,
-      version,
-      health,
-      error: verdict.error,
-      tokenStored: storedToken() !== null,
-    };
+    await commit(
+      {
+        state: verdict.state,
+        version,
+        health,
+        error: verdict.error,
+        tokenStored: storedToken() !== null,
+      },
+      true,
+    );
   } catch (error) {
     if (classifyFailure(error) === "unauthorized") {
       setContractBlock(null);
       rememberToken(null);
       setToken(null);
       clearProfileScope();
-      current = {
-        state: "unauthorized",
-        version: null,
-        health: null,
-        error: `This gateway requires a bearer token. ${errorText(error)}`,
-        tokenStored: false,
-      };
+      await commit(
+        {
+          state: "unauthorized",
+          version: null,
+          health: null,
+          error: `This gateway requires a bearer token. ${errorText(error)}`,
+          tokenStored: false,
+        },
+        false,
+      );
       return;
     }
     setContractBlock(null);
     clearProfileScope();
-    current = {
-      state: "unreachable",
-      version: null,
-      health: null,
-      error: error instanceof Error ? error.message : String(error),
-      tokenStored: storedToken() !== null,
-    };
+    await commit(
+      {
+        state: "unreachable",
+        version: null,
+        health: null,
+        error: error instanceof Error ? error.message : String(error),
+        tokenStored: storedToken() !== null,
+      },
+      false,
+    );
   }
 }

@@ -10,7 +10,7 @@ fn programme_prints_the_record_cells_budget_and_links() {
     assert_success(&output);
     let text = body(&output);
     assert!(
-        text.contains("programme_id: PROGRAM-2026-11-04-04"),
+        text.contains("programme_id: PROGRAM-2026-12-28-01"),
         "{text}"
     );
     assert!(text.contains("tier: model"), "{text}");

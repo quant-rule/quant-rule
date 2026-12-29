@@ -1,5 +1,7 @@
 //! Volume-profile event detection.
 
+use std::collections::BTreeSet;
+
 use super::{
     Candle, EventRecord, EventType, ExtendedEventConfig, ExtendedReadings, PROFILE_SOURCE_CODE,
     Readings, codes, push,
@@ -8,10 +10,14 @@ use crate::kernel::sign;
 
 // Suppress an event whose physical occurrence already exists in the batch.
 // The policy is one occurrence per source, bar, direction, and measured value;
-// two event codes may not republish the same observation.
+// two event codes may not republish the same observation. `profile_events`
+// builds one index per bar, so the duplicate check does not scan the batch.
+type OccurrenceKey = (u16, usize, i8, Option<u64>, Option<u64>);
+
 #[allow(clippy::too_many_arguments)]
 fn push_unique(
     events: &mut Vec<EventRecord>,
+    seen: &mut BTreeSet<OccurrenceKey>,
     event_code: u16,
     event_type: EventType,
     subtype: u8,
@@ -22,16 +28,14 @@ fn push_unique(
     primary: Option<f64>,
     reference: Option<f64>,
 ) {
-    let duplicate = events.iter().any(|event| {
-        event.source_code == source
-            && event.occurred_bar_index == bar
-            && event.available_bar_index == bar
-            && event.direction_code == direction
-            && event.reference_code.is_none()
-            && event.primary_value.map(f64::to_bits) == primary.map(f64::to_bits)
-            && event.reference_value.map(f64::to_bits) == reference.map(f64::to_bits)
-    });
-    if !duplicate {
+    let key = (
+        source,
+        bar,
+        direction,
+        primary.map(f64::to_bits),
+        reference.map(f64::to_bits),
+    );
+    if seen.insert(key) {
         push(
             events, event_code, event_type, subtype, source, timeframe, bar, direction, primary,
             reference,
@@ -136,6 +140,7 @@ pub(super) fn profile_events(
     bar: usize,
     events: &mut Vec<EventRecord>,
 ) {
+    let mut seen = BTreeSet::new();
     let candle = candles[bar];
     let close = candle.close();
     let timeframe = config.timeframe_secs();
@@ -162,6 +167,7 @@ pub(super) fn profile_events(
         if upper || lower {
             push_unique(
                 events,
+                &mut seen,
                 codes::LEVEL_BALANCE_PRICE_TEST,
                 EventType::Level,
                 1,
@@ -181,6 +187,7 @@ pub(super) fn profile_events(
         {
             push_unique(
                 events,
+                &mut seen,
                 codes::LEVEL_PROFILE_POC_TEST,
                 EventType::Level,
                 1,
@@ -198,6 +205,7 @@ pub(super) fn profile_events(
         {
             push_unique(
                 events,
+                &mut seen,
                 codes::LEVEL_PROFILE_VAH_TEST,
                 EventType::Level,
                 1,
@@ -215,6 +223,7 @@ pub(super) fn profile_events(
         {
             push_unique(
                 events,
+                &mut seen,
                 codes::LEVEL_PROFILE_VAL_TEST,
                 EventType::Level,
                 1,
@@ -236,6 +245,7 @@ pub(super) fn profile_events(
             {
                 push_unique(
                     events,
+                    &mut seen,
                     code,
                     EventType::Level,
                     1,
@@ -260,6 +270,7 @@ pub(super) fn profile_events(
         {
             push_unique(
                 events,
+                &mut seen,
                 codes::LEVEL_PROFILE_SESSION_POC_TEST,
                 EventType::Level,
                 1,
@@ -285,6 +296,7 @@ pub(super) fn profile_events(
             if close > vah && previous_inside {
                 push_unique(
                     events,
+                    &mut seen,
                     codes::LEVEL_PROFILE_VA_BREAK,
                     EventType::Level,
                     3,
@@ -298,6 +310,7 @@ pub(super) fn profile_events(
             } else if close < val && previous_inside {
                 push_unique(
                     events,
+                    &mut seen,
                     codes::LEVEL_PROFILE_VA_BREAK,
                     EventType::Level,
                     3,
@@ -312,6 +325,7 @@ pub(super) fn profile_events(
             if close <= vah && previous_close > previous_vah {
                 push_unique(
                     events,
+                    &mut seen,
                     codes::LEVEL_PROFILE_VA_REENTRY,
                     EventType::Level,
                     2,
@@ -325,6 +339,7 @@ pub(super) fn profile_events(
             } else if close >= val && previous_close < previous_val {
                 push_unique(
                     events,
+                    &mut seen,
                     codes::LEVEL_PROFILE_VA_REENTRY,
                     EventType::Level,
                     2,
@@ -343,6 +358,7 @@ pub(super) fn profile_events(
         {
             push_unique(
                 events,
+                &mut seen,
                 codes::SIGNAL_PROFILE_VA_BREAKOUT,
                 EventType::Signal,
                 13,
@@ -369,6 +385,7 @@ pub(super) fn profile_events(
         if let Some(level) = level {
             push_unique(
                 events,
+                &mut seen,
                 codes::SIGNAL_PROFILE_VA_ACCEPTANCE,
                 EventType::Signal,
                 13,
@@ -395,6 +412,7 @@ pub(super) fn profile_events(
         if close > session_vah && previous_inside {
             push_unique(
                 events,
+                &mut seen,
                 codes::LEVEL_PROFILE_SESSION_VA_BREAK,
                 EventType::Level,
                 3,
@@ -408,6 +426,7 @@ pub(super) fn profile_events(
         } else if close < session_val && previous_inside {
             push_unique(
                 events,
+                &mut seen,
                 codes::LEVEL_PROFILE_SESSION_VA_BREAK,
                 EventType::Level,
                 3,
@@ -433,6 +452,7 @@ pub(super) fn profile_events(
         if let Some(level) = level {
             push_unique(
                 events,
+                &mut seen,
                 codes::SIGNAL_PROFILE_SESSION_VA_ACCEPTANCE,
                 EventType::Signal,
                 13,
@@ -445,21 +465,28 @@ pub(super) fn profile_events(
             );
         }
     }
-    for (touch_bar, poc) in &extended.naked_poc_tests {
-        if *touch_bar == bar {
-            push_unique(
-                events,
-                codes::LEVEL_PROFILE_NAKED_POC_TEST,
-                EventType::Level,
-                1,
-                PROFILE_SOURCE_CODE,
-                timeframe,
-                bar,
-                0,
-                Some(close),
-                Some(*poc),
-            );
+    // `naked_poc_tests` is appended in bar then price order, so only the
+    // matching bar's slice is visited instead of scanning every prior touch.
+    let naked_start = extended
+        .naked_poc_tests
+        .partition_point(|(touch_bar, _)| *touch_bar < bar);
+    for (touch_bar, poc) in &extended.naked_poc_tests[naked_start..] {
+        if *touch_bar != bar {
+            break;
         }
+        push_unique(
+            events,
+            &mut seen,
+            codes::LEVEL_PROFILE_NAKED_POC_TEST,
+            EventType::Level,
+            1,
+            PROFILE_SOURCE_CODE,
+            timeframe,
+            bar,
+            0,
+            Some(close),
+            Some(*poc),
+        );
     }
     if bar > 0 {
         if let (Some(poc), Some(previous_poc), Some(previous_close)) = (
@@ -472,6 +499,7 @@ pub(super) fn profile_events(
             if crossed_up || crossed_down {
                 push_unique(
                     events,
+                    &mut seen,
                     codes::SIGNAL_PROFILE_POC_CROSS,
                     EventType::Signal,
                     13,
@@ -491,6 +519,7 @@ pub(super) fn profile_events(
         {
             push_unique(
                 events,
+                &mut seen,
                 codes::SIGNAL_PROFILE_SKEW,
                 EventType::Signal,
                 13,
@@ -518,6 +547,7 @@ pub(super) fn profile_events(
             if direction != 0 {
                 push_unique(
                     events,
+                    &mut seen,
                     codes::SIGNAL_PROFILE_CONCENTRATION,
                     EventType::Signal,
                     13,

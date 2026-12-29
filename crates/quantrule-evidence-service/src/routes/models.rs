@@ -17,7 +17,7 @@ use quantrule_api::{
 };
 use serde_json::Value;
 
-use super::research::store as research_store;
+use super::research::{current_model_baselines, store as research_store};
 use super::{ApiFailure, data_failure, failure, request_profile};
 use crate::model_catalog;
 use crate::state::EvidenceState;
@@ -130,13 +130,14 @@ pub(crate) async fn selection(
             )
         })?;
     let claim_ids: BTreeSet<String> = collect_claim_ids(&strategy).into_iter().collect();
-    let accepted_baselines: BTreeMap<String, Option<String>> = research_store(&state)?
+    let baseline_rows = research_store(&state)?
         .baselines(profile.clone())
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
-        .into_iter()
-        .map(|record| (record.baseline_id, record.model_version))
-        .collect();
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    let accepted_baselines: BTreeMap<String, Option<String>> =
+        current_model_baselines(&baseline_rows)
+            .map(|record| (record.baseline_id.clone(), record.model_version.clone()))
+            .collect();
     let mut selected_models = Vec::with_capacity(models.len());
     let mut pairs = Vec::with_capacity(models.len());
     for value in models {

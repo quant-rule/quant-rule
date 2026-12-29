@@ -7,8 +7,10 @@ use std::collections::BTreeMap;
 
 use axum::http::{Method, StatusCode};
 use common::body_bytes;
-use quantrule_api::{Digest, ImprovementPartition, ImprovementTier, SubmitRunResponse};
-use quantrule_evidence_service::research::ImprovementStore;
+use quantrule_api::{
+    BaselineRecord, Digest, ImprovementPartition, ImprovementTier, SubmitRunResponse,
+};
+use quantrule_evidence_service::research::{ImprovementStore, seeded_baselines};
 use quantrule_service_api::ConfigBundle;
 use research_routes_support::{
     create, error_code, harness, link, link_digest, profile, send, succeed_run,
@@ -123,4 +125,134 @@ async fn accepted_model_baseline_authorizes_a_v12_single_model_run() {
     assert_eq!(response.status(), StatusCode::ACCEPTED);
     let _: SubmitRunResponse =
         serde_json::from_slice(&body_bytes(response).await).expect("submission");
+}
+
+#[tokio::test]
+async fn only_the_current_post_reset_model_baseline_authorizes_a_v12_strategy() {
+    let harness = harness();
+    for baseline in seeded_baselines() {
+        harness
+            .improvements
+            .add_baseline(profile("default"), baseline)
+            .await
+            .expect("seeded baseline");
+    }
+    harness
+        .improvements
+        .add_baseline(
+            profile("default"),
+            BaselineRecord {
+                model_version: Some("model:price-core@2026-12-11".to_owned()),
+                baseline_id: "MODEL-2026-12-11-01".to_owned(),
+                tier: ImprovementTier::Model,
+                run_id: Some("MODEL-2026-12-11-01".to_owned()),
+                improvement_id: None,
+                accepted_by: "Human".to_owned(),
+                accepted_on: "2026-12-11".to_owned(),
+                scope: "pre-reset historical baseline".to_owned(),
+                supersedes: None,
+                created_at: "2026-12-11T00:00:00Z".to_owned(),
+            },
+        )
+        .await
+        .expect("pre-reset baseline");
+
+    for (baseline_id, model_version, expected) in [
+        (
+            "MODEL-2026-12-15-01",
+            "model:price-core@2026-12-13",
+            StatusCode::BAD_REQUEST,
+        ),
+        (
+            "MODEL-2026-12-24-01",
+            "model:price-core@2026-12-24",
+            StatusCode::BAD_REQUEST,
+        ),
+        (
+            "MODEL-2026-12-11-01",
+            "model:price-core@2026-12-11",
+            StatusCode::BAD_REQUEST,
+        ),
+        (
+            "MODEL-2026-12-25-01",
+            "model:price-core@2026-12-25",
+            StatusCode::ACCEPTED,
+        ),
+    ] {
+        let config_id = format!("cfg_{baseline_id}");
+        let strategy = serde_json::json!({
+            "schema": "quantrule.strategy/v12",
+            "models": [model_version],
+            "model_baselines": { model_version: baseline_id }
+        });
+        let run = serde_json::json!({
+            "schema": "quantrule.run/v4",
+            "model_id": model_version,
+            "strategy": "strategy.json"
+        });
+        harness.data.add_config(
+            &profile("default"),
+            ConfigBundle {
+                config_id: config_id.clone(),
+                references: Vec::new(),
+                files: BTreeMap::from([
+                    ("run.json".to_owned(), run.to_string()),
+                    ("strategy.json".to_owned(), strategy.to_string()),
+                ]),
+                valid: true,
+                message: None,
+                config_hash: Some(Digest::sha256(config_id.as_bytes())),
+            },
+        );
+        let response = send(
+            harness.state.clone(),
+            "default",
+            Method::GET,
+            &format!("/models/selection/{config_id}"),
+            None,
+        )
+        .await;
+        let selection_expected = if expected == StatusCode::ACCEPTED {
+            StatusCode::OK
+        } else {
+            expected
+        };
+        assert_eq!(
+            response.status(),
+            selection_expected,
+            "selection for {baseline_id}"
+        );
+        if selection_expected != StatusCode::OK {
+            let body = body_bytes(response).await;
+            assert!(
+                String::from_utf8_lossy(&body).contains("model-baseline-unknown"),
+                "{baseline_id}: {}",
+                String::from_utf8_lossy(&body)
+            );
+        }
+
+        let response = send(
+            harness.state.clone(),
+            "default",
+            Method::POST,
+            "/runs",
+            Some(serde_json::json!({
+                "data_version": harness.data_version,
+                "config_id": config_id
+            })),
+        )
+        .await;
+        assert_eq!(response.status(), expected, "submission for {baseline_id}");
+        if expected != StatusCode::ACCEPTED {
+            let body = body_bytes(response).await;
+            assert!(
+                String::from_utf8_lossy(&body).contains("model-baseline-unknown"),
+                "{baseline_id}: {}",
+                String::from_utf8_lossy(&body)
+            );
+        } else {
+            let _: SubmitRunResponse =
+                serde_json::from_slice(&body_bytes(response).await).expect("submission");
+        }
+    }
 }

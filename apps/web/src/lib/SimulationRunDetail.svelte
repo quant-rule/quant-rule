@@ -3,6 +3,7 @@
   import { actionState } from "./actions";
   import { requireCommand } from "./screens";
   import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import { VIEWS } from "./generated/contract";
   import { shortId } from "./runs";
   import type {
@@ -60,6 +61,7 @@
   const actionStatus = $derived(view.actionStatus);
 
   const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
   const locked = $derived(run?.status === "decided" || run?.decision != null);
   const canOracle = $derived(actionState(run, "oracle") === "enabled");
   let origin = $state<"" | MarkOrigin>("");
@@ -116,7 +118,7 @@
   }
 
   function requestDelete(mark: ChartMark): void {
-    if (locked || mark.origin !== "human" || deleting !== null) {
+    if (locked || mark.origin !== "human" || deleting !== null || !mutable) {
       return;
     }
     pendingDelete = mark;
@@ -124,7 +126,7 @@
 
   async function confirmDelete(): Promise<void> {
     const mark = pendingDelete;
-    if (mark === null) {
+    if (mark === null || !mutable) {
       return;
     }
     deleting = mark.mark_id;
@@ -363,7 +365,7 @@
         <h3>Review</h3>
         <button
           onclick={() => void runOracle(simId)}
-          disabled={oracleBusy || !canOracle}
+          disabled={oracleBusy || !canOracle || !mutable}
           data-action="oracle"
           data-allowed={canOracle}
           data-testid="sim-oracle"

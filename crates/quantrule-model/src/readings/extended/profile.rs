@@ -243,13 +243,6 @@ impl ProfileSeries {
         if total <= 0.0 {
             return;
         }
-        let mut poc_index = 0;
-        for index in 1..bins {
-            if buckets[index] > buckets[poc_index] {
-                poc_index = index;
-            }
-        }
-        let poc = low + (poc_index as f64 + 0.5) * width;
         let half = total / 2.0;
         let mut cumulative = 0.0;
         let mut balance_index = 0;
@@ -262,7 +255,12 @@ impl ProfileSeries {
         }
         let balance_price = low + (balance_index as f64 + 0.5) * width;
         self.balance_price[bar] = Some(balance_price);
-        self.balance_price_poc_relation[bar] = Some(crate::kernel::sign(poc - balance_price));
+        // The relation is defined against the published rolling POC, not a
+        // separate histogram; leave it null when either input is unavailable.
+        if let Some(published_poc) = self.poc[bar] {
+            self.balance_price_poc_relation[bar] =
+                Some(crate::kernel::sign(published_poc - balance_price));
+        }
         let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
         if bar > 0
             && let (Some(previous_balance), Some(previous_candle)) =
@@ -414,8 +412,9 @@ impl ProfileSeries {
                     self.naked_poc_tests.push((bar, poc));
                 }
             }
-            self.naked_poc_tests
-                .sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
+            // Bars are visited in order and each bar's touches are appended in
+            // ascending price order, so the test vector stays sorted by
+            // `(bar, price)` without a per-bar resort.
             self.naked_poc_count[bar] = Some(pending.len() as f64);
             if pending.is_empty() {
                 continue;

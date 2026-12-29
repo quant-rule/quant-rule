@@ -295,6 +295,91 @@ async fn a_single_model_strategy_stage_accepts_an_accepted_baseline() {
 }
 
 #[tokio::test]
+async fn a_superseded_or_pre_reset_baseline_is_refused_for_a_strategy_stage() {
+    for (case, accepted_on, superseded) in [
+        ("pre-reset", "2026-12-11", false),
+        ("superseded", "2026-12-17", true),
+    ] {
+        let harness = harness();
+        let profile = ProfileId::parse("default").expect("profile");
+        harness
+            .improvements
+            .add_baseline(
+                profile.clone(),
+                BaselineRecord {
+                    model_version: Some("model:trend@2026-12-17".to_owned()),
+                    baseline_id: "MODEL-TREND-OLD-01".to_owned(),
+                    tier: ImprovementTier::Model,
+                    run_id: None,
+                    improvement_id: Some("MODEL-2026-12-17-01".to_owned()),
+                    accepted_by: "Human".to_owned(),
+                    accepted_on: accepted_on.to_owned(),
+                    scope: format!("{case} stage selection baseline"),
+                    supersedes: None,
+                    created_at: format!("{accepted_on}T00:00:00Z"),
+                },
+            )
+            .await
+            .expect("old baseline");
+        if superseded {
+            harness
+                .improvements
+                .add_baseline(
+                    profile,
+                    BaselineRecord {
+                        model_version: Some("model:trend@2026-12-17".to_owned()),
+                        baseline_id: "MODEL-TREND-NEW-01".to_owned(),
+                        tier: ImprovementTier::Model,
+                        run_id: None,
+                        improvement_id: Some("MODEL-2026-12-17-01".to_owned()),
+                        accepted_by: "Human".to_owned(),
+                        accepted_on: "2026-12-18".to_owned(),
+                        scope: "the newer current baseline".to_owned(),
+                        supersedes: Some("MODEL-TREND-OLD-01".to_owned()),
+                        created_at: "2026-12-18T00:00:00Z".to_owned(),
+                    },
+                )
+                .await
+                .expect("new baseline");
+        }
+        add_config(
+            &harness,
+            "cfg_trend",
+            b"trend",
+            model_config("model:trend@2026-12-17"),
+        );
+        add_config(
+            &harness,
+            "cfg_strategy_old",
+            case.as_bytes(),
+            v12_strategy_config(
+                &["model:trend@2026-12-17"],
+                &[("model:trend@2026-12-17", "MODEL-TREND-OLD-01")],
+            ),
+        );
+        let (_, trend) =
+            completed_stage_with(&harness, "cfg_trend", &[("readings.csv", b"trend\n")]).await;
+        let body = serde_json::json!({
+            "kind": "strategy",
+            "config_id": "cfg_strategy_old",
+            "input": {
+                "kind": "model_artifact",
+                "model_artifact_id": trend.artifact_id,
+            },
+        });
+        let response = submit(Arc::clone(&harness.state), "default", "strategy", &body).await;
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{case}");
+        let envelope = error_envelope(response).await;
+        assert_eq!(envelope.error.code, ErrorCode::StageInvalid, "{case}");
+        assert!(
+            envelope.error.message.contains("model-baseline-unknown"),
+            "{case}: {}",
+            envelope.error.message
+        );
+    }
+}
+
+#[tokio::test]
 async fn selected_artifacts_must_match_the_strategy_models_list() {
     let harness = harness();
     seed_baselines(&harness, &["MODEL-TREND-TEST-01"]).await;

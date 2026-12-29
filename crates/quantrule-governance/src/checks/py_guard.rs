@@ -124,7 +124,10 @@ fn line_exception(path: &str, line: &str) -> bool {
                 || line.contains(&format!("image {runtime} gate ok"))
         }
         ".github/workflows/release.yml" => {
-            line.contains(&format!("command -v {runtime3} || command -v bun"))
+            line.trim()
+                == format!(
+                    "if docker run --rm \"$REF\" sh -c 'command -v {runtime3} || command -v bun'; then"
+                )
         }
         _ => false,
     }
@@ -189,9 +192,7 @@ fn interpreter_reference(line: &str) -> Option<String> {
     while let Some(index) = line[start..].find(&needle) {
         let absolute = start + index;
         let before = line[..absolute].chars().next_back();
-        if before
-            .is_some_and(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '_' | '.' | '/' | '-'))
-        {
+        if before.is_some_and(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '_' | '.' | '-')) {
             start = absolute + 6;
             continue;
         }
@@ -403,6 +404,60 @@ mod tests {
             diagnostics
                 .iter()
                 .any(|diagnostic| diagnostic.path.ends_with("config/run.json")),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn an_absolute_interpreter_path_is_reported() {
+        let runtime = ["py", "thon"].concat();
+        let runtime3 = format!("{runtime}3");
+        assert!(
+            interpreter_reference(&format!("/usr/bin/{runtime3} tools/run.py")).is_some(),
+            "an absolute interpreter path was not detected"
+        );
+        let root = std::env::temp_dir().join(format!("qr-py-guard-abs-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("tools")).expect("tree");
+        fs::write(
+            root.join("tools/abs.sh"),
+            format!("#!/bin/sh\n/usr/bin/{runtime3} tools/run.py\n"),
+        )
+        .expect("fixture");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.path.ends_with("tools/abs.sh")),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_release_guard_line_with_another_invocation_is_not_exempt() {
+        let runtime = ["py", "thon"].concat();
+        let runtime3 = format!("{runtime}3");
+        let guard = format!(
+            "if docker run --rm \"$REF\" sh -c 'command -v {runtime3} || command -v bun'; then"
+        );
+        assert!(line_exception(".github/workflows/release.yml", &guard));
+        let mixed = format!("{guard} {runtime3} tools/run.py");
+        assert!(!line_exception(".github/workflows/release.yml", &mixed));
+        let root = std::env::temp_dir().join(format!("qr-py-guard-mixed-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join(".github/workflows")).expect("tree");
+        fs::write(
+            root.join(".github/workflows/release.yml"),
+            format!("{mixed}\n"),
+        )
+        .expect("fixture");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.path.ends_with(".github/workflows/release.yml")),
             "{diagnostics:?}"
         );
         fs::remove_dir_all(&root).expect("cleanup");

@@ -128,7 +128,43 @@ fn tokenize(input: &str) -> Result<Vec<String>, ParseError> {
     Ok(tokens)
 }
 
+/// The longest registered command name prefixing the tokens kept so far.
+fn command_prefix(tokens: &[String]) -> Option<&'static str> {
+    let mut best: Option<&'static str> = None;
+    for command in generated::COMMANDS {
+        let words: Vec<&str> = command.name.split_whitespace().collect();
+        if words.len() <= tokens.len()
+            && words
+                .iter()
+                .zip(tokens)
+                .all(|(word, argument)| *word == argument.as_str())
+            && best.is_none_or(|name| command.name.len() > name.len())
+        {
+            best = Some(command.name);
+        }
+    }
+    best
+}
+
+/// Whether a command option consumes the following token as its value.
+fn option_takes_next(command: Option<&str>, token: &str) -> bool {
+    let Some(command) = command else {
+        return false;
+    };
+    if token.contains('=') {
+        return false;
+    }
+    let Some(name) = token.strip_prefix("--") else {
+        return false;
+    };
+    !name.is_empty() && generated::option_names(command).contains(&name)
+}
+
 /// Remove the global flags from anywhere in the invocation.
+///
+/// The scan uses the registered command's option table so a literal value that
+/// spells a global flag (for example `--note --json`) stays a value of that
+/// option. `--` ends option parsing; tokens after it are passed through as-is.
 fn extract_globals(argv: &[String]) -> Result<(GlobalOptions, Vec<String>), ParseError> {
     let mut globals = GlobalOptions::default();
     let mut rest = Vec::with_capacity(argv.len());
@@ -136,6 +172,10 @@ fn extract_globals(argv: &[String]) -> Result<(GlobalOptions, Vec<String>), Pars
 
     while index < argv.len() {
         let token = argv[index].as_str();
+        if token == "--" {
+            rest.extend(argv[index..].iter().cloned());
+            break;
+        }
         if token == "--json" {
             globals.json = true;
             index += 1;
@@ -175,6 +215,16 @@ fn extract_globals(argv: &[String]) -> Result<(GlobalOptions, Vec<String>), Pars
                 .ok_or_else(|| ParseError::Usage(String::from("--token requires a value")))?;
             set_token(&mut globals, value)?;
             index += 2;
+            continue;
+        }
+        if option_takes_next(command_prefix(&rest), token) {
+            rest.push(token.to_owned());
+            if let Some(value) = argv.get(index + 1) {
+                rest.push(value.clone());
+                index += 2;
+            } else {
+                index += 1;
+            }
             continue;
         }
         rest.push(token.to_owned());
@@ -262,9 +312,20 @@ fn parse_options<'a>(
         flags: BTreeSet::new(),
     };
     let mut index = 0;
+    let mut literal = false;
 
     while index < args.len() {
         let token = args[index].as_str();
+        if literal {
+            options.positionals.push(token);
+            index += 1;
+            continue;
+        }
+        if token == "--" {
+            literal = true;
+            index += 1;
+            continue;
+        }
         if let Some(body) = token.strip_prefix("--") {
             let (name, inline) = match body.split_once('=') {
                 Some((name, value)) => (name, Some(value)),

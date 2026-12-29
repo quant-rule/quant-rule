@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import CommandPreview from "./CommandPreview.svelte";
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import { VIEWS } from "./generated/contract";
   import { requireCommand } from "./screens";
   import { profileIdFromName } from "./profiles";
@@ -13,6 +15,8 @@
   import RecordTable from "./RecordTable.svelte";
 
   const view = $derived(profiles());
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
   let profileId = $state("");
   let name = $state("");
   let creating = $state(false);
@@ -58,7 +62,7 @@
 
   async function submit(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    if (blockedReason !== null || creating) {
+    if (blockedReason !== null || creating || !mutable) {
       return;
     }
     const id = derivedId;
@@ -156,7 +160,7 @@
       data-value={jsonValue(name)}
       aria-describedby="profile-id-help"
     />
-    <button type="submit" disabled={blockedReason !== null || creating}>
+    <button type="submit" disabled={blockedReason !== null || creating || !mutable}>
       {creating ? "Creating…" : "Create profile"}
     </button>
   </form>

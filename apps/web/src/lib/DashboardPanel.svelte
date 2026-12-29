@@ -1,9 +1,13 @@
 <script lang="ts">
   import PanelGuide from "./PanelGuide.svelte";
   import { call, errorText } from "./api";
+  import { connection } from "./connection.svelte";
+  import { connectionUsable } from "./connection";
   import { formatField, formatPercent } from "./format";
   import { metricDoc } from "./docs";
   import { VIEWS } from "./generated/contract";
+  import { profiles } from "./profiles.svelte";
+  import { scopeRevision } from "./profileScope.svelte";
   import { navigate } from "./router.svelte";
   import DashboardCharts from "./DashboardCharts.svelte";
   import DashboardMetrics from "./DashboardMetrics.svelte";
@@ -39,29 +43,67 @@
   let runsGeneration = 0;
   let generation = 0;
   let contextGeneration = 0;
+  let seenScope = "";
 
   function loadRuns(): void {
+    if (!connectionUsable(connection().state)) {
+      return;
+    }
+    const requestedProfile = profiles().active;
+    const requestedRevision = scopeRevision();
     const at = ++runsGeneration;
+    const current = () =>
+      at === runsGeneration &&
+      requestedProfile === profiles().active &&
+      requestedRevision === scopeRevision() &&
+      connectionUsable(connection().state);
     loadingRuns = true;
     runsError = null;
     void call<RunSummary[]>("/runs?status=succeeded&limit=20")
       .then((rows) => {
-        if (at !== runsGeneration) return;
+        if (!current()) return;
         runs = rows;
         if (selected === "" && rows.length > 0) {
           selected = rows[0]?.run_id ?? "";
         }
       })
       .catch((failure) => {
-        if (at === runsGeneration) runsError = errorText(failure);
+        if (current()) runsError = errorText(failure);
       })
       .finally(() => {
-        if (at === runsGeneration) loadingRuns = false;
+        if (current()) loadingRuns = false;
       });
   }
 
+  // A profile switch or a lost gateway clears every local value and bumps the
+  // generation before a read for the new scope can start.
   $effect(() => {
-    loadRuns();
+    const profile = profiles().active;
+    const revision = scopeRevision();
+    const state = connection().state;
+    const key = `${profile}:${revision}:${state}`;
+    if (key === seenScope) {
+      return;
+    }
+    seenScope = key;
+    runsGeneration += 1;
+    generation += 1;
+    contextGeneration += 1;
+    runs = [];
+    selected = "";
+    analysis = null;
+    detail = null;
+    config = null;
+    report = null;
+    runsError = null;
+    analysisError = null;
+    contextError = null;
+    loadingRuns = false;
+    loadingAnalysis = false;
+    contextLoading = false;
+    if (connectionUsable(state)) {
+      loadRuns();
+    }
   });
 
   function loadContext(
@@ -70,12 +112,20 @@
     runAt: number,
     contextAt: number,
   ): void {
+    const requestedProfile = profiles().active;
+    const requestedRevision = scopeRevision();
+    const current = () =>
+      runAt === generation &&
+      contextAt === contextGeneration &&
+      requestedProfile === profiles().active &&
+      requestedRevision === scopeRevision() &&
+      connectionUsable(connection().state);
     contextLoading = true;
     contextError = null;
     const failures: string[] = [];
     const detailRead = call<RunDetail>(`/runs/${encodeURIComponent(id)}`)
       .then((value) => {
-        if (runAt === generation && contextAt === contextGeneration) detail = value;
+        if (current()) detail = value;
       })
       .catch((failure) => {
         failures.push(errorText(failure));
@@ -86,20 +136,20 @@
         ? Promise.resolve()
         : call<ConfigDetail>(`/catalog/configs/${encodeURIComponent(configId)}`)
             .then((value) => {
-              if (runAt === generation && contextAt === contextGeneration) config = value;
+              if (current()) config = value;
             })
             .catch((failure) => {
               failures.push(errorText(failure));
             });
     const reportRead = call<RunReport>(`/runs/${encodeURIComponent(id)}/report`)
       .then((value) => {
-        if (runAt === generation && contextAt === contextGeneration) report = value;
+        if (current()) report = value;
       })
       .catch(() => {
         // Cost context is optional; the analysis metrics remain visible without it.
       });
     void Promise.all([detailRead, configRead, reportRead]).finally(() => {
-      if (runAt !== generation || contextAt !== contextGeneration) return;
+      if (!current()) return;
       contextLoading = false;
       contextError = failures.length > 0 ? [...new Set(failures)].join("; ") : null;
     });
@@ -108,15 +158,23 @@
   $effect(() => {
     const id = selected;
     reloadNonce;
+    const requestedProfile = profiles().active;
+    const requestedRevision = scopeRevision();
+    const state = connection().state;
     const runAt = ++generation;
     const contextAt = ++contextGeneration;
+    const current = () =>
+      runAt === generation &&
+      requestedProfile === profiles().active &&
+      requestedRevision === scopeRevision() &&
+      connectionUsable(connection().state);
     analysis = null;
     detail = null;
     config = null;
     report = null;
     analysisError = null;
     contextError = null;
-    if (id === "") {
+    if (id === "" || !connectionUsable(state)) {
       loadingAnalysis = false;
       contextLoading = false;
       return;
@@ -125,13 +183,13 @@
     const summary = runs.find((item) => item.run_id === id);
     void call<RunAnalysis>(`/runs/${encodeURIComponent(id)}/analysis`)
       .then((value) => {
-        if (runAt === generation) analysis = value;
+        if (current()) analysis = value;
       })
       .catch((failure) => {
-        if (runAt === generation) analysisError = errorText(failure);
+        if (current()) analysisError = errorText(failure);
       })
       .finally(() => {
-        if (runAt === generation) loadingAnalysis = false;
+        if (current()) loadingAnalysis = false;
       });
     loadContext(id, summary, runAt, contextAt);
   });

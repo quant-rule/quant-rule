@@ -575,10 +575,11 @@ async fn a_queued_run_matches_the_coupled_baseline() {
     // updated deliberately on 2026-12-29 for the range-aware volume-profile and
     // multi-leg Fibonacci edition and registry 2026-12-29.2; updated after the
     // remediation that includes a qualifying POC in HVN/LVN and nulls invalidated
-    // Fibonacci origins.
+    // Fibonacci origins; updated deliberately on 2026-12-29 for the whole-project
+    // audit remediation (published-POC balance_price relation and scoped event 81).
     assert_eq!(
         fixture.baseline_digest.to_string(),
-        "sha256:57e32c7139e5ec3958c6bd8b7911fc789896f443ac887b5ff3c0f6cf9cad46f0"
+        "sha256:abafffa7bdee9cbc58ec5928d30e9cb7a0b8f7afc0d22a868531fddde892430f"
     );
     assert_eq!(
         process(fixture.run_id.clone(), None, &fixture.services)

@@ -128,14 +128,14 @@ pub(crate) async fn require_accepted_model_baselines(
     profile: &ProfileId,
     baselines: &[(String, String)],
 ) -> Result<(), String> {
+    let rows = super::research::store(state)
+        .map_err(|_| "the research ledger is unavailable".to_owned())?
+        .baselines(profile.clone())
+        .await
+        .map_err(|error| error.to_string())?;
     let accepted: std::collections::BTreeMap<String, Option<String>> =
-        super::research::store(state)
-            .map_err(|_| "the research ledger is unavailable".to_owned())?
-            .baselines(profile.clone())
-            .await
-            .map_err(|error| error.to_string())?
-            .into_iter()
-            .map(|record| (record.baseline_id, record.model_version))
+        super::research::current_model_baselines(&rows)
+            .map(|record| (record.baseline_id.clone(), record.model_version.clone()))
             .collect();
     for (model, baseline) in baselines {
         let Some(owner) = accepted.get(baseline) else {

@@ -59,16 +59,27 @@ impl SignalArtifact {
 }
 
 fn trade_value(intent: TradeIntent) -> Value {
-    json!({
-        "kind": match intent.entry {
-            EntryStyle::MarketNextOpen => "market_next_open",
-            EntryStyle::Limit { .. } => "limit",
-        },
-        "stop": stop_value(intent.stop),
-        "target": target_value(intent.target),
-        "valid_until": intent.valid_until,
-        "max_slippage_bps": intent.max_slippage_bps,
-    })
+    match intent.entry {
+        EntryStyle::MarketNextOpen => json!({
+            "kind": "market_next_open",
+            "stop": stop_value(intent.stop),
+            "target": target_value(intent.target),
+            "valid_until": intent.valid_until,
+            "max_slippage_bps": intent.max_slippage_bps,
+        }),
+        EntryStyle::Limit {
+            price,
+            valid_for_bars,
+        } => json!({
+            "kind": "limit",
+            "price": price,
+            "valid_for_bars": valid_for_bars,
+            "stop": stop_value(intent.stop),
+            "target": target_value(intent.target),
+            "valid_until": intent.valid_until,
+            "max_slippage_bps": intent.max_slippage_bps,
+        }),
+    }
 }
 
 fn bracket_value(intent: BracketIntent) -> Value {

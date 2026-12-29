@@ -378,29 +378,7 @@ impl ImprovementStore for PgImprovementStore {
         profile: ProfileId,
         limit: usize,
     ) -> BoxFuture<Result<Vec<ImprovementRunSummary>, ImprovementStoreError>> {
-        let pool = self.pool.clone();
-        Box::pin(async move {
-            let limit = i64::try_from(limit).map_err(|_| {
-                ImprovementStoreError("the list limit does not fit an integer".to_owned())
-            })?;
-            let rows: Vec<SummaryRow> = sqlx::query_as(
-                "SELECT manifest::text, state, decision,
-                        to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'),
-                        to_char(submitted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'),
-                        to_char(decided_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'),
-                        to_char(archived_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')
-                   FROM research.improvement_runs
-                  WHERE profile_id = $1 AND archived_at IS NULL
-                  ORDER BY created_at DESC, improvement_id
-                  LIMIT $2",
-            )
-            .bind(profile.as_str())
-            .bind(limit)
-            .fetch_all(&pool)
-            .await
-            .map_err(|error| ImprovementStoreError(error.to_string()))?;
-            rows.into_iter().map(summary_from_row).collect()
-        })
+        self.list_filtered(profile, None, None, false, limit)
     }
 
     fn list_including_archived(
@@ -408,11 +386,24 @@ impl ImprovementStore for PgImprovementStore {
         profile: ProfileId,
         limit: usize,
     ) -> BoxFuture<Result<Vec<ImprovementRunSummary>, ImprovementStoreError>> {
+        self.list_filtered(profile, None, None, true, limit)
+    }
+
+    fn list_filtered(
+        &self,
+        profile: ProfileId,
+        tier: Option<ImprovementTier>,
+        state_filter: Option<ImprovementRunState>,
+        include_archived: bool,
+        limit: usize,
+    ) -> BoxFuture<Result<Vec<ImprovementRunSummary>, ImprovementStoreError>> {
         let pool = self.pool.clone();
         Box::pin(async move {
             let limit = i64::try_from(limit).map_err(|_| {
                 ImprovementStoreError("the list limit does not fit an integer".to_owned())
             })?;
+            let tier = tier.map(ImprovementTier::as_str);
+            let state = state_filter.map(ImprovementRunState::as_str);
             let rows: Vec<SummaryRow> = sqlx::query_as(
                 "SELECT manifest::text, state, decision,
                         to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'),
@@ -421,10 +412,16 @@ impl ImprovementStore for PgImprovementStore {
                         to_char(archived_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')
                    FROM research.improvement_runs
                   WHERE profile_id = $1
+                    AND ($4::boolean OR archived_at IS NULL)
+                    AND ($2::text IS NULL OR manifest->>'tier' = $2)
+                    AND ($3::text IS NULL OR state = $3)
                   ORDER BY created_at DESC, improvement_id
-                  LIMIT $2",
+                  LIMIT $5",
             )
             .bind(profile.as_str())
+            .bind(tier)
+            .bind(state)
+            .bind(include_archived)
             .bind(limit)
             .fetch_all(&pool)
             .await

@@ -205,7 +205,13 @@ impl MemoryState {
             release.data_version.to_string(),
             release.reference_id.clone(),
         );
-        if self.releases.contains_key(&key) {
+        if let Some(row) = self.releases.get_mut(&key) {
+            // A content-addressed reference can be erased, released, and then
+            // created again. Re-recording its release must re-arm the tombstone
+            // so the second erase is not suppressed by the confirmed earlier one.
+            row.released = false;
+            row.attempts = 0;
+            row.last_error = None;
             return false;
         }
         self.releases.insert(

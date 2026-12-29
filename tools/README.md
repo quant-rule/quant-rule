@@ -20,7 +20,9 @@ gate and in CI.
 | Label table | Checks or rewrites the generated client label table. | `qr-governance labels generate [--write]` |
 | Python guard | Refuses any `.py` file in the tree or interpreter reference in source, tooling, deploy, and CI files; documentation is excluded and intentional guard checks are allowlisted. | `qr-governance guard python` |
 | Structure report | Reports module size, public surface, and layout metrics. | `qr-governance structure --report` |
-| Secret files | Creates the local mode-700 secret directory and mode-600 files. | `tools/secrets.sh` |
+| Secret files | Creates the local mode-700 secret directory and mode-600 files with Compose- and shell-safe `compose.env` quoting; raw and URL credentials stay consistent. | `tools/secrets.sh` |
+| Compose env reader | Reads `compose.env` values without executing shell syntax. | `tools/env_file.sh` |
+| Shared tooling checks | Runs shell syntax and self-tests (project-sync, verify, secrets, release-contract) and validates base, remote, and accounts Compose files with disposable secrets and PKI; used by CI, `tools/gate.sh`, and `make compose-check`. | `tools/tooling-checks.sh` |
 | Internal PKI | Creates the offline-root/intermediate/180-day-leaf bundle, SANs and service layouts. | `tools/pki.sh` |
 | Swarm control plane | Validates/renders the v3 HA descriptor and wraps bootstrap, status, upgrade, snapshot, rollback, and the read-only remote/overlay check. | `tools/swarm.sh` |
 | Stateful tier | Renders, creates the overlay, copies configs/PKI/secrets, starts etcd -> Patroni -> HAProxy, waits for quorum/leader/sync, and optionally sets the data-directory owner. `--preview` is Docker-free and no value is printed. | `tools/stateful.sh` |
@@ -34,6 +36,7 @@ gate and in CI.
 | Lab harness | Preflights release mode, provisions stateful -> swarm -> observability -> the remote/overlay/runtime check, runs the lab-only failure harness, and runs the client TLS/token phase; `--preview` is Docker/SSH/jq/secret-free, the app/MinIO fixtures stop it at the named field with `Unverified`, and evidence is value-free JSON. | `deploy/v3/lab.sh` |
 | Composed tier | Checks a running Compose stack's gateway, runs the disposable-broker quorum/DLQ integration test, then submits two equivalent runs and compares their canonical digest. | `tools/composed.sh` |
 | Project-sync test | Checks that `Done` is terminal in the board status decision. | `tools/test_project_sync.sh` |
+| Release contract test | Derives the `images.*` key count from the descriptors and checks the release body and index blocker prose. | `tools/test_release_contract.sh` |
 
 ## Governance CLI
 

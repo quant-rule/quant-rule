@@ -190,7 +190,7 @@ pub(crate) async fn erase_run(
         EraseOutcome::Protected(status) => Err(failure(
             ErrorCode::HistoryProtected,
             format!(
-                "a {} simulation run is evidence and cannot be erased",
+                "a {} simulation run is protected and cannot be erased",
                 status_text(status)
             ),
         )),

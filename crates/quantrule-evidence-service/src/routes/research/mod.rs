@@ -239,24 +239,36 @@ pub(super) fn manifest(
 /// before the reset is not the current tier baseline.
 const CURRENT_BASELINE_FROM: &str = "2026-12-12";
 
-/// The accepted baseline for one tier that no later row supersedes.
+/// Every post-reset accepted baseline that no later row supersedes.
 ///
 /// A pre-reset row is historical even when no later row supersedes it. The
 /// committed registry and the status index are the human-owned source of truth;
 /// this filter keeps the evidence service from reporting a purged baseline as
-/// current.
+/// current, and selection gates share it so superseded history cannot authorize
+/// a strategy.
+pub(super) fn current_baselines(rows: &[BaselineRecord]) -> impl Iterator<Item = &BaselineRecord> {
+    rows.iter().filter(move |row| {
+        row.accepted_on.as_str() >= CURRENT_BASELINE_FROM
+            && !rows.iter().any(|other| {
+                other.tier == row.tier
+                    && other.supersedes.as_deref() == Some(row.baseline_id.as_str())
+            })
+    })
+}
+
+/// The accepted baseline for one tier that no later row supersedes.
 pub(super) fn current_baseline(
     rows: &[BaselineRecord],
     tier: ImprovementTier,
 ) -> Option<&BaselineRecord> {
-    rows.iter()
-        .filter(|row| row.tier == tier && row.accepted_on.as_str() >= CURRENT_BASELINE_FROM)
-        .find(|row| {
-            !rows.iter().any(|other| {
-                other.tier == row.tier
-                    && other.supersedes.as_deref() == Some(row.baseline_id.as_str())
-            })
-        })
+    current_baselines(rows).find(|row| row.tier == tier)
+}
+
+/// The current accepted model baselines a v12 strategy may reference.
+pub(super) fn current_model_baselines(
+    rows: &[BaselineRecord],
+) -> impl Iterator<Item = &BaselineRecord> {
+    current_baselines(rows).filter(|row| row.tier == ImprovementTier::Model)
 }
 
 /// Allocate the next two-digit sequence for a tier and date.

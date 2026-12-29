@@ -52,7 +52,9 @@ fn config() -> ExitConfig {
 
 #[test]
 fn the_fixed_bracket_and_partial_match_the_reference() {
-    let results = simulate(&bundle(), 0, Side::Long, &config()).expect("simulate");
+    let results = simulate(&bundle(), 0, Side::Long, &config())
+        .expect("simulate")
+        .expect("results");
     assert!((results["fixed_2r"].return_pct - (0.02 - 0.0006)).abs() < 1e-12);
     assert!((results["partial_1r"].return_pct - (0.015 - 0.0006)).abs() < 1e-12);
 }
@@ -61,7 +63,9 @@ fn the_fixed_bracket_and_partial_match_the_reference() {
 fn the_time_stop_is_the_last_close() {
     let mut config = config();
     config.cost_bps = 0.0;
-    let results = simulate(&bundle(), 0, Side::Long, &config).expect("simulate");
+    let results = simulate(&bundle(), 0, Side::Long, &config)
+        .expect("simulate")
+        .expect("results");
     assert!((results["time"].return_pct - 0.01).abs() < 1e-12);
 }
 
@@ -94,12 +98,55 @@ fn the_non_overlapping_filter_keeps_both_sides() {
 fn a_missing_atr_is_skipped() {
     let mut bundle = bundle();
     bundle.bars[0].atr = None;
-    assert!(simulate(&bundle, 0, Side::Long, &config()).is_none());
+    assert!(
+        simulate(&bundle, 0, Side::Long, &config())
+            .expect("simulate")
+            .is_none()
+    );
+}
+
+#[test]
+fn an_unusable_entry_price_is_rejected() {
+    for close in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        let mut bundle = bundle();
+        bundle.bars[0].close = close;
+        assert_eq!(
+            simulate(&bundle, 0, Side::Long, &config()),
+            Err(ExitError::InvalidPrices),
+            "entry close {close}"
+        );
+        let entries = [Entry {
+            index: 0,
+            side: Side::Long,
+            source: EntrySource::Event,
+        }];
+        assert_eq!(
+            build_with_entries(&bundle, &config(), None, &entries),
+            Err(ExitError::InvalidPrices),
+            "entry close {close} through build_with_entries"
+        );
+        let mut with_event = bundle;
+        let event = crate::bundle::Event {
+            event_index: 0,
+            code: 149,
+            available_bar: with_event.bars[0].bar,
+            ..crate::bundle::Event::default()
+        };
+        with_event.events.push(event);
+        let built = crate::bundle::Bundle::new(900, with_event.bars, with_event.events);
+        assert_eq!(
+            build(&built, &config(), None),
+            Err(ExitError::InvalidPrices),
+            "entry close {close} through build"
+        );
+    }
 }
 
 #[test]
 fn the_aggregate_groups_by_side_and_rule() {
-    let results = simulate(&bundle(), 0, Side::Long, &config()).expect("simulate");
+    let results = simulate(&bundle(), 0, Side::Long, &config())
+        .expect("simulate")
+        .expect("results");
     let rows = vec![EntryResult {
         side: Side::Long,
         results,
@@ -107,6 +154,11 @@ fn the_aggregate_groups_by_side_and_rule() {
     let table = aggregate(&rows, "label");
     assert_eq!(table.len(), 5);
     assert!(table.iter().all(|row| row.n == 1 && row.set == "label"));
+    assert!(table.iter().all(|row| {
+        row.mean_return.is_finite()
+            && row.hit_rate.is_finite()
+            && row.mean_captured.is_none_or(f64::is_finite)
+    }));
 }
 
 #[test]
@@ -114,7 +166,11 @@ fn an_extreme_exit_horizon_is_refused_without_panicking() {
     let mut config = config();
     config.horizon_bars = usize::MAX;
     assert!(matches!(config.validate(), Err(ExitError::InvalidSpec(_))));
-    assert!(simulate(&bundle(), 0, Side::Long, &config).is_none());
+    assert!(
+        simulate(&bundle(), 0, Side::Long, &config)
+            .expect("simulate")
+            .is_none()
+    );
     let entries = [Entry {
         index: 0,
         side: Side::Long,

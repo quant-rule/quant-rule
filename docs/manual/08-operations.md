@@ -279,8 +279,8 @@ The exact commands and the rollback conditions are in
 
 An existing local stack created before file-backed secrets keeps its old store
 passwords; export `QR_POSTGRES_PASSWORD`, `QR_RABBITMQ_PASSWORD` and
-`QR_OBJECT_STORE_PASSWORD` before the first `make secrets`, or reset a disposable
-stack with `make reset`; a kept stack needs a coordinated change.
+`QR_OBJECT_STORE_PASSWORD` before `make secrets`, or reset a disposable stack with
+`make reset`. `tools/secrets.sh` safely quotes `compose.env` values and keeps raw and URL credentials consistent.
 
 ### Queue generation cutover
 

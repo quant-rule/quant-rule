@@ -6,6 +6,8 @@
    * id, a status, or a metric. The create action lives here so it is visible
    * without scrolling past the preflight checks.
    */
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import { shortId } from "./runs";
   import type { CriteriaInput } from "./criteria";
   import type { FormValues } from "./optionForm";
@@ -39,6 +41,8 @@
     onNew: () => void;
   } = $props();
 
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
   const tier = $derived(text("tier"));
   const partition = $derived(text("partition"));
   const model = $derived(tier === "model");
@@ -174,10 +178,10 @@
     <button type="button" onclick={onNew}>Start a new pre-registration</button>
   {:else}
     <div class="actions">
-      <button type="button" class="ghost" disabled={validating || creating} onclick={onValidate}>
+      <button type="button" class="ghost" disabled={validating || creating || !mutable} onclick={onValidate}>
         {validating ? "Validating…" : "Validate preflight"}
       </button>
-      <button type="button" class="primary" disabled={!preflightReady || creating} onclick={onCreate}>
+      <button type="button" class="primary" disabled={!preflightReady || creating || !mutable} onclick={onCreate}>
         {creating ? "Creating…" : "Create pre-registration"}
       </button>
     </div>

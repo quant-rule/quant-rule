@@ -9,7 +9,7 @@
   import StagePanel from "./StagePanel.svelte";
   import type { StageDetailRow } from "./stagePanel";
   import { downloadStageArtifact, reportCoverage } from "./stage";
-  import { timeframeCode } from "./StrategyEvidence.svelte";
+  import { timeframeCode } from "./strategyEvidence";
   import { loadEvents, stages, submit } from "./stages.svelte";
   import type { StageCoverage } from "./types";
 

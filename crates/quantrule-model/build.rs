@@ -141,6 +141,17 @@ fn main() {
         ));
     }
 
+    // Event 81 (`level.wick_test`) reads the last confirmed pivot high/low
+    // from the structure series. Its detector dependency is declared here
+    // until the registry event definition carries explicit inputs, so a scoped
+    // model that owns event 81 computes the pivot and structure inputs.
+    const EXPLICIT_EVENT_INPUTS: &[(u16, &str)] = &[(81, "pivots"), (81, "swing_structure")];
+    for (code, input) in EXPLICIT_EVENT_INPUTS {
+        if event_owners.contains_key(code) && active_indicators.contains_key(*input) {
+            event_inputs.insert((*code, (*input).to_owned()));
+        }
+    }
+
     let mut indicator_inputs: BTreeSet<(String, String)> = BTreeSet::new();
     for (id, inputs) in &raw_inputs {
         for input in inputs {

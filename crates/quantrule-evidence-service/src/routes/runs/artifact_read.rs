@@ -31,19 +31,26 @@ pub(super) fn timeframe_seconds(code: &str) -> Option<u64> {
     })
 }
 
-/// The declared timestamp convention from model provenance, defaulting to
-/// `open` for legacy bundles that predate the field.
+/// The declared timestamp convention from model provenance.
+///
+/// An absent field is legacy provenance and defaults to `open`; any other
+/// token is returned verbatim so [`parse_candles`] rejects it instead of
+/// silently shifting bar times.
 pub(super) fn timestamp_convention(bytes: Option<&[u8]>) -> String {
-    bytes
-        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(bytes).ok())
-        .and_then(|value| {
-            value
-                .get("timestamp_convention")
-                .and_then(serde_json::Value::as_str)
-                .map(str::to_owned)
-        })
-        .filter(|value| value == "close")
-        .unwrap_or_else(|| "open".to_owned())
+    let Some(bytes) = bytes else {
+        return "open".to_owned();
+    };
+    let Ok(value) = serde_json::from_slice::<serde_json::Value>(bytes) else {
+        return "invalid:provenance-json".to_owned();
+    };
+    let Some(object) = value.as_object() else {
+        return "invalid:provenance-shape".to_owned();
+    };
+    match object.get("timestamp_convention") {
+        None => "open".to_owned(),
+        Some(serde_json::Value::String(token)) => token.clone(),
+        Some(_) => "invalid:non-string".to_owned(),
+    }
 }
 
 pub(super) fn parse_candles(
@@ -51,6 +58,16 @@ pub(super) fn parse_candles(
     timeframe_secs: u64,
     timestamp_convention: &str,
 ) -> Result<Vec<quantrule_research::analysis::Candle>, String> {
+    let close_convention = match timestamp_convention {
+        "open" => false,
+        "close" => true,
+        other => {
+            return Err(format!(
+                "model provenance has an invalid timestamp_convention {other:?}"
+            ));
+        }
+    };
+    let interval = i64::try_from(timeframe_secs).unwrap_or(i64::MAX);
     let text = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
     let mut lines = text.lines();
     let header = lines
@@ -84,8 +101,7 @@ pub(super) fn parse_candles(
         let raw_time: i64 = fields[timestamp_index]
             .parse()
             .map_err(|_| format!("readings.csv row {} has invalid timestamp", row + 2))?;
-        let time = if timestamp_convention == "close" {
-            let interval = i64::try_from(timeframe_secs).unwrap_or(i64::MAX);
+        let time = if close_convention {
             raw_time.saturating_sub(interval)
         } else {
             raw_time
@@ -97,4 +113,51 @@ pub(super) fn parse_candles(
     }
     candles.sort_by_key(|candle| candle.time);
     Ok(candles)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{parse_candles, timestamp_convention};
+
+    #[test]
+    fn timestamp_convention_defaults_only_for_absent_legacy_provenance() {
+        assert_eq!(timestamp_convention(None), "open");
+        assert_eq!(timestamp_convention(Some(b"{}")), "open");
+        assert_eq!(
+            timestamp_convention(Some(br#"{"timestamp_convention":"open"}"#)),
+            "open"
+        );
+        assert_eq!(
+            timestamp_convention(Some(br#"{"timestamp_convention":"close"}"#)),
+            "close"
+        );
+        assert_eq!(
+            timestamp_convention(Some(br#"{"timestamp_convention":"sideways"}"#)),
+            "sideways"
+        );
+        assert_ne!(
+            timestamp_convention(Some(br#"{"timestamp_convention":1}"#)),
+            "open"
+        );
+        assert_ne!(timestamp_convention(Some(b"not-json")), "open");
+    }
+
+    #[test]
+    fn invalid_timestamp_convention_fails_closed_in_parse() {
+        let csv = "timeframe_secs,timestamp,close\n60,120,100\n";
+        let invalid = timestamp_convention(Some(br#"{"timestamp_convention":"sideways"}"#));
+        assert!(parse_candles(csv.as_bytes(), 60, &invalid).is_err());
+
+        let malformed = timestamp_convention(Some(b"not-json"));
+        assert!(parse_candles(csv.as_bytes(), 60, &malformed).is_err());
+
+        let open = timestamp_convention(Some(b"{}"));
+        let candles = parse_candles(csv.as_bytes(), 60, &open).expect("legacy open convention");
+        assert_eq!(candles.len(), 1);
+        assert_eq!(candles[0].time, 120);
+
+        let close = timestamp_convention(Some(br#"{"timestamp_convention":"close"}"#));
+        let candles = parse_candles(csv.as_bytes(), 60, &close).expect("close convention");
+        assert_eq!(candles[0].time, 60);
+    }
 }

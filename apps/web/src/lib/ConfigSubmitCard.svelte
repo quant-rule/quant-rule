@@ -8,6 +8,8 @@
    */
   import { call, errorText } from "./api";
   import { canSubmit, findConfig } from "./configs";
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import { configs, submit } from "./configs.svelte";
   import { datasets } from "./datasets.svelte";
   import { formatEpochSeconds, formatInteger, formatTimestamp } from "./format";
@@ -36,6 +38,8 @@
 
   const view = $derived(configs());
   const data = $derived(datasets());
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
   const runSubmitSpec = requireCommand("run.submit");
 
   let submitDetail = $state<ConfigDetail | null>(null);
@@ -160,11 +164,14 @@
   }
 
   function submitConfig(item: { config_id: string }): void {
+    if (!mutable) {
+      return;
+    }
     void submit(item.config_id, dataVersion, modelArtifact());
   }
 
   function submitSelected(): void {
-    if (submitItem !== null) {
+    if (submitItem !== null && mutable) {
       submitConfig(submitItem);
     }
   }
@@ -318,7 +325,7 @@
       type="button"
       class="primary"
       data-testid="run-submit-selected"
-      disabled={submitItem === null || !canSubmit(submitItem, dataVersion, view.submitting)}
+      disabled={submitItem === null || !canSubmit(submitItem, dataVersion, view.submitting) || !mutable}
       onclick={submitSelected}
     >
       {view.submitting !== null && view.submitting === submitConfigId
@@ -353,7 +360,7 @@
   {@const rerunConfig = findConfig(view.items, rerunConfigId)!}
   <div class="notice row" data-testid="rerun-prefill">
     <span>Prefilled from <span class="mono">{rerunFrom ?? "a previous run"}</span>: {rerunConfig.name} ({rerunConfig.config_id})</span>
-    <button type="button" onclick={() => submitConfig(rerunConfig)} disabled={!canSubmit(rerunConfig, dataVersion, view.submitting)}>
+    <button type="button" onclick={() => submitConfig(rerunConfig)} disabled={!canSubmit(rerunConfig, dataVersion, view.submitting) || !mutable}>
       Submit prefill
     </button>
   </div>

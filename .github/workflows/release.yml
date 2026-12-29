@@ -618,7 +618,7 @@ jobs:
             echo
             echo "## Distribution boundary"
             echo
-            echo "- The 16 \`images.*\` infrastructure pins are fixtures; the v3 reference descriptors remain lab/reference templates and a production descriptor needs real digests."
+            echo "- The 16 \`images.*\` infrastructure keys are the reference-descriptor pin set: 13 deployable pins plus the Patroni base are resolved from registry metadata; the app, \`minio\`, \`minio_client\`, and the derived Patroni pgBackRest image remain fixtures (release blockers). The v3 reference descriptors remain lab/reference templates and a production descriptor needs real digests."
             echo "- The image is unsigned by design; the digest, SBOM, and CVE scan are the published tag artifacts. The maximum HA evidence is \`Simulated HA\`."
           } > release-body.md
           cp release-body.md "$RUNNER_TEMP/release-body.md"

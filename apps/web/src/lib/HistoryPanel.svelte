@@ -1,9 +1,10 @@
 <script lang="ts">
   import PanelGuide from "./PanelGuide.svelte";
-  import { onMount } from "svelte";
   import { errorText } from "./api";
   import type { Section } from "./capabilities";
   import { normalizedLimit } from "./commandFilters";
+  import { connection } from "./connection.svelte";
+  import { canMutate, connectionUsable } from "./connection";
   import { VIEWS, commandById } from "./generated/contract";
   import HistoryTabs from "./HistoryTabs.svelte";
   import {
@@ -20,6 +21,7 @@
     type HistoryKind,
   } from "./history";
   import { profiles } from "./profiles.svelte";
+  import { scopeRevision } from "./profileScope.svelte";
   import { navigate } from "./router.svelte";
   import { bytes } from "./runs";
   import CommandPreview from "./CommandPreview.svelte";
@@ -80,6 +82,10 @@
     result: HistoryActionResult;
   } | null>(null);
   const active = $derived(profiles().active);
+  const revision = $derived(scopeRevision());
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
+  const readable = $derived(connectionUsable(link.state));
   const filteredEntries = $derived.by(() => {
     const needle = query.trim().toLowerCase();
     if (needle === "") return entries;
@@ -89,31 +95,30 @@
         .includes(needle),
     );
   });
-  let scope = $state<string | null>(null);
-  // Every read carries the profile it started under. A profile switch bumps the
-  // generation, so a slow response for the previous profile cannot restore its
-  // rows under the new header.
+  let seenScope = "";
+  // Every read carries the profile and scope revision it started under. A
+  // profile switch, a lost gateway, or a contract loss bumps the generation,
+  // so a slow response for the previous scope cannot restore its rows.
   let generation = 0;
 
   $effect(() => {
-    const next = active;
-    if (scope === null) {
-      scope = next;
+    const scope = `${active}:${revision}:${link.state}`;
+    if (scope === seenScope) {
       return;
     }
-    if (scope !== next) {
-      scope = next;
-      generation += 1;
-      entries = [];
-      erasing = null;
-      archiving = null;
-      archiveError = null;
-      eraseError = null;
-      confirmation = "";
-      preview = null;
-      pending = null;
-      error = null;
-      loading = false;
+    seenScope = scope;
+    generation += 1;
+    entries = [];
+    erasing = null;
+    archiving = null;
+    archiveError = null;
+    eraseError = null;
+    confirmation = "";
+    preview = null;
+    pending = null;
+    error = null;
+    loading = false;
+    if (connectionUsable(link.state)) {
       void load();
     }
   });
@@ -125,26 +130,30 @@
   });
 
   async function load(): Promise<void> {
+    if (!connectionUsable(link.state)) {
+      return;
+    }
     const requested = kind;
     const requestedProfile = active;
+    const requestedRevision = revision;
     const request = (generation += 1);
     limit = normalizedLimit(commandById("history.list"), limit);
     loading = true;
     error = null;
     try {
       const rows = await list(requested, includeArchived, limit);
-      if (isStale(request, requested, requestedProfile)) {
+      if (isStale(request, requested, requestedProfile, requestedRevision)) {
         return;
       }
       entries = rows;
     } catch (cause) {
-      if (isStale(request, requested, requestedProfile)) {
+      if (isStale(request, requested, requestedProfile, requestedRevision)) {
         return;
       }
       entries = [];
       error = errorText(cause);
     } finally {
-      if (!isStale(request, requested, requestedProfile)) {
+      if (!isStale(request, requested, requestedProfile, requestedRevision)) {
         loading = false;
       }
     }
@@ -154,11 +163,14 @@
     request: number,
     requestedKind: HistoryKind,
     requestedProfile: string,
+    requestedRevision: number,
   ): boolean {
     return (
       request !== generation ||
       requestedKind !== kind ||
-      requestedProfile !== active
+      requestedProfile !== active ||
+      requestedRevision !== revision ||
+      !connectionUsable(link.state)
     );
   }
 
@@ -187,6 +199,9 @@
   }
 
   function askArchive(row: HistoryEntry): void {
+    if (!mutable) {
+      return;
+    }
     error = null;
     archiveError = null;
     erasing = null;
@@ -195,30 +210,38 @@
   }
 
   async function confirmArchive(): Promise<void> {
-    if (archiving === null) return;
+    if (archiving === null || !mutable) return;
     const target = archiving;
     const requestedProfile = active;
+    const requestedRevision = revision;
+    const current = () =>
+      requestedProfile === active &&
+      requestedRevision === revision &&
+      connectionUsable(link.state);
     pending = `archive:${target.id}`;
     archiveError = null;
     try {
       await archive(target.kind, target.id);
-      if (requestedProfile !== active) {
+      if (!current()) {
         return;
       }
       archiving = null;
       await load();
     } catch (cause) {
-      if (requestedProfile === active) {
+      if (current()) {
         archiveError = errorText(cause);
       }
     } finally {
-      if (requestedProfile === active) {
+      if (current()) {
         pending = null;
       }
     }
   }
 
   function askErase(row: HistoryEntry): void {
+    if (!mutable) {
+      return;
+    }
     error = null;
     eraseError = null;
     archiving = null;
@@ -233,27 +256,32 @@
   }
 
   async function confirmErase(): Promise<void> {
-    if (erasing === null) {
+    if (erasing === null || !mutable) {
       return;
     }
     const target = erasing;
     const requestedProfile = active;
+    const requestedRevision = revision;
+    const current = () =>
+      requestedProfile === active &&
+      requestedRevision === revision &&
+      connectionUsable(link.state);
     pending = `erase:${target.id}`;
     eraseError = null;
     try {
       await erase(target.kind, target.id, confirmation);
-      if (requestedProfile !== active) {
+      if (!current()) {
         return;
       }
       erasing = null;
       confirmation = "";
       await load();
     } catch (cause) {
-      if (requestedProfile === active) {
+      if (current()) {
         eraseError = errorText(cause);
       }
     } finally {
-      if (requestedProfile === active) {
+      if (current()) {
         pending = null;
       }
     }
@@ -277,9 +305,6 @@
     return value.length > 24 ? `${value.slice(0, 21)}…` : value;
   }
 
-  onMount(() => {
-    void load();
-  });
 </script>
 
 <section class="stack">
@@ -287,7 +312,7 @@
     <h2>History</h2>
     <PanelGuide panel="history" />
     <span class="badge">{entries.length} rows</span>
-    <button onclick={() => void load()} disabled={loading}>Refresh</button>
+    <button onclick={() => void load()} disabled={loading || !readable}>Refresh</button>
   </div>
 
   <HistoryTabs
@@ -396,7 +421,7 @@
                   data-action="archive"
                   data-allowed="true"
                   onclick={() => askArchive(entry)}
-                  disabled={pending !== null}
+                  disabled={pending !== null || !mutable}
                   aria-label={`Archive ${entry.id}`}
                 >
                   Archive
@@ -420,7 +445,7 @@
                   data-action="erase"
                   data-allowed="true"
                   onclick={() => askErase(entry)}
-                  disabled={pending !== null}
+                  disabled={pending !== null || !mutable}
                   aria-label={`Erase ${entry.id}`}
                 >
                   Erase
@@ -502,7 +527,7 @@
         class="danger"
         data-testid="history-confirm-erase"
         onclick={() => void confirmErase()}
-        disabled={confirmation !== target.id || pending !== null}
+        disabled={confirmation !== target.id || pending !== null || !mutable}
       >
         {pending !== null && pending.startsWith("erase:") ? "Erasing…" : "Erase"}
       </button>
