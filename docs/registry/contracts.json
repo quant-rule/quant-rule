@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.contract-records/v1",
-  "registry_version": "2026-12-31.1",
+  "registry_version": "2027-01-01.1",
   "validation_version": "quantrule.validation/v3",
   "indicators": [
     {
@@ -354,7 +354,7 @@
       ],
       "available_at": "rolling: 96 closed bars with complete volume; session: first bar of a London session; composite: 3 observed sessions; naked POC: first completed session",
       "edge_cases": "Empty, short, zero-range, zero-volume, missing-history, session-boundary, tie, and retention-eviction inputs return null or deterministic values; see row and edge tests.",
-      "source_version": "docs/registry/indicators.json@2026-12-31.1",
+      "source_version": "docs/registry/indicators.json@2027-01-01.1",
       "reconstruction_methodology": "Reconstructed OHLCV measure: each bar's volume is allocated uniformly across every price bin its high-low range intersects; rolling, London-session developing, 3-session composite, and naked prior-session POC scopes are deterministic and causal.",
       "owner": "shared_registry",
       "created_date": "2026-12-17"
@@ -6406,7 +6406,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 185,
       "owner_model": "volume",
-      "trigger": "two consecutive closes beyond the same side (above VAH or below VAL) of each bar's developing session value area within one developing session; available on the second close",
+      "trigger": "two consecutive closes beyond the same side (above VAH or below VAL) of each bar's developing session value area within one developing session; emits once when the streak reaches acceptance_bars (second close by default); re-arms after leaving that side or starting a new session; available on the streak-completion close",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -6418,7 +6418,7 @@
         "volume_profile"
       ],
       "precedence": [],
-      "source_version": "docs/registry/indicators.json@2026-12-30.1",
+      "source_version": "docs/registry/indicators.json@2027-01-01.1",
       "owner": "volume",
       "created_date": "2026-12-29",
       "observation_resolution_split": false
@@ -6472,7 +6472,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 188,
       "owner_model": "structure",
-      "trigger": "after a retracement test, close beyond the tested level in leg direction by reaction_atr*ATR within reaction_bars bars; occurred at the test bar and available at confirmation; one episode per tested leg and ratio; cancelled on leg invalidation or supersession; episodes expire after reaction_bars even when ATR is missing or non-positive; no confirmation without positive ATR",
+      "trigger": "after a retracement test, close beyond the tested level in leg direction by reaction_atr*ATR within reaction_bars bars; occurred at the test bar and available at confirmation; one reaction per retracement test episode; cancelled on leg invalidation or supersession; episodes expire after reaction_bars even when ATR is missing or non-positive; no confirmation without positive ATR",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -6484,7 +6484,7 @@
         "fibonacci"
       ],
       "precedence": [],
-      "source_version": "docs/registry/indicators.json@2026-12-31.1",
+      "source_version": "docs/registry/indicators.json@2027-01-01.1",
       "owner": "structure",
       "created_date": "2026-12-29",
       "observation_resolution_split": true

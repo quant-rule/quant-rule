@@ -11,7 +11,7 @@
 - AI log: `docs/ai-transparency-log/2026-12-28/volume-profile-fibonacci-final-remediation.md`
 - Worktree / branch: `../quant-rule--volume-profile-fibonacci-final-remediation` / `fix/volume-profile-fibonacci-final-remediation`
 - Baseline: `main` at `e3567e48`
-- Pull request: #1852 (open; review pending)
+- Pull request: #1852 (merged; task worktree and branch removed)
 
 ## 1. Intent
 

@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2026-12-31.1",
+  "version": "2027-01-01.1",
   "indicators": [
     {
       "id": "ema",
@@ -529,7 +529,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "4"
+      "implementation_revision": "5"
     },
     {
       "id": "volume_climax",
@@ -7223,7 +7223,7 @@
       "indicator": "volume_profile",
       "role": "signal",
       "claim": "A session value-area breakout accepted by two consecutive closes continues in the breakout direction more often than a matched barrier base.",
-      "formula": "two consecutive closes beyond the same side (above VAH or below VAL) of each bar's developing session value area within one developing session; available on the second close",
+      "formula": "two consecutive closes beyond the same side (above VAH or below VAL) of each bar's developing session value area within one developing session; emits once when the streak reaches acceptance_bars (second close by default); re-arms after leaving that side or starting a new session; available on the streak-completion close",
       "parameters": [
         "model.profile.acceptance_bars"
       ],
@@ -7234,7 +7234,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "level.profile_naked_poc_test",
@@ -7291,7 +7291,7 @@
       "indicator": "fibonacci",
       "role": "signal",
       "claim": "A tested Fibonacci retracement level followed by a close back in the leg direction within the reaction window is followed by continuation in the leg direction more often than a matched barrier base.",
-      "formula": "after a retracement test, close beyond the tested level in leg direction by reaction_atr*ATR within reaction_bars bars; occurred at the test bar and available at confirmation; one episode per tested leg and ratio; cancelled on leg invalidation or supersession; episodes expire after reaction_bars even when ATR is missing or non-positive; no confirmation without positive ATR",
+      "formula": "after a retracement test, close beyond the tested level in leg direction by reaction_atr*ATR within reaction_bars bars; occurred at the test bar and available at confirmation; one reaction per retracement test episode; cancelled on leg invalidation or supersession; episodes expire after reaction_bars even when ATR is missing or non-positive; no confirmation without positive ATR",
       "parameters": [
         "model.fibonacci.reaction_bars",
         "model.fibonacci.reaction_atr",
@@ -7304,7 +7304,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "3"
+      "implementation_revision": "4"
     },
     {
       "id": "level.fib_break",
