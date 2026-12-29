@@ -40,11 +40,15 @@ Examples:
 1. Lowercase only. No whitespace, dots, underscores, or trailing hyphen in the
    line. The line starts with a letter and is 2–40 characters.
 2. The edition is a valid UTC Gregorian date. It is the **freeze date**, assigned
-   by a human; no engine reads the clock for it.
+   by a human; no engine reads the clock for it. A future-dated edition requires
+   a dated human approval recorded in
+   [`docs/registry/model-freeze-exceptions.json`](../registry/model-freeze-exceptions.json);
+   an undeclared future date fails the `model-dates` gate.
 3. An identity is immutable and never reused. A changed premise is a new line. A
    changed rule within the same premise is a new edition date.
 4. One freeze per line per UTC day. A second same-day freeze waits for the next
-   UTC day.
+   UTC day; duplicate same-line same-day freezes are rejected by the
+   `model-dates` checker.
 5. A model and a strategy never share an identity. No identity embeds another
    identity. The run config is the only place they meet.
 6. Run records keep `MODEL-YYYY-MM-DD-NN`, `STRATEGY-YYYY-MM-DD-NN`, and
@@ -119,4 +123,10 @@ a separate model artifact.
 - `docs/registry/model-golden-lock.json` locks the model golden fixture digest
   to the model identity and registry version; the `model-identity` checker
   requires the lock, identity, and registry to move together.
+- `model-dates` rejects future-dated model editions, registry versions, and
+  claim dates unless covered by the dated human approval record, and rejects
+  duplicate same-line same-day freezes; see
+  [`docs/registry/model-freeze-exceptions.json`](../registry/model-freeze-exceptions.json)
+  and the dated decision at
+  [`docs/governance/2026-12-29/future-dated-model-freeze-approval.md`](../governance/2026-12-29/future-dated-model-freeze-approval.md).
 - Registry, validation, verification, and doc-length checkers run in the gate.

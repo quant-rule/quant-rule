@@ -37,8 +37,15 @@ docs/registry/
   model-portfolio.schema.json, computation-identity.schema.json
   indicators.md      generated human-readable table
   model-golden-lock.json  model identity, registry version, and golden fixture digest lock
+  model-freeze-exceptions.json  dated human-approved future-dated freeze exceptions
   history.md         current-vs-history boundary after the 2026-12-12 reset
 ```
+
+`model-freeze-exceptions.json` is the sole allowlist for future-dated model
+editions and registry versions; the `model-dates` gate rejects undeclared
+future dates, future claim dates, future approval dates, and duplicate
+same-line same-day freezes. The decision record is
+[`docs/governance/2026-12-29/future-dated-model-freeze-approval.md`](../governance/2026-12-29/future-dated-model-freeze-approval.md).
 
 `indicators.json` is the source of truth. `indicators.md` is generated from it
 and is never edited by hand. `apps/web/src/lib/labels.generated.ts` and
