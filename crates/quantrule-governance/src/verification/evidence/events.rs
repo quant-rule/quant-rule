@@ -574,6 +574,7 @@ pub fn row_event_tests(ident: &str) -> Option<&'static [&'static str]> {
         "signal.profile_session_va_acceptance" => Some(&[
             "events::extended::tests::profile_fib_extended::profile_session_va_acceptance_row_contract",
             "events::extended::tests::profile_fib_extended::profile_session_va_acceptance_has_no_inside_close_requirement",
+            "events::extended::tests::profile_fib_extended::profile_session_va_acceptance_emits_once_per_streak_and_rearms",
             "events::extended::tests::profile_fib_extended::profile_session_va_acceptance_does_not_span_sessions",
             "event_validation::appending_bars_does_not_change_past_events",
             "event_validation::repeated_model_runs_publish_the_same_events",

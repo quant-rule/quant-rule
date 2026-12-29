@@ -1,6 +1,6 @@
 # Volume Profile and Fibonacci Verification Remediation — Execution Plan
 
-- Status: Approved
+- Status: In Progress
 - Date: 2026-12-29 (UTC)
 - Issue: unassigned (agreed slug `volume-profile-fibonacci-verification-remediation`)
 - Claim type: Behaviour Claim
@@ -64,25 +64,25 @@ Out of scope:
 7. **Phase 6 (verification):** Run focused tests, governance checks, fmt, clippy, workspace tests, full `tools/gate.sh`; update plan verification table.
 8. **Phase 7 (handoff):** Commit locally; push/PR/merge only under approved Git gates.
 
-## 5. Verification table
+## Verification table
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| R-01 | Plan and AI log | Worktree files and git log | `git status --short --branch`, `git log` | Plan/log committed before code | Pending | Pending | Pending | Pending | — |
-| R-02 | Worktree/branch discipline | Dedicated worktree/branch only; main clean | `git worktree list`, `git status --short --branch` | Worktree task branch; main untouched | Pending | Pending | Pending | Pending | — |
-| R-03 | Unused edition/registry | New identity not previously used | `git grep 2027-01-02`, `git grep 2027-01-01.1` | No prior use | Pending | Pending | Pending | Pending | — |
-| R-04 | Session acceptance behavior | One event at streak completion; no repeat after; re-arms after leave/session reset | Focused unit/regression tests | Only second-close event and re-arm event | Pending | Pending | Pending | Pending | — |
-| R-05 | Golden fixture | Event golden regenerated only for code 185 change | Diff review; `cargo test -p quantrule-model --test event_validation` | Only code-185 event changes | Pending | Pending | Pending | Pending | — |
-| R-06 | Fibonacci wording alignment | Registry/contracts/verification/dated contract say one per retracement test episode | `rg` + governance checks | Wording consistent; code unchanged | Pending | Pending | Pending | Pending | — |
-| R-07 | Registry consistency | Registry `2027-01-01.1`, event 185 revision bumped, event 188 clarification aligned; checks pass | `qr-governance check --all` | Governance check ok | Pending | Pending | Pending | Pending | — |
-| R-08 | New edition identity | Current edition `model:price-core@2027-01-02`; lock/digests/pins updated; old edition preserved | Identity/golden checks; targeted tests | Checks pass; old docs/contracts preserved | Pending | Pending | Pending | Pending | — |
-| R-09 | Documentation cleanup | Stale living links/table fixed; prior plan PR status corrected | Diff review + `check --checker links,doc-length,living-docs` | No stale current links | Pending | Pending | Pending | Pending | — |
-| R-10 | Claims immutability | No existing validation claim changed; all new claims pending | `git diff docs/registry/validation.json`; governance | No claim file changes needed or append-only | Pending | Pending | Pending | Pending | — |
-| R-11 | Formatting/lints/tests | fmt, clippy, workspace tests | `cargo fmt --all -- --check`; clippy; `cargo test --workspace` | Clean/pass | Pending | Pending | Pending | Pending | — |
-| R-12 | Full gate | `tools/gate.sh` | `tools/gate.sh` | `gate passed: full` | Pending | Pending | Pending | Pending | — |
-| R-13 | Separate-session validation | Read-only validation record for final edition | Report under `docs/reports/2026-12-29/` | Commands/results/limitations recorded | Pending | Pending | Pending | Pending | — |
-| R-14 | Changelog and AI log | Unreleased entry updated; AI log records actual work | `CHANGELOG.md`, AI log, governance changelog | Present and accurate | Pending | Pending | Pending | Pending | — |
-| R-15 | PR/cleanup | Commit/push/PR/merge/cleanup only after authorization | `git status`, `git worktree list`, PR checks | Gated operations respected | Pending | Pending | Pending | Pending | — |
+| R-01 | Plan and AI log | Worktree files and git log | `git status --short --branch`, `git log` | Plan/log committed before code | Plan and AI log committed in `09c51e61` before implementation | Pass | Sequential AI review (not independent) | 2026-12-29 | — |
+| R-02 | Worktree/branch discipline | Dedicated worktree/branch only; main clean | `git worktree list`, `git status --short --branch` | Worktree task branch; main untouched | Worktree `../quant-rule--volume-profile-fibonacci-verification-remediation`, branch `fix/volume-profile-fibonacci-verification-remediation`; project root remains clean on `main` | Pass | Sequential AI review (not independent) | 2026-12-29 | — |
+| R-03 | Unused edition/registry | New identity not previously used | `git grep 2027-01-02`, `git grep 2027-01-01.1` | No prior use | No prior use before edits | Pass | Sequential AI review (not independent) | 2026-12-29 | — |
+| R-04 | Session acceptance behavior | One event at streak completion; no repeat after; re-arms after leave/session reset | Focused unit/regression tests | Only second-close event and re-arm event | `cargo test -q -p quantrule-model --lib profile_fib_extended`: 41 passed, including `profile_session_va_acceptance_emits_once_per_streak_and_rearms` | Pass | Sequential AI Test Engineer | 2026-12-29 | — |
+| R-05 | Golden fixture | Event golden regenerated only for code 185 change | Diff review; `cargo test -p quantrule-model --test event_validation` | Only code-185 event changes | Golden diff removed 34 repeated code-185 rows (38 → 4 events), no additions or non-185 changes; event validation 4 passed | Pass | Sequential AI Test Engineer | 2026-12-29 | — |
+| R-06 | Fibonacci wording alignment | Registry/contracts/verification/dated contract say one per retracement test episode | `rg` + governance checks | Wording consistent; code unchanged | Registry, contracts trigger, dated contract, and generated event matrix updated; Fibonacci code unchanged | Pass | Sequential AI review (not independent) | 2026-12-29 | — |
+| R-07 | Registry consistency | Registry `2027-01-01.1`, event 185 revision bumped, event 188 clarification aligned; checks pass | `qr-governance check --all` | Governance check ok | `governance check ok`; `volume_profile` revision 5, event 185 revision 3, event 188 revision 4 | Pass | Sequential AI review (not independent) | 2026-12-29 | — |
+| R-08 | New edition identity | Current edition `model:price-core@2027-01-02`; lock/digests/pins updated; old edition preserved | Identity/golden checks; targeted tests | Checks pass; old docs/contracts preserved | Lock `sha256:f027cdd2…`; model-service oracle `sha256:9c3b6a4f…` (67,624 bytes); model-service model/bundle 8 passed; simulation identity 6 passed; app `run_v5_e2e` 3 passed; backtest coupled baseline passed; prior `2027-01-01` edition preserved | Pass | Sequential AI Test Engineer | 2026-12-29 | — |
+| R-09 | Documentation cleanup | Stale living links/table fixed; prior plan PR status corrected | Diff review + `check --checker links,doc-length,living-docs` | No stale current links | `history.md`, `model-change.md`, `decision-layers.md`, engine-artifacts link, prior plan PR status updated; `check --all` passes | Pass | Sequential AI review (not independent) | 2026-12-29 | — |
+| R-10 | Claims immutability | No existing validation claim changed; all new claims pending | `git diff docs/registry/validation.json`; governance | No claim file changes needed or append-only | `docs/registry/validation.json` unchanged; all claims remain pending | Pass | Sequential AI review (not independent) | 2026-12-29 | — |
+| R-11 | Formatting/lints/tests | fmt, clippy, workspace tests | `cargo fmt --all -- --check`; clippy; `cargo test --workspace` | Clean/pass | `cargo fmt --all -- --check` clean; full gate passed clippy, workspace tests, and rustdoc | Pass | Sequential AI Test Engineer | 2026-12-29 | — |
+| R-12 | Full gate | `tools/gate.sh` | `tools/gate.sh` | `gate passed: full` | `gate passed: full with CARGO_TARGET_DIR=.../target/gate`; 382 web tests passed, 0 failed | Pass | Sequential AI Release verifier | 2026-12-29 | — |
+| R-13 | Validation record | Read-only validation record for final edition | Report under `docs/reports/2026-12-29/` | Commands/results/limitations recorded | Sequential same-agent/same-model-family record written at `docs/reports/2026-12-29/volume-profile-fibonacci-verification-revalidation.md`; separate-session validation unavailable in tool environment and limitation disclosed | Pending | Sequential AI Quant Validator (not independent) | 2026-12-29 | Human acceptance or waiver of the independent-validation limitation remains |
+| R-14 | Changelog and AI log | Unreleased entry updated; AI log records actual work | `CHANGELOG.md`, AI log, governance changelog | Present and accurate | Changelog entry added; AI log records implementation, evidence, full gate, and validation limitation | Pass | Sequential AI review (not independent) | 2026-12-29 | — |
+| R-15 | PR/cleanup | Commit/push/PR/merge/cleanup only after authorization | `git status`, `git worktree list`, PR checks | Gated operations respected | Implementation commit and PR preparation pending this step; merge and cleanup require later authorization | Pending | Pending | 2026-12-29 | — |
 
 ## 6. Risks and Recovery
 

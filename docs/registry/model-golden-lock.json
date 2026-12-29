@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.model-golden-lock/v1",
-  "model_id": "model:price-core@2027-01-01",
-  "registry_version": "2026-12-31.1",
-  "golden_sha256": "sha256:057cc20cb40a23b4857da9702983f94d9aba800f5fcce963bf50335d6b7460ff"
+  "model_id": "model:price-core@2027-01-02",
+  "registry_version": "2027-01-01.1",
+  "golden_sha256": "sha256:f027cdd229072bd2c60e6073dbae4f05839a2a5fd3039d44b3f76df3c0977b7b"
 }

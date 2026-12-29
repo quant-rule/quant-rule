@@ -4,7 +4,7 @@
 - Status: Current
 - Scope: adding, changing, or retiring an indicator, event, state, reading, or model family
 - Owner: Quant Developer (implementation), Test Engineer (evidence), Quant Validator (behavior change)
-- Contract: [`docs/model/2026-12-25/price-core.md`](../model/2026-12-25/price-core.md), [`docs/registry/README.md`](../registry/README.md)
+- Contract: [`docs/model/2027-01-02/price-core.md`](../model/2027-01-02/price-core.md), [`docs/registry/README.md`](../registry/README.md)
 - Claim type: model implementation and registry process; no strategy or edge claim.
 
 ## 1. Purpose
@@ -175,7 +175,7 @@ Stop and request human direction when:
 
 - [`model-research.md`](model-research.md)
 - [`strategy-research.md`](strategy-research.md)
-- [`../model/2026-12-25/price-core.md`](../model/2026-12-25/price-core.md)
+- [`../model/2027-01-02/price-core.md`](../model/2027-01-02/price-core.md)
 - [`../architecture/identity-and-naming.md`](../architecture/identity-and-naming.md)
 - [`../registry/README.md`](../registry/README.md)
 - [`../../AGENTS.md`](../../AGENTS.md)

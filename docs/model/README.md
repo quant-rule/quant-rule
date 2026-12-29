@@ -1,8 +1,8 @@
 # Model Index
 
 - Status: Current
-- Model: `model:price-core@2027-01-01`
-- Registry: [`docs/registry/README.md`](../registry/README.md), version `2026-12-31.1`
+- Model: `model:price-core@2027-01-02`
+- Registry: [`docs/registry/README.md`](../registry/README.md), version `2027-01-01.1`
 - Identity contract: [`docs/architecture/identity-and-naming.md`](../architecture/identity-and-naming.md)
 
 This folder holds the analytical model contract and the evidence that the
@@ -11,8 +11,8 @@ event counts; the verification matrices are generated from it.
 
 | Contract | Status | Path |
 |---|---|---|
-| `price-core` model | Current; flat per-timeframe model with momentum, volatility, and risk families plus range-aware volume-profile scopes and multi-leg Fibonacci retracements, extensions, and confluence; the 2027-01-01 edition fixes previous-bar band ATR and missing-ATR reaction/break expiry; no baseline is accepted for this edition; the historical accepted baseline `MODEL-2026-12-25-01` remains for `model:price-core@2026-12-25` | [`2027-01-01/price-core.md`](2027-01-01/price-core.md) |
-| Volume profile and Fibonacci | Current; exact allocation, scopes, structure, lifecycles, events, parameters, session-boundary and leg-scoped event rules, previous-bar ATR band semantics, and edge cases for indicators 12 and 48 | [`2027-01-01/volume-profile-fibonacci.md`](2027-01-01/volume-profile-fibonacci.md) |
+| `price-core` model | Current; flat per-timeframe model with momentum, volatility, and risk families plus range-aware volume-profile scopes and multi-leg Fibonacci retracements, extensions, and confluence; the 2027-01-02 edition makes session value-area acceptance one event per streak and clarifies Fibonacci reaction episode wording; no baseline is accepted for this edition; the historical accepted baseline `MODEL-2026-12-25-01` remains for `model:price-core@2026-12-25` | [`2027-01-02/price-core.md`](2027-01-02/price-core.md) |
+| Volume profile and Fibonacci | Current; exact allocation, scopes, structure, lifecycles, events, parameters, session-boundary and leg-scoped event rules, previous-bar ATR band semantics, and edge cases for indicators 12 and 48 | [`2027-01-02/volume-profile-fibonacci.md`](2027-01-02/volume-profile-fibonacci.md) |
 | Multi-model portfolio contracts | Current for Phase 0/1 and all 16 executable models (15 single-series plus the panel `cross-asset` line); four contract boundaries, candidate 16-line inventory, canonical OHLCV and causal availability requirements | [`2026-12-17/multi-model-contracts.md`](2026-12-17/multi-model-contracts.md) |
 | Claim, evidence, and four-schema contract | Current; indicator/event/claim/evidence separation, dependency-relationship registry, grading rubric, strategy v12 validation | [`2026-12-17/claim-contract.md`](2026-12-17/claim-contract.md) |
 | New OHLCV construct contracts | Current; D3/D4 decisions, canonical renamed constructs, reconstructed VWAP/profile allocation, availability/ambiguity rules | [`2026-12-17/model-constructs.md`](2026-12-17/model-constructs.md) |

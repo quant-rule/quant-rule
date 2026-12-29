@@ -742,6 +742,37 @@ fn profile_session_va_acceptance_has_no_inside_close_requirement() {
 }
 
 #[test]
+fn profile_session_va_acceptance_emits_once_per_streak_and_rearms() {
+    let mut candles = flat_candles(22);
+    for (bar, close) in [
+        (14, 101.0),
+        (15, 102.0),
+        (16, 103.0),
+        (17, 95.0),
+        (18, 101.0),
+        (19, 102.0),
+        (20, 103.0),
+        (21, 95.0),
+    ] {
+        candles[bar] = candle(bar as u64, close, close + 1.0, close - 1.0, close, 10.0);
+    }
+    let events = computing(&candles, |extended| {
+        extended.session_profile_vah =
+            series(22, &(14..=21).map(|bar| (bar, 100.0)).collect::<Vec<_>>());
+        extended.session_profile_val =
+            series(22, &(14..=21).map(|bar| (bar, 90.0)).collect::<Vec<_>>());
+        extended.profile_session_ids =
+            session_ids(22, &(14..=21).map(|bar| (bar, 1)).collect::<Vec<_>>());
+    });
+    let bars: Vec<usize> = events
+        .iter()
+        .filter(|event| event.event_code == codes::SIGNAL_PROFILE_SESSION_VA_ACCEPTANCE)
+        .map(|event| event.available_bar_index)
+        .collect();
+    assert_eq!(bars, vec![15, 19]);
+}
+
+#[test]
 fn profile_session_va_acceptance_does_not_span_sessions() {
     let mut candles = flat_candles(20);
     candles[15] = candle(15, 101.0, 102.0, 100.0, 101.0, 10.0);

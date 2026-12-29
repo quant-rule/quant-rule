@@ -576,6 +576,26 @@ fn profile_acceptance(
     prior_close >= prior_val && prior_close <= prior_vah
 }
 
+fn session_close_beyond(
+    candles: &[Candle],
+    extended: &ExtendedReadings,
+    index: usize,
+    above: bool,
+) -> bool {
+    let level = if above {
+        extended.session_profile_vah.get(index)
+    } else {
+        extended.session_profile_val.get(index)
+    };
+    level.is_some_and(|level| {
+        if above {
+            candles[index].close() > level
+        } else {
+            candles[index].close() < level
+        }
+    })
+}
+
 fn session_profile_acceptance(
     candles: &[Candle],
     extended: &ExtendedReadings,
@@ -602,21 +622,20 @@ fn session_profile_acceptance(
     }
     for offset in 0..bars {
         let index = bar - offset;
-        if extended.profile_session_ids.get(index).copied().flatten() != Some(session) {
+        if extended.profile_session_ids.get(index).copied().flatten() != Some(session)
+            || !session_close_beyond(candles, extended, index, current_above)
+        {
             return false;
         }
-        let same = if current_above {
-            extended
-                .session_profile_vah
-                .get(index)
-                .is_some_and(|level| candles[index].close() > level)
-        } else {
-            extended
-                .session_profile_val
-                .get(index)
-                .is_some_and(|level| candles[index].close() < level)
-        };
-        if !same {
+    }
+    // Acceptance is a transition, not a condition that stays true: emit once
+    // when the streak reaches `bars`, and re-arm only after leaving this side
+    // or starting a new session.
+    if bar >= bars {
+        let prior = bar - bars;
+        if extended.profile_session_ids.get(prior).copied().flatten() == Some(session)
+            && session_close_beyond(candles, extended, prior, current_above)
+        {
             return false;
         }
     }

@@ -1,6 +1,6 @@
 # Volume Profile and Fibonacci Model Change — Execution Plan
 
-- Status: Verified (PR #1848, #1849, #1850, and #1851 merged; task worktrees and branches removed)
+- Status: Verified (PR #1848, #1849, #1850, #1851, and #1852 merged; task worktrees and branches removed)
 - Date: 2026-12-28 (UTC); model edition freeze date `2026-12-30` (UTC)
 - Issue: unassigned (agreed slug `volume-profile-fibonacci`)
 - Claim type: Behaviour Claim

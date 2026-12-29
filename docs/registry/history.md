@@ -1,18 +1,20 @@
 # Current-Architecture History Index
 
-- Date: 2026-12-28 (UTC)
+- Date: 2026-12-29 (UTC)
 - Status: Current boundary after the identity and model-family reset
 - Purpose: record the reset and point to Git history for retired artifacts
 
 ## 1. Current surface
 
-The working product keeps one current model: `model:price-core@2027-01-01`. Its
-registry is version `2026-12-31.1` and the contract is
-[`docs/model/2027-01-01/price-core.md`](../model/2027-01-01/price-core.md).
-Version `2026-12-31.1` fixes previous-bar band ATR evaluation and expires
-Fibonacci reaction/break episodes through missing or non-positive ATR (88
-indicators, 187 active events, 464 claims, 166 parameters);
-`model:price-core@2026-12-31` / registry `2026-12-30.1` corrected Fibonacci
+The working product keeps one current model: `model:price-core@2027-01-02`. Its
+registry is version `2027-01-01.1` and the contract is
+[`docs/model/2027-01-02/price-core.md`](../model/2027-01-02/price-core.md).
+Version `2027-01-01.1` makes `signal.profile_session_va_acceptance` emit once
+per consecutive-close streak and clarifies one reaction per retracement test
+episode (88 indicators, 187 active events, 464 claims, 166 parameters);
+`model:price-core@2027-01-01` / registry `2026-12-31.1` fixes previous-bar band
+ATR evaluation and expires Fibonacci reaction/break episodes through missing or
+non-positive ATR; `model:price-core@2026-12-31` / registry `2026-12-30.1` corrected Fibonacci
 leg-identity event state and session-boundary profile event semantics and added
 indicator claims `CLM-0463`..`CLM-0464`; `model:price-core@2026-12-30` / registry `2026-12-29.2` added
 range-aware volume-profile scopes and multi-leg Fibonacci measurements with 12
@@ -51,7 +53,11 @@ The current surface is:
 | `crates/quantrule-app/**` | Shared application use cases |
 | `crates/quantrule-*/**` | Contracts, runtime, services, governance, shell |
 | `docs/registry/**` | Registry, validation, verification, this boundary |
-| `docs/model/2026-12-29/**` | Current model contract |
+| `docs/model/2027-01-02/**` | Current model contracts |
+| `docs/model/2027-01-01/**` | Historical 2027-01-01 model contract |
+| `docs/model/2026-12-31/**` | Historical 2026-12-31 model contract |
+| `docs/model/2026-12-30/**` | Historical 2026-12-30 model contract |
+| `docs/model/2026-12-29/**` | Historical 2026-12-29 model contract |
 | `docs/model/2026-12-28/**` | Historical 2026-12-28 model contract |
 | `docs/model/2026-12-25/**` | Historical 2026-12-25 model contract |
 | `docs/model/2026-12-24/**` | Historical 2026-12-24 model contract |
