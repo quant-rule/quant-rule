@@ -46,7 +46,9 @@ Rules are evaluated in this order; the first match wins.
 | Path | Mode | Reason |
 |---|---|---|
 | `docs/port-parity/**` | `full` | Feeds the Rust parity test |
-| `docs/registry/indicators.json` | `full` | Compiled into the Rust and browser registries |
+| `docs/registry/indicators.json` | `full` | Compiled into the Rust and browser registries (`BUILD_INPUTS`) |
+| `docs/registry/validation.json` | `full` | Compiled into the Rust validation claim registry (`BUILD_INPUTS`) |
+| `docs/registry/claim-relationships.json` | `full` | Compiled into the Rust claim relationship registry (`BUILD_INPUTS`) |
 | `docs/**` | `docs` | Documentation |
 | Root `*.md` (`README.md`, `AGENTS.md`, `CHANGELOG.md`, …) | `docs` | Documentation |
 | `apps/web/**` | `web` | Browser client |
@@ -93,6 +95,11 @@ tools/gate.sh --explain <range>  # print mode and reasons
 | `web` | `check --all`; Bun check/test/build/e2e |
 | `full` | the workspace gate; Bun `check`, `test`, and `build`; `bun run e2e` stays in the web scope and CI web-e2e job |
 
+Every mode runs `tools/tooling-checks.sh` after its scope checks: `bash -n` over
+the tooling and deploy shell scripts, the project-sync, verify, secret-file, and
+release-contract self-tests, and Compose config validation for base+remote and
+base+accounts.
+
 Full mode requires Bun on `PATH`: it runs `bun install --frozen-lockfile`,
 `bun run check`, `bun test`, and `bun run build`. A host without Bun fails the
 full gate with a clear message instead of silently skipping the browser suite.
@@ -105,7 +112,7 @@ The pull-request workflow runs:
 
 | Job | Runs when | Work |
 |---|---|---|
-| `plan-and-check` | always | classify; `check --all`; project-sync |
+| `plan-and-check` | always | classify; `check --all`; `tools/tooling-checks.sh` (shell self-tests and Compose parse including `compose.accounts.yaml`) |
 | `rust` | `governance` or `full` | scoped or full fmt/clippy/test/doc |
 | `web` | `web` or `full` | Bun check/test/build |
 | `web-e2e` | `web` or `full` | Chromium e2e |
@@ -113,7 +120,8 @@ The pull-request workflow runs:
 | `gate` | always | fail on a failed or wrongly skipped job |
 
 `plan-and-check` combines the old `changes` and `checks` jobs so the governance
-checker compiles once. `main` pushes and releases always classify as `full`.
+checker compiles once; its tooling checks are the same shared script the local
+gate runs. `main` pushes and releases always classify as `full`.
 
 ## 7. Full-gate contract
 

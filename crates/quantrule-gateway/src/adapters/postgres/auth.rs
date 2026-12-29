@@ -198,6 +198,9 @@ impl AuthStore for PgAuthStore {
         let code_hash = code_hash.map(str::to_owned);
         let now = now.to_owned();
         Box::pin(async move {
+            if link_hash.is_some() && code_hash.is_some() {
+                return Ok(None);
+            }
             let mut transaction = pool.begin().await.map_err(store_error)?;
             let limit = attempt_limit_i32(MAX_LOGIN_ATTEMPTS);
             // A link token identifies one row. A short code is looked up under

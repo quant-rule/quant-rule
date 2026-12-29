@@ -186,7 +186,8 @@ impl PgStageStore {
                     "INSERT INTO runs.dataset_reference_releases
                          (profile_id, data_version, reference_id, kind)
                      VALUES ($1, $2, $3, 'stage')
-                     ON CONFLICT (profile_id, data_version, reference_id) DO NOTHING",
+                     ON CONFLICT (profile_id, data_version, reference_id)
+                     DO UPDATE SET released_at = NULL, attempts = 0, last_error = NULL",
                 )
                 .bind(release.profile.as_str())
                 .bind(release.data_version.to_string())

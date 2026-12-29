@@ -133,6 +133,12 @@ fn check_entry(
         return;
     }
     let Some(id) = entry.get("id").and_then(Value::as_str) else {
+        diagnostics.push(Diagnostic::path(
+            "port-parity",
+            registry,
+            root,
+            "registry entry id must be a string",
+        ));
         return;
     };
     if !is_port_id(id) {
@@ -199,21 +205,49 @@ fn check_entry(
             format!("{id}: fixture must be {expected_fixture}, found {fixture}"),
         ));
     }
-    let mut registered = BTreeSet::new();
-    let targets = entry
-        .get("targets")
-        .and_then(Value::as_array)
-        .cloned()
-        .unwrap_or_default();
-    if targets.is_empty() {
+    if let Some(notes) = entry.get("notes")
+        && !notes.is_string()
+    {
         diagnostics.push(Diagnostic::path(
             "port-parity",
             registry,
             root,
-            format!("{id}: targets must be a non-empty array"),
+            format!("{id}: notes must be a string"),
         ));
     }
-    for target in targets.iter().filter_map(Value::as_str) {
+    let mut registered = BTreeSet::new();
+    let targets = match entry.get("targets").and_then(Value::as_array) {
+        Some(values) => {
+            if values.is_empty() {
+                diagnostics.push(Diagnostic::path(
+                    "port-parity",
+                    registry,
+                    root,
+                    format!("{id}: targets must be a non-empty array of strings"),
+                ));
+            }
+            values.as_slice()
+        }
+        None => {
+            diagnostics.push(Diagnostic::path(
+                "port-parity",
+                registry,
+                root,
+                format!("{id}: targets must be an array of strings"),
+            ));
+            &[][..]
+        }
+    };
+    for (index, target_value) in targets.iter().enumerate() {
+        let Some(target) = target_value.as_str() else {
+            diagnostics.push(Diagnostic::path(
+                "port-parity",
+                registry,
+                root,
+                format!("{id}: target {index} must be a string"),
+            ));
+            continue;
+        };
         if !safe_relative(target) {
             diagnostics.push(Diagnostic::path(
                 "port-parity",
@@ -269,38 +303,61 @@ fn check_entry(
             ));
         }
     }
-    let test = entry.get("test").and_then(Value::as_str).unwrap_or("");
-    if !safe_relative(test) || !test.ends_with(".rs") {
-        diagnostics.push(Diagnostic::path(
-            "port-parity",
-            registry,
-            root,
-            format!("{id}: test must be a Rust source file"),
-        ));
-    } else if !(root.join(test)).is_file() {
-        diagnostics.push(Diagnostic::path(
-            "port-parity",
-            registry,
-            root,
-            format!("{id}: test {test} is missing"),
-        ));
-    } else {
-        let text = fs::read_to_string(root.join(test)).unwrap_or_default();
-        if !text.contains(&format!("port-parity test: {id}")) {
+    let test = match entry.get("test") {
+        Some(Value::String(value)) if !value.is_empty() => value.as_str(),
+        Some(Value::String(_)) => {
             diagnostics.push(Diagnostic::path(
                 "port-parity",
                 registry,
                 root,
-                format!("{id}: test needs the marker port-parity test: {id}"),
+                format!("{id}: test must be a non-empty string"),
             ));
+            ""
         }
-        if !text.contains(fixture) {
+        Some(_) => {
             diagnostics.push(Diagnostic::path(
                 "port-parity",
                 registry,
                 root,
-                format!("{id}: test {test} must name {fixture}"),
+                format!("{id}: test must be a string"),
             ));
+            ""
+        }
+        None => "",
+    };
+    if !test.is_empty() {
+        if !safe_relative(test) || !test.ends_with(".rs") {
+            diagnostics.push(Diagnostic::path(
+                "port-parity",
+                registry,
+                root,
+                format!("{id}: test must be a Rust source file"),
+            ));
+        } else if !(root.join(test)).is_file() {
+            diagnostics.push(Diagnostic::path(
+                "port-parity",
+                registry,
+                root,
+                format!("{id}: test {test} is missing"),
+            ));
+        } else {
+            let text = fs::read_to_string(root.join(test)).unwrap_or_default();
+            if !text.contains(&format!("port-parity test: {id}")) {
+                diagnostics.push(Diagnostic::path(
+                    "port-parity",
+                    registry,
+                    root,
+                    format!("{id}: test needs the marker port-parity test: {id}"),
+                ));
+            }
+            if !text.contains(fixture) {
+                diagnostics.push(Diagnostic::path(
+                    "port-parity",
+                    registry,
+                    root,
+                    format!("{id}: test {test} must name {fixture}"),
+                ));
+            }
         }
     }
     check_fixture(root, registry, entry, id, fixture, diagnostics);
@@ -497,6 +554,85 @@ mod tests {
         fs::create_dir_all(&root).expect("tree");
         let diagnostics = check(&root);
         assert_eq!(diagnostics.len(), 1);
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    fn registry_root(tag: &str, entry: Value) -> PathBuf {
+        let root =
+            std::env::temp_dir().join(format!("qr-port-parity-{}-{tag}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/port-parity")).expect("tree");
+        fs::write(
+            root.join(REGISTRY),
+            serde_json::json!({
+                "schema": SCHEMA,
+                "ports": [entry]
+            })
+            .to_string(),
+        )
+        .expect("registry");
+        root
+    }
+
+    fn entry(id: Value, targets: Value) -> Value {
+        serde_json::json!({
+            "id": id,
+            "source": "source.py",
+            "targets": targets,
+            "test": "crates/test.rs",
+            "fixture": "docs/port-parity/PORT-001.golden.json",
+            "status": "active"
+        })
+    }
+
+    #[test]
+    fn a_non_string_id_is_reported() {
+        let root = registry_root(
+            "non-string-id",
+            entry(Value::from(42), Value::from(Vec::<String>::new())),
+        );
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("id must be a string")),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn non_string_targets_are_reported() {
+        for (tag, targets) in [
+            ("only-int", serde_json::json!([123])),
+            ("mixed", serde_json::json!(["crates/demo.rs", 123])),
+            ("not-array", serde_json::json!("crates/demo.rs")),
+        ] {
+            let root = registry_root(tag, entry(Value::from("PORT-001"), targets));
+            let diagnostics = check(&root);
+            assert!(
+                diagnostics.iter().any(|diagnostic| {
+                    diagnostic.message.contains("target") && diagnostic.message.contains("string")
+                }),
+                "{tag}: {diagnostics:?}"
+            );
+            fs::remove_dir_all(&root).expect("cleanup");
+        }
+    }
+
+    #[test]
+    fn an_empty_targets_list_is_reported() {
+        let root = registry_root(
+            "empty-targets",
+            entry(Value::from("PORT-001"), Value::from(Vec::<String>::new())),
+        );
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("non-empty array of strings")),
+            "{diagnostics:?}"
+        );
         fs::remove_dir_all(&root).expect("cleanup");
     }
 }

@@ -461,10 +461,11 @@ impl SimulationStore for MemoryStore {
             let Some(run) = inner.runs.get_mut(&key) else {
                 return Err(not_found());
             };
-            run.check_result = Some(check);
-            if run.status != SimulationStatus::Decided {
-                run.status = SimulationStatus::Checked;
+            if run.status == SimulationStatus::Decided {
+                return Err(RepositoryError::Locked);
             }
+            run.check_result = Some(check);
+            run.status = SimulationStatus::Checked;
             Ok(())
         })
     }

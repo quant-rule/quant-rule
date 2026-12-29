@@ -132,14 +132,17 @@ links the subdirectory, not a transient console line.
 ## 7. Expected values
 
 The report expands every prefix to the full value and records the actual digest
-of the release under test.
+of the release under test. Current-edition v4/v5 expectations are **pending** a
+new full-run report on `model:price-core@2027-01-02` (registry `2027-01-01.1`);
+the v4/v5 values below are the last recorded historical pair and must not be
+used as pass criteria for the current edition.
 
 | Evidence | Expected |
 |---|---|
 | Product | The release under test (the annotated tag and workspace version) |
 | Image digest | The published digest for that annotated tag; a local fallback records the published digest `UNVERIFIED` and its own local image id separately |
-| v4 canonical digest | `sha256:91a7aee3…`, unchanged when the release changes only tooling or docs |
-| v5 canonical digest | `sha256:adfe547a…`, under the same condition |
+| v4 canonical digest | Pending current-edition regeneration; last recorded value for the 2026-12-25 edition is `sha256:91a7aee3…` (`Unverified` for the current edition) |
+| v5 canonical digest | Pending current-edition regeneration; last recorded value for the 2026-12-25 edition is `sha256:adfe547a…` (`Unverified` for the current edition) |
 | `verify-mini` data version | `sha256:83640c89…` |
 | Full versus promoted | The same 29 artifact names and hashes, and the same canonical digest |
 | Composed | `composed: gateway healthy, product <version>, queue isolation verified, quorum/DLQ verified, v4 and v5 run parity verified` |
@@ -151,22 +154,24 @@ of the release under test.
 A value that differs is a finding, not a new expectation. The report names the
 phase, the expected value, the observed value, and the disposition.
 
-Reference update 2026-12-28: the v4/v5 digests above reflect the 2026-12-24
-reference and the 2026-12-25 model edition freeze (`model:price-core@2026-12-25`
-with registry `2026-12-25.1`). The 2026-12-28 edition adds the diagnostic
-`balance_price` reading, and the 2026-12-29 edition adds its derived readings
-and diagnostic test event under registry `2026-12-29.1`; the 2026-12-25 edition
-fixed five model availability/event edge cases without changing the accepted
-magnitude claim definitions; the reference digests are re-recorded when the
-final-run evidence is regenerated. The `verify-mini` data version is unchanged;
-both replica pairs still produce one digest each.
+Reference update 2026-12-29: the last recorded v4/v5 digests were measured on
+tree `af68a511` for the 2026-12-24 reference and 2026-12-25 model edition in
+[`docs/reports/2026-12-28/all-runs-verification.md`](../reports/2026-12-28/all-runs-verification.md).
+Later editions — 2026-12-28 (`balance_price` reading), 2026-12-29 (derived
+readings and diagnostic test event), 2026-12-30 (range-aware volume-profile and
+multi-leg Fibonacci readings/events), 2026-12-31, 2027-01-01, and the current
+2027-01-02 edition under registry `2027-01-01.1` — changed readings, events,
+and the readings header, so those digests cannot match current outputs and are
+`Unverified` until a new full-run report re-records them. The `verify-mini`
+data version is unchanged; both replica pairs still produce one digest each.
 
 Baselines are profile-scoped. The `default` profile carries six seeded model
 baselines: three historical seeds, superseded `MODEL-2026-12-15-01` and
-`MODEL-2026-12-24-01`, and the current accepted `MODEL-2026-12-25-01`; a fresh
-run profile legitimately has none. Record both the active profile's registry
-and the default reference. Do not seed a fresh profile to make its count match
-the default.
+`MODEL-2026-12-24-01`, and `MODEL-2026-12-25-01` (historical for the frozen
+2026-12-25 edition; no baseline is accepted for the current edition);
+a fresh run profile legitimately has none. Record both the active profile's
+registry and the default reference. Do not seed a fresh profile to make its
+count match the default.
 
 ## 8. Verification checklist
 
@@ -203,7 +208,7 @@ without evidence is not a pass.
 | P20 | Coupled | Promoted run | Succeeded with the same canonical digest |
 | P21 | Coupled | Artifact hashes | Every artifact verifies |
 | P22 | Coupled | Large fetch | A named artifact larger than 10 MB downloads and verifies |
-| P23 | Improvement | Registry snapshot | The active profile's registry is recorded; the default profile's six seeded model baselines (three historical, superseded `MODEL-2026-12-15-01` and `MODEL-2026-12-24-01`, and current `MODEL-2026-12-25-01`) are the reference; a fresh profile's 0 is not a failure |
+| P23 | Improvement | Registry snapshot | The active profile's registry is recorded; the default profile's six seeded model baselines (three historical, superseded `MODEL-2026-12-15-01` and `MODEL-2026-12-24-01`, and historical `MODEL-2026-12-25-01`; no baseline is accepted for the current edition) are the reference; a fresh profile's 0 is not a failure |
 | P24 | Improvement | One-cell control | `research validate` passes before create |
 | P25 | End to end | v4 verify | Two configs produce the expected digest |
 | P26 | End to end | v5 verify | Two configs produce the expected digest |

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { actionState, type ActionRecord } from "./actions";
   import { markClassLabel } from "./chart/markClasses";
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import type { ChartMark } from "./chart/types";
   import { sortMarks } from "./simulationReview";
 
@@ -20,6 +22,8 @@
     onDelete?: (mark: ChartMark) => void;
   } = $props();
 
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
   const ordered = $derived(sortMarks(marks));
   const canUnmark = $derived(actionState(record, "unmark") === "enabled");
 
@@ -100,7 +104,7 @@
                 data-action="unmark"
                 data-allowed={canUnmark}
                 onclick={() => onDelete?.(mark)}
-                disabled={deleting === mark.mark_id}
+                disabled={deleting === mark.mark_id || !mutable}
                 aria-label={`Delete mark ${mark.mark_id}`}
               >
                 {deleting === mark.mark_id ? "Deleting…" : "Delete"}

@@ -55,6 +55,10 @@ checkers() {
   cargo run --quiet -p quantrule-governance -- check --all
 }
 
+tooling_checks() {
+  bash "$root/tools/tooling-checks.sh"
+}
+
 # The full gate always runs the browser type check, unit suite, and build, so a
 # local green gate cannot coexist with a red client suite. The end-to-end suite
 # stays in the web scope and the CI web-e2e job because it needs a built preview
@@ -118,5 +122,6 @@ case "$mode" in
     exit 1
     ;;
 esac
+tooling_checks
 
 echo "gate passed: $mode with CARGO_TARGET_DIR=$CARGO_TARGET_DIR"

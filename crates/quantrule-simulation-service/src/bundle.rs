@@ -209,10 +209,10 @@ pub async fn load(
     }
     if bars
         .windows(2)
-        .any(|pair| pair[0].timestamp == pair[1].timestamp && pair[0].bar == pair[1].bar)
+        .any(|pair| pair[0].timestamp >= pair[1].timestamp)
     {
         return Err(BundleError::Malformed(
-            "the bars are not totally ordered".to_owned(),
+            "the bars do not have strictly increasing timestamps".to_owned(),
         ));
     }
 
@@ -408,6 +408,18 @@ mod tests {
     async fn a_duplicate_bar_is_refused() {
         let mut value: serde_json::Value = serde_json::from_slice(&raw()).expect("json");
         value["bars"][1]["bar"] = serde_json::json!(0);
+        let bytes = serde_json::to_vec(&value).expect("encode");
+        let (store, digest) = store(&bytes);
+        assert!(matches!(
+            load(&(store as Arc<dyn ObjectStore>), &digest).await,
+            Err(BundleError::Malformed(_))
+        ));
+    }
+
+    #[tokio::test]
+    async fn equal_bar_timestamps_are_refused() {
+        let mut value: serde_json::Value = serde_json::from_slice(&raw()).expect("json");
+        value["bars"][1]["timestamp"] = value["bars"][0]["timestamp"].clone();
         let bytes = serde_json::to_vec(&value).expect("encode");
         let (store, digest) = store(&bytes);
         assert!(matches!(

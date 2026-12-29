@@ -50,6 +50,34 @@ fn an_absolute_stop_and_reward_target_need_no_atr() {
 }
 
 #[test]
+fn a_price_stop_entry_without_atr_publishes_no_excursion_fields() {
+    for decision_atr in [None, Some(0.0), Some(f64::NAN), Some(f64::INFINITY)] {
+        let mut engine = test_engine();
+        let (first, second) = entry_series();
+        let mut intent = RiskPolicy::default().intent(Side::Long);
+        intent.stop = StopSpec::Price { price: 98.0 };
+        intent.target = TargetSpec::Price { price: 104.0 };
+
+        step(
+            &mut engine,
+            &first,
+            decision_atr,
+            enter_with(0, 0, intent, None),
+        );
+        let batch = step(&mut engine, &second, Some(1.0), OrderIntent::Hold);
+        assert_eq!(batch.fills.len(), 1, "decision ATR {decision_atr:?}");
+        let view = engine.position_view();
+        assert_eq!(
+            view.entry_atr.map(f64::to_bits),
+            decision_atr.map(f64::to_bits)
+        );
+        assert_eq!(view.unrealized_atr, None);
+        assert_eq!(view.mfe_atr, None);
+        assert_eq!(view.mae_atr, None);
+    }
+}
+
+#[test]
 fn an_absolute_target_with_an_atr_stop_uses_the_decision_atr() {
     let mut engine = test_engine();
     let (first, second) = entry_series();

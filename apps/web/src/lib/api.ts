@@ -20,6 +20,20 @@ let activeProfile = DEFAULT_PROFILE;
 let activeToken: string | null = null;
 let unauthorizedHandler: (() => void) | null = null;
 let contractBlock: string | null = null;
+let mutationBlock: string | null = null;
+
+/** The stable code the client reports when a blocked connection refuses a mutation. */
+export const MUTATION_BLOCKED = "connection.blocked";
+
+/**
+ * Gate mutating calls while the connection state does not allow writes.
+ *
+ * The login entry routes stay open so a token or account can be entered while
+ * the data surface is still closed.
+ */
+export function setMutationBlock(reason: string | null): void {
+  mutationBlock = reason;
+}
 
 /** The client contract header every gateway call carries. */
 export const CLIENT_CONTRACT_HEADER = "X-QuantRule-Client-Contract";
@@ -48,6 +62,19 @@ function contractBlocked(path: string): ApiError | null {
     return null;
   }
   return new ApiError(0, CONTRACT_MISMATCH, contractBlock);
+}
+
+const MUTATION_EXEMPT: ReadonlySet<string> = new Set(["/auth/request", "/auth/verify"]);
+
+function mutationBlocked(path: string, method?: string): ApiError | null {
+  if (mutationBlock === null || MUTATION_EXEMPT.has(path)) {
+    return null;
+  }
+  const upper = (method ?? "GET").toUpperCase();
+  if (upper === "GET" || upper === "HEAD" || upper === "OPTIONS") {
+    return null;
+  }
+  return new ApiError(0, MUTATION_BLOCKED, mutationBlock);
 }
 
 /** Register the app-level reaction to a 401, or clear it with null. */
@@ -170,6 +197,10 @@ async function exchange(
   const blocked = contractBlocked(path);
   if (blocked !== null) {
     throw blocked;
+  }
+  const blockedWrite = mutationBlocked(path, init.method);
+  if (blockedWrite !== null) {
+    throw blockedWrite;
   }
   const retryable = retry && retryableMethod(init.method);
   const headers = requestHeaders(init.headers);
@@ -307,6 +338,10 @@ export async function uploadDataset(
   const blocked = contractBlocked(path);
   if (blocked !== null) {
     throw blocked;
+  }
+  const blockedWrite = mutationBlocked(path, "POST");
+  if (blockedWrite !== null) {
+    throw blockedWrite;
   }
   const response = await fetch(`${API_BASE}${path}?${query.toString()}`, {
     method: "POST",

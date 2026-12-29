@@ -171,6 +171,23 @@ test("mail unavailable and invalid-code states stay clear and preserve stable er
   await expect(page.locator('input[type="password"]')).toHaveCount(0);
 });
 
+test("single-user mode hides the dormant sign-out action", async ({ page }) => {
+  let logoutRequests = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/api/v1/auth/logout") {
+      logoutRequests += 1;
+    }
+  });
+  await installFixture(page);
+  await page.goto("/#/profile");
+  await expect(page.getByTestId("profile-hub")).toBeVisible();
+  await expect(page.getByTestId("auth-logout")).toHaveCount(0);
+  await expect(
+    page.getByText("This gateway is single-user; accounts are disabled."),
+  ).toBeVisible();
+  expect(logoutRequests).toBe(0);
+});
+
 test("account hub organizes identity, sessions, agent access, notifications, and research profiles", async ({
   page,
 }) => {

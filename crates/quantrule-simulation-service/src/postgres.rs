@@ -880,11 +880,14 @@ impl SimulationStore for PgSimulationStore {
             let encoded =
                 serde_json::to_string(&check).map_err(|error| invalid(error.to_string()))?;
             let mut transaction = pool.begin().await.map_err(backend)?;
-            let _ = locked_status(&mut transaction, &profile, &sim_id).await?;
+            let status = locked_status(&mut transaction, &profile, &sim_id).await?;
+            if status == SimulationStatus::Decided {
+                transaction.rollback().await.map_err(backend)?;
+                return Err(StoreError::Locked);
+            }
             sqlx::query(
                 "UPDATE simulation.runs
-                 SET check_result = $3::jsonb,
-                     status = CASE WHEN status = 'decided' THEN status ELSE 'checked' END
+                 SET check_result = $3::jsonb, status = 'checked'
                  WHERE profile_id = $1 AND sim_id = $2",
             )
             .bind(profile.as_str())

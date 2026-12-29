@@ -71,7 +71,7 @@ pub enum EraseOutcome {
     NotFound,
     /// The run has not been archived.
     NotArchived,
-    /// The run is checked or decided and is evidence.
+    /// The run is checked or decided and is protected.
     Protected(SimulationStatus),
 }
 
@@ -170,6 +170,9 @@ pub trait SimulationStore: Send + Sync {
     ) -> BoxFuture<Result<Vec<MarkRecord>, StoreError>>;
 
     /// Record the check and advance to `checked`.
+    ///
+    /// A decided run refuses with [`StoreError::Locked`]; the stored check is
+    /// immutable once the decision is recorded.
     fn record_check(
         &self,
         profile: ProfileId,

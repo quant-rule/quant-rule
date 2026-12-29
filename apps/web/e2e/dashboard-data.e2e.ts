@@ -51,6 +51,79 @@ function report() {
   };
 }
 
+test("dashboard clears and drops previous-profile data on scope changes", async ({ page }) => {
+  const defaultRun = "sha256:" + "1".repeat(64);
+  const alphaRun = "sha256:" + "2".repeat(64);
+  let releaseDefault!: () => void;
+  const defaultGate = new Promise<void>((resolve) => {
+    releaseDefault = resolve;
+  });
+  await installFixture(page, {
+    profiles: [
+      { profile_id: "default", name: "Default", datasets: 0, runs: 1, simulations: 0 },
+      { profile_id: "alpha", name: "Alpha", datasets: 0, runs: 1, simulations: 0 },
+    ],
+    routes: async (rawPath, route) => {
+      const path = decodeURIComponent(rawPath);
+      const profile = route.request().headers()["x-quantrule-profile"] ?? "default";
+      const runId = profile === "alpha" ? alphaRun : defaultRun;
+      if (path === "/runs") {
+        await route.fulfill({
+          json: [
+            {
+              run_id: runId,
+              status: "succeeded",
+              config_id: profile === "alpha" ? "cfg_alpha" : "cfg_default",
+              data_version: DIGEST,
+              submitted_at: "2025-01-01T00:00:00Z",
+              elapsed_ms: 1200,
+            },
+          ],
+        });
+        return true;
+      }
+      if (path === `/runs/${runId}/analysis`) {
+        if (profile === "default") {
+          await defaultGate;
+        }
+        await route.fulfill({
+          json: {
+            schema: "quantrule.run-analysis/v1",
+            run_id: runId,
+            status: "succeeded",
+            available: false,
+            note: `${profile} analysis`,
+            source_digest: null,
+            sources: [],
+            period: {},
+            assumptions: {},
+            metrics: [],
+            checks: [],
+            monthly_returns: [],
+            yearly_returns: [],
+            regimes: [],
+          },
+        });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto("/#/dashboard");
+  await expect(page.getByTestId("dashboard-run-picker")).toContainText("cfg_default");
+  await expect(page.getByText("Loading the latest result…")).toBeVisible();
+
+  await page.getByLabel("Active profile").selectOption("alpha");
+  await expect(page.getByTestId("dashboard-unavailable")).toContainText("alpha analysis");
+  await expect(page.getByTestId("dashboard-run-picker")).toContainText("cfg_alpha");
+  await expect(page.getByTestId("dashboard-run-picker")).not.toContainText("cfg_default");
+
+  releaseDefault();
+  await page.waitForTimeout(100);
+  await expect(page.getByTestId("dashboard-unavailable")).toContainText("alpha analysis");
+  await expect(page.getByTestId("dashboard-unavailable")).not.toContainText("default analysis");
+});
+
 test("dashboard renders a published result and a derived analysis", async ({ page, browserName }) => {
   await installFixture(page, {
     routes: async (rawPath, route) => {

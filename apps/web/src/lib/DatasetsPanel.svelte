@@ -2,6 +2,8 @@
   import PanelGuide from "./PanelGuide.svelte";
   import { onMount } from "svelte";
   import { errorText } from "./api";
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import { datasetRecord } from "./datasets";
   import { useRecordRoute } from "./recordRoute.svelte";
   import { byDataVersion } from "./recordOrder";
@@ -21,6 +23,8 @@
   import type { CoverageReport, DatasetRecord, DatasetSummary, QualityReport } from "./types";
 
   const view = $derived(datasets());
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
   const sortedItems = $derived([...view.items].sort(byDataVersion));
   const uploadSpec = requireCommand("dataset.upload");
   let uploadValues = $state<FormValues>({});
@@ -190,7 +194,7 @@
 
   async function submitUpload(payload: FormPayload): Promise<void> {
     const file = payload.positionals["csv-path"];
-    if (!(file instanceof File) || view.uploading) {
+    if (!(file instanceof File) || view.uploading || !mutable) {
       return;
     }
     const rawName = payload.options.name;

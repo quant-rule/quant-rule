@@ -5,6 +5,7 @@
   import { actionState } from "./actions";
   import { optionLimit, optionText } from "./commandFilters";
   import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import { metricLabel } from "./docs";
   import { VIEWS, type FieldSpec, type ViewSpec } from "./generated/contract";
   import OptionsBar from "./OptionsBar.svelte";
@@ -54,6 +55,7 @@
 
   const view = $derived(runs());
   const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
   const listSpec = requireCommand("run.list");
   const ALL_COLUMNS = [
     "run_id",
@@ -364,6 +366,9 @@
   });
 
   async function stop(runId: string): Promise<void> {
+    if (!mutable) {
+      return;
+    }
     cancelling = runId;
     await cancel(runId);
     if (cancelling === runId) {
@@ -460,7 +465,7 @@
     {:else}
       <div class="row bulk" data-testid="run-bulk">
         <span class="muted small">{bulk.selected.size} selected</span>
-        <button type="button" disabled={bulk.bulkBusy || bulk.selected.size === 0} onclick={() => void bulk.archiveSelected()}>
+        <button type="button" disabled={bulk.bulkBusy || bulk.selected.size === 0 || !mutable} onclick={() => void bulk.archiveSelected()}>
           Archive selected
         </button>
         <button type="button" disabled={bulk.bulkBusy || bulk.selected.size !== 2} onclick={() => void bulk.compareSelected()}>

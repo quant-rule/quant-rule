@@ -1,24 +1,30 @@
 {
   "schema": "quantrule.programme/v1",
-  "programme_id": "PROGRAM-2026-11-04-04",
-  "title": "V5 Model Program",
+  "programme_id": "PROGRAM-2026-12-28-01",
+  "title": "Balance-Price Ten-Premise Campaign",
   "status": "closed",
-  "premise": "The v4 event layer has no directional edge at a 20-bar horizon on 5m/15m/1h with a 1 ATR target against a 1 ATR stop, because cost is a large fraction of the expected move. The same directional information may persist at a multi-day horizon, where a 4 ATR target has room to absorb cost.",
-  "economic_rationale": "Commission and slippage are per trade, not per bar; a 4 ATR 1h move is several times the round-trip cost. Slow information diffusion in order flow, positioning, and risk transfer can persist over days.",
+  "premise": "Ten model-tier premises test whether the causal balance_price volume-profile median reading and the derived state/event transforms named in the charter carry forward directional, magnitude, risk, structural, and context information on model_dev.",
+  "economic_rationale": "balance_price is the volume-weighted median of the rolling profile: the price splitting recent traded volume into equal halves. Its displacement, reclaim, migration, stability, stretch, test, and interaction with POC, relative volume, and value-area breakouts describe accepted value, equilibrium pressure, value migration, and adverse path risk distinct from POC, VWAP, and value-area boundaries. Each is a deterministic OHLCV construct with one typed claim; no result is an edge claim.",
   "tier": "model",
-  "frozen": ["data", "strategy", "execution", "portfolio", "analytics"],
+  "frozen": ["data", "strategy", "execution", "portfolio"],
   "partitions": [
     {
       "name": "model_dev",
       "from": "2018-01-01",
       "to": "2020-12-31",
-      "use": "Phase 1 gate and selection"
+      "use": "Exploration and screening"
     },
     {
       "name": "model_validation",
       "from": "2021-01-01",
       "to": "2022-12-31",
-      "use": "One-shot confirmation"
+      "use": "Not opened"
+    },
+    {
+      "name": "model_confirmation",
+      "from": "2023-01-01",
+      "to": "2023-12-31",
+      "use": "Not opened"
     }
   ],
   "budget": {
@@ -29,23 +35,65 @@
   "cells": [
     {
       "cell_id": "CELL-01",
-      "hypothesis": "A 1h trend-continuation trigger predicts a 4 ATR move before a 2 ATR stop.",
-      "family": "type 3 / subtype 6 / source 16, state trend",
+      "hypothesis": "balance_price displacement sign predicts the forward barrier outcome in its sign direction",
+      "family": "indicator direction, BP-01-side",
       "primary": true
     },
     {
       "cell_id": "CELL-02",
-      "hypothesis": "A 1h major-pivot break predicts continuation.",
-      "family": "type 1 / subtype 3 / source 8, state none",
+      "hypothesis": "balance_price close reclaim signals continuation and loss signals negative direction",
+      "family": "indicator direction, BP-02-reclaim",
       "primary": true
     },
     {
       "cell_id": "CELL-03",
-      "hypothesis": "A 1h EMA50 test predicts continuation.",
-      "family": "type 1 / subtype 1 / source 2, state ema_side",
+      "hypothesis": "balance_price migration sign predicts the forward barrier outcome in its sign direction",
+      "family": "indicator direction, BP-03-migration",
+      "primary": true
+    },
+    {
+      "cell_id": "CELL-04",
+      "hypothesis": "higher balance_price stability precedes a wider forward realized range",
+      "family": "indicator magnitude, BP-04-compression",
+      "primary": true
+    },
+    {
+      "cell_id": "CELL-05",
+      "hypothesis": "larger absolute displacement from balance_price ranks forward realized range higher",
+      "family": "indicator magnitude, BP-05-stretch",
+      "primary": true
+    },
+    {
+      "cell_id": "CELL-06",
+      "hypothesis": "larger upper balance_price stretch ranks forward downside excursion higher",
+      "family": "indicator risk, BP-06-downside-risk",
+      "primary": true
+    },
+    {
+      "cell_id": "CELL-07",
+      "hypothesis": "a balance_price test produces a stronger path reaction than matched non-event bars",
+      "family": "event structure, BP-07-test",
+      "primary": true
+    },
+    {
+      "cell_id": "CELL-08",
+      "hypothesis": "POC above balance_price increases the directional effect of a balance_price reclaim",
+      "family": "indicator context, BP-08-poc-skew",
+      "primary": true
+    },
+    {
+      "cell_id": "CELL-09",
+      "hypothesis": "elevated relative volume increases the path reaction of a balance_price test",
+      "family": "indicator context, BP-09-test-volume",
+      "primary": true
+    },
+    {
+      "cell_id": "CELL-10",
+      "hypothesis": "a value-area breakout aligned with the balance_price side has a larger directional effect",
+      "family": "event context, BP-10-va-side",
       "primary": true
     }
   ],
-  "charter": "docs/governance/2026-11-04/v5-program-charter.md",
+  "charter": "docs/governance/2026-12-28/balance-price-ten-premise-campaign.md",
   "adr": "docs/adr/2026-12-02/1415-programme-view.md"
 }

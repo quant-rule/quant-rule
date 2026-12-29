@@ -245,6 +245,18 @@ pub trait ImprovementStore: Send + Sync {
         limit: usize,
     ) -> BoxFuture<Result<Vec<ImprovementRunSummary>, ImprovementStoreError>>;
 
+    /// List records newest first after applying the tier, state, and archive
+    /// filters in the store, so the limit counts matching rows rather than a
+    /// fixed window of unrelated rows.
+    fn list_filtered(
+        &self,
+        profile: ProfileId,
+        tier: Option<ImprovementTier>,
+        state: Option<quantrule_api::ImprovementRunState>,
+        include_archived: bool,
+        limit: usize,
+    ) -> BoxFuture<Result<Vec<ImprovementRunSummary>, ImprovementStoreError>>;
+
     /// Read one record.
     fn get(
         &self,

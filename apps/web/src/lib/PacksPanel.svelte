@@ -3,6 +3,8 @@
   import ActionButton from "./ActionButton.svelte";
   import { onMount } from "svelte";
   import ConfirmDialog from "./ConfirmDialog.svelte";
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import { VIEWS } from "./generated/contract";
   import OptionForm from "./OptionForm.svelte";
   import OptionsBar from "./OptionsBar.svelte";
@@ -48,6 +50,8 @@
     { id: "signals", label: "Signals" },
   ];
   const downloads = new PanelDownloadState();
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
   const packPanel = new PackPanelController(downloads);
   const signalPanel = new SignalPanelController(downloads);
   let tab = $state<Tab>("packs");
@@ -145,7 +149,7 @@
           data-field="pack.json"
           data-value={JSON.stringify(packPanel.selectedPackName)}
           onchange={(event) => packPanel.choosePack(event)}
-          disabled={packPanel.view.acting !== null}
+          disabled={packPanel.view.acting !== null || !mutable}
         />
       </label>
       <div class="row">
@@ -154,7 +158,7 @@
             type="button"
             data-testid="pack-register"
             onclick={() => (packPanel.registerOpen = true)}
-            disabled={packPanel.selectedPackFile === null || packPanel.view.acting !== null}
+            disabled={packPanel.selectedPackFile === null || packPanel.view.acting !== null || !mutable}
           >
             Register pack
           </button>
@@ -327,7 +331,7 @@
         <button
           type="button"
           data-testid="signal-create"
-          disabled={!signalPanel.canCreateSignal}
+          disabled={!signalPanel.canCreateSignal || !mutable}
           onclick={() => void signalPanel.submitSignal()}
         >{signalPanel.view.creating ? "Computing…" : "Create signal"}</button>
       </div>

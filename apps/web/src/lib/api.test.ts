@@ -6,7 +6,9 @@ import {
   currentProfile,
   currentToken,
   DEFAULT_PROFILE,
+  MUTATION_BLOCKED,
   onUnauthorized,
+  setMutationBlock,
   setProfile,
   setToken,
   uploadDataset,
@@ -19,6 +21,7 @@ const TOKEN = "qr_browser_token_0123456789abcdef";
 afterEach(() => {
   globalThis.fetch = original;
   onUnauthorized(null);
+  setMutationBlock(null);
   setProfile(DEFAULT_PROFILE);
   setToken(null);
 });
@@ -137,6 +140,41 @@ describe("call", () => {
     }
     expect(seen[0]?.url).toBe("/api/v1/profiles");
     expect(JSON.stringify(seen[0]?.url)).not.toContain(TOKEN);
+  });
+});
+
+describe("mutation gate", () => {
+  it("refuses mutating calls while blocked and allows reads", async () => {
+    const seen = capture(200, {});
+    setMutationBlock("The gateway is unreachable.");
+    await expect(call("/runs", { method: "POST", body: "{}" })).rejects.toMatchObject({
+      code: MUTATION_BLOCKED,
+      status: 0,
+    });
+    await expect(call("/runs/x", { method: "DELETE" })).rejects.toMatchObject({
+      code: MUTATION_BLOCKED,
+    });
+    await expect(call("/runs/x", { method: "PATCH" })).rejects.toMatchObject({
+      code: MUTATION_BLOCKED,
+    });
+    await expect(uploadDataset(file())).rejects.toMatchObject({
+      code: MUTATION_BLOCKED,
+    });
+    expect(seen).toEqual([]);
+
+    await call("/runs");
+    expect(seen.length).toBe(1);
+    setMutationBlock(null);
+    await call("/runs", { method: "POST", body: "{}" });
+    expect(seen.length).toBe(2);
+  });
+
+  it("keeps the auth entry routes open while blocked", async () => {
+    const seen = capture(202, { requested: true });
+    setMutationBlock("This gateway requires a bearer token.");
+    await call("/auth/request", { method: "POST", body: "{}" });
+    await call("/auth/verify", { method: "POST", body: "{}" });
+    expect(seen.length).toBe(2);
   });
 });
 

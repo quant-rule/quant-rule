@@ -10,7 +10,7 @@
   import { directionName, eventName, eventSubtypeWord, eventType, sourceName } from "./chart/labels";
   import { formatDecimal, formatInteger } from "./format";
   import { labelFor } from "./recordView";
-  import { timeframeCode } from "./StrategyEvidence.svelte";
+  import { timeframeCode } from "./strategyEvidence";
   import type { StageEventRow, StageEventView } from "./types";
 
   const KNOWN_COLUMNS = new Set([

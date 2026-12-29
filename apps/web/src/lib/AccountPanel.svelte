@@ -5,6 +5,8 @@
   import { auth, logout } from "./auth.svelte";
   import CommandPreview from "./CommandPreview.svelte";
   import ConfirmDialog from "./ConfirmDialog.svelte";
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import CopyableId from "./CopyableId.svelte";
   import { requireCommand } from "./screens";
   import { clear as clearProfiles, profiles } from "./profiles.svelte";
@@ -57,8 +59,10 @@
     section?: "identity" | "sessions" | "tokens" | "notifications" | "all";
   } = $props();
   const view = $derived(auth());
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
   const busy = $derived(
-    savingPreference !== null || creatingToken || signingOut || revokeBusy,
+    savingPreference !== null || creatingToken || signingOut || revokeBusy || !mutable,
   );
   const sessionRows = $derived(sessions.filter((session) => session.kind !== "api"));
 
@@ -127,7 +131,7 @@
     name: PreferenceKey,
     enabled: boolean,
   ): Promise<void> {
-    if (account === null || busy) {
+    if (account === null || busy || !mutable) {
       return;
     }
     const at = ++revision;
@@ -162,7 +166,7 @@
 
   async function createToken(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    if (tokenName.trim() === "" || busy) {
+    if (tokenName.trim() === "" || busy || !mutable) {
       return;
     }
     const days =
@@ -199,7 +203,7 @@
   }
 
   function requestRevoke(session: SessionSummary): void {
-    if (busy) {
+    if (busy || !mutable) {
       return;
     }
     revokeError = null;
@@ -208,7 +212,7 @@
 
   async function confirmRevoke(): Promise<void> {
     const target = revokeTarget;
-    if (target === null || revokeBusy) {
+    if (target === null || revokeBusy || !mutable) {
       return;
     }
     const path =
@@ -238,7 +242,7 @@
   }
 
   async function signOut(): Promise<void> {
-    if (busy) {
+    if (busy || accountsDisabled) {
       return;
     }
     signingOut = true;
@@ -297,9 +301,11 @@
     <button onclick={() => void load()} disabled={loading || busy}>
       {loading ? "Reading…" : "Refresh"}
     </button>
-    <button data-testid="auth-logout" onclick={() => void signOut()} disabled={busy}>
-      {signingOut ? "Signing out…" : "Sign out"}
-    </button>
+    {#if !accountsDisabled}
+      <button data-testid="auth-logout" onclick={() => void signOut()} disabled={busy}>
+        {signingOut ? "Signing out…" : "Sign out"}
+      </button>
+    {/if}
   </div>
 
   {#if accountsDisabled}
@@ -620,7 +626,7 @@
   title={revokeTitle}
   message={revokeMessage}
   confirmLabel={revokeTarget?.kind === "api" ? "Revoke token" : "Revoke session"}
-  busy={revokeBusy}
+  busy={revokeBusy || !mutable}
   error={revokeError}
   command={revokeTarget?.kind === "api" ? tokenRevokeSpec : sessionRevokeSpec}
   previewValues={{ session_id: revokeTarget?.session_id ?? "" }}

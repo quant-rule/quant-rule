@@ -461,6 +461,17 @@ impl ImprovementStore for MemoryImprovementStore {
         profile: ProfileId,
         limit: usize,
     ) -> BoxFuture<Result<Vec<ImprovementRunSummary>, ImprovementStoreError>> {
+        self.list_filtered(profile, None, None, true, limit)
+    }
+
+    fn list_filtered(
+        &self,
+        profile: ProfileId,
+        tier: Option<ImprovementTier>,
+        state_filter: Option<ImprovementRunState>,
+        include_archived: bool,
+        limit: usize,
+    ) -> BoxFuture<Result<Vec<ImprovementRunSummary>, ImprovementStoreError>> {
         let inner = Arc::clone(&self.inner);
         Box::pin(async move {
             let state = lock(&inner)?;
@@ -468,6 +479,9 @@ impl ImprovementStore for MemoryImprovementStore {
                 .runs
                 .iter()
                 .filter(|((owner, _), _)| owner == profile.as_str())
+                .filter(|(key, _)| include_archived || !state.archived.contains_key(*key))
+                .filter(|(_, record)| tier.is_none_or(|wanted| wanted == record.manifest.tier))
+                .filter(|(_, record)| state_filter.is_none_or(|wanted| wanted == record.state))
                 .collect();
             rows.sort_by(|(_, left), (_, right)| {
                 right

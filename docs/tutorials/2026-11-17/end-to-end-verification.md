@@ -63,18 +63,19 @@ checks each size and SHA-256, and prints one line:
 canonical digest sha256:<64 lowercase hex characters>
 ```
 
-The current reference digest, updated on 2026-12-24 from the isolated
-single-host audit stack and revalidated on the rebuilt remediation tree
-(image digest `sha256:c67c9a05b74717c8c12e803429f19d2fd128ddd6dc3b7e1ae0c9ddf127b5c1aa`;
-the canonical digest and byte count are unchanged by the
-`model:price-core@2026-12-25` edition freeze), is:
+The current reference digest is **pending** for the current model edition
+(`model:price-core@2027-01-02`, registry `2027-01-01.1`). The last recorded
+reference digest, from the 2026-12-24/2026-12-25 edition on the isolated
+single-host audit stack (image digest
+`sha256:c67c9a05b74717c8c12e803429f19d2fd128ddd6dc3b7e1ae0c9ddf127b5c1aa`), is
+historical and `Unverified` for the current edition:
 
 | Reference | Value |
 |---|---|
 | Primary run id | `sha256:cd485bd3298a4fd4f940eded09da7bf4da524799dbaeb796a109d02cbd3b5722` |
 | Replica run id | `sha256:79b5367da378fa1ad304e3f2980e028c6c29d6428f0fd254b6b0a74c729b60e3` |
-| Canonical digest | `sha256:91a7aee31215ad078040dfc14ff024e23bea0de2136acc66e74c9fa17eff23b6` |
-| Artifacts | 13 canonical artifacts and 3,857,897 bytes per run |
+| Canonical digest | `sha256:91a7aee31215ad078040dfc14ff024e23bea0de2136acc66e74c9fa17eff23b6` (historical; `Unverified` for the current edition) |
+| Artifacts | 13 canonical artifacts and 3,857,897 bytes per run (historical) |
 | Observed product | 2.5.2 |
 
 The earlier 2026-12-12 reference digest `sha256:b2a814…` (3,875,377 bytes)
@@ -94,16 +95,16 @@ The 2026-11-17 reference is historical:
 | Observed product | 1.3.0 |
 
 The two run ids differ because each includes its config hash. The canonical
-digest must match because it covers only `results.json`, `*.csv`, and
-`*.ndjson` and excludes provenance, logs, and timestamps.
+digest must match because it covers `results.json`, `*.csv`, every
+`metrics.json`, and `*.ndjson`, and excludes provenance, logs, and timestamps.
 
-To compare against the current reference:
+To compare against that historical reference (not the current edition):
 
 ```bash
 make verify EXPECTED=sha256:91a7aee31215ad078040dfc14ff024e23bea0de2136acc66e74c9fa17eff23b6
 ```
 
-Expected output:
+Expected output for that historical reference:
 
 ```text
 verified sha256:91a7aee31215ad078040dfc14ff024e23bea0de2136acc66e74c9fa17eff23b6

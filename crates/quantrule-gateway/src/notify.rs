@@ -358,13 +358,17 @@ pub(crate) async fn build_run_message(
     status: &str,
     detail: &RunDetailView,
 ) -> Result<AttachmentPlan, String> {
-    let report: Option<RunReport> = evidence_json(
+    let (report, metrics_note): (Option<RunReport>, Option<&str>) = match evidence_json_optional(
         state,
         profile,
         &format!("/runs/{}/report", encode_path_segment(run_id)),
     )
     .await
-    .ok();
+    {
+        Ok(Some(report)) => (Some(report), None),
+        Ok(None) => (None, Some("the report record was not found")),
+        Err(error) => return Err(format!("the run report is unavailable: {error}")),
+    };
     let public_url = state
         .auth
         .as_ref()
@@ -402,6 +406,7 @@ pub(crate) async fn build_run_message(
                 data_version: &data_version,
                 digest: digest.as_deref(),
                 report: report.as_ref(),
+                metrics_note,
                 attachments,
                 attachment_note,
             })
@@ -470,6 +475,42 @@ pub(crate) async fn evidence_json<T: serde::de::DeserializeOwned>(
         .await
         .map_err(|error| error.to_string())?;
     serde_json::from_slice(&bytes).map_err(|error| error.to_string())
+}
+
+pub(crate) async fn evidence_json_optional<T: serde::de::DeserializeOwned>(
+    state: &AppState,
+    profile: &ProfileId,
+    path: &str,
+) -> Result<Option<T>, String> {
+    let upstream = state
+        .evidence_upstream
+        .as_ref()
+        .ok_or_else(|| "the evidence service is not configured".to_owned())?;
+    let request = Request::builder()
+        .method(Method::GET)
+        .uri(path)
+        .header(PROFILE_HEADER, profile.as_str())
+        .body(Body::empty())
+        .map_err(|error| error.to_string())?;
+    let response = upstream
+        .forward_with_deadline(Service::Evidence, request, Duration::from_secs(30))
+        .await
+        .map_err(|error| error.public_message())?;
+    if response.status() == axum::http::StatusCode::NOT_FOUND {
+        return Ok(None);
+    }
+    if !response.status().is_success() {
+        return Err(format!(
+            "the evidence service answered {}",
+            response.status()
+        ));
+    }
+    let bytes = axum::body::to_bytes(response.into_body(), 8 * 1024 * 1024)
+        .await
+        .map_err(|error| error.to_string())?;
+    serde_json::from_slice(&bytes)
+        .map(Some)
+        .map_err(|error| error.to_string())
 }
 
 #[cfg(test)]

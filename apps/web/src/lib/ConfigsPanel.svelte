@@ -3,6 +3,8 @@
   import { onMount } from "svelte";
   import { call, errorText } from "./api";
   import { canSubmit, findConfig } from "./configs";
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import ConfigDiffPanel from "./ConfigDiffPanel.svelte";
   import ConfigSections from "./ConfigSections.svelte";
   import { configs, load, submit } from "./configs.svelte";
@@ -31,6 +33,8 @@
 
   const view = $derived(configs());
   const data = $derived(datasets());
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
   let dataVersion = $state("");
   let runValues = $state<FormValues>({});
   let submitConfigId = $state("");
@@ -237,6 +241,9 @@
   }
 
   function submitConfig(item: ConfigSummary): void {
+    if (!mutable) {
+      return;
+    }
     void submit(item.config_id, dataVersion, modelArtifact());
   }
 
@@ -367,7 +374,7 @@
           <button
             data-testid="run-submit"
             onclick={() => submitConfig(item)}
-            disabled={!canSubmit(item, dataVersion, view.submitting)}
+            disabled={!canSubmit(item, dataVersion, view.submitting) || !mutable}
             aria-label={`Submit ${item.name}`}
             title={item.valid ? "Submit this config" : (item.message ?? "invalid config")}
           >

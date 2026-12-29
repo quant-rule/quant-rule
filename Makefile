@@ -1,8 +1,8 @@
 # The QuantRule operator interface: one command starts the stack.
 #
-# `make up` is the Linux and macOS path. Windows runs compose.yaml directly with
-# `docker compose up -d --build --wait`; make is optional there. Fedora may use
-# Podman through `make up COMPOSE="podman compose"`.
+# `make up` is the Linux path. Windows runs compose.yaml directly with the
+# four PowerShell steps printed by `make help`; make is optional there. macOS is
+# unsupported. Fedora may use Podman through `make up COMPOSE="podman compose"`.
 #
 # This file forwards to Docker Compose and the repository scripts only. It holds
 # no domain logic, and it is not part of the product runtime.
@@ -25,7 +25,12 @@ ACCOUNTS_COMPOSE = QR_ACCOUNTS_PORT="$(ACCOUNTS_PORT)" QR_SECRETS_DIR="$(abspath
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "; printf "QuantRule make targets\n\n"} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
-	@printf '\nWindows: run wsl bash tools/secrets.sh and wsl bash tools/pki.sh, then docker compose --env-file secrets\\compose.env up -d.\n'
+	@printf '\nWindows (PowerShell; make is optional): run wsl bash -c "tools/secrets.sh && tools/pki.sh", then:\n'
+	@printf '  docker compose --env-file secrets/compose.env build\n'
+	@printf '  docker compose --env-file secrets/compose.env create gateway\n'
+	@printf '  $$env:QR_IMAGE_DIGEST = (docker compose --env-file secrets/compose.env images -q gateway | Select-Object -First 1)\n'
+	@printf '  docker compose --env-file secrets/compose.env up -d --wait\n'
+	@printf 'A direct Compose start must set QR_IMAGE_DIGEST; without it a server refuses run and stage submissions.\n'
 	@printf 'Fedora: make up COMPOSE="podman compose".\n'
 
 stack-check: ## Refuse to start the singleton stack from a linked worktree
@@ -94,12 +99,8 @@ accounts-e2e: ## Run the fixture and real-browser accounts e2e against the accou
 	@cd apps/web && bun run test:e2e:accounts
 	@cd apps/web && QR_E2E_ACCOUNTS=1 QR_ACCOUNTS_PORT="$(ACCOUNTS_PORT)" bunx playwright test --project=chromium e2e/accounts-live.e2e.ts
 
-compose-check: ## Validate the local and remote Compose files with disposable secrets and PKI
-	@tmp="$$(mktemp -d)"; trap 'rm -rf "$$tmp"' EXIT; \
-	./tools/secrets.sh --out "$$tmp/secrets" >/dev/null; \
-	./tools/pki.sh --out "$$tmp/pki" >/dev/null; \
-	QR_SECRETS_DIR="$$tmp/secrets" QR_PKI_DIR="$$tmp/pki" $(COMPOSE) --env-file "$$tmp/secrets/compose.env" -f compose.yaml -f compose.remote.yaml config -q; \
-	echo "compose config ok"
+compose-check: ## Run shell self-tests and validate base, remote, and accounts Compose files
+	COMPOSE="$(COMPOSE)" ./tools/tooling-checks.sh
 
 down: ## Stop the stack, keep volumes
 	$(COMPOSE) down
@@ -181,11 +182,9 @@ token: ## Print a new bearer token
 	./tools/token.sh
 
 backup: ## Dump Postgres and mirror the object store
-	@if [ ! -f tools/backup.sh ]; then echo "backup: tools/backup.sh is not in this tree yet; it lands with DIST-080 (#671)." >&2; exit 1; fi
 	./tools/backup.sh
 
 restore: ## Restore an archive into a clean stack (make restore FILE=<archive>)
-	@if [ ! -f tools/restore.sh ]; then echo "restore: tools/restore.sh is not in this tree yet; it lands with DIST-080 (#671)." >&2; exit 1; fi
 	@if [ -z "$(FILE)" ]; then echo "restore: set FILE to the archive path, for example make restore FILE=backup.tar.gz" >&2; exit 2; fi
 	./tools/restore.sh "$(FILE)"
 

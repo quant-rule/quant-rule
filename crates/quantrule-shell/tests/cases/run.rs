@@ -806,6 +806,25 @@ fn run_annotate_and_annotations_print_the_append_only_history() {
 }
 
 #[test]
+fn run_annotate_keeps_literal_global_flag_values() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&[
+        "run",
+        "annotate",
+        &run_id(),
+        "--note",
+        "--json",
+        "--tags",
+        "--profile",
+    ]);
+    assert_success(&output);
+    let request = fixture.last_request();
+    assert_eq!(request.json()["note"], "--json");
+    assert_eq!(request.json()["tags"], json!(["--profile"]));
+    assert_eq!(request.header("x-quantrule-profile"), Some("default"));
+}
+
+#[test]
 fn run_annotate_requires_a_note_or_tags() {
     let fixture = Fixture::start();
     let output = fixture.run(&["run", "annotate", &run_id()]);

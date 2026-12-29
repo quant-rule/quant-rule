@@ -193,7 +193,7 @@ fn session_zone_label(zone: quantrule_model::sessions::SessionZone) -> &'static 
 /// # Errors
 ///
 /// Returns a message when a declared panel source path escapes the spec
-/// directory.
+/// directory, cannot be inspected, is not a regular file, or cannot be read.
 pub fn panel_provenance(
     spec_path: &Path,
     parsed: &crate::config::spec::v2::ParsedModelSpecV2,
@@ -245,9 +245,16 @@ pub fn panel_provenance(
             } else {
                 let source = parsed.panel_sources.get(name).map_or("", String::as_str);
                 let path = resolve_spec_path(spec_path, source)?;
-                let hash = fs::read(&path)
-                    .map(|bytes| quantrule_api::Digest::sha256(&bytes).to_string())
-                    .unwrap_or_default();
+                let metadata = fs::metadata(&path).map_err(|error| {
+                    format!("the panel source {source} cannot be inspected: {error}")
+                })?;
+                if !metadata.is_file() {
+                    return Err(format!("the panel source {source} is not a regular file"));
+                }
+                let bytes = fs::read(&path).map_err(|error| {
+                    format!("the panel source {source} cannot be read: {error}")
+                })?;
+                let hash = quantrule_api::Digest::sha256(&bytes).to_string();
                 Ok(json!({
                     "instrument": name,
                     "role": "panel",

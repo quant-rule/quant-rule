@@ -24,11 +24,11 @@ direction is one type, not the model's definition. The contract is
 A family is a taxonomy group. The strategy may read any subset of the coupled
 model's published `signal` and `context` events and states. A diagnostic never
 enters a decision. The London opening-range breakout (`signal.opening_range_breakout`,
-133) and fade (`signal.opening_range_fade`, 134) are coupled `signal` events. All
-other cross-asset and session events remain spec-only diagnostics: they are
-computed by a staged spec run and are not part of the coupled batch, so a
-strategy cannot name them. The model publishes numbers; the shell maps numbers to
-words.
+133), fade (`signal.opening_range_fade`, 134), and extension
+(`signal.opening_range_extension`, 178) are coupled `signal` events. All other
+cross-asset and session events remain spec-only diagnostics: they are computed
+by a staged spec run and are not part of the coupled batch, so a strategy cannot
+name them. The model publishes numbers; the shell maps numbers to words.
 
 ## 2. Families
 
@@ -37,7 +37,7 @@ words.
 | Momentum | `momentum`, `rsi` | Momentum readings and signal events |
 | Volatility | `atr`, `context`, `atr_term`, `range_expansion`, `mar`, `keltner`, `volatility_asymmetry` | Volatility context; `mar` is diagnostic |
 | Risk | `downside_risk`, `drawdown_atr` | Market-path risk; context, not account risk |
-| Existing | trend, structure, progression, volume, participation, flow, price action, path, cross-asset, session, calendar | Volume profile and Fibonacci were revised in 2026-12-30 and corrected in 2026-12-31, 2027-01-01, and 2027-01-02; the diagnostic `balance_price` family remains; the London opening-range breakout/fade are coupled signals, other session events are spec-only diagnostics |
+| Existing | trend, structure, progression, volume, participation, flow, price action, path, cross-asset, session, calendar | Volume profile and Fibonacci were revised in 2026-12-30 and corrected in 2026-12-31, 2027-01-01, and 2027-01-02; the diagnostic `balance_price` family remains; the London opening-range breakout/fade/extension are coupled signals, other session events are spec-only diagnostics |
 
 Account risk — position size, exposure, per-trade risk, and the drawdown limit —
 stays in execution and portfolio. It is not a model reading.

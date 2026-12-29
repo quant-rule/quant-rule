@@ -338,30 +338,49 @@ impl RuleContext<'_> {
 }
 
 /// Simulate the five rules from one entry bar close.
-#[must_use]
+///
+/// Returns `Ok(None)` when the configuration is invalid, the bar or positive
+/// ATR is unavailable, or there is no forward horizon to measure.
+///
+/// # Errors
+///
+/// Returns [`ExitError::InvalidPrices`] when the entry close is not a finite
+/// positive price or a rule result is not finite.
 pub fn simulate(
     bundle: &Bundle,
     index: usize,
     side: Side,
     config: &ExitConfig,
-) -> Option<BTreeMap<String, RuleResult>> {
-    config.validate().ok()?;
-    let bar = bundle.bars.get(index)?;
-    let atr = bar.atr?;
-    if !atr.is_finite() || atr <= 0.0 {
-        return None;
+) -> Result<Option<BTreeMap<String, RuleResult>>, ExitError> {
+    if config.validate().is_err() {
+        return Ok(None);
     }
+    let Some(bar) = bundle.bars.get(index) else {
+        return Ok(None);
+    };
     let entry = bar.close;
+    if !entry.is_finite() || entry <= 0.0 {
+        return Err(ExitError::InvalidPrices);
+    }
+    let Some(atr) = bar.atr else {
+        return Ok(None);
+    };
+    if !atr.is_finite() || atr <= 0.0 {
+        return Ok(None);
+    }
     let horizon = config.horizon_bars;
     let target = config.target_atr;
     let stop = config.stop_atr;
     let partial = config.partial_atr;
     let cost = config.cost_bps;
-    let end = index
-        .checked_add(horizon)?
-        .min(bundle.bars.len().checked_sub(1)?);
+    let Some(end) = index
+        .checked_add(horizon)
+        .and_then(|end| bundle.bars.len().checked_sub(1).map(|last| end.min(last)))
+    else {
+        return Ok(None);
+    };
     if end <= index {
-        return None;
+        return Ok(None);
     }
     let mut mfe = 0.0_f64;
     for position in index + 1..=end {
@@ -556,7 +575,15 @@ pub fn simulate(
             Some(realized - cost / 10_000.0),
         ),
     );
-    Some(results)
+    if results.values().any(|result| {
+        !result.return_pct.is_finite()
+            || result
+                .captured
+                .is_some_and(|captured| !captured.is_finite())
+    }) {
+        return Err(ExitError::InvalidPrices);
+    }
+    Ok(Some(results))
 }
 
 /// Aggregate the per-entry results by side and rule.
@@ -615,7 +642,7 @@ pub fn build_with_entries(
     };
     let mut label_rows = Vec::new();
     for entry in &label_entries {
-        if let Some(results) = simulate(bundle, entry.index, entry.side, config) {
+        if let Some(results) = simulate(bundle, entry.index, entry.side, config)? {
             label_rows.push(EntryResult {
                 side: entry.side,
                 results,
@@ -624,7 +651,7 @@ pub fn build_with_entries(
     }
     let mut check_rows = Vec::new();
     for entry in non_overlapping(check_entries, config.horizon_bars) {
-        if let Some(results) = simulate(bundle, entry.index, entry.side, config) {
+        if let Some(results) = simulate(bundle, entry.index, entry.side, config)? {
             check_rows.push(EntryResult {
                 side: entry.side,
                 results,

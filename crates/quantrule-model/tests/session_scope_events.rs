@@ -34,6 +34,35 @@ fn series(days: usize) -> Vec<Candle> {
 }
 
 #[test]
+fn the_price_core_contract_lists_every_coupled_session_signal() {
+    const PRICE_CORE: &str = include_str!("../../../docs/model/2027-01-02/price-core.md");
+    for (name, code) in [
+        ("signal.opening_range_breakout", "133"),
+        ("signal.opening_range_fade", "134"),
+        ("signal.opening_range_extension", "178"),
+    ] {
+        assert!(
+            PRICE_CORE.contains(name) && PRICE_CORE.contains(code),
+            "the price-core contract omits coupled session signal {name} ({code})"
+        );
+    }
+    let coupled = PRICE_CORE
+        .split("are coupled `signal`")
+        .next()
+        .expect("the coupled session statement");
+    for name in [
+        "signal.opening_range_breakout",
+        "signal.opening_range_fade",
+        "signal.opening_range_extension",
+    ] {
+        assert!(
+            coupled.contains(name),
+            "the coupled session statement omits {name}"
+        );
+    }
+}
+
+#[test]
 fn the_scoped_session_model_publishes_the_registered_extension_event() {
     let candles = series(3);
     let input = TimeframeInput {

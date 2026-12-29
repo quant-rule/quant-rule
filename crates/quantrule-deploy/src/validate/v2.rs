@@ -500,15 +500,22 @@ fn validate_endpoints(descriptor: &Descriptor) -> Result<(), Error> {
         &descriptor.endpoints.queue,
         &["amqps://"],
     )?;
-    if !descriptor
-        .endpoints
-        .database
-        .contains("sslmode=verify-full")
-    {
+    let database = parse_postgres_target("endpoints.database", &descriptor.endpoints.database)?;
+    if database.password.is_none() && !database.user.contains("${") {
         return Err(invalid(
             "endpoints.database",
-            "must carry sslmode=verify-full; prefer, require and verify-ca are refused",
+            "userinfo must be user:password",
         ));
+    }
+    require_verify_full("endpoints.database", database.query)?;
+    if let Some(infra) = descriptor.hosts.get(&descriptor.infra_host) {
+        check_host_port(
+            "endpoints.database",
+            database.host,
+            database.port,
+            &infra.address,
+            "5432",
+        )?;
     }
     for (field, value) in [
         ("endpoints.database", &descriptor.endpoints.database),
@@ -626,23 +633,146 @@ fn check_endpoint_targets(
     object_store: &str,
 ) -> Result<(), Error> {
     let infra = &descriptor.hosts[&descriptor.infra_host].address;
-    if !database.contains(&format!("@{infra}:5432/")) {
+    let database = parse_postgres_target("endpoints.database", database)?;
+    if database.user.is_empty()
+        || database.password.is_none_or(|password| password.is_empty())
+        || database.database.is_empty()
+    {
         return Err(invalid(
             "endpoints.database",
-            format!("must target {infra}:5432 on the infrastructure host"),
+            "must carry a user, password, and database",
         ));
     }
-    if !queue.contains(&format!("@{infra}:5671/")) {
+    require_verify_full("endpoints.database", database.query)?;
+    check_host_port(
+        "endpoints.database",
+        database.host,
+        database.port,
+        infra,
+        "5432",
+    )?;
+    let (queue_host, queue_port) = parse_scheme_target("endpoints.queue", queue, "amqps://")?;
+    check_host_port("endpoints.queue", queue_host, queue_port, infra, "5671")?;
+    let (object_host, object_port) =
+        parse_scheme_target("endpoints.object_store", object_store, "https://")?;
+    check_host_port(
+        "endpoints.object_store",
+        object_host,
+        object_port,
+        infra,
+        "9000",
+    )?;
+    Ok(())
+}
+
+struct PostgresTarget<'a> {
+    user: &'a str,
+    password: Option<&'a str>,
+    host: &'a str,
+    port: &'a str,
+    database: &'a str,
+    query: &'a str,
+}
+
+fn parse_postgres_target<'a>(field: &str, value: &'a str) -> Result<PostgresTarget<'a>, Error> {
+    let rest = value
+        .strip_prefix("postgres://")
+        .or_else(|| value.strip_prefix("postgresql://"))
+        .ok_or_else(|| invalid(field, "must be a postgres:// URL"))?;
+    let (authority, path_query) = rest
+        .split_once('/')
+        .ok_or_else(|| invalid(field, "must include a database path"))?;
+    if path_query.contains('/') {
         return Err(invalid(
-            "endpoints.queue",
-            format!("must target {infra}:5671 on the infrastructure host"),
+            field,
+            "must have one database path and no extra slash",
         ));
     }
-    if !object_store.contains(&format!("://{infra}:9000")) {
+    let (userinfo, host_port) = authority
+        .rsplit_once('@')
+        .ok_or_else(|| invalid(field, "must carry userinfo and a host"))?;
+    let (user, password) = userinfo
+        .split_once(':')
+        .map_or((userinfo, None), |(user, password)| (user, Some(password)));
+    let (host, port) = host_port
+        .rsplit_once(':')
+        .ok_or_else(|| invalid(field, "must name a host and port"))?;
+    let (database, query) = path_query.split_once('?').unwrap_or((path_query, ""));
+    if user.is_empty() || host.is_empty() || port.is_empty() || database.is_empty() {
         return Err(invalid(
-            "endpoints.object_store",
-            format!("must target https://{infra}:9000"),
+            field,
+            "must carry a user, host, port, and database",
         ));
+    }
+    Ok(PostgresTarget {
+        user,
+        password,
+        host,
+        port,
+        database,
+        query,
+    })
+}
+
+fn require_verify_full(field: &str, query: &str) -> Result<(), Error> {
+    let modes: Vec<&str> = query
+        .split('&')
+        .filter_map(|pair| {
+            let (key, value) = pair.split_once('=')?;
+            (key == "sslmode").then_some(value)
+        })
+        .collect();
+    match modes.as_slice() {
+        ["verify-full"] => Ok(()),
+        [_] => Err(invalid(
+            field,
+            "must carry sslmode=verify-full; prefer, require and verify-ca are refused",
+        )),
+        [] => Err(invalid(
+            field,
+            "must carry sslmode=verify-full; prefer, require and verify-ca are refused",
+        )),
+        _ => Err(invalid(field, "must carry exactly one sslmode parameter")),
+    }
+}
+
+fn parse_scheme_target<'a>(
+    field: &str,
+    value: &'a str,
+    scheme: &str,
+) -> Result<(&'a str, &'a str), Error> {
+    let rest = value
+        .strip_prefix(scheme)
+        .ok_or_else(|| invalid(field, format!("must start with {scheme}")))?;
+    let authority = rest
+        .split_once('/')
+        .map_or(rest, |(authority, _)| authority);
+    let host_port = authority
+        .rsplit_once('@')
+        .map_or(authority, |(_, host_port)| host_port);
+    let (host, port) = host_port
+        .rsplit_once(':')
+        .ok_or_else(|| invalid(field, "must name a host and port"))?;
+    if host.is_empty() || port.is_empty() {
+        return Err(invalid(field, "must name a host and port"));
+    }
+    Ok((host, port))
+}
+
+fn check_host_port(
+    field: &str,
+    host: &str,
+    port: &str,
+    infra: &str,
+    expected_port: &str,
+) -> Result<(), Error> {
+    if host != infra || port != expected_port {
+        let message = if field == "endpoints.object_store" {
+            format!("must target https://{infra}:{expected_port}")
+        } else {
+            format!("must target {infra}:{expected_port} on the infrastructure host")
+        };
+        return Err(invalid(field, message));
     }
     Ok(())
 }

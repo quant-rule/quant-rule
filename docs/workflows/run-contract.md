@@ -6,8 +6,7 @@
   historical; the v3 store, schema, research commands, and Research screen are
   implemented
 - Scope: model, strategy, and portfolio runs
-- Tooling: Rust evidence service for the current record; `tools/improvement/`
-  (Python) is historical v2 tooling
+- Tooling: Rust evidence service for the current record; historical v2 tooling is recorded in [`tools/improvement/README.md`](../../tools/improvement/README.md)
 
 ## Purpose
 

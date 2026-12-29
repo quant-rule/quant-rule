@@ -82,15 +82,10 @@ pub async fn request_login(
         }
         None => auth.config.registration == Registration::Open,
     };
-    if !allowed {
-        // The response is deliberately indistinguishable from a delivered one.
-        // An unknown or closed-registration address must not consume the shared
-        // global bucket and lock out real users.
-        return Ok((
-            StatusCode::ACCEPTED,
-            Json(LoginResponse { requested: true }),
-        ));
-    }
+    // Admission is uniform for every syntactically valid address: the cooldown
+    // and global throttle consume the same accounting whether the account is
+    // known, inactive, unverified, or absent. Only the mail side effect below
+    // is suppressed for an ineligible address.
     let global_since = shifted(now, -60);
     let since = shifted(now, -(auth.config.login_cooldown.as_secs() as i64));
     match auth
@@ -116,6 +111,12 @@ pub async fn request_login(
                 "too many sign-in requests; try again shortly",
             ));
         }
+    }
+    if !allowed {
+        return Ok((
+            StatusCode::ACCEPTED,
+            Json(LoginResponse { requested: true }),
+        ));
     }
     let user = match existing {
         Some(user) => user,
@@ -230,13 +231,23 @@ pub async fn verify_login(
             "the browser sign-in origin does not match the configured public origin",
         ));
     }
-    let link_hash = request.token.as_deref().map(hash_secret);
+    let link_hash = request
+        .token
+        .as_deref()
+        .filter(|token| !token.trim().is_empty())
+        .map(hash_secret);
     let code_hash = request
         .code
         .as_deref()
         .map(normalize_code)
         .filter(|code| !code.is_empty())
         .map(|code| hash_code(&auth.config.code_pepper, &code));
+    if link_hash.is_some() && code_hash.is_some() {
+        return Err(failure(
+            ErrorCode::AuthInvalid,
+            "provide either the link token or the code, not both",
+        ));
+    }
     if link_hash.is_none() && code_hash.is_none() {
         return Err(failure(
             ErrorCode::AuthInvalid,

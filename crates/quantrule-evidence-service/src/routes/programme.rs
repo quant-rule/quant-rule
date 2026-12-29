@@ -1,7 +1,8 @@
 //! The read-only programme and charter context.
 //!
-//! The record is embedded in the binary; the route adds the profile's research
-//! links. It never parses the Markdown charter, recomputes a metric, or writes.
+//! The record is the embedded current closed programme; the route adds the
+//! profile's research links. It never parses the Markdown charter, recomputes a
+//! metric, or writes.
 
 use std::sync::Arc;
 
@@ -16,7 +17,7 @@ use crate::state::EvidenceState;
 
 const PROGRAMME: &str = include_str!("../../../../contracts/programme.json");
 
-/// Read the current programme and its profile-scoped links.
+/// Read the current closed programme and its profile-scoped links.
 pub(crate) async fn get_programme(
     State(state): State<Arc<EvidenceState>>,
     headers: HeaderMap,

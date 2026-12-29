@@ -6,6 +6,8 @@
   import { tick } from "svelte";
   import { errorText } from "./api";
   import { auth } from "./auth.svelte";
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import EmailPreviewDialog from "./EmailPreviewDialog.svelte";
   import ReportEmailReceipt from "./ReportEmailReceipt.svelte";
   import {
@@ -45,7 +47,10 @@
   let failure = $state<EmailFailure | null>(null);
   let previewButton = $state<HTMLButtonElement | null>(null);
 
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
   const unavailable = $derived(sourceId === null || disabledReason !== null);
+  const sendUnavailable = $derived(unavailable || !mutable);
   const verifiedRecipient = $derived(
     auth().session?.user.email_verified_at ? auth().session?.user.email : null,
   );
@@ -54,7 +59,7 @@
   );
 
   async function send(): Promise<void> {
-    if (sourceId === null) return;
+    if (sourceId === null || !mutable) return;
     const wasPreviewOpen = preview !== null;
     sending = true;
     failure = null;
@@ -140,7 +145,7 @@
     <button
       type="button"
       class="primary"
-      disabled={unavailable || sending}
+      disabled={sendUnavailable || sending}
       title={disabledReason ?? undefined}
       onclick={() => void send()}
     >
@@ -180,7 +185,7 @@
       {/if}
     {:else}
       <strong>Email not accepted.</strong> {failure.message} Nothing was sent.
-      {#if !unavailable}
+      {#if !sendUnavailable}
         <button
           type="button"
           class="secondary"

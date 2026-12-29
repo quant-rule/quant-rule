@@ -42,6 +42,24 @@ test("entering the token connects and sends the header", async ({ page }) => {
   expect(authorization).toContain(`Bearer ${TOKEN}`);
 });
 
+test("entering a valid token reloads and populates profiles", async ({ page }) => {
+  await installFixture(page, {
+    token: TOKEN,
+    profiles: [
+      { profile_id: "default", name: "Default", datasets: 0, runs: 0, simulations: 0 },
+      { profile_id: "alpha", name: "Alpha", datasets: 0, runs: 0, simulations: 0 },
+    ],
+  });
+  await page.goto("/#/connection");
+  await expect(page.getByText("token required", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("profile-use")).toContainText("default (unknown)");
+
+  await enterToken(page, TOKEN);
+  await expect(page.getByText("connected", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("profile-use")).toContainText("Alpha (alpha)");
+  await expect(page.getByTestId("profile-use")).toHaveValue("default");
+});
+
 test("the stored token survives a reload", async ({ page }) => {
   await installFixture(page, { token: TOKEN });
   await page.goto("/#/connection");

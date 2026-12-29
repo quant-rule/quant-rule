@@ -8,6 +8,8 @@
    * it is disabled instead of going silent.
    */
   import { actionLabel, actionState, type ActionRecord } from "./actions";
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
 
   let {
     record,
@@ -29,13 +31,19 @@
   } = $props();
 
   const state = $derived(actionState(record, action));
-  const enabled = $derived(state === "enabled" && !disabled);
+  const link = $derived(connection());
+  const mutationAllowed = $derived(
+    action === "fetch" || action === "compare" || canMutate(link.state),
+  );
+  const enabled = $derived(state === "enabled" && !disabled && mutationAllowed);
   const explanation = $derived(
     enabled
       ? undefined
-      : disabled
-        ? "Another operation is in progress."
-        : (reason ?? "The server does not allow this action for this record."),
+      : !mutationAllowed
+        ? "Writes are disabled while the gateway connection is blocked."
+        : disabled
+          ? "Another operation is in progress."
+          : (reason ?? "The server does not allow this action for this record."),
   );
 </script>
 

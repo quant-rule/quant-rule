@@ -179,19 +179,17 @@ pub(crate) async fn list(
     let state_filter = query.state.as_deref().map(parse_state).transpose()?;
     let limit = query.limit.unwrap_or(50).clamp(1, 200);
     let store = store(&state)?;
-    let rows = if query.include_archived.unwrap_or(false) {
-        store.list_including_archived(profile, 1_000).await
-    } else {
-        store.list(profile, 1_000).await
-    }
-    .map_err(store_failure)?;
-    let rows = rows
-        .into_iter()
-        .filter(|row| tier.is_none_or(|wanted| wanted == row.tier))
-        .filter(|row| state_filter.is_none_or(|wanted| wanted == row.state))
-        .take(limit)
-        .map(summary_view)
-        .collect();
+    let rows = store
+        .list_filtered(
+            profile,
+            tier,
+            state_filter,
+            query.include_archived.unwrap_or(false),
+            limit,
+        )
+        .await
+        .map_err(store_failure)?;
+    let rows = rows.into_iter().map(summary_view).collect();
     Ok(Json(rows))
 }
 

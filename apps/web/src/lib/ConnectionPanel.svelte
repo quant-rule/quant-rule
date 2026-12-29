@@ -4,6 +4,7 @@
   import ConnectionBadge from "./ConnectionBadge.svelte";
   import ConnectionRemedy from "./ConnectionRemedy.svelte";
   import { connection, forgetToken, refresh, useToken } from "./connection.svelte";
+  import { connectionUsable } from "./connection";
   import CopyableId from "./CopyableId.svelte";
   import { CONTRACT_HASH } from "./generated/contract";
   import { jsonValue } from "./recordView";
@@ -16,6 +17,14 @@
 
   let token = $state("");
   let saving = $state(false);
+
+  $effect(() => {
+    // Clear the field as soon as the gateway accepts the connection, not
+    // after the profile-scope reload finishes.
+    if (connectionUsable(view.state)) {
+      token = "";
+    }
+  });
 
   async function save(event: SubmitEvent): Promise<void> {
     event.preventDefault();

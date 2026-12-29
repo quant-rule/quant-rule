@@ -7,6 +7,8 @@
    * diagnostic only; no strategy selector exposes ELPM.
    */
   import { errorText } from "./api";
+  import { connection } from "./connection.svelte";
+  import { connectionUsable } from "./connection";
   import {
     ELPM_DISTRIBUTION_COVERAGE,
     ELPM_SIDES,
@@ -14,6 +16,8 @@
     codeLabel,
   } from "./labels.generated";
   import { fetchElpmReport, type ElpmReportView } from "./models";
+  import { profiles } from "./profiles.svelte";
+  import { scopeRevision } from "./profileScope.svelte";
 
   let dataVersion = $state("");
   let configId = $state("");
@@ -22,8 +26,44 @@
   let report = $state<ElpmReportView | null>(null);
   let error = $state<string | null>(null);
   let loading = $state(false);
+  let seenScope = "";
+  let generation = 0;
+  const link = $derived(connection());
+  const readable = $derived(connectionUsable(link.state));
+
+  // A profile switch or a lost gateway clears the panel and drops any report
+  // read that started under the previous scope.
+  $effect(() => {
+    const profile = profiles().active;
+    const revision = scopeRevision();
+    const state = connection().state;
+    const key = `${profile}:${revision}:${state}`;
+    if (key === seenScope) {
+      return;
+    }
+    seenScope = key;
+    generation += 1;
+    dataVersion = "";
+    configId = "";
+    timeframe = "1h";
+    bar = "";
+    report = null;
+    error = null;
+    loading = false;
+  });
 
   async function load(): Promise<void> {
+    if (!connectionUsable(connection().state)) {
+      return;
+    }
+    const requestedProfile = profiles().active;
+    const requestedRevision = scopeRevision();
+    const at = ++generation;
+    const current = () =>
+      at === generation &&
+      requestedProfile === profiles().active &&
+      requestedRevision === scopeRevision() &&
+      connectionUsable(connection().state);
     const data = dataVersion.trim();
     const config = configId.trim();
     const tf = timeframe.trim();
@@ -43,12 +83,21 @@
     loading = true;
     error = null;
     try {
-      report = await fetchElpmReport(data, config, tf, parsedBar);
+      const next = await fetchElpmReport(data, config, tf, parsedBar);
+      if (!current()) {
+        return;
+      }
+      report = next;
     } catch (failure) {
+      if (!current()) {
+        return;
+      }
       report = null;
       error = errorText(failure);
     } finally {
-      loading = false;
+      if (current()) {
+        loading = false;
+      }
     }
   }
 
@@ -79,7 +128,7 @@
     <input type="text" placeholder="config_id" bind:value={configId} aria-label="Config id" />
     <input type="text" placeholder="timeframe" bind:value={timeframe} aria-label="Timeframe" />
     <input type="text" placeholder="bar (optional)" bind:value={bar} aria-label="Bar index" />
-    <button onclick={() => void load()} disabled={loading}>Read ELPM report</button>
+    <button onclick={() => void load()} disabled={loading || !readable}>Read ELPM report</button>
   </div>
   {#if error}
     <p class="notice error" role="alert">{error}</p>

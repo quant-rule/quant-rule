@@ -654,6 +654,136 @@ fn a_canonical_artifact_round_trips_and_a_non_canonical_one_is_refused() {
 }
 
 #[test]
+fn every_signal_intent_variant_round_trips_canonically() {
+    use quantrule_backtest::intent::{
+        BracketIntent, EntryStyle, StopSpec, TargetSpec, TradeIntent,
+    };
+    use quantrule_backtest::side::Side;
+
+    let pack_id = Digest::sha256(b"pack").to_wire();
+    let model_id = Digest::sha256(b"model").to_wire();
+    let document = json!({
+        "schema": super::artifact::SIGNAL_ARTIFACT_SCHEMA,
+        "strategy_pack_id": pack_id,
+        "model_artifact_id": model_id,
+        "data_version": "data-v1",
+        "timeframe": "5m",
+        "period": {"from": "2024-01-01", "to": "2024-12-31"},
+        "rows": [
+            {
+                "bar_index": 0,
+                "open_time": 0,
+                "available_bar_index": 0,
+                "action": "enter",
+                "side": "long",
+                "intent": {
+                    "kind": "market_next_open",
+                    "stop": {"kind": "atr_multiple", "multiple": 1.5},
+                    "target": {"kind": "reward_to_risk", "multiple": 2.0},
+                    "valid_until": 1,
+                    "max_slippage_bps": 5.0
+                },
+                "reason": "entry",
+                "evidence": []
+            },
+            {
+                "bar_index": 1,
+                "open_time": 300,
+                "available_bar_index": 1,
+                "action": "enter",
+                "side": "long",
+                "intent": {
+                    "kind": "limit",
+                    "price": 101.25,
+                    "valid_for_bars": 3,
+                    "stop": {"kind": "price", "price": 98.0},
+                    "target": {"kind": "price", "price": 105.0},
+                    "valid_until": 4,
+                    "max_slippage_bps": null
+                },
+                "reason": "entry",
+                "evidence": []
+            },
+            {
+                "bar_index": 2,
+                "open_time": 600,
+                "available_bar_index": 2,
+                "action": "bracket",
+                "side": null,
+                "intent": {
+                    "kind": "bracket",
+                    "upper_price": 105.0,
+                    "lower_price": 95.0,
+                    "stop": {"kind": "atr_multiple", "multiple": 1.0},
+                    "target": {"kind": "reward_to_risk", "multiple": 2.0},
+                    "valid_for_bars": 2,
+                    "max_slippage_bps": 5.0
+                },
+                "reason": "bracket_entry",
+                "evidence": []
+            },
+            {
+                "bar_index": 3,
+                "open_time": 900,
+                "available_bar_index": 3,
+                "action": "exit",
+                "side": "long",
+                "intent": {"kind": "exit"},
+                "reason": "take_profit",
+                "evidence": []
+            }
+        ]
+    });
+    let text = serde_json::to_string(&document).expect("the document is JSON");
+    let artifact = SignalArtifact::parse_json(&text, "signal.json").expect("the document parses");
+    let stored = SignalArtifact::from_stored_bytes(artifact.canonical_bytes(), "signal.json")
+        .expect("the canonical bytes round trip");
+    assert_eq!(stored, artifact);
+    assert_eq!(stored.canonical_bytes(), artifact.canonical_bytes());
+
+    assert_eq!(
+        stored.rows()[0].intent,
+        Some(SignalIntent::Trade(TradeIntent {
+            side: Side::Long,
+            entry: EntryStyle::MarketNextOpen,
+            stop: StopSpec::AtrMultiple { multiple: 1.5 },
+            target: TargetSpec::RewardToRisk { multiple: 2.0 },
+            valid_until: Some(1),
+            max_slippage_bps: Some(5.0),
+        }))
+    );
+    assert_eq!(
+        stored.rows()[1].intent,
+        Some(SignalIntent::Trade(TradeIntent {
+            side: Side::Long,
+            entry: EntryStyle::Limit {
+                price: 101.25,
+                valid_for_bars: 3,
+            },
+            stop: StopSpec::Price { price: 98.0 },
+            target: TargetSpec::Price { price: 105.0 },
+            valid_until: Some(4),
+            max_slippage_bps: None,
+        }))
+    );
+    assert_eq!(
+        stored.rows()[2].intent,
+        Some(SignalIntent::Bracket(BracketIntent {
+            upper_price: 105.0,
+            lower_price: 95.0,
+            stop: StopSpec::AtrMultiple { multiple: 1.0 },
+            target: TargetSpec::RewardToRisk { multiple: 2.0 },
+            valid_for_bars: 2,
+            max_slippage_bps: Some(5.0),
+        }))
+    );
+    assert_eq!(stored.rows()[3].intent, Some(SignalIntent::Exit));
+    let canonical = std::str::from_utf8(stored.canonical_bytes()).expect("UTF-8");
+    assert!(canonical.contains("\"price\":101.25"), "{canonical}");
+    assert!(canonical.contains("\"valid_for_bars\":3"), "{canonical}");
+}
+
+#[test]
 fn the_closed_parser_refuses_a_fill_or_a_quantity_field() {
     let artifact = compute_artifact(
         &bundle(rising_bars(), vec![entry_event()]),

@@ -429,21 +429,137 @@ impl TimeframeModel {
         ))
     }
 
+    /// Whether `column` has a single-series projection on this timeframe model.
+    ///
+    /// Every measurement column advertised by the validation registry either
+    /// resolves through [`Self::reading_column`] or is an explicit panel-only
+    /// measurement (`breadth`, `cross_asset_spread`, `dispersion`,
+    /// `leadership_rotation`, `relative_strength_slope`). Callers that project
+    /// typed claims must reject unsupported columns rather than treating a
+    /// missing projection as a missing value.
+    #[must_use]
+    pub fn supports_reading_column(column: &str) -> bool {
+        matches!(
+            column,
+            "adverse_close_streak"
+                | "anchored_vwap"
+                | "atr"
+                | "bar_overlap_ratio"
+                | "bollinger_bandwidth"
+                | "calendar_seasonality_baseline"
+                | "cci"
+                | "chaikin_oscillator"
+                | "chaikin_volatility"
+                | "chart_pattern_code"
+                | "choppiness_index"
+                | "close_location_volume_pressure"
+                | "confirmed_pivot_rejection"
+                | "context_code"
+                | "downside_risk"
+                | "drawdown_atr"
+                | "ema_stack"
+                | "equal_highs_lows_flag"
+                | "extended_atr_ratio"
+                | "fib_direction"
+                | "force_index"
+                | "high_activity_limited_progress_flag"
+                | "historical_extreme_range_ratio"
+                | "ichimoku_kijun"
+                | "measured_move_target"
+                | "momentum_atr"
+                | "opening_range_extension"
+                | "price_impact_proxy"
+                | "progress"
+                | "progression_stage_code"
+                | "pullback_depth"
+                | "range_compression_ratio"
+                | "range_expansion"
+                | "risk_regime"
+                | "run_length"
+                | "rvol_fast"
+                | "rvol_time_of_day"
+                | "session_opening_gap"
+                | "session_overlap"
+                | "stochastic_k"
+                | "supertrend"
+                | "time_of_day_baseline"
+                | "tsi"
+                | "volatility_asymmetry"
+                | "volume_per_range"
+        )
+    }
+
     /// One published reading column at `bar`, for typed strategy projection.
     ///
     /// This is read-only access to an already published value; it computes
-    /// nothing and is not a new model output.
+    /// nothing and is not a new model output. Check [`Self::supports_reading_column`]
+    /// before projecting a claim column, because an unsupported column and a
+    /// missing measurement both return `None`.
     #[must_use]
     pub fn reading_column(&self, column: &str, bar: usize) -> Option<f64> {
         match column {
+            "adverse_close_streak" => self.extended.adverse_close_streak.get(bar),
+            "anchored_vwap" => self.extended.anchored_vwap.get(bar),
             "atr" => self.readings.atr14.get(bar),
+            "bar_overlap_ratio" => self.extended.bar_overlap_ratio.get(bar),
+            "bollinger_bandwidth" => self.extended.bollinger_bandwidth.get(bar),
+            "calendar_seasonality_baseline" => self.session.calendar_seasonality_baseline.get(bar),
+            "cci" => self.extended.cci.get(bar),
+            "chaikin_oscillator" => self.extended.chaikin_oscillator.get(bar),
+            "chaikin_volatility" => self.extended.chaikin_volatility.get(bar),
+            "chart_pattern_code" => self.extended.chart_pattern_code.get(bar),
+            "choppiness_index" => self.extended.choppiness_index.get(bar),
+            "close_location_volume_pressure" => {
+                self.extended.close_location_volume_pressure.get(bar)
+            }
+            "confirmed_pivot_rejection" => self.extended.confirmed_pivot_rejection.get(bar),
+            "context_code" => self
+                .context
+                .get(bar)
+                .and_then(|bar| bar.context_code)
+                .map(f64::from),
             "downside_risk" => self.extended.downside_risk.get(bar),
             "drawdown_atr" => self.extended.drawdown_atr.get(bar),
+            "ema_stack" => self
+                .states_at(bar)
+                .and_then(|states| states.ema_stack)
+                .map(f64::from),
+            "equal_highs_lows_flag" => self.extended.equal_highs_lows_flag.get(bar),
             "extended_atr_ratio" => self.extended.atr_ratio.get(bar),
+            "fib_direction" => self.extended.fib_direction.get(bar),
+            "force_index" => self.extended.force_index.get(bar),
+            "high_activity_limited_progress_flag" => {
+                self.extended.high_activity_limited_progress_flag.get(bar)
+            }
+            "historical_extreme_range_ratio" => {
+                self.extended.historical_extreme_range_ratio.get(bar)
+            }
+            "ichimoku_kijun" => self.extended.ichimoku_kijun.get(bar),
+            "measured_move_target" => self.extended.measured_move_target.get(bar),
             "momentum_atr" => self.extended.momentum_atr.get(bar),
+            "opening_range_extension" => self.session.opening_range_extension.get(bar),
+            "price_impact_proxy" => self.extended.price_impact_proxy.get(bar),
+            "progress" => self.progression.get(bar).and_then(|bar| bar.progress),
+            "progression_stage_code" => self
+                .progression
+                .get(bar)
+                .and_then(|bar| bar.stage_code)
+                .map(f64::from),
+            "pullback_depth" => self.extended.pullback_depth.get(bar),
+            "range_compression_ratio" => self.extended.range_compression_ratio.get(bar),
             "range_expansion" => self.extended.range_expansion.get(bar),
+            "risk_regime" => self.extended.risk_regime.get(bar),
+            "run_length" => self.extended.run_length.get(bar),
             "rvol_fast" => self.extended.rvol_fast.get(bar),
+            "rvol_time_of_day" => self.extended.rvol_time_of_day.get(bar),
+            "session_opening_gap" => self.session.session_opening_gap.get(bar),
+            "session_overlap" => self.session.session_overlap.get(bar),
+            "stochastic_k" => self.extended.stochastic_k.get(bar),
+            "supertrend" => self.extended.supertrend.get(bar),
+            "time_of_day_baseline" => self.session.time_of_day_baseline.get(bar),
+            "tsi" => self.extended.tsi.get(bar),
             "volatility_asymmetry" => self.extended.volatility_asymmetry.get(bar),
+            "volume_per_range" => self.extended.volume_per_range.get(bar),
             _ => None,
         }
     }

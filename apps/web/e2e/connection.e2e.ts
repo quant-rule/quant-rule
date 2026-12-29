@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { CONTRACT_HASH } from "../src/lib/generated/contract";
-import { API, DIGEST, installFixture } from "./fixtures";
+import { API, DIGEST, installFixture, type Fixture } from "./fixtures";
 
 test("shows the gateway identity when connected", async ({ page }) => {
   await installFixture(page);
@@ -112,6 +112,25 @@ test("shows unreachable when the gateway does not answer", async ({ page }) => {
   await expect(page.getByText("unreachable", { exact: true })).toBeVisible();
   await expect(page.locator(".notice.error")).toBeVisible();
   await expect(page.getByText("connected", { exact: true })).toHaveCount(0);
+});
+
+test("recovering from unreachable reloads the profile list", async ({ page }) => {
+  const fixture: Fixture = {
+    unreachable: true,
+    profiles: [
+      { profile_id: "default", name: "Default", datasets: 0, runs: 0, simulations: 0 },
+      { profile_id: "alpha", name: "Alpha", datasets: 0, runs: 0, simulations: 0 },
+    ],
+  };
+  await installFixture(page, fixture);
+  await page.goto("/#/connection");
+  await expect(page.getByText("unreachable", { exact: true })).toBeVisible();
+
+  fixture.unreachable = false;
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect(page.getByText("connected", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("profile-use")).toContainText("Alpha (alpha)");
+  await expect(page.getByTestId("profile-use")).toHaveValue("default");
 });
 
 test("shows the reconnect banner across the bounded retry budget", async ({ page }) => {

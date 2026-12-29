@@ -7,6 +7,8 @@
    * word. It never prints a bare boolean as the verdict.
    */
   import { actionState } from "./actions";
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import { formatPercent } from "./format";
   import { VIEWS } from "./generated/contract";
   import RecordDetail from "./RecordDetail.svelte";
@@ -18,7 +20,11 @@
   let { simId }: { simId: string } = $props();
 
   const view = $derived(simulationRun());
-  const canCheck = $derived(actionState(view.run, "check") === "enabled");
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
+  const canCheck = $derived(
+    actionState(view.run, "check") === "enabled" && mutable,
+  );
 
   interface VerdictMeaning {
     verdict: SimulationVerdict;

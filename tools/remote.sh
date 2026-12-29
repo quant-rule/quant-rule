@@ -88,10 +88,14 @@ compose() {
 
 "$script_dir/secrets.sh" --out "$secrets_dir" >/dev/null
 "$script_dir/pki.sh" --out "$pki_dir" >/dev/null
-set -a
-# shellcheck disable=SC1090
-. "$secrets_dir/compose.env"
-set +a
+# shellcheck source=env_file.sh
+. "$script_dir/env_file.sh"
+QR_POSTGRES_PASSWORD="$(qr_env_get "$secrets_dir/compose.env" QR_POSTGRES_PASSWORD)" \
+  || die "cannot read QR_POSTGRES_PASSWORD from $secrets_dir/compose.env"
+QR_RABBITMQ_PASSWORD="$(qr_env_get "$secrets_dir/compose.env" QR_RABBITMQ_PASSWORD)" \
+  || die "cannot read QR_RABBITMQ_PASSWORD from $secrets_dir/compose.env"
+QR_OBJECT_STORE_PASSWORD="$(qr_env_get "$secrets_dir/compose.env" QR_OBJECT_STORE_PASSWORD)" \
+  || die "cannot read QR_OBJECT_STORE_PASSWORD from $secrets_dir/compose.env"
 
 # The local stack may use the documented loopback defaults; a remotely exposed
 # stack may not. Refuse the known default before any container starts.

@@ -88,6 +88,58 @@ test("archives and erases a run with typed confirmation", async ({ page }) => {
   await expect(page.getByText("No run records.")).toBeVisible();
 });
 
+test("a later 401 clears history rows and their actions", async ({ page }) => {
+  let unauthorized = false;
+  await installFixture(page, {
+    profiles: [
+      { profile_id: "default", name: "Default", datasets: 0, runs: 1, simulations: 0 },
+      { profile_id: "alpha", name: "Alpha", datasets: 0, runs: 1, simulations: 0 },
+    ],
+    routes: async (path: string, route: Route) => {
+      if (decodeURIComponent(path) !== "/runs") {
+        return false;
+      }
+      if (unauthorized) {
+        await route.fulfill({
+          status: 401,
+          json: {
+            v: "quantrule.api/v1",
+            error: {
+              code: "auth.unauthorized",
+              message: "a bearer token is required",
+            },
+          },
+        });
+        return true;
+      }
+      await route.fulfill({
+        json: [
+          {
+            run_id: RUN,
+            status: "failed",
+            config_id: "cfg_abc",
+            data_version: DATA,
+            submitted_at: "2026-11-20T00:00:00Z",
+            elapsed_ms: null,
+            archived_at: null,
+            allowed_actions: ["archive"],
+          },
+        ],
+      });
+      return true;
+    },
+  });
+  await page.goto("/");
+  await openScreen(page, "History");
+  await expect(page.getByTestId("history-table")).toContainText("sha256:bbbb");
+
+  unauthorized = true;
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect(page.getByTestId("history-table")).toHaveCount(0);
+  await expect(page.getByTestId("history-archive")).toHaveCount(0);
+  await expect(page.getByText("No run records.")).toBeVisible();
+});
+
 test("previews archive and erase without calling the server", async ({ page }) => {
   const mutations: string[] = [];
   await installFixture(page, {

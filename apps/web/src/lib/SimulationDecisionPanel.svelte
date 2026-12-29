@@ -1,5 +1,7 @@
 <script lang="ts">
   import { actionState } from "./actions";
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import { VIEWS } from "./generated/contract";
   import ActionButton from "./ActionButton.svelte";
   import ConfirmDialog from "./ConfirmDialog.svelte";
@@ -13,9 +15,13 @@
   let { simId }: { simId: string } = $props();
 
   const view = $derived(simulationRun());
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
   const decideSpec = requireCommand("simulation.decide");
   const decision = $derived(view.run?.decision ?? null);
-  const canDecide = $derived(actionState(view.run, "decide") === "enabled");
+  const canDecide = $derived(
+    actionState(view.run, "decide") === "enabled" && mutable,
+  );
   const locked = $derived(view.run?.status === "decided" || decision !== null);
 
   interface Outcome {
@@ -59,6 +65,9 @@
   }
 
   async function record(): Promise<void> {
+    if (!mutable) {
+      return;
+    }
     const note = String(noteValues.note ?? "");
     if (await submitDecision(simId, decisionKind, note)) {
       noteValues = { note: "" };

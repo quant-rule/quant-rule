@@ -1,6 +1,8 @@
 <script lang="ts">
   import { errorText } from "./api";
   import CommandPreview from "./CommandPreview.svelte";
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import { requireCommand } from "./screens";
   import {
     annotateRun,
@@ -13,6 +15,8 @@
   let { runId }: { runId: string } = $props();
 
   const annotateSpec = requireCommand("run.annotate");
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
 
   let history = $state<RunAnnotations | null>(null);
   let note = $state("");
@@ -25,7 +29,9 @@
 
   const latest = $derived(history?.versions[0] ?? null);
   const canSave = $derived(
-    !saving && (note.trim() !== "" || tagsFromInput(tags).length > 0),
+    !saving &&
+      mutable &&
+      (note.trim() !== "" || tagsFromInput(tags).length > 0),
   );
 
   $effect(() => {
@@ -58,7 +64,7 @@
   });
 
   async function save(): Promise<void> {
-    if (!canSave) {
+    if (!canSave || !mutable) {
       return;
     }
     saving = true;

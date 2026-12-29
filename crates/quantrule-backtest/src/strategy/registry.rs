@@ -160,9 +160,17 @@ pub fn measurement_columns() -> &'static [&'static str] {
     MEASUREMENT_COLUMNS
 }
 
-/// The index of one projected measurement column, when it exists.
+/// The index of one projected measurement column when the single-series model
+/// can publish it.
+///
+/// A registry-advertised panel-only column has no projection on the
+/// single-series timeframe model, so it is rejected here rather than silently
+/// projected as a missing value.
 #[must_use]
 pub fn measurement_column_index(name: &str) -> Option<usize> {
+    if !quantrule_model::timeframe::TimeframeModel::supports_reading_column(name) {
+        return None;
+    }
     MEASUREMENT_COLUMNS
         .binary_search_by_key(&name, |column| *column)
         .ok()
@@ -378,6 +386,173 @@ mod tests {
         assert_eq!(codes, vec![106, 107, 108, 109]);
         for identity in found {
             assert_eq!(identity.role, EventRole::Context);
+        }
+    }
+
+    const PANEL_ONLY_COLUMNS: [&str; 5] = [
+        "breadth",
+        "cross_asset_spread",
+        "dispersion",
+        "leadership_rotation",
+        "relative_strength_slope",
+    ];
+
+    fn projection_candles() -> Vec<quantrule_data::Candle> {
+        let start = 1_704_067_200_i64;
+        (0..160_usize)
+            .map(|index| {
+                let base = 100.0 + ((index * 37) % 17) as f64 * 0.13 + index as f64 * 0.01;
+                let open = base;
+                let close = base + if index % 2 == 0 { 0.4 } else { -0.3 };
+                let high = open.max(close) + 0.5 + (index % 5) as f64 * 0.05;
+                let low = open.min(close) - 0.5 - (index % 3) as f64 * 0.04;
+                quantrule_data::Candle::new(
+                    index as u64,
+                    start + index as i64 * 3_600,
+                    open,
+                    high,
+                    low,
+                    close,
+                    Some(10.0 + (index % 7) as f64),
+                )
+                .expect("the projection candle is valid")
+            })
+            .collect()
+    }
+
+    fn expected_reading(
+        model: &quantrule_model::timeframe::TimeframeModel,
+        column: &str,
+        bar: usize,
+    ) -> Option<f64> {
+        let extended = model.extended();
+        let session = model.session_readings();
+        match column {
+            "adverse_close_streak" => extended.adverse_close_streak.get(bar),
+            "anchored_vwap" => extended.anchored_vwap.get(bar),
+            "atr" => model.readings().atr14.get(bar),
+            "bar_overlap_ratio" => extended.bar_overlap_ratio.get(bar),
+            "bollinger_bandwidth" => extended.bollinger_bandwidth.get(bar),
+            "calendar_seasonality_baseline" => session.calendar_seasonality_baseline.get(bar),
+            "cci" => extended.cci.get(bar),
+            "chaikin_oscillator" => extended.chaikin_oscillator.get(bar),
+            "chaikin_volatility" => extended.chaikin_volatility.get(bar),
+            "chart_pattern_code" => extended.chart_pattern_code.get(bar),
+            "choppiness_index" => extended.choppiness_index.get(bar),
+            "close_location_volume_pressure" => extended.close_location_volume_pressure.get(bar),
+            "confirmed_pivot_rejection" => extended.confirmed_pivot_rejection.get(bar),
+            "context_code" => model
+                .context()
+                .get(bar)
+                .and_then(|context| context.context_code)
+                .map(f64::from),
+            "downside_risk" => extended.downside_risk.get(bar),
+            "drawdown_atr" => extended.drawdown_atr.get(bar),
+            "ema_stack" => model
+                .states_at(bar)
+                .and_then(|states| states.ema_stack)
+                .map(f64::from),
+            "equal_highs_lows_flag" => extended.equal_highs_lows_flag.get(bar),
+            "extended_atr_ratio" => extended.atr_ratio.get(bar),
+            "fib_direction" => extended.fib_direction.get(bar),
+            "force_index" => extended.force_index.get(bar),
+            "high_activity_limited_progress_flag" => {
+                extended.high_activity_limited_progress_flag.get(bar)
+            }
+            "historical_extreme_range_ratio" => extended.historical_extreme_range_ratio.get(bar),
+            "ichimoku_kijun" => extended.ichimoku_kijun.get(bar),
+            "measured_move_target" => extended.measured_move_target.get(bar),
+            "momentum_atr" => extended.momentum_atr.get(bar),
+            "opening_range_extension" => session.opening_range_extension.get(bar),
+            "price_impact_proxy" => extended.price_impact_proxy.get(bar),
+            "progress" => model.progression().get(bar).and_then(|bar| bar.progress),
+            "progression_stage_code" => model
+                .progression()
+                .get(bar)
+                .and_then(|bar| bar.stage_code)
+                .map(f64::from),
+            "pullback_depth" => extended.pullback_depth.get(bar),
+            "range_compression_ratio" => extended.range_compression_ratio.get(bar),
+            "range_expansion" => extended.range_expansion.get(bar),
+            "risk_regime" => extended.risk_regime.get(bar),
+            "run_length" => extended.run_length.get(bar),
+            "rvol_fast" => extended.rvol_fast.get(bar),
+            "rvol_time_of_day" => extended.rvol_time_of_day.get(bar),
+            "session_opening_gap" => session.session_opening_gap.get(bar),
+            "session_overlap" => session.session_overlap.get(bar),
+            "stochastic_k" => extended.stochastic_k.get(bar),
+            "supertrend" => extended.supertrend.get(bar),
+            "time_of_day_baseline" => session.time_of_day_baseline.get(bar),
+            "tsi" => extended.tsi.get(bar),
+            "volatility_asymmetry" => extended.volatility_asymmetry.get(bar),
+            "volume_per_range" => extended.volume_per_range.get(bar),
+            other => panic!("test mapping missing for supported column {other}"),
+        }
+    }
+
+    #[test]
+    fn every_measurement_column_projects_or_fails_closed() {
+        use quantrule_model::input::{MarketStateConfig, TimeframeInput};
+        use quantrule_model::timeframe::TimeframeModel;
+
+        let candles = projection_candles();
+        let model = TimeframeModel::compute(
+            &TimeframeInput {
+                timeframe_secs: 3_600,
+                candles: &candles,
+            },
+            &MarketStateConfig::default(),
+        )
+        .expect("the projection fixture produces a model");
+        let mut supported = 0_usize;
+        for column in super::measurement_columns() {
+            let index = super::measurement_column_index(column);
+            if PANEL_ONLY_COLUMNS.contains(column) {
+                assert!(
+                    !TimeframeModel::supports_reading_column(column),
+                    "panel-only column {column} claims a single-series projection"
+                );
+                assert!(
+                    index.is_none(),
+                    "panel-only column {column} must fail closed"
+                );
+                for bar in 0..candles.len() {
+                    assert_eq!(
+                        model.reading_column(column, bar),
+                        None,
+                        "{column} bar {bar}"
+                    );
+                }
+                continue;
+            }
+            assert!(
+                TimeframeModel::supports_reading_column(column),
+                "measurement column {column} has no projection"
+            );
+            assert!(
+                index.is_some(),
+                "supported measurement column {column} must resolve its index"
+            );
+            for bar in 0..candles.len() {
+                assert_eq!(
+                    model.reading_column(column, bar),
+                    expected_reading(&model, column, bar),
+                    "projection mismatch for {column} at bar {bar}"
+                );
+            }
+            supported += 1;
+        }
+        assert_eq!(
+            supported + PANEL_ONLY_COLUMNS.len(),
+            super::measurement_columns().len(),
+            "every advertised measurement column must be classified"
+        );
+        assert!(!TimeframeModel::supports_reading_column(
+            "not_a_measurement"
+        ));
+        assert!(super::measurement_column_index("not_a_measurement").is_none());
+        for column in PANEL_ONLY_COLUMNS {
+            assert!(super::measurement_column_index(column).is_none());
         }
     }
 }

@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page, Route } from "@playwright/test";
+import { CONTRACT_HASH } from "../src/lib/generated/contract";
+import { API, DIGEST } from "./fixtures";
 
 const RUN = "sim_fixture";
 const CHART = 1;
@@ -68,12 +70,49 @@ interface Harness {
   seriesQueries: string[];
 }
 
+async function fulfillConnection(path: string, route: Route): Promise<boolean> {
+  if (path === "/version") {
+    await route.fulfill({
+      json: {
+        product: "1.0.0",
+        api: API,
+        image_digest: DIGEST,
+        contracts: [],
+        client_contract: CONTRACT_HASH,
+      },
+    });
+    return true;
+  }
+  if (path === "/ready" || path === "/health") {
+    await route.fulfill({
+      json: {
+        v: API,
+        service: "gateway",
+        state: "healthy",
+        services: [],
+        queue_depth: 0,
+        workers: 1,
+        image_digest: DIGEST,
+      },
+    });
+    return true;
+  }
+  if (path === "/profiles") {
+    await route.fulfill({ json: [] });
+    return true;
+  }
+  return false;
+}
+
 async function installSimulation(page: Page): Promise<Harness> {
   const harness: Harness = { marks: [], deletes: [], seriesQueries: [] };
   let nextMark = 1;
   await page.route("**/api/v1/**", async (route: Route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname.replace("/api/v1", "");
+    if (await fulfillConnection(path, route)) {
+      return;
+    }
     if (path === `/simulation/runs/${RUN}/windows/${CHART}/series`) {
       harness.seriesQueries.push(new URL(request.url()).search);
       await route.fulfill({ json: SERIES });
@@ -264,6 +303,9 @@ test("reaches all eight mark classes from the keyboard", async ({ page }) => {
 test("a rejected mark keeps the note and shows the error", async ({ page }) => {
   await page.route("**/api/v1/**", async (route) => {
     const path = new URL(route.request().url()).pathname.replace("/api/v1", "");
+    if (await fulfillConnection(path, route)) {
+      return;
+    }
     if (path === `/simulation/runs/${RUN}/windows/${CHART}/series`) {
       await route.fulfill({ json: SERIES });
       return;

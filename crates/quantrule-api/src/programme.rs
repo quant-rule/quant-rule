@@ -146,7 +146,7 @@ mod tests {
         record().validate().expect("valid");
         assert_eq!(record().tier, ImprovementTier::Model);
         assert_eq!(record().budget.holdout, "closed");
-        assert_eq!(record().cells.len(), 3);
+        assert_eq!(record().cells.len(), 10);
     }
 
     #[test]

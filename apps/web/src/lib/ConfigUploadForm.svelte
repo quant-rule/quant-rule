@@ -8,6 +8,8 @@
   import type { HTMLAttributes } from "svelte/elements";
   import { call, errorText } from "./api";
   import CommandPreview from "./CommandPreview.svelte";
+  import { connection } from "./connection.svelte";
+  import { canMutate } from "./connection";
   import { load } from "./configs.svelte";
   import { profiles } from "./profiles.svelte";
   import { scopeRevision } from "./profileScope.svelte";
@@ -17,6 +19,8 @@
   let { ...rest }: HTMLAttributes<HTMLFormElement> = $props();
 
   const configUploadSpec = requireCommand("config.upload");
+  const link = $derived(connection());
+  const mutable = $derived(canMutate(link.state));
   let uploadName = $state("");
   let uploadFiles = $state<FileList | null>(null);
   let uploading = $state(false);
@@ -42,6 +46,9 @@
 
   async function upload(event: SubmitEvent): Promise<void> {
     event.preventDefault();
+    if (!mutable) {
+      return;
+    }
     const at = scopeGeneration;
     const files = uploadFiles === null ? [] : Array.from(uploadFiles);
     if (files.length === 0) {
@@ -157,7 +164,7 @@
         onchange={(event) => (uploadFiles = (event.currentTarget as HTMLInputElement).files)}
       />
     </label>
-    <button type="submit" disabled={uploading}>{uploading ? "Uploading…" : "Upload"}</button>
+    <button type="submit" disabled={uploading || !mutable}>{uploading ? "Uploading…" : "Upload"}</button>
   </div>
   <CommandPreview
     command={configUploadSpec}

@@ -15,7 +15,9 @@ use quantrule_api::{
     Digest, MarkAction, MarkOrigin, MarkQuality, ProfileId, Side, SimulationStatus,
 };
 use quantrule_runtime::adapters::postgres::{PgDatabase, apply_migrations_in};
-use quantrule_simulation::{CheckConfig, Control, OracleSpec, WindowSpec};
+use quantrule_simulation::{
+    CheckConfig, CheckRecord, CheckVerdict, Control, OracleSpec, WindowSpec,
+};
 use quantrule_simulation_service::migrations;
 use quantrule_simulation_service::postgres::PgSimulationStore;
 use quantrule_simulation_service::records::{
@@ -81,6 +83,32 @@ fn decision(kind: DecisionKind, note: &str, second: u8) -> DecisionRecord {
         decision: kind,
         note: note.to_owned(),
         decided_at_utc: format!("2026-11-22T00:00:{second:02}Z"),
+    }
+}
+
+fn check_record(sim_id: &str, claim: &str) -> CheckRecord {
+    CheckRecord {
+        schema: "quantrule.simulation-check/v1".to_owned(),
+        run_id: sim_id.to_owned(),
+        event: "signal.ema_pair_cross".to_owned(),
+        event_code: 149,
+        horizon_bars: 20,
+        confirmation_bars: 0,
+        control: "event".to_owned(),
+        cost_bps: 6.0,
+        from_text: "2018-01-01".to_owned(),
+        to_text: "2022-12-31".to_owned(),
+        data_version: "fixture".to_owned(),
+        model: "model:price-core@2027-01-02".to_owned(),
+        registry_version: "2027-01-01.1".to_owned(),
+        thresholds: quantrule_simulation::check::Thresholds {
+            min_events: 30,
+            min_positive_half_years: 3,
+        },
+        candidate_count: 0,
+        results: Vec::new(),
+        verdict: CheckVerdict::NoPattern,
+        claim: claim.to_owned(),
     }
 }
 
@@ -341,6 +369,53 @@ async fn a_duplicate_decision_conflicts_in_memory() {
 }
 
 #[tokio::test]
+async fn a_decided_run_refuses_a_check_overwrite_in_memory() {
+    let store = MemoryStore::default();
+    let sim_id = "sim_memory_check_after_decision";
+    create(&store, sim_id).await;
+    store
+        .record_check(
+            profile(),
+            sim_id.to_owned(),
+            check_record(sim_id, "the stored check"),
+        )
+        .await
+        .expect("the first check");
+    store
+        .decide(
+            profile(),
+            sim_id.to_owned(),
+            decision(DecisionKind::Stop, "no edge", 1),
+        )
+        .await
+        .expect("the decision");
+    let refused = store
+        .record_check(
+            profile(),
+            sim_id.to_owned(),
+            check_record(sim_id, "an overwritten check"),
+        )
+        .await;
+    assert!(
+        matches!(refused, Err(StoreError::Locked)),
+        "a decided run must refuse a check write"
+    );
+    let stored = store
+        .get(profile(), sim_id.to_owned())
+        .await
+        .expect("the run read")
+        .expect("the run");
+    assert_eq!(stored.status, SimulationStatus::Decided);
+    assert_eq!(
+        stored
+            .check_result
+            .as_ref()
+            .map(|check| check.claim.as_str()),
+        Some("the stored check")
+    );
+}
+
+#[tokio::test]
 async fn a_duplicate_mark_is_idempotent_in_memory() {
     let store = MemoryStore::default();
     let sim_id = "sim_memory_duplicate_mark";
@@ -539,6 +614,55 @@ async fn a_duplicate_decision_conflicts_in_postgres() {
         .expect("the run read")
         .expect("the run");
     assert_eq!(stored.decision, Some(first));
+}
+
+#[tokio::test]
+#[ignore = "needs QR_TEST_DATABASE_URL pointing at a disposable Postgres"]
+async fn a_decided_run_refuses_a_check_overwrite_in_postgres() {
+    let (pool, store) = postgres_store().await;
+    let sim_id = "sim_pg_check_after_decision";
+    reset_postgres(&pool, sim_id).await;
+    create(&store, sim_id).await;
+    store
+        .record_check(
+            profile(),
+            sim_id.to_owned(),
+            check_record(sim_id, "the stored check"),
+        )
+        .await
+        .expect("the first check");
+    store
+        .decide(
+            profile(),
+            sim_id.to_owned(),
+            decision(DecisionKind::Stop, "no edge", 1),
+        )
+        .await
+        .expect("the decision");
+    let refused = store
+        .record_check(
+            profile(),
+            sim_id.to_owned(),
+            check_record(sim_id, "an overwritten check"),
+        )
+        .await;
+    assert!(
+        matches!(refused, Err(StoreError::Locked)),
+        "a decided run must refuse a check write"
+    );
+    let stored = store
+        .get(profile(), sim_id.to_owned())
+        .await
+        .expect("the run read")
+        .expect("the run");
+    assert_eq!(stored.status, SimulationStatus::Decided);
+    assert_eq!(
+        stored
+            .check_result
+            .as_ref()
+            .map(|check| check.claim.as_str()),
+        Some("the stored check")
+    );
 }
 
 #[tokio::test]

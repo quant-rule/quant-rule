@@ -104,6 +104,17 @@ fn event_level_dependencies_enter_the_closure_and_fingerprint_inputs() {
     );
     assert!(EVENT_INPUTS.contains(&(37, "rvol")));
     assert!(EVENT_INPUTS.contains(&(169, "volume_profile")));
+    assert!(EVENT_INPUTS.contains(&(81, "pivots")));
+    assert!(EVENT_INPUTS.contains(&(81, "swing_structure")));
+    assert!(
+        model_indicator_closure("price-action").contains(&"pivots"),
+        "event 81 needs confirmed pivots in the price-action closure"
+    );
+    assert!(
+        model_indicator_closure("price-action").contains(&"swing_structure"),
+        "event 81 needs the structure series in the price-action closure"
+    );
+    assert!(affected_models_by_indicator_change("swing_structure").contains(&"price-action"));
     let volume_closure = model_indicator_closure("volume");
     assert!(volume_closure.contains(&"rvol"));
     assert!(!volume_closure.contains(&"absorption"));

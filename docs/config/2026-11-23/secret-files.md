@@ -67,7 +67,12 @@ and `tools/pki.sh`:
 
 - `secrets/compose.env` (mode 600) holds the three infrastructure passwords
   used by Postgres, MinIO and RabbitMQ. Those containers are infrastructure and
-  keep their own bootstrap variables.
+  keep their own bootstrap variables. `tools/secrets.sh` serializes them with
+  Compose- and shell-safe quoting, validates the file by decoding it before
+  publishing, and its readers decode without sourcing; raw passwords stay in
+  `compose.env` and `object_store_secret_key`, while URL userinfo is
+  percent-encoded. Newlines/control characters and the single-quote-plus-backtick
+  combination are refused.
 - `secrets/<name>` (mode 600) holds the application URLs, the S3 pair and the
   token. Each application service mounts only the files it reads and sets only
   the matching `_FILE` variables.
@@ -81,8 +86,10 @@ and `tools/pki.sh`:
 mounts it at `/run/secrets/bearer_token`. The base stack leaves the token file
 unset, so it keeps the documented unauthenticated local profile.
 
-`make compose-check` writes disposable secrets to a temporary directory and
-validates both Compose files, so CI needs no committed secret.
+`make compose-check` and CI run `tools/tooling-checks.sh`, which writes
+disposable secrets and PKI to a temporary directory and validates the base,
+remote, and accounts Compose files plus the repository shell self-tests, so CI
+needs no committed secret.
 
 ## 4. Multi-host v2 and Swarm v3
 
@@ -173,4 +180,5 @@ token code are unchanged. The exact operator sequence is in
 - `cargo test -p quantrule-deploy` proves the rendered secret files and modes.
 - `cargo test -p quantrule-gateway --test auth_rotation` proves the swap and the
   last-good-token rule.
-- `make compose-check` proves both Compose files parse without committed secrets.
+- `make compose-check` proves the base, remote, and accounts Compose files parse
+  without committed secrets.

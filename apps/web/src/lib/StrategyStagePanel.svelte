@@ -9,7 +9,7 @@
   import StagePanel from "./StagePanel.svelte";
   import type { StageDetailRow } from "./stagePanel";
   import StrategyDecisionExplanation from "./StrategyDecisionExplanation.svelte";
-  import { evidenceSummary, structuredSummary } from "./StrategyEvidence.svelte";
+  import { evidenceSummary, structuredSummary } from "./strategyEvidence";
   import { explain, stages, submitStrategy } from "./stages.svelte";
   import type { StageDecision } from "./types";
 
