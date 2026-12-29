@@ -1,6 +1,6 @@
 # Volume Profile and Fibonacci Verification Remediation — Execution Plan
 
-- Status: In Progress
+- Status: In Review
 - Date: 2026-12-29 (UTC)
 - Issue: unassigned (agreed slug `volume-profile-fibonacci-verification-remediation`)
 - Claim type: Behaviour Claim
@@ -82,7 +82,7 @@ Out of scope:
 | R-12 | Full gate | `tools/gate.sh` | `tools/gate.sh` | `gate passed: full` | `gate passed: full with CARGO_TARGET_DIR=.../target/gate`; 382 web tests passed, 0 failed | Pass | Sequential AI Release verifier | 2026-12-29 | — |
 | R-13 | Validation record | Read-only validation record for final edition | Report under `docs/reports/2026-12-29/` | Commands/results/limitations recorded | Sequential same-agent/same-model-family record written at `docs/reports/2026-12-29/volume-profile-fibonacci-verification-revalidation.md`; separate-session validation unavailable in tool environment and limitation disclosed | Pending | Sequential AI Quant Validator (not independent) | 2026-12-29 | Human acceptance or waiver of the independent-validation limitation remains |
 | R-14 | Changelog and AI log | Unreleased entry updated; AI log records actual work | `CHANGELOG.md`, AI log, governance changelog | Present and accurate | Changelog entry added; AI log records implementation, evidence, full gate, and validation limitation | Pass | Sequential AI review (not independent) | 2026-12-29 | — |
-| R-15 | PR/cleanup | Commit/push/PR/merge/cleanup only after authorization | `git status`, `git worktree list`, PR checks | Gated operations respected | Implementation commit and PR preparation pending this step; merge and cleanup require later authorization | Pending | Pending | 2026-12-29 | — |
+| R-15 | PR/cleanup | Commit/push/PR/merge/cleanup only after authorization | `git status`, `git worktree list`, PR checks | Gated operations respected | Implementation commit `f330bfdf` pushed and PR #1853 opened; merge, acceptance, and cleanup remain pending human authorization | Pending | Sequential AI review (not independent) | 2026-12-29 | — |
 
 ## 6. Risks and Recovery
 

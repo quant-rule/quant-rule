@@ -33,7 +33,7 @@ Worktree `../quant-rule--volume-profile-fibonacci-verification-remediation` on b
 | Governance | `cargo run -q -p quantrule-governance -- check --all` | `governance check ok`. |
 | Verification rebuild | `cargo run -q -p quantrule-governance -- verification build --root .`; governance builder test | `wrote verification: 88 indicators, 187 events`; builder reproducibility test passed. |
 | Formatting | `cargo fmt --all -- --check` | Clean. |
-| Full gate | `tools/gate.sh` | `gate passed: full` (fmt, clippy, workspace tests, rustdoc, governance checks, web checks/build); full gate was rerun on the final tree. |
+| Full gate | `tools/gate.sh` | `gate passed: full` (fmt, clippy, workspace tests, rustdoc, governance checks, web checks/build) on the implementation tree; post-PR-record governance check repeated after the plan status update. |
 
 ## Findings and limitations
 
