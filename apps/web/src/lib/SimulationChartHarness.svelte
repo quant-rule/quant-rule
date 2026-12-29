@@ -9,6 +9,7 @@
   import { onMount } from "svelte";
   import { errorText } from "./api";
   import type { ChartMark, ChartSeries } from "./chart/types";
+  import { initialise } from "./connection.svelte";
   import SimulationChart from "./SimulationChart.svelte";
   import { fetchSeries } from "./simulation";
 
@@ -33,6 +34,7 @@
   onMount(() => {
     void (async () => {
       try {
+        await initialise();
         series = await fetchSeries(RUN_ID, CHART);
       } catch (failure) {
         error = errorText(failure);
