@@ -1,8 +1,9 @@
 # Whole-Project Refactor Campaign 1 — 2026-12-29
 
 - Date: 2026-12-29 (UTC)
-- Status: In Review
+- Status: Verified
 - Approved: 2026-12-30 (UTC) by human instruction `APROVE PROCEED`
+- Verified: 2026-12-30 (UTC) after both PRs merged and the sequential verifier pass
 - Workflow: [Refactor Workflow](../../workflows/refactor-workflow.md); [Execution Plan Workflow](../../workflows/execution-plan.md)
 - Assessment: [whole-project-refactor.md](../../refactors/2026-12-29/whole-project-refactor.md)
 - AI transparency log: [whole-project-refactor.md](../../ai-transparency-log/2026-12-29/whole-project-refactor.md)
@@ -91,9 +92,9 @@ requires the Git authorizations in AGENTS section 9.
 
 | Decision | Options | Consequence | Approval state |
 |---|---|---|---|
-| Cycle 1 seam | A: split by Postgres operation seams; B: extract outbox/artifact block only; C: leave | A gives symmetry and room; B is smaller but leaves a mixed state machine | Proposed (A) |
-| Cycle 2 seam | A: split into route `mod.rs` + `submit.rs` with named helpers; B: only extract private helpers in place; C: leave | A brings both files below the 600-line scan trigger; B reduces `submit_stage` but leaves the file near the cap | Proposed (A) |
-| Campaign budget | Cap 2 cycles (default cap 3); stop after Cycle 2 or an earlier stop condition | Bounded reviewable campaign; remaining findings need a new approved plan | Proposed |
+| Cycle 1 seam | A: split by Postgres operation seams; B: extract outbox/artifact block only; C: leave | A gives symmetry and room; B is smaller but leaves a mixed state machine | Approved (A) |
+| Cycle 2 seam | A: split into route `mod.rs` + `submit.rs` with named helpers; B: only extract private helpers in place; C: leave | A brings both files below the 600-line scan trigger; B reduces `submit_stage` but leaves the file near the cap | Approved (A) |
+| Campaign budget | Cap 2 cycles (default cap 3); stop after Cycle 2 or an earlier stop condition | Bounded reviewable campaign; remaining findings need a new approved plan | Approved |
 
 Human plan approval authorizes only the scope above; it does not by itself
 authorize commits, pushes, pull requests, or merges (AGENTS section 9).
@@ -165,24 +166,24 @@ same-agent role passes are disclosed; no claim of independent review is made.
 | V07 | P1 equivalence | Test inventory not decreased | `cargo test --workspace -- --list` count | ≥5335 | 5335 | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Unchanged |
 | V08 | P1 equivalence | Golden fixtures unchanged | fixture aggregate command | `571f2bd1…f59b5e` | `571f2bd1891be047ad21b6cbaef7a660957fb89bd796b42171937678abde9b5e` | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Unchanged |
 | V09 | P1 equivalence | Representative output unchanged | `quantrule help \| sha256sum` | `a85adc1a…6aba` | `a85adc1ae80c475919c9ff46ae5cc93353adb4176acd7d939356721ec3376aba` | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Unchanged |
-| V10 | P1 verification | Cycle 1 diff is one seam; REF-01 verified | Complete diff review; file-size check | No unrelated change; REF-01 `Refactored` then `Verified` | Complete diff is the Cycle 1 split only; file-size check ok; PR review/merge pending | Pending | — | 2026-12-30 | Finding stays `In progress` until merge, then verifier moves `Refactored`/`Verified` |
+| V10 | P1 verification | Cycle 1 diff is one seam; REF-01 verified | Complete diff review; file-size check | No unrelated change; REF-01 `Refactored` then `Verified` | PR #1858 merged at `55ed4e56`; complete diff is the Cycle 1 split only; file-size check ok; post-merge sequential verifier pass confirmed identical tree | Pass | Sequential same-agent Refactor Verifier (not independent) | 2026-12-30 | REF-01 `Verified`; no unrelated change |
 | V11 | P3 implementation | Cycle 2 route split; handler ≤150 lines; error/route behavior preserved | `test ! -e .../routes/stages.rs`; `wc -l .../routes/stages/*.rs`; diff review | Files ≤600; `submit_stage` ≤150; same routes/errors/order | `routes/stages.rs` absent; `mod.rs` 427, `submit.rs` 546 lines; `submit_stage` 140 lines; route paths/errors/order unchanged | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Helpers extracted verbatim |
 | V12 | P3 implementation | Cycle 2 targeted tests/clippy pass | `cargo test -p quantrule-evidence-service`; clippy command | All pass, 0 warnings | `cargo test -p quantrule-evidence-service` passed; clippy passed in full gate with `-D warnings` | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | 23 stage integration tests passed |
 | V13 | P3 implementation | Cycle 2 full gate passes | `tools/gate.sh` | `gate passed: full`, exit 0 | `gate passed: full`, exit 0; 247 test-result lines ok, 0 failed; Bun 387 passed; tooling checks ok | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Includes Cycle 1 |
 | V14 | P3 equivalence | Test inventory not decreased | `cargo test --workspace -- --list` count | ≥5335 | 5335 | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Unchanged |
 | V15 | P3 equivalence | Golden fixtures unchanged | fixture aggregate command | `571f2bd1…f59b5e` | `571f2bd1891be047ad21b6cbaef7a660957fb89bd796b42171937678abde9b5e` | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Unchanged |
 | V16 | P3 equivalence | Representative output unchanged | `quantrule help \| sha256sum` | `a85adc1a…6aba` | `a85adc1ae80c475919c9ff46ae5cc93353adb4176acd7d939356721ec3376aba` | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Unchanged |
-| V17 | P4 verification | Cycle 2 diff is one seam; REF-02 verified | Complete diff review; file-size check | No unrelated change; REF-02 `Refactored` then `Verified` | Complete diff is the Cycle 2 split only; file-size check ok; PR review/merge pending | Pending | — | 2026-12-30 | Finding stays `In progress` until merge, then verifier moves `Refactored`/`Verified` |
-| V18 | P5 closure | Assessment statuses/links and module map consistent | `qr-governance check --all`; doc review | Check ok; findings status/links match | `governance check ok` after docs update; selected findings `In progress`, other findings `Triaged` | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Module map references only `stage/` and `routes/` directories |
+| V17 | P4 verification | Cycle 2 diff is one seam; REF-02 verified | Complete diff review; file-size check | No unrelated change; REF-02 `Refactored` then `Verified` | PR #1859 merged at `51e9d5c8`; complete diff is the Cycle 2 split plus closure records; file-size check ok; post-merge sequential verifier pass confirmed identical tree | Pass | Sequential same-agent Refactor Verifier (not independent) | 2026-12-30 | REF-02 `Verified`; no unrelated change |
+| V18 | P5 closure | Assessment statuses/links and module map consistent | `qr-governance check --all`; doc review | Check ok; findings status/links match | `governance check ok` after closure docs update; selected findings `Verified`, other findings `Triaged` | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Module map references only `stage/` and `routes/` directories |
 | V19 | P5 closure | Changelog and AI transparency log updated | `git diff CHANGELOG.md docs/ai-transparency-log/2026-12-29/whole-project-refactor.md` | One grouped entry; evidence recorded | `CHANGELOG.md` `[Unreleased]` `Changed` entry added; AI log updated with implementation and verification evidence | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | No behavior change; no Quant Validator record required |
-| V20 | P5 closure | Board, PRs, worktree, and branches closed/cleaned | board query; `qr-governance worktree check`; cleanup | Both issues `Done` after merge; worktree/branches removed; no board deletion | PR review gate open; merge, `Done` transitions, and cleanup pending | Pending | — | 2026-12-30 | Do not remove worktree or branches before merge and acceptance |
+| V20 | P5 closure | Board, PRs, worktree, and branches closed/cleaned | board query; `qr-governance worktree check`; cleanup | Both issues `Done` after merge; worktree/branches removed; no board deletion | PRs #1858/#1859 merged; issues #1856/#1857 moved to `Done` with `Closed date` 2026-12-30; worktree check passed after generated build artifacts were removed; worktree and local and remote branches removed; board items retained | Pass | Sequential same-agent Refactor Verifier (not independent) | 2026-12-30 | Cleanup performed after closure PR merge |
 
 ## Traceability
 
 | Finding | Impact | Issue / sub-issue | PR | Verification rows |
 |---|---|---|---|---|
-| REF-2026-12-29-01 | High | Issue to be created after approval: evidence stage memory split | Cycle 1 PR (TBD) | V04–V10 |
-| REF-2026-12-29-02 | Medium | Issue to be created after approval: evidence stage route split | Cycle 2 PR (TBD) | V11–V17 |
+| REF-2026-12-29-01 | High | [#1856](https://github.com/quant-rule/quant-rule/issues/1856) | [#1858](https://github.com/quant-rule/quant-rule/pull/1858) | V04–V10 |
+| REF-2026-12-29-02 | Medium | [#1857](https://github.com/quant-rule/quant-rule/issues/1857) | [#1859](https://github.com/quant-rule/quant-rule/pull/1859) | V11–V17 |
 | REF-2026-12-29-03 … -13 | Medium/Low | Not in this campaign; stay `Triaged` for later plans | — | Re-scan after closure |
 
 ## Risks and recovery
