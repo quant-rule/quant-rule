@@ -50,6 +50,11 @@ edge, commit, push, pull request, or merge is created.
 - `tools/gate.sh` → `gate passed: full`: 5,298 Rust tests passed, 0 failed, 70 ignored; governance
   check ok; tooling checks ok; Svelte 0 errors/0 warnings; 394 Bun tests passed; Vite build
   succeeded.
+- CI on PR #1863 exposed a pre-existing `web-e2e` failure also present on `main`: the
+  `dense-workbench-390` Playwright snapshot still expected the stage detail before the new
+  `StageInput` `Selection digest` and `Model artifact ids` rows were added. Refreshed only
+  `apps/web/e2e/visual.e2e.ts-snapshots/dense-workbench-390-chromium-linux.png`; the focused
+  visual test and full `bun run e2e` pass locally.
 
 ## Learning, rejected and corrected suggestions
 
