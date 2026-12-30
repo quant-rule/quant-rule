@@ -92,6 +92,7 @@ pub(super) fn manifest_bytes(
         "data_version": config.data.data_version,
         "data_version_digest": data_version_digest,
         "config_id": config.config_hash,
+        "model_input_hash": config.model_input_hash,
         "strategy_config_id": strategy_config_id,
         "code_commit": "unknown",
         "seed": Value::Null,

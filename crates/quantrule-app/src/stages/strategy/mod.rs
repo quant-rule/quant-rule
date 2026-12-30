@@ -16,11 +16,11 @@ mod run;
 
 pub use artifacts::{DecisionCounts, StrategyArtifactMeta};
 pub use bundle::{BarRow, ModelBundle, StrategyBundleError};
-pub use context::{StrategyContextError, validate_context};
+pub use context::{StrategyContextError, validate_availability, validate_context};
 pub(crate) use evidence::decision_evidence;
 pub use quantrule_backtest::intent::StrategyPosition;
 pub use quantrule_backtest::side::Side;
 pub use run::{
     StrategyExplainRequest, StrategyModelsRequest, StrategyOutcome, StrategyRunError,
-    StrategyRunRequest, decision_record, explain, run, run_models,
+    StrategyRunRequest, decision_record, decision_record_with_evidence, explain, run, run_models,
 };

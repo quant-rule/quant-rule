@@ -16,7 +16,9 @@ use quantrule_runtime::client::{ClientError, ModelClient};
 use quantrule_service_api::{ModelBundleManifest, RunRecord};
 
 use crate::backtest::Workspace;
-use crate::backtest::model_input::{ModelRead, load_model_artifacts_at, verify_model_manifest};
+use crate::backtest::model_input::{
+    ExpectedModelInput, ModelRead, load_model_artifacts_at, verify_model_manifest,
+};
 use crate::backtest::worker::WorkerServices;
 
 /// The materialized artifacts of one multi-model run.
@@ -51,7 +53,7 @@ pub(super) async fn prepare(
     services: &WorkerServices,
     record: &RunRecord,
     workspace: &Workspace,
-    expected_model_input: &Digest,
+    expected_model_input: &ExpectedModelInput,
     selection: &BundleModelSelection,
 ) -> Result<MultiModelRun, MultiRead> {
     let manifests = fan_out(

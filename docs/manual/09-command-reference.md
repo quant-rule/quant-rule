@@ -11,6 +11,9 @@ and output follow the `help` registry; the stable-error column names codes from
 `quantrule-api`. The manual checker fails when a command is missing here or its
 usage drifts from the registry.
 
+`run charts` requires a relative, non-empty, non-symlink target directory that is
+absent or empty.
+
 <!-- BEGIN GENERATED COMMAND TABLE -->
 | Command | Usage | Required | Optional | Output | Stable errors | Browser | Example |
 |---|---|---|---|---|---|---|---|

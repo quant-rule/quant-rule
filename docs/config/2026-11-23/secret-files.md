@@ -38,7 +38,7 @@ The value is never printed, hashed or fingerprinted by the runtime. A
 |---|---|---|
 | Service Postgres URL | `QR_DATABASE_URL_FILE` | gateway, data, evidence, simulation |
 | Owner Postgres URL | `QR_DATABASE_OWNER_URL_FILE` | the one-shot `<service>-migrate` job |
-| AMQP URL | `QR_QUEUE_URL_FILE` | evidence, backtest |
+| AMQP URL | `QR_QUEUE_URL_FILE` | evidence, backtest, and gateway (accounts mode control queue) |
 | S3 access key | `QR_OBJECT_STORE_ACCESS_KEY_FILE` | data, model, evidence, simulation, strategy, backtest |
 | S3 secret key | `QR_OBJECT_STORE_SECRET_KEY_FILE` | same six services |
 | Gateway bearer token | `QR_BEARER_TOKEN_FILE` | gateway, only in legacy token mode |

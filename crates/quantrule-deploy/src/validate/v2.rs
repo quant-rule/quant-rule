@@ -778,6 +778,17 @@ fn check_host_port(
 }
 
 fn check_secret_quality(secrets: &BTreeMap<String, String>) -> Result<(), Error> {
+    for (key, value) in secrets {
+        if let Some(character) = value
+            .chars()
+            .find(|character| !is_safe_secret_character(*character))
+        {
+            return Err(invalid(
+                key,
+                format!("must contain only URL- and shell-safe characters (found {character:?})"),
+            ));
+        }
+    }
     for key in [
         "QR_POSTGRES_PASSWORD",
         "QR_OBJECT_STORE_PASSWORD",
@@ -818,6 +829,10 @@ fn check_secret_quality(secrets: &BTreeMap<String, String>) -> Result<(), Error>
         ));
     }
     Ok(())
+}
+
+fn is_safe_secret_character(character: char) -> bool {
+    character.is_ascii_alphanumeric() || "._~/-+:@%#=".contains(character)
 }
 
 fn invalid(field: impl Into<String>, message: impl Into<String>) -> Error {

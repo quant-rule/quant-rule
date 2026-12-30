@@ -132,6 +132,7 @@ The model bundle contains:
 | `prediction.csv` | Present for a v2 spec that declares predictions. |
 | `panel.csv` | Present for a v2 spec that declares a panel. |
 | `session.csv` | Present for a v2 spec that declares a session. |
+| `simulation-<timeframe>.json` | Per-timeframe simulation output when the model run writes it. |
 | `provenance.json` | `quantrule.provenance/v2`: data version, config hash, period, config files, effective config, spec identity, and the artifact list. |
 
 An event record carries `event_code`, `event_type`, `event_subtype_code`,

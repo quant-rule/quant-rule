@@ -85,6 +85,16 @@ async fn compute_signal(
     let profile = request_profile(&headers)?;
     let Json(request) = payload
         .map_err(|_| failure(ErrorCode::SignalInvalid, "the body is not a signal request"))?;
+    let _permit = state
+        .compute_gate
+        .clone()
+        .try_acquire_owned()
+        .map_err(|_| {
+            failure(
+                ErrorCode::ServiceUnavailable,
+                "the strategy compute capacity is busy; retry later",
+            )
+        })?;
     let response = resolve::compute_signal(&state, profile, &request)
         .await
         .map_err(signal_failure)?;

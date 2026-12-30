@@ -143,7 +143,8 @@ fn file_bytes(files: &[&PathBuf]) -> Result<Vec<u8>, ConfigError> {
 }
 
 /// The model-input identity: the data version label, the model config bytes,
-/// and the effective model ladder.
+/// the effective model ladder, the requested period bounds, and the timestamp
+/// convention.
 ///
 /// The full [`fingerprint_legacy`] and [`fingerprint_v5`] identities cover the
 /// strategy and every pack, so they change when a research object changes. The
@@ -163,5 +164,13 @@ pub(super) fn model_input_hash(
         .iter()
         .map(|timeframe| timeframe.code().to_owned())
         .collect();
-    Ok(quantrule_api::model_input_hash(&data.data_version, &model_bytes, &ladder).to_string())
+    Ok(quantrule_api::model_input_hash(
+        &data.data_version,
+        &model_bytes,
+        &ladder,
+        data.from.as_deref(),
+        data.to.as_deref(),
+        &data.timestamp_convention,
+    )
+    .to_string())
 }

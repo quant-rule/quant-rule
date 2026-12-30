@@ -52,6 +52,7 @@ pub(super) async fn elpm_report(
             format!("unknown timeframe {}", query.timeframe),
         )
     })?;
+    let _permit = super::admit_compute(&state)?;
     let inputs = load_inputs(&state, profile, query.data_version.clone(), query.config_id).await?;
     let ModelInputs {
         data_version,

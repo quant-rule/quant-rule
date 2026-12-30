@@ -296,6 +296,15 @@ fn write_verified(
             ),
         });
     }
+    write_atomic(file, body)
+}
+
+/// Write a local payload through a sibling part file and rename it into place.
+///
+/// The shared document writer chooses a collision-free part file, replaces a
+/// symlink rather than following it, and keeps the previous target on Unix
+/// until the rename succeeds.
+pub(crate) fn write_atomic(file: &Path, body: &[u8]) -> Result<(), RunError> {
     crate::command::document_export::atomic_write(file, body)
 }
 
@@ -332,6 +341,26 @@ mod tests {
             .expect_err("a substituted body must be refused");
         assert!(error.to_string().contains("does not match"), "{error}");
         assert!(!path.exists(), "the refused file must not be written");
+    }
+
+    #[test]
+    fn a_failed_rename_leaves_no_partial_file() {
+        let parent =
+            std::env::temp_dir().join(format!("quantrule-signal-atomic-{}", std::process::id()));
+        let target = parent.join("target");
+        std::fs::create_dir_all(&target).expect("target directory");
+        let bytes = b"bytes";
+        let expected = Digest::sha256(bytes);
+        let error = write_verified(&target, bytes, &expected, "signal")
+            .expect_err("a directory target cannot be replaced");
+        assert!(error.to_string().contains("target"), "{error}");
+        let parts: Vec<_> = std::fs::read_dir(&parent)
+            .expect("read")
+            .filter_map(Result::ok)
+            .filter(|entry| entry.file_name().to_string_lossy().contains(".part-"))
+            .collect();
+        assert!(parts.is_empty(), "left partial files: {parts:?}");
+        let _ = std::fs::remove_dir_all(parent);
     }
 
     #[test]

@@ -16,7 +16,7 @@ use quantrule_api::Digest;
 
 use crate::pack::StrategyMode;
 use crate::pack::StrategyPack;
-use crate::stages::strategy::{BarRow, ModelBundle, validate_context};
+use crate::stages::strategy::{BarRow, ModelBundle, validate_availability, validate_context};
 
 use super::artifact::{SignalArtifact, SignalRow};
 use super::error::SignalError;
@@ -54,6 +54,7 @@ pub fn compute(request: &SignalComputeRequest<'_>) -> Result<SignalArtifact, Sig
         request.bundle.contains_timeframe(timeframe)
     })
     .map_err(SignalError::Context)?;
+    validate_availability(config, request.bundle).map_err(SignalError::Context)?;
     let bars = request
         .bundle
         .bars(execution)

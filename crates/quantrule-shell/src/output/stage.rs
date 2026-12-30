@@ -148,10 +148,74 @@ pub(crate) fn stage_explain(
             if shown.contains(&key.as_str()) {
                 continue;
             }
-            writeln!(writer, "{key}: {}", value_text(value))?;
+            if key == "evidence" {
+                writeln!(writer, "evidence: {}", evidence_text(value))?;
+            } else {
+                writeln!(writer, "{key}: {}", value_text(value))?;
+            }
         }
     }
     Ok(())
+}
+
+/// Render a decision's published evidence, mapping state codes to words.
+fn evidence_text(value: &Value) -> String {
+    let Some(items) = value.as_array() else {
+        return value_text(value);
+    };
+    if items.is_empty() {
+        return "none".to_owned();
+    }
+    items
+        .iter()
+        .map(|item| {
+            let Some(record) = item.as_object() else {
+                return value_text(item);
+            };
+            if record.get("kind").and_then(Value::as_str) != Some("state") {
+                return value_text(item);
+            }
+            let field = record
+                .get("field")
+                .and_then(Value::as_str)
+                .unwrap_or("state");
+            let code = record.get("value").and_then(Value::as_i64);
+            let word =
+                code.map_or_else(|| "none".to_owned(), |code| state_word(field, code as i32));
+            let mut parts = vec![format!("{field} = {word}")];
+            if let Some(timeframe) = record.get("timeframe_secs") {
+                parts.push(format!("timeframe_secs={}", value_text(timeframe)));
+            }
+            if let Some(bar) = record.get("bar_index") {
+                parts.push(format!("bar={}", value_text(bar)));
+            }
+            format!("state: {}", parts.join(", "))
+        })
+        .collect::<Vec<_>>()
+        .join("; ")
+}
+
+fn state_word(field: &str, code: i32) -> String {
+    use super::labels_generated::{
+        adx_regime_label, adx_slope_label, di_state_label, ema_stack_label, leg_direction_label,
+        macd_histogram_state_label, macd_state_label, rsi_zone_label, rvol_regime_label,
+        structure_state_label, unknown_code_label, vol_regime_label,
+    };
+    let label = match field {
+        "ema_stack" => ema_stack_label(code),
+        "rsi_zone" => rsi_zone_label(code),
+        "macd_state" => macd_state_label(code),
+        "macd_histogram_state" => macd_histogram_state_label(code),
+        "adx_regime" => adx_regime_label(code),
+        "adx_slope" => adx_slope_label(code),
+        "di_state" => di_state_label(code),
+        "rvol_regime" => rvol_regime_label(code),
+        "vol_regime" => vol_regime_label(code),
+        "structure_state" => structure_state_label(code),
+        "progression_leg_direction" => leg_direction_label(code),
+        _ => "unknown",
+    };
+    unknown_code_label(label, code)
 }
 
 /// Render one model-stage event batch and its report coverage.
@@ -183,4 +247,31 @@ pub(crate) fn stage_events(writer: &mut dyn Write, view: &StageEventsView) -> io
 }
 pub(super) fn stage_status(status: StageStatus) -> &'static str {
     status.as_str()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::stage_explain;
+    use serde_json::json;
+
+    #[test]
+    fn strategy_evidence_maps_state_codes_to_words() {
+        let record = json!({
+            "decision": "enter",
+            "side": "long",
+            "reason": "entry",
+            "position_before": "flat",
+            "position_after": "long",
+            "evidence": [
+                {"kind": "state", "field": "macd_state", "value": 1, "timeframe_secs": 300, "bar_index": 4},
+                {"kind": "state", "field": "vol_regime", "value": 9, "timeframe_secs": 300, "bar_index": 4}
+            ]
+        });
+        let mut output = Vec::new();
+        stage_explain(&mut output, "stage-1", 4, &record).expect("render");
+        let text = String::from_utf8(output).expect("utf8");
+        assert!(text.contains("macd_state = bullish"), "{text}");
+        assert!(text.contains("vol_regime = unknown(9)"), "{text}");
+        assert!(!text.contains("macd_state = 1"), "{text}");
+    }
 }

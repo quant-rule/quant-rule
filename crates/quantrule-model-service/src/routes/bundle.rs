@@ -39,6 +39,7 @@ pub(super) async fn compute_bundle(
             "the body is not a model bundle request",
         )
     })?;
+    let _permit = super::admit_compute(&state)?;
     let inputs = load_inputs(&state, profile, request.data_version, request.config_id).await?;
     let ModelInputs {
         data_version,

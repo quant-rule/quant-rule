@@ -9,10 +9,65 @@ use std::sync::Arc;
 
 use quantrule_api::{ArtifactRef, Digest, StageKind, StageState};
 use quantrule_runtime::adapters::ObjectStore;
-use quantrule_service_api::{MODEL_BUNDLE_SCHEMA, ModelBundleManifest, RunRecord, StageManifest};
+use quantrule_service_api::{
+    ConfigBundle, MODEL_BUNDLE_SCHEMA, ModelBundleManifest, RunRecord, StageManifest,
+};
 
 use crate::backtest::Workspace;
 use crate::backtest::worker::{WorkerServices, terminal};
+
+/// The model input a run expects to consume.
+///
+/// The hash binds the dataset label, model config, ladder, period bounds, and
+/// timestamp convention. The explicit fields let verification report which
+/// provenance field disagreed instead of collapsing every mismatch into one
+/// hash error.
+pub(super) struct ExpectedModelInput {
+    pub(super) digest: Digest,
+    pub(super) period_from: Option<String>,
+    pub(super) period_to: Option<String>,
+    pub(super) timestamp_convention: String,
+}
+
+impl ExpectedModelInput {
+    pub(super) fn from_bundle(config: &ConfigBundle) -> Result<Self, String> {
+        let digest = config.model_input_hash()?;
+        let run: serde_json::Value = serde_json::from_str(
+            config
+                .files
+                .get("run.json")
+                .ok_or_else(|| "the bundle has no run.json".to_owned())?,
+        )
+        .map_err(|error| format!("run.json is not JSON: {error}"))?;
+        let data_key = run
+            .get("data")
+            .and_then(serde_json::Value::as_str)
+            .ok_or_else(|| "run.json names no data file".to_owned())?;
+        let data: serde_json::Value = serde_json::from_str(
+            config
+                .files
+                .get(data_key)
+                .ok_or_else(|| format!("the bundle has no {data_key}"))?,
+        )
+        .map_err(|error| format!("{data_key} is not JSON: {error}"))?;
+        let optional = |name: &str| match data.get(name) {
+            None | Some(serde_json::Value::Null) => Ok(None),
+            Some(serde_json::Value::String(value)) => Ok(Some(value.clone())),
+            Some(_) => Err(format!("{data_key} {name} is not a string")),
+        };
+        let timestamp_convention = match data.get("timestamp_convention") {
+            None | Some(serde_json::Value::Null) => "open".to_owned(),
+            Some(serde_json::Value::String(value)) => value.clone(),
+            Some(_) => return Err(format!("{data_key} timestamp_convention is not a string")),
+        };
+        Ok(Self {
+            digest,
+            period_from: optional("from")?,
+            period_to: optional("to")?,
+            timestamp_convention,
+        })
+    }
+}
 
 /// The verified model bytes a run consumes.
 ///
@@ -39,7 +94,7 @@ pub(super) async fn load_promoted_model(
     record: &RunRecord,
     services: &WorkerServices,
     workspace: &Workspace,
-    expected_model_input: &Digest,
+    expected_model_input: &ExpectedModelInput,
 ) -> Result<ModelMaterial, ModelRead> {
     let stage = services
         .stages
@@ -130,17 +185,47 @@ pub(super) async fn load_promoted_model(
 }
 
 /// Verify that a model bundle's provenance names the expected model input.
-fn verify_model_input(provenance: &[u8], expected: &Digest) -> Result<(), String> {
+fn verify_model_input(provenance: &[u8], expected: &ExpectedModelInput) -> Result<(), String> {
     let value: serde_json::Value = serde_json::from_slice(provenance)
         .map_err(|error| format!("the model provenance is not JSON: {error}"))?;
     let frozen = value
         .get("config_hash")
         .and_then(serde_json::Value::as_str)
         .ok_or_else(|| "the model provenance has no model-input hash".to_owned())?;
-    if frozen != expected.to_string() {
+    if frozen != expected.digest.to_string() {
         return Err("the model artifact belongs to another model input".to_owned());
     }
+    let period = value
+        .get("requested_period")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(|| "the model provenance has no requested period".to_owned())?;
+    if provenance_period(period, "from")? != expected.period_from.as_deref() {
+        return Err("the model artifact belongs to another requested period start".to_owned());
+    }
+    if provenance_period(period, "to")? != expected.period_to.as_deref() {
+        return Err("the model artifact belongs to another requested period end".to_owned());
+    }
+    let convention = value
+        .get("timestamp_convention")
+        .and_then(serde_json::Value::as_str)
+        .ok_or_else(|| "the model provenance has no timestamp convention".to_owned())?;
+    if convention != expected.timestamp_convention {
+        return Err("the model artifact belongs to another timestamp convention".to_owned());
+    }
     Ok(())
+}
+
+fn provenance_period<'a>(
+    period: &'a serde_json::Map<String, serde_json::Value>,
+    name: &str,
+) -> Result<Option<&'a str>, String> {
+    match period.get(name) {
+        None | Some(serde_json::Value::Null) => Ok(None),
+        Some(serde_json::Value::String(value)) => Ok(Some(value.as_str())),
+        Some(_) => Err(format!(
+            "the model provenance requested_period.{name} is not a string"
+        )),
+    }
 }
 
 /// Verify that the model bundle is the one the run was submitted for.
@@ -162,6 +247,18 @@ pub(super) fn verify_manifest(
     }
     if manifest.config_hash != record.config_hash {
         return Err("the model bundle names a different config hash".to_owned());
+    }
+    Ok(())
+}
+
+/// Verify the single-model bundle names the run's model identity.
+pub(super) fn verify_single_model_manifest(
+    manifest: &ModelBundleManifest,
+    record: &RunRecord,
+) -> Result<(), String> {
+    verify_manifest(manifest, record)?;
+    if manifest.model_version != record.model_version {
+        return Err("the model bundle names another model version".to_owned());
     }
     Ok(())
 }
@@ -254,7 +351,7 @@ pub(super) async fn load_model_artifacts(
     objects: &Arc<dyn ObjectStore>,
     manifest: &ModelBundleManifest,
     workspace: &Workspace,
-    expected_model_input: &Digest,
+    expected_model_input: &ExpectedModelInput,
 ) -> Result<ModelMaterial, ModelRead> {
     load_model_artifacts_at(objects, manifest, &workspace.model(), expected_model_input).await
 }
@@ -265,7 +362,7 @@ pub(super) async fn load_model_artifacts_at(
     objects: &Arc<dyn ObjectStore>,
     manifest: &ModelBundleManifest,
     model_root: &std::path::Path,
-    expected_model_input: &Digest,
+    expected_model_input: &ExpectedModelInput,
 ) -> Result<ModelMaterial, ModelRead> {
     let prefix = manifest
         .manifest_key
@@ -317,8 +414,13 @@ mod tests {
     use quantrule_runtime::adapters::{Backend, BoxFuture, ObjectStore, StoreError};
     use quantrule_service_api::{MODEL_BUNDLE_SCHEMA, ModelBundleManifest};
 
-    use super::{ModelMaterial, load_model_artifacts};
+    use super::{
+        ExpectedModelInput, ModelMaterial, load_model_artifacts, verify_model_input,
+        verify_single_model_manifest,
+    };
     use crate::backtest::Workspace;
+    use quantrule_api::RunId;
+    use quantrule_service_api::{NewRun, RunRecord};
 
     static NEXT: AtomicU64 = AtomicU64::new(1);
 
@@ -401,7 +503,16 @@ mod tests {
     #[tokio::test]
     async fn model_artifacts_stream_and_never_load_a_whole_file() {
         let expected = Digest::sha256(b"the expected model input");
-        let provenance = format!(r#"{{"config_hash":"{expected}"}}"#).into_bytes();
+        let expected_input = ExpectedModelInput {
+            digest: expected.clone(),
+            period_from: Some("2024-01-01".to_owned()),
+            period_to: Some("2024-01-02".to_owned()),
+            timestamp_convention: "open".to_owned(),
+        };
+        let provenance = format!(
+            r#"{{"config_hash":"{expected}","requested_period":{{"from":"2024-01-01","to":"2024-01-02"}},"timestamp_convention":"open"}}"#
+        )
+        .into_bytes();
         let readings = vec![7_u8; 1024 * 1024];
         let provenance_sha = Digest::sha256(&provenance);
         let readings_sha = Digest::sha256(&readings);
@@ -442,7 +553,7 @@ mod tests {
         std::fs::create_dir_all(&root).expect("test root");
         let workspace = Workspace::for_test(root.join("workspace"));
         let material: ModelMaterial =
-            load_model_artifacts(&objects, &manifest, &workspace, &expected)
+            load_model_artifacts(&objects, &manifest, &workspace, &expected_input)
                 .await
                 .expect("stream the model artifacts");
 
@@ -456,5 +567,81 @@ mod tests {
             readings
         );
         let _ = std::fs::remove_dir_all(workspace.model().parent().expect("workspace root"));
+    }
+
+    #[test]
+    fn a_model_input_provenance_mismatch_is_rejected() {
+        let expected_digest = Digest::sha256(b"expected input");
+        let expected = ExpectedModelInput {
+            digest: expected_digest.clone(),
+            period_from: Some("2024-01-01".to_owned()),
+            period_to: Some("2024-12-31".to_owned()),
+            timestamp_convention: "open".to_owned(),
+        };
+        let valid = format!(
+            r#"{{"config_hash":"{expected_digest}","requested_period":{{"from":"2024-01-01","to":"2024-12-31"}},"timestamp_convention":"open"}}"#
+        );
+        verify_model_input(valid.as_bytes(), &expected).expect("the matching provenance passes");
+        let other_from = valid.replace("2024-01-01", "2024-02-01");
+        assert!(
+            verify_model_input(other_from.as_bytes(), &expected)
+                .expect_err("period start mismatch")
+                .contains("period start")
+        );
+        let other_to = valid.replace("2024-12-31", "2024-06-30");
+        assert!(
+            verify_model_input(other_to.as_bytes(), &expected)
+                .expect_err("period end mismatch")
+                .contains("period end")
+        );
+        let other_convention = valid.replace("\"open\"", "\"close\"");
+        assert!(
+            verify_model_input(other_convention.as_bytes(), &expected)
+                .expect_err("convention mismatch")
+                .contains("timestamp convention")
+        );
+        let other_hash = valid.replace(
+            &expected_digest.to_string(),
+            &Digest::sha256(b"other").to_string(),
+        );
+        assert!(
+            verify_model_input(other_hash.as_bytes(), &expected)
+                .expect_err("hash mismatch")
+                .contains("another model input")
+        );
+    }
+
+    #[test]
+    fn a_manifest_model_version_mismatch_is_rejected() {
+        let manifest = ModelBundleManifest {
+            schema: MODEL_BUNDLE_SCHEMA.to_owned(),
+            data_version: Digest::sha256(b"data"),
+            config_id: "cfg_test".to_owned(),
+            config_hash: Digest::sha256(b"bundle"),
+            model_version: "model:price-core@2026-12-12".to_owned(),
+            ladder: vec!["1h".to_owned()],
+            manifest_key: "model/bundle/manifest.json".to_owned(),
+            artifacts: Vec::new(),
+        };
+        let record = RunRecord::queued(&NewRun {
+            run_id: RunId(Digest::sha256(b"run")),
+            config_id: manifest.config_id.clone(),
+            data_version: manifest.data_version.clone(),
+            config_hash: manifest.config_hash.clone(),
+            model_version: manifest.model_version.clone(),
+            image_digest: Digest::sha256(b"image"),
+            model_artifact_id: None,
+            lineage: Vec::new(),
+            owner: "default".to_owned(),
+            submitted_at: "2026-12-30T00:00:00Z".to_owned(),
+        });
+        verify_single_model_manifest(&manifest, &record).expect("the matching manifest passes");
+        let mut tampered = manifest.clone();
+        tampered.model_version = "model:other@2026-12-12".to_owned();
+        assert!(
+            verify_single_model_manifest(&tampered, &record)
+                .expect_err("model version mismatch")
+                .contains("model version")
+        );
     }
 }

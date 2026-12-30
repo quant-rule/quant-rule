@@ -167,6 +167,7 @@ pub fn explain(request: &StrategyExplainRequest<'_>) -> Result<Value, StrategyRu
     super::context::validate_context(&config, None, |timeframe| {
         bundle.contains_timeframe(timeframe)
     })?;
+    super::context::validate_availability(&config, &bundle)?;
     let execution = u64::from(config.execution_timeframe.seconds());
     let bars = bundle
         .bars(execution)
@@ -291,6 +292,7 @@ fn run_bundle(
     super::context::validate_context(&config, None, |timeframe| {
         bundle.contains_timeframe(timeframe)
     })?;
+    super::context::validate_availability(&config, bundle)?;
     let execution = u64::from(config.execution_timeframe.seconds());
     let execution_interval = i64::try_from(execution).unwrap_or(i64::MAX);
     let timestamp_convention = bundle.timestamp_convention();
@@ -410,6 +412,23 @@ pub fn decision_record(
     decision: Decision,
     atr14: Option<f64>,
 ) -> Value {
+    decision_record_with_evidence(config, input, position, decision, atr14, None)
+}
+
+/// Builds one strategy decision record with optional condition-bar evidence.
+///
+/// The coupled runner uses this when a minimum-holding latch emits an exit at
+/// a later eligible bar: the evidence captured on the condition bar is carried
+/// unchanged instead of being recomputed against the eligible bar.
+#[must_use]
+pub fn decision_record_with_evidence(
+    config: &StrategyConfig,
+    input: &EventStrategyInput,
+    position: StrategyPosition,
+    decision: Decision,
+    atr14: Option<f64>,
+    evidence: Option<&[Value]>,
+) -> Value {
     let side = StrategyConfig::decision_side(decision);
     // A latched exit is emitted at the first eligible bar, but the record keeps
     // the bar on which the strategy condition first became true. The eligible
@@ -420,6 +439,10 @@ pub fn decision_record(
             (input.execution_bar_index, input.execution_open_time)
         }
     };
+    let evidence = evidence.map_or_else(
+        || super::evidence::decision_evidence(config, input, decision),
+        <[Value]>::to_vec,
+    );
     let mut record = json!({
         "schema": "quantrule.strategy-decision/v1",
         "timeframe_secs": input.execution_timeframe_secs,
@@ -433,7 +456,7 @@ pub fn decision_record(
         "reason": reason_label(decision),
         "intent": intent_value(decision),
         "atr14": atr14,
-        "evidence": super::evidence::decision_evidence(config, input, decision),
+        "evidence": evidence,
     });
     // A latched exit is the only record whose condition bar differs from its
     // execution bar. Keeping the fields off ordinary records preserves the
@@ -758,5 +781,74 @@ mod tests {
             !root.join("strategy/decisions.ndjson").exists(),
             "a refused run writes no decisions"
         );
+    }
+}
+
+#[cfg(test)]
+mod latched_evidence_tests {
+    use super::decision_record_with_evidence;
+    use crate::config::StrategyConfig;
+    use quantrule_backtest::intent::StrategyPosition;
+    use quantrule_backtest::strategy::{Decision, EventStrategyInput, Exit, ExitReason, Side};
+    use serde_json::json;
+
+    #[test]
+    fn a_latched_exit_keeps_the_condition_bar_evidence_unchanged() {
+        let config: StrategyConfig = crate::config::parse_strategy(
+            &json!({
+                "schema": "quantrule.strategy/v1",
+                "id": "strategy:latched@2026-12-30",
+                "engine": "event_composite",
+                "execution_timeframe": "5m",
+                "context_timeframes": [],
+                "event_window_bars": 1,
+                "time_stop_bars": 0,
+                "require_contiguous": true,
+                "risk": { "stop_atr_multiple": 2.0, "reward_to_risk": 1.5 },
+                "entry": [{"kind": "event", "timeframe": "5m", "event_type": 3, "subtype": 1, "source": 4, "direction": 1}],
+                "exit": [{"kind": "event", "timeframe": "5m", "event_type": 3, "subtype": 1, "source": 4, "direction": -1}]
+            }),
+            "strategy.json",
+        )
+        .expect("strategy");
+        let input = EventStrategyInput {
+            execution_timeframe_secs: 300,
+            execution_bar_index: 18,
+            execution_open_time: 1_800,
+            execution_contiguous: true,
+            timeframes: Vec::new(),
+        };
+        let exit = Exit {
+            side: Side::Long,
+            bar: quantrule_backtest::strategy::StrategyInput {
+                timeframe_secs: 300,
+                bar_index: 16,
+                open_time: 1_600,
+                progression_leg_direction: None,
+                progression_stage_code: None,
+                execution_contiguous: true,
+            },
+            reason: ExitReason::EventCondition,
+        };
+        let evidence = vec![json!({
+            "kind": "event",
+            "timeframe_secs": 300,
+            "bar_index": 16,
+            "event_type": 3,
+            "subtype": 1,
+            "source": 4,
+            "direction": -1
+        })];
+        let record = decision_record_with_evidence(
+            &config,
+            &input,
+            StrategyPosition::opened(Side::Long, 15),
+            Decision::Exit(exit),
+            None,
+            Some(&evidence),
+        );
+        assert_eq!(record["evidence"], json!(evidence));
+        assert_eq!(record["bar_index"], 18);
+        assert_eq!(record["condition_bar_index"], 16);
     }
 }

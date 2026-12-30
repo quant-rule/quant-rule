@@ -1,3 +1,11 @@
+---
+name: Remediation
+about: Fix audit findings with a reviewed remediation
+title: "[Remediation] "
+labels: ""
+assignees: ""
+---
+
 Goal: Fix the audit findings named below with the chosen remediation, preserving determinism, causality, and layer boundaries.
 
 Scope:

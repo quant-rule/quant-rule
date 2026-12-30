@@ -859,7 +859,8 @@ fn extended_is_valid(config: crate::readings::ExtendedConfig) -> bool {
         && config.vwap_band_mad > 0.0
         && config.profile_window > 0
         && config.profile_bins > 0
-        && (0.0..=1.0).contains(&config.profile_value_area)
+        && config.profile_value_area > 0.0
+        && config.profile_value_area <= 1.0
         && config.profile_composite_sessions > 0
         && config.profile_naked_poc_retention > 0
         && (0.0..=2.0).contains(&config.profile_naked_poc_tolerance_atr)

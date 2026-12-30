@@ -160,9 +160,9 @@ A stage run is green when:
 | Stage manifest | `quantrule.stage-manifest/v1` | Evidence / object store | immutable |
 | Stage provenance | `quantrule.stage-provenance/v1` | Stage bundle | immutable |
 
-Stage records live in the evidence service's profile-scoped `stage` schema and
-artifact store, and expire under `QR_STAGE_RETENTION_DAYS`. They are not
-improvement runs and are not in the committed improvement index.
+Stage records are owned by the evidence service's `stage` schema and expire
+according to its retention window. They are not improvement runs and are not in
+the committed improvement index.
 
 ## 9. Stop conditions
 

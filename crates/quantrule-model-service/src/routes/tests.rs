@@ -68,3 +68,25 @@ async fn a_tampered_pack_is_refused() {
         .expect_err("the bytes do not match");
     assert_eq!(error.0, StatusCode::BAD_REQUEST);
 }
+
+#[tokio::test]
+async fn a_full_compute_gate_returns_a_stable_busy_error() {
+    use super::admit_compute;
+    use crate::state::ModelState;
+    use quantrule_api::{ErrorCode, VersionInfo};
+    use quantrule_runtime::health::HealthRegistry;
+
+    let state = ModelState {
+        version: VersionInfo::current("test", None),
+        health: HealthRegistry::new(),
+        data: None,
+        objects: None,
+        compute_gate: std::sync::Arc::new(tokio::sync::Semaphore::new(1)),
+    };
+    let permit = admit_compute(&state).expect("the first request is admitted");
+    let (status, payload) = admit_compute(&state).expect_err("the second request is busy");
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(payload.0.error.code, ErrorCode::ServiceUnavailable);
+    drop(permit);
+    let _again = admit_compute(&state).expect("capacity is released after the first finishes");
+}

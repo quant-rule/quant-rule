@@ -49,7 +49,18 @@ backup_root() {
 # way no matter where the operator invoked the script. COMPOSE_PROJECT_NAME is
 # inherited, which is what keeps a test stack separate from the default one.
 backup_compose() {
-  (cd -- "$(backup_root)" && docker compose "$@")
+  local root secrets_dir pki_dir env_file
+  root="$(backup_root)"
+  secrets_dir="${QR_SECRETS_DIR:-$root/secrets}"
+  pki_dir="${QR_PKI_DIR:-$root/pki}"
+  env_file="$secrets_dir/compose.env"
+  if [ -f "$env_file" ]; then
+    (cd -- "$root" && QR_SECRETS_DIR="$secrets_dir" QR_PKI_DIR="$pki_dir" \
+      docker compose --env-file "$env_file" "$@")
+  else
+    (cd -- "$root" && QR_SECRETS_DIR="$secrets_dir" QR_PKI_DIR="$pki_dir" \
+      docker compose "$@")
+  fi
 }
 
 backup_require_commands() {

@@ -289,9 +289,11 @@ pub fn entries_from_events(bundle: &Bundle, event_code: u32, from: i64, to: i64)
 /// Keep entries that do not overlap a held position on their side.
 #[must_use]
 pub fn non_overlapping(entries: &[Entry], horizon: usize) -> Vec<Entry> {
+    let mut ordered = entries.to_vec();
+    ordered.sort_by_key(|entry| (entry.index, entry.side.as_str()));
     let mut selected = Vec::new();
     let mut last_by_side: BTreeMap<Side, usize> = BTreeMap::new();
-    for entry in entries {
+    for entry in &ordered {
         if last_by_side
             .get(&entry.side)
             .is_some_and(|last| entry.index <= *last)

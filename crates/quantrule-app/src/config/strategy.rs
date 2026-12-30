@@ -579,7 +579,7 @@ pub fn parse(value: &Value, file: &str) -> Result<StrategyConfig, ConfigError> {
     })
 }
 
-fn parse_with_lookup(
+pub(crate) fn parse_with_lookup(
     value: &Value,
     file: &str,
     lookup: &dyn Fn(&str) -> Option<&'static ClaimMeta>,

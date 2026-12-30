@@ -22,7 +22,8 @@ use quantrule_service_api::{RunClaimOutcome, RunManifest};
 
 use crate::backtest::Workspace;
 use crate::backtest::model_input::{
-    ModelRead, load_model_artifacts, load_promoted_model, verify_manifest,
+    ExpectedModelInput, ModelRead, load_model_artifacts, load_promoted_model,
+    verify_single_model_manifest,
 };
 use crate::backtest::resolve::{ReferenceRead, resolve_v5_references};
 use crate::backtest::worker::multi::{MultiModelRun, MultiRead};
@@ -188,8 +189,8 @@ pub async fn process(
         )
         .await;
     }
-    let expected_model_input = match config.model_input_hash() {
-        Ok(hash) => hash,
+    let expected_model_input = match ExpectedModelInput::from_bundle(&config) {
+        Ok(expected) => expected,
         Err(message) => return fail(services, &run_id, term, &message, StageName::Data).await,
     };
     let dataset = match services
@@ -363,7 +364,7 @@ pub async fn process(
                     .await;
             }
         };
-        if let Err(message) = verify_manifest(&manifest, &record) {
+        if let Err(message) = verify_single_model_manifest(&manifest, &record) {
             return fail(services, &run_id, term, &message, StageName::Model).await;
         }
         match load_model_artifacts(
@@ -546,9 +547,11 @@ pub async fn process(
     // changes the workspace data source must not leak a different hash into a
     // stage provenance, or a verifier compares two configurations the catalog
     // never recorded.
-    if let Err(message) =
-        verify_artifact_identity(&outcome.root, &record.config_hash, &expected_model_input)
-    {
+    if let Err(message) = verify_artifact_identity(
+        &outcome.root,
+        &record.config_hash,
+        &expected_model_input.digest,
+    ) {
         return fail(services, &run_id, term, &message, StageName::Backtest).await;
     }
     // A cancel after the backtest must leave no bundle. Check before the first

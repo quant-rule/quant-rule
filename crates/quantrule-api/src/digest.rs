@@ -46,11 +46,19 @@ impl std::error::Error for DigestError {}
 
 /// The canonical model-input identity.
 ///
-/// The hash covers the data version label, the model config bytes, and the
-/// effective model ladder. It deliberately excludes the strategy, execution,
-/// and portfolio files, so a strategy-only change keeps the same model input.
+/// The hash covers the data version label, the model config bytes, the
+/// effective model ladder, the requested period bounds, and the declared
+/// timestamp convention. It deliberately excludes the strategy, execution, and
+/// portfolio files, so a strategy-only change keeps the same model input.
 #[must_use]
-pub fn model_input_hash(data_version: &str, model_config: &[u8], ladder: &[String]) -> Digest {
+pub fn model_input_hash(
+    data_version: &str,
+    model_config: &[u8],
+    ladder: &[String],
+    period_from: Option<&str>,
+    period_to: Option<&str>,
+    timestamp_convention: &str,
+) -> Digest {
     let mut bytes = Vec::new();
     bytes.extend_from_slice(data_version.as_bytes());
     bytes.push(0);
@@ -60,6 +68,12 @@ pub fn model_input_hash(data_version: &str, model_config: &[u8], ladder: &[Strin
         bytes.extend_from_slice(code.as_bytes());
         bytes.push(0);
     }
+    bytes.extend_from_slice(period_from.unwrap_or_default().as_bytes());
+    bytes.push(0);
+    bytes.extend_from_slice(period_to.unwrap_or_default().as_bytes());
+    bytes.push(0);
+    bytes.extend_from_slice(timestamp_convention.as_bytes());
+    bytes.push(0);
     Digest::sha256(&bytes)
 }
 
@@ -263,5 +277,51 @@ mod tests {
     fn short_form_is_eight_characters() {
         let digest = Digest::parse(HEX).expect("fixture");
         assert_eq!(digest.short(), "01234567");
+    }
+
+    #[test]
+    fn the_model_input_hash_binds_period_and_convention() {
+        let ladder = vec!["1h".to_owned()];
+        let base = model_input_hash(
+            "data-v1",
+            b"{\"schema\":\"v2\"}",
+            &ladder,
+            Some("2024-01-01"),
+            Some("2024-12-31"),
+            "open",
+        );
+        assert_ne!(
+            base,
+            model_input_hash(
+                "data-v1",
+                b"{\"schema\":\"v2\"}",
+                &ladder,
+                Some("2024-02-01"),
+                Some("2024-12-31"),
+                "open",
+            )
+        );
+        assert_ne!(
+            base,
+            model_input_hash(
+                "data-v1",
+                b"{\"schema\":\"v2\"}",
+                &ladder,
+                Some("2024-01-01"),
+                Some("2024-06-30"),
+                "open",
+            )
+        );
+        assert_ne!(
+            base,
+            model_input_hash(
+                "data-v1",
+                b"{\"schema\":\"v2\"}",
+                &ladder,
+                Some("2024-01-01"),
+                Some("2024-12-31"),
+                "close",
+            )
+        );
     }
 }

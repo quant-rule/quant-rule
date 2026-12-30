@@ -53,12 +53,15 @@ done
 [ -f "$env_file" ] || { echo "backup: infra env not found: $env_file" >&2; exit 2; }
 
 # The archive tools read these shell variables; COMPOSE_ENV_FILES only feeds
-# Compose. Source the same file so custom database, bucket, and queue names
-# reach the dump, mirror, and restore.
-# shellcheck disable=SC1090
-set -a
-. "$env_file"
-set +a
+# Compose. Parse the env file as data instead of executing shell syntax, so a
+# value from the renderer can never run as a command on the infrastructure host.
+# shellcheck source=../../tools/env_file.sh
+. "$root/tools/env_file.sh"
+for key in QR_POSTGRES_USER QR_POSTGRES_DB QR_OBJECT_BUCKET QR_OBJECT_STORE_USER; do
+  if value="$(qr_env_get "$env_file" "$key" 2>/dev/null)"; then
+    export "$key=$value"
+  fi
+done
 
 exec env \
   COMPOSE_FILE="$compose" \

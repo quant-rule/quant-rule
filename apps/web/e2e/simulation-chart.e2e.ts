@@ -388,6 +388,20 @@ test("applies a candle and context display window", async ({ page }) => {
   await expect.poll(() => harness.seriesQueries.at(-1)).toBe("?candles=4&context_bars=2");
 });
 
+test("rejects fractional and out-of-range display window values", async ({ page }) => {
+  const harness = await installSimulation(page);
+  await openHarness(page);
+  const before = harness.seriesQueries.length;
+  await page.getByLabel("Marking candles to display").fill("4.5");
+  await page.getByTestId("sim-apply-window").click();
+  await expect(page.getByTestId("chart-download-error")).toContainText("whole numbers");
+  await page.getByLabel("Marking candles to display").fill("4");
+  await page.getByLabel("Context bars per side").fill("10001");
+  await page.getByTestId("sim-apply-window").click();
+  await expect(page.getByTestId("chart-download-error")).toContainText("10000");
+  expect(harness.seriesQueries.length).toBe(before);
+});
+
 test("exposes every generated series field", async ({ page }) => {
   await installSimulation(page);
   await openHarness(page);

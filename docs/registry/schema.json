@@ -415,7 +415,16 @@
         "ema_stack_states",
         "rsi_zones",
         "atr_buckets",
-        "fib_leg_states"
+        "fib_leg_states",
+        "macd_states",
+        "macd_histogram_states",
+        "adx_regimes",
+        "adx_slopes",
+        "di_states",
+        "rvol_regimes",
+        "vol_regimes",
+        "structure_states",
+        "leg_directions"
       ],
       "additionalProperties": false,
       "properties": {
@@ -471,6 +480,33 @@
           "$ref": "#/$defs/codeMap"
         },
         "fib_leg_states": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "macd_states": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "macd_histogram_states": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "adx_regimes": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "adx_slopes": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "di_states": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "rvol_regimes": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "vol_regimes": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "structure_states": {
+          "$ref": "#/$defs/codeMap"
+        },
+        "leg_directions": {
           "$ref": "#/$defs/codeMap"
         }
       }

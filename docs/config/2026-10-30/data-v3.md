@@ -10,8 +10,9 @@
 ## 1. Purpose
 
 `data.json` owns the source, the **available** timeframes the data engine can
-build, and the ladder the model runs. The current shell has no strategy file; the
-model runs every available timeframe, subject to the model ceiling.
+build, and the ladder the model runs. Current runs (v4/v5) bind a strategy and
+execution and portfolio configuration alongside the model ladder; the data
+engine itself still runs every available timeframe subject to the model ceiling.
 
 ## 2. Shape
 
@@ -124,5 +125,4 @@ calendar must declare it. Holidays are part of the data version identity.
 
 - `data.json` says what can be built and which ladder the model runs.
 - `model.json` says how each available timeframe is measured.
-- `execution.json` is validated but is not run by the current shell.
-- No strategy file or strategy ladder is part of the current run.
+- Run v4/v5 configurations bind strategy, execution, and portfolio files beside the data and model configs; the retired local shell pipeline is historical.

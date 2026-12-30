@@ -9,7 +9,6 @@
   import HistoryTabs from "./HistoryTabs.svelte";
   import {
     HISTORY_KINDS,
-    HISTORY_LIST_LIMIT,
     archive,
     erase,
     list,
@@ -65,7 +64,7 @@
 
   let kind = $state<HistoryKind>("run");
   let includeArchived = $state(false);
-  let limit = $state(HISTORY_LIST_LIMIT);
+  let limit = $state<number | string>("");
   let entries = $state<HistoryEntry[]>([]);
   let query = $state("");
   let loading = $state(false);
@@ -137,11 +136,14 @@
     const requestedProfile = active;
     const requestedRevision = revision;
     const request = (generation += 1);
-    limit = normalizedLimit(commandById("history.list"), limit);
+    const requestedLimit =
+      limit === "" || limit === null
+        ? undefined
+        : normalizedLimit(commandById("history.list"), limit);
     loading = true;
     error = null;
     try {
-      const rows = await list(requested, includeArchived, limit);
+      const rows = await list(requested, includeArchived, requestedLimit);
       if (isStale(request, requested, requestedProfile, requestedRevision)) {
         return;
       }
@@ -343,6 +345,7 @@
         type="number"
         min="1"
         max="200"
+        placeholder="all"
         onchange={() => void load()}
         aria-label="History limit"
         class="mono"

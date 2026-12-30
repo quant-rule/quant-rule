@@ -109,7 +109,7 @@ ENGINE EXECUTION (diagnostic, never evidence) -----------------------------> STR
                                                                           PORTFOLIO RESEARCH (execution + portfolio) --> PORTFOLIO BASELINE (human)
                                                                                     |
                                                                                     v
-                                                                          DERIVED ANALYSIS / REPORT (read model, not evidence)
+                                                                          DERIVED READ MODELS (analytics; no verdict or acceptance)
 
 SIMULATION RESEARCH (chart-first exploration, no claim) --> a hypothesis for Model or Strategy Research
 

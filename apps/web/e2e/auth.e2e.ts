@@ -129,6 +129,28 @@ test("a failed masthead sign-out keeps the session and shows a retryable error",
   await expect(page.getByTestId("auth-login")).toHaveCount(0);
 });
 
+test("masthead sign-out clears the remembered active profile", async ({ page }) => {
+  await installFixture(page, {
+    auth: { mode: "accounts", registration: "open", signedIn: true },
+    profiles: [
+      {
+        profile_id: "alice-research",
+        name: "Alice research",
+        datasets: 0,
+        runs: 0,
+        simulations: 0,
+      },
+    ],
+  });
+  await page.addInitScript(() => localStorage.setItem("quantrule.profile", "alice-research"));
+  await page.goto("/");
+  await expect(page.getByTestId("nav-primary")).toBeVisible();
+  await page.getByTestId("user-menu-open").click();
+  await page.getByTestId("user-signout").click();
+  await expect(page.getByTestId("auth-login")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("quantrule.profile"))).toBeNull();
+});
+
 test("a link fragment completes the sign-in without a code", async ({
   page,
 }) => {

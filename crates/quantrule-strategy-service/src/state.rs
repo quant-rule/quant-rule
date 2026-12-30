@@ -43,6 +43,8 @@ pub struct StrategyState {
     pub evidence: Option<Arc<dyn EvidenceClient>>,
     /// Where signal bytes live; absent when no object store is configured.
     pub objects: Option<Arc<dyn ObjectStore>>,
+    /// Admission bound for compute-heavy signal requests.
+    pub compute_gate: Arc<tokio::sync::Semaphore>,
 }
 
 impl std::fmt::Debug for StrategyState {
@@ -76,6 +78,18 @@ impl StrategyState {
             artifacts: services.artifacts,
             evidence: services.evidence,
             objects: services.objects,
+            compute_gate: Arc::new(tokio::sync::Semaphore::new(compute_limit(
+                "QR_STRATEGY_COMPUTE_LIMIT",
+                2,
+            ))),
         }
     }
+}
+
+fn compute_limit(variable: &str, default: usize) -> usize {
+    std::env::var(variable)
+        .ok()
+        .and_then(|value| value.parse::<usize>().ok())
+        .filter(|value| *value > 0)
+        .unwrap_or(default)
 }

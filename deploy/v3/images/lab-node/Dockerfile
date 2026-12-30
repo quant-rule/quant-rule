@@ -4,7 +4,7 @@
 # image is a test tool, not a product image: it adds sshd, sudo, and the lab
 # stop/start helpers to the pinned Docker-in-Docker base. It never carries a
 # secret or a private key.
-FROM docker:27-dind
+FROM docker:27-dind@sha256:aa3df78ecf320f5fafdce71c659f1629e96e9de0968305fe1de670e0ca9176ce
 
 RUN apk upgrade --no-cache \
     && apk add --no-cache \

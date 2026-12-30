@@ -11,12 +11,11 @@
 //! a statistical, fitted, or machine-learning parameter has no field to travel
 //! in.
 
-use quantrule_api::{Digest, Identity, IdentityKind};
-use quantrule_data::Timeframe;
+use quantrule_api::Digest;
 use serde_json::{Map, Value};
 
 use crate::config::read;
-use crate::config::{ConfigError, StrategyConfig, StrategyEngine, parse_risk, parse_timeframe};
+use crate::config::{ConfigError, STRATEGY_SCHEMA, StrategyConfig};
 
 use super::core::PackCore;
 use super::envelope::{PackEnvelope, PackKind, PackMetadata};
@@ -63,7 +62,12 @@ pub struct StrategyPackPayload {
 }
 
 impl StrategyPackPayload {
-    fn parse(file: &str, path: &str, value: &Value) -> Result<Self, PackError> {
+    fn parse_with_lookup(
+        value: &Value,
+        file: &str,
+        path: &str,
+        lookup: &dyn Fn(&str) -> Option<&'static quantrule_backtest::strategy::ClaimMeta>,
+    ) -> Result<Self, PackError> {
         let object = read::object(file, path, value)?;
         let mode_code = read::string(
             file,
@@ -83,113 +87,31 @@ impl StrategyPackPayload {
             &read::child(path, "engine"),
             read::field(file, path, object, "engine")?,
         )?;
-        let allowed: &[&str] = match engine_name {
-            "event_composite" => &[
-                "mode",
-                "engine",
-                "id",
-                "execution_timeframe",
-                "context_timeframes",
-                "universe",
-                "event_window_bars",
-                "time_stop_bars",
-                "giveback_atr",
-                "giveback_arm_atr",
-                "require_contiguous",
-                "risk",
-                "entry",
-                "exit",
-            ],
-            "compression_bracket" => &[
-                "mode",
-                "engine",
-                "id",
-                "execution_timeframe",
-                "context_timeframes",
-                "universe",
-                "time_stop_bars",
-                "require_contiguous",
-                "risk",
-                "event",
-                "entry_valid_bars",
-            ],
-            other => {
-                return Err(ConfigError::range(
-                    file,
-                    &read::child(path, "engine"),
-                    "event_composite or compression_bracket",
-                    other,
-                )
-                .into());
-            }
-        };
-        read::check_fields(file, path, object, allowed)?;
-
-        let id = object
-            .get("id")
-            .map(|value| read::non_empty_string(file, &read::child(path, "id"), value))
-            .transpose()?
-            .map(str::to_owned);
-        if let Some(id) = &id {
-            let parsed = Identity::parse(id).map_err(|error| {
-                ConfigError::range(
-                    file,
-                    &read::child(path, "id"),
-                    &format!("strategy:{}", error.reason()),
-                    id,
-                )
-            })?;
-            if parsed.kind() != IdentityKind::Strategy {
-                return Err(ConfigError::range(
-                    file,
-                    &read::child(path, "id"),
-                    "strategy:<line>@<YYYY-MM-DD>",
-                    id,
-                )
-                .into());
-            }
-        }
-        let execution_timeframe = parse_timeframe(
-            file,
-            &read::child(path, "execution_timeframe"),
-            read::field(file, path, object, "execution_timeframe")?,
-        )?;
-        let context_timeframes = parse_context_timeframes(
-            file,
-            &read::child(path, "context_timeframes"),
-            object,
-            execution_timeframe,
-        )?;
         let universe = parse_universe(file, &read::child(path, "universe"), object)?;
         validate_mode_fields(file, path, object, mode, engine_name)?;
 
-        let mut engine_object = object.clone();
+        let mut strategy_object = object.clone();
+        let _ = strategy_object.remove("mode");
+        let _ = strategy_object.remove("universe");
         match mode {
             StrategyMode::Signal => {
-                let _ = engine_object.remove("giveback_atr");
-                let _ = engine_object.remove("giveback_arm_atr");
+                let _ = strategy_object.remove("giveback_atr");
+                let _ = strategy_object.remove("giveback_arm_atr");
             }
-            StrategyMode::Fold => normalize_fold_giveback(object, &mut engine_object),
+            StrategyMode::Fold => normalize_fold_giveback(object, &mut strategy_object),
         }
-        let engine = StrategyEngine::parse(file, path, &engine_object, execution_timeframe)?;
-        let risk = parse_risk(
+        if !strategy_object.contains_key("schema") {
+            strategy_object.insert(
+                "schema".to_owned(),
+                Value::String(STRATEGY_SCHEMA.to_owned()),
+            );
+        }
+        let strategy = crate::config::parse_strategy_with_lookup(
+            &Value::Object(strategy_object),
             file,
-            &read::child(path, "risk"),
-            read::field(file, path, object, "risk")?,
-        )?;
-        let require_contiguous = object
-            .get("require_contiguous")
-            .map(|value| read::boolean(file, &read::child(path, "require_contiguous"), value))
-            .transpose()?
-            .unwrap_or(true);
-        let strategy = StrategyConfig::from_parts(
-            id,
-            execution_timeframe,
-            context_timeframes,
-            engine,
-            risk,
-            require_contiguous,
-        );
+            lookup,
+        )
+        .map_err(|error| error.prefix_path(path))?;
         Ok(Self {
             mode,
             universe,
@@ -249,6 +171,16 @@ impl StrategyPack {
         value: &Value,
         file: &str,
     ) -> Result<(PackEnvelope, StrategyPackPayload), PackError> {
+        Self::parse_parts_with_lookup(value, file, &|claim_id| {
+            quantrule_backtest::strategy::registry::claim(claim_id)
+        })
+    }
+
+    fn parse_parts_with_lookup(
+        value: &Value,
+        file: &str,
+        lookup: &dyn Fn(&str) -> Option<&'static quantrule_backtest::strategy::ClaimMeta>,
+    ) -> Result<(PackEnvelope, StrategyPackPayload), PackError> {
         let envelope = PackEnvelope::parse(value, file)?;
         if envelope.metadata().kind() != PackKind::Strategy {
             return Err(PackError::WrongKind {
@@ -256,8 +188,22 @@ impl StrategyPack {
                 found: envelope.metadata().kind(),
             });
         }
-        let payload = StrategyPackPayload::parse(file, "$.payload", envelope.payload())?;
+        let payload =
+            StrategyPackPayload::parse_with_lookup(envelope.payload(), file, "$.payload", lookup)?;
         Ok((envelope, payload))
+    }
+
+    #[cfg(test)]
+    pub(crate) fn parse_with_lookup(
+        value: &Value,
+        file: &str,
+        lookup: &dyn Fn(&str) -> Option<&'static quantrule_backtest::strategy::ClaimMeta>,
+    ) -> Result<Self, PackError> {
+        let (envelope, payload) = Self::parse_parts_with_lookup(value, file, lookup)?;
+        Ok(Self {
+            core: PackCore::new(value, envelope.metadata()),
+            payload,
+        })
     }
 
     /// Parses a JSON text document.
@@ -365,43 +311,6 @@ impl StrategyPack {
     pub fn retire(&mut self) -> Result<(), PackStateError> {
         self.core.retire()
     }
-}
-
-fn parse_context_timeframes(
-    file: &str,
-    path: &str,
-    object: &Map<String, Value>,
-    execution: Timeframe,
-) -> Result<Vec<Timeframe>, ConfigError> {
-    let Some(value) = object.get("context_timeframes") else {
-        return Ok(Vec::new());
-    };
-    let values = read::array(file, path, value)?;
-    let mut timeframes = Vec::with_capacity(values.len());
-    let mut previous: Option<u32> = None;
-    for (index, value) in values.iter().enumerate() {
-        let item_path = read::index(path, index);
-        let timeframe = parse_timeframe(file, &item_path, value)?;
-        if timeframe == execution {
-            return Err(ConfigError::range(
-                file,
-                &item_path,
-                "a context timeframe different from the execution timeframe",
-                timeframe.code(),
-            ));
-        }
-        if previous.is_some_and(|seconds| timeframe.seconds() <= seconds) {
-            return Err(ConfigError::range(
-                file,
-                &item_path,
-                "a strictly ascending context timeframe",
-                timeframe.code(),
-            ));
-        }
-        previous = Some(timeframe.seconds());
-        timeframes.push(timeframe);
-    }
-    Ok(timeframes)
 }
 
 fn parse_universe(

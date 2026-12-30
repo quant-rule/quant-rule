@@ -57,9 +57,10 @@ pub struct RunConfig {
     pub schema_version: String,
     /// A stable fingerprint of the config files and content references.
     pub config_hash: String,
-    /// The model-input identity: data version label, model config bytes, and
-    /// the effective model ladder. It is invariant under a strategy-only
-    /// change, so a model bundle can be reused across strategy cells.
+    /// The model-input identity: data version label, model config bytes, the
+    /// effective model ladder, the requested period bounds, and the timestamp
+    /// convention. It is invariant under a strategy-only change, so a model
+    /// bundle can be reused across strategy cells.
     pub model_input_hash: String,
     /// The resolved config paths. The engine files are absent in a v5 run.
     pub paths: ConfigPaths,

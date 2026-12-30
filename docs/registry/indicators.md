@@ -484,3 +484,12 @@
 - **rsi_zones**: -1 = oversold, 0 = middle, 1 = overbought
 - **atr_buckets**: 0 = lt1, 1 = ge1
 - **fib_leg_states**: 0 = none, 1 = active, 2 = invalidated
+- **macd_states**: -1 = bearish, 0 = neutral, 1 = bullish
+- **macd_histogram_states**: -1 = negative, 0 = zero, 1 = positive
+- **adx_regimes**: 0 = below threshold, 1 = at or above threshold
+- **adx_slopes**: -1 = falling, 0 = flat, 1 = rising
+- **di_states**: -1 = minus dominant, 0 = equal, 1 = plus dominant
+- **rvol_regimes**: -1 = low, 0 = normal, 1 = high
+- **vol_regimes**: 0 = contracted, 1 = normal, 2 = expanded
+- **structure_states**: -1 = bearish, 0 = mixed, 1 = bullish
+- **leg_directions**: -1 = down, 0 = flat, 1 = up

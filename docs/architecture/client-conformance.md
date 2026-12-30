@@ -28,8 +28,7 @@ or actions.
 
 The contract has no `exceptions` and no `waivers`. The only special category is
 a typed `presentation-only` entry with an id, reason, approver, and date. The
-current approved entries are the chart SVG export and the chart pointer/keyboard
-gestures; the underlying series fields and `chart`/`bar` inputs are contract
+current approved entries are `simulation.chart.svg_export`, `simulation.chart.gestures`, `backtest.chart.svg_export`, `backtest.chart.gestures`, `run.chart.svg_export`, `run.report.print`, `research.comparison.print`, and `simulation.review.print`; the underlying series fields and `chart`/`bar` inputs are contract
 fields.
 
 ## Client-native integration boundaries

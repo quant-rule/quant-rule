@@ -18,7 +18,7 @@ fn a_stale_table_is_reported() {
     fs::create_dir_all(root.join("crates/quantrule-model/src/events")).expect("tree");
     fs::write(
         root.join("docs/registry/indicators.json"),
-        r#"{"schema":"quantrule.registry/v1","version":"1","indicators":[],"events":[],"parameters":[],"codes":{"event_types":{},"level_subtypes":{},"divergence_subtypes":{},"signal_subtypes":{},"sources":{},"roles":{},"scales":{},"target_bases":{},"lifecycles":{},"stages":{},"unavailable_reasons":{},"elpm_unavailable_reasons":{},"elpm_distribution_coverage":{},"elpm_sides":{},"ema_stack_states":{},"rsi_zones":{},"atr_buckets":{},"fib_leg_states":{}}}"#,
+        r#"{"schema":"quantrule.registry/v1","version":"1","indicators":[],"events":[],"parameters":[],"codes":{"event_types":{},"level_subtypes":{},"divergence_subtypes":{},"signal_subtypes":{},"sources":{},"roles":{},"scales":{},"target_bases":{},"lifecycles":{},"stages":{},"unavailable_reasons":{},"elpm_unavailable_reasons":{},"elpm_distribution_coverage":{},"elpm_sides":{},"ema_stack_states":{},"rsi_zones":{},"atr_buckets":{},"fib_leg_states":{},"macd_states":{},"macd_histogram_states":{},"adx_regimes":{},"adx_slopes":{},"di_states":{},"rvol_regimes":{},"vol_regimes":{},"structure_states":{},"leg_directions":{}}}"#,
     )
     .expect("fixture");
     fs::write(
@@ -73,7 +73,16 @@ fn write_registry_fixture(root: &Path, indicators: Value, events: Value) {
         "ema_stack_states": {"1": "x"},
         "rsi_zones": {"1": "x"},
         "atr_buckets": {"1": "x"},
-        "fib_leg_states": {"1": "x"}
+        "fib_leg_states": {"1": "x"},
+        "macd_states": {"1": "x"},
+        "macd_histogram_states": {"1": "x"},
+        "adx_regimes": {"1": "x"},
+        "adx_slopes": {"1": "x"},
+        "di_states": {"1": "x"},
+        "rvol_regimes": {"1": "x"},
+        "vol_regimes": {"1": "x"},
+        "structure_states": {"1": "x"},
+        "leg_directions": {"1": "x"}
     });
     let registry = serde_json::json!({
         "schema": "quantrule.registry/v1",

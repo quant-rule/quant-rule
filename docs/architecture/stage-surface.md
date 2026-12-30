@@ -109,7 +109,7 @@ returns `stage.invalid` before it is queued.
 |---|---|
 | Browser | **Workbench** with Data, Model, Strategy, Portfolio tabs; **Backtests** inbox and detail; **Research** records and decisions; **Operations** health, profiles, verification, retention |
 | CLI | The headless command client; no engine and no local data |
-| Shell | The command table above, usually one gateway call per command (fetch/explain/events read more than one), `--profile`, `--token`, and `--json` |
+| Shell | The command table above, usually one gateway call per command (fetch/explain/events/simulation chart/auth whoami read more than one), `--profile`, `--token`, and `--json` |
 
 Every target screen and command must land in both clients in the same change. A
 capability that only one client can reach is a parity gap.

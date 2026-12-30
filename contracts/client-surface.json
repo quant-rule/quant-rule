@@ -1278,6 +1278,7 @@
         "Downloads the recorded chart ZIP and writes its files under the target directory.",
         "The ZIP contains deterministic SVGs, a manifest, and a README.",
         "A failed or empty export leaves no partial folder.",
+        "The target directory must be relative, non-empty, not a symlink, and absent or empty.",
         "The browser reads the manifest and per-chart SVGs named by the same contract; the shell writes the ZIP."
       ],
       "family": "Runs",
@@ -21477,12 +21478,12 @@
           "id": "bootstrap_p_value",
           "label": "Bootstrap p-value",
           "section": "Statistics",
-          "definition": "One-sided bootstrap probability of a mean at or below zero; 5000 resamples, seed 0.",
+          "definition": "One-sided bootstrap probability of a mean at or below zero; 5000 resamples with replacement, seed 0, add-one smoothed.",
           "unit": "percent",
           "direction": "lower",
           "source": "derived",
           "availability": "conditional",
-          "formula": "share of bootstrap means <= 0, 5000 resamples, seed 0"
+          "formula": "(count(bootstrap means <= 0) + 1) / (5000 + 1), with replacement, seed 0"
         },
         {
           "id": "skewness",
@@ -21543,45 +21544,45 @@
           "id": "monte_carlo_return_p05",
           "label": "Monte Carlo p05",
           "section": "Statistics",
-          "definition": "Fifth percentile of final return across 5000 seeded trade-order reshuffles.",
+          "definition": "Fifth percentile of final return across 5000 seeded bootstrap resamples (with replacement) of the trade return series.",
           "unit": "percent",
           "direction": "higher",
           "source": "derived",
           "availability": "conditional",
-          "formula": "5th percentile of final return over 5000 seeded trade-order reshuffles"
+          "formula": "5th percentile of final return over 5000 seeded bootstrap resamples (with replacement) of the trade return series"
         },
         {
           "id": "monte_carlo_return_p50",
           "label": "Monte Carlo p50",
           "section": "Statistics",
-          "definition": "Median final return across 5000 seeded trade-order reshuffles.",
+          "definition": "Median final return across 5000 seeded bootstrap resamples (with replacement) of the trade return series.",
           "unit": "percent",
           "direction": "higher",
           "source": "derived",
           "availability": "conditional",
-          "formula": "50th percentile of final return over 5000 seeded trade-order reshuffles"
+          "formula": "50th percentile of final return over 5000 seeded bootstrap resamples (with replacement) of the trade return series"
         },
         {
           "id": "monte_carlo_return_p95",
           "label": "Monte Carlo p95",
           "section": "Statistics",
-          "definition": "Ninety-fifth percentile of final return across 5000 seeded trade-order reshuffles.",
+          "definition": "Ninety-fifth percentile of final return across 5000 seeded bootstrap resamples (with replacement) of the trade return series.",
           "unit": "percent",
           "direction": "higher",
           "source": "derived",
           "availability": "conditional",
-          "formula": "95th percentile of final return over 5000 seeded trade-order reshuffles"
+          "formula": "95th percentile of final return over 5000 seeded bootstrap resamples (with replacement) of the trade return series"
         },
         {
           "id": "monte_carlo_max_drawdown_p95",
           "label": "Monte Carlo max drawdown p95",
           "section": "Statistics",
-          "definition": "Ninety-fifth percentile of maximum drawdown across 5000 seeded trade-order reshuffles.",
+          "definition": "Ninety-fifth percentile of maximum drawdown across 5000 seeded bootstrap resamples (with replacement) of the trade return series.",
           "unit": "percent",
           "direction": "lower",
           "source": "derived",
           "availability": "conditional",
-          "formula": "95th percentile of max drawdown over 5000 seeded trade-order reshuffles"
+          "formula": "95th percentile of max drawdown over 5000 seeded bootstrap resamples (with replacement) of the trade return series"
         },
         {
           "id": "long_exposure_avg",
@@ -21653,12 +21654,12 @@
           "id": "position_concentration",
           "label": "Position concentration",
           "section": "Exposure",
-          "definition": "Mean absolute position value divided by gross position value; zero when flat.",
+          "definition": "Mean absolute position value divided by equity across positive-equity points; zero when flat.",
           "unit": "percent",
           "direction": "lower",
           "source": "derived",
           "availability": "conditional",
-          "formula": "mean(abs(position_value) / gross_position_value)"
+          "formula": "mean(abs(position_value) / equity); zero when flat"
         },
         {
           "id": "regime_bull_return",

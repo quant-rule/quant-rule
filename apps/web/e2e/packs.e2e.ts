@@ -276,6 +276,60 @@ test("a v2 deployment disables signal create with the same message", async ({ pa
   await expect(page.getByTestId("signal-create")).toBeDisabled();
 });
 
+test("a transient strategy-service outage recovers without reload", async ({ page }) => {
+  let attempts = 0;
+  await installFixture(page, {
+    routes: async (rawPath, route) => {
+      const path = decodeURIComponent(rawPath);
+      if (path === "/catalog/packs") {
+        await route.fulfill({ json: [summary("frozen")] });
+        return true;
+      }
+      if (path === "/signals" && route.request().method() === "GET") {
+        await route.fulfill({ json: [] });
+        return true;
+      }
+      if (path === "/signals" && route.request().method() === "POST") {
+        attempts += 1;
+        if (attempts === 1) {
+          await route.fulfill({
+            status: 503,
+            json: {
+              v: "quantrule.api/v1",
+              error: { code: "service.unavailable", message: "temporarily unavailable" },
+            },
+          });
+          return true;
+        }
+        const artifact = signalRecord();
+        await route.fulfill({
+          status: 201,
+          json: {
+            schema: "quantrule.signal-response/v1",
+            artifact,
+            created: true,
+          },
+        });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto("/");
+  await openScreen(page, "Packs");
+  await page.getByRole("tab", { name: "Signals" }).click();
+  await page.getByLabel("Model artifact id").fill(MODEL);
+  await page.getByLabel("Data version").fill(DATA);
+  await page.getByLabel("Config id").fill("cfg_abc");
+  await page.getByLabel("Strategy pack").selectOption(PACK);
+  await page.getByTestId("signal-create").click();
+  await expect(page.getByTestId("signal-create")).toBeDisabled();
+  await page.getByTestId("signal-retry").click();
+  await expect(page.getByTestId("signal-create")).toBeEnabled();
+  await page.getByTestId("signal-create").click();
+  await expect(page.getByTestId("signal-created")).toBeVisible();
+});
+
 test("a pack route change opens the second pack", async ({ page }) => {
   const ALPHA = "sha256:" + "a".repeat(64);
   const BETA = "sha256:" + "b".repeat(64);

@@ -100,7 +100,7 @@ fn is_documentation_example(root: &Path, path: &Path) -> bool {
     DOCUMENTATION_ALLOWLIST.contains(&relative.as_str())
 }
 
-fn collect(root: &Path, directory: &Path, found: &mut Vec<PathBuf>) {
+fn collect(directory: &Path, root: &Path, found: &mut Vec<PathBuf>) {
     let Ok(entries) = fs::read_dir(directory) else {
         return;
     };
@@ -111,11 +111,9 @@ fn collect(root: &Path, directory: &Path, found: &mut Vec<PathBuf>) {
             .and_then(|name| name.to_str())
             .unwrap_or_default();
         if path.is_dir() {
-            // The local operator PKI is generated under the ignored root `pki/`
-            // directory by `tools/pki.sh`; nested directories are still scanned.
-            let is_root_pki = directory == root && name == "pki";
-            if !SKIP.contains(&name) && !is_root_pki {
-                collect(root, &path, found);
+            let local_operator_pki = name == "pki" && path == root.join("pki");
+            if !SKIP.contains(&name) && !local_operator_pki {
+                collect(&path, root, found);
             }
         } else {
             found.push(path);
@@ -133,6 +131,8 @@ mod tests {
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(root.join("pki")).expect("pki");
         fs::write(root.join("pki/server.key"), "not a real key").expect("pki key");
+        fs::create_dir_all(root.join("deploy/v3/pki")).expect("nested pki");
+        fs::write(root.join("deploy/v3/pki/real.key"), "nested key").expect("nested key");
         fs::create_dir_all(root.join("fixtures")).expect("fixtures");
         fs::write(root.join("fixtures/server.key"), "not a real key").expect("fixture key");
         fs::write(
@@ -152,6 +152,12 @@ mod tests {
                 .iter()
                 .any(|diagnostic| diagnostic.path.starts_with("pki/")),
             "{diagnostics:?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.path == "deploy/v3/pki/real.key"),
+            "nested pki key was not scanned: {diagnostics:?}"
         );
         assert!(
             diagnostics
@@ -203,31 +209,6 @@ mod tests {
                 .filter(|diagnostic| diagnostic.message.contains("committed"))
                 .count(),
             3,
-            "{diagnostics:?}"
-        );
-        fs::remove_dir_all(&root).expect("cleanup");
-    }
-
-    #[test]
-    fn a_nested_pki_directory_is_scanned_but_the_root_pki_is_ignored() {
-        let root =
-            std::env::temp_dir().join(format!("qr-private-keys-nested-pki-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&root);
-        fs::create_dir_all(root.join("pki")).expect("root pki");
-        fs::create_dir_all(root.join("deploy/v3/pki")).expect("nested pki");
-        fs::write(root.join("pki/local.key"), "ignored local").expect("root key");
-        fs::write(root.join("deploy/v3/pki/tracked.key"), "committed").expect("nested key");
-        let diagnostics = check(&root);
-        assert!(
-            diagnostics
-                .iter()
-                .any(|diagnostic| diagnostic.path == "deploy/v3/pki/tracked.key"),
-            "{diagnostics:?}"
-        );
-        assert!(
-            !diagnostics
-                .iter()
-                .any(|diagnostic| diagnostic.path == "pki/local.key"),
             "{diagnostics:?}"
         );
         fs::remove_dir_all(&root).expect("cleanup");

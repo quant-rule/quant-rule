@@ -20,6 +20,24 @@ describe("strategy evidence state labels", () => {
     });
   });
 
+  it("maps every published server state field", () => {
+    const cases: Array<[string, number, string]> = [
+      ["macd_state", 1, "bullish"],
+      ["macd_histogram_state", -1, "negative"],
+      ["adx_regime", 1, "at or above threshold"],
+      ["adx_slope", 0, "flat"],
+      ["di_state", 1, "plus dominant"],
+      ["rvol_regime", -1, "low"],
+      ["vol_regime", 2, "expanded"],
+      ["structure_state", -1, "bearish"],
+      ["progression_stage", 3, "50-75%"],
+      ["progression_leg_direction", 1, "up"],
+    ];
+    for (const [field, value, word] of cases) {
+      expect(stateFieldLabel(field, value)).toBe(word);
+    }
+  });
+
   it("renders an unknown code or field as unknown(<code>)", () => {
     expect(stateFieldLabel("ema_stack", 9)).toBe("unknown(9)");
     expect(stateFieldLabel("unlisted_state", 4)).toBe("unknown(4)");

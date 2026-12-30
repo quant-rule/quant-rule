@@ -72,7 +72,7 @@ execution, or portfolio code may read it.
 |---|---|---|
 | `simulation.not_found` | Unknown simulation id or profile | Re-read `simulation list` |
 | `simulation.mark_invalid` | Bar outside the window, schema violation, invalid UTC timestamp, unusable bracket, horizon above its documented maximum, or mark/oracle before window selection | Re-read `windows`; fix the mark, bracket, or horizon |
-| `simulation.check_incomplete` | Fewer than 30 check-window events produced a row; the sample is underpowered | Use a bundle or timeframe with at least 30 events; do not mark the same small sample harder |
+| `simulation.check_incomplete` | The check has fewer than 30 eligible events | Widen the simulation window or adjust the check so at least 30 events qualify, then re-run the check |
 | `simulation.locked` | The simulation is decided | Start a new simulation; do not reopen a decided one |
 | `service.unavailable` | Simulation or gateway is down | Read `health`; stop |
 | Bundle hash mismatch | The recorded bytes do not match | Re-fetch the model stage; do not use the bundle |
