@@ -342,18 +342,23 @@ fn remote_sh_uses_the_selected_podman_runtime_for_inspect() {
     }
     for path in [
         "ca.crt",
+        "ca/root.crt",
         "ca/root.key",
+        "ca/intermediate.crt",
         "ca/intermediate.key",
         "postgres/server.crt",
         "postgres/server.key",
+        "postgres/ca.crt",
         "etcd/server.crt",
         "etcd/server.key",
         "etcd/peer.crt",
         "etcd/peer.key",
         "etcd/client.crt",
         "etcd/client.key",
+        "etcd/ca.crt",
         "rabbitmq/server.crt",
         "rabbitmq/server.key",
+        "rabbitmq/ca.crt",
         "minio/public.crt",
         "minio/private.key",
         "minio/CAs/ca.crt",
@@ -482,5 +487,53 @@ exit 1
         !docker_marker.exists(),
         "remote.sh fell back to docker instead of the selected runtime:\n{log}"
     );
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
+fn secrets_refuses_unsafe_destinations_and_preserves_unrelated_files() {
+    let directory = temp_dir("secrets-out");
+    let output = bash_tool("secrets.sh", &["--out", ""], &[]);
+    assert!(!output.status.success(), "empty --out must fail");
+
+    let output = bash_tool("secrets.sh", &["--out", "/"], &[]);
+    assert!(!output.status.success(), "/ must fail");
+    assert!(
+        String::from_utf8_lossy(&output.stderr).contains("refusing --out /"),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+
+    let home = directory.join("home");
+    std::fs::create_dir_all(&home).expect("home");
+    std::fs::write(home.join("keep.txt"), "keep").expect("home sentinel");
+    let output = bash_tool(
+        "secrets.sh",
+        &["--out", home.to_str().expect("home")],
+        &[("HOME", home.display().to_string())],
+    );
+    assert!(!output.status.success(), "home must fail");
+    assert!(home.join("keep.txt").exists(), "home file was touched");
+
+    let unrelated = directory.join("unrelated");
+    std::fs::create_dir_all(&unrelated).expect("unrelated");
+    std::fs::write(unrelated.join("keep.txt"), "keep").expect("sentinel");
+    let output = bash_tool(
+        "secrets.sh",
+        &["--out", unrelated.to_str().expect("unrelated")],
+        &[],
+    );
+    assert!(!output.status.success(), "unmarked directory must fail");
+    assert!(unrelated.join("keep.txt").exists(), "sentinel was touched");
+
+    let link = directory.join("link");
+    symlink(&unrelated, &link).expect("symlink");
+    let output = bash_tool("secrets.sh", &["--out", link.to_str().expect("link")], &[]);
+    assert!(!output.status.success(), "symlink must fail");
+
+    let file = directory.join("file");
+    std::fs::write(&file, "x").expect("file");
+    let output = bash_tool("secrets.sh", &["--out", file.to_str().expect("file")], &[]);
+    assert!(!output.status.success(), "non-directory must fail");
     let _ = std::fs::remove_dir_all(directory);
 }

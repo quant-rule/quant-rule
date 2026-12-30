@@ -94,14 +94,21 @@ export function previewText(
 export async function list(
   kind: HistoryKind,
   includeArchived: boolean,
-  limit = HISTORY_LIST_LIMIT,
+  limit?: number,
 ): Promise<HistoryEntry[]> {
-  const safeLimit = normalizedLimit(commandById("history.list"), limit);
+  const safeLimit =
+    limit === undefined || limit === null
+      ? undefined
+      : normalizedLimit(commandById("history.list"), limit);
+  const limitQuery = safeLimit === undefined ? "" : `limit=${safeLimit}`;
+  const withQuery = (...parts: string[]): string => {
+    const query = parts.filter((part) => part !== "").join("&");
+    return query === "" ? "" : `?${query}`;
+  };
   switch (kind) {
     case "run": {
-      const rows = await call<RunSummary[]>(
-        `/runs?limit=${safeLimit}${includeArchived ? "&include_archived=true" : ""}`,
-      );
+      const path = `/runs${withQuery(limitQuery, includeArchived ? "include_archived=true" : "")}`;
+      const rows = await call<RunSummary[]>(path);
       return rows.map((row) => ({
         kind,
         id: row.run_id,
@@ -113,7 +120,8 @@ export async function list(
       }));
     }
     case "stage": {
-      const rows = await call<StageRunSummary[]>(`/stages/runs?limit=${safeLimit}`);
+      const path = `/stages/runs${withQuery(limitQuery)}`;
+      const rows = await call<StageRunSummary[]>(path);
       return rows.map((row) => ({
         kind,
         id: row.stage_run_id,
@@ -125,9 +133,8 @@ export async function list(
       }));
     }
     case "research": {
-      const rows = await call<ImprovementRunSummary[]>(
-        `/research/runs?limit=${safeLimit}${includeArchived ? "&include_archived=true" : ""}`,
-      );
+      const path = `/research/runs${withQuery(limitQuery, includeArchived ? "include_archived=true" : "")}`;
+      const rows = await call<ImprovementRunSummary[]>(path);
       return rows.map((row) => ({
         kind,
         id: row.improvement_id,
@@ -139,9 +146,8 @@ export async function list(
       }));
     }
     case "simulation": {
-      const rows = await call<SimulationSummary[]>(
-        `/simulation/runs?limit=${safeLimit}${includeArchived ? "&include_archived=true" : ""}`,
-      );
+      const path = `/simulation/runs${withQuery(limitQuery, includeArchived ? "include_archived=true" : "")}`;
+      const rows = await call<SimulationSummary[]>(path);
       return rows.map((row) => ({
         kind,
         id: row.sim_id,
@@ -153,12 +159,10 @@ export async function list(
       }));
     }
     case "dataset": {
-      const rows = await call<DatasetSummary[]>(
-        `/catalog/datasets${includeArchived ? "?include_archived=true" : ""}`,
-      );
-      // The dataset list has no limit parameter, so the shell truncates
-      // locally; the browser applies the same declared, bounded limit.
-      return rows.slice(0, safeLimit).map((row) => ({
+      const path = `/catalog/datasets${includeArchived ? "?include_archived=true" : ""}`;
+      const rows = await call<DatasetSummary[]>(path);
+      const bounded = safeLimit === undefined ? rows : rows.slice(0, safeLimit);
+      return bounded.map((row) => ({
         kind,
         id: row.data_version,
         state: row.name,

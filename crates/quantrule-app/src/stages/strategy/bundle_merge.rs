@@ -235,6 +235,10 @@ pub(super) fn merge(mut bundles: Vec<ModelBundle>) -> Result<ModelBundle, Strate
         }
         Some(union)
     };
+    let published_state_fields = bundles
+        .iter()
+        .flat_map(|bundle| bundle.published_state_fields.iter().copied())
+        .collect();
     Ok(ModelBundle {
         data_version,
         config_id,
@@ -243,6 +247,7 @@ pub(super) fn merge(mut bundles: Vec<ModelBundle>) -> Result<ModelBundle, Strate
         bars: merged_bars,
         events,
         active_event_codes,
+        published_state_fields,
         measurement_columns,
         timestamp_convention,
     })

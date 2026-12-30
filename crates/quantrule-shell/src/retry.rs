@@ -2,9 +2,10 @@
 //!
 //! The shell is one process with no queue: a transient gateway refusal or an
 //! unreachable service is retried in place, and a mutation is not. The policy is
-//! deterministic — three attempts, a 200 ms base delay, a factor of four, a 5 s
-//! per-delay cap and a 15 s total deadline — with no jitter and no random
-//! source. The vocabulary mirrors the runtime policy without depending on it,
+//! deterministic — three attempts with a 200 ms base delay, a factor of four,
+//! and a 5 s per-delay cap — with no jitter and no random source. Each attempt
+//! may run for the gateway's long-route deadline rather than a short retry
+//! budget. The vocabulary mirrors the runtime policy without depending on it,
 //! because the shell depends only on the transport contract.
 
 use std::time::Duration;
@@ -17,8 +18,9 @@ pub(crate) const BASE_DELAY: Duration = Duration::from_millis(200);
 pub(crate) const FACTOR: u32 = 4;
 /// The largest delay between two attempts.
 pub(crate) const MAX_DELAY: Duration = Duration::from_secs(5);
-/// The deadline for the whole policy, including every delay and attempt.
-pub(crate) const TOTAL_DEADLINE: Duration = Duration::from_secs(15);
+/// The longest one GET attempt may wait, matching the gateway's long-route
+/// deadline.
+pub(crate) const REQUEST_DEADLINE: Duration = Duration::from_secs(900);
 
 /// The delay after `failed_attempt`, or `None` when the budget is spent.
 ///
@@ -53,6 +55,11 @@ mod tests {
         assert_eq!(delay_after(3), None);
         assert_eq!(delay_after(0), None);
         assert_eq!(delay_after(99), None);
+    }
+
+    #[test]
+    fn the_request_deadline_covers_long_gateway_routes() {
+        assert!(super::REQUEST_DEADLINE >= Duration::from_secs(900));
     }
 
     #[test]

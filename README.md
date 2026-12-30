@@ -134,7 +134,7 @@ one-shot database bootstrap, and four one-shot migration jobs; see
 | `make down` | Stop, keep data |
 | `make reset` | Stop and delete volumes, after confirmation |
 | `make logs` / `make ps` | Observe |
-| `make scale N=4` | Scale model and backtest when the multi-worker profile is enabled |
+| `make scale N=4` | Scale model and backtest when those services are active in the Compose stack |
 | `make verify` | Submit the two fixture configs through the gateway and print the canonical digest |
 | `make test` / `make gate` | Fast tier / full workspace gate |
 | `make test-composed` / `test-parity` / `test-ha` | Composed, port-parity, and opt-in Swarm HA lab tiers |
@@ -281,8 +281,8 @@ Details: [`services.md`](docs/architecture/services.md),
 ## Commands (current surface)
 
 The shell is a thin client over `quantrule.api/v1`. Most commands make one
-gateway call; `run fetch`, `stage fetch`, `stage explain`, and `stage events`
-read more than one. It depends only on the contract crate and its HTTP
+gateway call; `run fetch`, `stage fetch`, `stage explain`, `stage events`,
+`simulation chart`, and `auth whoami` read more than one. It depends only on the contract crate and its HTTP
 transport, and it holds no engine. Every command accepts `--token`, `--json`, `--color`, and `--plain`;
 `--profile` is the global selection flag except on `profile use`, which names
 the profile as its argument. Direct local data ingestion and local stage

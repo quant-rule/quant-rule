@@ -31,7 +31,8 @@ use crate::stages::execution::{ExecutionArtifactMeta, write_bundle as write_exec
 use crate::stages::portfolio;
 use crate::stages::signal_replay;
 use crate::stages::strategy::{
-    DecisionCounts, StrategyArtifactMeta, artifacts, decision_record, validate_context,
+    DecisionCounts, ModelBundle, StrategyArtifactMeta, artifacts, decision_evidence,
+    decision_record_with_evidence, validate_availability, validate_context,
 };
 
 pub use self::error::BacktestRunError;
@@ -94,6 +95,9 @@ pub fn run(request: &BacktestRequest<'_>) -> Result<BacktestOutcome, BacktestRun
     .map_err(BacktestRunError::Context)?;
     model_bundle_from(&config, &root, &model_run)
         .map_err(|error| BacktestRunError::Model(error.to_string()))?;
+    let bundle = ModelBundle::load(&root.join("model"))
+        .map_err(|error| BacktestRunError::Model(error.to_string()))?;
+    validate_availability(&strategy_config, &bundle).map_err(BacktestRunError::Context)?;
 
     let timeframe = model_run
         .timeframe(execution)
@@ -156,6 +160,7 @@ pub(super) fn run_stages(
     let mut first_open_time = None;
     let mut last_open_time = None;
     let mut pending_exit = None;
+    let mut pending_exit_evidence: Option<Vec<serde_json::Value>> = None;
 
     for position in 0..bars {
         let candle = feed
@@ -205,14 +210,39 @@ pub(super) fn run_stages(
             }
             None => strategy_config.decide(&input, position_state),
         };
+        let observed_is_exit = matches!(observed, Decision::Exit(_));
+        let observed_evidence =
+            observed_is_exit.then(|| decision_evidence(strategy_config, &input, observed));
         let decision = gate_decision(
             &mut pending_exit,
             observed,
             position_state,
             config.portfolio.min_holding_bars,
         );
+        let latched_evidence = if let Decision::Exit(exit) = decision {
+            if exit.bar.bar_index != input.execution_bar_index {
+                pending_exit_evidence.take()
+            } else {
+                pending_exit_evidence = None;
+                None
+            }
+        } else {
+            if matches!(decision, Decision::Hold) && observed_is_exit && pending_exit.is_some() {
+                pending_exit_evidence = observed_evidence;
+            } else if pending_exit.is_none() {
+                pending_exit_evidence = None;
+            }
+            None
+        };
         let atr14 = feed.atr(position);
-        let record = decision_record(strategy_config, &input, position_state, decision, atr14);
+        let record = decision_record_with_evidence(
+            strategy_config,
+            &input,
+            position_state,
+            decision,
+            atr14,
+            latched_evidence.as_deref(),
+        );
         counts.observe(decision);
         records.push(record);
 

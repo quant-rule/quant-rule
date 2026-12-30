@@ -86,12 +86,12 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             .and_then(|stem| stem.to_str())
             .unwrap_or("");
         let log = ai_log_path(root, directory.as_ref(), stem, &text);
-        if log.as_ref().is_none_or(|log| !log.is_file()) && !text.contains("AI log:") {
+        if log.as_ref().is_none_or(|log| !log.is_file()) {
             diagnostics.push(Diagnostic::path(
                 "execution-plans",
                 &path,
                 root,
-                "no same-name AI log and no recorded '- AI log:' link",
+                "no same-name AI log and no existing '- AI log:' link",
             ));
         }
         if directory.as_ref() >= AI_LOG_FIELDS_FROM
@@ -438,6 +438,26 @@ mod tests {
         let diagnostics = check(&root);
         assert!(diagnostics.is_empty(), "{diagnostics:?}");
         fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_plan_with_a_broken_ai_log_link_is_reported() {
+        let root = std::env::temp_dir().join(format!("qr-plans-link-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/execution-plans/2026-12-24")).expect("tree");
+        fs::write(
+            root.join("docs/execution-plans/2026-12-24/test.md"),
+            "# Test\n\n- Date: 2026-12-24\n- Status: In Review\n- Claim type: Behaviour Claim\n- AI log: docs/ai-transparency-log/2026-12-24/missing.md\n\n## Verification table\n\n| ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |\n|---|---|---|---|---|---|---|---|---|---|\n| V01 | P | C | E | X | X | Pass | R | 2026-12-24 |  |\n",
+        )
+        .expect("fixture");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("no existing '- AI log:' link")),
+            "{diagnostics:?}"
+        );
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]

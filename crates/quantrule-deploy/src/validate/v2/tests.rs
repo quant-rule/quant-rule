@@ -78,6 +78,25 @@ fn a_template_secret_is_rejected() {
 }
 
 #[test]
+fn unsafe_secret_values_are_rejected_before_render() {
+    for value in [
+        "  spaced-secret-123456  ",
+        "$(printf INJECTED)-secret-1234",
+        "quote'secret-1234567890",
+        "line\nbreak-secret-123456",
+    ] {
+        let mut secrets = secrets();
+        secrets.insert("QR_POSTGRES_PASSWORD".to_owned(), value.to_owned());
+        let error = validate_with_secrets(&parse(valid_example()), &secrets)
+            .expect_err("an unsafe secret must be refused");
+        assert!(
+            error.to_string().contains("QR_POSTGRES_PASSWORD"),
+            "{value:?}: {error}"
+        );
+    }
+}
+
+#[test]
 fn a_public_infra_host_is_rejected() {
     let mut value = valid_example();
     value["hosts"]["infra"]["address"] = serde_json::json!("8.8.8.8");

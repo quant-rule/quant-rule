@@ -32,7 +32,7 @@
   import { blocksData } from "./lib/connection";
   import { fetchOverview, type OverviewCounts } from "./lib/overview";
   import { guideFor } from "./lib/docs";
-  import { load as loadProfiles, profiles, select as selectProfile } from "./lib/profiles.svelte";
+  import { clear as clearProfiles, load as loadProfiles, profiles, select as selectProfile } from "./lib/profiles.svelte";
   import { notify } from "./lib/toast.svelte";
   import { rememberToken } from "./lib/token";
   import { navigate, route } from "./lib/router.svelte";
@@ -125,6 +125,7 @@
       return;
     }
     clearAuth();
+    clearProfiles();
     clearProfileScope();
     accountMenu = false;
   }
@@ -462,7 +463,7 @@
       </div>
     </header>
 
-    <section class="content">
+    <section class="content" data-testid="screen-content" tabindex="-1">
       {#if section === "overview"}
         <OverviewPanel />
       {:else if section === "dashboard"}

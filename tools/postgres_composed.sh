@@ -54,8 +54,10 @@ targets=(
   "quantrule-evidence-service leader"
   "quantrule-evidence-service lineage"
   "quantrule-evidence-service outbox_conformance"
+  "quantrule-evidence-service reconcile_marks"
   "quantrule-evidence-service research_ledger"
   "quantrule-evidence-service stage_conformance"
+  "quantrule-gateway auth_conformance"
   "quantrule-gateway email_claim"
   "quantrule-gateway profile_conformance"
   "quantrule-gateway session_usage"
@@ -64,6 +66,26 @@ targets=(
   "quantrule-simulation-service concurrency"
   "quantrule-simulation-service retention_sweep"
 )
+
+# Drift guard: every integration test that needs a live Postgres must be named
+# in the target list above. A new ignored Postgres suite cannot silently stay
+# outside the composed tier.
+while IFS= read -r file; do
+  crate="$(printf '%s' "$file" | cut -d/ -f2)"
+  stem="$(basename "$file" .rs)"
+  if [ "$stem" = "conformance" ] || [ "$stem" = "sweep" ]; then
+    parent="$(basename "$(dirname "$file")")"
+    [ "$parent" = "conformance" ] && stem="stage_conformance"
+  fi
+  found=0
+  for target in "${targets[@]}"; do
+    [ "$target" = "$crate $stem" ] && found=1
+  done
+  [ "$found" -eq 1 ] || {
+    echo "postgres tier: $file needs QR_TEST_DATABASE_URL but $crate $stem is not listed" >&2
+    exit 1
+  }
+done < <(grep -rl 'QR_TEST_DATABASE_URL' crates/*/tests --include='*.rs' || true)
 
 index=0
 for target in "${targets[@]}"; do

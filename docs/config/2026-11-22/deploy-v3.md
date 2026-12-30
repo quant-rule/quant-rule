@@ -175,7 +175,7 @@ files and credential quality.
 | `queue_url` names `qr_queue`, the shared `rabbitmq` host, the default `%2f` vhost, and port 5671 | `deploy.secret.queue_user`, `.queue_host`, `.queue_vhost`, `.queue_port` |
 | `--files`: regular, non-symlink, mode 600, <=8 KiB | `deploy.file.*`, `deploy.secret.mode` |
 | `--files`: no default or duplicate role credentials | `deploy.secret.default_credential`, `deploy.secret.duplicate_credential` |
-| Backup PITR, retention, repo kind/endpoint/bucket/path/TLS, cipher, UTC schedule, declared host, archive target, and the HA-013 replication boundary; four observability units on distinct alerting hosts | `deploy.backup.*`, `deploy.host.undeclared`, `deploy.observability.placement` |
+| Backup PITR, retention, repo kind/endpoint/bucket/path/TLS, cipher, UTC schedule, declared host, archive target, and the HA-013 replication boundary; four observability units on declared hosts, Prometheus and Alertmanager distinct, all four not on one host | `deploy.backup.*`, `deploy.host.undeclared`, `deploy.observability.placement` |
 | Unknown field, or a v2-only field in v3 | JSON parse error naming the field |
 
 The required names are `queue_url`, `object_store_access_key`,

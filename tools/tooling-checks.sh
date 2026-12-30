@@ -21,11 +21,14 @@ command -v "${compose_cmd[0]}" >/dev/null 2>&1 || {
   exit 1
 }
 
-bash -n .github/scripts/project-sync.sh
-for script in tools/*.sh tools/accounts/*.sh deploy/v3/*.sh deploy/v3/dr/*.sh; do
+while IFS= read -r script; do
   [ -f "$script" ] || continue
-  bash -n "$script"
-done
+  shebang="$(head -n 1 "$script" || true)"
+  case "$shebang" in
+    *bash*) bash -n "$script" ;;
+    *) sh -n "$script" ;;
+  esac
+done < <(git ls-files '*.sh')
 bash tools/test_project_sync.sh
 bash tools/test_verify.sh
 bash tools/test_secrets.sh

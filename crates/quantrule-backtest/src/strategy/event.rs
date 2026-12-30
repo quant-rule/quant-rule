@@ -22,7 +22,7 @@ use super::event_input::{EventStrategyInput, EventTimeframeView};
 pub const MAX_CONDITIONS: usize = 6;
 
 /// A state a condition may read.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum StateField {
     /// EMA stack state.
     EmaStack,
@@ -51,6 +51,41 @@ pub enum StateField {
 }
 
 impl StateField {
+    /// Every published state field in stable display order.
+    pub const ALL: [Self; 12] = [
+        Self::EmaStack,
+        Self::RsiZone,
+        Self::MacdState,
+        Self::MacdHistogramState,
+        Self::AdxRegime,
+        Self::AdxSlope,
+        Self::DiState,
+        Self::RvolRegime,
+        Self::VolRegime,
+        Self::StructureState,
+        Self::ProgressionStage,
+        Self::ProgressionLegDirection,
+    ];
+
+    /// The stable snake_case name.
+    #[must_use]
+    pub const fn code(self) -> &'static str {
+        match self {
+            Self::EmaStack => "ema_stack",
+            Self::RsiZone => "rsi_zone",
+            Self::MacdState => "macd_state",
+            Self::MacdHistogramState => "macd_histogram_state",
+            Self::AdxRegime => "adx_regime",
+            Self::AdxSlope => "adx_slope",
+            Self::DiState => "di_state",
+            Self::RvolRegime => "rvol_regime",
+            Self::VolRegime => "vol_regime",
+            Self::StructureState => "structure_state",
+            Self::ProgressionStage => "progression_stage",
+            Self::ProgressionLegDirection => "progression_leg_direction",
+        }
+    }
+
     /// Parses the stable snake_case name.
     #[must_use]
     pub fn from_code(code: &str) -> Option<Self> {

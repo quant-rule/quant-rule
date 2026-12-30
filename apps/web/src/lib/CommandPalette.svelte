@@ -198,12 +198,15 @@
     } else if (item.kind === "panel") {
       navigate(SCREEN_IDS.has(item.panel.id) ? (item.panel.id as Section) : "runs");
       onClose();
+      focusControl("screen-content");
     } else if (item.kind === "metric") {
       navigate("help", undefined, new URLSearchParams({ tab: "metrics" }));
       onClose();
+      focusControl("help-metrics");
     } else {
       navigate(item.record.section, item.record.id);
       onClose();
+      focusControl("screen-content");
     }
   }
 

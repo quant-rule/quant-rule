@@ -35,6 +35,7 @@ import {
   type SimulationRun,
 } from "./simulation";
 import type { ChartSeries, MarkDraft } from "./chart/types";
+import { validateSimulationWindow } from "./simulationChartWindow";
 
 const original = globalThis.fetch;
 
@@ -148,6 +149,22 @@ const CHECK: SimulationCheck = {
   verdict: "survives",
   sides: [{ side: "long", verdict: "survives", filter: { atr_bucket: "ge1" } }],
 };
+
+describe("simulation chart window validation", () => {
+  it("rejects fractions and out-of-range context like the shell", () => {
+    expect(validateSimulationWindow(4, 2, 10)).toEqual({
+      ok: true,
+      candles: 4,
+      contextBars: 2,
+    });
+    expect(validateSimulationWindow(4.5, 2, 10).ok).toBe(false);
+    expect(validateSimulationWindow(4, 2.5, 10).ok).toBe(false);
+    expect(validateSimulationWindow(0, 2, 10).ok).toBe(false);
+    expect(validateSimulationWindow(11, 2, 10).ok).toBe(false);
+    expect(validateSimulationWindow(4, 10_001, 10).ok).toBe(false);
+    expect(validateSimulationWindow(4, -1, 10).ok).toBe(false);
+  });
+});
 
 describe("simulation paths", () => {
   it("encodes the simulation id and chart number", () => {

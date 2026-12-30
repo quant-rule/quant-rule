@@ -6,7 +6,16 @@ use std::process::ExitCode;
 
 use serde_json::Value;
 
-const CODE_MAPS: [(&str, &str); 18] = [
+const CODE_MAPS: [(&str, &str); 27] = [
+    ("MACD_STATES", "macd_states"),
+    ("MACD_HISTOGRAM_STATES", "macd_histogram_states"),
+    ("ADX_REGIMES", "adx_regimes"),
+    ("ADX_SLOPES", "adx_slopes"),
+    ("DI_STATES", "di_states"),
+    ("RVOL_REGIMES", "rvol_regimes"),
+    ("VOL_REGIMES", "vol_regimes"),
+    ("STRUCTURE_STATES", "structure_states"),
+    ("LEG_DIRECTIONS", "leg_directions"),
     ("EVENT_TYPES", "event_types"),
     ("LEVEL_SUBTYPES", "level_subtypes"),
     ("DIVERGENCE_SUBTYPES", "divergence_subtypes"),
@@ -39,7 +48,16 @@ const SHELL_CODE_MAPS: [(&str, &str); 3] = [
     ("elpm_side_label", "elpm_sides"),
 ];
 
-const SHELL_SIGNED_CODE_MAPS: [(&str, &str); 4] = [
+const SHELL_SIGNED_CODE_MAPS: [(&str, &str); 13] = [
+    ("macd_state_label", "macd_states"),
+    ("macd_histogram_state_label", "macd_histogram_states"),
+    ("adx_regime_label", "adx_regimes"),
+    ("adx_slope_label", "adx_slopes"),
+    ("di_state_label", "di_states"),
+    ("rvol_regime_label", "rvol_regimes"),
+    ("vol_regime_label", "vol_regimes"),
+    ("structure_state_label", "structure_states"),
+    ("leg_direction_label", "leg_directions"),
     ("ema_stack_label", "ema_stack_states"),
     ("rsi_zone_label", "rsi_zones"),
     ("atr_bucket_label", "atr_buckets"),

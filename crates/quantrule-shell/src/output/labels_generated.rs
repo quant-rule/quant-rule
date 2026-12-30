@@ -45,6 +45,104 @@ pub(crate) fn elpm_side_label(code: u8) -> &'static str {
     }
 }
 
+/// Maps the registered `macd_states` code to its word.
+#[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.
+pub(crate) fn macd_state_label(code: i32) -> &'static str {
+    match code {
+        -1 => "bearish",
+        0 => "neutral",
+        1 => "bullish",
+        _ => "unknown",
+    }
+}
+
+/// Maps the registered `macd_histogram_states` code to its word.
+#[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.
+pub(crate) fn macd_histogram_state_label(code: i32) -> &'static str {
+    match code {
+        -1 => "negative",
+        0 => "zero",
+        1 => "positive",
+        _ => "unknown",
+    }
+}
+
+/// Maps the registered `adx_regimes` code to its word.
+#[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.
+pub(crate) fn adx_regime_label(code: i32) -> &'static str {
+    match code {
+        0 => "below threshold",
+        1 => "at or above threshold",
+        _ => "unknown",
+    }
+}
+
+/// Maps the registered `adx_slopes` code to its word.
+#[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.
+pub(crate) fn adx_slope_label(code: i32) -> &'static str {
+    match code {
+        -1 => "falling",
+        0 => "flat",
+        1 => "rising",
+        _ => "unknown",
+    }
+}
+
+/// Maps the registered `di_states` code to its word.
+#[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.
+pub(crate) fn di_state_label(code: i32) -> &'static str {
+    match code {
+        -1 => "minus dominant",
+        0 => "equal",
+        1 => "plus dominant",
+        _ => "unknown",
+    }
+}
+
+/// Maps the registered `rvol_regimes` code to its word.
+#[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.
+pub(crate) fn rvol_regime_label(code: i32) -> &'static str {
+    match code {
+        -1 => "low",
+        0 => "normal",
+        1 => "high",
+        _ => "unknown",
+    }
+}
+
+/// Maps the registered `vol_regimes` code to its word.
+#[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.
+pub(crate) fn vol_regime_label(code: i32) -> &'static str {
+    match code {
+        0 => "contracted",
+        1 => "normal",
+        2 => "expanded",
+        _ => "unknown",
+    }
+}
+
+/// Maps the registered `structure_states` code to its word.
+#[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.
+pub(crate) fn structure_state_label(code: i32) -> &'static str {
+    match code {
+        -1 => "bearish",
+        0 => "mixed",
+        1 => "bullish",
+        _ => "unknown",
+    }
+}
+
+/// Maps the registered `leg_directions` code to its word.
+#[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.
+pub(crate) fn leg_direction_label(code: i32) -> &'static str {
+    match code {
+        -1 => "down",
+        0 => "flat",
+        1 => "up",
+        _ => "unknown",
+    }
+}
+
 /// Maps the registered `ema_stack_states` code to its word.
 #[allow(dead_code)] // generated for the full registry; not every code map is rendered on every screen.
 pub(crate) fn ema_stack_label(code: i32) -> &'static str {

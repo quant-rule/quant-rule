@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 
 use crate::artifact::provenance::{ProvenanceError, StageProvenance};
 use quantrule_backtest::strategy::{
-    EventStrategyInput, EventTimeframeView, EventView, context_window_bars,
+    EventStrategyInput, EventTimeframeView, EventView, StateField, context_window_bars,
 };
 use quantrule_data::{Candle, TimestampConvention};
 use quantrule_model::timeframe::ModelStates;
@@ -106,6 +106,7 @@ pub struct ModelBundle {
     pub(super) bars: BTreeMap<u64, Vec<BarRow>>,
     pub(super) events: BTreeMap<u64, Vec<EventView>>,
     pub(super) active_event_codes: Option<BTreeSet<u16>>,
+    pub(super) published_state_fields: BTreeSet<StateField>,
     pub(super) measurement_columns: Vec<&'static str>,
     pub(super) timestamp_convention: TimestampConvention,
 }
@@ -177,7 +178,8 @@ impl ModelBundle {
                 })
                 .collect::<BTreeSet<u16>>()
         });
-        let (bars, measurement_columns) = parse_readings(readings, readings_path)?;
+        let (bars, measurement_columns, published_state_fields) =
+            parse_readings(readings, readings_path)?;
         let events = parse_events(events, events_path)?;
         if bars.is_empty() {
             return Err(StrategyBundleError::Invalid {
@@ -201,6 +203,7 @@ impl ModelBundle {
             bars,
             events,
             active_event_codes,
+            published_state_fields,
             measurement_columns,
             timestamp_convention: provenance.timestamp_convention,
         })
@@ -255,6 +258,18 @@ impl ModelBundle {
             .is_none_or(|codes| codes.contains(&event_code))
     }
 
+    /// Whether the bundle publishes one state column on a timeframe.
+    #[must_use]
+    pub fn contains_state(&self, timeframe_secs: u64, field: StateField) -> bool {
+        self.bars.contains_key(&timeframe_secs) && self.published_state_fields.contains(&field)
+    }
+
+    /// Whether the bundle publishes one registered measurement column.
+    #[must_use]
+    pub fn contains_measurement(&self, column: &str) -> bool {
+        self.measurement_columns.contains(&column)
+    }
+
     /// Builds a bundle directly from published rows.
     ///
     /// This exists for the signal module's unit tests: they exercise the
@@ -296,6 +311,7 @@ impl ModelBundle {
             bars,
             events,
             active_event_codes: None,
+            published_state_fields: StateField::ALL.into_iter().collect(),
             measurement_columns: Vec::new(),
             timestamp_convention: TimestampConvention::Open,
         }
@@ -529,7 +545,11 @@ fn strategy_bundle_error(error: ProvenanceError) -> StrategyBundleError {
     }
 }
 
-type ParsedReadings = (BTreeMap<u64, Vec<BarRow>>, Vec<&'static str>);
+type ParsedReadings = (
+    BTreeMap<u64, Vec<BarRow>>,
+    Vec<&'static str>,
+    BTreeSet<StateField>,
+);
 
 fn parse_readings(bytes: &[u8], path: &Path) -> Result<ParsedReadings, StrategyBundleError> {
     let table = Table::parse(bytes, path)?;
@@ -563,6 +583,25 @@ fn parse_readings(bytes: &[u8], path: &Path) -> Result<ParsedReadings, StrategyB
         .iter()
         .map(|(column, _)| *column)
         .collect::<Vec<_>>();
+    let mut published_state_fields = BTreeSet::new();
+    for (present, field) in [
+        (ema_stack, StateField::EmaStack),
+        (rsi_zone, StateField::RsiZone),
+        (macd_state, StateField::MacdState),
+        (macd_histogram_state, StateField::MacdHistogramState),
+        (adx_regime, StateField::AdxRegime),
+        (adx_slope, StateField::AdxSlope),
+        (di_state, StateField::DiState),
+        (rvol_regime, StateField::RvolRegime),
+        (vol_regime, StateField::VolRegime),
+        (structure_state, StateField::StructureState),
+        (progression_stage, StateField::ProgressionStage),
+        (progression_direction, StateField::ProgressionLegDirection),
+    ] {
+        if present.is_some() {
+            published_state_fields.insert(field);
+        }
+    }
 
     let mut bars: BTreeMap<u64, Vec<BarRow>> = BTreeMap::new();
     for (index, row) in table.rows.iter().enumerate() {
@@ -632,7 +671,7 @@ fn parse_readings(bytes: &[u8], path: &Path) -> Result<ParsedReadings, StrategyB
             }
         }
     }
-    Ok((bars, measurement_columns))
+    Ok((bars, measurement_columns, published_state_fields))
 }
 
 fn optional_state(

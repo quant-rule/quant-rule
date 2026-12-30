@@ -161,7 +161,7 @@ jobs:
       tag: ${{ steps.reference.outputs.tag }}
       sha_tag: ${{ steps.reference.outputs.sha_tag }}
       source: ${{ steps.digest.outputs.source }}
-      evidence: release-evidence-${{ github.sha }}
+      evidence: release-evidence-${{ needs.gate.outputs.commit }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
@@ -390,7 +390,7 @@ jobs:
         if: steps.reference.outputs.publish == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release-evidence-${{ github.sha }}
+          name: release-evidence-${{ needs.gate.outputs.commit }}
           path: ${{ runner.temp }}/evidence
           retention-days: 7
 
@@ -581,6 +581,40 @@ jobs:
         with:
           name: ${{ needs.image.outputs.evidence }}
           path: ${{ runner.temp }}/evidence
+
+      - name: Verify the release note commit and digest
+        env:
+          COMMIT: ${{ needs.gate.outputs.commit }}
+          DIGEST: ${{ needs.image.outputs.digest }}
+        run: |
+          relative="$(sed -n '/<!-- current-tags:start -->/,/<!-- current-tags:end -->/p' docs/releases/README.md \
+            | sed -n '/```json/,/```/p' | sed '1d;$d' \
+            | jq -r --arg tag "$RELEASE_TAG" '.[$tag] // empty')"
+          if [ -z "$relative" ]; then
+            echo "::error::$RELEASE_TAG is not in the current-tag map" >&2
+            exit 1
+          fi
+          note="docs/releases/$relative"
+          [ -f "$note" ] || { echo "::error::$RELEASE_TAG resolves to missing $note" >&2; exit 1; }
+          note_commit="$(sed -n 's/^- Commit:[[:space:]]*//p' "$note" | head -n 1 | tr -d '`' | awk '{print $1}')"
+          case "$note_commit" in
+            ""|pending)
+              echo "::error::$note has no concrete Commit line" >&2
+              exit 1
+              ;;
+          esac
+          case "$COMMIT" in
+            "$note_commit"*) ;;
+            *)
+              echo "::error::$note Commit $note_commit does not match the tag commit $COMMIT" >&2
+              exit 1
+              ;;
+          esac
+          note_digest="$(sed -n 's/^- Image digest:[[:space:]]*//p' "$note" | head -n 1 | tr -d '`' | awk '{print $1}')"
+          if [ "$note_digest" != "$DIGEST" ]; then
+            echo "::error::$note Image digest ${note_digest:-missing} does not match the built digest $DIGEST" >&2
+            exit 1
+          fi
 
       - name: Build the release body
         env:

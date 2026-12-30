@@ -341,7 +341,12 @@
     </div>
 
     {#if signalPanel.view.error}
-      <div class="notice error" role="status">{signalPanel.view.error}</div>
+      <div class="notice error" role="status">
+        {signalPanel.view.error}
+        {#if signalPanel.view.unavailable}
+          <button type="button" data-testid="signal-retry" onclick={() => void loadSignals()}>Retry</button>
+        {/if}
+      </div>
     {/if}
     {#if signalPanel.view.created}
       <div class="notice small" data-testid="signal-created">

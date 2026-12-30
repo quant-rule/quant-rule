@@ -487,3 +487,129 @@ fn a_spec_only_session_event_is_rejected() {
         StrategyPack::parse(&value, "pack.json").expect_err("the spec-only event is diagnostic");
     assert!(error.to_string().contains("diagnostic"), "{error}");
 }
+
+#[test]
+fn a_typed_v11_strategy_pack_parses_and_freezes() {
+    use quantrule_backtest::strategy::ClaimMeta;
+
+    static DIRECTION: ClaimMeta = ClaimMeta {
+        claim_id: "CLM-9100",
+        subject: "signal.rsi_threshold",
+        kind: "event",
+        claim_type: "direction",
+        eligible: true,
+        trust_grade: Some("B"),
+        acceptance_status: "accepted",
+        predictive_status: "pass",
+        source_column: None,
+        units: None,
+        timeframes: &["5m"],
+        horizon_bars: Some(20),
+        model_version: "model:price-core@2026-12-30",
+        source_version: "test",
+        definition_sha256: "test",
+        owner_model: "trend",
+    };
+
+    let value = json!({
+        "schema": "quantrule.pack/v1",
+        "kind": "strategy",
+        "version": "1.0.0",
+        "name": "typed-rsi-5m",
+        "owner": "operator",
+        "payload": {
+            "schema": "quantrule.strategy/v11",
+            "mode": "signal",
+            "engine": "event_composite",
+            "id": "strategy:typed-rsi@2026-12-30",
+            "execution_timeframe": "5m",
+            "context_timeframes": [],
+            "universe": ["BTCUSD"],
+            "event_window_bars": 1,
+            "time_stop_bars": 0,
+            "require_contiguous": true,
+            "risk": {"stop_atr_multiple": 2.0, "reward_to_risk": 1.5},
+            "entry": [{
+                "kind": "event",
+                "claim_id": "CLM-9100",
+                "timeframe": "5m",
+                "event_type": 3,
+                "subtype": 1,
+                "source": 4,
+                "event_code": 8,
+                "direction": 1
+            }],
+            "exit": []
+        }
+    });
+    let lookup = |claim_id: &str| (claim_id == "CLM-9100").then_some(&DIRECTION);
+    let mut pack = StrategyPack::parse_with_lookup(&value, "pack.json", &lookup)
+        .expect("the typed pack parses");
+    assert!(pack.payload().strategy().is_typed());
+    pack.validate().expect("the typed pack validates");
+    pack.freeze().expect("the typed pack freezes");
+    assert_eq!(pack.state(), PackState::Frozen);
+}
+
+#[test]
+fn a_typed_v12_strategy_pack_parses_and_freezes() {
+    use quantrule_backtest::strategy::ClaimMeta;
+
+    static DIRECTION: ClaimMeta = ClaimMeta {
+        claim_id: "CLM-9100",
+        subject: "signal.rsi_threshold",
+        kind: "event",
+        claim_type: "direction",
+        eligible: true,
+        trust_grade: Some("B"),
+        acceptance_status: "accepted",
+        predictive_status: "pass",
+        source_column: None,
+        units: None,
+        timeframes: &["5m"],
+        horizon_bars: Some(20),
+        model_version: "model:structure@2026-12-30",
+        source_version: "test",
+        definition_sha256: "test",
+        owner_model: "structure",
+    };
+    let value = json!({
+        "schema": "quantrule.pack/v1",
+        "kind": "strategy",
+        "version": "1.0.0",
+        "name": "typed-v12-5m",
+        "owner": "operator",
+        "payload": {
+            "schema": "quantrule.strategy/v12",
+            "mode": "signal",
+            "engine": "event_composite",
+            "id": "strategy:typed-v12@2026-12-30",
+            "models": ["model:structure@2026-12-30"],
+            "model_baselines": {"model:structure@2026-12-30": "MODEL-TEST-01"},
+            "execution_timeframe": "5m",
+            "context_timeframes": [],
+            "universe": ["BTCUSD"],
+            "event_window_bars": 1,
+            "time_stop_bars": 0,
+            "require_contiguous": true,
+            "risk": {"stop_atr_multiple": 2.0, "reward_to_risk": 1.5},
+            "entry": [{
+                "kind": "event",
+                "claim_id": "CLM-9100",
+                "timeframe": "5m",
+                "event_type": 3,
+                "subtype": 1,
+                "source": 4,
+                "event_code": 8,
+                "direction": 1
+            }],
+            "exit": []
+        }
+    });
+    let lookup = |claim_id: &str| (claim_id == "CLM-9100").then_some(&DIRECTION);
+    let mut pack = StrategyPack::parse_with_lookup(&value, "pack.json", &lookup)
+        .expect("the v12 typed pack parses");
+    pack.validate().expect("validates");
+    pack.freeze().expect("freezes");
+    assert_eq!(pack.state(), PackState::Frozen);
+}

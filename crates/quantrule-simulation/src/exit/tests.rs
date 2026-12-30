@@ -95,6 +95,24 @@ fn the_non_overlapping_filter_keeps_both_sides() {
 }
 
 #[test]
+fn the_non_overlapping_filter_is_order_invariant() {
+    let first = Entry {
+        index: 0,
+        side: Side::Long,
+        source: EntrySource::Event,
+    };
+    let second = Entry {
+        index: 10,
+        side: Side::Long,
+        source: EntrySource::Event,
+    };
+    let forward = non_overlapping(&[first, second], 5);
+    let reversed = non_overlapping(&[second, first], 5);
+    assert_eq!(forward, reversed);
+    assert_eq!(forward.len(), 2);
+}
+
+#[test]
 fn a_missing_atr_is_skipped() {
     let mut bundle = bundle();
     bundle.bars[0].atr = None;

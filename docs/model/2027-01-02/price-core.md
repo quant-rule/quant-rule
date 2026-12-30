@@ -325,6 +325,5 @@ rules, and edge cases are in
   ATR.
 - `2027-01-02` makes `signal.profile_session_va_acceptance` emit once per streak
   and clarifies `signal.fib_reaction` is one per retracement test.
-- Registry `2027-01-01.1` bumps `volume_profile` and the affected event
-  formulas/revisions; prior editions, claims, and baselines remain frozen. No
-  edge or baseline is accepted.
+- Measured-move target identity is the numeric target price; `level.measured_move_target_test` emits on a new target or prior state != 1.
+- Registry `2027-01-01.1` bumps `volume_profile` and affected event formulas; prior editions/claims stay frozen; no edge or baseline is accepted.

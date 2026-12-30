@@ -46,5 +46,7 @@ pub use run_v5::parse_references as parse_v5_references;
 pub use run_v5::{RunAccount, RunV5};
 pub use selection::{BundleModelSelection, bundle_model_selection};
 pub use strategy::parse as parse_strategy;
+pub(crate) use strategy::{
+    SCHEMA as STRATEGY_SCHEMA, parse_timeframe, parse_with_lookup as parse_strategy_with_lookup,
+};
 pub use strategy::{StrategyConfig, load as load_strategy};
-pub(crate) use strategy::{StrategyEngine, parse_risk, parse_timeframe};

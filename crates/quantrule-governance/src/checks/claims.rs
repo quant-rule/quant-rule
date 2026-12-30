@@ -28,6 +28,16 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             .collect();
         paths.sort();
         for path in paths {
+            match fs::read_to_string(&path) {
+                Ok(text) if !text.starts_with("---\n") => diagnostics.push(Diagnostic::path(
+                    "claims",
+                    &path,
+                    root,
+                    "issue template is missing YAML front matter",
+                )),
+                Ok(_) => {}
+                Err(_) => {}
+            }
             check_template(root, &path, &mut diagnostics);
         }
     } else {
@@ -110,7 +120,7 @@ mod tests {
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    const CLAIM_LINE: &str = "Claim type: one of Problem Claim, Behaviour Claim, Outcome Claim, or ADR (Architecture Decision)\n";
+    const CLAIM_LINE: &str = "---\nname: Task\n---\n\nClaim type: one of Problem Claim, Behaviour Claim, Outcome Claim, or ADR (Architecture Decision)\n";
 
     fn fixture(name: &str, template: &str) -> PathBuf {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
@@ -141,11 +151,23 @@ mod tests {
 
     #[test]
     fn a_missing_claim_line_is_reported() {
-        let root = fixture("missing", "# Task\n");
+        let root = fixture("missing", "---\nname: Task\n---\n# Task\n");
         assert!(
             check(&root)
                 .iter()
                 .any(|d| d.message.contains("missing 'Claim type:'"))
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_template_without_front_matter_is_reported() {
+        let without = CLAIM_LINE.replace("---\nname: Task\n---\n\n", "");
+        let root = fixture("front-matter", &without);
+        assert!(
+            check(&root)
+                .iter()
+                .any(|d| d.message.contains("front matter"))
         );
         fs::remove_dir_all(&root).expect("cleanup");
     }

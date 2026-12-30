@@ -188,7 +188,7 @@ process checks the research record has not recorded. Each carries a reason code.
 | `confidence_interval_low` | CI low | bootstrap 2.5% quantile of mean(return_fraction), 5000 resamples, seed 0 |
 | `confidence_interval_high` | CI high | bootstrap 97.5% quantile of mean(return_fraction), 5000 resamples, seed 0 |
 | `t_statistic` | t-statistic | mean(return_fraction) / standard_error |
-| `bootstrap_p_value` | Bootstrap p-value | share of bootstrap means <= 0, 5000 resamples, seed 0 |
+| `bootstrap_p_value` | Bootstrap p-value | (count(bootstrap means <= 0) + 1) / (5000 + 1), with replacement, seed 0 |
 | `skewness` | Skewness | third standardized moment of return_fraction |
 | `excess_kurtosis` | Excess kurtosis | fourth standardized moment - 3 |
 | `autocorrelation_lag1` | Autocorrelation | corr(daily_return[t], daily_return[t-1]) |
@@ -204,7 +204,7 @@ process checks the research record has not recorded. Each carries a reason code.
 | `gross_exposure_avg` | Gross exposure | mean(abs(position_value) / equity) |
 | `gross_exposure_max` | Max gross exposure | max(abs(position_value) / equity) |
 | `time_in_market` | Time in market | count(position_value != 0) / count(equity points) |
-| `position_concentration` | Position concentration | mean(abs(position_value) / gross_position_value) |
+| `position_concentration` | Position concentration | mean(abs(position_value) / equity); zero when flat |
 | `regime_bull_return` | Bull return | mean(strategy_daily where trailing 20d benchmark return > 2%) |
 | `regime_bear_return` | Bear return | mean(strategy_daily where trailing 20d benchmark return < -2%) |
 | `regime_sideways_return` | Sideways return | mean(strategy_daily where trailing 20d benchmark return is between -2% and 2%) |

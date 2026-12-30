@@ -16,7 +16,7 @@ use std::fs::{self, File};
 use std::io::{BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use quantrule_api::client_contract_hash::CLIENT_CONTRACT_HASH;
 use quantrule_api::{CLIENT_CONTRACT_HEADER, Digest, PROFILE_HEADER, ProfileId, Sha256};
@@ -195,21 +195,16 @@ impl Client {
 
     fn get_inner(&self, path: &str, readiness: bool) -> Result<Response, RunError> {
         let url = self.url(path);
-        let started = Instant::now();
         let mut last_attempt = 1;
         let mut last_rejection = None;
 
         for attempt in 1..=retry::ATTEMPTS {
             last_attempt = attempt;
-            let remaining = retry::TOTAL_DEADLINE.saturating_sub(started.elapsed());
-            if remaining.is_zero() {
-                break;
-            }
             let builder = self
                 .agent
                 .get(&url)
                 .config()
-                .timeout_global(Some(remaining.min(REQUEST_TIMEOUT)))
+                .timeout_global(Some(retry::REQUEST_DEADLINE))
                 .build();
             match exchange(self.common_headers(builder).call()) {
                 Ok(response) if readiness && matches!(response.status, 200 | 503) => {
@@ -225,10 +220,6 @@ impl Client {
             let Some(delay) = retry::delay_after(attempt) else {
                 break;
             };
-            let remaining = retry::TOTAL_DEADLINE.saturating_sub(started.elapsed());
-            if delay >= remaining {
-                break;
-            }
             thread::sleep(delay);
         }
 

@@ -86,10 +86,32 @@ if [ "$force" -eq 1 ] && { [ -e "$out" ] || [ -L "$out" ]; }; then
   rm -f -- "$out/ca.crt" "$marker"
 fi
 
-required="$out/ca.crt $out/ca/root.key $out/ca/intermediate.key $out/postgres/server.crt $out/postgres/server.key $out/etcd/server.crt $out/etcd/server.key $out/etcd/peer.crt $out/etcd/peer.key $out/etcd/client.crt $out/etcd/client.key $out/rabbitmq/server.crt $out/rabbitmq/server.key $out/minio/public.crt $out/minio/private.key $out/minio/CAs/ca.crt"
+required=(
+  "$out/ca.crt"
+  "$out/ca/root.crt"
+  "$out/ca/root.key"
+  "$out/ca/intermediate.crt"
+  "$out/ca/intermediate.key"
+  "$out/postgres/server.crt"
+  "$out/postgres/server.key"
+  "$out/postgres/ca.crt"
+  "$out/etcd/server.crt"
+  "$out/etcd/server.key"
+  "$out/etcd/peer.crt"
+  "$out/etcd/peer.key"
+  "$out/etcd/client.crt"
+  "$out/etcd/client.key"
+  "$out/etcd/ca.crt"
+  "$out/rabbitmq/server.crt"
+  "$out/rabbitmq/server.key"
+  "$out/rabbitmq/ca.crt"
+  "$out/minio/public.crt"
+  "$out/minio/private.key"
+  "$out/minio/CAs/ca.crt"
+)
 if [ "$force" -eq 0 ]; then
   missing=0
-  for path in $required; do
+  for path in "${required[@]}"; do
     [ -f "$path" ] || missing=1
   done
   if [ "$missing" -eq 0 ]; then

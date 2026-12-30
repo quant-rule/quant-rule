@@ -258,3 +258,17 @@ fn executable_artifact_slices_are_isolated_and_keep_base_columns() {
     );
     assert!(artifact_event_codes("liquidation-pressure").is_some());
 }
+
+#[test]
+fn the_pivot_consuming_indicators_declare_the_pivots_dependency() {
+    for indicator in [
+        "bos_choch",
+        "fibonacci",
+        "horizontal_band",
+        "level_strength",
+        "swing_structure",
+    ] {
+        let closure = indicator_dependency_closure(indicator);
+        assert!(closure.contains(&"pivots"), "{indicator}: {closure:?}");
+    }
+}

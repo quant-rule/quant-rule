@@ -74,9 +74,9 @@ pub(super) async fn create_dataset(
     request: Request,
 ) -> Result<(StatusCode, Json<DatasetRecordView>), ApiFailure> {
     let (profile, name) = upload_parts(&headers, query)?;
+    let _ingest = ingest_permit(&state).await?;
     let body = spool_upload(&state, request.into_body()).await?;
     let path = body.path().to_path_buf();
-    let _ingest = ingest_permit(&state).await?;
     let ingested = tokio::task::spawn_blocking(move || ingest_file(&name, &path))
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
@@ -91,9 +91,9 @@ pub(super) async fn create_dataset_tolerant(
     request: Request,
 ) -> Result<(StatusCode, Json<DatasetRecordView>), ApiFailure> {
     let (profile, name) = upload_parts(&headers, query)?;
+    let _ingest = ingest_permit(&state).await?;
     let body = spool_upload(&state, request.into_body()).await?;
     let path = body.path().to_path_buf();
-    let _ingest = ingest_permit(&state).await?;
     let ingested = tokio::task::spawn_blocking(move || ingest_tolerant_file(&name, &path))
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?

@@ -828,3 +828,94 @@ fn weekly_returns_do_not_span_missing_utc_weeks() {
     assert_eq!(mean.value, None);
     assert_eq!(mean.reason, Some("no_weekly_returns"));
 }
+
+#[test]
+fn position_concentration_reports_the_exposure_ratio_and_zero_when_flat() {
+    let input = |positions: &[f64]| AnalysisInput {
+        equity: positions
+            .iter()
+            .enumerate()
+            .map(|(index, position)| EquityPoint {
+                date: 1_700_000_000 + index as i64 * 86_400,
+                equity: 10_000.0,
+                peak_equity: 10_000.0,
+                drawdown: 0.0,
+                position_value: *position,
+            })
+            .collect(),
+        ..AnalysisInput::default()
+    };
+    let low = evaluate(&input(&[1_000.0]));
+    assert_close(
+        metric(&low, "position_concentration").value.unwrap(),
+        0.10,
+        "10% concentration",
+    );
+    let full = evaluate(&input(&[10_000.0]));
+    assert_close(
+        metric(&full, "position_concentration").value.unwrap(),
+        1.0,
+        "100% concentration",
+    );
+    let flat = evaluate(&input(&[0.0]));
+    let value = metric(&flat, "position_concentration");
+    assert_eq!(value.status, "available");
+    assert_close(value.value.unwrap(), 0.0, "flat concentration");
+
+    let empty = evaluate(&AnalysisInput::default());
+    let unavailable = metric(&empty, "position_concentration");
+    assert_eq!(unavailable.status, "unavailable");
+    assert_eq!(unavailable.reason, Some("no_marks"));
+}
+
+#[test]
+fn monthly_returns_are_sorted_and_bounded_for_reversed_dates() {
+    let february = EquityPoint {
+        date: 1_706_745_600,
+        equity: 11_000.0,
+        peak_equity: 11_000.0,
+        drawdown: 0.0,
+        position_value: 0.0,
+    };
+    let january = EquityPoint {
+        date: 1_704_067_200,
+        equity: 10_000.0,
+        peak_equity: 10_000.0,
+        drawdown: 0.0,
+        position_value: 0.0,
+    };
+    let rows = super::calendar::monthly_returns(&[february, january], 10_000.0);
+    assert_eq!(rows.len(), 2);
+    assert_eq!((rows[0].year, rows[0].month), (2024, 1));
+    assert_eq!(rows[0].return_fraction, Some(0.0));
+    assert_eq!((rows[1].year, rows[1].month), (2024, 2));
+    assert_close(rows[1].return_fraction.unwrap(), 0.10, "february return");
+}
+
+#[test]
+fn weekly_returns_use_monday_utc_boundaries() {
+    // Sunday 2023-12-31 and Monday 2024-01-01 are consecutive Monday-based
+    // weeks, while the epoch-Thursday boundary collapses them into one week.
+    let sunday = EquityPoint {
+        date: 1_703_980_800,
+        equity: 10_000.0,
+        peak_equity: 10_000.0,
+        drawdown: 0.0,
+        position_value: 0.0,
+    };
+    let monday = EquityPoint {
+        date: 1_704_067_200,
+        equity: 11_000.0,
+        peak_equity: 11_000.0,
+        drawdown: 0.0,
+        position_value: 0.0,
+    };
+    let analysis = evaluate(&AnalysisInput {
+        equity: vec![sunday, monday],
+        ..AnalysisInput::default()
+    });
+    let mean = metric(&analysis, "weekly_return_mean");
+    assert_eq!(mean.status, "available");
+    assert_eq!(mean.observations, Some(1));
+    assert_close(mean.value.unwrap(), 0.10, "weekly return across Monday");
+}

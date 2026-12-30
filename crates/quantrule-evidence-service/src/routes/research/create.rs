@@ -6,11 +6,9 @@ use axum::extract::rejection::{JsonRejection, QueryRejection};
 use axum::extract::{Json, Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use quantrule_api::{
-    CreateImprovementRequest, DatasetReferenceKind, Digest, EraseReceipt, ErrorCode,
-    ImprovementRunDetailView, ImprovementRunState, ImprovementRunSummaryView, ProfileId,
-    SubmitRunRequest,
+    CreateImprovementRequest, DatasetReferenceKind, EraseReceipt, ErrorCode,
+    ImprovementRunDetailView, ImprovementRunState, ImprovementRunSummaryView, SubmitRunRequest,
 };
-use quantrule_runtime::client::DataClient;
 use serde::Deserialize;
 
 use super::{
@@ -18,7 +16,7 @@ use super::{
     parse_state, parse_tier, refresh_digest, require_coupled, store, store_failure, summary_view,
     validation_failure,
 };
-use crate::research::{ImprovementStore, ResearchArchiveOutcome, ResearchEraseOutcome};
+use crate::research::{ResearchArchiveOutcome, ResearchEraseOutcome};
 use crate::routes::runs::{submit_validated_pipeline, validated_config};
 use crate::routes::{ApiFailure, data_failure, failure, request_profile};
 use crate::runs::DatasetReferenceRelease;
@@ -95,21 +93,12 @@ pub(crate) async fn create(
         manifest
             .validate()
             .map_err(|error| failure(ErrorCode::ResearchInvalid, error.to_string()))?;
-        let reference_id = format!("research:{improvement_id}");
         let _gate = state.history_gate.lock().await.map_err(|error| {
             failure(
                 ErrorCode::Internal,
                 format!("the history gate failed: {error}"),
             )
         })?;
-        data.register_dataset_reference(
-            profile.clone(),
-            request.data_version.clone(),
-            reference_id.clone(),
-            DatasetReferenceKind::Research,
-        )
-        .await
-        .map_err(data_failure)?;
         match store
             .create(profile.clone(), manifest, created_utc.clone())
             .await
@@ -120,35 +109,27 @@ pub(crate) async fn create(
                 } else {
                     StatusCode::OK
                 };
-                // A concurrent create can win the gated rerun lookup after this
-                // request registered its own `research:<new_id>` reference. The
-                // record that won owns a different reference, so this attempt's
-                // reference is an orphan and must be released.
-                if !outcome.created() && outcome.record().improvement_id != improvement_id {
-                    release_unowned_reference(
-                        &state,
-                        store.as_ref(),
-                        data.as_ref(),
-                        &profile,
-                        &improvement_id,
-                        &request.data_version,
-                        reference_id.clone(),
+                // Register the reference after the durable record exists. A
+                // crash between the two leaves an unreferenced research row,
+                // which the reconciler repairs; it can never leave an orphan
+                // reference that blocks the dataset forever. A different
+                // concurrently-created winner owns its own reference.
+                let record = outcome.record();
+                if record.improvement_id == improvement_id
+                    && record.manifest.data_version == request.data_version
+                {
+                    data.register_dataset_reference(
+                        profile.clone(),
+                        request.data_version.clone(),
+                        format!("research:{improvement_id}"),
+                        DatasetReferenceKind::Research,
                     )
-                    .await;
+                    .await
+                    .map_err(data_failure)?;
                 }
-                return Ok((status, Json(detail_view(outcome.record().clone()))));
+                return Ok((status, Json(detail_view(record.clone()))));
             }
             Err(error) => {
-                release_unowned_reference(
-                    &state,
-                    store.as_ref(),
-                    data.as_ref(),
-                    &profile,
-                    &improvement_id,
-                    &request.data_version,
-                    reference_id,
-                )
-                .await;
                 if error.is_id_conflict() {
                     continue;
                 }
@@ -398,78 +379,5 @@ pub(crate) async fn erase(
             ErrorCode::HistoryProtected,
             "a decided research record is evidence and cannot be erased",
         )),
-    }
-}
-
-/// Release the reference registered by a failed create unless a record owns it.
-///
-/// The id is allocated before the record exists, so a create error can report a
-/// concurrent create or an archived record with the same id rather than this
-/// attempt. A record that names the same dataset owns the reference and must
-/// keep it. A record that names another dataset, or no record at all, leaves
-/// the reference with this attempt, so it is released. When the record cannot
-/// be read, the reference is kept: a leaked reference blocks a dataset erase,
-/// while deleting a live one loses the record's input.
-async fn release_unowned_reference(
-    state: &EvidenceState,
-    store: &dyn ImprovementStore,
-    data: &dyn DataClient,
-    profile: &ProfileId,
-    improvement_id: &str,
-    data_version: &Digest,
-    reference_id: String,
-) {
-    match store.get(profile.clone(), improvement_id.to_owned()).await {
-        Ok(Some(existing)) if existing.manifest.data_version == *data_version => {}
-        Ok(_) => {
-            release_failed_reference(
-                state,
-                data,
-                profile.clone(),
-                data_version.clone(),
-                reference_id,
-            )
-            .await;
-        }
-        Err(error) => {
-            tracing::warn!(
-                %error,
-                improvement_id,
-                "the failed create's record could not be read; keeping its dataset reference"
-            );
-        }
-    }
-}
-
-/// Release a reference a failed create registered.
-///
-/// The tombstone is written before the data-service call, so a failed or
-/// interrupted release is retried by the reconciler instead of leaving a
-/// reference that blocks the dataset forever. The tombstone is evidence-owned;
-/// the release itself is a separate call with no cross-database transaction.
-async fn release_failed_reference(
-    state: &EvidenceState,
-    data: &dyn DataClient,
-    profile: ProfileId,
-    data_version: Digest,
-    reference_id: String,
-) {
-    if let Some(releases) = state.releases.as_ref()
-        && let Err(error) = releases
-            .record(DatasetReferenceRelease {
-                profile: profile.clone(),
-                data_version: data_version.clone(),
-                reference_id: reference_id.clone(),
-                kind: DatasetReferenceKind::Research,
-            })
-            .await
-    {
-        tracing::warn!(%error, "the failed create's release was not recorded");
-    }
-    if let Err(error) = data
-        .release_dataset_reference(profile, data_version, reference_id)
-        .await
-    {
-        tracing::warn!(%error, "a failed research create left its dataset reference for retry");
     }
 }

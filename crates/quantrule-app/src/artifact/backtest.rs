@@ -203,6 +203,16 @@ impl BundleManifest {
             required_non_empty_str(&manifest_path, manifest_object, "data_version")?.to_owned();
         let config_id =
             required_non_empty_str(&manifest_path, manifest_object, "config_id")?.to_owned();
+        let model_input_hash = manifest_object
+            .get("model_input_hash")
+            .map(|value| match value {
+                Value::String(text) if !text.is_empty() => Ok(text.clone()),
+                _ => Err(invalid(
+                    &manifest_path,
+                    "model_input_hash must be a non-empty string",
+                )),
+            })
+            .transpose()?;
         let code_commit =
             required_non_empty_str(&manifest_path, manifest_object, "code_commit")?.to_owned();
         let seed = manifest_object
@@ -329,10 +339,19 @@ impl BundleManifest {
             };
             let stage_config_id =
                 required_non_empty_str(&provenance_path, provenance_object, config_field)?;
-            if stage != "strategy" && stage_config_id != config_id {
+            let expected_config = if stage == "model" {
+                model_input_hash.as_deref()
+            } else if stage == "strategy" {
+                None
+            } else {
+                Some(config_id.as_str())
+            };
+            if let Some(expected) = expected_config
+                && stage_config_id != expected
+            {
                 return Err(invalid(
                     &provenance_path,
-                    &format!("{config_field} is '{stage_config_id}', expected '{config_id}'"),
+                    &format!("{config_field} is '{stage_config_id}', expected '{expected}'"),
                 ));
             }
             stages.push(StageProvenance {
@@ -459,5 +478,105 @@ fn invalid(path: &Path, message: &str) -> ManifestError {
     ManifestError::Invalid {
         path: path.to_path_buf(),
         message: message.to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{BundleManifest, MANIFEST_SCHEMA, MODEL_PROVENANCE_SCHEMA, STAGE_SCHEMA};
+    use crate::fingerprint::fnv1a;
+    use serde_json::{Value, json};
+
+    fn write(root: &std::path::Path, relative: &str, value: &Value) -> String {
+        let path = root.join(relative);
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).expect("stage directory");
+        }
+        let bytes = serde_json::to_vec(value).expect("json");
+        std::fs::write(&path, bytes).expect("stage provenance");
+        fnv1a(&std::fs::read(&path).expect("bytes"))
+    }
+
+    fn bundle(root: &std::path::Path) -> Value {
+        let model = json!({
+            "schema": MODEL_PROVENANCE_SCHEMA,
+            "data_version": "data-v1",
+            "config_hash": "model-input-hash",
+        });
+        let strategy = json!({
+            "schema": STAGE_SCHEMA,
+            "stage": "strategy",
+            "data_version": "data-v1",
+            "config_id": "strategy-config",
+        });
+        let execution = json!({
+            "schema": STAGE_SCHEMA,
+            "stage": "execution",
+            "data_version": "data-v1",
+            "config_id": "run-config",
+        });
+        let portfolio = json!({
+            "schema": STAGE_SCHEMA,
+            "stage": "portfolio",
+            "data_version": "data-v1",
+            "config_id": "run-config",
+        });
+        let stages = [
+            ("model", "model/provenance.json", model),
+            ("strategy", "strategy/provenance.json", strategy),
+            ("execution", "execution/provenance.json", execution),
+            ("portfolio", "portfolio/provenance.json", portfolio),
+        ]
+        .into_iter()
+        .map(|(stage, relative, value)| {
+            let hash = write(root, relative, &value);
+            json!({
+                "stage": stage,
+                "path": stage,
+                "provenance": relative,
+                "provenance_hash": hash,
+            })
+        })
+        .collect::<Vec<_>>();
+        json!({
+            "schema": MANIFEST_SCHEMA,
+            "stage_order": ["model", "strategy", "execution", "portfolio"],
+            "data_version": "data-v1",
+            "config_id": "run-config",
+            "model_input_hash": "model-input-hash",
+            "code_commit": "unknown",
+            "seed": null,
+            "period": {"from": "2024-01-01", "to": "2024-12-31"},
+            "stages": stages,
+        })
+    }
+
+    #[test]
+    fn a_valid_bundle_loads_with_distinct_model_input_and_config_identities() {
+        let root = std::env::temp_dir().join(format!(
+            "qr-artifact-backtest-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |duration| duration.as_nanos())
+        ));
+        std::fs::create_dir_all(&root).expect("root");
+        let manifest = bundle(&root);
+        write(&root, "manifest.json", &manifest);
+        let loaded = BundleManifest::load(&root).expect("the valid bundle loads");
+        assert_eq!(loaded.config_id, "run-config");
+        assert_eq!(
+            loaded.stage("model").expect("model stage").config_id,
+            "model-input-hash"
+        );
+
+        let mut tampered = manifest;
+        tampered["model_input_hash"] = json!("other-model-input");
+        write(&root, "manifest.json", &tampered);
+        assert!(
+            BundleManifest::load(&root).is_err(),
+            "tampered hash must fail"
+        );
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

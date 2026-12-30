@@ -582,6 +582,11 @@ fn extended_fixed_tolerances_are_range_checked() {
     config.fib_test_atr = 0.2;
     config.band_atr = 2.1;
     assert!(!extended_is_valid(config));
+    config.band_atr = 0.2;
+    config.profile_value_area = 0.0;
+    assert!(!extended_is_valid(config), "zero value area is invalid");
+    config.profile_value_area = 0.7;
+    assert!(extended_is_valid(config));
 }
 
 #[test]
