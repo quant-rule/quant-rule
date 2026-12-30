@@ -78,6 +78,8 @@ edge, commit, push, pull request, or merge is created.
   the test allowlist was updated to include `mv` rather than reverting to a non-atomic write.
 - The model validation pass is a sequential same-session/same-model-family review, not an
   independent Quant Validator; that limitation is disclosed in the validation record.
-- Committed implementation as `996283d4`, pushed branch
-  `docs/audit-whole-project-2026-12-30-independent`, and opened PR #1863 under the human
-  `APROVE PROCEED` instruction; merge and cleanup remain pending human authorization.
+- Committed implementation as `996283d4`, record commit `84caec9f`, and snapshot fix `bfede9c0`;
+  pushed branch `docs/audit-whole-project-2026-12-30-independent` and opened PR #1863. All PR
+  checks passed (`plan_and_check`, `rust`, `web`, `web-cross-browser`, `web-e2e`, `sync`, `Gate`);
+  a second human `APROVE PROCEED` authorized merge, and the worktree and local/remote branches
+  were cleaned up after merge.
