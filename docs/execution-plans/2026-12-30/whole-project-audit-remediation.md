@@ -1,7 +1,7 @@
 # Whole-Project Audit Remediation
 
 - Date: 2026-12-30 (UTC)
-- Status: In Progress
+- Status: In Review
 - Audit: [`docs/audits/2026-12-30/whole-project-audit.md`](../../audits/2026-12-30/whole-project-audit.md)
 - Claim type: Behaviour Claim
 - Owner: Planner (sequential role pass, not an independent review)
