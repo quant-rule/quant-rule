@@ -1,6 +1,7 @@
 # New OHLCV Construct Contracts and §ADR (D3, D4)
 
 - Date: 2026-12-17 (UTC)
+- Updated: 2026-12-30 for the 2027-01-03 event-boundary contract
 - Status: Current construct contract (D3/D4 decisions recorded and implemented)
 - Claim type: model contract
 - Related: [`claim-contract.md`](claim-contract.md), [`canonical-ohlcv.md`](../../config/2026-12-17/canonical-ohlcv.md)
@@ -21,19 +22,29 @@ market impact, order-book liquidity, or a fitted coefficient.
 - Existing `vwap` is a rolling 24-bar typical-price `(H+L+C)/3` volume-weighted
   average; its MAD bands use mean absolute deviation. No trade-level VWAP is
   claimed.
-- Existing `volume_profile` uses a rolling 96-bar window and 24 equal-width
-  price bins over `[low_min, high_max]`; a candle's entire volume is allocated
-  to the bin containing its typical price (no spreading across the candle
-  range). Bin width is `(high - low) / bins`; `high == low` yields no profile.
-  POC is the lowest-index bin on a tie. Value area starts at POC and expands to
-  the adjacent bin with larger volume, breaking ties downward, until reaching
-  `profile_value_area` of total volume; VAH/VAL are the upper/lower bin edges.
-  Volume is conserved by assigning all volume to one bin; a zero-volume bar
-  contributes nothing; missing volume makes the window unavailable. These
-  rules are frozen and a change requires a new allocation contract.
+- Current `volume_profile` (`model:price-core@2027-01-03`) uses a rolling 96-bar
+  window and 24 equal-width price bins over `[low_min, high_max]`; a candle's
+  volume is spread uniformly across every bin its high-low range overlaps, and
+  a zero-range candle puts its complete volume in its typical-price bin. The
+  exact current allocation, scopes, node, naked-POC, and event rules are in
+  [`docs/model/2027-01-03/volume-profile-fibonacci.md`](../../model/2027-01-03/volume-profile-fibonacci.md).
+  The earlier typical-price-only allocation (a candle's entire volume assigned
+  to the bin containing its typical price, with no spreading) is retained for
+  historical editions and for the diagnostic `balance_price` reading; it is not
+  the current `volume_profile` allocation. Bin width is `(high - low) / bins`;
+  `high == low` yields no profile. POC is the lowest-index bin on a tie. Value
+  area starts at POC and expands to the larger adjacent bin, ties downward,
+  until reaching `profile_value_area` of total volume; VAH/VAL are the
+  upper/lower bin edges. Both allocations conserve volume; a zero-volume bar
+  contributes nothing; missing volume makes the window unavailable. A change to
+  the current allocation requires a new model-edition allocation contract.
 - `signal.profile_poc_cross` uses strict `cross_up(C, POC)` and
   `cross_down(C, POC)` predicates; a close equal to POC emits nothing, and the
-  direction is the side crossed into.
+  direction is the side crossed into. `level.vwap_cross` uses the same strict
+  crossing convention against VWAP: equality emits no cross. The sign-change
+  context events `signal.vwap_slope`, `signal.obv_slope`, and
+  `signal.profile_skew` publish `sign(current value)` as direction; an exact-zero
+  current value is neutral direction `0`, not bearish.
 - VWAP event precedence on one bar is explicit and preserved: a
   `signal.vwap_reclaim` suppresses `level.vwap_cross`; a `level.vwap_cross`
   suppresses `signal.vwap_rejection`; a `signal.vwap_rejection` suppresses

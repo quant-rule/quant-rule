@@ -41,8 +41,8 @@ pub(super) fn vwap_events(
     let crossed = bar > 0
         && extended.vwap.get(bar - 1).is_some_and(|previous_vwap| {
             let previous_close = candles[bar - 1].close();
-            (previous_close - previous_vwap) * (close - vwap) <= 0.0
-                && (previous_close - previous_vwap) != (close - vwap)
+            (previous_close <= previous_vwap && close > vwap)
+                || (previous_close >= previous_vwap && close < vwap)
         });
     let reclaim = reclaim_direction(candles, extended, config, bar, close, vwap);
     let rejection = rejection_direction(candle, close, vwap, crossed);
@@ -139,7 +139,7 @@ pub(super) fn vwap_events(
             VWAP_SOURCE_CODE,
             timeframe,
             bar,
-            if slope > 0.0 { 1 } else { -1 },
+            sign(slope) as i8,
             Some(slope),
             Some(previous),
         );

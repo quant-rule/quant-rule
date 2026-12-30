@@ -35,7 +35,7 @@ fn series(days: usize) -> Vec<Candle> {
 
 #[test]
 fn the_price_core_contract_lists_every_coupled_session_signal() {
-    const PRICE_CORE: &str = include_str!("../../../docs/model/2027-01-02/price-core.md");
+    const PRICE_CORE: &str = include_str!("../../../docs/model/2027-01-03/price-core.md");
     for (name, code) in [
         ("signal.opening_range_breakout", "133"),
         ("signal.opening_range_fade", "134"),

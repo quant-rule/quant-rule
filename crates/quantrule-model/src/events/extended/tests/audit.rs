@@ -245,6 +245,81 @@ fn a_configured_gap_threshold_changes_the_event() {
 }
 
 #[test]
+fn vwap_cross_equality_is_not_a_cross() {
+    let config = ExtendedEventConfig::from_secs(3600).expect("timeframe");
+    for previous in [99.0, 101.0] {
+        let candles = vec![
+            candle(0, previous, previous, previous, previous, 10.0),
+            candle(1, 100.0, 100.0, 100.0, 100.0, 10.0),
+        ];
+        let mut extended = ExtendedReadings::empty(2);
+        extended.vwap = series_at(2, &[(0, 100.0), (1, 100.0)]);
+        let mut events = Vec::new();
+        vwap_events(
+            &candles,
+            &extended,
+            &config,
+            1,
+            candles[1],
+            Some(1.0),
+            &mut events,
+        );
+        assert!(
+            events
+                .iter()
+                .all(|event| event.event_code != codes::LEVEL_VWAP_CROSS),
+            "a close equal to VWAP is not a cross: {events:?}"
+        );
+    }
+}
+
+#[test]
+fn sign_change_events_publish_neutral_direction_on_zero() {
+    let config = ExtendedEventConfig::from_secs(3600).expect("timeframe");
+    let candles = flat_candles();
+
+    let mut flow = ExtendedReadings::empty(candles.len());
+    flow.obv_slope = series_at(candles.len(), &[(28, 1.0), (29, 0.0)]);
+    let mut events = Vec::new();
+    flow_events(&candles, &flow, &config, 29, &mut events);
+    let obv = events
+        .iter()
+        .find(|event| event.event_code == codes::SIGNAL_OBV_SLOPE)
+        .expect("the zero OBV-slope transition");
+    assert_eq!(obv.direction_code, 0, "{obv:?}");
+
+    let mut vwap = ExtendedReadings::empty(candles.len());
+    vwap.vwap = ReadingSeries::new(vec![Some(100.0); candles.len()]);
+    vwap.vwap_slope = series_at(candles.len(), &[(28, 1.0), (29, 0.0)]);
+    let mut events = Vec::new();
+    vwap_events(
+        &candles,
+        &vwap,
+        &config,
+        29,
+        candles[29],
+        Some(1.0),
+        &mut events,
+    );
+    let vwap_slope = events
+        .iter()
+        .find(|event| event.event_code == codes::SIGNAL_VWAP_SLOPE)
+        .expect("the zero VWAP-slope transition");
+    assert_eq!(vwap_slope.direction_code, 0, "{vwap_slope:?}");
+
+    let readings = Readings::compute(&candles);
+    let mut profile = ExtendedReadings::empty(candles.len());
+    profile.profile_skew = series_at(candles.len(), &[(28, 0.5), (29, 0.0)]);
+    let mut events = Vec::new();
+    profile_events(&candles, &readings, &profile, &config, 29, &mut events);
+    let skew = events
+        .iter()
+        .find(|event| event.event_code == codes::SIGNAL_PROFILE_SKEW)
+        .expect("the zero profile-skew transition");
+    assert_eq!(skew.direction_code, 0, "{skew:?}");
+}
+
+#[test]
 fn profile_events_suppress_only_the_identical_same_bar_observation() {
     let candles = flat_candles();
     let mut readings = Readings::compute(&candles);

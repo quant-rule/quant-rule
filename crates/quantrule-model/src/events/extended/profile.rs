@@ -526,7 +526,7 @@ pub(super) fn profile_events(
                 PROFILE_SOURCE_CODE,
                 timeframe,
                 bar,
-                if skew > 0.0 { 1 } else { -1 },
+                sign(skew) as i8,
                 Some(skew),
                 Some(0.0),
             );

@@ -204,22 +204,30 @@ for pair in \
     exit 1
   fi
 done
-cat -- "$env_tmp" > "$env_file"
+qr_write_file_mode600 "$env_file" < "$env_tmp" || {
+  echo "secrets: cannot write $env_file safely" >&2
+  exit 1
+}
 rm -f -- "$env_tmp"
 trap - EXIT
-chmod 600 "$env_file"
 
 # compose.env keeps the raw container passwords; only URL userinfo is encoded.
 QR_POSTGRES_PASSWORD=$(urlencode_userinfo "$QR_POSTGRES_PASSWORD")
 QR_RABBITMQ_PASSWORD=$(urlencode_userinfo "$QR_RABBITMQ_PASSWORD")
 
 write_secret() {
-  local name="$1" value="$2"
-  if [ "$force" -eq 0 ] && [ -f "$out/$name" ]; then
+  local name="$1" value="$2" target="$out/$1"
+  if [ -L "$target" ] || { [ -e "$target" ] && [ ! -f "$target" ]; }; then
+    echo "secrets: refusing $target: not a regular file" >&2
+    exit 1
+  fi
+  if [ "$force" -eq 0 ] && [ -f "$target" ]; then
     return 0
   fi
-  printf '%s\n' "$value" > "$out/$name"
-  chmod 600 "$out/$name"
+  printf '%s\n' "$value" | qr_write_file_mode600 "$target" || {
+    echo "secrets: cannot write $target safely" >&2
+    exit 1
+  }
 }
 
 write_secret qr_gateway_database_url \

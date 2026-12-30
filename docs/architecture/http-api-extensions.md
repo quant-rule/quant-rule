@@ -38,7 +38,7 @@ The series/SVG read one continuous bundle; the window is a viewport. The meta ev
 A create body carries `premise`, `bundle`, `inputs` (optional; absent records `unspecified`), `seed`, and `criteria`. The shared types live in `quantrule-api`; the service re-exports them.
 Rules:
 
-- Create refuses a bundle that is not `model:price-core@2027-01-02`/`2027-01-01.1` or leaves `strategy_dev` 2018–2022; the detail names data, model, registry, and partition.
+- Create refuses a bundle that is not `model:price-core@2027-01-03`/`2027-01-02.1` or leaves `strategy_dev` 2018–2022; the detail names data, model, registry, and partition.
 - `sim_id` is server-assigned; the client never supplies it.
 - `marked_time_utc` is assigned by the server; the client clock is untrusted.
 - `series`/`meta`/`check` publish numeric codes and structured failure codes; clients map codes to words.
@@ -49,7 +49,7 @@ Rules:
 ## 7. Profiles
 | Rule | Value |
 |---|---|
-| Header | `X-QuantRule-Profile`, required on every request except `/health`, `/ready`, `/version`, and `/profiles` |
+| Header | `X-QuantRule-Profile`, required on every record request except `/health`, `/ready`, `/version`, `/profiles`, and the public auth routes `/auth/status`, `/auth/request`, `/auth/verify` (see §9) |
 | Contract | `X-QuantRule-Client-Contract`, required on every request except `/health`, `/ready`, and `/version`; mismatch is `409 client.contract_mismatch` |
 | Default profile | `default`, created by the first migration; a missing header is never defaulted |
 | Scope | Datasets, hypotheses, run submissions, simulation, memory, and config rows; a config file bundle is shared by content id |

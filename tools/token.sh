@@ -21,6 +21,10 @@ die() {
   exit 1
 }
 
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=env_file.sh
+. "$script_dir/env_file.sh"
+
 out=""
 if [ "$#" -gt 0 ]; then
   case "$1" in
@@ -52,8 +56,7 @@ esac
 [ "${#token}" -eq 64 ] || die 'the random source did not produce 32 bytes'
 
 if [ -n "$out" ]; then
-  printf '%s\n' "$token" > "$out"
-  chmod 600 "$out"
+  printf '%s\n' "$token" | qr_write_file_mode600 "$out" || die "cannot write $out safely"
   printf '%s\n' "$out"
 else
   printf '%s\n' "$token"

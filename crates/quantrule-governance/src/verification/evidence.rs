@@ -60,6 +60,12 @@ pub(super) fn profile_fibonacci_event_formula(ident: &str) -> Option<&'static [&
         "signal.fib_reaction" | "level.fib_break" => Some(&[
             "events::extended::tests::profile_fib_extended::fibonacci_episode_window_expires_while_atr_is_missing",
         ]),
+        "level.vwap_cross" => {
+            Some(&["events::extended::tests::audit::vwap_cross_equality_is_not_a_cross"])
+        }
+        "signal.obv_slope" | "signal.profile_skew" | "signal.vwap_slope" => Some(&[
+            "events::extended::tests::audit::sign_change_events_publish_neutral_direction_on_zero",
+        ]),
         _ => None,
     }
 }
