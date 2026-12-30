@@ -403,6 +403,7 @@ paths, and the two model-event boundary defects (`vwap_cross` equality and zero-
 three sign-change events) are corrected under the human-approved `model:price-core@2027-01-03` /
 registry `2027-01-02.1` edition with the Quant validation record at
 [`docs/reports/2026-12-30/whole-project-independent-audit-model-validation.md`](../../reports/2026-12-30/whole-project-independent-audit-model-validation.md).
-The full workspace gate passes with 5,298 Rust tests passed, 0 failed, and 70 ignored. Findings
-remain `In progress` until human review and merge; the complete baseline gate was green and no
-Critical or Major finding was identified in this pass.
+The full workspace gate passes with 5,298 Rust tests passed, 0 failed, and 70 ignored; the
+implementation is committed as `996283d4` and opened as PR #1863. Findings remain `In progress`
+until human review and merge; the complete baseline gate was green and no Critical or Major
+finding was identified in this pass.
