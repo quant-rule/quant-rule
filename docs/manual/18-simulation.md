@@ -30,7 +30,7 @@ it does not accept a baseline or an edge.
 | 1 | `quantrule simulation create --premise "a higher low into a confirmed level holds" --bundle <digest> --seed 7 --criteria "good entry within five bars"` | Simulation → Create simulation | `sim_id` |
 | 2 | `quantrule simulation windows <sim_id>` | Simulation run → Windows | The deterministic window selection |
 | 3 | `quantrule simulation series <sim_id> --chart 0 --candles 200 --context-bars 50` | Simulation run → Chart | The continuous candle slice, with context outside the marking window |
-| 4 | `quantrule simulation mark <sim_id> --chart 0 --bar 80 --action entry --quality good --side long --note "higher low"` | Simulation run → Mark | A mark id and the updated mark count |
+| 4 | `quantrule simulation mark <sim_id> --chart 0 --bar 80 --action entry --quality good --side long --note "higher low"` | Simulation run → Mark | The server-assigned mark id |
 | 5 | `quantrule simulation marks <sim_id> --origin human` | Simulation run → Marks | The human marks in order |
 | 6 | `quantrule simulation unmark <sim_id> <mark_id>` | Simulation run → Remove mark | The deleted mark id |
 | 7 | `quantrule simulation oracle <sim_id>` | Simulation run → Oracle | The deterministic oracle marks |
@@ -72,7 +72,7 @@ execution, or portfolio code may read it.
 |---|---|---|
 | `simulation.not_found` | Unknown simulation id or profile | Re-read `simulation list` |
 | `simulation.mark_invalid` | Bar outside the window, schema violation, invalid UTC timestamp, unusable bracket, horizon above its documented maximum, or mark/oracle before window selection | Re-read `windows`; fix the mark, bracket, or horizon |
-| `simulation.check_incomplete` | The check needs marks that do not exist yet | Add the missing marks, then re-run the check |
+| `simulation.check_incomplete` | Fewer than 30 check-window events produced a row; the sample is underpowered | Use a bundle or timeframe with at least 30 events; do not mark the same small sample harder |
 | `simulation.locked` | The simulation is decided | Start a new simulation; do not reopen a decided one |
 | `service.unavailable` | Simulation or gateway is down | Read `health`; stop |
 | Bundle hash mismatch | The recorded bytes do not match | Re-fetch the model stage; do not use the bundle |

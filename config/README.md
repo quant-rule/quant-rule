@@ -14,6 +14,7 @@ on 2026-12-12 and remain in Git history.
 | `config/defaults/` | Default portfolio and model files |
 | `config/examples/` | Current example runs: v4 runs carry `run.json`, the four engine files, and the strategy; `verify-v5/` carries a v5 `run.json`, its two engine files, and `packs/` |
 | `config/qualification/` | Qualification-criteria boundary; no current fixture |
+| `config/research/` | Frozen research programme and strategy pre-registration configs referenced by the registry and governance records |
 
 A file-based current `run.json` uses `quantrule.run/v4` and names five files:
 `data`, `model`, `execution`, `portfolio`, and `strategy`, plus `output_root` and
@@ -26,15 +27,19 @@ qualification criteria are explicit command arguments, not run fields.
 Identities use `<kind>:<line>@<YYYY-MM-DD>`; the model in the current examples
 is `model:price-core@2027-01-02`. The contract is
 [`docs/architecture/identity-and-naming.md`](../docs/architecture/identity-and-naming.md).
-The current model schema is `quantrule.model/v4`; model schemas 1–3 are
-rejected. The current portfolio contract is `quantrule.portfolio/v2`.
+Model schemas `quantrule.model/v4` and `quantrule.model/v5` are accepted;
+`quantrule.model/v5` is the default and adds the optional ELPM block. Model
+schemas 1–3 are rejected. The current portfolio contract is
+`quantrule.portfolio/v2`.
 
 ## Historical evidence
 
 The pre-`price-core` model and strategy config trees were purged on 2026-12-12:
-`config/model-v4`, `config/compression*`, `config/research`, `config/sr*`,
-`config/sbe-01`, and `config/strategy`. They remain in Git history and are not a
-current run path. Do not recreate or resubmit them as current evidence.
+`config/model-v4`, `config/compression*`, the pre-reset `config/research` trees,
+`config/sr*`, `config/sbe-01`, and `config/strategy`. They remain in Git history
+and are not a current run path. The post-reset `config/research/PROGRAM-*` and
+`STRATEGY-*` trees listed above are current frozen research records. Do not
+resubmit historical pre-reset trees as current evidence.
 
 ## Deleted
 

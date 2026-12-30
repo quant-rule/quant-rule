@@ -336,6 +336,32 @@ fn run_fetch_retries_a_transient_artifact_status() {
 }
 
 #[test]
+fn run_fetch_attempts_a_retryable_download_three_times() {
+    let fixture = Fixture::start();
+    let path = format!("/runs/{}/artifacts/results.json", run_id());
+    fixture.fail_next("GET", &path, 503, 3);
+    let directory = fixture.home().join("failed-artifacts");
+    let output = fixture.run(&[
+        "run",
+        "fetch",
+        &run_id(),
+        directory.to_str().expect("UTF-8 path"),
+    ]);
+    assert_failure(&output);
+    assert_eq!(
+        fixture
+            .requests()
+            .into_iter()
+            .filter(|request| request.path == path)
+            .count(),
+        3,
+        "the artifact download must use the documented three attempts"
+    );
+    assert!(!directory.join("results.json").exists());
+    assert!(!directory.join(".results.json.part").exists());
+}
+
+#[test]
 fn run_fetch_streams_an_artifact_larger_than_ten_megabytes() {
     let bytes: Vec<u8> = (0..18 * 1024 * 1024)
         .map(|index| (index % 251) as u8)

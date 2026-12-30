@@ -64,10 +64,11 @@ the same origin can read `localStorage`, so those modes remain same-host or
 lab/reference single-principal modes. In `accounts` mode the browser stores no
 token in script-accessible storage and uses the gateway's `HttpOnly`,
 `SameSite=Lax`, `Secure`-on-HTTPS session cookie instead; this is the preferred
-mode for a multi-user deployment. The shell keeps its session/profile state
-under `QUANTRULE_HOME` with mode 600 on Unix (Windows user-profile ACL) and
-never writes the token to its state files. The token-storage difference is a
-client-native transport adapter, not a difference in gateway authorization.
+mode for a multi-user deployment. In token mode the shell stores no token in
+state files. In accounts mode the shell stores the opaque session token in
+`session.json` under `QUANTRULE_HOME`, mode 600 on Unix (Windows user-profile
+ACL). The token-storage difference is a client-native transport adapter, not a
+difference in gateway authorization.
 
 ## Limits
 

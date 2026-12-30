@@ -39,7 +39,7 @@
       <svg
         bind:this={surface}
         viewBox={`0 0 ${area.width} ${area.height}`}
-        role="img"
+        role="group"
         aria-label={`Candles, volume, moving averages, events, levels, and marks for window ${series.chart}.`}
         data-testid={testId}
       >

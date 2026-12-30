@@ -5,10 +5,10 @@ use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_inspect(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: inspect candles <data_version>|timeframes <data_version>|coverage <data_version>|events <data_version> --timeframe <tf>";
+    let family = crate::command::help::family_usage("inspect");
     let (name, rest) = args
         .split_first()
-        .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
+        .ok_or_else(|| ParseError::Usage(family.clone()))?;
     match name.as_str() {
         "candles" => {
             let line = usage("inspect candles");
@@ -41,7 +41,7 @@ pub(super) fn parse_inspect(args: &[String]) -> Result<Command, ParseError> {
             })
         }
         other => Err(ParseError::Usage(format!(
-            "unknown inspect command '{other}'\n{FAMILY}"
+            "unknown inspect command '{other}'\n{family}"
         ))),
     }
 }

@@ -88,10 +88,10 @@ historical heading and records the prepared version in a tag note.
 | `v1.9.5` | `c5d01a63` | new 2026-12-08 (libc allowlist and GHCR recovery) |
 | `v1.9.6` | `637f3e01` | new 2026-12-09 (preview terminology and full-run workflow) |
 | `v1.9.7` | `a3b1465c` | new 2026-12-09 (streaming model materialisation) |
-| `v2.0.0` | pending | new 2026-12-11 (research workstation) |
-| `v2.0.1` | pending | new 2026-12-11 (research workstation completion) |
-| `v2.0.2` | pending | new 2026-12-11 (research workstation gap closure) |
-| `v2.0.3` | pending | new 2026-12-11 (release CVE closure) |
+| `v2.0.0` | `25f71025` | new 2026-12-11 (research workstation) |
+| `v2.0.1` | `a06f0056` | new 2026-12-11 (research workstation completion) |
+| `v2.0.2` | `0b581c67` | new 2026-12-11 (research workstation gap closure) |
+| `v2.0.3` | `42c9448e` | new 2026-12-11 (release CVE closure) |
 | `v2.0.4` | `e48c16c6` | new 2026-12-11 (release perl CVE closure) |
 | `v2.0.5` | `b4d14e65` | new 2026-12-11 (research workstation gap closure) |
 | `v2.0.6` | `cba59d8f` | new 2026-12-11 (workstation verification patch) |

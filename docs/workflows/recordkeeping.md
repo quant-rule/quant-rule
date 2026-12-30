@@ -116,7 +116,8 @@ to it. Worktree and branch cleanup never touches the board.
 
 ## 7. Cross-index rules
 
-- `docs/README.md` is the global status index.
+- `docs/architecture/README.md` is the current status index; `docs/README.md`
+  is the document map and status-ownership index.
 - `docs/workflows/README.md` is the workflow index.
 - `CHANGELOG.md` is the grouped release history; the GitHub Project is the
   execution tracker. They are not duplicates.

@@ -11688,6 +11688,7 @@
           "values": [
             "data_version",
             "model_artifact",
+            "model_artifacts",
             "decisions_artifact"
           ],
           "format": null,
@@ -11706,6 +11707,24 @@
         {
           "name": "model_artifact_id",
           "type": "digest",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "selection_digest",
+          "type": "digest",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "model_artifact_ids",
+          "type": "array",
           "nullable": true,
           "values": [],
           "format": null,

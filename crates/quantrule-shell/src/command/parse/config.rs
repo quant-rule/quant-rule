@@ -7,10 +7,10 @@ use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_config(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: config list|show <config_id>|inspect <config_id>|upload <directory> [--name <name>]";
+    let family = crate::command::help::family_usage("config");
     let (name, rest) = args
         .split_first()
-        .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
+        .ok_or_else(|| ParseError::Usage(family.clone()))?;
     match name.as_str() {
         "list" => {
             let line = usage("config list");
@@ -42,7 +42,7 @@ pub(super) fn parse_config(args: &[String]) -> Result<Command, ParseError> {
             })
         }
         other => Err(ParseError::Usage(format!(
-            "unknown config command '{other}'\n{FAMILY}"
+            "unknown config command '{other}'\n{family}"
         ))),
     }
 }

@@ -86,7 +86,7 @@ repeating a status.
 | [`security.md`](security.md) | Current; email accounts and user-owned profiles current in v2.5.2 | The trust boundary |
 | [`operations.md`](operations.md) | Current; released as v0.9.0 (prepared as v1.0.0); current in v2.5.2 | Running, backing up, recovering |
 | [`observability.md`](observability.md) | Current for HA-009 slices 1–3 and PLAT-006 phases 1–2 | Metrics, logs, request/trace ids, the scrape/alert/log/dashboard tier, the static check rows, and non-goals |
-| [`module-map.md`](module-map.md) | Current; released as v0.9.0 (prepared as v1.0.0); current in v2.5.2 | Where code lives |
+| [`module-map.md`](module-map.md) | Current in v2.5.2; desktop distribution retired | Where code lives |
 | [`command-surface.md`](command-surface.md) | Current in the working tree; 111 commands (v1.9.3 shipped 92, plus the RA-009, accounts, and simulation slices, and client parity) | Implemented commands and the command registry |
 | [`command-surface-reference.md`](command-surface-reference.md) | Current in the working tree | Command-first rules, stage contract, output identity, discovery, evidence acceptance, additions, sequence, and retirement record |
 | [`stage-surface.md`](stage-surface.md) | Current; released as v1.3.0; current in v2.5.2 | The stage, research, and operations API, commands, services, and client screens |

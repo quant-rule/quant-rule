@@ -197,7 +197,7 @@ pub(super) fn simulation_chart(
     {
         std::fs::create_dir_all(parent).map_err(|error| RunError::file(parent.display(), error))?;
     }
-    std::fs::write(out, &response.body).map_err(|error| RunError::file(out.display(), error))?;
+    crate::command::document_export::atomic_write(out, &response.body)?;
     let view = json!({
         "sim_id": input.sim_id,
         "chart": input.chart,

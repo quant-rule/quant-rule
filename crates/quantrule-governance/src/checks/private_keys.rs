@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 use crate::report::Diagnostic;
 
-const SKIP: [&str; 9] = [
+const SKIP: [&str; 8] = [
     ".git",
     "target",
     "node_modules",
@@ -19,9 +19,6 @@ const SKIP: [&str; 9] = [
     "playwright-report",
     "blob-report",
     "__pycache__",
-    // The local operator PKI is generated under the ignored `pki/` directory by
-    // `tools/pki.sh`; it is private runtime material, not a committed file.
-    "pki",
 ];
 
 /// Documentation files that may quote a PEM header as an example.
@@ -38,7 +35,7 @@ const DOCUMENTATION_ALLOWLIST: [&str; 2] = [
 #[must_use]
 pub fn check(root: &Path) -> Vec<Diagnostic> {
     let mut files = Vec::new();
-    collect(root, &mut files);
+    collect(root, root, &mut files);
     files.sort();
     let mut diagnostics = Vec::new();
     for path in files {
@@ -103,7 +100,7 @@ fn is_documentation_example(root: &Path, path: &Path) -> bool {
     DOCUMENTATION_ALLOWLIST.contains(&relative.as_str())
 }
 
-fn collect(directory: &Path, found: &mut Vec<PathBuf>) {
+fn collect(root: &Path, directory: &Path, found: &mut Vec<PathBuf>) {
     let Ok(entries) = fs::read_dir(directory) else {
         return;
     };
@@ -114,8 +111,11 @@ fn collect(directory: &Path, found: &mut Vec<PathBuf>) {
             .and_then(|name| name.to_str())
             .unwrap_or_default();
         if path.is_dir() {
-            if !SKIP.contains(&name) {
-                collect(&path, found);
+            // The local operator PKI is generated under the ignored root `pki/`
+            // directory by `tools/pki.sh`; nested directories are still scanned.
+            let is_root_pki = directory == root && name == "pki";
+            if !SKIP.contains(&name) && !is_root_pki {
+                collect(root, &path, found);
             }
         } else {
             found.push(path);
@@ -203,6 +203,31 @@ mod tests {
                 .filter(|diagnostic| diagnostic.message.contains("committed"))
                 .count(),
             3,
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_nested_pki_directory_is_scanned_but_the_root_pki_is_ignored() {
+        let root =
+            std::env::temp_dir().join(format!("qr-private-keys-nested-pki-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("pki")).expect("root pki");
+        fs::create_dir_all(root.join("deploy/v3/pki")).expect("nested pki");
+        fs::write(root.join("pki/local.key"), "ignored local").expect("root key");
+        fs::write(root.join("deploy/v3/pki/tracked.key"), "committed").expect("nested key");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.path == "deploy/v3/pki/tracked.key"),
+            "{diagnostics:?}"
+        );
+        assert!(
+            !diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.path == "pki/local.key"),
             "{diagnostics:?}"
         );
         fs::remove_dir_all(&root).expect("cleanup");

@@ -9,10 +9,10 @@ use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_pack(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: pack create <pack.json>|list [--kind <kind>] [--state <state>]|show <pack_id>|validate <pack_id>|freeze <pack_id>|retire <pack_id>|fetch <pack_id> <file>";
+    let family = crate::command::help::family_usage("pack");
     let (name, rest) = args
         .split_first()
-        .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
+        .ok_or_else(|| ParseError::Usage(family.clone()))?;
     match name.as_str() {
         "create" => {
             let line = usage("pack create");
@@ -60,7 +60,7 @@ pub(super) fn parse_pack(args: &[String]) -> Result<Command, ParseError> {
             })
         }
         other => Err(ParseError::Usage(format!(
-            "unknown pack command '{other}'\n{FAMILY}"
+            "unknown pack command '{other}'\n{family}"
         ))),
     }
 }

@@ -556,6 +556,7 @@ export type StageState = "queued" | "running" | "succeeded" | "failed" | "cancel
 export type StageInput =
   | { kind: "data_version"; data_version: Digest }
   | { kind: "model_artifact"; model_artifact_id: Digest }
+  | { kind: "model_artifacts"; selection_digest: Digest; model_artifact_ids: Digest[] }
   | { kind: "decisions_artifact"; decisions_artifact_id: Digest };
 
 /** The provenance of one stage run. */

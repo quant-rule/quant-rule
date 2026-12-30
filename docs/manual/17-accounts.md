@@ -76,9 +76,9 @@ failure, or research decisions:
 
 ```bash
 quantrule account notify --run-succeeded on --run-failed on --research-decided on
-account show
-auth session list
-auth session revoke <session-id>
+quantrule account show
+quantrule auth session list
+quantrule auth session revoke <session-id>
 ```
 
 The terminal run sends one email to each submitting profile's owner with the

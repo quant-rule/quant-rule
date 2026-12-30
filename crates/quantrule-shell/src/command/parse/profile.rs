@@ -5,10 +5,10 @@ use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_profile(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: profile list|create <name> [--id <profile_id>]|use <profile_id>";
+    let family = crate::command::help::family_usage("profile");
     let (name, rest) = args
         .split_first()
-        .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
+        .ok_or_else(|| ParseError::Usage(family.clone()))?;
     match name.as_str() {
         "list" => {
             let line = usage("profile list");
@@ -48,7 +48,7 @@ pub(super) fn parse_profile(args: &[String]) -> Result<Command, ParseError> {
             Ok(Command::ProfileUse { profile_id })
         }
         other => Err(ParseError::Usage(format!(
-            "unknown profile command '{other}'\n{FAMILY}"
+            "unknown profile command '{other}'\n{family}"
         ))),
     }
 }

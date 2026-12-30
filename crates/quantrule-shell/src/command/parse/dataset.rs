@@ -5,10 +5,10 @@ use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_dataset(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: dataset list|show <data_version>|upload <csv-path>";
+    let family = crate::command::help::family_usage("dataset");
     let (name, rest) = args
         .split_first()
-        .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
+        .ok_or_else(|| ParseError::Usage(family.clone()))?;
     match name.as_str() {
         "list" => {
             let line = usage("dataset list");
@@ -36,7 +36,7 @@ pub(super) fn parse_dataset(args: &[String]) -> Result<Command, ParseError> {
             })
         }
         other => Err(ParseError::Usage(format!(
-            "unknown dataset command '{other}'\n{FAMILY}"
+            "unknown dataset command '{other}'\n{family}"
         ))),
     }
 }

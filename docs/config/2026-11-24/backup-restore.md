@@ -323,8 +323,8 @@ The queue is not archived. Evidence migration 22 adds a lease-fenced stage claim
 
 `cargo test -p quantrule-evidence-service` proves the stage lease, outbox, and
 rebuild; `cargo test -p quantrule-deploy` proves the descriptor, release,
-render, check, Compose archive, object archive, DR, alert, and dashboard. No
-live repository, backup, restore, PITR, archive, queue rebuild, or lab was
-exercised. Not in phase 3: object lock, a second site, a container scheduler, an
-unencrypted release repository, an in-cluster production repository, a queue
-archive, or a secret in a rendered file.
+render, check, Compose archive, object archive, DR, alert, and dashboard. Those
+unit and golden tests exercise no live store; the 2026-11-25 in-place lab DR
+drill in `docs/reports/2026-11-25/ha-014/lab.md` is the measured live evidence,
+while the empty-broker drill remains not executed. Not in phase 3: object lock,
+a second site, a container scheduler, an unencrypted release repository, an in-cluster production repository, a queue archive, or a rendered secret; no live lab was rerun here.

@@ -447,6 +447,7 @@ services:
         order: "start-first"
         parallelism: 1
     environment:
+      QR_ALLOWED_HOSTS: "quantrule.dev"
       QR_BEARER_TOKEN_FILE: "/run/secrets/gateway_token"
       QR_BIND: "0.0.0.0:8080"
       QR_DATABASE_TLS_CA_PATH: "/run/quantrule/pki/database-ca.crt"

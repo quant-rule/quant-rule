@@ -352,6 +352,14 @@ mod tests {
             "auth",
             "auth session",
             "auth token",
+            "pack",
+            "stage",
+            "config",
+            "dataset",
+            "inspect",
+            "profile",
+            "history",
+            "signal",
         ] {
             let text = family_usage(prefix);
             for command in generated::COMMANDS {
