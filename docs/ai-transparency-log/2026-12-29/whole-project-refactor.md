@@ -1,12 +1,24 @@
-# AI Transparency Log — Whole-Project Refactor Assessment — 2026-12-29
+# AI Transparency Log — Whole-Project Refactor Assessment and Campaign 1 — 2026-12-29
 
-- Date: 2026-12-29 (UTC)
-- Tool: OpenCode coding agent (DeepSeek V4.1 Flash 1214), sequential same-agent Structure Auditor and Orchestrator passes
-- Work item: whole-project refactor assessment at baseline `419dca46f037f58a84c6547aedda3cf0b9ee30e2`
-- Workflow: [Refactor Workflow](../../workflows/refactor-workflow.md) Stages 1–2
+- Date: 2026-12-29 (UTC; implementation and approval 2026-12-30 UTC)
+- Tool: OpenCode coding agent (DeepSeek V4.1 Flash 1214); sequential same-agent Structure Auditor, Refactor Planner, Refactor Implementer, and Refactor Verifier passes (no independent reviewer)
+- Work item: whole-project refactor assessment and approved Campaign 1 at baseline `419dca46f037f58a84c6547aedda3cf0b9ee30e2`
+- Workflow: [Refactor Workflow](../../workflows/refactor-workflow.md) Stages 1–4
 - Assessment: [whole-project-refactor.md](../../refactors/2026-12-29/whole-project-refactor.md)
-- Plan: [whole-project-refactor.md](../../execution-plans/2026-12-29/whole-project-refactor.md) (Approved 2026-12-30; implementation in progress)
-- Intent and boundary: perform a fresh whole-project refactor assessment without consulting prior refactor assessments, then perform the Refactor Planner pass and write a Proposed execution plan. No code, test, issue, commit, PR, or behavior change was made. No finding was implemented; all findings were verified and moved to `Triaged`; `REF-2026-12-29-01` and `-02` are covered by the Proposed plan.
+- Plan: [whole-project-refactor.md](../../execution-plans/2026-12-29/whole-project-refactor.md) (Approved 2026-12-30; In Review pending PR review/merge)
+- Intent and boundary: perform a fresh whole-project refactor assessment without consulting prior refactor assessments, write the Planner's proposed plan, and implement only the approved two-cycle campaign (`REF-2026-12-29-01` and `-02`) in the dedicated worktree. No model, strategy, execution, portfolio, route, error, fixture, dependency, or schema behavior changed; no merge or cleanup was performed.
+
+## Implementation and verification
+
+- Human approved the plan and Git operations on 2026-12-30 UTC; issues #1856 and #1857 were created with `Behaviour Claim` and added to the project board (`#1856` and `#1857` moved to `In Progress` with start date `2026-12-30`).
+- Worktree `quant-rule--whole-project-refactor-2026-12-29`, branch `refactor/whole-project-refactor-2026-12-29`; commits: `10fa6af7` plan approval, `fc39c570` Cycle 1 memory-store split, `fa9627fd` Cycle 2 route split.
+- Cycle 1 (`REF-2026-12-29-01`): replaced 1000-line `crates/quantrule-evidence-service/src/stage/memory.rs` with `stage/memory/{mod,state,store,outbox,artifacts}.rs` (57/151/600/179/110 lines) and updated `tests.rs` imports; behavior and tests unchanged.
+- Cycle 2 (`REF-2026-12-29-02`): replaced 895-line `crates/quantrule-evidence-service/src/routes/stages.rs` with `routes/stages/{mod,submit}.rs` (427/546 lines; `submit_stage` 140 lines) and moved validation/release helpers to the route module; route paths, status codes, validation order, and error strings unchanged.
+- Targeted: `cargo test -p quantrule-evidence-service` passed after each cycle (23 stage integration tests plus unit tests); `qr-governance check --checker file-size` → `governance check ok`.
+- Cycle 1 full gate: `tools/gate.sh` → `gate passed: full`, exit 0; 247 test-result lines ok, 0 failed; Bun 387 passed; tooling checks ok. The first run failed only on a broken rustdoc link in the moved module doc; fixed and rerun.
+- Cycle 2 full gate: `tools/gate.sh` → `gate passed: full`, exit 0; 247 test-result lines ok, 0 failed; Bun 387 passed; tooling checks ok.
+- Equivalence after Cycle 2: test inventory `5335`; fixture aggregate SHA256 `571f2bd1891be047ad21b6cbaef7a660957fb89bd796b42171937678abde9b5e`; `quantrule help` output SHA256 `a85adc1ae80c475919c9ff46ae5cc93353adb4176acd7d939356721ec3376aba`; `qr-governance check --all` → `governance check ok`.
+- Sequential same-agent verification review inspected the two commits, file-size results, test counts, fixture hash, representative output hash, and full gate logs; no independent review is claimed. Findings remain `In progress` until PR merge and the post-merge verifier move.
 
 ## Verification and evidence
 
@@ -28,3 +40,6 @@
 - The broader size signal is concentrated in hand-maintained files between 741 and 999 lines and in long detector/validation functions, not in the generated command table (`command/generated.rs`, exempt by design).
 - Existing governance checks pass at baseline; the assessment therefore records structural cost and change risk, not correctness defects.
 - No independent reviewer or Quant Validator was invoked; this is a same-agent sequential pass and the report makes no independent-review claim. No model/strategy behavior changed, so no Quant Validator record is required.
+- Cycle 1 implementation corrections: the first local commit did not capture the deleted `memory.rs` path because the path was the old file rather than the new directory; the unpushed local commit was amended to include the deletion. A moved module doc link to `MAX_ATTEMPTS` broke rustdoc until qualified with `crate::stage::store::MAX_ATTEMPTS`.
+- Cycle 2 extraction kept `submit_stage` at 140 lines and both route files under 600 lines without any `#[allow(clippy::too_many_arguments)]` by grouping the resolution context into the existing body and computing pure inputs inside the helper; route tests passed unchanged.
+- Plan row V10/V17/V20 remain `Pending` because PR review, merge, `Refactored`/`Verified` transitions, and worktree/branch cleanup require the human gate; the worktree and branch were deliberately retained.

@@ -1,7 +1,7 @@
 # Whole-Project Refactor Campaign 1 — 2026-12-29
 
 - Date: 2026-12-29 (UTC)
-- Status: Approved
+- Status: In Review
 - Approved: 2026-12-30 (UTC) by human instruction `APROVE PROCEED`
 - Workflow: [Refactor Workflow](../../workflows/refactor-workflow.md); [Execution Plan Workflow](../../workflows/execution-plan.md)
 - Assessment: [whole-project-refactor.md](../../refactors/2026-12-29/whole-project-refactor.md)
@@ -156,26 +156,26 @@ same-agent role passes are disclosed; no claim of independent review is made.
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V01 | P0 approval | Human approves plan and authorizes Git operations | Human message; plan status | Plan `Approved`; authorization recorded |  | Pending |  |  |  |
-| V02 | P0 issues | Two refactor issues exist with `Behaviour Claim`; REF-01/02 `Planned` | GitHub issue list/board; assessment | 2 issues, correct claim type, `Todo`/`In Progress` rule respected |  | Pending |  |  |  |
-| V03 | P0 worktree | Dedicated worktree and branch from `419dca46`; plan/assessment/AI log committed | `git worktree list`, `git log --oneline -1` | Worktree path and branch correct; plan commit before code |  | Pending |  |  |  |
-| V04 | P1 implementation | Cycle 1 files split with module docs and no logic edit | `test ! -e .../stage/memory.rs`; `wc -l .../stage/memory/*.rs`; diff review | No `memory.rs`; each non-test file ≤600; docs present |  | Pending |  |  |  |
-| V05 | P1 implementation | Cycle 1 targeted tests/clippy pass | `cargo test -p quantrule-evidence-service`; clippy command | All pass, 0 warnings |  | Pending |  |  |  |
-| V06 | P1 implementation | Cycle 1 full gate passes | `tools/gate.sh` | `gate passed: full`, exit 0 |  | Pending |  |  |  |
-| V07 | P1 equivalence | Test inventory not decreased | `cargo test --workspace -- --list` count | ≥5335 |  | Pending |  |  |  |
-| V08 | P1 equivalence | Golden fixtures unchanged | fixture aggregate command | `571f2bd1…f59b5e` |  | Pending |  |  |  |
-| V09 | P1 equivalence | Representative output unchanged | `quantrule help \| sha256sum` | `a85adc1a…6aba` |  | Pending |  |  |  |
-| V10 | P1 verification | Cycle 1 diff is one seam; REF-01 verified | Complete diff review; file-size check | No unrelated change; REF-01 `Refactored` then `Verified` |  | Pending |  |  |  |
-| V11 | P3 implementation | Cycle 2 route split; handler ≤150 lines; error/route behavior preserved | `test ! -e .../routes/stages.rs`; `wc -l .../routes/stages/*.rs`; diff review | Files ≤600; `submit_stage` ≤150; same routes/errors/order |  | Pending |  |  |  |
-| V12 | P3 implementation | Cycle 2 targeted tests/clippy pass | `cargo test -p quantrule-evidence-service`; clippy command | All pass, 0 warnings |  | Pending |  |  |  |
-| V13 | P3 implementation | Cycle 2 full gate passes | `tools/gate.sh` | `gate passed: full`, exit 0 |  | Pending |  |  |  |
-| V14 | P3 equivalence | Test inventory not decreased | `cargo test --workspace -- --list` count | ≥5335 |  | Pending |  |  |  |
-| V15 | P3 equivalence | Golden fixtures unchanged | fixture aggregate command | `571f2bd1…f59b5e` |  | Pending |  |  |  |
-| V16 | P3 equivalence | Representative output unchanged | `quantrule help \| sha256sum` | `a85adc1a…6aba` |  | Pending |  |  |  |
-| V17 | P4 verification | Cycle 2 diff is one seam; REF-02 verified | Complete diff review; file-size check | No unrelated change; REF-02 `Refactored` then `Verified` |  | Pending |  |  |  |
-| V18 | P5 closure | Assessment statuses/links and module map consistent | `qr-governance check --all`; doc review | Check ok; findings status/links match |  | Pending |  |  |  |
-| V19 | P5 closure | Changelog and AI transparency log updated | `git diff CHANGELOG.md docs/ai-transparency-log/2026-12-29/whole-project-refactor.md` | One grouped entry; evidence recorded |  | Pending |  |  |  |
-| V20 | P5 closure | Board, PRs, worktree, and branches closed/cleaned | board query; `qr-governance worktree check`; cleanup | Both issues `Done` after merge; worktree/branches removed; no board deletion |  | Pending |  |  |  |
+| V01 | P0 approval | Human approves plan and authorizes Git operations | Human message; plan status | Plan `Approved`; authorization recorded | Approved 2026-12-30 UTC by human instruction `APROVE PROCEED` | Pass | Human | 2026-12-30 | Plan approved; Git operations authorized |
+| V02 | P0 issues | Two refactor issues exist with `Behaviour Claim`; REF-01/02 `Planned` | GitHub issue list/board; assessment | 2 issues, correct claim type, `Todo`/`In Progress` rule respected | #1856 and #1857 created with `Behaviour Claim`; board `Item type=Issue`, `State=Open`, `Claim Type=Behaviour Claim`; #1856 `In Progress` (start 2026-12-30), #1857 `In Progress` after Cycle 1 | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Board fields set via GitHub Project |
+| V03 | P0 worktree | Dedicated worktree and branch from `419dca46`; plan/assessment/AI log committed | `git worktree list`, `git log --oneline -1` | Worktree path and branch correct; plan commit before code | Worktree `quant-rule--whole-project-refactor-2026-12-29`, branch `refactor/whole-project-refactor-2026-12-29`; commits `10fa6af7` plan, `fc39c570` Cycle 1, `fa9627fd` Cycle 2 | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Plan committed before code |
+| V04 | P1 implementation | Cycle 1 files split with module docs and no logic edit | `test ! -e .../stage/memory.rs`; `wc -l .../stage/memory/*.rs`; diff review | No `memory.rs`; each non-test file ≤600; docs present | `memory.rs` absent; `mod.rs` 57, `state.rs` 151, `store.rs` 600, `outbox.rs` 179, `artifacts.rs` 110 lines; module docs present; no logic edit | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | `tests.rs` import list updated only |
+| V05 | P1 implementation | Cycle 1 targeted tests/clippy pass | `cargo test -p quantrule-evidence-service`; clippy command | All pass, 0 warnings | `cargo test -p quantrule-evidence-service` passed; clippy passed in full gate with `-D warnings` | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Includes 23 stage integration tests and 8 memory tests |
+| V06 | P1 implementation | Cycle 1 full gate passes | `tools/gate.sh` | `gate passed: full`, exit 0 | `gate passed: full`, exit 0; 247 test-result lines ok, 0 failed; Bun 387 passed; tooling checks ok | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | First run exposed broken rustdoc link; fixed and rerun |
+| V07 | P1 equivalence | Test inventory not decreased | `cargo test --workspace -- --list` count | ≥5335 | 5335 | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Unchanged |
+| V08 | P1 equivalence | Golden fixtures unchanged | fixture aggregate command | `571f2bd1…f59b5e` | `571f2bd1891be047ad21b6cbaef7a660957fb89bd796b42171937678abde9b5e` | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Unchanged |
+| V09 | P1 equivalence | Representative output unchanged | `quantrule help \| sha256sum` | `a85adc1a…6aba` | `a85adc1ae80c475919c9ff46ae5cc93353adb4176acd7d939356721ec3376aba` | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Unchanged |
+| V10 | P1 verification | Cycle 1 diff is one seam; REF-01 verified | Complete diff review; file-size check | No unrelated change; REF-01 `Refactored` then `Verified` | Complete diff is the Cycle 1 split only; file-size check ok; PR review/merge pending | Pending | — | 2026-12-30 | Finding stays `In progress` until merge, then verifier moves `Refactored`/`Verified` |
+| V11 | P3 implementation | Cycle 2 route split; handler ≤150 lines; error/route behavior preserved | `test ! -e .../routes/stages.rs`; `wc -l .../routes/stages/*.rs`; diff review | Files ≤600; `submit_stage` ≤150; same routes/errors/order | `routes/stages.rs` absent; `mod.rs` 427, `submit.rs` 546 lines; `submit_stage` 140 lines; route paths/errors/order unchanged | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Helpers extracted verbatim |
+| V12 | P3 implementation | Cycle 2 targeted tests/clippy pass | `cargo test -p quantrule-evidence-service`; clippy command | All pass, 0 warnings | `cargo test -p quantrule-evidence-service` passed; clippy passed in full gate with `-D warnings` | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | 23 stage integration tests passed |
+| V13 | P3 implementation | Cycle 2 full gate passes | `tools/gate.sh` | `gate passed: full`, exit 0 | `gate passed: full`, exit 0; 247 test-result lines ok, 0 failed; Bun 387 passed; tooling checks ok | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Includes Cycle 1 |
+| V14 | P3 equivalence | Test inventory not decreased | `cargo test --workspace -- --list` count | ≥5335 | 5335 | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Unchanged |
+| V15 | P3 equivalence | Golden fixtures unchanged | fixture aggregate command | `571f2bd1…f59b5e` | `571f2bd1891be047ad21b6cbaef7a660957fb89bd796b42171937678abde9b5e` | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Unchanged |
+| V16 | P3 equivalence | Representative output unchanged | `quantrule help \| sha256sum` | `a85adc1a…6aba` | `a85adc1ae80c475919c9ff46ae5cc93353adb4176acd7d939356721ec3376aba` | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Unchanged |
+| V17 | P4 verification | Cycle 2 diff is one seam; REF-02 verified | Complete diff review; file-size check | No unrelated change; REF-02 `Refactored` then `Verified` | Complete diff is the Cycle 2 split only; file-size check ok; PR review/merge pending | Pending | — | 2026-12-30 | Finding stays `In progress` until merge, then verifier moves `Refactored`/`Verified` |
+| V18 | P5 closure | Assessment statuses/links and module map consistent | `qr-governance check --all`; doc review | Check ok; findings status/links match | `governance check ok` after docs update; selected findings `In progress`, other findings `Triaged` | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | Module map references only `stage/` and `routes/` directories |
+| V19 | P5 closure | Changelog and AI transparency log updated | `git diff CHANGELOG.md docs/ai-transparency-log/2026-12-29/whole-project-refactor.md` | One grouped entry; evidence recorded | `CHANGELOG.md` `[Unreleased]` `Changed` entry added; AI log updated with implementation and verification evidence | Pass | Sequential same-agent pass (not independent) | 2026-12-30 | No behavior change; no Quant Validator record required |
+| V20 | P5 closure | Board, PRs, worktree, and branches closed/cleaned | board query; `qr-governance worktree check`; cleanup | Both issues `Done` after merge; worktree/branches removed; no board deletion | PR review gate open; merge, `Done` transitions, and cleanup pending | Pending | — | 2026-12-30 | Do not remove worktree or branches before merge and acceptance |
 
 ## Traceability
 
