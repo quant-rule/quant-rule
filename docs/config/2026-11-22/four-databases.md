@@ -109,8 +109,8 @@ Patroni primary with the watchdog off, verifies the marker and canonical digest
 through the new primary, and records the rejoin; `--skip-database` leaves the row
 `Unverified`. The v3 `archive_command`/`restore_command` use one pgBackRest
 `quantrule` stanza, and the node-local `/srv/quantrule/wal-archive` volume is
-removed; a live backup/restore/PITR drill is `Unverified`
-([backup contract](../2026-11-24/backup-restore.md)). The service URLs are
+removed; the 2026-11-25 in-place lab DR/PITR drill is `Measured` in its recorded
+single-host lab scope ([backup contract](../2026-11-24/backup-restore.md)). The service URLs are
 rendered into mode-600 files, not env values. The forward-only migration
 contract, the checksum pin, and the failed-job and rollback runbook are in
 [`migrations.md`](../../architecture/migrations.md).
@@ -136,7 +136,7 @@ that must keep them needs the migration path in the release runbook, or
 | `tools/backup.sh`, `tools/restore.sh` | Current for the local stack: one custom-format dump per database, `kind=database`, a partial-set refusal, and `--check` | A live restore drill still needs a disposable stack |
 | `qr-deploy` descriptor | v2 remains readable; v3 renders per-service `_FILE` envs, per-role URL secrets, the cluster job, the Patroni/etcd/HAProxy tier, and the pgBackRest files | v3 per-role passwords are current; v2 keeps its one password |
 | Existing `quantrule` rows | Not migrated | A disposable local stack is reset; a kept stack needs a data migration |
-| Multi-host backup wrapper | Calls the Compose four-database tools; v3 uses one pgBackRest `quantrule` stanza | The v3 live backup/restore/PITR drill is `Unverified` |
+| Multi-host backup wrapper | Calls the Compose four-database tools; v3 uses one pgBackRest `quantrule` stanza | The 2026-11-25 v3 in-place lab DR/PITR drill is `Measured`; the empty-broker drill remains not executed |
 
 These are recorded rather than silently widened in HA-002.
 

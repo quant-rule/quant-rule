@@ -7,15 +7,15 @@ use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_stage(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: stage run model|strategy|portfolio <input> <config_id>|explain <stage_run_id> --bar <n>|list|show <stage_run_id>|events <stage_run_id> --timeframe <tf>|fetch <stage_run_id> <directory>|cancel <stage_run_id>|delete <stage_run_id>";
+    let family = crate::command::help::family_usage("stage");
     let (name, rest) = args
         .split_first()
-        .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
+        .ok_or_else(|| ParseError::Usage(family.clone()))?;
     match name.as_str() {
         "run" => {
             let (kind, rest) = rest
                 .split_first()
-                .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
+                .ok_or_else(|| ParseError::Usage(family.clone()))?;
             match kind.as_str() {
                 "model" => {
                     let line = usage("stage run model");
@@ -46,7 +46,7 @@ pub(super) fn parse_stage(args: &[String]) -> Result<Command, ParseError> {
                     })
                 }
                 _ => Err(ParseError::Usage(format!(
-                    "stage run expects model, strategy, or portfolio\n{FAMILY}"
+                    "stage run expects model, strategy, or portfolio\n{family}"
                 ))),
             }
         }
@@ -132,7 +132,7 @@ pub(super) fn parse_stage(args: &[String]) -> Result<Command, ParseError> {
             single(rest, usage).map(|stage_run_id| Command::StageDelete { stage_run_id })
         }
         other => Err(ParseError::Usage(format!(
-            "unknown stage command '{other}'\n{FAMILY}"
+            "unknown stage command '{other}'\n{family}"
         ))),
     }
 }

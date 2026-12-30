@@ -446,7 +446,7 @@
 
   <SimulationSeriesFields {series} />
 
-  <div class="toolbar" data-testid="sim-mark" aria-label="Mark classes">
+  <div class="toolbar" data-testid="sim-mark" role="group" aria-label="Mark classes">
     {#each MARK_CLASSES as markClass (markClass.key)}
       <button
         class:selected={markSession.selectedKey === markClass.key}

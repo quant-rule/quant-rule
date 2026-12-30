@@ -4,12 +4,11 @@ use super::{parse_limit, parse_options, usage};
 use crate::command::generated;
 use crate::command::types::{Command, HistoryKind, ParseError};
 
-const FAMILY: &str = "usage: history list --kind <run|stage|research|simulation|dataset> [--include-archived] [--limit <n>]|archive --kind <run|research|simulation|dataset> --id <id> [--dry-run]|erase --kind <run|stage|research|simulation|dataset> --id <id> --confirm <id> [--dry-run]";
-
 pub(super) fn parse_history(args: &[String]) -> Result<Command, ParseError> {
+    let family = crate::command::help::family_usage("history");
     let (name, rest) = args
         .split_first()
-        .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
+        .ok_or_else(|| ParseError::Usage(family.clone()))?;
     match name.as_str() {
         "list" => {
             let line = usage("history list");
@@ -80,7 +79,7 @@ pub(super) fn parse_history(args: &[String]) -> Result<Command, ParseError> {
             })
         }
         other => Err(ParseError::Usage(format!(
-            "unknown history command '{other}'\n{FAMILY}"
+            "unknown history command '{other}'\n{family}"
         ))),
     }
 }

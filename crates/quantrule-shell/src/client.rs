@@ -78,7 +78,7 @@ const MAX_TEXT_BODY: u64 = 256 * 1024 * 1024;
 /// The deadline for one artifact download attempt.
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(300);
 /// The bounded attempts for one immutable artifact download.
-const DOWNLOAD_ATTEMPTS: u32 = 2;
+const DOWNLOAD_ATTEMPTS: u32 = retry::ATTEMPTS;
 
 /// A partial download that removes itself unless it was renamed into place.
 struct PartFile {
@@ -237,9 +237,10 @@ impl Client {
     /// The body streams through [`Sha256`] into a sibling `.part` file, so the
     /// shell never holds the artifact in memory. The file is renamed only after
     /// its byte count and digest match the run or stage record; a failure
-    /// removes the partial file. The download has its own deadline and one
-    /// bounded retry over the same transport and transient statuses as a JSON
-    /// `GET`; a mismatch is never retried.
+    /// removes the partial file. The download uses the same three-attempt
+    /// bounded retry and backoff over the same transport and transient statuses
+    /// as a JSON `GET`, with a 300 s per-attempt deadline; a mismatch is never
+    /// retried.
     ///
     /// # Errors
     ///
@@ -264,7 +265,9 @@ impl Client {
             if !retryable || attempt == DOWNLOAD_ATTEMPTS {
                 break;
             }
-            thread::sleep(Duration::from_millis(200));
+            if let Some(delay) = retry::delay_after(attempt) {
+                thread::sleep(delay);
+            }
         }
         Err(last.error)
     }
@@ -374,10 +377,12 @@ impl Client {
                 ),
             }));
         }
-        // Windows refuses to rename over an existing file. Removing the old
-        // target first keeps `run fetch` an overwrite, as the previous
-        // `fs::write` was, and the `.part` file is still the only source.
-        let _ = fs::remove_file(target);
+        // Windows refuses to rename over an existing file. On Unix, rename
+        // replaces the target atomically, so keep the old file until success.
+        #[cfg(windows)]
+        {
+            let _ = fs::remove_file(target);
+        }
         fs::rename(&part, target).map_err(|error| {
             let _ = fs::remove_file(&part);
             DownloadFailure::other(RunError::file(target.display(), error))

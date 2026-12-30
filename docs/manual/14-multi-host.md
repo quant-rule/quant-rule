@@ -53,7 +53,7 @@ Do not start this profile while the single-host stack owns
 | 6 | build host | `qr-deploy validate deploy.json --secrets secrets.env` | `ok: …`, no error |
 | 7 | build host | `qr-deploy render deploy.json --out deploy/multi-host/env --secrets secrets.env` | Eleven env files plus `env/secrets/` and `env/pki/`; the services name `_FILE` and CA paths, never a plain secret |
 | 8 | infra host | Copy the `deploy/` directory, `compose.infra.yaml`, `env/infra.env`, and `pki/`; start the infra role | `pki-init` stages the certificates; Postgres, MinIO and RabbitMQ healthy over TLS; `db-bootstrap` created the four databases and roles |
-| 9 | core host | Copy `compose.core.yaml`, the four core env files, and `env/secrets/`; start the three services | Migration jobs complete; three healthy endpoints |
+| 9 | core host | Copy `compose.core.yaml`, the six core env files (`env/{data,evidence,simulation}.env` and `env/{data,evidence,simulation}-migrate.env`), and `env/secrets/`; start the three services | Migration jobs complete; three healthy endpoints |
 | 10 | compute host | Copy `compose.compute.yaml`, `env/model.env`, `env/backtest.env`, and the needed `env/secrets/` files; start `model` and `--scale backtest=<replicas>` | Model healthy; workers consuming |
 | 11 | gateway host | Copy `compose.gateway.yaml`, `env/gateway.env`, `env/gateway-migrate.env`, and `env/secrets/`; start the gateway | `gateway-migrate` completes; `/ready` healthy |
 | 12 | gateway or overlay host | `qr-deploy check deploy.json --secrets secrets.env` | HTTP services `ok`, one reported digest; worker `SKIP` |

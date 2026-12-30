@@ -132,10 +132,10 @@ These are premises, not an approved program. Each needs a model-tier claim, a fi
 | Candle-based order-flow imbalance / illiquidity | Not implemented | New measurement | Model Change, then Model Research |
 | Cross-asset relative strength | Panel/spec-only diagnostics | Panel model measurement | Model Change + Data Lifecycle; larger |
 
-The proposed finite campaign is
-[`docs/governance/2026-12-14/model-amplification.md`](../governance/2026-12-14/model-amplification.md);
-it is `Proposed`, not approved, and it names no exact configs until the human
-approves them.
+The finite campaign [`model-amplification.md`](../governance/2026-12-14/model-amplification.md)
+was approved on 2026-12-14 and is closed `no_edge`; `CELL-03` is retired with no
+accepted baseline. Evidence: [`model-amplification-campaign.md`](../reports/2026-12-14/model-amplification-campaign.md)
+and [`cell-03-validation.md`](../reports/2026-12-14/cell-03-validation.md).
 
 ### 4.6 Claim types and success
 

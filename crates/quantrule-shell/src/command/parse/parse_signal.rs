@@ -8,10 +8,10 @@ use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_signal(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: signal create --model-artifact <id> --data-version <digest> --config <config_id> --strategy-pack <pack_id>|list [--limit <n>]|show <signal_id>|fetch <signal_id> <file>";
+    let family = crate::command::help::family_usage("signal");
     let (name, rest) = args
         .split_first()
-        .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
+        .ok_or_else(|| ParseError::Usage(family.clone()))?;
     match name.as_str() {
         "create" => {
             let line = usage("signal create");
@@ -75,7 +75,7 @@ pub(super) fn parse_signal(args: &[String]) -> Result<Command, ParseError> {
             })
         }
         other => Err(ParseError::Usage(format!(
-            "unknown signal command '{other}'\n{FAMILY}"
+            "unknown signal command '{other}'\n{family}"
         ))),
     }
 }

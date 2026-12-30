@@ -68,14 +68,14 @@ same error-envelope check. The profile header is attached in one place.
 - The mock backend is the only test seam and must not diverge from the contract.
 
 Retries are client-local and GET-only. The shell uses 3 attempts, a 200 ms base,
-factor 4, a 5 s cap and a 15 s deadline; the browser uses 3 attempts, a 250 ms
-base, factor 4 and a 4 s cap. A transport error, `408`, `429`, `502`, `503` and
-`504` retry; `401`, `403`, `404`, any other `4xx`, an invalid response and any
-POST/PUT/DELETE/streaming upload do not. There is no jitter or random source. A
-retry never changes run identity, server idempotency or the canonical digest.
-The shell prints `cannot reach the gateway after N attempts`, with no URL, token
-or body; `transport.ts` holds the browser's `reconnecting` flag and last
-transport message, and `App.svelte` shows one banner until a read succeeds.
+factor 4, a 5 s per-delay cap, and a 900 s per-attempt deadline; the browser uses
+3 attempts, a 250 ms base, factor 4, and a 4 s cap. Artifact downloads use the
+same three attempts and backoff with a 300 s per-attempt deadline. A transport
+error, `408`, `429`, `502`, `503` and `504` retry; `401`, `403`, `404`, other
+`4xx`, invalid response, and POST/PUT/DELETE/streaming uploads do not. There is
+no jitter or random source; a retry never changes run identity, server
+idempotency, or canonical digest. The shell prints `cannot reach the gateway
+after N attempts`, with no URL, token or body; `transport.ts` holds the browser's `reconnecting` flag and last transport message; `App.svelte` shows one banner until a read succeeds.
 ## 4. Disconnection and profile scope
 
 Selecting a profile, or losing the gateway, clears every profile-scoped row

@@ -103,8 +103,9 @@ dispositions; strategy research formally closed `no_eligible_baseline/no_edge`;
 Phase 7 remains on frozen `price-core` with no migration/release;
 `docs/reports/2026-12-18/programme-2026-12-17-01-final-closure.md`). No claim is
 accepted, no model baseline changed, and no confirmation or validation
-partition was accessed. The 15 domain artifacts are executable (14
-single-series plus the `cross-asset` panel path), the wave-two
+partition was accessed. The 16 executable domain artifacts are 15 single-series
+lines plus the `cross-asset` panel path (this programme's 15 candidate domains,
+plus the later ELPM `liquidation-pressure` line), the wave-two
 indicators/events and evaluator support are implemented, and exact cell
 configs are frozen under `config/research/PROGRAM-2026-12-17-01/`. Wave-one
 `trend`/`volatility` indicators (`supertrend`, `ichimoku`, `bollinger_bands`

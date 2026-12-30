@@ -6673,9 +6673,11 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
   "StageInput": {
     name: "StageInput",
     fields: [
-      { name: "kind", type: "enum", nullable: false, values: ["data_version", "model_artifact", "decisions_artifact"], format: null, direction: null, item_view: null, view: null },
+      { name: "kind", type: "enum", nullable: false, values: ["data_version", "model_artifact", "model_artifacts", "decisions_artifact"], format: null, direction: null, item_view: null, view: null },
       { name: "data_version", type: "digest", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "model_artifact_id", type: "digest", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "selection_digest", type: "digest", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "model_artifact_ids", type: "array", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "decisions_artifact_id", type: "digest", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
@@ -7156,7 +7158,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:90d63afff626767aaed5d932dc889cf1e12389da8c56253b170f17c410cc6e11";
+export const CONTRACT_HASH = "sha256:962faab81aea0400bf53254053ba16706489a07a58a7c43036b8bbe59ca3c16e";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

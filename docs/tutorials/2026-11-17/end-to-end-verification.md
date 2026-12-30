@@ -121,7 +121,7 @@ tools/test_tiers.sh composed
 Expected output for the recorded image:
 
 ```text
-composed: gateway healthy, product 2.5.2, run parity verified
+composed: gateway healthy, product 2.5.2, queue isolation verified, quorum/DLQ verified, v4 and v5 run parity verified
 ```
 
 The tier starts nothing. It checks the running gateway, then submits the same

@@ -191,6 +191,21 @@ describe("client conformance", () => {
     expect(CONTRACT_HASH).toMatch(/^sha256:[0-9a-f]{64}$/);
   });
 
+  it("keeps interactive chart markers out of an image-role svg", () => {
+    const surface = readFileSync(
+      fileURLToPath(new URL("./SimulationChartSurface.svelte", import.meta.url)),
+      "utf8",
+    );
+    expect(surface).not.toContain('role="img"');
+    expect(surface).toContain('role="group"');
+    expect(surface).toContain('role="button"');
+    const chart = readFileSync(
+      fileURLToPath(new URL("./SimulationChart.svelte", import.meta.url)),
+      "utf8",
+    );
+    expect(chart).toContain('role="group" aria-label="Mark classes"');
+  });
+
   it("refuses an invented error code in a client error string", () => {
     const files = sourceFiles(fileURLToPath(new URL("../", import.meta.url)));
     const invented: string[] = [];

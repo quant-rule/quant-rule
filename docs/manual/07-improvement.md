@@ -37,8 +37,12 @@ run still freezes strategy and portfolio. Stages are never research inputs.
 | 6 | `quantrule research compare <improvement_id> --baseline <baseline_id>` | Research → Compare with baseline | Candidate, baseline, delta, and an availability note |
 | 7 | `quantrule research decide <improvement_id> --decision accepted --note "criteria passed" --confirm-consequence` | Research → Human decision → select, note, confirm → Record decision | One decision and, when accepted, one baseline row |
 | 8 | `quantrule baseline list` | Research → Accepted baselines | Append-only baseline rows |
-| 9 | `quantrule baseline show model` | Research → Baseline detail | The current model baseline, or `research.not_found` |
+| 9 | `quantrule baseline show model` | Research → Baseline detail | The current ledger head baseline, or `research.not_found` (none for the current model edition) |
 | 10 | `quantrule invalidation list` | Research → Invalidation tombstones | Append-only tombstones |
+
+The only accepted model baseline, `MODEL-2026-12-25-01`, is historical for
+`model:price-core@2026-12-25`; no baseline is accepted for the current
+`model:price-core@2027-01-02` edition.
 
 `research validate` is the read-only preflight. It applies the same config,
 partition-window, manifest, and green-criteria rules as create, but allocates no

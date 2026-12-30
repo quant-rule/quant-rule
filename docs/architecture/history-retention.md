@@ -17,7 +17,7 @@ Git history; it is not a product capability.
 | run | evidence | Yes | Unprotected states only; successful runs refuse |
 | stage | evidence | No | Existing `stage delete`, with confirmation |
 | research record | evidence | Yes | Open records only; decided records refuse |
-| simulation run | simulation | Yes | Draft/marking only; checked and decided refuse |
+| simulation run | simulation | Yes | Draft/marking/reviewed only; checked and decided refuse |
 | dataset | data | Yes | Yes, after archive and zero registered references |
 | pack | data | No | No; retire is not delete and a pack is never erased |
 | signal artifact | data | No | Unreferenced only, after the retention window, with a tombstone |
@@ -101,7 +101,7 @@ The owning service exposes the operation; the gateway only proxies.
 | `DELETE` | `/research/runs/{id}` | erase an open record |
 | `DELETE` | `/stages/runs/{id}` | existing stage erase |
 | `POST` | `/simulation/runs/{id}/archive` | archive a simulation run |
-| `DELETE` | `/simulation/runs/{id}` | erase a draft/marking run |
+| `DELETE` | `/simulation/runs/{id}` | erase a draft, marking, or reviewed run |
 | `POST` | `/catalog/datasets/{version}/archive` | archive a dataset |
 | `DELETE` | `/catalog/datasets/{version}?confirm=<id>` | erase an archived dataset |
 | `POST` | `/internal/v1/datasets/{version}/references` | register a consumer reference |

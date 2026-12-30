@@ -7,6 +7,7 @@
    */
   import type { HTMLAttributes } from "svelte/elements";
   import { call, errorText } from "./api";
+  import { configUploadName } from "./configUpload";
   import CommandPreview from "./CommandPreview.svelte";
   import { connection } from "./connection.svelte";
   import { canMutate } from "./connection";
@@ -55,7 +56,7 @@
       uploadError = "Select the config bundle files.";
       return;
     }
-    const name = uploadName.trim() === "" ? files[0]?.name ?? "config" : uploadName.trim();
+    const name = configUploadName(uploadName, files);
     const selected: Record<string, string> = {};
     for (const file of files) {
       const relative = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;

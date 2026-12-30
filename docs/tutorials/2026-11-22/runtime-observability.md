@@ -31,7 +31,7 @@ The response content type is `text/plain; version=0.0.4; charset=utf-8`. Every
 registry starts with the build identity and process gauges:
 
 ```text
-quantrule_build_info{image_digest="",service="gateway",version="1.5.2"} 1
+quantrule_build_info{image_digest="",service="gateway",version="2.5.2"} 1
 quantrule_ready 1
 quantrule_http_requests_total{method="GET",route="/health",status="200"} 1
 ```

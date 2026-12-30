@@ -63,7 +63,7 @@ it is diagnostic only and never evidence.
 | Method | Path | Request | Response |
 |---|---|---|---|
 | POST | `/stages/{kind}/runs` | model, strategy, or portfolio input | `202` stage run |
-| GET | `/stages/runs` | `kind`, `state`, `limit` | stage summaries |
+| GET | `/stages/runs` | `kind`, `status`, `limit` | stage summaries |
 | GET | `/stages/runs/{id}` | — | stage state, provenance, artifact |
 | DELETE | `/stages/runs/{id}` | — | `204` after the artifact is removed |
 | GET | `/stages/runs/{id}/artifacts` | — | artifact files |

@@ -289,6 +289,17 @@ pub(crate) fn run_analysis(
                 .map_or_else(|| String::from("none"), |value| format!("{value:.1}"))
         ),
     )?;
+    paint.field(
+        writer,
+        "AVAILABLE",
+        if analysis.available { "true" } else { "false" },
+    )?;
+    if let Some(note) = analysis.note.as_deref() {
+        paint.field(writer, "NOTE", note)?;
+    }
+    if !analysis.available {
+        return Ok(());
+    }
 
     let headline = crate::command::generated::METRIC_HEADLINE;
     let summary = section_filter.is_none() || section_filter == Some("summary");
@@ -894,6 +905,22 @@ mod tests {
         assert!(!text.contains("WIN RATE"));
         assert!(!text.contains("HEADLINE"));
         assert!(!text.contains("TRADES"));
+    }
+
+    #[test]
+    fn an_unavailable_analysis_prints_availability_and_the_note() {
+        let mut value = analysis();
+        value.available = false;
+        value.note = Some("the run is queued".to_owned());
+        let mut out = Vec::new();
+        run_analysis(&mut out, &value, false, None, "default").expect("render");
+        let text = String::from_utf8(out).expect("utf8");
+        assert!(text.contains("AVAILABLE"), "{text}");
+        assert!(text.contains("false"), "{text}");
+        assert!(text.contains("NOTE"), "{text}");
+        assert!(text.contains("the run is queued"), "{text}");
+        assert!(!text.contains("HEADLINE"), "{text}");
+        assert!(!text.contains("ROBUSTNESS"), "{text}");
     }
 
     #[test]

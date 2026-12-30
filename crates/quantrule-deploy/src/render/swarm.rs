@@ -219,6 +219,12 @@ fn service_plan(
     plan.env.insert("QR_MIGRATE".to_owned(), "0".to_owned());
     match name {
         "gateway" => {
+            // Ingress forwards the descriptor DNS name in Host; the gateway
+            // accepts only loopback/IP, QR_PUBLIC_URL, or this allowlist.
+            plan.env.insert(
+                "QR_ALLOWED_HOSTS".to_owned(),
+                descriptor.ingress.dns.clone(),
+            );
             plan.env
                 .insert("QR_DATA_URL".to_owned(), service_url(descriptor, "data")?);
             plan.env
@@ -866,6 +872,18 @@ mod tests {
         let ingress = text.find("\n  ingress:\n").expect("ingress");
         assert!(
             text[gateway..ingress].contains("condition: \"on-failure\""),
+            "{}",
+            &text[gateway..ingress]
+        );
+    }
+
+    #[test]
+    fn the_gateway_allows_the_ingress_dns_host() {
+        let text = stack_yaml(&descriptor()).expect("stack");
+        let gateway = text.find("\n  gateway:\n").expect("gateway");
+        let ingress = text.find("\n  ingress:\n").expect("ingress");
+        assert!(
+            text[gateway..ingress].contains("QR_ALLOWED_HOSTS: \"quantrule.dev\""),
             "{}",
             &text[gateway..ingress]
         );

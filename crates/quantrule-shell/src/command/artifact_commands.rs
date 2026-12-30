@@ -301,28 +301,11 @@ fn write_verified(
 
 /// Write a local payload through a sibling part file and rename it into place.
 ///
-/// A failed write removes the part file, so an interrupted download or chart
-/// export never leaves a truncated destination behind.
+/// The shared document writer chooses a collision-free part file, replaces a
+/// symlink rather than following it, and keeps the previous target on Unix
+/// until the rename succeeds.
 pub(crate) fn write_atomic(file: &Path, body: &[u8]) -> Result<(), RunError> {
-    if let Some(parent) = file.parent()
-        && !parent.as_os_str().is_empty()
-    {
-        fs::create_dir_all(parent).map_err(|error| RunError::file(parent.display(), error))?;
-    }
-    let name = file
-        .file_name()
-        .and_then(|name| name.to_str())
-        .unwrap_or("output");
-    let part = file.with_file_name(format!(".{name}.part-{}", std::process::id()));
-    if let Err(error) = fs::write(&part, body) {
-        let _ = fs::remove_file(&part);
-        return Err(RunError::file(file.display(), error));
-    }
-    if let Err(error) = fs::rename(&part, file) {
-        let _ = fs::remove_file(&part);
-        return Err(RunError::file(file.display(), error));
-    }
-    Ok(())
+    crate::command::document_export::atomic_write(file, body)
 }
 
 fn with_query(path: &str, query: &[String]) -> String {
@@ -389,6 +372,29 @@ mod tests {
         let expected = Digest::sha256(bytes);
         write_verified(&path, bytes, &expected, "signal").expect("the download is written");
         assert_eq!(std::fs::read(&path).expect("file"), bytes);
+        let _ = std::fs::remove_dir_all(parent);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_verified_download_replaces_a_symlink_instead_of_its_target() {
+        let parent =
+            std::env::temp_dir().join(format!("quantrule-signal-symlink-{}", std::process::id()));
+        std::fs::create_dir_all(&parent).expect("parent");
+        let victim = parent.join("victim");
+        std::fs::write(&victim, b"original").expect("victim");
+        let path = parent.join("signal.json");
+        std::os::unix::fs::symlink(&victim, &path).expect("symlink");
+        let bytes = b"the verified bytes";
+        let expected = Digest::sha256(bytes);
+        write_verified(&path, bytes, &expected, "signal").expect("the download is written");
+        assert_eq!(std::fs::read(&victim).expect("victim"), b"original");
+        assert_eq!(std::fs::read(&path).expect("file"), bytes);
+        assert!(
+            !std::fs::symlink_metadata(&path)
+                .expect("metadata")
+                .is_symlink()
+        );
         let _ = std::fs::remove_dir_all(parent);
     }
 }

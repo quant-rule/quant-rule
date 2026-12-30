@@ -125,6 +125,12 @@ does not require a prior inside close. It emits once when that streak reaches
 session begins; rolling `signal.profile_va_acceptance` retains the inside-close
 rule.
 
+Within the profile event family, an identical same-bar observation from the
+same source with the same direction, primary value, and reference value is
+published once; when the rolling and developing-session POC tests collapse to
+the same observation on one bar, the rolling `level.profile_poc_test` (code 30)
+is the emitted code.
+
 | Event | Code | Rule and role |
 |---|---:|---|
 | `level.profile_poc_test` | 30 | Close within `POC ± test_atr * ATR` on band entry; context |

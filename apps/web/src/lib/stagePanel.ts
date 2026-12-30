@@ -98,6 +98,8 @@ export const STAGE_DETAIL_LABELS: Labels = {
   "input.kind": "Input kind",
   "input.data_version": "Data version",
   "input.model_artifact_id": "Model artifact",
+  "input.selection_digest": "Selection digest",
+  "input.model_artifact_ids": "Model artifact ids",
   "input.decisions_artifact_id": "Decisions artifact",
   provenance: "Provenance",
   "provenance.data_version": "Data version",

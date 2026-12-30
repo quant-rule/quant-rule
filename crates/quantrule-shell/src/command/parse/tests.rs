@@ -70,6 +70,21 @@ fn every_family_parses_its_leaf() {
 }
 
 #[test]
+fn family_usage_errors_use_the_generated_contract() {
+    for family in [
+        "pack", "stage", "config", "dataset", "inspect", "profile", "history", "signal",
+    ] {
+        let error = parse_line(family).expect_err(family);
+        let text = error.to_string();
+        let expected = crate::command::help::family_usage(family);
+        assert!(
+            text.contains(&expected),
+            "{family} usage error drifted from the generated contract: {text}"
+        );
+    }
+}
+
+#[test]
 fn a_global_profile_is_removed_from_the_command() {
     let parsed = parse_line("--profile research run list")
         .expect("the line parses")

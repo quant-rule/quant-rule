@@ -128,7 +128,7 @@ The gateway `/ready` reports the upstream states.
 - A service failure affects that service; a host failure affects every service
   placed on it. The core host is a three-service failure unit.
 - A run is redelivered by the queue and recomputation is idempotent.
-- The infrastructure host is a single point of failure; this profile is not HA; v3's Patroni tier and lab are separate, and real HA is HA-014.
+- The infrastructure host is a single point of failure; this profile is not HA; v3's Patroni tier and lab are separate. Real HA remains a permanent non-goal under ADR-PC-001; HA-014 is the 23-row failure/chaos matrix.
 
 ## 9. Backup, upgrade, and rollback
 

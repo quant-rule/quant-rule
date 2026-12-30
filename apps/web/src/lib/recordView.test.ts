@@ -56,7 +56,11 @@ const STAGE = {
   state: "succeeded",
   owner: "default",
   config_id: "cfg_valid",
-  input: { kind: "data_version", data_version: DIGEST },
+  input: {
+    kind: "model_artifacts",
+    selection_digest: DIGEST,
+    model_artifact_ids: [DIGEST],
+  },
   provenance: {
     data_version: DIGEST,
     config_hash: DIGEST,
