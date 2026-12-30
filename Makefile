@@ -103,29 +103,29 @@ compose-check: ## Run shell self-tests and validate base, remote, and accounts C
 	COMPOSE="$(COMPOSE)" ./tools/tooling-checks.sh
 
 down: ## Stop the stack, keep volumes
-	$(COMPOSE) down
+	$(COMPOSE_ENV) down
 
 reset: ## Stop and delete all volumes, after confirmation
 	@printf 'This deletes every QuantRule volume. Continue? [y/N] '; \
 	read -r answer || answer=""; \
-	case "$$answer" in [yY]|[yY][eE][sS]) $(COMPOSE) down -v ;; *) echo "reset: cancelled"; exit 1 ;; esac
+	case "$$answer" in [yY]|[yY][eE][sS]) $(COMPOSE_ENV) down -v ;; *) echo "reset: cancelled"; exit 1 ;; esac
 
 logs: ## Follow the stack logs
-	$(COMPOSE) logs -f --tail=200
+	$(COMPOSE_ENV) logs -f --tail=200
 
 ps: ## Show container status
-	$(COMPOSE) ps
+	$(COMPOSE_ENV) ps
 
 scale: ## Scale model and backtest (make scale N=4)
 	@case "$(N)" in \
 		''|*[!0-9]*) echo "scale: set N to a whole number, for example make scale N=4" >&2; exit 2 ;; \
 	esac
-	@active="$$($(COMPOSE) config --services)" || { echo "scale: cannot read the Compose service list" >&2; exit 1; }; \
+	@active="$$($(COMPOSE_ENV) config --services)" || { echo "scale: cannot read the Compose service list" >&2; exit 1; }; \
 	if printf '%s\n' "$$active" | grep -qx model; then \
-		$(COMPOSE) up -d --no-deps --scale model=$(N) --scale backtest=$(N) model backtest; \
+		$(COMPOSE_ENV) up -d --no-deps --scale model=$(N) --scale backtest=$(N) model backtest; \
 	else \
 		echo "scale: model/backtest are not in the active Compose services; nothing was scaled." >&2; \
-		echo "scale: this target scales model and backtest to N when the Compose profile exposes them." >&2; \
+		echo "scale: this target scales model and backtest to N when those services are active." >&2; \
 		exit 1; \
 	fi
 
@@ -176,17 +176,17 @@ release-verify: ## Historical signed-digest verification (REF= reference@digest;
 	./tools/release.sh verify "$(REF)"
 
 remote: stack-check ## Start with only :8080 published and a bearer token
-	QR_SECRETS_DIR="$(abspath $(SECRETS_DIR))" COMPOSE="$(COMPOSE)" ./tools/remote.sh
+	QR_SECRETS_DIR="$(abspath $(SECRETS_DIR))" QR_PKI_DIR="$(abspath $(PKI_DIR))" COMPOSE="$(COMPOSE)" ./tools/remote.sh
 
 token: ## Print a new bearer token
 	./tools/token.sh
 
 backup: ## Dump Postgres and mirror the object store
-	./tools/backup.sh
+	QR_SECRETS_DIR="$(abspath $(SECRETS_DIR))" QR_PKI_DIR="$(abspath $(PKI_DIR))" ./tools/backup.sh
 
 restore: ## Restore an archive into a clean stack (make restore FILE=<archive>)
 	@if [ -z "$(FILE)" ]; then echo "restore: set FILE to the archive path, for example make restore FILE=backup.tar.gz" >&2; exit 2; fi
-	./tools/restore.sh "$(FILE)"
+	QR_SECRETS_DIR="$(abspath $(SECRETS_DIR))" QR_PKI_DIR="$(abspath $(PKI_DIR))" ./tools/restore.sh "$(FILE)"
 
 dev-web: ## Run the web client dev server against localhost:8080
 	@command -v bun >/dev/null || { echo "dev-web: Bun is required to run the web client (https://bun.sh)." >&2; exit 1; }

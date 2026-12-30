@@ -92,6 +92,7 @@ grep -Fq 'abc%20def%27s%20%24HOME%20%22q%22' "$secrets_dir/qr_gateway_database_u
 # A legacy unquoted file with spaces is read safely and normalized on disk.
 legacy="$work/legacy"
 mkdir -p "$legacy"
+: > "$legacy/.quantrule-secrets"
 printf '%s\n' \
   'QR_POSTGRES_PASSWORD=abc def' \
   'QR_RABBITMQ_PASSWORD=correct horse' \

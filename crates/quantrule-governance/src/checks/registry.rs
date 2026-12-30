@@ -71,7 +71,7 @@ const PARAMETER_KEYS: [&str; 11] = [
     "affects",
     "status",
 ];
-const CODE_KEYS: [&str; 18] = [
+const CODE_KEYS: [&str; 27] = [
     "event_types",
     "level_subtypes",
     "divergence_subtypes",
@@ -90,6 +90,15 @@ const CODE_KEYS: [&str; 18] = [
     "rsi_zones",
     "atr_buckets",
     "fib_leg_states",
+    "macd_states",
+    "macd_histogram_states",
+    "adx_regimes",
+    "adx_slopes",
+    "di_states",
+    "rvol_regimes",
+    "vol_regimes",
+    "structure_states",
+    "leg_directions",
 ];
 const ROLES: [&str; 3] = ["signal", "context", "diagnostic"];
 const STATUSES: [&str; 4] = ["active", "planned", "retired", "experimental"];

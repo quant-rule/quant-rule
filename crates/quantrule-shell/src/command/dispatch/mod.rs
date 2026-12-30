@@ -111,7 +111,8 @@ fn is_auth_recovery(command: &Command) -> bool {
     )
 }
 
-/// Whether a PDF is streamed directly to stdout rather than a text receipt.
+/// Whether a raw document payload is streamed directly to stdout rather than
+/// human text that `--plain` may transliterate.
 fn writes_raw_pdf_stdout(globals: &GlobalOptions, command: &Command) -> bool {
     !globals.json
         && matches!(
@@ -122,6 +123,7 @@ fn writes_raw_pdf_stdout(globals: &GlobalOptions, command: &Command) -> bool {
                 ..
             } if format == "pdf"
         )
+        || (!globals.json && matches!(command, Command::SimulationChart { stdout: true, .. }))
 }
 
 fn run(

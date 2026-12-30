@@ -29,6 +29,7 @@ pub(super) async fn compute_model(
         config_id,
         timeframes,
     } = request;
+    let _permit = super::admit_compute(&state)?;
 
     let inputs = load_inputs(&state, profile, data_version, config_id).await?;
     let requested = parse_timeframes(timeframes)?;

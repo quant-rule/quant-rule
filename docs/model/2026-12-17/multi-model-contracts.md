@@ -174,7 +174,7 @@ and no production migration from `price-core` occurs.
 - `crates/quantrule-model/build.rs` generates model ownership/dependency tables
   from `docs/registry/indicators.json`.
 - `crates/quantrule-model/src/portfolio.rs` tests 16 candidate lines, ownership
-  completeness (87 indicators, 174 active events), dependency propagation, and
+  completeness (88 indicators, 187 active events) as asserted by the tests, dependency propagation, and
   closed artifact slices.
 - `crates/quantrule-app/src/artifact/model_bundle/domain_tests.rs` tests every
   executable domain slice's isolation, provenance separation, determinism,

@@ -997,6 +997,7 @@
       "claim": "Consecutive confirmed pivots at the configured structure scale (default major) describe the structural state.",
       "formula": "HH=H[p]>H[p-1]; HL=L[p]>L[p-1]; SS=+1 if HH&&HL, -1 if LH&&LL, 0 otherwise; p runs over confirmed pivots at the configured structure scale (default major)",
       "inputs": [
+        "pivots",
         "high",
         "low"
       ],
@@ -1033,6 +1034,7 @@
       "claim": "The number of touches of a confirmed level describes its strength.",
       "formula": "T=count(confirmed levels at the configured structure scale (default major) within 0.25ATR of H or L, lookback); age=bars since the youngest such level",
       "inputs": [
+        "pivots",
         "high",
         "low",
         "atr"
@@ -1105,6 +1107,7 @@
       "claim": "A close beyond the last confirmed pivot at the configured structure scale (default major) is a break of structure or a change of character.",
       "formula": "BOS: C>last_pivot_high in an up state; CHOCH: C>last_pivot_high in a down state; mirrors below; last_pivot_* use the configured structure scale (default major)",
       "inputs": [
+        "pivots",
         "close"
       ],
       "parameters": [
@@ -1808,6 +1811,7 @@
       "claim": "A test, confirmed reaction, extension, or confluence cluster of the confirmed major or minor swing leg is followed by a directional move in the leg direction more often than the base rate.",
       "formula": "primary leg=latest confirmed major pivot and prior opposite major pivot; secondary leg=same on confirmed minor pivots; retracements r in {0.236,0.382,0.5,0.618,0.786}: H-r(H-L) up or L+r(H-L) down; extensions r in {1.272,1.618,2.618}: L+r(H-L) up or H-r(H-L) down; origin=leg start; invalidation on close beyond origin nulls all primary levels and excludes them from confluence; confluence requires an active primary leg, clusters active primary retracements, primary extensions, and secondary retracements within confluence_atr*ATR (single linkage), and publishes the nearest cluster mean with >=2 levels",
       "inputs": [
+        "pivots",
         "high",
         "low",
         "close",
@@ -1884,6 +1888,7 @@
       "claim": "A test of a multi-touch horizontal band is followed by a reaction away from the band more often than a single-level baseline.",
       "formula": "cluster confirmed major levels with gap<=band_atr*ATR; choose largest cluster, tie-break nearest close then lower center; band=[min,max]",
       "inputs": [
+        "pivots",
         "high",
         "low",
         "close",
@@ -7026,7 +7031,7 @@
       "indicator": "measured_move_targets",
       "role": "context",
       "claim": "A measured-move extension-level test produces a stronger path reaction than a non-extension level.",
-      "formula": "bar range intersects measured-move target within test_atr*ATR",
+      "formula": "bar range intersects measured-move target within test_atr*ATR when the target price is new or the prior target state was not 1 (sticky measured-move hit state)",
       "parameters": [
         "model.measured_move.test_atr"
       ],
@@ -9716,6 +9721,50 @@
       "0": "none",
       "1": "active",
       "2": "invalidated"
+    },
+    "macd_states": {
+      "-1": "bearish",
+      "0": "neutral",
+      "1": "bullish"
+    },
+    "macd_histogram_states": {
+      "-1": "negative",
+      "0": "zero",
+      "1": "positive"
+    },
+    "adx_regimes": {
+      "0": "below threshold",
+      "1": "at or above threshold"
+    },
+    "adx_slopes": {
+      "-1": "falling",
+      "0": "flat",
+      "1": "rising"
+    },
+    "di_states": {
+      "-1": "minus dominant",
+      "0": "equal",
+      "1": "plus dominant"
+    },
+    "rvol_regimes": {
+      "-1": "low",
+      "0": "normal",
+      "1": "high"
+    },
+    "vol_regimes": {
+      "0": "contracted",
+      "1": "normal",
+      "2": "expanded"
+    },
+    "structure_states": {
+      "-1": "bearish",
+      "0": "mixed",
+      "1": "bullish"
+    },
+    "leg_directions": {
+      "-1": "down",
+      "0": "flat",
+      "1": "up"
     }
   }
 }

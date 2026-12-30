@@ -178,3 +178,32 @@ describe("history parity fixture", () => {
     );
   });
 });
+
+describe("history list without an explicit limit", () => {
+  it("requests no limit query and keeps all 51 datasets", async () => {
+    const requested: string[] = [];
+    const datasets = Array.from({ length: 51 }, (_, index) => ({
+      data_version: "sha256:" + String(index).padStart(64, "0"),
+      name: `candles-${index}.csv`,
+      candles: 10,
+      first_bar: 1,
+      last_bar: 10,
+      bytes: 128,
+      archived_at: null,
+    }));
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      requested.push(url);
+      const body = url.includes("/catalog/datasets") ? datasets : [];
+      return new Response(JSON.stringify(body), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }) as unknown as typeof fetch;
+    const runs = await list("run", false);
+    expect(runs).toEqual([]);
+    const rows = await list("dataset", false);
+    expect(rows).toHaveLength(51);
+    expect(requested[0]).not.toContain("limit=");
+  });
+});

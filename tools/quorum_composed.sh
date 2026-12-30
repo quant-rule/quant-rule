@@ -11,14 +11,14 @@
 #   tools/test_tiers.sh composed
 #
 # Environment:
-#   QR_RABBITMQ_IMAGE   Broker image (default rabbitmq:4-management)
+#   QR_RABBITMQ_IMAGE   Broker image (default pinned rabbitmq@sha256:...)
 #   QR_QUORUM_TIMEOUT   Broker readiness timeout in seconds (default 120)
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
-image="${QR_RABBITMQ_IMAGE:-rabbitmq:4-management}"
+image="${QR_RABBITMQ_IMAGE:-rabbitmq@sha256:753099a19b577c322117f793f864b3129cbba96d40317221a69d73976e3c843c}"
 timeout="${QR_QUORUM_TIMEOUT:-120}"
 name="qr-quorum-test-$$"
 

@@ -26,6 +26,17 @@ use self::elpm::elpm_report;
 use self::events::event_batch;
 use crate::state::ModelState;
 
+pub(super) fn admit_compute(
+    state: &ModelState,
+) -> Result<tokio::sync::OwnedSemaphorePermit, quantrule_runtime::http::ApiFailure> {
+    state.compute_gate.clone().try_acquire_owned().map_err(|_| {
+        quantrule_runtime::http::failure(
+            quantrule_api::ErrorCode::ServiceUnavailable,
+            "the model compute capacity is busy; retry later",
+        )
+    })
+}
+
 mod bundle;
 mod compute;
 mod elpm;

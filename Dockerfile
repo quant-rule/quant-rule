@@ -9,7 +9,7 @@
 # Docker Desktop's Linux backend.
 
 # --- Rust: the seven service binaries -------------------------------------
-FROM rust:1.99.1-slim-trixie AS rust-builder
+FROM rust:1.99.1-slim-trixie@sha256:f6c4a35d21dbb3c89d7a8d056c193e94fc09037f2b58dd858b09c39a47dd02d7 AS rust-builder
 
 # aws-lc-sys needs cmake and a C compiler; rusqlite builds its bundled SQLite
 # with the same toolchain.
@@ -84,6 +84,7 @@ LABEL org.opencontainers.image.title="quantrule-server" \
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && dpkg --purge --force-all perl-base liblastlog2-2 libsqlite3-0 \
+       apt libapt-pkg7.0 libssl3t64 openssl-provider-legacy \
     && rm -rf /var/lib/apt/lists/*
 
 # The health probe is the gateway binary's `--healthcheck` mode and the private

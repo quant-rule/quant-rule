@@ -22,7 +22,8 @@ fn temp_dir(name: &str) -> PathBuf {
     path
 }
 
-const PREVIEW_TOOLS: [&str; 15] = [
+const PREVIEW_TOOLS: [&str; 16] = [
+    "tools/test_tiers.sh",
     "tools/stateful.sh",
     "tools/observability.sh",
     "tools/queue-rebuild.sh",

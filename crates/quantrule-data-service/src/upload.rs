@@ -114,33 +114,45 @@ fn create_private_directory(path: &Path) -> std::io::Result<()> {
 ///
 /// Returns [`SpoolError::TooLarge`] when the body passes `limit`, and a read or
 /// write error when the transport or the filesystem fails.
+struct SpoolGuard {
+    directory: PathBuf,
+    keep: bool,
+}
+
+impl Drop for SpoolGuard {
+    fn drop(&mut self) {
+        if !self.keep {
+            let _ = std::fs::remove_dir_all(&self.directory);
+        }
+    }
+}
+
+/// Spool one body into a private file under `directory`.
+///
+/// # Errors
+///
+/// Returns [`SpoolError::TooLarge`] when the body passes `limit`, and a read or
+/// write error when the transport or the filesystem fails.
 pub async fn spool(body: Body, limit: u64, directory: &Path) -> Result<Spool, SpoolError> {
     let directory = private_directory(directory, "quantrule-upload")
         .map_err(|error| SpoolError::Write(error.to_string()))?;
+    let mut guard = SpoolGuard {
+        directory: directory.clone(),
+        keep: false,
+    };
     let path = directory.join("body");
-    let file = match tokio::fs::OpenOptions::new()
+    let file = tokio::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
         .open(&path)
         .await
-    {
-        Ok(file) => file,
-        Err(error) => {
-            let _ = tokio::fs::remove_dir_all(&directory).await;
-            return Err(SpoolError::Write(error.to_string()));
-        }
-    };
+        .map_err(|error| SpoolError::Write(error.to_string()))?;
     let mut file = tokio::io::BufWriter::new(file);
-    let bytes = match spool_to(body, limit, &mut file).await {
-        Ok(bytes) => bytes,
-        Err(error) => {
-            let _ = tokio::fs::remove_dir_all(&directory).await;
-            return Err(error);
-        }
-    };
+    let bytes = spool_to(body, limit, &mut file).await?;
     file.flush()
         .await
         .map_err(|error| SpoolError::Write(error.to_string()))?;
+    guard.keep = true;
     Ok(Spool {
         directory,
         path,
@@ -316,5 +328,33 @@ mod tests {
         ) -> std::task::Poll<std::io::Result<()>> {
             std::task::Poll::Ready(Ok(()))
         }
+    }
+}
+
+#[cfg(test)]
+mod cleanup_tests {
+    use super::spool;
+    use axum::body::Body;
+    use futures_util::stream;
+
+    #[tokio::test]
+    async fn a_refused_spool_leaves_no_temporary_directory() {
+        let parent = std::env::temp_dir().join(format!("qr-upload-cleanup-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&parent);
+        std::fs::create_dir_all(&parent).expect("parent");
+        let chunks = stream::iter(vec![
+            Ok::<_, std::io::Error>(vec![0_u8; 8]),
+            Ok(vec![0_u8; 8]),
+        ]);
+        let error = spool(Body::from_stream(chunks), 10, &parent)
+            .await
+            .expect_err("the body is too large");
+        assert_eq!(error, super::SpoolError::TooLarge);
+        let remaining: Vec<_> = std::fs::read_dir(&parent)
+            .expect("read")
+            .filter_map(Result::ok)
+            .collect();
+        assert!(remaining.is_empty(), "left temp entries: {remaining:?}");
+        let _ = std::fs::remove_dir_all(&parent);
     }
 }

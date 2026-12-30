@@ -194,6 +194,11 @@ test("submits, explains, downloads, and shows the no-P&L boundary", async ({ pag
   await expect(page.getByTestId("strategy-table")).toBeVisible();
   await page.getByRole("button", { name: `Open ${STAGE}` }).click();
   await expect(page.getByTestId("strategy-detail")).toContainText("No P&L");
+  const duplicateIds = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll("[id]")].map((element) => element.id);
+    return ids.filter((id, index) => ids.indexOf(id) !== index);
+  });
+  expect(duplicateIds).toEqual([]);
   await expect(page.getByTestId("strategy-decisions")).toContainText("enter");
   await expect(page.getByTestId("strategy-decisions")).toContainText("hold");
   await expect(

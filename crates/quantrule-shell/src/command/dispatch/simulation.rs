@@ -192,12 +192,7 @@ pub(super) fn simulation_chart(
             "simulation chart needs --out or --stdout",
         )));
     };
-    if let Some(parent) = out.parent()
-        && !parent.as_os_str().is_empty()
-    {
-        std::fs::create_dir_all(parent).map_err(|error| RunError::file(parent.display(), error))?;
-    }
-    std::fs::write(out, &response.body).map_err(|error| RunError::file(out.display(), error))?;
+    crate::command::artifact_commands::write_atomic(out, &response.body)?;
     let view = json!({
         "sim_id": input.sim_id,
         "chart": input.chart,

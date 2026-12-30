@@ -695,6 +695,7 @@
       "role": "context",
       "formula": "HH=H[p]>H[p-1]; HL=L[p]>L[p-1]; SS=+1 if HH&&HL, -1 if LH&&LL, 0 otherwise; p runs over confirmed pivots at the configured structure scale (default major)",
       "inputs": [
+        "pivots",
         "high",
         "low"
       ],
@@ -721,6 +722,7 @@
       "role": "context",
       "formula": "T=count(confirmed levels at the configured structure scale (default major) within 0.25ATR of H or L, lookback); age=bars since the youngest such level",
       "inputs": [
+        "pivots",
         "high",
         "low",
         "atr"
@@ -776,6 +778,7 @@
       "role": "context",
       "formula": "BOS: C>last_pivot_high in an up state; CHOCH: C>last_pivot_high in a down state; mirrors below; last_pivot_* use the configured structure scale (default major)",
       "inputs": [
+        "pivots",
         "close"
       ],
       "parameters": [
@@ -1302,6 +1305,7 @@
       "role": "signal",
       "formula": "primary leg=latest confirmed major pivot and prior opposite major pivot; secondary leg=same on confirmed minor pivots; retracements r in {0.236,0.382,0.5,0.618,0.786}: H-r(H-L) up or L+r(H-L) down; extensions r in {1.272,1.618,2.618}: L+r(H-L) up or H-r(H-L) down; origin=leg start; invalidation on close beyond origin nulls all primary levels and excludes them from confluence; confluence requires an active primary leg, clusters active primary retracements, primary extensions, and secondary retracements within confluence_atr*ATR (single linkage), and publishes the nearest cluster mean with >=2 levels",
       "inputs": [
+        "pivots",
         "high",
         "low",
         "close",
@@ -1337,6 +1341,7 @@
       "role": "signal",
       "formula": "cluster confirmed major levels with gap<=band_atr*ATR; choose largest cluster, tie-break nearest close then lower center; band=[min,max]",
       "inputs": [
+        "pivots",
         "high",
         "low",
         "close",
@@ -6208,7 +6213,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 176,
       "owner_model": "progression",
-      "trigger": "bar range intersects measured-move target within test_atr*ATR",
+      "trigger": "bar range intersects measured-move target within test_atr*ATR when the target price is new or the prior target state was not 1 (sticky measured-move hit state)",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [

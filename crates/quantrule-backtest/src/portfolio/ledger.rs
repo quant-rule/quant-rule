@@ -556,26 +556,31 @@ impl PortfolioLedger {
     }
 
     fn monthly_returns(&self) -> Vec<MonthlyReturn> {
-        let Some(first) = self.equity_points.first() else {
+        let mut points: Vec<&EquityPoint> = self.equity_points.iter().collect();
+        points.sort_by_key(|point| point.date);
+        let Some(first) = points.first() else {
             return Vec::new();
         };
-        let Some(last) = self.equity_points.last() else {
+        let Some(last) = points.last() else {
             return Vec::new();
         };
 
         let (mut year, mut month) = month_of(first.date);
         let (last_year, last_month) = month_of(last.date);
+        if (year, month) > (last_year, last_month) {
+            return Vec::new();
+        }
         let mut previous = Some(self.config.initial_cash);
         let mut index = 0;
         let mut returns = Vec::new();
 
         loop {
             let mut month_last = None;
-            while let Some(point) = self.equity_points.get(index) {
+            while let Some(point) = points.get(index) {
                 if month_of(point.date) != (year, month) {
                     break;
                 }
-                month_last = Some(point);
+                month_last = Some(*point);
                 index += 1;
             }
 

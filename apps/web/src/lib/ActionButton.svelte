@@ -30,6 +30,8 @@
     reason?: string;
   } = $props();
 
+  const instanceId = $props.id();
+  const reasonId = $derived(`${instanceId}-action-reason-${action}`);
   const state = $derived(actionState(record, action));
   const link = $derived(connection());
   const mutationAllowed = $derived(
@@ -55,12 +57,12 @@
     data-testid={testId}
     disabled={!enabled}
     title={explanation}
-    aria-describedby={explanation ? `action-reason-${action}` : undefined}
+    aria-describedby={explanation ? reasonId : undefined}
     onclick={() => onAction(action)}
   >
     {label ?? actionLabel(action)}
   </button>
   {#if explanation}
-    <span id={`action-reason-${action}`} class="visually-hidden">{explanation}</span>
+    <span id={reasonId} class="visually-hidden">{explanation}</span>
   {/if}
 {/if}

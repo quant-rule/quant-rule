@@ -11,8 +11,7 @@ use std::path::{Path, PathBuf};
 use crate::artifact::render_report;
 use crate::config::{RunConfig, StrategyConfig};
 use crate::stages::backtest::{BacktestOutcome, BacktestRunError, BundleFeed, run_stages};
-use crate::stages::strategy::{ModelBundle, validate_context};
-use quantrule_backtest::strategy::Condition;
+use crate::stages::strategy::{ModelBundle, validate_availability, validate_context};
 
 /// One staged backtest request.
 pub struct BacktestFromModelRequest<'a> {
@@ -53,50 +52,6 @@ pub struct BacktestFromModelsRequest<'a> {
     pub data_version_digest: Option<&'a str>,
     /// The primary model bundle's provenance bytes, when already verified.
     pub model_reference: Option<&'a [u8]>,
-}
-
-/// Refuse a strategy condition that names an event the model bundle does not
-/// publish.
-fn validate_event_availability(
-    strategy_config: &StrategyConfig,
-    bundle: &ModelBundle,
-) -> Result<(), BacktestRunError> {
-    for condition in strategy_config
-        .entry_conditions()
-        .iter()
-        .chain(strategy_config.exit_conditions())
-    {
-        if let Condition::Event {
-            timeframe_secs,
-            event_code: Some(event_code),
-            ..
-        } = *condition
-        {
-            let timeframe = u64::from(timeframe_secs);
-            if !bundle.contains_event(timeframe, event_code) {
-                return Err(BacktestRunError::MissingEvent {
-                    timeframe_secs: timeframe,
-                    event_code,
-                });
-            }
-        }
-    }
-    for condition in strategy_config
-        .claim_entry_conditions()
-        .iter()
-        .chain(strategy_config.claim_exit_conditions())
-    {
-        if let quantrule_backtest::strategy::ClaimCondition::Event(event) = *condition {
-            let timeframe = u64::from(event.timeframe_secs);
-            if !bundle.contains_event(timeframe, event.event_code) {
-                return Err(BacktestRunError::MissingEvent {
-                    timeframe_secs: timeframe,
-                    event_code: event.event_code,
-                });
-            }
-        }
-    }
-    Ok(())
 }
 
 /// Runs strategy, execution, and portfolio from a published model bundle.
@@ -182,7 +137,7 @@ pub fn run_resolved(
             timeframe_secs: execution,
         });
     }
-    validate_event_availability(strategy_config, &bundle)?;
+    validate_availability(strategy_config, &bundle).map_err(BacktestRunError::Context)?;
     match model_reference {
         // The worker already verified and uploaded every model artifact. The
         // run records the bundle's provenance and content identity instead of
@@ -308,7 +263,7 @@ pub fn run_resolved_models(
             timeframe_secs: execution,
         });
     }
-    validate_event_availability(strategy_config, &bundle)?;
+    validate_availability(strategy_config, &bundle).map_err(BacktestRunError::Context)?;
     let model_dir = root.join("model");
     std::fs::create_dir_all(&model_dir).map_err(|error| {
         BacktestRunError::Model(format!(

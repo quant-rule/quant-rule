@@ -84,7 +84,13 @@ export async function load(): Promise<void> {
     if (!scoped.isCurrent(at)) {
       return;
     }
-    current = { ...current, items, loading: false, error: null };
+    current = {
+      ...current,
+      items,
+      loading: false,
+      error: null,
+      unavailable: false,
+    };
   } catch (error) {
     if (!scoped.isCurrent(at)) {
       return;

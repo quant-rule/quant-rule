@@ -42,7 +42,7 @@ the server derives the rest of the provenance.
 | `artifact_id` | Content identity of the artifact bundle |
 | `state` | `queued`, `running`, `succeeded`, `failed`, or `cancelled` |
 | `evidence` | Always `false` for a stage |
-| Artifact files | `summary.txt`, `report.json`, `result.json`, `readings.csv`, `events.csv`, `levels.csv`, `legs.csv`, `provenance.json` |
+| Artifact files | `summary.txt`, `report.json`, `result.json`, `readings.csv`, `events.csv`, `levels.csv`, `legs.csv`, optional `conditions.csv`/`prediction.csv`/`panel.csv`/`session.csv`, per-timeframe `simulation-<timeframe>.json`, and `provenance.json` |
 | Events | Type, subtype, source, timeframe, direction, occurred bar, available bar, measured values |
 | Event counts | Core and extended counts in `summary.txt`; the extended by-source block and every record are in `report.json` and `events.csv` |
 | Coverage | Bars, expected bars, coverage share per timeframe |

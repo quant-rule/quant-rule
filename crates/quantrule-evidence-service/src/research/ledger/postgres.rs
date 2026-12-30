@@ -575,6 +575,22 @@ impl ImprovementStore for PgImprovementStore {
                 .ok_or_else(|| {
                     ImprovementStoreError("a research manifest has no creation date".to_owned())
                 })?;
+            // The release tombstone commits with the delete and survives it, so
+            // a crash before the route calls the data service is retried by the
+            // reconciler instead of leaving a reference that blocks the dataset.
+            sqlx::query(
+                "INSERT INTO runs.dataset_reference_releases
+                     (profile_id, data_version, reference_id, kind)
+                 VALUES ($1, $2, $3, 'research')
+                 ON CONFLICT (profile_id, data_version, reference_id)
+                 DO UPDATE SET released_at = NULL, attempts = 0, last_error = NULL",
+            )
+            .bind(profile.as_str())
+            .bind(manifest.data_version.to_string())
+            .bind(format!("research:{improvement_id}"))
+            .execute(&mut *transaction)
+            .await
+            .map_err(|error| ImprovementStoreError(error.to_string()))?;
             sqlx::query(
                 "DELETE FROM research.improvement_runs
                   WHERE profile_id = $1 AND improvement_id = $2",

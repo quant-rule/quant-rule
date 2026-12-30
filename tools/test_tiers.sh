@@ -19,6 +19,18 @@ cd "$root"
 
 tier="${1:-fast}"
 
+if [ "$tier" = "--preview" ]; then
+  cat <<'EOF'
+test tiers:
+  fast        the workspace gate (tools/gate.sh)
+  composed    the Compose stack suite (tools/composed.sh)
+  multi-host  the local multi-host harness (deploy/multi-host/test.sh)
+  parity      the port-parity registry check
+  ha          the opt-in v3 HA lab harness (deploy/v3/lab.sh)
+EOF
+  exit 0
+fi
+
 case "$tier" in
   fast)
     exec ./tools/gate.sh
@@ -38,7 +50,7 @@ case "$tier" in
     exec ./deploy/v3/lab.sh "$@"
     ;;
   *)
-    echo "usage: tools/test_tiers.sh [fast|composed|multi-host|parity|ha]" >&2
+    echo "usage: tools/test_tiers.sh [--preview|fast|composed|multi-host|parity|ha]" >&2
     exit 2
     ;;
 esac

@@ -31,6 +31,8 @@ pub struct ModelState {
     pub data: Option<Arc<dyn DataClient>>,
     /// Where canonical bytes live; absent when no object store is configured.
     pub objects: Option<Arc<dyn ObjectStore>>,
+    /// Admission bound for compute-heavy routes.
+    pub compute_gate: Arc<tokio::sync::Semaphore>,
 }
 
 impl std::fmt::Debug for ModelState {
@@ -54,6 +56,18 @@ impl ModelState {
             health,
             data: services.data,
             objects: services.objects,
+            compute_gate: Arc::new(tokio::sync::Semaphore::new(compute_limit(
+                "QR_MODEL_COMPUTE_LIMIT",
+                2,
+            ))),
         }
     }
+}
+
+fn compute_limit(variable: &str, default: usize) -> usize {
+    std::env::var(variable)
+        .ok()
+        .and_then(|value| value.parse::<usize>().ok())
+        .filter(|value| *value > 0)
+        .unwrap_or(default)
 }

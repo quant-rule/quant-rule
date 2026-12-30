@@ -114,6 +114,11 @@ fn verify_manifest(
             "the model bundle names a different config hash".to_owned(),
         ));
     }
+    if manifest.model_version != record.provenance.model_version {
+        return Err(StageExecutorError(
+            "the model bundle names another model version".to_owned(),
+        ));
+    }
     if manifest.artifacts.is_empty() {
         return Err(StageExecutorError(
             "the model bundle carries no artifacts".to_owned(),
@@ -425,6 +430,9 @@ mod tests {
         for mutate in [
             |manifest: &mut ModelBundleManifest| manifest.config_hash = Digest::sha256(b"other"),
             |manifest: &mut ModelBundleManifest| manifest.data_version = Digest::sha256(b"other"),
+            |manifest: &mut ModelBundleManifest| {
+                manifest.model_version = "model:other@2026-12-12".to_owned()
+            },
             |manifest: &mut ModelBundleManifest| manifest.schema = "other".to_owned(),
         ] {
             let (record, _, objects, mut manifest) = fixture(b"data").await;

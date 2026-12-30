@@ -15,7 +15,7 @@ The gateway serves the built assets from `QR_STATIC_DIR`; a path outside that ro
 | Connection | `ConnectionPanel.svelte` | Gateway state, version, image digest, service health, account mode | `unreachable` or `token required` with a retry |
 | Profile | `ProfileHubPanel.svelte` | Five tabs: Account identity (`AccountPanel.svelte`), Sessions, Agent access, Notifications, and Research profiles (`ProfilesPanel.svelte`); the masthead user chip and profile switcher open it; `#/account` and `#/profiles` redirect here | Signed-out or single-user mode |
 | Diagnostics | `WorkbenchPanel.svelte` | Diagnostic stage tabs: Data, Model, Strategy, and Portfolio, with a URL-backed tab; labelled and filtered events, readable strategy evidence and one-bar explanations, typed portfolio tables and a published-equity chart, and a confirmation on every destructive action | "No stage runs. Submit a model stage above." |
-| Datasets | `DatasetsPanel.svelte` | `data_version`, candles, first and last bar, upload with bytes progress, coverage and quality inline, record detail with object key, hash, quality, every skipped row, and created time | "No datasets. Upload a CSV." |
+| Datasets | `DatasetsPanel.svelte` | `data_version`, candles, first and last bar, upload with indeterminate file/size progress, coverage and quality inline, record detail with object key, hash, quality, every skipped row, and created time | "No datasets. Upload a CSV." |
 | Configs | `ConfigsPanel.svelte` | Search, validity filter, paging, origin, parser message, a structured section view, a diff between two configs, bundle upload for files or a directory, and a submit card that names the dataset and its published partition windows | "No configs on the server." |
 | Backtests | `RunsPanel.svelte` | Published metrics per run, status, config, data version, submitted, duration, a live-poll indicator with pause, bulk archive progress, an explicit candidate and baseline, and cancel | "No runs. Submit one from Configs." |
 | Dashboard | `DashboardPanel.svelte` | Latest succeeded result or a chosen run: 12 KPI tiles, equity/drawdown, trade-P&L/return distributions, the benchmark chart, monthly returns, and the robustness checklist from the derived analysis | "No succeeded result is available." |
@@ -121,7 +121,7 @@ rendered by the client; both are presentation, not evidence.
 
 The list merges the read-only repository mount with uploaded configs; the origin
 is a label, never a path, and a repository config is not editable in the client.
-The client streams a CSV to `POST /catalog/datasets` with progress; "Skip bad
+The client streams a CSV to `POST /catalog/datasets` and shows an indeterminate file/size progress bar without a byte percentage; "Skip bad
 rows" uses `POST /catalog/datasets/tolerant`. The server owns the limit, the
 hash, and the catalog row, and the client never constructs a `data_version`.
 ## 8. Platforms

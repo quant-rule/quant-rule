@@ -44,9 +44,38 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
+if [ -z "$out" ]; then
+  echo "secrets: --out must not be empty" >&2
+  exit 2
+fi
+canonical_out="$(realpath -m -- "$out" 2>/dev/null || printf '%s' "$out")"
+if [ "$canonical_out" = "/" ]; then
+  echo "secrets: refusing --out /; choose a dedicated secrets directory" >&2
+  exit 1
+fi
+if [ -n "${HOME:-}" ]; then
+  canonical_home="$(realpath -m -- "$HOME" 2>/dev/null || printf '%s' "$HOME")"
+  if [ "$canonical_out" = "$canonical_home" ]; then
+    echo "secrets: refusing --out $out; choose a dedicated secrets directory, not the home directory" >&2
+    exit 1
+  fi
+fi
+if [ -e "$out" ] || [ -L "$out" ]; then
+  if [ -L "$out" ] || [ ! -d "$out" ]; then
+    echo "secrets: refusing --out $out: not a real directory" >&2
+    exit 1
+  fi
+  if [ ! -f "$out/.quantrule-secrets" ] && [ -n "$(ls -A "$out" 2>/dev/null)" ]; then
+    echo "secrets: refusing --out $out: unmarked non-empty directory (missing .quantrule-secrets marker)" >&2
+    exit 1
+  fi
+fi
+
 umask 077
 mkdir -p "$out"
 chmod 700 "$out"
+: > "$out/.quantrule-secrets"
+chmod 600 "$out/.quantrule-secrets"
 
 env_file="$out/compose.env"
 if [ "$force" -eq 0 ] && [ -f "$env_file" ]; then
@@ -66,7 +95,7 @@ if [ "$force" -eq 0 ] && [ -f "$env_file" ]; then
     exit 1
   }
 elif [ "$force" -eq 0 ]; then
-  if find "$out" -maxdepth 1 -type f ! -name compose.env ! -name bearer_token -print -quit | grep -q .; then
+  if find "$out" -maxdepth 1 -type f ! -name compose.env ! -name bearer_token ! -name .quantrule-secrets -print -quit | grep -q .; then
     echo "secrets: $out has secret files but no compose.env; remove the directory or rerun with --force" >&2
     exit 1
   fi

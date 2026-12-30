@@ -6,6 +6,7 @@
    * numbers before calling the parent's display-window callback.
    */
   import type { ChartSeries } from "./chart/types";
+  import { validateSimulationWindow } from "./simulationChartWindow";
 
   let {
     series,
@@ -39,16 +40,17 @@
     if (onApplyWindow === undefined) {
       return;
     }
-    const rawCandles = Number(candlesInput);
-    const rawContext = Number(contextInput);
-    if (!Number.isFinite(rawCandles) || !Number.isFinite(rawContext)) {
-      downloadError = "Candles and context must be whole numbers.";
+    const result = validateSimulationWindow(
+      candlesInput,
+      contextInput,
+      series.window_bars,
+    );
+    if (!result.ok) {
+      downloadError = result.error;
       return;
     }
-    const candles = Math.max(1, Math.min(series.window_bars, Math.trunc(rawCandles)));
-    const context = Math.max(0, Math.trunc(rawContext));
     downloadError = null;
-    onApplyWindow(candles, context);
+    onApplyWindow(result.candles, result.contextBars);
   }
 </script>
 

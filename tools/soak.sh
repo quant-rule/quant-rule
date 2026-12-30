@@ -132,8 +132,10 @@ done
 for command in curl jq docker make; do
   command -v "$command" >/dev/null 2>&1 || die "$command is required"
 done
-[ -f "$root/secrets/compose.env" ] || die "secrets/compose.env is missing; run make secrets"
-[ -d "$root/pki" ] || die "pki/ is missing; run make pki"
+secrets_dir="${QR_SECRETS_DIR:-$root/secrets}"
+pki_dir="${QR_PKI_DIR:-$root/pki}"
+[ -f "$secrets_dir/compose.env" ] || die "secrets/compose.env is missing; run make secrets"
+[ -d "$pki_dir" ] || die "pki/ is missing; run make pki"
 [ -x "$root/tools/verify.sh" ] || die "tools/verify.sh is missing"
 
 mem_avail_kb=$(awk '/^MemAvailable:/ { print $2 }' /proc/meminfo)
@@ -165,8 +167,8 @@ started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 started_epoch=$(date -u +%s)
 total_cycles=$(( (duration_s + interval_s - 1) / interval_s ))
 [ "$total_cycles" -ge 1 ] || total_cycles=1
-export QR_SECRETS_DIR="$root/secrets" QR_PKI_DIR="$root/pki"
-compose=(docker compose --env-file "$root/secrets/compose.env")
+export QR_SECRETS_DIR="$secrets_dir" QR_PKI_DIR="$pki_dir"
+compose=(docker compose --env-file "$secrets_dir/compose.env")
 
 db_connections() {
   "${compose[@]}" exec -T postgres sh -c \

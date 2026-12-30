@@ -45,6 +45,9 @@ test("opens the command palette, searches, and navigates", async ({ page }) => {
   await expect.poll(() => new URL(page.url()).hash.split("?")[0]).toBe("#/runs");
   await expect(page.getByRole("heading", { name: "Backtests", level: 1 })).toBeVisible();
   await expect(page.getByTestId("command-palette")).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid")))
+    .toBe("run-poll");
 });
 
 test("closes with Escape and restores focus to the page", async ({ page }) => {
@@ -69,6 +72,9 @@ test("lists a recent record and reopens it", async ({ page }) => {
   await expect(item).toBeVisible();
   await item.click();
   await expect.poll(() => new URL(page.url()).hash).toBe(`#/runs/${encodeURIComponent(run)}`);
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid")))
+    .toBe("screen-content");
 });
 
 test("searches panels and metrics, not only commands", async ({ page }) => {
@@ -80,6 +86,9 @@ test("searches panels and metrics, not only commands", async ({ page }) => {
   await expect(panel).toContainText("Dashboard");
   await panel.click();
   await expect.poll(() => new URL(page.url()).hash).toBe("#/dashboard");
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid")))
+    .toBe("screen-content");
 
   await page.keyboard.press("Control+k");
   await page.getByTestId("command-palette-search").fill("sharpe");
@@ -87,6 +96,9 @@ test("searches panels and metrics, not only commands", async ({ page }) => {
   await expect(metric).toContainText("Sharpe");
   await metric.click();
   await expect.poll(() => new URL(page.url()).hash).toContain("#/help?tab=metrics");
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid")))
+    .toBe("help-metrics");
 });
 
 test("a palette jump updates a mounted help tab from the query", async ({ page }) => {

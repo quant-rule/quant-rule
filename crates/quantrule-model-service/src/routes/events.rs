@@ -104,6 +104,7 @@ pub(super) async fn event_batch(
             format!("unknown timeframe {}", query.timeframe),
         )
     })?;
+    let _permit = super::admit_compute(&state)?;
     let bytes = dataset_bytes(&state, profile, &query.data_version).await?;
     let code = timeframe.code().to_owned();
     let events = tokio::task::spawn_blocking(move || {

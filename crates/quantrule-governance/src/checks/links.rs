@@ -1,24 +1,29 @@
 //! Check that every relative Markdown link resolves inside the repository.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::report::Diagnostic;
 
-const EXCLUDED: [&str; 4] = [".git", "node_modules", "target", "data"];
+const EXCLUDED: [&str; 3] = [".git", "node_modules", "target"];
 
 /// Check every Markdown file.
 #[must_use]
 pub fn check(root: &Path) -> Vec<Diagnostic> {
+    let root = fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
     let mut files = Vec::new();
-    collect_markdown(root, root, &mut files);
+    collect_markdown(&root, &root, &mut files);
     files.sort();
     let mut diagnostics = Vec::new();
     for path in files {
         let Ok(text) = fs::read_to_string(&path) else {
             continue;
         };
+        let definitions = reference_definitions(&text);
+        for target in definitions.values() {
+            diagnose_target(&root, &path, 1, target, &mut diagnostics);
+        }
         let mut fenced = false;
         for (index, line) in text.lines().enumerate() {
             let trimmed = line.trim_start();
@@ -26,59 +31,95 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                 fenced = !fenced;
                 continue;
             }
-            if fenced {
+            if fenced || is_definition_line(line) {
                 continue;
             }
-            let line = strip_inline_code(line);
-            for target in link_targets(&line) {
-                let resolved = if target.starts_with('#') {
-                    Some(path.clone())
-                } else {
-                    resolve(root, &path, target)
-                };
-                let Some(resolved) = resolved else {
-                    continue;
-                };
-                if !resolved.exists() {
-                    diagnostics.push(Diagnostic::line(
-                        "links",
-                        &path,
-                        root,
-                        index + 1,
-                        format!("broken link {target:?} -> {}", relative(&resolved, root)),
-                    ));
-                    continue;
-                }
-                let Some(fragment) = fragment(target) else {
-                    continue;
-                };
-                if is_placeholder(fragment)
-                    || resolved
-                        .extension()
-                        .is_none_or(|extension| extension != "md")
-                {
-                    continue;
-                }
-                let Ok(text) = fs::read_to_string(&resolved) else {
-                    continue;
-                };
-                let fragment = slug(&percent_decode(fragment));
-                if !heading_slugs(&text).contains(&fragment) {
-                    diagnostics.push(Diagnostic::line(
-                        "links",
-                        &path,
-                        root,
-                        index + 1,
-                        format!(
-                            "broken fragment {target:?} -> {}",
-                            relative(&resolved, root)
-                        ),
-                    ));
-                }
+            let cleaned = strip_inline_code(line);
+            let mut targets: Vec<String> = link_targets(&cleaned)
+                .into_iter()
+                .map(str::to_owned)
+                .collect();
+            let mut missing_labels = Vec::new();
+            reference_targets(&cleaned, &definitions, &mut targets, &mut missing_labels);
+            for label in missing_labels {
+                diagnostics.push(Diagnostic::line(
+                    "links",
+                    &path,
+                    &root,
+                    index + 1,
+                    format!("undefined reference link label {label:?}"),
+                ));
+            }
+            for target in targets {
+                diagnose_target(&root, &path, index + 1, &target, &mut diagnostics);
             }
         }
     }
     diagnostics
+}
+
+fn diagnose_target(
+    root: &Path,
+    path: &Path,
+    line: usize,
+    target: &str,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    let resolved = if target.starts_with('#') {
+        Some(path.to_path_buf())
+    } else {
+        resolve(root, path, target)
+    };
+    let Some(resolved) = resolved else {
+        return;
+    };
+    let normalized = normalize_path(&resolved);
+    if !normalized.starts_with(root) {
+        diagnostics.push(Diagnostic::line(
+            "links",
+            path,
+            root,
+            line,
+            format!("link {target:?} escapes the repository"),
+        ));
+        return;
+    }
+    if !normalized.exists() {
+        diagnostics.push(Diagnostic::line(
+            "links",
+            path,
+            root,
+            line,
+            format!("broken link {target:?} -> {}", relative(&normalized, root)),
+        ));
+        return;
+    }
+    let Some(fragment) = fragment(target) else {
+        return;
+    };
+    if is_placeholder(fragment)
+        || normalized
+            .extension()
+            .is_none_or(|extension| extension != "md")
+    {
+        return;
+    }
+    let Ok(text) = fs::read_to_string(&normalized) else {
+        return;
+    };
+    let fragment = slug(&percent_decode(fragment));
+    if !heading_slugs(&text).contains(&fragment) {
+        diagnostics.push(Diagnostic::line(
+            "links",
+            path,
+            root,
+            line,
+            format!(
+                "broken fragment {target:?} -> {}",
+                relative(&normalized, root)
+            ),
+        ));
+    }
 }
 
 fn collect_markdown(root: &Path, directory: &Path, found: &mut Vec<PathBuf>) {
@@ -92,14 +133,118 @@ fn collect_markdown(root: &Path, directory: &Path, found: &mut Vec<PathBuf>) {
                 .file_name()
                 .and_then(|name| name.to_str())
                 .unwrap_or("");
-            if !EXCLUDED.contains(&name) {
+            // Skip only the root-level generated `data/` tree; a nested data
+            // directory is ordinary repository content and must be checked.
+            if !EXCLUDED.contains(&name) && !(name == "data" && path == root.join("data")) {
                 collect_markdown(root, &path, found);
             }
         } else if path.extension().is_some_and(|extension| extension == "md") {
             found.push(path);
         }
     }
-    let _ = root;
+}
+
+fn is_definition_line(line: &str) -> bool {
+    let trimmed = line.trim_start();
+    trimmed.starts_with('[') && trimmed.find("]:").is_some()
+}
+
+fn reference_definitions(text: &str) -> BTreeMap<String, String> {
+    let mut definitions = BTreeMap::new();
+    let mut fenced = false;
+    for line in text.lines() {
+        let trimmed = line.trim_start();
+        if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
+            fenced = !fenced;
+            continue;
+        }
+        if fenced || !is_definition_line(trimmed) {
+            continue;
+        }
+        let Some(close) = trimmed.find("]:") else {
+            continue;
+        };
+        let label = trimmed[1..close].trim().to_lowercase();
+        let rest = trimmed[close + 2..].trim();
+        let target = rest
+            .split_whitespace()
+            .next()
+            .unwrap_or("")
+            .trim_matches(|ch| ch == '<' || ch == '>');
+        if !label.is_empty() && !target.is_empty() {
+            definitions.insert(label, target.to_owned());
+        }
+    }
+    definitions
+}
+
+fn reference_targets(
+    line: &str,
+    definitions: &BTreeMap<String, String>,
+    targets: &mut Vec<String>,
+    missing: &mut Vec<String>,
+) {
+    let bytes = line.as_bytes();
+    let mut index = 0;
+    while index < bytes.len() {
+        if bytes[index] != b'[' {
+            index += 1;
+            continue;
+        }
+        let Some(close) = line[index + 1..].find(']').map(|offset| index + 1 + offset) else {
+            break;
+        };
+        if line.as_bytes().get(close + 1) == Some(&b'(') {
+            index = close + 1;
+            continue;
+        }
+        let label_start = close + 1;
+        let mut reference = None;
+        let mut next = label_start;
+        if line.as_bytes().get(label_start) == Some(&b'[')
+            && let Some(second) = line[label_start + 1..]
+                .find(']')
+                .map(|offset| label_start + 1 + offset)
+        {
+            let raw = line[label_start + 1..second].trim().to_lowercase();
+            let label = if raw.is_empty() {
+                line[index + 1..close].trim().to_lowercase()
+            } else {
+                raw
+            };
+            reference = Some(label);
+            next = second + 1;
+        } else if line.as_bytes().get(label_start) != Some(&b'(') {
+            let label = line[index + 1..close].trim().to_lowercase();
+            if !label.is_empty() && definitions.contains_key(&label) {
+                reference = Some(label);
+                next = close + 1;
+            }
+        }
+        if let Some(label) = reference {
+            match definitions.get(&label) {
+                Some(target) => targets.push(target.clone()),
+                None => missing.push(label),
+            }
+            index = next;
+            continue;
+        }
+        index = close + 1;
+    }
+}
+
+fn normalize_path(path: &Path) -> PathBuf {
+    let mut normalized = PathBuf::new();
+    for component in path.components() {
+        match component {
+            std::path::Component::ParentDir => {
+                normalized.pop();
+            }
+            std::path::Component::CurDir => {}
+            other => normalized.push(other),
+        }
+    }
+    normalized
 }
 
 fn strip_inline_code(line: &str) -> String {

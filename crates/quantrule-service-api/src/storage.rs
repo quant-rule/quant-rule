@@ -42,7 +42,9 @@ impl ConfigBundle {
     /// The model-input identity carried by the bundle.
     ///
     /// The strategy, execution, and portfolio files do not contribute; a
-    /// strategy-only change therefore keeps the same model input.
+    /// strategy-only change therefore keeps the same model input. The data
+    /// period bounds and timestamp convention do contribute, so a model bundle
+    /// cannot be reused across a different data window or bar convention.
     ///
     /// # Errors
     ///
@@ -92,11 +94,33 @@ impl ConfigBundle {
                     .ok_or_else(|| "a ladder entry is not a string".to_owned())
             })
             .collect::<Result<_, _>>()?;
+        let period_from = optional_string(&data, "from", data_key)?;
+        let period_to = optional_string(&data, "to", data_key)?;
+        let timestamp_convention = match data.get("timestamp_convention") {
+            None | Some(serde_json::Value::Null) => "open",
+            Some(serde_json::Value::String(value)) => value.as_str(),
+            Some(_) => return Err(format!("{data_key} timestamp_convention is not a string")),
+        };
         Ok(quantrule_api::model_input_hash(
             data_version,
             model_config.as_bytes(),
             &ladder,
+            period_from.as_deref(),
+            period_to.as_deref(),
+            timestamp_convention,
         ))
+    }
+}
+
+fn optional_string(
+    object: &serde_json::Value,
+    name: &str,
+    file: &str,
+) -> Result<Option<String>, String> {
+    match object.get(name) {
+        None | Some(serde_json::Value::Null) => Ok(None),
+        Some(serde_json::Value::String(value)) => Ok(Some(value.clone())),
+        Some(_) => Err(format!("{file} {name} is not a string")),
     }
 }
 
@@ -267,6 +291,39 @@ mod tests {
             r#"{"schema":"changed"}"#.to_owned(),
         );
         assert_ne!(base, bundle.model_input_hash().expect("the model change"));
+    }
+
+    #[test]
+    fn a_model_input_hash_binds_period_and_timestamp_convention() {
+        let mut bundle = ConfigBundle {
+            config_id: "cfg-model".to_owned(),
+            references: Vec::new(),
+            files: BTreeMap::from([
+                (
+                    "run.json".to_owned(),
+                    r#"{"data":"data.json","model":"model.json"}"#.to_owned(),
+                ),
+                (
+                    "data.json".to_owned(),
+                    r#"{"data_version":"v1","available_timeframes":["1m"],"from":"2024-01-01","to":"2024-12-31","timestamp_convention":"open"}"#.to_owned(),
+                ),
+                ("model.json".to_owned(), r#"{"schema":"v4"}"#.to_owned()),
+            ]),
+            valid: true,
+            message: None,
+            config_hash: Some(digest(b"bundle")),
+        };
+        let base = bundle.model_input_hash().expect("the model input");
+        bundle.files.insert(
+            "data.json".to_owned(),
+            r#"{"data_version":"v1","available_timeframes":["1m"],"from":"2024-02-01","to":"2024-12-31","timestamp_convention":"open"}"#.to_owned(),
+        );
+        assert_ne!(base, bundle.model_input_hash().expect("period start"));
+        bundle.files.insert(
+            "data.json".to_owned(),
+            r#"{"data_version":"v1","available_timeframes":["1m"],"from":"2024-01-01","to":"2024-12-31","timestamp_convention":"close"}"#.to_owned(),
+        );
+        assert_ne!(base, bundle.model_input_hash().expect("convention"));
     }
 
     #[test]

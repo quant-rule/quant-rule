@@ -7,6 +7,7 @@
 #![forbid(unsafe_code)]
 
 use std::sync::Arc;
+use std::time::{Duration, SystemTime};
 
 use quantrule_runtime::adapters::ObjectStore;
 use quantrule_runtime::backends::{Objects, migrate_owner_database, open_service_database};
@@ -56,6 +57,14 @@ async fn main() -> Result<(), RuntimeError> {
             &quantrule_data_service::migrations::available(),
         )
         .await;
+    }
+    if let Err(error) = quantrule_runtime::temp::sweep_stale_directories(
+        &std::env::temp_dir(),
+        "quantrule-upload-",
+        Duration::from_secs(3_600),
+        SystemTime::now(),
+    ) {
+        tracing::warn!(%error, "the stale upload spool sweep failed");
     }
 
     let (trigger, shutdown) = Shutdown::channel();

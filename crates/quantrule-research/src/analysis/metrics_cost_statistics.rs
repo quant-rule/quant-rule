@@ -576,9 +576,20 @@ pub(super) fn add_exposure_metrics(builder: &mut Builder, input: &AnalysisInput)
             .count() as f64
             / input.equity.len() as f64
     });
-    let concentration = (!input.equity.is_empty())
-        .then(|| input.equity.iter().any(|point| point.position_value != 0.0))
-        .and_then(|any| any.then_some(1.0));
+    let concentration = (!gross.is_empty()).then(|| {
+        let total: f64 = input
+            .equity
+            .iter()
+            .filter(|point| point.equity > 0.0)
+            .map(|point| (point.position_value / point.equity).abs())
+            .sum();
+        total
+            / input
+                .equity
+                .iter()
+                .filter(|point| point.equity > 0.0)
+                .count() as f64
+    });
 
     builder.add(
         "long_exposure_avg",
@@ -647,7 +658,7 @@ pub(super) fn add_exposure_metrics(builder: &mut Builder, input: &AnalysisInput)
         "fraction",
         "lower",
         "derived",
-        (concentration.is_none()).then_some("flat"),
+        (concentration.is_none()).then_some("no_marks"),
         Some(input.equity.len() as u64),
     );
     builder.unavailable(

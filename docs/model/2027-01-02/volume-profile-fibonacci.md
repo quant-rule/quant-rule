@@ -135,8 +135,8 @@ rule.
 | `divergence.profile_poc_bullish/bearish` | 35/36 | Existing POC divergence definition; signal |
 | `signal.profile_va_breakout` | 37 | Close beyond VA and `rvol20 >= 1.5`; signal |
 | `signal.profile_poc_cross` | 38 | Close crosses POC; signal |
-| `signal.profile_skew` | 39 | Sign of skew changes; signal |
-| `signal.profile_concentration` | 40 | Concentration crosses `0.5` strictly; signal |
+| `signal.profile_skew` | 39 | Sign of skew changes; context |
+| `signal.profile_concentration` | 40 | Concentration crosses `0.5` strictly; context |
 | `signal.profile_va_acceptance` | 180 | Two consecutive closes beyond the same VAH/VAL side, preceded by a close inside `[VAL, VAH]`; available on the second close; signal |
 | `level.profile_hvn_test` | 181 | Bar range intersects nearest HVN ± `test_atr * ATR` on band entry; context |
 | `level.profile_lvn_test` | 182 | Same for nearest LVN; context |

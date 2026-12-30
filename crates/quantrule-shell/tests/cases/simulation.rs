@@ -364,6 +364,21 @@ fn simulation_chart_stdout_prints_only_the_svg() {
     assert!(text.starts_with("<?xml"));
     assert!(text.contains("<svg"));
     assert!(!text.contains("timeframe_secs:"));
+    let plain = fixture.run(&[
+        "--plain",
+        "simulation",
+        "chart",
+        "sim-1",
+        "--chart",
+        "0",
+        "--stdout",
+    ]);
+    assert_success(&plain);
+    assert_eq!(
+        body(&plain),
+        text,
+        "--plain must not transliterate raw SVG stdout"
+    );
 }
 
 #[test]

@@ -227,7 +227,7 @@ pub(super) fn validate_date(value: &str, field: &str) -> Result<(), GovernanceEr
 /// Parse a strict `YYYY-MM-DDTHH:MM:SSZ` timestamp into Unix seconds.
 pub(super) fn parse_rfc3339_utc(value: &str, field: &str) -> Result<u64, GovernanceError> {
     let bytes = value.as_bytes();
-    if bytes.len() != 20 || bytes[10] != b'T' || bytes[19] != b'Z' {
+    if bytes.len() != 20 || !value.is_ascii() || bytes[10] != b'T' || bytes[19] != b'Z' {
         return Err(GovernanceError(format!(
             "the {field} must be an RFC 3339 UTC timestamp YYYY-MM-DDTHH:MM:SSZ"
         )));
@@ -254,4 +254,23 @@ pub(super) fn parse_rfc3339_utc(value: &str, field: &str) -> Result<u64, Governa
 /// Build the deterministic midnight UTC timestamp for a validated date.
 pub(super) fn midnight_timestamp(date: &str) -> String {
     format!("{date}T00:00:00Z")
+}
+
+#[cfg(test)]
+mod timestamp_tests {
+    use super::parse_rfc3339_utc;
+
+    #[test]
+    fn a_multibyte_twenty_byte_timestamp_is_refused_without_panicking() {
+        let value = "2026-01-01T12é3456Z";
+        assert_eq!(value.len(), 20);
+        let error = parse_rfc3339_utc(value, "day").expect_err("multibyte is refused");
+        assert!(error.0.contains("RFC 3339"), "{error}");
+        let edge = "2026-01-01T1é23456Z";
+        assert!(parse_rfc3339_utc(edge, "day").is_err());
+        assert_eq!(
+            parse_rfc3339_utc("2026-01-01T00:00:00Z", "day").expect("valid"),
+            1_767_225_600
+        );
+    }
 }

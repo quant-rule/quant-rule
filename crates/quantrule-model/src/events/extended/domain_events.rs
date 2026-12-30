@@ -778,6 +778,16 @@ mod tests {
             .collect();
         assert_eq!(hits.len(), 1, "one target hit must emit once: {hits:?}");
         assert_eq!(hits[0].occurred_bar_index, 21);
+        let tests: Vec<_> = events
+            .iter()
+            .filter(|event| event.event_code == codes::LEVEL_MEASURED_MOVE_TARGET_TEST)
+            .collect();
+        assert_eq!(
+            tests.len(),
+            1,
+            "one target test must emit per sticky target: {tests:?}"
+        );
+        assert_eq!(tests[0].occurred_bar_index, 21);
     }
 
     #[test]

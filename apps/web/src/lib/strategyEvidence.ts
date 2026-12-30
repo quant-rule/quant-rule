@@ -8,10 +8,20 @@
 import { directionName, eventName, eventSubtypeWord, eventType, sourceName } from "./chart/labels";
 import { formatInteger } from "./format";
 import {
+  ADX_REGIMES,
+  ADX_SLOPES,
   ATR_BUCKETS,
+  DI_STATES,
   EMA_STACK_STATES,
   FIB_LEG_STATES,
+  LEG_DIRECTIONS,
+  MACD_HISTOGRAM_STATES,
+  MACD_STATES,
   RSI_ZONES,
+  RVOL_REGIMES,
+  STAGES,
+  STRUCTURE_STATES,
+  VOL_REGIMES,
   codeLabel,
   unknownCode,
 } from "./labels.generated";
@@ -27,6 +37,16 @@ export interface EvidenceLine {
 const STATE_LABELS: Readonly<Record<string, Readonly<Record<number, string>>>> = {
   ema_stack: EMA_STACK_STATES,
   rsi_zone: RSI_ZONES,
+  macd_state: MACD_STATES,
+  macd_histogram_state: MACD_HISTOGRAM_STATES,
+  adx_regime: ADX_REGIMES,
+  adx_slope: ADX_SLOPES,
+  di_state: DI_STATES,
+  rvol_regime: RVOL_REGIMES,
+  vol_regime: VOL_REGIMES,
+  structure_state: STRUCTURE_STATES,
+  progression_stage: STAGES,
+  progression_leg_direction: LEG_DIRECTIONS,
   atr_bucket: ATR_BUCKETS,
   fib_leg_state: FIB_LEG_STATES,
 };
