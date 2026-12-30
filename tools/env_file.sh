@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Safe reader and decoder for the local `compose.env` KEY=VALUE file.
+# Safe reader/decoder and atomic mode-600 writer for local secret files.
 #
 # Compose accepts unquoted, single-quoted, and double-quoted dotenv values.
 # Sourcing the file with `.` would execute shell syntax in an operator value, so
 # scripts read it through `qr_env_get` instead. `tools/secrets.sh` emits an
 # unquoted value only for the safe URL-like set, single quotes when the value
 # has no single quote, and double quotes with `\\`, `\"`, and `\$` escapes
-# otherwise; this decoder accepts exactly those forms.
+# otherwise; this decoder accepts exactly those forms. `qr_write_file_mode600`
+# refuses symlinks/non-regular targets and publishes through a sibling
+# temporary so readers never observe a partial secret.
 
 # Decode one dotenv value without executing shell syntax.
 qr_env_decode() {
@@ -64,6 +66,31 @@ qr_env_decode() {
       printf '%s' "$value"
       ;;
   esac
+}
+
+# Write stdin to TARGET as a mode-600 regular file through a sibling temporary.
+# A symlink or non-regular existing target is refused before any bytes move.
+qr_write_file_mode600() {
+  local target=$1 dir base tmp
+  dir=$(dirname -- "$target")
+  base=$(basename -- "$target")
+  if [ -L "$target" ] || { [ -e "$target" ] && [ ! -f "$target" ]; }; then
+    echo "env_file: refusing $target: not a regular file" >&2
+    return 1
+  fi
+  tmp=$(mktemp "${dir}/.${base}.tmp.XXXXXX") || return 1
+  chmod 600 "$tmp" || {
+    rm -f -- "$tmp"
+    return 1
+  }
+  if ! cat > "$tmp"; then
+    rm -f -- "$tmp"
+    return 1
+  fi
+  if ! mv -f -- "$tmp" "$target"; then
+    rm -f -- "$tmp"
+    return 1
+  fi
 }
 
 # Print the decoded value of KEY from FILE. Returns 1 when the file is

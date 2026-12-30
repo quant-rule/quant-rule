@@ -1,17 +1,20 @@
 # Current-Architecture History Index
 
-- Date: 2026-12-29 (UTC)
+- Date: 2026-12-30 (UTC)
 - Status: Current boundary after the identity and model-family reset
 - Purpose: record the reset and point to Git history for retired artifacts
 
 ## 1. Current surface
 
-The working product keeps one current model: `model:price-core@2027-01-02`. Its
-registry is version `2027-01-01.1` and the contract is
-[`docs/model/2027-01-02/price-core.md`](../model/2027-01-02/price-core.md).
-Version `2027-01-01.1` makes `signal.profile_session_va_acceptance` emit once
-per consecutive-close streak and clarifies one reaction per retracement test
-episode (88 indicators, 187 active events, 464 claims, 166 parameters);
+The working product keeps one current model: `model:price-core@2027-01-03`. Its
+registry is version `2027-01-02.1` and the contract is
+[`docs/model/2027-01-03/price-core.md`](../model/2027-01-03/price-core.md).
+Version `2027-01-02.1` makes `level.vwap_cross` strict on equality and publishes
+neutral direction `0` for zero transitions of `signal.vwap_slope`,
+`signal.obv_slope`, and `signal.profile_skew` (88 indicators, 187 active events,
+464 claims, 166 parameters); `model:price-core@2027-01-02` / registry
+`2027-01-01.1` makes `signal.profile_session_va_acceptance` emit once per
+consecutive-close streak and clarifies one reaction per retracement test episode;
 `model:price-core@2027-01-01` / registry `2026-12-31.1` fixes previous-bar band
 ATR evaluation and expires Fibonacci reaction/break episodes through missing or
 non-positive ATR; `model:price-core@2026-12-31` / registry `2026-12-30.1` corrected Fibonacci
@@ -53,7 +56,8 @@ The current surface is:
 | `crates/quantrule-app/**` | Shared application use cases |
 | `crates/quantrule-*/**` | Contracts, runtime, services, governance, shell |
 | `docs/registry/**` | Registry, validation, verification, this boundary |
-| `docs/model/2027-01-02/**` | Current model contracts |
+| `docs/model/2027-01-03/**` | Current model contracts |
+| `docs/model/2027-01-02/**` | Historical 2027-01-02 model contract |
 | `docs/model/2027-01-01/**` | Historical 2027-01-01 model contract |
 | `docs/model/2026-12-31/**` | Historical 2026-12-31 model contract |
 | `docs/model/2026-12-30/**` | Historical 2026-12-30 model contract |

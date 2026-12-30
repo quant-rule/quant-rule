@@ -58,7 +58,7 @@ pub(super) fn flow_events(
             OBV_SOURCE_CODE,
             timeframe,
             bar,
-            if slope > 0.0 { 1 } else { -1 },
+            sign(slope) as i8,
             Some(slope),
             Some(0.0),
         );

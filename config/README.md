@@ -25,7 +25,7 @@ model and signal artifacts by content hash. `analytics` is still rejected. The
 qualification criteria are explicit command arguments, not run fields.
 
 Identities use `<kind>:<line>@<YYYY-MM-DD>`; the model in the current examples
-is `model:price-core@2027-01-02`. The contract is
+is `model:price-core@2027-01-03`. The contract is
 [`docs/architecture/identity-and-naming.md`](../docs/architecture/identity-and-naming.md).
 Model schemas `quantrule.model/v4` and `quantrule.model/v5` are accepted;
 `quantrule.model/v5` is the default and adds the optional ELPM block. Model

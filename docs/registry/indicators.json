@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2027-01-01.1",
+  "version": "2027-01-02.1",
   "indicators": [
     {
       "id": "ema",
@@ -440,7 +440,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "volume_profile",
@@ -529,7 +529,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "5"
+      "implementation_revision": "6"
     },
     {
       "id": "volume_climax",
@@ -684,7 +684,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "cmf",
@@ -3785,7 +3785,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "level.vwap_break",
@@ -3951,7 +3951,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "level.profile_poc_test",
@@ -4160,7 +4160,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "signal.profile_concentration",
@@ -4560,7 +4560,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "divergence.cmf_regular_bullish",

@@ -1,7 +1,7 @@
 {
   "schema": "quantrule.model-freeze-exceptions/v1",
-  "approved_on": "2026-12-29",
-  "decision": "docs/governance/2026-12-29/future-dated-model-freeze-approval.md",
+  "approved_on": "2026-12-30",
+  "decision": "docs/governance/2026-12-30/whole-project-independent-audit-model-freeze-approval.md",
   "model_editions": [
     {
       "model_id": "model:price-core@2026-12-29",
@@ -26,7 +26,12 @@
     {
       "model_id": "model:price-core@2027-01-02",
       "approved_on": "2026-12-29",
-      "reason": "Declared future-dated current edition for session value-area acceptance and Fibonacci reaction wording corrections; retained unchanged and pending release/baseline acceptance."
+      "reason": "Declared future-dated edition for session value-area acceptance and Fibonacci reaction wording corrections; historical edition retained unchanged."
+    },
+    {
+      "model_id": "model:price-core@2027-01-03",
+      "approved_on": "2026-12-30",
+      "reason": "Human-approved future-dated edition for strict VWAP crossing and neutral zero-transition direction corrections (AUD-2026-12-30-80/-81); historical editions retained unchanged."
     }
   ],
   "registry_versions": [
@@ -48,7 +53,12 @@
     {
       "version": "2027-01-01.1",
       "approved_on": "2026-12-29",
-      "reason": "Declared future-dated current registry revision for the 2027-01-02 edition."
+      "reason": "Declared future-dated registry revision for the 2027-01-02 edition."
+    },
+    {
+      "version": "2027-01-02.1",
+      "approved_on": "2026-12-30",
+      "reason": "Human-approved future-dated registry revision for the 2027-01-03 edition (AUD-2026-12-30-80/-81)."
     }
   ]
 }

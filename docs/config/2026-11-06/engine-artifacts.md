@@ -4,7 +4,7 @@
 - Applies to: the artifact set a submitted run writes and the data inspection commands
 - Related: [`command-surface.md`](../../architecture/command-surface.md),
   [`run-v4-strategy.md`](../2026-11-13/run-v4-strategy.md),
-  [`price-core.md`](../../model/2027-01-02/price-core.md),
+  [`price-core.md`](../../model/2027-01-03/price-core.md),
   [`model-research.md`](../../workflows/model-research.md),
   [`strategy-research.md`](../../workflows/strategy-research.md),
   [`portfolio-research.md`](../../workflows/portfolio-research.md)

@@ -124,4 +124,43 @@ grep -q 'single quote and a backtick' "$work/err" \
   || fail "quote-plus-backtick refusal did not name the rule"
 [ ! -e "$quote_dir/compose.env" ] || fail "a refused quote combination wrote compose.env"
 
+# Token and secret writers must refuse symlink targets rather than follow them.
+token_target="$work/token-target"
+token_link="$work/token-link"
+printf 'original-token-target\n' > "$token_target"
+ln -s "$token_target" "$token_link"
+if bash "$root/tools/token.sh" --out "$token_link" >"$work/out" 2>"$work/err"; then
+  fail "token.sh followed a symlink write target"
+fi
+[ "$(cat "$token_target")" = "original-token-target" ] \
+  || fail "token.sh overwrote the target behind a symlink"
+[ -L "$token_link" ] || fail "token.sh replaced the symlink target"
+
+token_out="$work/token-out"
+bash "$root/tools/token.sh" --out "$token_out" >"$work/out" \
+  || fail "token.sh failed on a normal regular-file target"
+[ -f "$token_out" ] && [ ! -L "$token_out" ] || fail "token.sh did not write a regular file"
+case "$(cat "$token_out")" in
+  *[!0-9a-f]* | '') fail "token.sh wrote a malformed token" ;;
+esac
+[ "${#token_out}" -gt 0 ] && [ "$(wc -c < "$token_out")" -eq 65 ] \
+  || fail "token.sh wrote an unexpected token file length"
+token_mode=$(stat -c '%a' "$token_out" 2>/dev/null || stat -f '%Lp' "$token_out" 2>/dev/null || true)
+[ "$token_mode" = "600" ] || fail "token.sh wrote mode ${token_mode:-unknown}, expected 600"
+
+secret_link_dir="$work/secret-link"
+mkdir -p "$secret_link_dir"
+: > "$secret_link_dir/.quantrule-secrets"
+secret_target="$work/secret-target"
+printf 'original-secret-target\n' > "$secret_target"
+ln -s "$secret_target" "$secret_link_dir/qr_gateway_database_url"
+if QR_POSTGRES_PASSWORD=postgres \
+  QR_RABBITMQ_PASSWORD=rabbit \
+  QR_OBJECT_STORE_PASSWORD=object \
+  bash "$root/tools/secrets.sh" --out "$secret_link_dir" >"$work/out" 2>"$work/err"; then
+  fail "secrets.sh followed a symlinked secret target"
+fi
+[ "$(cat "$secret_target")" = "original-secret-target" ] \
+  || fail "secrets.sh overwrote the target behind a secret symlink"
+
 printf 'secrets self-test ok\n'

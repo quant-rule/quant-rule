@@ -366,8 +366,8 @@ fn remote_sh_uses_the_selected_podman_runtime_for_inspect() {
         std::fs::write(pki.join(path), "fixture\n").expect("pki file");
     }
     for name in [
-        "bash", "env", "grep", "head", "cat", "chmod", "mkdir", "mktemp", "rm", "sed", "awk", "tr",
-        "od", "find", "sort", "paste", "basename", "dirname", "seq",
+        "bash", "env", "grep", "head", "cat", "chmod", "mkdir", "mktemp", "mv", "rm", "sed", "awk",
+        "tr", "od", "find", "sort", "paste", "basename", "dirname", "seq",
     ] {
         let source = PathBuf::from("/usr/bin").join(name);
         if source.exists() {
