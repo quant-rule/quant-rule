@@ -1,200 +1,29 @@
-//! The in-memory stage store.
+//! The `StageStore` implementation for the in-memory stage store.
 //!
-//! The memory store is the test double and the local-development backend. It
-//! implements the same state machine as the Postgres store so a test cannot
-//! accept a transition production rejects: a queued stage starts on a claim, a
-//! live lease is never stolen, an expired running stage is reclaimed up to
-//! [`MAX_ATTEMPTS`], and only a running stage under the current term can
-//! succeed or fail.
+//! The state machine mirrors the Postgres stage store operation order and error
+//! behavior; the in-memory lease, release, and artifact helpers live in sibling
+//! modules.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant, SystemTime};
+use std::collections::BTreeSet;
+use std::sync::Arc;
+use std::time::SystemTime;
 
-use quantrule_api::{
-    DatasetReferenceKind, Digest, ProfileId, StageArtifact, StageKind, StageRunId, StageRunSummary,
-    StageState,
-};
+use quantrule_api::{Digest, ProfileId, StageArtifact, StageKind, StageRunSummary, StageState};
 use quantrule_runtime::adapters::BoxFuture;
-use quantrule_service_api::STAGE_LEASE_TTL_SECONDS;
 
-use super::outbox::{StageOutbox, StageOutboxNotification};
-use super::store::{
+use crate::stage::store::{
     MAX_ATTEMPTS, NewStageRun, StageArtifactReferenceKind, StageCancelOutcome, StageClaimOutcome,
     StageCreateOutcome, StageDatasetReference, StageDeleteOutcome, StageDeletion, StageExpiry,
     StageHeartbeatOutcome, StageManifestRef, StageRecord, StageStore, StageStoreError,
     validate_artifact, validate_new_stage,
 };
-use crate::outbox::{EnsureOutcome, OutboxError, ReconcileMode};
-use crate::runs::DatasetReferenceRelease;
 
-#[derive(Debug, Default)]
-struct MemoryState {
-    runs: BTreeMap<String, StageRecord>,
-    submissions: BTreeMap<(String, String), String>,
-    leases: BTreeMap<String, MemoryLease>,
-    lease_epochs: BTreeMap<String, u64>,
-    notifications: BTreeMap<String, MemoryNotification>,
-    artifact_references: BTreeMap<(String, String, String), StageArtifactReferenceKind>,
-    next_event_id: i64,
-    reconcile_marks: BTreeSet<(String, String, String)>,
-}
-
-#[derive(Debug, Clone)]
-struct MemoryLease {
-    holder: String,
-    term: u64,
-    expires_at: SystemTime,
-}
-
-#[derive(Debug, Clone)]
-struct MemoryNotification {
-    event_id: i64,
-    attempts: u32,
-    last_error: Option<String>,
-    published: bool,
-    published_at: Option<Instant>,
-}
-
-/// An in-memory stage store, for tests and for a local instance.
-#[derive(Debug, Clone)]
-pub struct MemoryStages {
-    inner: Arc<Mutex<MemoryState>>,
-    lease_ttl: Duration,
-}
-
-impl Default for MemoryStages {
-    fn default() -> Self {
-        Self::with_lease_seconds(STAGE_LEASE_TTL_SECONDS)
-    }
-}
-
-impl MemoryStages {
-    /// Build a store with an explicit lease TTL.
-    ///
-    /// A test that must observe an expired lease passes zero instead of
-    /// sleeping for the production window.
-    #[must_use]
-    pub fn with_lease_seconds(seconds: u64) -> Self {
-        Self {
-            inner: Arc::new(Mutex::new(MemoryState::default())),
-            lease_ttl: Duration::from_secs(seconds),
-        }
-    }
-
-    /// Expire a stage's lease without waiting for its window.
-    ///
-    /// This is the fast fake's equivalent of a worker dying: the term stays on
-    /// the record, and the next claim records a new one.
-    pub fn expire_lease(&self, stage_run_id: &str) {
-        let mut state = self
-            .inner
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        state.leases.remove(stage_run_id);
-    }
-}
-
-impl MemoryState {
-    fn lease_live(&self, stage_run_id: &str) -> bool {
-        self.leases
-            .get(stage_run_id)
-            .is_some_and(|lease| lease.expires_at > SystemTime::now())
-    }
-
-    fn take_lease(&mut self, stage_run_id: &str, holder: &str, ttl: Duration) {
-        let Some(record) = self.runs.get(stage_run_id) else {
-            return;
-        };
-        let current = record.lease_term;
-        let epoch = self.lease_epochs.get(stage_run_id).copied().unwrap_or(0);
-        let term = current.max(epoch).saturating_add(1);
-        if let Some(record) = self.runs.get_mut(stage_run_id) {
-            record.lease_term = term;
-        }
-        self.lease_epochs.insert(stage_run_id.to_owned(), term);
-        self.leases.insert(
-            stage_run_id.to_owned(),
-            MemoryLease {
-                holder: holder.to_owned(),
-                term,
-                expires_at: SystemTime::now() + ttl,
-            },
-        );
-    }
-
-    fn clear_lease(&mut self, stage_run_id: &str) {
-        self.leases.remove(stage_run_id);
-    }
-
-    fn ensure_notification(&mut self, stage_run_id: &str) -> bool {
-        if self.notifications.contains_key(stage_run_id) {
-            return false;
-        }
-        let event_id = self.next_event_id;
-        self.next_event_id = self.next_event_id.saturating_add(1);
-        self.notifications.insert(
-            stage_run_id.to_owned(),
-            MemoryNotification {
-                event_id,
-                attempts: 0,
-                last_error: None,
-                published: false,
-                published_at: None,
-            },
-        );
-        true
-    }
-}
-
-fn lock(
-    inner: &Arc<Mutex<MemoryState>>,
-) -> Result<std::sync::MutexGuard<'_, MemoryState>, StageStoreError> {
-    inner
-        .lock()
-        .map_err(|_| StageStoreError("the stage lock is poisoned".to_owned()))
-}
-
-fn artifact_cited(state: &MemoryState, record: &StageRecord) -> bool {
-    record.artifact.as_ref().is_some_and(|artifact| {
-        state
-            .artifact_references
-            .keys()
-            .any(|(_, artifact_id, _)| artifact_id == &artifact.artifact_id.to_string())
-    })
-}
-
-fn stage_release(
-    profile: &str,
-    record: &StageRecord,
-) -> Result<DatasetReferenceRelease, StageStoreError> {
-    let stage_run_id = record.stage_run_id.to_string();
-    Ok(DatasetReferenceRelease {
-        profile: ProfileId::parse(profile).map_err(|error| {
-            StageStoreError(format!("a stored stage profile is malformed: {error}"))
-        })?,
-        data_version: record.provenance.data_version.clone(),
-        reference_id: format!("stage:{stage_run_id}"),
-        kind: DatasetReferenceKind::Stage,
-    })
-}
-
-fn stage_releases_for(
-    state: &MemoryState,
-    record: &StageRecord,
-    profiles: &BTreeSet<String>,
-) -> Result<Vec<DatasetReferenceRelease>, StageStoreError> {
-    let stage_run_id = record.stage_run_id.to_string();
-    let mut releases = Vec::new();
-    for (profile, submitted) in state.submissions.keys() {
-        if submitted != &stage_run_id || !profiles.contains(profile) {
-            continue;
-        }
-        releases.push(stage_release(profile, record)?);
-    }
-    releases.sort_by(|left, right| left.profile.as_str().cmp(right.profile.as_str()));
-    Ok(releases)
-}
+use super::MemoryStages;
+use super::artifacts::{
+    add_artifact_reference, artifact_cited, artifact_hash_referenced, artifact_hashes,
+    artifact_hashes_of, artifact_id_cited, release_artifact_reference,
+};
+use super::state::{lock, mark_reconciled, stage_releases_for};
 
 impl StageStore for MemoryStages {
     fn create(
@@ -663,12 +492,7 @@ impl StageStore for MemoryStages {
         let inner = Arc::clone(&self.inner);
         Box::pin(async move {
             let state = lock(&inner)?;
-            Ok(state.runs.values().any(|record| {
-                record
-                    .artifact
-                    .as_ref()
-                    .is_some_and(|artifact| artifact.files.iter().any(|file| file.sha256 == sha256))
-            }))
+            Ok(artifact_hash_referenced(&state, &sha256))
         })
     }
 
@@ -676,10 +500,7 @@ impl StageStore for MemoryStages {
         let inner = Arc::clone(&self.inner);
         Box::pin(async move {
             let state = lock(&inner)?;
-            Ok(state
-                .artifact_references
-                .keys()
-                .any(|(_, stored, _)| stored == &artifact_id.to_string()))
+            Ok(artifact_id_cited(&state, &artifact_id))
         })
     }
 
@@ -734,9 +555,7 @@ impl StageStore for MemoryStages {
         let kind = kind.to_owned();
         Box::pin(async move {
             let mut state = lock(&inner)?;
-            state
-                .reconcile_marks
-                .insert((profile.as_str().to_owned(), kind, record_key));
+            mark_reconciled(&mut state, &profile, kind, record_key);
             Ok(())
         })
     }
@@ -751,27 +570,12 @@ impl StageStore for MemoryStages {
         let inner = Arc::clone(&self.inner);
         Box::pin(async move {
             let mut state = lock(&inner)?;
-            let owns_artifact = state.submissions.keys().any(|(owner, stage_run_id)| {
-                owner == profile.as_str()
-                    && state
-                        .runs
-                        .get(stage_run_id)
-                        .and_then(|record| record.artifact.as_ref())
-                        .is_some_and(|artifact| artifact.artifact_id == artifact_id)
-            });
-            if !owns_artifact {
-                return Ok(0);
-            }
-            let key = (
-                profile.as_str().to_owned(),
-                artifact_id.to_string(),
-                reference_id,
-            );
-            state.artifact_references.entry(key).or_insert(kind);
-            Ok(artifact_reference_count(
-                &state,
-                profile.as_str(),
+            Ok(add_artifact_reference(
+                &mut state,
+                &profile,
                 &artifact_id,
+                reference_id,
+                kind,
             ))
         })
     }
@@ -785,216 +589,12 @@ impl StageStore for MemoryStages {
         let inner = Arc::clone(&self.inner);
         Box::pin(async move {
             let mut state = lock(&inner)?;
-            state.artifact_references.remove(&(
-                profile.as_str().to_owned(),
-                artifact_id.to_string(),
-                reference_id,
-            ));
-            Ok(artifact_reference_count(
-                &state,
-                profile.as_str(),
+            Ok(release_artifact_reference(
+                &mut state,
+                &profile,
                 &artifact_id,
+                reference_id,
             ))
         })
     }
 }
-
-fn artifact_reference_count(state: &MemoryState, profile: &str, artifact_id: &Digest) -> u64 {
-    let artifact_id = artifact_id.to_string();
-    state
-        .artifact_references
-        .keys()
-        .filter(|(owner, id, _)| owner == profile && id == &artifact_id)
-        .count() as u64
-}
-
-impl StageOutbox for MemoryStages {
-    fn wanted(&self) -> BoxFuture<Result<Vec<StageRunId>, OutboxError>> {
-        let inner = Arc::clone(&self.inner);
-        Box::pin(async move {
-            let state = inner
-                .lock()
-                .map_err(|_| OutboxError("the stage lock is poisoned".to_owned()))?;
-            let mut wanted = Vec::new();
-            for (key, record) in &state.runs {
-                let unfinished = match record.state {
-                    StageState::Queued => true,
-                    StageState::Running => !state.lease_live(key),
-                    _ => false,
-                };
-                if unfinished {
-                    wanted.push(record.stage_run_id.clone());
-                }
-            }
-            wanted.sort();
-            Ok(wanted)
-        })
-    }
-
-    fn ensure(
-        &self,
-        wanted: &[StageRunId],
-        mode: ReconcileMode,
-    ) -> BoxFuture<Result<EnsureOutcome, OutboxError>> {
-        let inner = Arc::clone(&self.inner);
-        let lease_ttl = self.lease_ttl;
-        let wanted = wanted.to_vec();
-        Box::pin(async move {
-            let mut state = inner
-                .lock()
-                .map_err(|_| OutboxError("the stage lock is poisoned".to_owned()))?;
-            let mut outcome = EnsureOutcome::default();
-            for stage in &wanted {
-                let key = stage.to_string();
-                if state.ensure_notification(&key) {
-                    outcome.inserted = outcome.inserted.saturating_add(1);
-                    continue;
-                }
-                let Some(notification) = state.notifications.get(&key) else {
-                    continue;
-                };
-                if !notification.published {
-                    continue;
-                }
-                let rearm = match mode {
-                    ReconcileMode::Startup => true,
-                    ReconcileMode::Periodic => {
-                        let wanted = state.runs.get(&key).is_some_and(|record| {
-                            record.state == StageState::Queued
-                                || (record.state == StageState::Running && !state.lease_live(&key))
-                        });
-                        wanted
-                            && notification
-                                .published_at
-                                .is_some_and(|at| at.elapsed() >= lease_ttl)
-                    }
-                };
-                if rearm && let Some(notification) = state.notifications.get_mut(&key) {
-                    notification.published = false;
-                    notification.published_at = None;
-                    notification.last_error = None;
-                    outcome.rearmed = outcome.rearmed.saturating_add(1);
-                }
-            }
-            Ok(outcome)
-        })
-    }
-
-    fn pending(
-        &self,
-        limit: usize,
-    ) -> BoxFuture<Result<Vec<StageOutboxNotification>, OutboxError>> {
-        let inner = Arc::clone(&self.inner);
-        Box::pin(async move {
-            let state = inner
-                .lock()
-                .map_err(|_| OutboxError("the stage lock is poisoned".to_owned()))?;
-            let mut rows: Vec<(String, i64, u32)> = state
-                .notifications
-                .iter()
-                .filter(|(_, notification)| !notification.published)
-                .map(|(key, notification)| {
-                    (key.clone(), notification.event_id, notification.attempts)
-                })
-                .collect();
-            rows.sort_by_key(|(_, event_id, _)| *event_id);
-            rows.into_iter()
-                .take(limit)
-                .map(|(key, event_id, attempts)| {
-                    Ok(StageOutboxNotification {
-                        event_id,
-                        stage_run_id: StageRunId(Digest::parse(&key).map_err(|error| {
-                            OutboxError(format!("a stored stage run id is malformed: {error}"))
-                        })?),
-                        attempts,
-                    })
-                })
-                .collect()
-        })
-    }
-
-    fn published(&self, event_id: i64) -> BoxFuture<Result<(), OutboxError>> {
-        let inner = Arc::clone(&self.inner);
-        Box::pin(async move {
-            let mut state = inner
-                .lock()
-                .map_err(|_| OutboxError("the stage lock is poisoned".to_owned()))?;
-            let Some(notification) = state
-                .notifications
-                .values_mut()
-                .find(|notification| notification.event_id == event_id)
-            else {
-                return Err(OutboxError(format!(
-                    "stage outbox event {event_id} is unknown"
-                )));
-            };
-            notification.published = true;
-            notification.published_at = Some(Instant::now());
-            notification.attempts = notification.attempts.saturating_add(1);
-            notification.last_error = None;
-            Ok(())
-        })
-    }
-
-    fn failed(&self, event_id: i64, error: String) -> BoxFuture<Result<(), OutboxError>> {
-        let inner = Arc::clone(&self.inner);
-        Box::pin(async move {
-            let mut state = inner
-                .lock()
-                .map_err(|_| OutboxError("the stage lock is poisoned".to_owned()))?;
-            let Some(notification) = state
-                .notifications
-                .values_mut()
-                .find(|notification| notification.event_id == event_id)
-            else {
-                return Err(OutboxError(format!(
-                    "stage outbox event {event_id} is unknown"
-                )));
-            };
-            notification.attempts = notification.attempts.saturating_add(1);
-            notification.last_error = Some(error);
-            Ok(())
-        })
-    }
-
-    fn outstanding(&self) -> BoxFuture<Result<u64, OutboxError>> {
-        let inner = Arc::clone(&self.inner);
-        Box::pin(async move {
-            let state = inner
-                .lock()
-                .map_err(|_| OutboxError("the stage lock is poisoned".to_owned()))?;
-            Ok(u64::try_from(
-                state
-                    .notifications
-                    .values()
-                    .filter(|notification| !notification.published)
-                    .count(),
-            )
-            .unwrap_or(u64::MAX))
-        })
-    }
-}
-
-fn artifact_hashes(record: &StageRecord) -> Vec<Digest> {
-    let mut hashes = artifact_hashes_of(record);
-    hashes.sort();
-    hashes.dedup();
-    hashes
-}
-
-fn artifact_hashes_of(record: &StageRecord) -> Vec<Digest> {
-    record
-        .artifact
-        .as_ref()
-        .map(|artifact| {
-            artifact
-                .files
-                .iter()
-                .map(|file| file.sha256.clone())
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
-#[cfg(test)]
-mod tests;
