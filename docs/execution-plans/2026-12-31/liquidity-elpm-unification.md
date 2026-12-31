@@ -1,6 +1,6 @@
 # Liquidity Domain Unification and ELPM Promotion — Execution Plan
 
-- Status: In Review
+- Status: Verified
 - Date: 2026-12-31 (UTC)
 - Issue: unassigned (no issue number; slug `liquidity-elpm-unification`)
 - Claim type: Behaviour Claim
@@ -119,7 +119,8 @@ Excluded:
 | V4 | Service/client surfaces | ELPM report accepts liquidity model identity | model-service, shell, evidence-service, web tests | Pass | model-service 24 unit + 5 ELPM + 8 model tests passed; shell/evidence tests passed in gate; web 397 tests, svelte-check 0/0, Vite build passed | Pass | Test Engineer (sequential same-agent) | 2026-12-31 | Retired line rejected; pending claims remain ineligible |
 | V5 | Research closure | pending claims, no fabricated baseline | `PROGRAM-2026-12-31-01`, raw claim/error, manifests, report | Recorded | CELL-01 failed (n=33,138, clusters=215, effect=-0.3920, corr LCB=-0.9530); CELL-02 evaluator stop (no EURUSD-2018 code-192 rows); closed no_edge; claims pending; no baseline | Pass | Quant Validator (sequential same-agent) | 2026-12-31 | Not independent review; no validation access |
 | V6 | Full gate | format, clippy, tests, docs, web | `tools/gate.sh` | Pass | `gate passed: full`; fmt, clippy `-D warnings`, workspace tests, rustdoc `-D warnings`, governance `check --all`, svelte-check 0/0, 397 web tests, Vite build | Pass | Release Verifier (sequential same-agent) | 2026-12-31 | Worktree-local `target/gate` |
-| V7 | Release | v2.6.0 changelog/note/tag on merged main | `release note --tag v2.6.0`, `contract check`, `check --all`, git tag | Pass | `release note` resolves `docs/releases/2026-12-31/v2.6.0.md`; `contract ok: 111 commands, 161 views, 51 errors`; `governance check ok`; annotated tag pending merge | Pending | Release Verifier | 2026-12-31 | Tag follows merge; image/SBOM/CVE evidence is Prepared for tag workflow; publish-note pending/mismatch guard fixed and fixture-tested |
+| V7 | Release | v2.6.0 changelog/note/tag on merged main | `release note --tag v2.6.0`, `contract check`, `check --all`, git tag, GitHub Release | Pass | PR #1867 merged as `d87ccb45`; main CI `53003745014` passed; annotated tag `v2.6.0` pushed at `d87ccb45`; Release run `53005350683` success with composed tier, CVE gate (0 Critical, 47 High, 34 Medium, 9 Low), image digest `sha256:52c13a6e1a4e1e1cde310dcc0d1308cdde16a0c142e8acaf5a13070691df6c02`, SBOM sha256 `4c324c44...`, CVE report sha256 `b8b88e8f...`, and GitHub release verified; `release note` resolves `docs/releases/2026-12-31/v2.6.0.md`, `contract ok`, `check --all` ok | Pass | Release Verifier | 2026-12-31 | Release-note publish guard fixed and fixture-tested; post-release note marked Released |
+| V8 | Cleanup | merged task worktrees and local/remote branches removed; immutable tag retained | `qr-governance worktree check`, `git worktree list`, `git branch -a` | Pass | Feature worktree `quant-rule--liquidity-elpm-unification` and local/remote `feat/liquidity-elpm-unification` removed; release-evidence worktree/branch removed after this evidence merge; `v2.6.0` tag retained | Pass | Release Verifier | 2026-12-31 | Performed as part of closure |
 
 ## 8. Risks and recovery
 
