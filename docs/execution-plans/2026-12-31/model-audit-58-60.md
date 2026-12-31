@@ -1,6 +1,6 @@
 # Model Audit Remediation — AUD-2026-12-30-58 and -60
 
-- Status: In Progress
+- Status: In Review
 - Date: 2026-12-31 (UTC)
 - Issue: none (audit remediation work item; no issue number invented)
 - Claim type: Behaviour Claim
