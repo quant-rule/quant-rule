@@ -6,12 +6,15 @@
 
 ## 1. Current surface
 
-The working product keeps one current model: `model:price-core@2027-01-04`. Its
-registry is version `2027-01-03.1` and the contract is
-[`docs/model/2027-01-04/price-core.md`](../model/2027-01-04/price-core.md).
-Version `2027-01-03.1` fixes `signal.cmf_cross` direction to follow the CMF cross
-and keys measured-move target state and once-per-target hit emission by numeric
-target price (88 indicators, 187 active events, 464 claims, 166 parameters);
+The working product keeps one current model: `model:price-core@2027-01-05`. Its
+registry is version `2027-01-04.1` and the contract is
+[`docs/model/2027-01-05/price-core.md`](../model/2027-01-05/price-core.md).
+Version `2027-01-04.1` requires `level.profile_va_reentry` close inside
+`[VAL, VAH]` and publishes Ichimoku/Bollinger crossed boundary/band primary with
+close reference (88 indicators, 187 active events, 464 claims, 166 parameters);
+`model:price-core@2027-01-04` / registry `2027-01-03.1` fixed
+`signal.cmf_cross` direction to follow the CMF cross and keyed measured-move
+target state and once-per-target hit emission by numeric target price;
 `model:price-core@2027-01-03` / registry `2027-01-02.1` made
 `level.vwap_cross` strict on equality and published neutral direction `0` for
 zero transitions of `signal.vwap_slope`, `signal.obv_slope`, and
@@ -59,7 +62,8 @@ The current surface is:
 | `crates/quantrule-app/**` | Shared application use cases |
 | `crates/quantrule-*/**` | Contracts, runtime, services, governance, shell |
 | `docs/registry/**` | Registry, validation, verification, this boundary |
-| `docs/model/2027-01-04/**` | Current model contracts |
+| `docs/model/2027-01-05/**` | Current model contracts |
+| `docs/model/2027-01-04/**` | Historical 2027-01-04 model contract |
 | `docs/model/2027-01-03/**` | Historical 2027-01-03 model contract |
 | `docs/model/2027-01-02/**` | Historical 2027-01-02 model contract |
 | `docs/model/2027-01-01/**` | Historical 2027-01-01 model contract |

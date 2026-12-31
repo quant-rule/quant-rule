@@ -64,7 +64,7 @@ canonical digest sha256:<64 lowercase hex characters>
 ```
 
 The current reference digest is **pending** for the current model edition
-(`model:price-core@2027-01-04`, registry `2027-01-03.1`). The last recorded
+(`model:price-core@2027-01-05`, registry `2027-01-04.1`). The last recorded
 reference digest, from the 2026-12-24/2026-12-25 edition on the isolated
 single-host audit stack (image digest
 `sha256:c67c9a05b74717c8c12e803429f19d2fd128ddd6dc3b7e1ae0c9ddf127b5c1aa`), is

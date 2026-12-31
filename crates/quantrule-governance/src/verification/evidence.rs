@@ -72,6 +72,15 @@ pub(super) fn profile_fibonacci_event_formula(ident: &str) -> Option<&'static [&
         "signal.measured_move_target_hit" | "level.measured_move_target_test" => Some(&[
             "events::extended::tests::audit::measured_move_target_identity_is_the_numeric_target_price",
         ]),
+        "level.profile_va_reentry" => Some(&[
+            "events::extended::tests::audit::profile_va_reentry_requires_close_inside_the_value_area",
+        ]),
+        "signal.ichimoku_cloud_break" => Some(&[
+            "events::extended::tests::audit::ichimoku_cloud_break_publishes_boundary_as_primary_and_close_as_reference",
+        ]),
+        "signal.bollinger_breakout" => Some(&[
+            "events::extended::tests::audit::bollinger_breakout_publishes_band_as_primary_and_close_as_reference",
+        ]),
         _ => None,
     }
 }

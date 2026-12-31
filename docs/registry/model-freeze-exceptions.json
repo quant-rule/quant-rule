@@ -1,7 +1,7 @@
 {
   "schema": "quantrule.model-freeze-exceptions/v1",
-  "approved_on": "2026-12-30",
-  "decision": "docs/governance/2026-12-30/fresh-whole-project-audit-model-freeze-approval.md",
+  "approved_on": "2026-12-31",
+  "decision": "docs/governance/2026-12-31/model-audit-58-60-freeze-approval.md",
   "model_editions": [
     {
       "model_id": "model:price-core@2026-12-29",
@@ -37,6 +37,11 @@
       "model_id": "model:price-core@2027-01-04",
       "approved_on": "2026-12-30",
       "reason": "Human-approved future-dated edition for CMF cross-direction and numeric-target measured-move identity corrections (AUD-2026-12-30-86/-87); historical editions retained unchanged."
+    },
+    {
+      "model_id": "model:price-core@2027-01-05",
+      "approved_on": "2026-12-31",
+      "reason": "Human-approved future-dated edition for value-area re-entry interval membership and Ichimoku/Bollinger primary/reference corrections (AUD-2026-12-30-58/-60); historical editions retained unchanged."
     }
   ],
   "registry_versions": [
@@ -69,6 +74,11 @@
       "version": "2027-01-03.1",
       "approved_on": "2026-12-30",
       "reason": "Human-approved future-dated registry revision for the 2027-01-04 edition (AUD-2026-12-30-86/-87)."
+    },
+    {
+      "version": "2027-01-04.1",
+      "approved_on": "2026-12-31",
+      "reason": "Human-approved future-dated registry revision for the 2027-01-05 edition (AUD-2026-12-30-58/-60)."
     }
   ]
 }

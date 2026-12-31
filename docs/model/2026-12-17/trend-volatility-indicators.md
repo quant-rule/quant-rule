@@ -2,7 +2,7 @@
 
 - Date: 2026-12-17 (UTC)
 - Status: Current
-- Registry: `2027-01-03.1` (entries introduced in the 2026-12-17 registry revision)
+- Registry: `2027-01-04.1` (entries introduced in the 2026-12-17 registry revision)
 - Claim type: Behaviour Claim / model contract
 - Portfolio contracts: [`multi-model-contracts.md`](multi-model-contracts.md), [`model-portfolio.md`](../../architecture/model-portfolio.md)
 - ADR: [`bollinger-mad.md`](../../adr/2026-12-17/bollinger-mad.md)
@@ -62,7 +62,8 @@ Fixed constants are registered as non-configurable parameters.
 - Event `signal.ichimoku_cloud_break` (code 160, signal subtype 18, source 62):
   first close above `cloud_upper` after a close at or below `cloud_upper`
   (`+1`) or first close below `cloud_lower` after a close at or above
-  `cloud_lower` (`-1`); primary value is the crossed cloud boundary.
+  `cloud_lower` (`-1`); primary value is the crossed cloud boundary, reference
+  value is close.
 
 ## 4. `bollinger_bands` (MAD envelope)
 
@@ -78,7 +79,7 @@ Fixed constants are registered as non-configurable parameters.
 - Outputs: `bollinger_middle`, `bollinger_upper`, `bollinger_lower`,
   `bollinger_bandwidth`.
 - Availability: bar 19 onward; bandwidth additionally requires non-zero middle.
-- Event `signal.bollinger_breakout` (code 161, signal subtype 18, source 63):
+- Event `signal.bollinger_breakout` (code 159, signal subtype 18, source 63):
   close above `upper` after prior close at or below `upper` (`+1`) or close
   below `lower` after prior close at or above `lower` (`-1`); primary value is
   the crossed band, reference value is close.
@@ -106,5 +107,5 @@ Fixed constants are registered as non-configurable parameters.
 The legacy `readings.csv` header remains unchanged; domain-only header
 extensions publish the new measurements. The `model:price-core@...` legacy
 run path disables this additive wave gate so its published readings and events
-stay on the frozen price-core surface (2026-12-13; current edition `model:price-core@2027-01-04`); candidate domain model identities enable
+stay on the frozen price-core surface (2026-12-13; current edition `model:price-core@2027-01-05`); candidate domain model identities enable
 it.

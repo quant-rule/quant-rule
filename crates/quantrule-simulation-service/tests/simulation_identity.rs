@@ -161,8 +161,8 @@ async fn the_run_detail_names_the_bundle_identity() {
     assert_eq!(status, StatusCode::OK);
     let detail = json(&body);
     assert_eq!(detail["data_version"], "fixture-btcusdt-15m");
-    assert_eq!(detail["model_version"], "model:price-core@2027-01-04");
-    assert_eq!(detail["registry_version"], "2027-01-03.1");
+    assert_eq!(detail["model_version"], "model:price-core@2027-01-05");
+    assert_eq!(detail["registry_version"], "2027-01-04.1");
     assert_eq!(detail["partition"], "strategy_dev");
 }
 
