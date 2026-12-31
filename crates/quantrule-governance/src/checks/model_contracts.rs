@@ -113,11 +113,25 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     let registry_path = root.join("docs/registry/indicators.json");
     let validation_path = root.join("docs/registry/validation.json");
     let relationships_path = root.join("docs/registry/claim-relationships.json");
-    let (Ok(registry), Ok(validation), Ok(relationships)) = (
-        load(&registry_path, root, "indicators.json"),
-        load(&validation_path, root, "validation.json"),
-        load(&relationships_path, root, "claim-relationships.json"),
-    ) else {
+    let loaded =
+        |path: &Path, label: &str, diagnostics: &mut Vec<Diagnostic>| match load(path, root, label)
+        {
+            Ok(value) => Some(value),
+            Err(error) => {
+                diagnostics.push(error);
+                None
+            }
+        };
+    let registry = loaded(&registry_path, "indicators.json", &mut diagnostics);
+    let validation = loaded(&validation_path, "validation.json", &mut diagnostics);
+    let relationships = loaded(
+        &relationships_path,
+        "claim-relationships.json",
+        &mut diagnostics,
+    );
+    let (Some(registry), Some(validation), Some(relationships)) =
+        (registry, validation, relationships)
+    else {
         return diagnostics;
     };
     artifact_columns::check(root, &registry_path, &registry, &mut diagnostics);
@@ -130,8 +144,8 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         &mut diagnostics,
     );
     let contracts_path = root.join("docs/registry/contracts.json");
-    if let Ok(contracts) = load(&contracts_path, root, "contracts.json") {
-        check_contracts(
+    match load(&contracts_path, root, "contracts.json") {
+        Ok(contracts) => check_contracts(
             root,
             &contracts_path,
             &contracts,
@@ -139,13 +153,8 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             &validation,
             &relationships,
             &mut diagnostics,
-        );
-    } else {
-        diagnostics.push(finding(
-            &contracts_path,
-            root,
-            "cannot read docs/registry/contracts.json",
-        ));
+        ),
+        Err(error) => diagnostics.push(error),
     }
     super::research_contracts::check(root, &mut diagnostics);
     diagnostics
@@ -327,14 +336,12 @@ pub(super) fn load(path: &Path, root: &Path, label: &str) -> Result<Value, Diagn
 fn check_schemas(root: &Path, diagnostics: &mut Vec<Diagnostic>) {
     for (relative, expected_id) in SCHEMAS {
         let path = root.join(relative);
-        let Ok(schema) = load(&path, root, relative) else {
-            diagnostics.push(Diagnostic::path(
-                "model-contracts",
-                &path,
-                root,
-                format!("cannot read schema {relative}"),
-            ));
-            continue;
+        let schema = match load(&path, root, relative) {
+            Ok(schema) => schema,
+            Err(error) => {
+                diagnostics.push(error);
+                continue;
+            }
         };
         let Some(object) = schema.as_object() else {
             diagnostics.push(finding(&path, root, "schema must be an object"));
@@ -727,6 +734,91 @@ fn finding(path: &Path, root: &Path, message: impl Into<String>) -> Diagnostic {
 mod tests {
     use super::check;
     use std::path::PathBuf;
+
+    fn empty_registry_root(name: &str) -> PathBuf {
+        let root =
+            std::env::temp_dir().join(format!("qr-model-contracts-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("docs/registry")).expect("registry dir");
+        root
+    }
+
+    #[test]
+    fn missing_registry_inputs_are_all_reported() {
+        let root = empty_registry_root("missing");
+        let diagnostics = check(&root);
+        for needle in [
+            "indicators.json",
+            "validation.json",
+            "claim-relationships.json",
+        ] {
+            assert!(
+                diagnostics
+                    .iter()
+                    .any(|diagnostic| diagnostic.message.contains(needle)),
+                "missing {needle} diagnostic: {diagnostics:?}"
+            );
+        }
+        std::fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn malformed_registry_inputs_fail_closed() {
+        let root = empty_registry_root("malformed");
+        for name in [
+            "indicators.json",
+            "validation.json",
+            "claim-relationships.json",
+        ] {
+            std::fs::write(root.join("docs/registry").join(name), "{not json")
+                .expect("malformed fixture");
+        }
+        let diagnostics = check(&root);
+        for name in [
+            "indicators.json",
+            "validation.json",
+            "claim-relationships.json",
+        ] {
+            assert!(
+                diagnostics
+                    .iter()
+                    .any(|diagnostic| diagnostic.message.contains(name)
+                        && diagnostic.message.contains("not valid JSON")),
+                "malformed {name} diagnostic: {diagnostics:?}"
+            );
+        }
+        std::fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn malformed_contracts_fail_closed() {
+        let root = empty_registry_root("contracts-malformed");
+        std::fs::write(
+            root.join("docs/registry/indicators.json"),
+            r#"{"indicators":[],"events":[]}"#,
+        )
+        .expect("indicators");
+        std::fs::write(
+            root.join("docs/registry/validation.json"),
+            r#"{"claims":[]}"#,
+        )
+        .expect("validation");
+        std::fs::write(
+            root.join("docs/registry/claim-relationships.json"),
+            r#"{"schema":"quantrule.claim-relationships/v1","entries":[]}"#,
+        )
+        .expect("relationships");
+        std::fs::write(root.join("docs/registry/contracts.json"), "{not json").expect("contracts");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("contracts.json")
+                    && diagnostic.message.contains("not valid JSON")),
+            "malformed contracts diagnostic: {diagnostics:?}"
+        );
+        std::fs::remove_dir_all(&root).expect("cleanup");
+    }
 
     #[test]
     fn the_repository_contracts_and_relationships_pass() {

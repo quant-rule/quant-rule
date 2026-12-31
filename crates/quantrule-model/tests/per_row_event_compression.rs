@@ -65,6 +65,44 @@ struct Expected {
     reference: f64,
 }
 
+const ROW_CONTRACT_FIXTURE: &str = include_str!("row_signal_contracts_golden.csv");
+const ROW_CONTRACT_HEADER: &str = "event_id,event_code,event_type_code,event_subtype_code,source_code,direction_code,occurred_bar_index,available_bar_index,primary_value,reference_value";
+
+fn expected_row(code: u16) -> Expected {
+    let mut lines = ROW_CONTRACT_FIXTURE
+        .lines()
+        .filter(|line| !line.trim().is_empty() && !line.starts_with('#'));
+    assert_eq!(
+        lines.next(),
+        Some(ROW_CONTRACT_HEADER),
+        "the row-contract fixture header changed"
+    );
+    let mut found = None;
+    for line in lines {
+        let fields: Vec<&str> = line.split(',').collect();
+        assert_eq!(fields.len(), 10, "wrong column count in {line:?}");
+        let row_code: u16 = fields[1].parse().expect("the event code");
+        if row_code != code {
+            continue;
+        }
+        assert!(found.is_none(), "the fixture repeats event code {code}");
+        let event_type_code: u8 = fields[2].parse().expect("the event type");
+        let event_type = EventType::from_code(event_type_code)
+            .unwrap_or_else(|| panic!("unknown event type code {event_type_code}"));
+        found = Some(Expected {
+            event_type,
+            subtype: fields[3].parse().expect("the subtype"),
+            source: fields[4].parse().expect("the source"),
+            direction: fields[5].parse().expect("the direction"),
+            occurred: fields[6].parse().expect("the occurrence bar"),
+            available: fields[7].parse().expect("the availability bar"),
+            primary: fields[8].parse().expect("the primary value"),
+            reference: fields[9].parse().expect("the reference value"),
+        });
+    }
+    found.unwrap_or_else(|| panic!("the row-contract fixture has no row for event code {code}"))
+}
+
 fn assert_contract(
     label: &str,
     code: u16,
@@ -131,16 +169,7 @@ fn signal_compression_breakout_row_contract() {
         codes::SIGNAL_COMPRESSION_BREAKOUT,
         30,
         &[24, 25, 26],
-        Expected {
-            event_type: EventType::Signal,
-            subtype: 7,
-            source: 5,
-            direction: 1,
-            occurred: 25,
-            available: 25,
-            primary: 101.0,
-            reference: 100.5,
-        },
+        expected_row(codes::SIGNAL_COMPRESSION_BREAKOUT),
         |len| {
             let (candles, readings, context) = fixture(len, 1.5);
             CompressionBreakoutSeries::compute(
@@ -162,16 +191,7 @@ fn signal_breakout_retest_hold_row_contract() {
         codes::SIGNAL_BREAKOUT_RETEST_HOLD,
         30,
         &[27, 28],
-        Expected {
-            event_type: EventType::Signal,
-            subtype: 24,
-            source: 5,
-            direction: 1,
-            occurred: 26,
-            available: 26,
-            primary: 101.0,
-            reference: 100.5,
-        },
+        expected_row(codes::SIGNAL_BREAKOUT_RETEST_HOLD),
         |len| {
             let (mut candles, readings, context) = fixture(len, 1.5);
             if len > 26 {
@@ -197,16 +217,7 @@ fn signal_compression_range_row_contract() {
         codes::SIGNAL_COMPRESSION_RANGE,
         30,
         &[23, 24, 25],
-        Expected {
-            event_type: EventType::Signal,
-            subtype: 8,
-            source: 5,
-            direction: 0,
-            occurred: 24,
-            available: 24,
-            primary: 100.5,
-            reference: 99.5,
-        },
+        expected_row(codes::SIGNAL_COMPRESSION_RANGE),
         |len| {
             let (candles, _, context) = fixture(len, 0.5);
             CompressionRangeSeries::compute(
@@ -221,22 +232,29 @@ fn signal_compression_range_row_contract() {
 }
 
 #[test]
+fn row_contract_fixture_covers_seventeen_unique_events() {
+    let mut lines = ROW_CONTRACT_FIXTURE
+        .lines()
+        .filter(|line| !line.trim().is_empty() && !line.starts_with('#'));
+    assert_eq!(lines.next(), Some(ROW_CONTRACT_HEADER));
+    let mut codes = std::collections::BTreeSet::new();
+    for line in lines {
+        let fields: Vec<&str> = line.split(',').collect();
+        assert_eq!(fields.len(), 10, "wrong column count in {line:?}");
+        let code: u16 = fields[1].parse().expect("the event code");
+        assert!(codes.insert(code), "duplicate event code {code} in fixture");
+    }
+    assert_eq!(codes.len(), 17);
+}
+
+#[test]
 fn signal_compression_range_onset_row_contract() {
     assert_contract(
         "compression range onset",
         codes::SIGNAL_COMPRESSION_RANGE_ONSET,
         30,
         &[23, 24, 25],
-        Expected {
-            event_type: EventType::Signal,
-            subtype: 9,
-            source: 5,
-            direction: 0,
-            occurred: 24,
-            available: 24,
-            primary: 100.5,
-            reference: 99.5,
-        },
+        expected_row(codes::SIGNAL_COMPRESSION_RANGE_ONSET),
         |len| {
             let (candles, _, context) = fixture(len, 0.5);
             CompressionRangeOnsetSeries::compute(

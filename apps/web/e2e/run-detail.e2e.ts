@@ -758,6 +758,29 @@ test("renders the published trades and equity without downloading", async ({ pag
   await expect(page.locator('[data-field="points.1.date"]')).toHaveText("2023-11-15T22:13:20Z");
 });
 
+test("bounds the trades input at the contract max and disables a truncated CSV export", async ({
+  page,
+}) => {
+  await openDetail(page, "succeeded");
+  await page.route("**/api/v1/runs/*/trades*", async (route) => {
+    const url = new URL(route.request().url());
+    await route.fulfill({
+      json: {
+        ...trades(),
+        total: 1001,
+        limit: Number(url.searchParams.get("limit") ?? "100"),
+      },
+    });
+  });
+  await page.getByTestId("run-trades-open").click();
+  await expect(page.getByTestId("run-trades-limit")).toHaveAttribute("max", "1000");
+  await expect(page.getByTestId("run-trades-export")).toBeDisabled();
+  const warning = page.getByTestId("run-trades-export-limit");
+  await expect(warning).toContainText("1001");
+  await expect(warning).toContainText("1000");
+  await expect(page.getByTestId("run-trades-count")).toContainText("1000 of 1001");
+});
+
 
 test("compares the candidate with a baseline run", async ({ page }) => {
   await openDetail(page, "succeeded");

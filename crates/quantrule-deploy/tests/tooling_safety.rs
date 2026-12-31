@@ -425,12 +425,31 @@ out=""
 headers=""
 write_out=""
 auth=""
+printf '%s\n' "$*" >> "$QR_FAKE_CURL_ARGV_LOG"
 while [ "$#" -gt 0 ]; do
   case "$1" in
+    --config)
+      if [ "$2" = "-" ]; then
+        while IFS= read -r line; do
+          case "$line" in
+            *'Authorization: Bearer '*)
+              auth=${line#*Authorization: Bearer }
+              auth="Authorization: Bearer ${auth%\"}"
+              ;;
+          esac
+        done
+      fi
+      shift 2
+      ;;
     -o) out=$2; shift 2 ;;
     -D) headers=$2; shift 2 ;;
     -w) write_out=$2; shift 2 ;;
-    -H) auth=$2; shift 2 ;;
+    -H)
+      case "$2" in
+        "Authorization: Bearer "*) auth=$2 ;;
+      esac
+      shift 2
+      ;;
     http*) url=$1; shift ;;
     *) shift ;;
   esac
@@ -458,6 +477,7 @@ esac
 exit 1
 "#,
     );
+    let curl_args_log = directory.join("curl-argv.log");
     std::fs::write(
         secrets.join("compose.env"),
         "QR_POSTGRES_PASSWORD=remote-postgres-pass\nQR_RABBITMQ_PASSWORD=remote-rabbit-pass\nQR_OBJECT_STORE_PASSWORD=remote-object-pass\n",
@@ -472,6 +492,7 @@ exit 1
         .env("QR_BEARER_TOKEN", "0123456789abcdef0123456789abcdef")
         .env("QR_URL", "http://example.test")
         .env("PODMAN_LOG", &podman_log)
+        .env("QR_FAKE_CURL_ARGV_LOG", &curl_args_log)
         .output()
         .expect("run remote.sh");
     assert!(
@@ -483,6 +504,11 @@ exit 1
     let log = std::fs::read_to_string(&podman_log).expect("podman log");
     assert!(log.contains("inspect --format {{.Name}} cid1"), "{log}");
     assert!(log.contains("inspect --format {{range"), "{log}");
+    let curl_argv = std::fs::read_to_string(&curl_args_log).expect("curl argv log");
+    assert!(
+        !curl_argv.contains("0123456789abcdef0123456789abcdef"),
+        "remote.sh passed the bearer token in curl arguments:\n{curl_argv}"
+    );
     assert!(
         !docker_marker.exists(),
         "remote.sh fell back to docker instead of the selected runtime:\n{log}"

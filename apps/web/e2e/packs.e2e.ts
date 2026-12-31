@@ -110,6 +110,18 @@ test("a pack moves through validate, freeze, retire and downloads", async ({ pag
   await page.getByRole("button", { name: `Open pack ${PACK}` }).click();
   await expect(page.getByTestId("pack-detail")).toContainText("State");
   await expect(page.getByTestId("pack-detail")).toContainText("draft");
+  await expect
+    .poll(() => new URL(page.url()).hash)
+    .toBe(`#/packs/${encodeURIComponent(PACK)}`);
+
+  await page.getByTestId("pack-detail").getByRole("button", { name: "Close" }).click();
+  await expect(page.getByTestId("pack-detail")).toHaveCount(0);
+  await expect.poll(() => new URL(page.url()).hash).toBe("#/packs");
+
+  await page.getByRole("button", { name: `Open pack ${PACK}` }).click();
+  await expect(page.getByTestId("pack-detail")).toContainText("draft");
+  await page.reload();
+  await expect(page.getByTestId("pack-detail")).toContainText("draft");
 
   await page.getByTestId("pack-validate").click();
   await expect(page.getByTestId("pack-detail")).toContainText("validated");

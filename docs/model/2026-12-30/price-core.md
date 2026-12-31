@@ -324,3 +324,7 @@ cases are in [`volume-profile-fibonacci.md`](volume-profile-fibonacci.md).
   events.
 - All new claims remain `pending`; no edge or baseline is accepted. Prior
   editions and accepted historical baselines remain frozen history.
+
+## Correction addendum (2026-12-31)
+
+Line 40 and the change block at lines 299–313 above are incorrect (AUD-2026-12-30-114). `model:price-core@2026-12-30` froze the range-aware volume-profile and multi-leg Fibonacci Model Change under registry `2026-12-29.2` with claims `CLM-0451`..`CLM-0462`; the `2026-12-29.1`/`CLM-0450` block belongs to `model:price-core@2026-12-29`.

@@ -80,7 +80,7 @@
 | 70 | `confirmed_pivot_rejection` | 70 | — | 0/0/2 | ✅ | per_row_extended_indicators::confirmed_pivot_rejection_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 71 | `chart_pattern` | 71 | — | 0/0/1 | ✅ | per_row_extended_indicators::chart_pattern_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 72 | `equal_highs_lows` | 72 | — | 1/0/0 | ✅ | per_row_extended_indicators::equal_highs_lows_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
-| 73 | `measured_move_targets` | 73 | — | 1/0/1 | ✅ | per_row_extended_indicators::measured_move_targets_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 73 | `measured_move_targets` | 73 | — | 1/0/1 | ✅ | per_row_extended_indicators::measured_move_targets_row_contract, events::extended::tests::audit::measured_move_target_identity_is_the_numeric_target_price | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 74 | `run_length` | 74 | — | 0/0/0 | ✅ | per_row_extended_indicators::run_length_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 75 | `pullback_depth` | 75 | — | 0/0/0 | ✅ | per_row_extended_indicators::pullback_depth_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 76 | `bar_overlap_ratio` | 76 | — | 0/0/0 | ✅ | per_row_extended_indicators::bar_overlap_ratio_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |

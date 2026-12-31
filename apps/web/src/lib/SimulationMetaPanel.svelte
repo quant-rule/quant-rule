@@ -7,7 +7,7 @@
    * strategy input and no numeric value is recomputed here.
    */
   import { errorText } from "./api";
-  import { formatDecimal, formatTimestamp } from "./format";
+  import { formatDecimal, formatPercent, formatTimestamp } from "./format";
   import {
     ATR_BUCKETS,
     EMA_STACK_STATES,
@@ -71,12 +71,18 @@
       : formatDecimal(value);
   }
 
+  function fraction(value: number | null | undefined): string {
+    return value === null || value === undefined || !Number.isFinite(value)
+      ? "—"
+      : formatPercent(value);
+  }
+
   function cellText(cell: SimulationMetaCell): string {
     return `${cell.side} · ${codeLabel(EMA_STACK_STATES, cell.ema_stack)} · ${codeLabel(ATR_BUCKETS, cell.atr_bucket)} · n=${cell.n}`;
   }
 
   function statsText(stats: SimulationMetaStats): string {
-    return `n=${stats.n} mean_net=${number(stats.mean_net)} hit_rate=${number(stats.hit_rate)} positive_half_years=${number(stats.positive_half_years)}`;
+    return `n=${stats.n} mean_net=${fraction(stats.mean_net)} hit_rate=${fraction(stats.hit_rate)} positive_half_years=${number(stats.positive_half_years)}`;
   }
 
   function jump(row: SimulationMetaRow): void {
@@ -123,7 +129,7 @@
 
     <div class="notice" data-testid="meta-candidate">
       {#if result.candidate}
-        Candidate: {cellText(result.candidate)} · mean {number(result.candidate.mean_return)} · hit {number(result.candidate.hit_rate)}
+        Candidate: {cellText(result.candidate)} · mean {fraction(result.candidate.mean_return)} · hit {fraction(result.candidate.hit_rate)}
       {:else}
         Candidate: none (the cells are underpowered at {result.min_cell} marks).
       {/if}
@@ -169,7 +175,7 @@
                 <td class="mono">{formatTimestamp(row.marked_time_utc)}</td>
                 <td>{row.side}</td>
                 <td>{row.quality}</td>
-                <td class="mono">{number(row.return_50)}</td>
+                <td class="mono">{fraction(row.return_50)}</td>
                 <td class="mono">{number(row.mfe_50)}</td>
                 <td class="mono">{number(row.mae_50)}</td>
                 <td>{codeLabel(EMA_STACK_STATES, row.ema_stack)}</td>
@@ -203,8 +209,8 @@
               <tr>
                 <td>{cellText(cell)}</td>
                 <td class="mono">{cell.n}</td>
-                <td class="mono">{number(cell.mean_return)}</td>
-                <td class="mono">{number(cell.hit_rate)}</td>
+                <td class="mono">{fraction(cell.mean_return)}</td>
+                <td class="mono">{fraction(cell.hit_rate)}</td>
                 <td class="mono">{number(cell.mean_mfe)}</td>
                 <td class="mono">{number(cell.mean_mae)}</td>
               </tr>

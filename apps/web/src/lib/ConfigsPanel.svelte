@@ -193,7 +193,15 @@
     }
   });
 
-  const routeState = useRecordRoute("configs", (id) => open(id), () => (selected = null));
+  function clearDetailState(): void {
+    inspectGeneration += 1;
+    selected = null;
+    inspected = null;
+    inspectLoading = false;
+    inspectError = null;
+  }
+
+  const routeState = useRecordRoute("configs", (id) => open(id), clearDetailState);
 
   function open(configId: string): void {
     selected = findConfig(view.items, configId);
@@ -227,11 +235,8 @@
   }
 
   function closeDetail(): void {
-    inspectGeneration += 1;
-    selected = null;
-    inspected = null;
-    inspectLoading = false;
-    inspectError = null;
+    clearDetailState();
+    routeState.cleared();
   }
 
   function modelArtifact(): string | null {

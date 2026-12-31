@@ -117,10 +117,10 @@ non-succeeded, or mismatched is refused with `run.model_artifact_invalid`.
 | `run fetch` | One line per artifact, each hash matching the record |
 | `verify` | `run_id` and the canonical digest |
 
-The canonical set is `results.json` when present, plus every `*.csv` and
-`*.ndjson`; it excludes `provenance.json`, manifests, summaries, logs, and
-timestamps. One run is not reproducibility evidence. Two equivalent runs that
-print the same digest are; see the
+The canonical set is `results.json` when present, plus every `*.csv`, every
+`metrics.json`, and every `*.ndjson`; it excludes `provenance.json`, manifests,
+summaries, logs, and timestamps. One run is not reproducibility evidence. Two
+equivalent runs that print the same digest are; see the
 [end-to-end tutorial](end-to-end-verification.md).
 
 ## 7. Failure actions

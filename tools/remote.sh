@@ -109,6 +109,20 @@ done
 url=${QR_URL:-http://localhost:8080}
 url=${url%/}
 
+# Pass the bearer header through a curl config on stdin so the token never
+# appears in curl's process arguments.
+curl_bearer() {
+  local token="$1"; shift
+  local escaped
+  case "$token" in
+    *[[:space:]]*) die 'bearer token must not contain whitespace' ;;
+  esac
+  escaped=${token//\\/\\\\}
+  escaped=${escaped//\"/\\\"}
+  printf 'header = "Authorization: Bearer %s"\n' "$escaped" \
+    | curl --config - "$@"
+}
+
 token=${QR_BEARER_TOKEN:-}
 if [ -z "$token" ]; then
   token=$("$script_dir/token.sh") || die 'cannot generate a token'
@@ -122,8 +136,8 @@ fi
 case "$token" in
   *[[:space:]]*) die 'QR_BEARER_TOKEN must not contain whitespace' ;;
 esac
-printf '%s\n' "$token" > "$secrets_dir/bearer_token"
-chmod 600 "$secrets_dir/bearer_token"
+printf '%s\n' "$token" | qr_write_file_mode600 "$secrets_dir/bearer_token" \
+  || die "cannot write $secrets_dir/bearer_token safely"
 
 printf 'remote: starting the stack with the token enforced\n'
 # A run or stage submission records the image digest. Build and create the
@@ -189,13 +203,15 @@ grep -qi '^www-authenticate: Bearer' "$work/headers" ||
 grep -q 'auth.unauthorized' "$work/body" ||
   die 'the 401 response does not carry auth.unauthorized'
 
-status=$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -H "X-QuantRule-Client-Contract: $contract_hash" -H 'Authorization: Bearer wrong-token' "$url/profiles") ||
+status=$(curl_bearer wrong-token -sS --max-time 10 -o /dev/null -w '%{http_code}' \
+  -H "X-QuantRule-Client-Contract: $contract_hash" "$url/profiles") ||
   die "cannot reach $url/profiles with a wrong token"
 [ "$status" = 401 ] || die "a wrong token returned $status, expected 401"
 
 status=0
 for _ in $(seq 1 10); do
-  status=$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -H "X-QuantRule-Client-Contract: $contract_hash" -H "Authorization: Bearer $token" "$url/profiles") ||
+  status=$(curl_bearer "$token" -sS --max-time 10 -o /dev/null -w '%{http_code}' \
+    -H "X-QuantRule-Client-Contract: $contract_hash" "$url/profiles") ||
     die "cannot reach $url/profiles with the token"
   [ "$status" = 200 ] && break
   sleep 1

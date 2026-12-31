@@ -4,7 +4,7 @@
 - Updated: 2026-11-07 to make the runbook tier-agnostic
 - Status: Current; no active campaign
 - Contract: [`docs/governance/2026-11-04/research-mandate.md`](../governance/2026-11-04/research-mandate.md)
-- M2.x programme: [`docs/execution-plans/2026-11-05/410-m2-model-programme.md`](../execution-plans/2026-11-05/410-m2-model-programme.md)
+- Historical M2.x programme (purged identities; record only): [`docs/execution-plans/2026-11-05/410-m2-model-programme.md`](../execution-plans/2026-11-05/410-m2-model-programme.md)
 - Scope: concurrent research programs executed through the Improvement Workflow
 
 ## 1. Purpose
@@ -37,20 +37,24 @@ another cell's result or change its config after seeing a result.
 
 ## 3. Model programme modes
 
-The model programme modes are the worked example of the tier-specific rules in
-[`model-research.md`](model-research.md). A model program has two modes. The mode
-is declared in the cell and in the program report; it is not inferred from a
-result.
+The current model programme modes are defined in
+[`model-research.md`](model-research.md). A model program has two modes; the mode
+is declared in the cell and in the program report, not inferred from a result.
+The M2.x cell layout below is historical: the M2.x programme identities were
+purged on 2026-12-12 (see [`docs/registry/history.md`](../registry/history.md)),
+and the current registry has 88 indicators.
 
 | Mode | Cells | Partition | Evidence | Ranked | Validation |
 |---|---|---|---|---|---|
 | Exploratory model | Ten area cells, one per information area | `model_dev` only | Coverage and hypothesis generation | No | Never |
-| Confirmatory model | Five primary M2.x cells | `model_dev`, then one-shot `model_validation` | Corrected primary evidence | Yes | Only after human promotion |
+| Confirmatory model | Five primary M2.x cells (historical) | `model_dev`, then one-shot `model_validation` | Corrected primary evidence | Yes | Only after human promotion |
 
 ### 3.1 Exploratory model mode
 
 The exploratory mode exists so that every registry event is tried at least once
-without turning the search into an optimizer.
+without turning the search into an optimizer. The ten area cells and coverage
+checker below are historical M2.x material; current exploratory cells follow
+[`model-research.md`](model-research.md).
 
 - There is one cell per information area: volume-weighted price, volume by
   price, participation, volume-price flow, volatility structure, structure,
@@ -63,11 +67,10 @@ without turning the search into an optimizer.
   candidate.
 - The exploratory mode never opens `model_validation`, never changes a primary
   spec, and never feeds a strategy.
-- A coverage checker reads the ten specs and the registry and fails the program
-  if any registry event ID is absent from every exploratory prediction. Shared
-  event IDs are counted once. It also checks all 46 indicator IDs: an indicator
-  with no event (for example `calendar_bucket`) is exercised as a reading or a
-  condition in its area cell.
+- The historical M2.x coverage checker compared the ten area specs with the
+  then-current registry and was retired with the pre-reset research stack. The
+  current registry has 88 indicators; current coverage rules are in
+  [`model-research.md`](model-research.md).
 - Diagnostic events may appear in exploratory cells. A primary cell that will
   feed a strategy uses only `signal` and `context` events.
 - The human freezes the ten area specs and the five primary specs before the
@@ -80,11 +83,12 @@ without turning the search into an optimizer.
 
 ### 3.2 Confirmatory model mode
 
-The confirmatory mode is the only mode that can produce an accepted M2.x
-baseline.
+The confirmatory mode is the only mode that can produce an accepted model
+baseline. The M2.x confirmatory cells below are historical; current confirmatory
+cells follow [`model-research.md`](model-research.md).
 
-- The five primary cells are the only confirmatory cells. The correction is
-  Bonferroni over five.
+- In the historical M2.x layout, the five primary cells were the only
+  confirmatory cells and the correction was Bonferroni over five.
 - A spec is frozen by ID, configuration hash, and code commit before the first
   development run.
 - The human reviews every cell and promotes at most the declared primary cells.
@@ -92,9 +96,9 @@ baseline.
   recorded in the registry.
 - A validation cell that fails is not retried with a post-hoc variant.
 
-The event-to-area mapping and the exact cell specs are fixed in the M2.x charter
-before the first run. The charter is the only place where the finite cell list
-can change, and only before a run.
+The event-to-area mapping and exact cell specs were fixed in the historical M2.x
+charter before the first run. The charter is the only place where the finite
+cell list can change, and only before a run.
 
 ## 4. Program lifecycle
 
@@ -149,9 +153,6 @@ qr-governance research batch \
   --worktree-root /home/zantgo/Proyectos/quant-rule--<PROGRAM-ID> \
   --prepare-only
 
-# The Python coverage checker was retired with the historical research stack.
-# The frozen cell specs and the program record remain the audit trail.
-
 # Aggregate.
 qr-governance research report \
   --program config/research/<PROGRAM-ID>/program.json \
@@ -164,14 +165,16 @@ qr-governance research registry \
   --report data/research/<PROGRAM-ID>/program-results/program-results.json
 ```
 
-A pre-registered M2.x cell runs each instrument spec over the phase's yearly
-folds. The folds keep every run inside the 600,000 M1-candle input cap. The
-runner merges the yearly prediction and readings bundles into one continuous
-per-instrument bundle, then runs one pooled prediction evaluation. A cell with
-`"result_parser": "model_prediction"` reads those metrics into
-`cell-result.json`; the evaluator never opens validation.
+Historical M2.x note: a pre-registered M2.x cell ran each instrument spec over
+the phase's yearly folds. The folds kept every run inside the 600,000 M1-candle
+input cap. The runner merged the yearly prediction and readings bundles into one
+continuous per-instrument bundle, then ran one pooled prediction evaluation. A
+cell with `"result_parser": "model_prediction"` read those metrics into
+`cell-result.json`; the evaluator never opened validation. This layout is
+historical; current model programmes follow [`model-research.md`](model-research.md).
 
 ```bash
+# Historical M2.x cell runner.
 qr-governance improvement model-cell \
   --cell-dir config/research/<PROGRAM-ID>/cells/<CELL-ID> \
   --phase dev \

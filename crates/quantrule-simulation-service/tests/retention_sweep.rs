@@ -30,8 +30,8 @@ fn new_run(sim_id: &str) -> NewSimulation {
         seed: 0,
         criteria: "min_events=30".to_owned(),
         data_version: "fixture".to_owned(),
-        model_version: "model:price-core@2027-01-03".to_owned(),
-        registry_version: "2027-01-02.1".to_owned(),
+        model_version: "model:price-core@2027-01-04".to_owned(),
+        registry_version: "2027-01-03.1".to_owned(),
         partition: "strategy_dev".to_owned(),
         window_spec: WindowSpec {
             event_codes: vec![149],

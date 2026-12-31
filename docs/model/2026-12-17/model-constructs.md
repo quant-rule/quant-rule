@@ -22,12 +22,12 @@ market impact, order-book liquidity, or a fitted coefficient.
 - Existing `vwap` is a rolling 24-bar typical-price `(H+L+C)/3` volume-weighted
   average; its MAD bands use mean absolute deviation. No trade-level VWAP is
   claimed.
-- Current `volume_profile` (`model:price-core@2027-01-03`) uses a rolling 96-bar
+- Current `volume_profile` (`model:price-core@2027-01-04`) uses a rolling 96-bar
   window and 24 equal-width price bins over `[low_min, high_max]`; a candle's
   volume is spread uniformly across every bin its high-low range overlaps, and
   a zero-range candle puts its complete volume in its typical-price bin. The
   exact current allocation, scopes, node, naked-POC, and event rules are in
-  [`docs/model/2027-01-03/volume-profile-fibonacci.md`](../../model/2027-01-03/volume-profile-fibonacci.md).
+  [`docs/model/2027-01-04/volume-profile-fibonacci.md`](../../model/2027-01-04/volume-profile-fibonacci.md).
   The earlier typical-price-only allocation (a candle's entire volume assigned
   to the bin containing its typical price, with no spreading) is retained for
   historical editions and for the diagnostic `balance_price` reading; it is not

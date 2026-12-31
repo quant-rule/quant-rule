@@ -227,9 +227,29 @@ const BUILD_INPUTS: &[&str] = &[
     "docs/registry/claim-relationships.json",
 ];
 
+/// Paths under `docs/` that Rust tests read or include directly.
+const TEST_INPUTS: &[&str] = &[
+    "docs/registry/contracts.json",
+    "docs/model/2027-01-04/price-core.md",
+    "docs/config/2026-11-24/chaos-matrix.json",
+    "docs/config/2026-11-24/reference-topologies.md",
+    "docs/improvement/programmes.md",
+    "docs/governance/2026-12-28/balance-price-ten-premise-campaign.md",
+    "docs/adr/2026-12-02/1415-programme-view.md",
+];
+
+/// Directories under `docs/` whose files Rust tests read or check by path.
+const TEST_INPUT_DIRECTORIES: &[&str] = &["docs/releases/", "docs/reports/2026-12-16/"];
+
 fn class_path(path: &str) -> Mode {
     let path = path.trim();
-    if BUILD_INPUTS.contains(&path) {
+    if BUILD_INPUTS.contains(&path) || TEST_INPUTS.contains(&path) {
+        return Mode::Full;
+    }
+    if TEST_INPUT_DIRECTORIES
+        .iter()
+        .any(|directory| path.starts_with(directory))
+    {
         return Mode::Full;
     }
     if path.starts_with("docs/port-parity/") {
@@ -300,13 +320,35 @@ mod tests {
             "docs/registry/indicators.json",
             "docs/registry/validation.json",
             "docs/registry/claim-relationships.json",
+            "docs/registry/contracts.json",
         ] {
             assert_eq!(
                 mode(&[path]),
                 Mode::Full,
-                "the compiled registry input is an engine build input: {path}"
+                "the compiled or test-read registry input is an engine input: {path}"
             );
         }
+        for path in [
+            "docs/model/2027-01-04/price-core.md",
+            "docs/config/2026-11-24/chaos-matrix.json",
+            "docs/config/2026-11-24/reference-topologies.md",
+            "docs/improvement/programmes.md",
+            "docs/governance/2026-12-28/balance-price-ten-premise-campaign.md",
+            "docs/adr/2026-12-02/1415-programme-view.md",
+            "docs/releases/README.md",
+            "docs/releases/2026-12-23/v2.5.2.md",
+            "docs/reports/2026-12-16/validation-v2-source.json",
+            "docs/reports/2026-12-16/claim-id-map.json",
+            "docs/reports/2026-12-16/validation-v2-superseded.json",
+        ] {
+            assert_eq!(
+                mode(&[path]),
+                Mode::Full,
+                "the docs file is read by Rust tests: {path}"
+            );
+        }
+        assert_eq!(mode(&["docs/model/2026-11-06/price-core.md"]), Mode::Docs);
+        assert_eq!(mode(&["docs/config/2026-11-24/other.md"]), Mode::Docs);
         assert_eq!(
             mode(&["crates/quantrule-governance/src/gate.rs"]),
             Mode::Governance

@@ -483,6 +483,76 @@ fn a_conflicting_entry_is_rejected() {
 }
 
 #[test]
+fn an_agreeing_contrarian_pair_enters_the_effective_side() {
+    let config = EventCompositeConfig::new(
+        3,
+        0,
+        &[
+            Condition::Event {
+                timeframe_secs: 900,
+                event_type: 3,
+                subtype: 6,
+                source: 16,
+                event_code: None,
+                direction: -1,
+                contrarian: true,
+            },
+            Condition::Event {
+                timeframe_secs: 900,
+                event_type: 3,
+                subtype: 6,
+                source: 16,
+                event_code: None,
+                direction: 1,
+                contrarian: false,
+            },
+        ],
+        &[],
+    )
+    .expect("both contrarian conditions select the long side");
+    let strategy = EventCompositeStrategy::new(config, RiskPolicy::default(), true);
+    let mut input = input();
+    input.timeframes[0].events = vec![event(-1), event(1)];
+    let Decision::Enter(entry) = strategy.decide(&input, StrategyPosition::flat()) else {
+        panic!("the agreeing contrarian entry must fire");
+    };
+    assert_eq!(entry.side(), Side::Long);
+}
+
+#[test]
+fn a_conflicting_contrarian_pair_is_rejected() {
+    let result = EventCompositeConfig::new(
+        3,
+        0,
+        &[
+            Condition::Event {
+                timeframe_secs: 900,
+                event_type: 3,
+                subtype: 6,
+                source: 16,
+                event_code: None,
+                direction: 1,
+                contrarian: true,
+            },
+            Condition::Event {
+                timeframe_secs: 900,
+                event_type: 3,
+                subtype: 6,
+                source: 16,
+                event_code: None,
+                direction: 1,
+                contrarian: false,
+            },
+        ],
+        &[],
+    );
+    assert_eq!(
+        result,
+        Err(crate::strategy::StrategyConfigError::EventDirectionConflict)
+    );
+}
+
+#[test]
 fn an_exit_condition_closes_the_position() {
     let config = EventCompositeConfig::new(
         3,

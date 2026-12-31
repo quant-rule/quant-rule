@@ -49,7 +49,14 @@ Rules are evaluated in this order; the first match wins.
 | `docs/registry/indicators.json` | `full` | Compiled into the Rust and browser registries (`BUILD_INPUTS`) |
 | `docs/registry/validation.json` | `full` | Compiled into the Rust validation claim registry (`BUILD_INPUTS`) |
 | `docs/registry/claim-relationships.json` | `full` | Compiled into the Rust claim relationship registry (`BUILD_INPUTS`) |
-| `docs/**` | `docs` | Documentation |
+| `docs/registry/contracts.json` | `full` | Read by the Rust contract-record tests |
+| `docs/model/2027-01-04/price-core.md` | `full` | Included by a Rust model contract test |
+| `docs/config/2026-11-24/chaos-matrix.json`, `docs/config/2026-11-24/reference-topologies.md` | `full` | Read by Rust deploy tests |
+| `docs/improvement/programmes.md` | `full` | Read by the Rust programme contract test |
+| `docs/governance/2026-12-28/balance-price-ten-premise-campaign.md`, `docs/adr/2026-12-02/1415-programme-view.md` | `full` | Checked for existence by the Rust programme contract test |
+| `docs/releases/**` | `full` | Read or checked by Rust release-workflow tests |
+| `docs/reports/2026-12-16/**` | `full` | Read by Rust claim-migration tests |
+| `docs/**` | `docs` | Documentation not consumed by a Rust test or build |
 | Root `*.md` (`README.md`, `AGENTS.md`, `CHANGELOG.md`, …) | `docs` | Documentation |
 | `apps/web/**` | `web` | Browser client |
 | `crates/quantrule-governance/**` | `governance` | Governance crate |

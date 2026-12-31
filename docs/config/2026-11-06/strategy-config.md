@@ -111,7 +111,7 @@ disjunction of exit conditions. Each condition names a published timeframe.
 | `timeframe` | A timeframe published by the model bundle. |
 | `event_type` | `1` Level, `2` Divergence, or `3` Signal. |
 | `subtype` | The registered subtype. The engine accepts any registered subtype, not only `1..=7`. |
-| `source` | A registered source code in `docs/registry/indicators.json` (currently up to `93`). |
+| `source` | A registered source code in `docs/registry/indicators.json` (currently up to `94`; see `codes.sources`). |
 | `event_code` | Optional stable event code. When present it must match the type/subtype/source; when absent the triple must resolve to exactly one registered event. A triple shared by several events requires the code. |
 | `direction` | `-1`, `0`, or `+1`. Zero matches either direction and takes the matched event's side. |
 | `contrarian` | Optional boolean on an event condition, default `false`. When `true`, the entry side is the opposite of the matched event direction; the event identity and evidence are unchanged. |
@@ -127,7 +127,7 @@ The event-composite engine accepts any registered event identity whose role is
 `signal` or `context`. It rejects an identity that is not in the registry and
 any identity whose role is `diagnostic`. An entry needs at least one `signal`
 event; a `context` event filters an entry and never chooses a side. The source
-is a registered source code (currently up to `93`); the event type
+is a registered source code (currently up to `94`; see `codes.sources`); the event type
 is `1..=3`. The engine is bounded by the registered identity and role, not by a
 subtype range: the earlier `1..=7` limit was removed in an earlier change, and extended events
 with a registered identity are part of the language.

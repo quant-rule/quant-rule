@@ -13,6 +13,14 @@
   import { loadEvents, stages, submit } from "./stages.svelte";
   import type { StageCoverage } from "./types";
 
+  let {
+    onOpenRecord,
+    onCloseRecord,
+  }: {
+    onOpenRecord?: (id: string) => void;
+    onCloseRecord?: () => void;
+  } = $props();
+
   const view = $derived(stages());
   const detail = $derived(view.detail as StageDetailRow | null);
   const submitSpec = requireCommand("stage.run.model");
@@ -111,6 +119,8 @@
   loadingMessage="Loading stages…"
   emptyMessage="No stage runs. Submit a model stage above."
   extrasRequireArtifact={false}
+  {onOpenRecord}
+  {onCloseRecord}
 >
   {#snippet submitForm(reload: () => Promise<void>)}
     <div data-testid="stage-submit">

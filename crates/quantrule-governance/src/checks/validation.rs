@@ -164,8 +164,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         .collect();
     let claims = flatten_v3_claims(raw_claims, &validation_path, root, &mut diagnostics);
     let event_codes = active_event_codes(&registry);
-    let event_references = rust_tests::event_code_references(root);
-    let functions = rust_tests::function_names(root);
+    let rust_tests = rust_tests::TestIndex::load(root);
     let mut claimed_indicators = BTreeSet::new();
     let mut claimed_events = BTreeSet::new();
     for (index, claim) in claims.iter().enumerate() {
@@ -260,8 +259,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             ));
         } else if let Some(tests) = tests {
             for test in tests.iter().filter_map(Value::as_str) {
-                let name = test.rsplit("::").next().unwrap_or(test);
-                if !functions.contains(name) {
+                if !rust_tests.contains(test) {
                     diagnostics.push(Diagnostic::path(
                         "validation",
                         &validation_path,
@@ -274,12 +272,10 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         if kind == "event"
             && let (Some(code), Some(tests)) = (event_codes.get(ident), tests)
         {
-            let reaches = tests.iter().filter_map(Value::as_str).any(|test| {
-                let name = test.rsplit("::").next().unwrap_or(test);
-                event_references
-                    .get(name)
-                    .is_some_and(|codes| codes.contains(code))
-            });
+            let reaches = tests
+                .iter()
+                .filter_map(Value::as_str)
+                .any(|test| rust_tests.event_codes(test).contains(code));
             if !reaches {
                 diagnostics.push(Diagnostic::path(
                     "validation",

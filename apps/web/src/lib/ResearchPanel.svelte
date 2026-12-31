@@ -108,6 +108,7 @@
   let eraseInput = $state<HTMLInputElement | null>(null);
   let seenRevision = $state(scopeRevision());
   let seenActive = $state(profiles().active);
+  let validationGeneration = 0;
 
   const criteria = $derived(criteriaFrom(criteriaMode, criteriaRows, criteriaJson));
   const preflightInput = $derived(buildInput(createValues));
@@ -215,6 +216,13 @@
       return;
     }
     const key = JSON.stringify(input);
+    const request = (validationGeneration += 1);
+    const requestedRevision = scopeRevision();
+    const requestedProfile = profiles().active;
+    const current = () =>
+      request === validationGeneration &&
+      scopeRevision() === requestedRevision &&
+      profiles().active === requestedProfile;
     validating = true;
     preflightError = null;
     formError = null;
@@ -223,16 +231,24 @@
         validateRun(input),
         inspectCoverage(input.data_version).catch(() => null),
       ]);
+      if (!current()) {
+        return;
+      }
       validation = report;
       validatedKey = key;
       coverage = context;
     } catch (error) {
+      if (!current()) {
+        return;
+      }
       validation = null;
       validatedKey = null;
       coverage = null;
       preflightError = errorText(error);
     } finally {
-      validating = false;
+      if (request === validationGeneration) {
+        validating = false;
+      }
     }
   }
 
@@ -292,6 +308,8 @@
   });
 
   function clearLocalForm(): void {
+    validationGeneration += 1;
+    validating = false;
     createValues = defaultCreateValues();
     criteriaRows = [emptyCriterion()];
     criteriaMode = "structured";

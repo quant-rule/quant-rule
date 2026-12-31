@@ -50,6 +50,19 @@ contract_hash="$(grep -oE 'sha256:[0-9a-f]{64}' \
 api_curl() {
   curl -H "X-QuantRule-Client-Contract: $contract_hash" "$@"
 }
+# Pass the bearer header through a curl config on stdin so the token never
+# appears in curl's process arguments.
+auth_curl() {
+  local token="$1"; shift
+  local escaped
+  case "$token" in
+    *$'\n'*|*$'\r'*) echo "seed: bearer token must not contain newlines" >&2; return 1 ;;
+  esac
+  escaped=${token//\\/\\\\}
+  escaped=${escaped//\"/\\\"}
+  printf 'header = "Authorization: Bearer %s"\n' "$escaped" \
+    | api_curl --config - "$@"
+}
 
 status=$(api_curl -fsS --max-time 10 "$api_url/auth/status") \
   || { echo "seed: the gateway is not reachable at $api_url" >&2; exit 1; }
@@ -95,8 +108,8 @@ existing_session() {
   token=$(jq -r '.token // empty' "$directory/session.json" 2>/dev/null)
   [ -n "$token" ] || return 1
   local code
-  code=$(api_curl -sS --max-time 5 -o $work/qr-seed-session -w '%{http_code}' \
-    -H "Authorization: Bearer $token" "$api_url/auth/session") || return 1
+  code=$(auth_curl "$token" -sS --max-time 5 -o "$work/qr-seed-session" -w '%{http_code}' \
+    "$api_url/auth/session") || return 1
   if [ "$code" = "200" ]; then
     printf '%s' "$token"
     return 0
@@ -153,8 +166,8 @@ login() {
 create_profile() {
   local token="$1" id="$2" name="$3"
   local code
-  code=$(api_curl -sS --max-time 10 -o $work/qr-seed-profile -w '%{http_code}' \
-    -H "Authorization: Bearer $token" -H 'content-type: application/json' \
+  code=$(auth_curl "$token" -sS --max-time 10 -o "$work/qr-seed-profile" -w '%{http_code}' \
+    -H 'content-type: application/json' \
     -d "$(jq -n --arg id "$id" --arg name "$name" '{profile_id:$id,name:$name}')" \
     "$api_url/profiles")
   case "$code" in
@@ -168,8 +181,8 @@ upload_dataset() {
   local csv="$root/config/examples/verify-mini/candles.csv"
   [ -f "$csv" ] || return 1
   local code
-  code=$(api_curl -sS --max-time 60 -o $work/qr-seed-dataset -w '%{http_code}' \
-    -H "Authorization: Bearer $token" -H "X-QuantRule-Profile: $profile" \
+  code=$(auth_curl "$token" -sS --max-time 60 -o "$work/qr-seed-dataset" -w '%{http_code}' \
+    -H "X-QuantRule-Profile: $profile" \
     -H "content-type: text/csv" --data-binary "@$csv" \
     "$api_url/catalog/datasets?name=$name")
   case "$code" in
@@ -193,7 +206,7 @@ create_profile "$agent_token" "agent-1-lab" "Agent 1 lab"
 
 alice_data=$(upload_dataset "$alice_token" "alice-research" "alice-candles.csv" || true)
 bob_data=$(upload_dataset "$bob_token" "bob-research" "bob-candles.csv" || true)
-carol_profile=$(api_curl -fsS -H "Authorization: Bearer $carol_token" "$api_url/auth/session" | jq -r '.default_profile')
+carol_profile=$(auth_curl "$carol_token" -fsS "$api_url/auth/session" | jq -r '.default_profile')
 carol_data=$(upload_dataset "$carol_token" "$carol_profile" "carol-candles.csv" || true)
 agent_profile="agent-1-lab"
 agent_data=$(upload_dataset "$agent_token" "$agent_profile" "agent-candles.csv" || true)
@@ -205,8 +218,8 @@ mkdir -p "$home/agent-1"
 
 create_agent_token() {
   local token
-  token=$(api_curl -fsS --max-time 10 \
-    -H "Authorization: Bearer $agent_token" -H 'content-type: application/json' \
+  token=$(auth_curl "$agent_token" -fsS --max-time 10 \
+    -H 'content-type: application/json' \
     -d '{"name":"seed-agent","expires_in_days":90}' \
     "$api_url/auth/tokens" | jq -r '.token')
   printf '%s\n' "$token" > "$home/agent-1/agent.token"
@@ -216,8 +229,8 @@ create_agent_token() {
 
 if [ -s "$home/agent-1/agent.token" ]; then
   agent_api_token=$(cat "$home/agent-1/agent.token")
-  agent_status=$(api_curl -sS --max-time 5 -o /dev/null -w '%{http_code}' \
-    -H "Authorization: Bearer $agent_api_token" "$api_url/auth/session") || agent_status=000
+  agent_status=$(auth_curl "$agent_api_token" -sS --max-time 5 -o /dev/null -w '%{http_code}' \
+    "$api_url/auth/session") || agent_status=000
   if [ "$agent_status" != "200" ]; then
     agent_api_token=$(create_agent_token)
   fi

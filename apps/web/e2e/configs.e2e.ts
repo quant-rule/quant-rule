@@ -194,11 +194,24 @@ test("a config row opens its catalog record", async ({ page }) => {
     JSON.stringify(DIGEST),
   );
   await expect(detail.getByText("Raw config record")).toBeVisible();
+  await expect.poll(() => new URL(page.url()).hash).toBe("#/configs/cfg_valid");
+
+  await page.reload();
+  await expect(page.getByTestId("config-detail")).toContainText("cfg_valid");
+
   await page.getByTestId("config-inspect-open").first().click();
   const sections = page.getByTestId("config-inspect");
   await expect(sections).toBeVisible();
   await expect(sections.locator('[data-field="sections.run"]')).toContainText("quantrule.run/v4");
   await expect(sections).toContainText("server filesystem paths are redacted");
+
+  await sections.getByRole("button", { name: "Close" }).click();
+  await expect(page.getByTestId("config-detail")).toHaveCount(0);
+  await expect(page.getByTestId("config-inspect")).toHaveCount(0);
+  await expect.poll(() => new URL(page.url()).hash).toBe("#/configs");
+  await page.reload();
+  await expect(page.getByTestId("config-detail")).toHaveCount(0);
+  await expect(page.getByTestId("config-inspect")).toHaveCount(0);
 });
 
 test("without a dataset every submit is disabled", async ({ page }) => {

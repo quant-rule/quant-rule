@@ -1,6 +1,6 @@
 import { ApiError, CONTRACT_MISMATCH } from "./api";
 import { CONTRACT_HASH } from "./generated/contract";
-import type { HealthReport, VersionInfo } from "./types";
+import type { AuthMode, HealthReport, VersionInfo } from "./types";
 
 export { CONTRACT_MISMATCH };
 
@@ -15,8 +15,10 @@ export type ConnectionState =
   | "mismatch"
   | "contract_mismatch"
   | "unreachable"
-  /** The gateway refused the call for want of a bearer token. */
-  | "unauthorized";
+  /** The token-mode gateway refused the call for want of a bearer token. */
+  | "unauthorized"
+  /** The accounts gateway has no valid sign-in session. */
+  | "signed_out";
 
 /** Whether a connection state blocks app content and data calls. */
 export function blocksData(state: ConnectionState): boolean {
@@ -40,6 +42,8 @@ export function mutationBlockReason(state: ConnectionState): string | null {
       return "The gateway is unreachable.";
     case "unauthorized":
       return "This gateway requires a bearer token.";
+    case "signed_out":
+      return "Sign in to this accounts gateway to make changes.";
     case "mismatch":
     case "contract_mismatch":
       return "The gateway contract does not match this client.";
@@ -67,6 +71,23 @@ export function classifyFailure(error: unknown): "unauthorized" | "unreachable" 
   return error instanceof ApiError && error.status === 401
     ? "unauthorized"
     : "unreachable";
+}
+
+/**
+ * The connection state for a failed authorization probe.
+ *
+ * A `401` in accounts mode is a signed-out session, not a rejected bearer
+ * token. Any non-401 failure is not an authorization verdict and stays with
+ * the screen that owns the route.
+ */
+export function authFailureState(
+  mode: AuthMode | null,
+  error: unknown,
+): "signed_out" | "unauthorized" | null {
+  if (classifyFailure(error) !== "unauthorized") {
+    return null;
+  }
+  return mode === "accounts" ? "signed_out" : "unauthorized";
 }
 
 /**

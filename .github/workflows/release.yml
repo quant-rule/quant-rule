@@ -135,9 +135,12 @@ jobs:
         run: |
           sha="${{ steps.commit.outputs.sha }}"
           run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow CI --commit "$sha" \
-            --json databaseId,conclusion --jq '.[] | select(.conclusion == "success") | .databaseId' | head -1)"
+            --event push --branch main \
+            --json databaseId,conclusion,event,headBranch \
+            --jq '.[] | select(.conclusion == "success" and .event == "push" and .headBranch == "main") | .databaseId' \
+            | head -1)"
           if [ -z "$run_id" ]; then
-            echo "::error::no successful CI run for $sha; the release binaries are not available" >&2
+            echo "::error::no successful push-to-main CI run for $sha; the release-binaries artifact is not available" >&2
             exit 1
           fi
           echo "run_id=$run_id" >> "$GITHUB_OUTPUT"

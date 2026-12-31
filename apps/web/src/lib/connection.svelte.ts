@@ -7,10 +7,10 @@ import {
   setToken,
 } from "./api";
 import {
+  authFailureState,
   blocksData,
   canMutate,
   classify,
-  classifyFailure,
   connectionUsable,
   mutationBlockReason,
   type ConnectionState,
@@ -18,7 +18,7 @@ import {
 } from "./connection";
 import { rememberToken, storedToken } from "./token";
 import { clearProfileScope, loadProfileScope } from "./profileScope.svelte";
-import type { HealthReport, VersionInfo } from "./types";
+import type { AuthMode, AuthStatus, HealthReport, VersionInfo } from "./types";
 
 export { EXPECTED_API };
 export type { ConnectionState };
@@ -48,6 +48,8 @@ export function connection(): Connection {
 
 /** A counter that makes a recovery scope load stale. */
 let scopeSync = 0;
+/** The last gateway mode observed by an authorization check. */
+let authorizationMode: AuthMode | null = null;
 
 function apply(next: Connection): void {
   current = next;
@@ -112,16 +114,27 @@ export async function forgetToken(): Promise<void> {
 }
 
 /**
- * Drop a bearer token the gateway rejected and enter `unauthorized`.
+ * Drop the authorization credential the gateway rejected.
  *
- * The 401 handler calls this for a request under an active token so a
- * rejected credential cannot remain in storage or leave the header connected.
+ * The 401 handler calls this for a request under an active token or account
+ * session so a rejected bearer token cannot remain in storage and a missing
+ * session cannot leave stale data on screen. Accounts mode enters `signed_out`;
+ * token mode enters `unauthorized`.
  */
 export function invalidateToken(): void {
   rememberToken(null);
   setToken(null);
   clearProfileScope();
   scopeSync += 1;
+  if (authorizationMode === "accounts") {
+    apply({
+      ...current,
+      state: "signed_out",
+      error: "Sign in to this accounts gateway.",
+      tokenStored: false,
+    });
+    return;
+  }
   apply({
     ...current,
     state: "unauthorized",
@@ -130,20 +143,35 @@ export function invalidateToken(): void {
   });
 }
 
-/**
- * Prove the bearer token is accepted by calling one gated route.
- *
- * A `401` is the answer the connection screen owns. Any other failure is not an
- * authorization verdict: `/version` and `/health` already describe whether the
- * gateway itself is reachable, so it is left to the screen that owns the route.
- */
-async function provesAuthorization(): Promise<void> {
+/** Read the public auth mode; an unavailable report leaves the old probe path. */
+async function loadAuthorizationMode(): Promise<AuthMode | null> {
   try {
-    await call<unknown>("/profiles");
+    const status = await call<AuthStatus>("/auth/status");
+    return status.mode;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Prove the active authorization mode.
+ *
+ * Token and open modes probe a gated route; accounts mode probes the session
+ * route so missing or expired cookies are reported as signed out rather than
+ * as a bearer-token failure. A non-401 failure is not an authorization verdict:
+ * `/version` and `/health` already describe whether the gateway is reachable,
+ * so it is left to the screen that owns the route.
+ */
+async function provesAuthorization(
+  mode: AuthMode | null,
+): Promise<{ state: "signed_out" | "unauthorized"; error: unknown } | null> {
+  const path = mode === "accounts" ? "/auth/session" : "/profiles";
+  try {
+    await call<unknown>(path);
+    return null;
   } catch (error) {
-    if (classifyFailure(error) === "unauthorized") {
-      throw error;
-    }
+    const state = authFailureState(mode, error);
+    return state === null ? null : { state, error };
   }
 }
 
@@ -152,8 +180,9 @@ async function provesAuthorization(): Promise<void> {
  *
  * A failed call is a state, not an exception: the screen shows `unreachable`
  * and no stale data. A different API version is `mismatch`, not `connected`.
- * A `401` is `unauthorized`: the connected identity is cleared, and the screen
- * asks for the token instead of showing a stale badge.
+ * A `401` is `unauthorized` in token mode and `signed_out` in accounts mode:
+ * the connected identity is cleared, and the screen asks for the matching
+ * credential instead of showing a stale badge.
  */
 export async function refresh(): Promise<void> {
   try {
@@ -182,9 +211,40 @@ export async function refresh(): Promise<void> {
       return;
     }
     setContractBlock(null);
-    // The gateway leaves /version and /health open even when a token is
-    // required, so only a gated route proves the bearer token was accepted.
-    await provesAuthorization();
+    // The gateway leaves /version, /health, and /auth/status open even when a
+    // credential is required, so only the mode's gated route proves access.
+    const mode = await loadAuthorizationMode();
+    authorizationMode = mode;
+    const failure = await provesAuthorization(mode);
+    if (failure !== null) {
+      rememberToken(null);
+      setToken(null);
+      clearProfileScope();
+      if (failure.state === "signed_out") {
+        await commit(
+          {
+            state: "signed_out",
+            version,
+            health,
+            error: `Sign in to this accounts gateway. ${errorText(failure.error)}`,
+            tokenStored: false,
+          },
+          false,
+        );
+        return;
+      }
+      await commit(
+        {
+          state: "unauthorized",
+          version: null,
+          health: null,
+          error: `This gateway requires a bearer token. ${errorText(failure.error)}`,
+          tokenStored: false,
+        },
+        false,
+      );
+      return;
+    }
     await commit(
       {
         state: verdict.state,
@@ -196,7 +256,25 @@ export async function refresh(): Promise<void> {
       true,
     );
   } catch (error) {
-    if (classifyFailure(error) === "unauthorized") {
+    const failureState = authFailureState(authorizationMode, error);
+    if (failureState === "signed_out") {
+      setContractBlock(null);
+      rememberToken(null);
+      setToken(null);
+      clearProfileScope();
+      await commit(
+        {
+          state: "signed_out",
+          version: null,
+          health: null,
+          error: `Sign in to this accounts gateway. ${errorText(error)}`,
+          tokenStored: false,
+        },
+        false,
+      );
+      return;
+    }
+    if (failureState === "unauthorized") {
       setContractBlock(null);
       rememberToken(null);
       setToken(null);

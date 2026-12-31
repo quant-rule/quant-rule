@@ -85,7 +85,18 @@
 
   const detailTestIds = { "quality.skipped": "dataset-skipped" };
 
-  const routeState = useRecordRoute("datasets", (id) => void open(id), closeDetail);
+  function clearDetailState(): void {
+    openGeneration += 1;
+    selected = null;
+    detailLoading = false;
+    detailError = null;
+  }
+
+  const routeState = useRecordRoute(
+    "datasets",
+    (id) => void open(id),
+    clearDetailState,
+  );
 
   let openGeneration = 0;
 
@@ -94,6 +105,9 @@
   });
 
   $effect(() => {
+    if (view.loading) {
+      return;
+    }
     if (selected && !view.items.some((item) => item.data_version === selected?.summary.data_version)) {
       selected = null;
     }
@@ -186,10 +200,8 @@
   }
 
   function closeDetail(): void {
-    openGeneration += 1;
-    selected = null;
-    detailLoading = false;
-    detailError = null;
+    clearDetailState();
+    routeState.cleared();
   }
 
   async function submitUpload(payload: FormPayload): Promise<void> {

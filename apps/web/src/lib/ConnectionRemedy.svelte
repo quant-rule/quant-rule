@@ -3,9 +3,9 @@
    * The next action for one connection state.
    *
    * A state word alone tells the reader that something is wrong but not what
-   * to check. Every one of the seven connection states names its remedy here,
-   * including the healthy state, so the screen never leaves the reader to
-   * guess whether a refresh is enough.
+   * to check. Every connection state names its remedy here, including the
+   * healthy state, so the screen never leaves the reader to guess whether a
+   * refresh is enough.
    */
   import type { ConnectionState } from "./connection";
   import { jsonValue } from "./recordView";
@@ -28,8 +28,9 @@
       "The gateway reports a different generated client contract. Rebuild this client from the gateway's commit, or deploy the matching gateway image.",
     unreachable:
       "Check that the gateway process is running and that the network path and reverse proxy reach it. The reconnect banner reports when the retry budget is spent.",
-    unauthorized:
-      "Enter a bearer token on the Connection screen, or open the Account screen and sign in when the gateway is in accounts mode.",
+    unauthorized: "Enter a bearer token on the Connection screen.",
+    signed_out:
+      "Sign in with your email on the sign-in screen, then return to Connection.",
   };
 
   const remedy = $derived(REMEDIES[state]);

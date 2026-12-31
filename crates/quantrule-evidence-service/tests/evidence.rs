@@ -355,7 +355,8 @@ impl Fixture {
 
     /// Publish a manifest for these references.
     async fn manifest(&self, artifacts: &[ArtifactRef]) -> RunManifest {
-        let manifest = RunManifest::from_artifacts(&self.run_id, artifacts);
+        let manifest =
+            RunManifest::from_artifacts(&self.run_id, artifacts).expect("manifest artifacts");
         self.objects
             .put(
                 &RunManifest::key(&self.run_id),

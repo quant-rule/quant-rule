@@ -56,6 +56,8 @@
     deleteFrame = null,
     fetchFrame = null,
     detailExtras,
+    onOpenRecord,
+    onCloseRecord,
   }: {
     kind: StageKind;
     testIdPrefix: StagePanelPrefix;
@@ -77,6 +79,8 @@
     deleteFrame?: Snippet<[Snippet]> | null;
     fetchFrame?: Snippet<[Snippet]> | null;
     detailExtras: Snippet<[StageDetailRow]>;
+    onOpenRecord?: (id: string) => void;
+    onCloseRecord?: () => void;
   } = $props();
 
   const testIds = $derived(STAGE_PANEL_TEST_IDS[testIdPrefix]);
@@ -128,6 +132,22 @@
     confirming = null;
   }
 
+  function openRecord(id: string): void {
+    if (onOpenRecord !== undefined) {
+      onOpenRecord(id);
+    } else {
+      void select(id);
+    }
+  }
+
+  function closeRecord(): void {
+    if (onCloseRecord !== undefined) {
+      onCloseRecord();
+    } else {
+      clearSelection();
+    }
+  }
+
   async function destroy(): Promise<void> {
     if (detail === null || busy) {
       return;
@@ -136,6 +156,9 @@
     await remove(detail.stage_run_id);
     busy = false;
     confirming = null;
+    if (stages().selected === null) {
+      closeRecord();
+    }
   }
 
   async function read(artifact: ArtifactRef): Promise<void> {
@@ -239,7 +262,7 @@
       <button
         class="link"
         aria-label={`Open ${item.stage_run_id}`}
-        onclick={() => void select(item.stage_run_id)}
+        onclick={() => openRecord(item.stage_run_id)}
       >
         Open
       </button>
@@ -249,7 +272,7 @@
 
 {#snippet detailBody()}
   <div class="row">
-    <button onclick={clearSelection} aria-label={backLabel}>Back</button>
+    <button onclick={closeRecord} aria-label={backLabel}>Back</button>
     <h3>{detailTitle}</h3>
     {#if detail}
       <span class="mono" title={detail.stage_run_id}>{stageShortId(detail.stage_run_id)}</span>

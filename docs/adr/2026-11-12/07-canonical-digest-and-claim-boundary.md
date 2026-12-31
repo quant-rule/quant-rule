@@ -62,6 +62,14 @@ The canonical set includes every `metrics.json` (basename match), alongside
 `results.json`, `*.csv`, and `*.ndjson`. This records audit finding
 `AUD-2026-11-17-22` and its fix (#890); the rest of the decision is unchanged.
 
+## Addendum (2026-12-31)
+
+The signal-path transcendental ban has one narrow exception: the fixed `log10`
+helper inside `choppiness_index` authorized by
+[`ADR-2026-12-17`](../2026-12-17/choppiness-log.md). It is a fixed rational
+approximation with no platform libm; any other transcendental use requires a new
+ADR. The rest of the decision is unchanged.
+
 ## Revisit trigger
 
 Revisit when a second architecture is in routine use, or when a run must be

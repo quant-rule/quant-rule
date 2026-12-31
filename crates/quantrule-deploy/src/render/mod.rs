@@ -264,6 +264,32 @@ struct ExistingManifest {
     files: Vec<String>,
 }
 
+/// Reject any symlink on `path` or one of its existing ancestors.
+pub(crate) fn ensure_no_symlink_components(path: &Path) -> Result<(), Error> {
+    let mut current = PathBuf::new();
+    for component in path.components() {
+        current.push(component.as_os_str());
+        match std::fs::symlink_metadata(&current) {
+            Ok(metadata) if metadata.file_type().is_symlink() => {
+                return Err(Error::rule(
+                    "deploy.render.path",
+                    "out",
+                    format!("{} must not be or traverse a symlink", current.display()),
+                ));
+            }
+            Ok(_) => {}
+            Err(source) if source.kind() == std::io::ErrorKind::NotFound => break,
+            Err(source) => {
+                return Err(Error::Write {
+                    path: current,
+                    source,
+                });
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Create the output directory and remove only files named by its manifest.
 fn prepare_output(out: &Path) -> Result<(), Error> {
     if out.as_os_str().is_empty() || out.parent().is_none() {
@@ -297,6 +323,7 @@ fn prepare_output(out: &Path) -> Result<(), Error> {
             });
         }
     }
+    ensure_no_symlink_components(out)?;
     create_dir(out)?;
     let manifest_path = out.join("render.json");
     match std::fs::symlink_metadata(&manifest_path) {
@@ -360,7 +387,9 @@ fn remove_manifest_path(out: &Path, relative: &str) -> Result<(), Error> {
             "contains an unsafe file path",
         ));
     }
-    remove_existing(&out.join(path))
+    let joined = out.join(path);
+    ensure_no_symlink_components(&joined)?;
+    remove_existing(&joined)
 }
 
 fn remove_existing(path: &Path) -> Result<(), Error> {
@@ -385,10 +414,12 @@ fn remove_existing(path: &Path) -> Result<(), Error> {
 
 /// Create one directory with owner-only permissions.
 pub(crate) fn create_dir(path: &Path) -> Result<(), Error> {
+    ensure_no_symlink_components(path)?;
     std::fs::create_dir_all(path).map_err(|source| Error::Write {
         path: path.to_path_buf(),
         source,
     })?;
+    ensure_no_symlink_components(path)?;
     set_mode(path, 0o700)
 }
 
@@ -408,31 +439,123 @@ pub(crate) fn write_script(path: &Path, contents: &str) -> Result<(), Error> {
 }
 
 fn write_file(path: &Path, contents: &[u8], mode: u32) -> Result<(), Error> {
-    if let Some(parent) = path.parent() {
-        create_dir_exists(parent)?;
+    let parent = path.parent().unwrap_or_else(|| Path::new(""));
+    create_dir_exists(parent)?;
+    ensure_no_symlink_components(path)?;
+    ensure_regular_file_or_absent(path)?;
+    let name = path
+        .file_name()
+        .and_then(std::ffi::OsStr::to_str)
+        .filter(|name| !name.is_empty())
+        .ok_or_else(|| {
+            Error::rule(
+                "deploy.render.path",
+                "out",
+                format!("{} must name a file", path.display()),
+            )
+        })?;
+    let directory = if parent.as_os_str().is_empty() {
+        Path::new(".")
+    } else {
+        parent
+    };
+    let mut temporary: Option<PathBuf> = None;
+    for attempt in 0..100u32 {
+        let candidate = directory.join(format!(".{name}.tmp-{}-{attempt}", std::process::id()));
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
+        match options.open(&candidate) {
+            Ok(mut file) => {
+                use std::io::Write as _;
+                let written = file.write_all(contents).and_then(|()| file.flush());
+                drop(file);
+                if let Err(source) = written {
+                    let _ = std::fs::remove_file(&candidate);
+                    return Err(Error::Write {
+                        path: candidate,
+                        source,
+                    });
+                }
+                temporary = Some(candidate);
+                break;
+            }
+            Err(source) if source.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(source) => {
+                return Err(Error::Write {
+                    path: candidate,
+                    source,
+                });
+            }
+        }
     }
-    let mut options = std::fs::OpenOptions::new();
-    options.write(true).create(true).truncate(true);
-    #[cfg(unix)]
+    let Some(part) = temporary else {
+        return Err(Error::rule(
+            "deploy.render.path",
+            "out",
+            format!("cannot allocate a temporary file beside {}", path.display()),
+        ));
+    };
+    if let Err(error) = set_mode(&part, mode) {
+        let _ = std::fs::remove_file(&part);
+        return Err(error);
+    }
+    if let Err(error) = ensure_no_symlink_components(path) {
+        let _ = std::fs::remove_file(&part);
+        return Err(error);
+    }
+    if let Err(error) = ensure_regular_file_or_absent(path) {
+        let _ = std::fs::remove_file(&part);
+        return Err(error);
+    }
+    #[cfg(windows)]
     {
-        use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600);
+        let _ = std::fs::remove_file(path);
     }
-    let mut file = options.open(path).map_err(|source| Error::Write {
-        path: path.to_path_buf(),
-        source,
-    })?;
-    use std::io::Write as _;
-    file.write_all(contents).map_err(|source| Error::Write {
-        path: path.to_path_buf(),
-        source,
-    })?;
-    set_mode(path, mode)
+    if let Err(source) = std::fs::rename(&part, path) {
+        let _ = std::fs::remove_file(&part);
+        return Err(Error::Write {
+            path: path.to_path_buf(),
+            source,
+        });
+    }
+    Ok(())
+}
+
+fn ensure_regular_file_or_absent(path: &Path) -> Result<(), Error> {
+    match std::fs::symlink_metadata(path) {
+        Ok(metadata) if metadata.file_type().is_symlink() => Err(Error::rule(
+            "deploy.render.path",
+            "out",
+            format!("{} must not be a symlink", path.display()),
+        )),
+        Ok(metadata) if !metadata.is_file() => Err(Error::rule(
+            "deploy.render.path",
+            "out",
+            format!("{} must be a regular file", path.display()),
+        )),
+        Ok(_) => Ok(()),
+        Err(source) if source.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(source) => Err(Error::Write {
+            path: path.to_path_buf(),
+            source,
+        }),
+    }
 }
 
 /// Create a directory without changing an existing parent's mode.
 fn create_dir_exists(path: &Path) -> Result<(), Error> {
-    match std::fs::metadata(path) {
+    ensure_no_symlink_components(path)?;
+    match std::fs::symlink_metadata(path) {
+        Ok(metadata) if metadata.file_type().is_symlink() => Err(Error::rule(
+            "deploy.render.path",
+            "out",
+            format!("{} must not be a symlink", path.display()),
+        )),
         Ok(metadata) if metadata.is_dir() => Ok(()),
         Ok(_) => Err(Error::rule(
             "deploy.render.path",
@@ -575,5 +698,58 @@ mod tests {
         );
         assert!(out.join("render.json").exists());
         std::fs::remove_dir_all(&out).expect("cleanup");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_symlinked_output_subdirectory_is_refused() {
+        let out = temp_dir();
+        let victim = temp_dir();
+        std::fs::write(victim.join("token"), "keep").expect("victim file");
+        std::os::unix::fs::symlink(&victim, out.join("secrets")).expect("symlink");
+
+        let error = create_dir(&out.join("secrets")).expect_err("symlink refused");
+        assert!(error.to_string().contains("symlink"), "{error}");
+        let error = write_private(&out.join("secrets/token"), b"new token")
+            .expect_err("write through a symlink refused");
+        assert!(error.to_string().contains("symlink"), "{error}");
+        assert_eq!(
+            std::fs::read_to_string(victim.join("token")).expect("victim unchanged"),
+            "keep"
+        );
+        let error = remove_manifest_path(&out, "secrets/token")
+            .expect_err("manifest cleanup through a symlink refused");
+        assert!(error.to_string().contains("symlink"), "{error}");
+        assert_eq!(
+            std::fs::read_to_string(victim.join("token")).expect("victim still present"),
+            "keep"
+        );
+        std::fs::remove_dir_all(&out).expect("cleanup out");
+        std::fs::remove_dir_all(&victim).expect("cleanup victim");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_nested_symlink_output_path_is_refused_and_a_symlink_target_is_not_followed() {
+        let out = temp_dir();
+        let victim = temp_dir();
+        std::os::unix::fs::symlink(&victim, out.join("nested")).expect("directory symlink");
+        let error = write_public(&out.join("nested/deeper/file.yaml"), b"value")
+            .expect_err("nested symlink refused");
+        assert!(error.to_string().contains("symlink"), "{error}");
+        assert!(!victim.join("deeper").exists());
+
+        let target = victim.join("target.yaml");
+        std::fs::write(&target, "original").expect("target");
+        std::os::unix::fs::symlink(&target, out.join("stack.yaml")).expect("file symlink");
+        let error = write_public(&out.join("stack.yaml"), b"replacement")
+            .expect_err("symlink target refused");
+        assert!(error.to_string().contains("symlink"), "{error}");
+        assert_eq!(
+            std::fs::read_to_string(&target).expect("target unchanged"),
+            "original"
+        );
+        std::fs::remove_dir_all(&out).expect("cleanup out");
+        std::fs::remove_dir_all(&victim).expect("cleanup victim");
     }
 }

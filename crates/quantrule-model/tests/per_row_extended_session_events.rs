@@ -749,51 +749,66 @@ fn level_band_test_row_contract() {
 
 #[test]
 fn level_equal_highs_lows_test_row_contract() {
-    assert_row(Family::Extended, 174);
+    assert_row(Family::Extended, codes::LEVEL_EQUAL_HIGHS_LOWS_TEST);
 }
 #[test]
 fn level_measured_move_target_test_row_contract() {
-    assert_row(Family::Extended, 176);
+    assert_row(Family::Extended, codes::LEVEL_MEASURED_MOVE_TARGET_TEST);
 }
 #[test]
 fn signal_anchored_vwap_reclaim_row_contract() {
-    assert_row(Family::Extended, 165);
+    assert_row(Family::Extended, codes::SIGNAL_ANCHORED_VWAP_RECLAIM);
 }
 #[test]
 fn signal_cci_threshold_row_contract() {
-    assert_row(Family::Extended, 163);
+    assert_row(Family::Extended, codes::SIGNAL_CCI_THRESHOLD);
 }
 #[test]
 fn signal_chart_pattern_breakout_row_contract() {
-    assert_row(Family::Extended, 173);
+    assert_row(Family::Extended, codes::SIGNAL_CHART_PATTERN_BREAKOUT);
 }
 #[test]
 fn signal_confirmed_pivot_rejection_high_row_contract() {
-    assert_row(Family::Extended, 171);
+    assert_row(
+        Family::Extended,
+        codes::SIGNAL_CONFIRMED_PIVOT_REJECTION_HIGH,
+    );
 }
 #[test]
 fn signal_confirmed_pivot_rejection_low_row_contract() {
-    assert_row(Family::Extended, 172);
+    assert_row(
+        Family::Extended,
+        codes::SIGNAL_CONFIRMED_PIVOT_REJECTION_LOW,
+    );
 }
 #[test]
 fn signal_high_activity_limited_progress_row_contract() {
-    assert_row(Family::Extended, 166);
+    assert_row(
+        Family::Extended,
+        codes::SIGNAL_HIGH_ACTIVITY_LIMITED_PROGRESS,
+    );
 }
 #[test]
 fn signal_high_activity_resolution_break_row_contract() {
-    assert_row(Family::Extended, 167);
+    assert_row(
+        Family::Extended,
+        codes::SIGNAL_HIGH_ACTIVITY_RESOLUTION_BREAK,
+    );
 }
 #[test]
 fn signal_high_activity_resolution_rejection_row_contract() {
-    assert_row(Family::Extended, 168);
+    assert_row(
+        Family::Extended,
+        codes::SIGNAL_HIGH_ACTIVITY_RESOLUTION_REJECTION,
+    );
 }
 #[test]
 fn signal_measured_move_target_hit_row_contract() {
-    assert_row(Family::Extended, 175);
+    assert_row(Family::Extended, codes::SIGNAL_MEASURED_MOVE_TARGET_HIT);
 }
 #[test]
 fn signal_opening_range_extension_row_contract() {
-    assert_row(Family::Session, 178);
+    assert_row(Family::Session, codes::SIGNAL_OPENING_RANGE_EXTENSION);
 }
 
 #[test]

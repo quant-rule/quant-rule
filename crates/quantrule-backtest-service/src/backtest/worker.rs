@@ -592,7 +592,19 @@ pub async fn process(
     if stopped(&lease, services, &run_id).await? {
         return Ok(ProcessOutcome::Skipped);
     }
-    let run_manifest = RunManifest::from_artifacts(&run_id, &artifacts);
+    let run_manifest = match RunManifest::from_artifacts(&run_id, &artifacts) {
+        Ok(manifest) => manifest,
+        Err(error) => {
+            return fail(
+                services,
+                &run_id,
+                term,
+                &error.to_string(),
+                StageName::Backtest,
+            )
+            .await;
+        }
+    };
     let manifest_bytes = run_manifest
         .to_bytes()
         .map_err(|error| WorkerError(error.to_string()))?;

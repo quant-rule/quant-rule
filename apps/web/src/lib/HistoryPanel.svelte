@@ -2,15 +2,16 @@
   import PanelGuide from "./PanelGuide.svelte";
   import { errorText } from "./api";
   import type { Section } from "./capabilities";
-  import { normalizedLimit } from "./commandFilters";
   import { connection } from "./connection.svelte";
   import { canMutate, connectionUsable } from "./connection";
-  import { VIEWS, commandById } from "./generated/contract";
+  import { VIEWS } from "./generated/contract";
   import HistoryTabs from "./HistoryTabs.svelte";
   import {
     HISTORY_KINDS,
+    HISTORY_LIST_LIMIT,
     archive,
     erase,
+    historyListLimit,
     list,
     previewAction,
     previewText,
@@ -136,10 +137,7 @@
     const requestedProfile = active;
     const requestedRevision = revision;
     const request = (generation += 1);
-    const requestedLimit =
-      limit === "" || limit === null
-        ? undefined
-        : normalizedLimit(commandById("history.list"), limit);
+    const requestedLimit = historyListLimit(limit);
     loading = true;
     error = null;
     try {
@@ -345,7 +343,7 @@
         type="number"
         min="1"
         max="200"
-        placeholder="all"
+        placeholder={`default ${HISTORY_LIST_LIMIT}`}
         onchange={() => void load()}
         aria-label="History limit"
         class="mono"

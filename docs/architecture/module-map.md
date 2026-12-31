@@ -62,7 +62,7 @@ cannot read a strategy, write a run, publish to the queue, or compute a model.
 |---|---|
 | `quantrule-gateway` | `src/server/routes.rs` for the route table, `src/server/proxy/` for one module per upstream, `src/server/probe.rs` for health; `src/signal_proxy.rs` for the rewritten create; `src/profile/` for `gateway.profiles`; `src/auth/` for accounts, sessions, mail, and ownership; `src/notify.rs` for result-email delivery; `src/static_files.rs` for the SPA |
 | `quantrule-data-service` | `src/routes/` for one module per resource, `src/ingest.rs`, `src/catalog.rs`, `src/packs/`, `src/artifacts/`, `src/postgres.rs` |
-| `quantrule-model-service` | `src/routes.rs`, `src/bundle.rs`, `src/state.rs` |
+| `quantrule-model-service` | `src/routes/`, `src/bundle.rs`, `src/state.rs` |
 | `quantrule-backtest-service` | `src/backtest/worker.rs`, `src/backtest/workspace.rs`, `src/backtest/retry.rs`, `src/stage/` |
 | `quantrule-evidence-service` | `src/state.rs`, `src/postgres.rs`, `src/migrations.rs`, `src/leader.rs`, `src/postgres_leader.rs`, `src/postgres_runs/`, `src/lineage.rs`, `src/outbox.rs`, `src/releases.rs`, `src/reconcile.rs`, `src/stage/` |
 | `quantrule-simulation-service` | `src/routes/`, `src/postgres.rs`, `src/bundle.rs` |

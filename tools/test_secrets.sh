@@ -163,4 +163,85 @@ fi
 [ "$(cat "$secret_target")" = "original-secret-target" ] \
   || fail "secrets.sh overwrote the target behind a secret symlink"
 
+# remote.sh must refuse symlink and non-regular bearer_token targets without
+# touching the target or reaching the container runtime.
+remote_bin="$work/remote-bin"
+mkdir -p "$remote_bin"
+cat > "$remote_bin/fake-compose" <<'FAKE'
+#!/bin/sh
+if [ "${1:-}" = version ]; then exit 0; fi
+exit 1
+FAKE
+cat > "$remote_bin/curl" <<'FAKE'
+#!/bin/sh
+exit 1
+FAKE
+chmod +x "$remote_bin/fake-compose" "$remote_bin/curl"
+
+make_stub_pki() {
+  local out="$1" path
+  for path in \
+    ca.crt ca/root.crt ca/root.key ca/intermediate.crt ca/intermediate.key \
+    postgres/server.crt postgres/server.key postgres/ca.crt \
+    etcd/server.crt etcd/server.key etcd/peer.crt etcd/peer.key \
+    etcd/client.crt etcd/client.key etcd/ca.crt \
+    rabbitmq/server.crt rabbitmq/server.key rabbitmq/ca.crt \
+    minio/public.crt minio/private.key minio/CAs/ca.crt; do
+    mkdir -p "$(dirname "$out/$path")"
+    : > "$out/$path"
+  done
+}
+
+prepare_remote_secrets() {
+  local directory="$1"
+  mkdir -p "$directory"
+  : > "$directory/.quantrule-secrets"
+  chmod 600 "$directory/.quantrule-secrets"
+  printf '%s\n' \
+    'QR_POSTGRES_PASSWORD=remote-postgres-pass' \
+    'QR_RABBITMQ_PASSWORD=remote-rabbit-pass' \
+    'QR_OBJECT_STORE_PASSWORD=remote-object-pass' > "$directory/compose.env"
+  chmod 600 "$directory/compose.env"
+}
+
+run_remote_with_fakes() {
+  local secrets_dir="$1" pki_dir="$2"
+  PATH="$remote_bin:$PATH" COMPOSE="$remote_bin/fake-compose" \
+    QR_SECRETS_DIR="$secrets_dir" QR_PKI_DIR="$pki_dir" \
+    QR_BEARER_TOKEN=0123456789abcdef0123456789abcdef \
+    QR_URL=http://127.0.0.1:1 \
+    bash "$root/tools/remote.sh"
+}
+
+remote_pki="$work/remote-pki"
+make_stub_pki "$remote_pki"
+
+remote_symlink_secrets="$work/remote-symlink-secrets"
+prepare_remote_secrets "$remote_symlink_secrets"
+remote_token_target="$work/remote-token-target"
+printf 'original-token-target\n' > "$remote_token_target"
+ln -s "$remote_token_target" "$remote_symlink_secrets/bearer_token"
+if run_remote_with_fakes "$remote_symlink_secrets" "$remote_pki" \
+  >"$work/out" 2>"$work/err"; then
+  fail "remote.sh followed a symlinked bearer_token target"
+fi
+[ "$(cat "$remote_token_target")" = "original-token-target" ] \
+  || fail "remote.sh overwrote the target behind a bearer_token symlink"
+[ -L "$remote_symlink_secrets/bearer_token" ] \
+  || fail "remote.sh replaced the bearer_token symlink"
+grep -q 'cannot write .*bearer_token safely' "$work/err" \
+  || fail "remote.sh did not report the unsafe bearer_token target"
+
+remote_dir_secrets="$work/remote-dir-secrets"
+prepare_remote_secrets "$remote_dir_secrets"
+mkdir -p "$remote_dir_secrets/bearer_token"
+if run_remote_with_fakes "$remote_dir_secrets" "$remote_pki" \
+  >"$work/out" 2>"$work/err"; then
+  fail "remote.sh wrote to a non-regular bearer_token target"
+fi
+[ -d "$remote_dir_secrets/bearer_token" ] \
+  || fail "remote.sh replaced a non-regular bearer_token target"
+grep -q 'cannot write .*bearer_token safely' "$work/err" \
+  || fail "remote.sh did not report the non-regular bearer_token target"
+
 printf 'secrets self-test ok\n'

@@ -17,7 +17,7 @@ manifest, tests, evidence, and baseline. A strategy selects one or more accepted
 domain-model identities and consumes only their accepted claims.
 
 `model:price-core@2026-12-25` and `MODEL-2026-12-25-01` remain frozen history.
-Current `model:price-core@2027-01-03` fixes strict VWAP crossing and neutral zero-transition directions under registry `2027-01-02.1`; `model:price-core@2027-01-02` added range-aware volume-profile scopes and multi-leg Fibonacci measurements; `model:price-core@2026-12-29` added the diagnostic `balance_price` derived readings, the diagnostic `level.balance_price_test` event, and claim `CLM-0450`; no baseline is accepted or migration added.
+Current `model:price-core@2027-01-04` fixes CMF cross direction and numeric-target measured-move identity under registry `2027-01-03.1`; `model:price-core@2027-01-03` fixed strict VWAP crossing and neutral zero-transition directions; `model:price-core@2027-01-02` makes session value-area acceptance one event per streak and clarifies Fibonacci reaction episode wording; `model:price-core@2026-12-30` added range-aware volume-profile scopes and multi-leg Fibonacci measurements; `model:price-core@2026-12-29` added the diagnostic `balance_price` derived readings, the diagnostic `level.balance_price_test` event, and claim `CLM-0450`; no baseline is accepted or migration added.
 
 ## 2. Model Portfolio Contract
 

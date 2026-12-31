@@ -3,6 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use crate::report::Diagnostic;
 
@@ -12,8 +13,9 @@ const EXCLUDED: [&str; 3] = [".git", "node_modules", "target"];
 #[must_use]
 pub fn check(root: &Path) -> Vec<Diagnostic> {
     let root = fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
+    let committed_data = committed_data_paths(&root);
     let mut files = Vec::new();
-    collect_markdown(&root, &root, &mut files);
+    collect_markdown(&root, &root, committed_data.as_ref(), &mut files);
     files.sort();
     let mut diagnostics = Vec::new();
     for path in files {
@@ -122,7 +124,12 @@ fn diagnose_target(
     }
 }
 
-fn collect_markdown(root: &Path, directory: &Path, found: &mut Vec<PathBuf>) {
+fn collect_markdown(
+    root: &Path,
+    directory: &Path,
+    committed_data: Option<&BTreeSet<PathBuf>>,
+    found: &mut Vec<PathBuf>,
+) {
     let Ok(entries) = fs::read_dir(directory) else {
         return;
     };
@@ -133,15 +140,50 @@ fn collect_markdown(root: &Path, directory: &Path, found: &mut Vec<PathBuf>) {
                 .file_name()
                 .and_then(|name| name.to_str())
                 .unwrap_or("");
-            // Skip only the root-level generated `data/` tree; a nested data
-            // directory is ordinary repository content and must be checked.
-            if !EXCLUDED.contains(&name) && !(name == "data" && path == root.join("data")) {
-                collect_markdown(root, &path, found);
+            if !EXCLUDED.contains(&name) {
+                collect_markdown(root, &path, committed_data, found);
             }
         } else if path.extension().is_some_and(|extension| extension == "md") {
+            let relative = path.strip_prefix(root).unwrap_or(&path);
+            // The root `data/` tree is a local workspace: only committed
+            // Markdown (the tracked README files) belongs to the repository
+            // link check, while local generated reports stay unchecked.
+            if let Some(committed) = committed_data
+                && relative.starts_with("data")
+                && !committed.contains(relative)
+            {
+                continue;
+            }
             found.push(path);
         }
     }
+}
+
+/// The tracked paths under the root `data/` workspace, when this is a Git
+/// checkout. A fixture root has no `.git` directory and returns `None`, so
+/// every fixture Markdown file is checked.
+fn committed_data_paths(root: &Path) -> Option<BTreeSet<PathBuf>> {
+    if !root.join(".git").exists() {
+        return None;
+    }
+    let output = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["ls-files", "-z", "--", "data"])
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let mut paths = BTreeSet::new();
+    for entry in output.stdout.split(|byte| *byte == 0) {
+        if entry.is_empty() {
+            continue;
+        }
+        let text = String::from_utf8_lossy(entry);
+        paths.insert(PathBuf::from(text.replace('\\', "/")));
+    }
+    Some(paths)
 }
 
 fn is_definition_line(line: &str) -> bool {
@@ -436,6 +478,59 @@ mod tests {
             ],
         );
         assert!(check(&root).is_empty(), "{:?}", check(&root));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn root_data_markdown_is_checked() {
+        let root = fixture(
+            "data",
+            &[
+                ("data/sources/README.md", "[missing](../missing.md)\n"),
+                ("data/README.md", "[sources](sources/README.md)\n"),
+            ],
+        );
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| { diagnostic.message.contains("broken link \"../missing.md\"") }),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn untracked_root_data_markdown_is_skipped_in_a_git_checkout() {
+        let root = fixture(
+            "data-git",
+            &[
+                ("data/sources/README.md", "[missing](../missing.md)\n"),
+                ("data/reports/generated.md", "[missing](../missing.md)\n"),
+            ],
+        );
+        let init = Command::new("git")
+            .args(["-C", root.to_str().expect("path"), "init", "-q"])
+            .status()
+            .expect("git init");
+        assert!(init.success());
+        let add = Command::new("git")
+            .args([
+                "-C",
+                root.to_str().expect("path"),
+                "add",
+                "data/sources/README.md",
+            ])
+            .status()
+            .expect("git add");
+        assert!(add.success());
+        let diagnostics = check(&root);
+        assert_eq!(
+            diagnostics.len(),
+            1,
+            "only the tracked data README should be checked: {diagnostics:?}"
+        );
+        assert!(diagnostics[0].message.contains("broken link"));
         fs::remove_dir_all(&root).expect("cleanup");
     }
 }

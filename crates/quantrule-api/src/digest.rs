@@ -149,13 +149,13 @@ impl Digest {
 
     /// The canonical digest over a set of `(path, sha256)` entries.
     ///
-    /// Entries are sorted by path; each contributes the path, a NUL separator,
-    /// the digest wire form, and a newline. The order of the input therefore
-    /// cannot change the result.
+    /// Entries are sorted by `(path, digest)`; each contributes the path, a NUL
+    /// separator, the digest wire form, and a newline. The order of the input
+    /// therefore cannot change the result, even if duplicate paths are present.
     #[must_use]
     pub fn canonical(entries: &[(String, Self)]) -> Self {
         let mut sorted = entries.to_vec();
-        sorted.sort_by(|left, right| left.0.cmp(&right.0));
+        sorted.sort_by(|left, right| left.0.cmp(&right.0).then_with(|| left.1.cmp(&right.1)));
         let mut bytes = Vec::new();
         for (path, digest) in sorted {
             bytes.extend_from_slice(path.as_bytes());
@@ -255,6 +255,16 @@ mod tests {
     fn the_canonical_digest_ignores_input_order() {
         let a = ("a.csv".to_owned(), Digest::sha256(b"a"));
         let b = ("b.ndjson".to_owned(), Digest::sha256(b"b"));
+        assert_eq!(
+            Digest::canonical(&[a.clone(), b.clone()]),
+            Digest::canonical(&[b, a])
+        );
+    }
+
+    #[test]
+    fn the_canonical_digest_ignores_input_order_with_duplicate_paths() {
+        let a = ("same.csv".to_owned(), Digest::sha256(b"a"));
+        let b = ("same.csv".to_owned(), Digest::sha256(b"b"));
         assert_eq!(
             Digest::canonical(&[a.clone(), b.clone()]),
             Digest::canonical(&[b, a])

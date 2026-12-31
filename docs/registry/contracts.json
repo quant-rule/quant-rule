@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.contract-records/v1",
-  "registry_version": "2027-01-02.1",
+  "registry_version": "2027-01-03.1",
   "validation_version": "quantrule.validation/v3",
   "indicators": [
     {

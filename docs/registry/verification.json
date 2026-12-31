@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.verification/v1",
-  "version": "2027-01-02.1",
+  "version": "2027-01-03.1",
   "indicators": [
     {
       "id": "ema",
@@ -5732,7 +5732,8 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "per_row_extended_indicators::measured_move_targets_row_contract"
+            "per_row_extended_indicators::measured_move_targets_row_contract",
+            "events::extended::tests::audit::measured_move_target_identity_is_the_numeric_target_price"
           ]
         },
         "causality": {
@@ -5790,7 +5791,8 @@
         "math": {
           "scope": "row",
           "tests": [
-            "per_row_extended_indicators::measured_move_targets_row_contract"
+            "per_row_extended_indicators::measured_move_targets_row_contract",
+            "events::extended::tests::audit::measured_move_target_identity_is_the_numeric_target_price"
           ]
         },
         "spec": {
@@ -11840,7 +11842,8 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "per_row_extended_session_events::signal_cmf_cross_row_contract"
+            "per_row_extended_session_events::signal_cmf_cross_row_contract",
+            "events::extended::tests::audit::cmf_cross_direction_follows_the_cross_not_the_candle_body"
           ]
         },
         "causality": {
@@ -20220,7 +20223,8 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "per_row_extended_session_events::signal_measured_move_target_hit_row_contract"
+            "per_row_extended_session_events::signal_measured_move_target_hit_row_contract",
+            "events::extended::tests::audit::measured_move_target_identity_is_the_numeric_target_price"
           ]
         },
         "causality": {
@@ -20297,7 +20301,8 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "per_row_extended_session_events::level_measured_move_target_test_row_contract"
+            "per_row_extended_session_events::level_measured_move_target_test_row_contract",
+            "events::extended::tests::audit::measured_move_target_identity_is_the_numeric_target_price"
           ]
         },
         "causality": {

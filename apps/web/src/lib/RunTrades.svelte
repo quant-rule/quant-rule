@@ -44,6 +44,7 @@
   const availableRows = $derived(
     filtering ? filtered.length : Math.min(report?.total ?? 0, MAX_ROWS),
   );
+  const exportTruncated = $derived(report !== null && report.total > MAX_ROWS);
   const pageCount = $derived(
     availableRows === 0 ? 0 : Math.ceil(availableRows / pageSizeValue),
   );
@@ -205,6 +206,10 @@
     if (report === null) {
       return;
     }
+    if (report.total > MAX_ROWS) {
+      exportError = `CSV export is disabled: this run publishes ${report.total} closed trades and the endpoint returns at most ${MAX_ROWS}.`;
+      return;
+    }
     exporting = true;
     exportError = null;
     try {
@@ -269,7 +274,7 @@
         bind:value={pageSize}
         type="number"
         min="1"
-        max="250"
+        max={MAX_PAGE_SIZE}
         step="1"
         class="mono page-size"
         data-testid="run-trades-limit"
@@ -277,7 +282,12 @@
         onchange={changePageSize}
       />
     </label>
-    <button type="button" onclick={() => void exportCsv()} disabled={!report?.available || sourceRows.length === 0 || exporting} data-testid="run-trades-export">
+    <button
+      type="button"
+      onclick={() => void exportCsv()}
+      disabled={!report?.available || sourceRows.length === 0 || exporting || exportTruncated}
+      data-testid="run-trades-export"
+    >
       {exporting ? "Exporting…" : "Export CSV"}
     </button>
   </div>
@@ -311,6 +321,14 @@
 
   {#if exportError}
     <div class="notice error" role="alert">{exportError}</div>
+  {/if}
+
+  {#if exportTruncated && report?.available}
+    <div class="notice warn" role="status" data-testid="run-trades-export-limit">
+      CSV export is disabled: this run publishes {report.total} closed trades and
+      the trades endpoint returns at most {MAX_ROWS}. Exporting would omit
+      {report.total - MAX_ROWS} trades.
+    </div>
   {/if}
 
   {#if error}
@@ -444,7 +462,7 @@
           Next
         </button>
         <span class="muted small" data-testid="run-trades-count">
-          {availableRows === 0 ? "No rows" : `${visibleRows.length} shown · ${availableRows} published`}
+          {availableRows === 0 ? "No rows" : `${visibleRows.length} shown · ${availableRows}${report.total > availableRows ? ` of ${report.total}` : ""} published`}
           {#if filtering}
             · filtered from {report.trades.length} loaded
           {/if}

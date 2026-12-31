@@ -3,8 +3,8 @@
 //! The tests share the helper surface in `row_tests` and drive the signal
 //! detector with explicit extended readings.
 
-use super::row_tests::{Expected, assert_contract, candle, event_config, series_at};
-use crate::events::{EventRecord, EventType, codes};
+use super::row_tests::{assert_contract, candle, event_config, expected_row, series_at};
+use crate::events::{EventRecord, codes};
 use crate::readings::{ExtendedConfig, ExtendedReadings, Readings};
 use quantrule_data::Candle;
 
@@ -58,16 +58,7 @@ fn signal_atr_compression_row_contract() {
         codes::SIGNAL_ATR_COMPRESSION,
         30,
         &[28, 29, 30],
-        Expected {
-            event_type: EventType::Signal,
-            subtype: 16,
-            source: 28,
-            direction: 0,
-            occurred: 29,
-            available: 29,
-            primary: 0.6,
-            reference: 0.7,
-        },
+        expected_row(codes::SIGNAL_ATR_COMPRESSION),
         |len| {
             signal_events(len, flat_series(len), |extended, len| {
                 extended.atr_ratio = series_at(len, &[(28, 0.8), (29, 0.6)]);
@@ -83,16 +74,7 @@ fn signal_atr_expansion_row_contract() {
         codes::SIGNAL_ATR_EXPANSION,
         30,
         &[28, 29, 30],
-        Expected {
-            event_type: EventType::Signal,
-            subtype: 16,
-            source: 28,
-            direction: 1,
-            occurred: 29,
-            available: 29,
-            primary: 1.4,
-            reference: 1.3,
-        },
+        expected_row(codes::SIGNAL_ATR_EXPANSION),
         |len| {
             signal_events(len, flat_series(len), |extended, len| {
                 extended.atr_ratio = series_at(len, &[(28, 1.2), (29, 1.4)]);
@@ -108,16 +90,7 @@ fn signal_atr_regime_row_contract() {
         codes::SIGNAL_ATR_REGIME,
         30,
         &[28, 29, 30],
-        Expected {
-            event_type: EventType::Signal,
-            subtype: 16,
-            source: 28,
-            direction: 1,
-            occurred: 29,
-            available: 29,
-            primary: 1.0,
-            reference: 0.0,
-        },
+        expected_row(codes::SIGNAL_ATR_REGIME),
         |len| {
             signal_events(len, flat_series(len), |extended, len| {
                 extended.vol_regime = series_at(len, &[(28, 0.0), (29, 1.0)]);
@@ -133,16 +106,7 @@ fn signal_candle_momentum_row_contract() {
         codes::SIGNAL_CANDLE_MOMENTUM,
         30,
         &[28, 29, 30],
-        Expected {
-            event_type: EventType::Signal,
-            subtype: 10,
-            source: 37,
-            direction: 1,
-            occurred: 29,
-            available: 29,
-            primary: 0.8,
-            reference: 0.9,
-        },
+        expected_row(codes::SIGNAL_CANDLE_MOMENTUM),
         |len| {
             signal_events(len, wide_series(len), |extended, len| {
                 extended.body_ratio = series_at(len, &[(29, 0.8)]);
@@ -159,16 +123,7 @@ fn signal_candle_rejection_row_contract() {
         codes::SIGNAL_CANDLE_REJECTION,
         30,
         &[28, 29, 30],
-        Expected {
-            event_type: EventType::Signal,
-            subtype: 10,
-            source: 37,
-            direction: -1,
-            occurred: 29,
-            available: 29,
-            primary: 0.7,
-            reference: 0.6,
-        },
+        expected_row(codes::SIGNAL_CANDLE_REJECTION),
         |len| {
             signal_events(len, rejection_series(len), |extended, len| {
                 extended.upper_wick_ratio = series_at(len, &[(29, 0.7)]);
@@ -185,16 +140,7 @@ fn signal_candle_marubozu_row_contract() {
         codes::SIGNAL_CANDLE_MARUBOZU,
         30,
         &[28, 29, 30],
-        Expected {
-            event_type: EventType::Signal,
-            subtype: 10,
-            source: 37,
-            direction: 1,
-            occurred: 29,
-            available: 29,
-            primary: 0.95,
-            reference: 0.9,
-        },
+        expected_row(codes::SIGNAL_CANDLE_MARUBOZU),
         |len| {
             signal_events(len, wide_series(len), |extended, len| {
                 extended.body_ratio = series_at(len, &[(29, 0.95)]);
@@ -217,16 +163,7 @@ fn signal_pattern_hammer_row_contract() {
         codes::SIGNAL_PATTERN_HAMMER,
         30,
         &[28, 29, 30],
-        Expected {
-            event_type: EventType::Signal,
-            subtype: 10,
-            source: 38,
-            direction: 1,
-            occurred: 29,
-            available: 29,
-            primary: 5.0,
-            reference: 0.0,
-        },
+        expected_row(codes::SIGNAL_PATTERN_HAMMER),
         |len| pattern_events(len, 5.0),
     );
 }
@@ -238,16 +175,7 @@ fn signal_pattern_star_row_contract() {
         codes::SIGNAL_PATTERN_STAR,
         30,
         &[28, 29, 30],
-        Expected {
-            event_type: EventType::Signal,
-            subtype: 10,
-            source: 38,
-            direction: 1,
-            occurred: 29,
-            available: 29,
-            primary: 6.0,
-            reference: 0.0,
-        },
+        expected_row(codes::SIGNAL_PATTERN_STAR),
         |len| pattern_events(len, 6.0),
     );
 }
@@ -259,16 +187,7 @@ fn signal_pattern_three_soldiers_row_contract() {
         codes::SIGNAL_PATTERN_THREE_SOLDIERS,
         30,
         &[28, 29, 30],
-        Expected {
-            event_type: EventType::Signal,
-            subtype: 10,
-            source: 38,
-            direction: 1,
-            occurred: 29,
-            available: 29,
-            primary: 7.0,
-            reference: 0.0,
-        },
+        expected_row(codes::SIGNAL_PATTERN_THREE_SOLDIERS),
         |len| pattern_events(len, 7.0),
     );
 }
@@ -280,16 +199,7 @@ fn signal_pattern_three_crows_row_contract() {
         codes::SIGNAL_PATTERN_THREE_CROWS,
         30,
         &[28, 29, 30],
-        Expected {
-            event_type: EventType::Signal,
-            subtype: 10,
-            source: 38,
-            direction: 1,
-            occurred: 29,
-            available: 29,
-            primary: 8.0,
-            reference: 0.0,
-        },
+        expected_row(codes::SIGNAL_PATTERN_THREE_CROWS),
         |len| pattern_events(len, 8.0),
     );
 }
@@ -301,16 +211,7 @@ fn signal_gap_continuation_row_contract() {
         codes::SIGNAL_GAP_CONTINUATION,
         30,
         &[28, 29, 30],
-        Expected {
-            event_type: EventType::Signal,
-            subtype: 20,
-            source: 39,
-            direction: 1,
-            occurred: 29,
-            available: 29,
-            primary: 0.6,
-            reference: 0.5,
-        },
+        expected_row(codes::SIGNAL_GAP_CONTINUATION),
         |len| {
             signal_events(len, gap_series(len, 102.5), |extended, len| {
                 extended.gap_atr = series_at(len, &[(29, 0.6)]);
@@ -326,16 +227,7 @@ fn signal_gap_fade_row_contract() {
         codes::SIGNAL_GAP_FADE,
         30,
         &[28, 29, 30],
-        Expected {
-            event_type: EventType::Signal,
-            subtype: 20,
-            source: 39,
-            direction: -1,
-            occurred: 29,
-            available: 29,
-            primary: 0.6,
-            reference: 0.5,
-        },
+        expected_row(codes::SIGNAL_GAP_FADE),
         |len| {
             signal_events(len, gap_series(len, 101.5), |extended, len| {
                 extended.gap_atr = series_at(len, &[(29, 0.6)]);
@@ -414,16 +306,7 @@ fn level_wick_test_row_contract() {
         codes::LEVEL_WICK_TEST,
         30,
         &[28, 29, 30],
-        Expected {
-            event_type: EventType::Level,
-            subtype: 1,
-            source: 37,
-            direction: 0,
-            occurred: 29,
-            available: 29,
-            primary: 0.7,
-            reference: 101.0,
-        },
+        expected_row(codes::LEVEL_WICK_TEST),
         wick_test_events,
     );
 }

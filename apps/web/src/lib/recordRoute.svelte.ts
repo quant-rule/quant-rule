@@ -13,8 +13,8 @@ import { navigate, recordId, route } from "./router.svelte";
 export interface RecordRoute {
   /** Open one record and write it to the URL. */
   visited: (id: string, query?: URLSearchParams) => void;
-  /** Return to the list, clearing the id from the URL. */
-  cleared: () => void;
+  /** Return to the list, clearing the id from the URL; a supplied query is kept. */
+  cleared: (query?: URLSearchParams) => void;
   /** The query the route carried when the panel mounted. */
   readonly query: URLSearchParams;
 }
@@ -55,9 +55,10 @@ export function useRecordRoute(
       open(id);
       navigate(section, id, query);
     },
-    cleared() {
-      seen = null;
-      navigate(section);
+    cleared(query?: URLSearchParams) {
+      // Keep `seen` until the hashchange drops recordId; clearing it first lets
+      // the route effect observe the old id and reopen the record being closed.
+      navigate(section, undefined, query);
     },
     query: initial,
   };

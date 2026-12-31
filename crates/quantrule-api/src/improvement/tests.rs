@@ -99,6 +99,30 @@ fn created_utc_matches_the_improvement_date() {
 }
 
 #[test]
+fn created_utc_requires_fixed_width_rfc3339_fields() {
+    for created in [
+        "2026-11-17T12x34y56Z",
+        "2026-11-17T0:00:00Z",
+        "2026-11-17T00:0:00Z",
+        "2026-11-17T00:00:0Z",
+        "2026-1-17T00:00:00Z",
+        "2026-11-7T00:00:00Z",
+        "2026-11-17T00:00:00.Z",
+        "2026-11-17T00:00:00+01:00",
+    ] {
+        let mut value = manifest();
+        value["created_utc"] = serde_json::json!(created);
+        assert!(
+            ImprovementManifest::parse(&value).is_err(),
+            "{created} must be refused"
+        );
+    }
+    assert!(is_rfc3339_utc("2026-11-17T00:00:00Z"));
+    assert!(is_rfc3339_utc("2026-11-17T00:00:00.000Z"));
+    assert!(is_rfc3339_utc("2026-11-17T00:00:00+00:00"));
+}
+
+#[test]
 fn a_strategy_manifest_needs_a_criteria_reference() {
     let mut value = manifest();
     value["improvement_id"] = serde_json::json!("STRATEGY-2026-11-17-01");

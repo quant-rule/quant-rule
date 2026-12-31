@@ -385,3 +385,91 @@ fn a_profile_poc_cross_is_strict_and_reports_the_crossing_direction() {
     assert_eq!(case(99.0, 100.0, 100.0, 100.0), None);
     assert_eq!(case(101.0, 100.0, 100.0, 100.0), None);
 }
+
+#[test]
+fn cmf_cross_direction_follows_the_cross_not_the_candle_body() {
+    let config = ExtendedEventConfig::from_secs(3600).expect("timeframe");
+    let cases = [
+        (
+            vec![Some(-0.1), Some(0.1)],
+            candle(1, 102.0, 103.0, 99.0, 100.0, 10.0),
+            1,
+            "cross-up on a red candle",
+        ),
+        (
+            vec![Some(0.1), Some(-0.1)],
+            candle(1, 100.0, 103.0, 99.0, 101.0, 10.0),
+            -1,
+            "cross-down on a green candle",
+        ),
+        (
+            vec![Some(-0.1), Some(0.1)],
+            candle(1, 100.0, 103.0, 99.0, 100.0, 10.0),
+            1,
+            "cross-up on a doji candle",
+        ),
+    ];
+    for (cmf, current, expected, label) in cases {
+        let candles = vec![candle(0, 100.0, 101.0, 99.0, 100.0, 10.0), current];
+        let mut extended = ExtendedReadings::empty(candles.len());
+        extended.cmf = ReadingSeries::new(cmf);
+        let mut events = Vec::new();
+        flow_events(&candles, &extended, &config, 1, &mut events);
+        let event = events
+            .iter()
+            .find(|event| event.event_code == codes::SIGNAL_CMF_CROSS)
+            .expect("the CMF cross event");
+        assert_eq!(event.direction_code, expected, "{label}: {event:?}");
+    }
+}
+
+#[test]
+fn measured_move_target_identity_is_the_numeric_target_price() {
+    let mut candles: Vec<Candle> = (0..61)
+        .map(|index| candle(index, 98.0, 100.0, 95.0, 98.0, 10.0))
+        .collect();
+    candles[5] = candle(5, 98.0, 100.0, 90.0, 98.0, 10.0);
+    candles[15] = candle(15, 98.0, 110.0, 95.0, 105.0, 10.0);
+    candles[21] = candle(21, 100.0, 132.0, 95.0, 100.0, 10.0);
+    candles[23] = candle(23, 98.0, 132.0, 95.0, 100.0, 10.0);
+    for (index, item) in candles.iter_mut().enumerate().take(45).skip(24) {
+        *item = candle(index as u64, 103.0, 104.0, 101.0, 103.0, 10.0);
+    }
+    candles[30] = candle(30, 103.0, 104.0, 100.0, 103.0, 10.0);
+    candles[45] = candle(45, 103.0, 115.0, 101.0, 113.0, 10.0);
+    for (index, item) in candles.iter_mut().enumerate().take(61).skip(46) {
+        *item = candle(index as u64, 103.0, 104.0, 101.0, 103.0, 10.0);
+    }
+    candles[55] = candle(55, 103.0, 132.0, 101.0, 103.0, 10.0);
+
+    let readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+    let extended = ExtendedReadings::compute(&candles, &readings, &ExtendedConfig::DEFAULT);
+    assert_eq!(extended.measured_move_target.get(20), Some(130.0));
+    assert_eq!(extended.measured_move_target.get(21), Some(130.0));
+    assert_eq!(extended.measured_move_target_state.get(21), Some(1.0));
+    assert_eq!(extended.measured_move_target.get(35), Some(90.0));
+    assert_eq!(extended.measured_move_target.get(50), Some(130.0));
+    assert_eq!(
+        extended.measured_move_target_state.get(50),
+        Some(1.0),
+        "the numeric target keeps its sticky hit state across pair changes"
+    );
+
+    let events = compute(&candles).events().to_vec();
+    let hits: Vec<_> = events
+        .iter()
+        .filter(|event| event.event_code == codes::SIGNAL_MEASURED_MOVE_TARGET_HIT)
+        .collect();
+    assert_eq!(hits.len(), 1, "one numeric target emits one hit: {hits:?}");
+    assert_eq!(hits[0].occurred_bar_index, 21);
+    let tests: Vec<_> = events
+        .iter()
+        .filter(|event| event.event_code == codes::LEVEL_MEASURED_MOVE_TARGET_TEST)
+        .collect();
+    assert_eq!(
+        tests.len(),
+        1,
+        "one numeric target emits one test: {tests:?}"
+    );
+    assert_eq!(tests[0].occurred_bar_index, 21);
+}

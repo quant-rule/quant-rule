@@ -125,6 +125,12 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         return diagnostics;
     };
     let Ok(registry) = serde_json::from_str::<Value>(&registry_text) else {
+        diagnostics.push(Diagnostic::path(
+            "client-docs",
+            &registry_path,
+            root,
+            "the registry is not valid JSON",
+        ));
         return diagnostics;
     };
     let Ok(readme) = fs::read_to_string(&readme_path) else {
@@ -319,6 +325,32 @@ mod tests {
             diagnostics
                 .iter()
                 .any(|d| d.message.contains("missing component"))
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_malformed_registry_fails_closed() {
+        let root = std::env::temp_dir().join(format!(
+            "qr-client-docs-malformed-registry-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/architecture")).expect("tree");
+        fs::create_dir_all(root.join("docs/registry")).expect("registry tree");
+        fs::write(
+            root.join("docs/architecture/client.md"),
+            "| Screen | Component | Shows | Empty state |\n|---|---|---|---|\n| Workspace | `WorkbenchPanel.svelte` | x | y |\n",
+        )
+        .expect("client");
+        fs::write(root.join("docs/registry/indicators.json"), "{not json")
+            .expect("malformed registry");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("registry is not valid JSON")),
+            "{diagnostics:?}"
         );
         fs::remove_dir_all(&root).expect("cleanup");
     }

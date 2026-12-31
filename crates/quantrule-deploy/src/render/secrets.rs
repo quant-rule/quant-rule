@@ -15,7 +15,9 @@ use crate::error::Error;
 use crate::validate::secrets::{read_public_file, scope};
 use crate::validate::v3::LoadedFiles;
 
-use super::{create_dir, safe_component, write_private, write_public};
+use super::{
+    create_dir, ensure_no_symlink_components, safe_component, write_private, write_public,
+};
 
 /// Write the secret and PKI material common to every target.
 pub fn render(
@@ -25,6 +27,7 @@ pub fn render(
     written: &mut Vec<PathBuf>,
 ) -> Result<(), Error> {
     let secrets_dir = out.join("secrets");
+    ensure_no_symlink_components(&secrets_dir)?;
     create_dir(&secrets_dir)?;
     let mut entries = Vec::with_capacity(files.secrets.len());
     for (name, value) in &files.secrets {
@@ -54,6 +57,7 @@ pub fn render(
     written.push(path);
 
     let pki_dir = out.join("pki");
+    ensure_no_symlink_components(&pki_dir)?;
     create_dir(&pki_dir)?;
     for (name, source, field) in [
         (

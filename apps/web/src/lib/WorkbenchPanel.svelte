@@ -13,15 +13,34 @@
   const TAB_IDS: readonly WorkbenchTab[] = ["data", "model", "strategy", "portfolio"];
   const initialTab = (route().query.get("tab") ?? "") as WorkbenchTab;
   let tab = $state<WorkbenchTab>(TAB_IDS.includes(initialTab) ? initialTab : "data");
+  let seenTabQuery = route().query.get("tab") ?? "";
   $effect(() => {
-    const fromUrl = (route().query.get("tab") ?? "") as WorkbenchTab;
-    const wanted = TAB_IDS.includes(fromUrl) ? fromUrl : "data";
+    const fromUrl = route().query.get("tab") ?? "";
+    if (fromUrl === seenTabQuery) {
+      return;
+    }
+    seenTabQuery = fromUrl;
+    // A record deep link without a tab follows the opened stage's kind, set by
+    // openStage; a bare section returns to the default Data tab.
+    if (fromUrl === "" && recordId() !== null) {
+      return;
+    }
+    const wanted = TAB_IDS.includes(fromUrl as WorkbenchTab)
+      ? (fromUrl as WorkbenchTab)
+      : "data";
     if (wanted !== tab) {
       tab = wanted;
     }
   });
   let stageId = $state("");
   let tablist = $state<HTMLDivElement | null>(null);
+
+  function tabQuery(next: WorkbenchTab): URLSearchParams {
+    const query = new URLSearchParams(route().query);
+    if (next === "data") query.delete("tab");
+    else query.set("tab", next);
+    return query;
+  }
 
   function moveTab(event: KeyboardEvent, index: number): void {
     const next = nextTabIndex(event.key, index, TAB_IDS.length);
@@ -34,16 +53,43 @@
     buttons?.[next]?.focus();
   }
 
-  async function openStage(explicit?: string): Promise<void> {
-    const id = explicit ?? (stageId.trim() === "" ? recordId() : stageId.trim());
-    if (id === null || id === "") return;
+  async function openStage(id: string): Promise<void> {
     await select(id);
     const kind = stages().detail?.kind;
-    tab = kind === "strategy" || kind === "portfolio" || kind === "model" ? kind : "model";
-    stageId = "";
+    const nextTab =
+      kind === "strategy" || kind === "portfolio" || kind === "model" ? kind : "model";
+    tab = nextTab;
+    // A deep link without a tab has no query to correct; an explicit stale tab
+    // is normalized once the published detail names its kind.
+    const routeTab = route().query.get("tab");
+    if (routeTab !== null && routeTab !== nextTab) {
+      navigate("workbench", id, tabQuery(nextTab));
+    }
   }
 
-  useRecordRoute("workbench", (id) => void openStage(id), clearSelection);
+  function openStageRecord(id: string): void {
+    routeState.visited(id, tabQuery(tab));
+  }
+
+  function closeStageRecord(): void {
+    clearSelection();
+    routeState.cleared(tabQuery(tab));
+  }
+
+  function submitStage(): void {
+    const id = stageId.trim();
+    if (id === "") {
+      return;
+    }
+    stageId = "";
+    openStageRecord(id);
+  }
+
+  const routeState = useRecordRoute(
+    "workbench",
+    (id) => void openStage(id),
+    clearSelection,
+  );
 
   function switchTab(next: WorkbenchTab): void {
     if (next === tab) {
@@ -51,10 +97,7 @@
     }
     clearSelection();
     tab = next;
-    const query = new URLSearchParams(route().query);
-    if (next === "data") query.delete("tab");
-    else query.set("tab", next);
-    navigate("workbench", undefined, query);
+    navigate("workbench", undefined, tabQuery(next));
   }
 </script>
 
@@ -131,7 +174,7 @@
     {/each}
   </nav>
 
-  <form class="row" onsubmit={(event) => { event.preventDefault(); void openStage(); }}>
+  <form class="row" onsubmit={(event) => { event.preventDefault(); submitStage(); }}>
     <input bind:value={stageId} placeholder="Open stage by id" aria-label="Open stage by id" spellcheck="false" class="mono" />
     <button type="submit" disabled={stageId.trim() === ""}>Open stage</button>
   </form>
@@ -140,11 +183,11 @@
     {#if tab === "data"}
       <DatasetsPanel />
     {:else if tab === "model"}
-      <ModelStagePanel />
+      <ModelStagePanel onOpenRecord={openStageRecord} onCloseRecord={closeStageRecord} />
     {:else if tab === "strategy"}
-      <StrategyStagePanel />
+      <StrategyStagePanel onOpenRecord={openStageRecord} onCloseRecord={closeStageRecord} />
     {:else}
-      <PortfolioStagePanel />
+      <PortfolioStagePanel onOpenRecord={openStageRecord} onCloseRecord={closeStageRecord} />
     {/if}
   </div>
 </section>

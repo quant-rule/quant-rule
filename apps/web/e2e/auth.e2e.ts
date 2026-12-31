@@ -2,6 +2,48 @@ import { expect, test } from "@playwright/test";
 import { openScreen } from "./navigation";
 import { installFixture } from "./fixtures";
 
+test("a signed-out accounts gateway reports signed out, not a missing bearer token", async ({
+  page,
+}) => {
+  const requested: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/api/v1/")) {
+      requested.push(path.slice("/api/v1".length));
+    }
+  });
+  await installFixture(page, {
+    auth: { mode: "accounts", registration: "open" },
+  });
+
+  await page.goto("/");
+  await expect(page.getByTestId("auth-login")).toBeVisible();
+  await expect(page.getByTestId("auth-status")).toHaveAttribute(
+    "data-value",
+    "accounts",
+  );
+  await expect(page.getByText(/bearer token/i)).toHaveCount(0);
+  await expect(page.getByText("token required")).toHaveCount(0);
+  expect(requested).toContain("/auth/session");
+  expect(requested).not.toContain("/profiles");
+});
+
+test("a signed-in accounts gateway reports connected on the Connection screen", async ({
+  page,
+}) => {
+  await installFixture(page, {
+    auth: { mode: "accounts", registration: "open", signedIn: true },
+  });
+
+  await page.goto("/#/connection");
+  await expect(page.getByTestId("connection-state")).toHaveAttribute(
+    "data-value",
+    JSON.stringify("connected"),
+  );
+  await expect(page.getByText("token required")).toHaveCount(0);
+  await expect(page.getByText("signed out", { exact: true })).toHaveCount(0);
+});
+
 test("an email code signs in and a sign-out returns to the login screen", async ({
   page,
 }) => {
@@ -380,4 +422,6 @@ test("a later 401 clears the session and returns to the login screen", async ({
   await expect(page.getByTestId("auth-login")).toBeVisible();
   await expect(page.getByTestId("account-show")).toHaveCount(0);
   await expect(page.getByTestId("run-table")).toHaveCount(0);
+  await expect(page.getByText(/bearer token/i)).toHaveCount(0);
+  await expect(page.getByText("token required")).toHaveCount(0);
 });

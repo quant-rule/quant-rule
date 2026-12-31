@@ -40,8 +40,8 @@ shape; the file is never silently repaired.
   tool (Git history) when the chart endpoint is incomplete. The archive can emit
   flat zero-volume candles for minutes without ticks; check its `flat_zero` and
   coverage output before admitting a file. The 2023 archive was rejected for
-  this reason; see
-  [`DATA-2026-11-09-SR8A-01`](../../docs/config/2026-11-09/data-change-SR8A-01.md).
+  this reason; see the historical `DATA-2026-11-09-SR8A-01` data-change record
+  in Git history.
 - The current BTCUSD 2024 example is a slice of
   `BTCUSD_M1_2018-01-01_2024-12-31.csv`.
 - `BTCUSDT_M1_2018-01-01_2025-12-31.csv` is the Binance spot series, imported
@@ -54,5 +54,5 @@ shape; the file is never silently repaired.
   not spliced into BTCUSD.
 - `COPPERCMDUSD` and `TSLAUSUSD` are admitted for price-only model research;
   COPPER volume is zero on most rows and TSLA volume is unit-unstable in 2020,
-  so volume, participation, and flow events must not use them. See
-  [`DATA-2026-11-08-MR7-01`](../../docs/config/2026-11-08/data-change-MR7-01.md).
+  so volume, participation, and flow events must not use them. See the
+  historical `DATA-2026-11-08-MR7-01` data-change record in Git history.

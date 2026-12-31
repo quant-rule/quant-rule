@@ -26,9 +26,81 @@ test("shows the meta panel and jumps from a meta row to its bar", async ({ page 
   await expect(page.getByTestId("meta-row-0")).toContainText("bull");
   await expect(page.getByTestId("meta-row-0")).toContainText("middle");
   await expect(page.getByTestId("meta-row-0")).toContainText("ge1");
+  await expect(page.getByTestId("meta-row-0")).toContainText("1.25%");
   await expect(page.getByTestId("meta-candidate")).toContainText("none");
   await page.getByTestId("meta-jump-0").click();
   await expect(page.getByTestId("bar-readout")).toHaveText("Bar 2");
+});
+
+test("the meta panel formats fraction metrics as percentages", async ({ page }) => {
+  const run = seededRun("marking");
+  await installServer(page, run);
+  const metaPath = `/simulation/runs/${run.sim_id}/meta`;
+  await page.route("**/api/v1/**", async (route) => {
+    const path = decodeURIComponent(new URL(route.request().url()).pathname).replace(
+      "/api/v1",
+      "",
+    );
+    if (path !== metaPath) {
+      await route.fallback();
+      return;
+    }
+    const cell = {
+      side: "long",
+      ema_stack: 1,
+      atr_bucket: 1,
+      n: 12,
+      mean_return: 0.01,
+      hit_rate: 0.5833,
+      mean_mfe: 1.2,
+      mean_mae: 0.5,
+    };
+    await route.fulfill({
+      json: {
+        sim_id: run.sim_id,
+        timeframe_secs: 900,
+        horizon_bars: 20,
+        min_cell: 30,
+        origin: "human",
+        label_window: { from: "2018-01-01T00:00:00Z", to: "2019-12-31T23:59:59Z" },
+        check_window: { from: "2020-01-01T00:00:00Z", to: "2022-12-31T23:59:59Z" },
+        rows: [],
+        unmatched: 0,
+        cells: [cell],
+        candidate: cell,
+        check: {
+          cell,
+          filtered: {
+            n: 31,
+            mean_net: 0.012,
+            hit_rate: 0.6129,
+            half_years: [],
+            positive_half_years: 3,
+          },
+          control: {
+            n: 40,
+            mean_net: -0.004,
+            hit_rate: 0.475,
+            half_years: [],
+            positive_half_years: 2,
+          },
+          underpowered: false,
+          verdict: "survives",
+        },
+        claim: "meta percent fixture",
+      },
+    });
+  });
+  await openRun(page, run);
+  await expect(page.getByTestId("meta-candidate")).toContainText(
+    "mean 1.00% · hit 58.33%",
+  );
+  const cells = page.getByTestId("meta-cells").locator("tbody tr");
+  await expect(cells).toContainText("1.00%");
+  await expect(cells).toContainText("58.33%");
+  const check = page.getByTestId("meta-check");
+  await expect(check).toContainText("mean_net=1.20% hit_rate=61.29%");
+  await expect(check).toContainText("mean_net=-0.40% hit_rate=47.50%");
 });
 
 test("creates a run and walks premise, mark, oracle, review, check, decision", async ({ page }) => {
@@ -623,6 +695,26 @@ test("a simulation route change opens the second run", async ({ page }) => {
   }, second.sim_id);
   await expect(page.getByTestId("sim-run-meta")).toContainText("premise B");
   await expect(page.getByTestId("sim-run-meta")).not.toContainText("premise A");
+});
+
+test("a simulation run is addressable, survives reload, and clears its URL on Back", async ({
+  page,
+}) => {
+  const run = seededRun("marking");
+  await installServer(page, run);
+  await openSimulation(page);
+  await page.getByRole("button", { name: `Open ${run.sim_id}` }).click();
+  await expect(page.getByTestId("simulation-run")).toBeVisible();
+  await expect
+    .poll(() => new URL(page.url()).hash)
+    .toBe(`#/simulation/${encodeURIComponent(run.sim_id)}`);
+
+  await page.reload();
+  await expect(page.getByTestId("simulation-run")).toBeVisible();
+
+  await page.getByTestId("sim-back").click();
+  await expect(page.getByTestId("simulation-runs")).toBeVisible();
+  await expect.poll(() => new URL(page.url()).hash).toBe("#/simulation");
 });
 
 test("the meta panel reloads after a mark mutation", async ({ page }) => {

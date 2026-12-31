@@ -240,13 +240,35 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
 }
 
 fn check_gate_docs(root: &Path, diagnostics: &mut Vec<Diagnostic>) {
-    let Ok(script) = fs::read_to_string(root.join("tools/gate.sh")) else {
-        return;
+    let script_path = root.join("tools/gate.sh");
+    let script = match fs::read_to_string(&script_path) {
+        Ok(script) => script,
+        Err(_) => {
+            diagnostics.push(Diagnostic::path(
+                "workflows",
+                &script_path,
+                root,
+                "tools/gate.sh is missing",
+            ));
+            return;
+        }
     };
     let Some(start) = script.find("web_checks() {") else {
+        diagnostics.push(Diagnostic::path(
+            "workflows",
+            &script_path,
+            root,
+            "tools/gate.sh has no web_checks() block",
+        ));
         return;
     };
     let Some(end) = script[start..].find("\n}") else {
+        diagnostics.push(Diagnostic::path(
+            "workflows",
+            &script_path,
+            root,
+            "tools/gate.sh web_checks() block is unterminated",
+        ));
         return;
     };
     let body = &script[start..start + end];
@@ -357,6 +379,40 @@ mod tests {
         .expect("fixture");
         let diagnostics = check(&root);
         assert!(diagnostics.iter().any(|d| d.message.contains("Status")));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_missing_or_malformed_gate_script_is_reported() {
+        let root = template_root("missing-gate");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("tools/gate.sh is missing")),
+            "{diagnostics:?}"
+        );
+        fs::create_dir_all(root.join("tools")).expect("tools");
+        fs::write(root.join("tools/gate.sh"), "#!/usr/bin/env bash\n").expect("gate script");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics.iter().any(|diagnostic| {
+                diagnostic
+                    .message
+                    .contains("tools/gate.sh has no web_checks() block")
+            }),
+            "{diagnostics:?}"
+        );
+        fs::write(root.join("tools/gate.sh"), "web_checks() {\n  bun test\n").expect("gate script");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics.iter().any(|diagnostic| {
+                diagnostic
+                    .message
+                    .contains("tools/gate.sh web_checks() block is unterminated")
+            }),
+            "{diagnostics:?}"
+        );
         fs::remove_dir_all(&root).expect("cleanup");
     }
 

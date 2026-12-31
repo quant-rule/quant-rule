@@ -81,6 +81,11 @@ export async function load(filter: PackFilter = current.filter): Promise<void> {
   }
 }
 
+/** Return to the pack list and drop the open record. */
+export function clearSelection(): void {
+  current = { ...current, selected: null, detail: null, detailLoading: false };
+}
+
 /** Read one pack record. */
 export async function select(packId: string): Promise<void> {
   const at = scoped.begin();

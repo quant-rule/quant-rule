@@ -194,7 +194,13 @@ pub fn validate_probe(probe: &ResearchProbeManifest) -> Result<(), GovernanceErr
 /// Parse a strict `YYYY-MM-DD` UTC date.
 pub(super) fn validate_date(value: &str, field: &str) -> Result<(), GovernanceError> {
     let bytes = value.as_bytes();
-    if bytes.len() != 10 || bytes[4] != b'-' || bytes[7] != b'-' {
+    if bytes.len() != 10
+        || bytes[4] != b'-'
+        || bytes[7] != b'-'
+        || !bytes[..4].iter().all(|byte| byte.is_ascii_digit())
+        || !bytes[5..7].iter().all(|byte| byte.is_ascii_digit())
+        || !bytes[8..10].iter().all(|byte| byte.is_ascii_digit())
+    {
         return Err(GovernanceError(format!(
             "the {field} must be a YYYY-MM-DD UTC date"
         )));
@@ -227,13 +233,27 @@ pub(super) fn validate_date(value: &str, field: &str) -> Result<(), GovernanceEr
 /// Parse a strict `YYYY-MM-DDTHH:MM:SSZ` timestamp into Unix seconds.
 pub(super) fn parse_rfc3339_utc(value: &str, field: &str) -> Result<u64, GovernanceError> {
     let bytes = value.as_bytes();
-    if bytes.len() != 20 || !value.is_ascii() || bytes[10] != b'T' || bytes[19] != b'Z' {
+    if bytes.len() != 20
+        || !value.is_ascii()
+        || bytes[10] != b'T'
+        || bytes[13] != b':'
+        || bytes[16] != b':'
+        || bytes[19] != b'Z'
+    {
         return Err(GovernanceError(format!(
             "the {field} must be an RFC 3339 UTC timestamp YYYY-MM-DDTHH:MM:SSZ"
         )));
     }
     let date = &value[..10];
     validate_date(date, field)?;
+    let time_digits = [11..13, 14..16, 17..19]
+        .into_iter()
+        .all(|range| bytes[range].iter().all(|byte| byte.is_ascii_digit()));
+    if !time_digits {
+        return Err(GovernanceError(format!(
+            "the {field} must be an RFC 3339 UTC timestamp YYYY-MM-DDTHH:MM:SSZ"
+        )));
+    }
     let hour = value[11..13]
         .parse::<u64>()
         .map_err(|_| GovernanceError(format!("the {field} hour is invalid")))?;
@@ -271,6 +291,35 @@ mod timestamp_tests {
         assert_eq!(
             parse_rfc3339_utc("2026-01-01T00:00:00Z", "day").expect("valid"),
             1_767_225_600
+        );
+    }
+
+    #[test]
+    fn malformed_separators_and_unpadded_fields_are_refused() {
+        for value in [
+            "2026-01-01T12x34y56Z",
+            "2026-01-01T12:34x56Z",
+            "2026-01-01T12x34:56Z",
+            "2026-01-01T1:34:56Z",
+            "2026-01-01T12:3:56Z",
+            "2026-01-01T12:34:5Z",
+            "2026-1-01T00:00:00Z",
+            "2026-01-1T00:00:00Z",
+            "2026-01-01T00:00:00+00:00",
+            "2026-01-01T00:00:00z",
+            "+026-01-01T00:00:00Z",
+            "2026-01-01T24:00:00Z",
+            "2026-01-01T00:60:00Z",
+            "2026-01-01T00:00:60Z",
+        ] {
+            assert!(
+                parse_rfc3339_utc(value, "day").is_err(),
+                "{value} must be refused"
+            );
+        }
+        assert_eq!(
+            parse_rfc3339_utc("2026-01-01T23:59:59Z", "day").expect("valid"),
+            1_767_225_600 + 86_399
         );
     }
 }

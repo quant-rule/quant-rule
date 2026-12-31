@@ -205,12 +205,7 @@ pub fn validate_auth_bind(mode: AuthMode, bind: &str) -> Result<(), ConfigError>
     if mode != AuthMode::Open {
         return Ok(());
     }
-    let host = bind
-        .rsplit_once(':')
-        .map(|(host, _)| host)
-        .unwrap_or(bind)
-        .trim_matches(['[', ']']);
-    let loopback = matches!(host, "localhost" | "127.0.0.1" | "::1" | "0:0:0:0:0:0:0:1");
+    let loopback = is_loopback_host(bind_host(bind));
     if loopback {
         Ok(())
     } else {
@@ -356,6 +351,37 @@ pub(crate) fn normalize_public_url(value: &str) -> Result<String, ConfigError> {
     Ok(canonical)
 }
 
+/// Whether a host string names the local loopback interface.
+///
+/// URI authorities bracket IPv6 literals (`[::1]`), while bind and SMTP URLs
+/// may carry the bare form. Strip the brackets once here so every loopback
+/// guard classifies both spellings and any equivalent IPv6 loopback literal.
+pub(crate) fn is_loopback_host(host: &str) -> bool {
+    let host = host.trim();
+    let host = host
+        .strip_prefix('[')
+        .and_then(|value| value.strip_suffix(']'))
+        .unwrap_or(host);
+    if host.eq_ignore_ascii_case("localhost") {
+        return true;
+    }
+    host.parse::<std::net::IpAddr>()
+        .is_ok_and(|address| address.is_loopback())
+}
+
+/// Extract the host from a bind spelling such as `127.0.0.1:8080` or
+/// `[::1]:8080`, handling bracketed and bare IPv6 literals.
+fn bind_host(value: &str) -> &str {
+    let value = value.trim();
+    if let Some(rest) = value.strip_prefix('[') {
+        return rest.split_once(']').map_or(value, |(host, _)| host);
+    }
+    if value.parse::<std::net::IpAddr>().is_ok() {
+        return value;
+    }
+    value.rsplit_once(':').map_or(value, |(host, _)| host)
+}
+
 fn validate_accounts_origin(url: &str) -> Result<(), ConfigError> {
     let uri: axum::http::Uri = url.parse().map_err(|_| ConfigError::Invalid {
         name: "QR_PUBLIC_URL",
@@ -380,7 +406,7 @@ fn validate_accounts_origin(url: &str) -> Result<(), ConfigError> {
         .authority()
         .map(axum::http::uri::Authority::host)
         .unwrap_or_default();
-    let loopback = matches!(host, "localhost" | "127.0.0.1" | "::1");
+    let loopback = is_loopback_host(host);
     if scheme == "http" && !loopback {
         return Err(ConfigError::Invalid {
             name: "QR_PUBLIC_URL",
@@ -406,12 +432,7 @@ pub fn validate_accounts_bind(
     if mode != AuthMode::Accounts || public_url.is_none_or(|url| !url.starts_with("http://")) {
         return Ok(());
     }
-    let host = public_bind
-        .rsplit_once(':')
-        .map(|(host, _)| host)
-        .unwrap_or(public_bind)
-        .trim_matches(['[', ']']);
-    if matches!(host, "localhost" | "127.0.0.1" | "::1") {
+    if is_loopback_host(bind_host(public_bind)) {
         Ok(())
     } else {
         Err(ConfigError::Invalid {
@@ -711,8 +732,12 @@ mod tests {
     fn accounts_refuses_plain_http_off_loopback() {
         assert!(validate_accounts_origin("http://localhost:8081").is_ok());
         assert!(validate_accounts_origin("http://127.0.0.1:8081").is_ok());
+        assert!(validate_accounts_origin("http://[::1]:8081").is_ok());
+        assert!(validate_accounts_origin("https://[::1]:8443").is_ok());
         assert!(validate_accounts_origin("http://quantrule.example").is_err());
         assert!(validate_accounts_origin("https://quantrule.example").is_ok());
+        assert!(validate_accounts_origin("http://[2001:db8::1]:8081").is_err());
+        assert!(validate_accounts_origin("https://[2001:db8::1]:8443").is_ok());
         assert!(validate_accounts_origin("http://127.0.0.1.evil.example").is_err());
         assert!(validate_accounts_origin("http://127.0.0.1@evil.example").is_err());
         assert!(validate_accounts_origin("http://localhost.evil.example").is_err());
@@ -760,6 +785,17 @@ mod tests {
                 "0.0.0.0"
             )
             .is_ok()
+        );
+        assert!(
+            validate_accounts_bind(AuthMode::Accounts, Some("http://[::1]:8081"), "[::1]").is_ok()
+        );
+        assert!(
+            validate_accounts_bind(
+                AuthMode::Accounts,
+                Some("http://[::1]:8081"),
+                "[2001:db8::1]"
+            )
+            .is_err()
         );
     }
 }
