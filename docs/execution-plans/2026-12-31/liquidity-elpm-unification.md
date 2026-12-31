@@ -1,0 +1,138 @@
+# Liquidity Domain Unification and ELPM Promotion — Execution Plan
+
+- Status: Approved
+- Date: 2026-12-31 (UTC)
+- Issue: unassigned (no issue number; slug `liquidity-elpm-unification`)
+- Claim type: Behaviour Claim
+- Workflows: Requirements & Design + Model Change + Model Research + Execution Plan + Release & Operations
+- Approved: Human, 2026-12-31 (UTC), instruction `aprove proceed with the full implementation do not stop until no action remanains then verify everything is implemented if so next minor tag`
+- AI log: `docs/ai-transparency-log/2026-12-31/liquidity-elpm-unification.md`
+
+## 1. Intent
+
+Unify the OHLCV-estimated liquidation-pressure measurement with the existing
+`liquidity` domain model line. The merged line publishes the existing liquidity
+proxies and the ELPM fixed mass readings, sparse distribution, derived pressure
+shares, and a registered threshold signal event. ELPM is no longer a separate
+diagnostic-only line: it is owned by `liquidity`, has predictive claim records,
+and can enter strategy configuration when an accepted claim and baseline exist.
+No claim or baseline is accepted by this work.
+
+## 2. Current state
+
+- Current registry: `2027-01-04.1`; 16 executable domain lines, including the
+  separate `liquidation-pressure` line with taxonomy `liquidation_pressure`.
+- `model:liquidation-pressure@2026-12-20` publishes 80 fixed mass fields and a
+  separate `distribution.ndjson`; its only claim is diagnostic `CLM-0448`.
+- `liquidity` owns `close_location_volume_pressure`, `price_impact_proxy`,
+  `volume_per_range`, and `confirmed_pivot_rejection`; it has no accepted claim.
+- Registration, artifact-column, evidence-catalog, config-selection, bundle,
+  model-service, shell, browser-parity, and docs all carry the 16-line split.
+
+## 3. Scope
+
+Included:
+
+- Remove `liquidation-pressure` as a separate current line; total 15 executable
+  domain lines (14 single-series plus panel `cross-asset`).
+- Move `anchored_price_activity` ownership to `liquidity`; preserve historical
+  `CLM-0448` immutable definition and update its current relationship ownership.
+- Add derived scalar outputs on `anchored_price_activity`:
+  `liquidation_pressure_long_share`, `liquidation_pressure_short_share`,
+  `liquidation_pressure_imbalance`, `liquidation_pressure_abs_imbalance`.
+- Add signal event `signal.liquidation_pressure_imbalance` (code 192, source 95),
+  fixed parameters, and predictive claims `CLM-0465` (indicator magnitude) and
+  `CLM-0466` (event direction), both pending and not accepted.
+- Merge the ELPM 80 mass columns and `distribution.ndjson` into the `liquidity`
+  artifact beside existing liquidity columns; ELPM remains optional when the
+  v5 `elpm` block is absent and publishes null/empty outputs, never zero.
+- Move ELPM report/bundle/service checks from `liquidation-pressure` to
+  `liquidity`; remove diagnostic-only selection rejection for the old line.
+- Update registry, contracts, relationships, verification maps/tests, generated
+  docs/labels/matrices, model identity/catalog docs, and both clients' terms.
+- Record a pre-registered development-only model screen for the new claims; if
+  data/tooling is unavailable, record the limitation and keep claims pending.
+- Release the verified change as the next minor tag `v2.6.0`.
+
+Excluded:
+
+- No claim acceptance, trust grade, model baseline, strategy baseline, or edge
+  claim unless a complete pre-registered evaluation supplies the evidence.
+- No validation/confirmation partition access, threshold tuning, or new data
+  source.
+- No change to `price-core` formulas or current `price-core` identity.
+- No new dependency, runtime service, command, or schema migration.
+
+## 4. Decisions
+
+| ID | Decision | Consequence | Approval |
+|---|---|---|---|
+| D1 | `liquidity` owns ELPM; 15 lines remain | Removes separate diagnostic line and its taxonomy | Approved by human instruction |
+| D2 | New liquidity model edition `model:liquidity@2026-12-31`; registry `2027-01-05.1` | New claims and artifact identity; prior `model:liquidity@2026-12-17` remains historical | Approved; future registry exception recorded |
+| D3 | Existing ELPM 80 mass fields and typed distribution are unchanged | Existing ELPM golden/conservation tests remain the evidence | Approved |
+| D4 | Derived pressure readings use 10x scenario, near bands A+B, share of total mass | Deterministic, causal, exact-u128 denominator, null on unavailable/zero | Approved |
+| D5 | `signal.liquidation_pressure_imbalance` crosses ±0.10 with direction sign of imbalance | One fixed threshold, no tuning; primary imbalance, reference ±0.10 | Approved |
+| D6 | New claims are pending and non-strategy-eligible until evidence acceptance | Honest no-edge posture; no fabricated baseline | Approved |
+| D7 | Release after full gate and merged PR as `v2.6.0` | Minor release records the unification and research outcome | Approved by human instruction |
+
+## 5. Acceptance criteria
+
+- AC1. Candidate inventory is 15 lines; no active `liquidation_pressure`
+  taxonomy or executable `liquidation-pressure` line remains in generated
+  portfolio, strategy registry, model catalog, or clients' model roster.
+- AC2. `anchored_price_activity` is active under `liquidity` with four scalar
+  outputs and one owned signal event, event 192/source 95, with fixed parameters.
+- AC3. Liquidity artifact publishes existing liquidity columns plus the 80 ELPM
+  mass columns, four derived readings, ELPM metadata, and separate
+  `distribution.ndjson`; without ELPM config mass/readings are null and
+  distribution is empty. Mass conservation and deterministic bytes hold.
+- AC4. Derived readings and event are causal, deterministic, edge-safe, golden
+  tested, and covered by verification evidence; full scoped output matches the
+  filtered full-run equivalent for the liquidity slice.
+- AC5. Claims `CLM-0465`/`CLM-0466`, contracts, relationships, and registry pass
+  governance; both remain pending/not accepted and no baseline changes.
+- AC6. Old `model:liquidation-pressure@2026-12-20` is rejected as an unknown
+  current model line; historical records/reports remain readable.
+- AC7. Full gate passes after tests, format, clippy, docs, labels, verification,
+  and client parity; Quant Validator sequential record is written.
+- AC8. Changelog and release note exist for `v2.6.0`, PR merges to `main`, tag is
+  created and pushed, and task worktree/branches are cleaned.
+
+## 6. Work breakdown
+
+| Phase | Work | Roles | Paths |
+|---|---|---|---|
+| WP1 | Plan, freeze exception, AI log | Orchestrator | `docs/execution-plans/2026-12-31/`, `docs/governance/2026-12-31/`, `docs/ai-transparency-log/2026-12-31/` |
+| WP2 | Registry/code ownership and 15-line unification | Quant Developer + Implementation | `docs/registry/`, `crates/quantrule-model/`, `crates/quantrule-governance/`, `crates/quantrule-backtest/`, `crates/quantrule-app/`, `crates/quantrule-evidence-service/` |
+| WP3 | Derived readings, event, claims, artifacts | Quant Developer + Implementation | `crates/quantrule-model/src/{elpm_pressure.rs,events/elpm.rs,timeframe*.rs,portfolio.rs}`, `crates/quantrule-app/src/artifact/model_bundle/`, `crates/quantrule-app/src/artifact/elpm.rs` |
+| WP4 | Service/client/doc updates and generated outputs | Implementation + Test Engineer | model-service, shell/web tests, docs architecture/config/model/registry, generated labels/docs/matrices |
+| WP5 | Research screen closure and Quant Validator record | Quant Researcher + Quant Validator (sequential same-agent) | `config/research/PROGRAM-2026-12-31-01/`, `docs/governance/2026-12-31/`, `docs/reports/2026-12-31/` |
+| WP6 | Full gate, release note, PR/merge, tag, cleanup | Release verifier + Orchestrator | `CHANGELOG.md`, `docs/releases/2026-12-31/v2.6.0.md`, git metadata |
+
+## 7. Verification
+
+| ID | Item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| V1 | Registry unification | 15 lines, 88 indicators, 188 active events, 466 claims, no active liquidation_pressure | `cargo run -q -p quantrule-governance -- check --checker registry`, `--checker validation`, `--checker model-contracts` | Pass | pending | Pending | Code Reviewer | 2026-12-31 | |
+| V2 | Derived readings/event | causality, golden, determinism, edge, property tests | `cargo test -p quantrule-model elpm_pressure`, `elpm_event`, `elpm_scope` | Pass | pending | Pending | Test Engineer | 2026-12-31 | |
+| V3 | Liquidity artifact | columns, distribution, optional ELPM, determinism, cache isolation | `cargo test -p quantrule-app elpm_production`, `domain_tests` | Pass | pending | Pending | Test Engineer | 2026-12-31 | |
+| V4 | Service/client surfaces | ELPM report accepts liquidity model identity | `cargo test -p quantrule-model-service elpm`, shell/client parity tests | Pass | pending | Pending | Test Engineer | 2026-12-31 | |
+| V5 | Research closure | pending claims, no fabricated baseline | `cargo run -q -p quantrule-governance -- research program --check` | Recorded | pending | Pending | Quant Validator | 2026-12-31 | Sequential same-agent pass |
+| V6 | Full gate | format, clippy, tests, docs, web | `tools/gate.sh` | Pass | pending | Pending | Release Verifier | 2026-12-31 | |
+| V7 | Release | v2.6.0 changelog/note/tag on merged main | `git status`, `git tag`, release check | Pass | pending | Pending | Release Verifier | 2026-12-31 | |
+
+## 8. Risks and recovery
+
+- Registry/generated surface drift: run generators/checkers iteratively; do not
+  hand-edit generated tables.
+- Artifact byte change: only `liquidity` changes; `price-core` and other domain
+  artifacts remain unchanged except registry/fingerprint metadata.
+- Research overclaim: claims remain pending; no baseline acceptance.
+- Rollback: revert the release commit/tag; no data migration is introduced.
+
+## 9. Stop conditions
+
+- A required design choice not covered by D1–D7 (for example an actual accepted
+  baseline) requires human direction.
+- If ELPM data/tooling for the development screen is unavailable, record the
+  limitation and keep claims pending rather than inventing evidence.

@@ -1,7 +1,7 @@
 {
   "schema": "quantrule.model-freeze-exceptions/v1",
   "approved_on": "2026-12-31",
-  "decision": "docs/governance/2026-12-31/model-audit-58-60-freeze-approval.md",
+  "decision": "docs/governance/2026-12-31/liquidity-elpm-registry-approval.md",
   "model_editions": [
     {
       "model_id": "model:price-core@2026-12-29",
@@ -79,6 +79,11 @@
       "version": "2027-01-04.1",
       "approved_on": "2026-12-31",
       "reason": "Human-approved future-dated registry revision for the 2027-01-05 edition (AUD-2026-12-30-58/-60)."
+    },
+    {
+      "version": "2027-01-05.1",
+      "approved_on": "2026-12-31",
+      "reason": "Human-approved future-dated registry revision for the liquidity/ELPM unification, scalar pressure outputs, signal event, and pending claims CLM-0465/CLM-0466."
     }
   ]
 }
