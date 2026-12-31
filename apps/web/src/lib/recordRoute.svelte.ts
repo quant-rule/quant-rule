@@ -56,7 +56,8 @@ export function useRecordRoute(
       navigate(section, id, query);
     },
     cleared(query?: URLSearchParams) {
-      seen = null;
+      // Keep `seen` until the hashchange drops recordId; clearing it first lets
+      // the route effect observe the old id and reopen the record being closed.
       navigate(section, undefined, query);
     },
     query: initial,

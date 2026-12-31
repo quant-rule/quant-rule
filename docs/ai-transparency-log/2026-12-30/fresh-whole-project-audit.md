@@ -67,6 +67,20 @@ No full `cargo test`, clippy, rustdoc, Bun check/test/build/e2e, Composed tier, 
   same worktree under `fresh-whole-project-model.md` and recorded `Fixed` there with
   its own AI log, model validation record, and edition identity.
 
+## CI follow-up (2026-12-31 UTC)
+
+- PR #1864's first CI run failed `web-e2e` and `web-cross-browser` on
+  `apps/web/e2e/strategy-stage.e2e.ts` ("a late explanation for the previous stage
+  is dropped") because the new record-URL binding cleared `seen` before the hash
+  route dropped the record id; the route effect could observe the old id and reopen
+  the record being closed, racing the next Open click. `recordRoute.cleared` now
+  keeps `seen` until the route drops the id, and `router.navigate` updates the
+  current route synchronously with the hash write so a quick follow-up click cannot
+  observe a stale record id.
+- Re-ran locally: targeted strategy-stage test passed in Chromium and Firefox; full
+  Chromium e2e 263 passed, 2 skipped; full Firefox e2e 243 passed, 22 skipped;
+  `bun run check`, `bun test` (397 passed), and `bun run build` passed.
+
 ## Learning and corrections
 
 - The audit document was initially Draft/Open; after planning and approved program

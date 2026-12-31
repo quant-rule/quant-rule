@@ -86,11 +86,12 @@ export function navigate(
   if (id !== undefined && id !== "") {
     recordRecent(section, id);
   }
-  if (window.location.hash === next) {
-    current = parseHash(next);
-    return;
+  if (window.location.hash !== next) {
+    window.location.hash = next;
   }
-  window.location.hash = next;
+  // Reflect the navigation immediately; waiting for hashchange lets a quick
+  // follow-up click observe a stale record id and reopen the previous record.
+  current = parseHash(next);
 }
 
 if (typeof window !== "undefined") {
