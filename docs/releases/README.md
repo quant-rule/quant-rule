@@ -239,10 +239,10 @@ keeps its historical heading and states the prepared version in a tag note.
 
 The five supply-chain fields are required for every release at or after
 `v1.6.0`. `pending` is allowed only while `- Status:` is not `Released`; a
-released note carries the SBOM and scan hashes. Releases at or after `v1.6.3`
-write `none (ADR-PC-001; unsigned by design)` for the image signature.
-Historical notes are unchanged; the digest is the exact manifest digest, and
-the other values hash the attached evidence.
+tag-time Prepared note therefore keeps `Commit` and `Image digest` pending,
+the publish job checks the tag and any concrete value, and the post-release
+record fills them. Releases at or after `v1.6.3` write `none (ADR-PC-001;
+unsigned by design)`; the digest is the manifest digest and other values hash evidence.
 
 ## 7. Release pipeline
 

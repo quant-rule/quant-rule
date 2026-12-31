@@ -71,6 +71,10 @@ history is in Git and the pull requests.
 
 - The workspace, web package, client contract, generated contract hash, model-service oracle, and living release markers advance to `2.6.0`; the registry has 88 indicators, 188 active events, 466 claims, 169 parameters across 15 executable domain-model lines. The retired `model:liquidation-pressure@2026-12-20` identity is rejected as a current line; historical records remain readable.
 
+### Fixed
+
+- Release publishing now verifies the release note's tag line, any concrete commit/digest against the tag commit and built image, and rejects pending commit/digest fields in a Released note; a tag-time Prepared note may remain pending until the post-release evidence record fills them, matching the documented release procedure.
+
 ## [2.5.2] - 2026-12-23
 
 ### Fixed

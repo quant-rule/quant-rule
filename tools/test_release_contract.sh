@@ -76,4 +76,46 @@ grep -Fq 'four blockers' docs/config/README.md || {
   exit 1
 }
 
+
+note_tmp="$(mktemp -d "${TMPDIR:-/tmp}/quantrule-release-note.XXXXXX")"
+trap 'rm -rf "$note_tmp"' EXIT
+digest="sha256:$(printf 'a%.0s' $(seq 1 64))"
+commit="0123456789abcdef0123456789abcdef01234567"
+write_note() {
+  local path=$1 status=$2 tag=$3 note_commit=$4 note_digest=$5
+  cat >"$path" <<NOTE
+# v2.6.0 — Test
+
+- Status: $status
+- Tag: \`$tag\`
+- Commit: $note_commit
+- Image digest: $note_digest
+NOTE
+}
+prepare_pending="$note_tmp/prepared-pending.md"
+write_note "$prepare_pending" Prepared v2.6.0 pending pending
+bash tools/verify_release_note.sh "$prepare_pending" v2.6.0 "$commit" "$digest" || {
+  echo "test_release_contract: Prepared pending note failed" >&2
+  exit 1
+}
+released_match="$note_tmp/released-match.md"
+write_note "$released_match" Released v2.6.0 "$commit" "$digest"
+bash tools/verify_release_note.sh "$released_match" v2.6.0 "$commit" "$digest" || {
+  echo "test_release_contract: Released matching note failed" >&2
+  exit 1
+}
+for case_name in wrong_commit wrong_digest released_pending wrong_tag; do
+  path="$note_tmp/$case_name.md"
+  case "$case_name" in
+    wrong_commit) write_note "$path" Prepared v2.6.0 ffffffffffffffffffffffffffffffffffffffff "$digest" ;;
+    wrong_digest) write_note "$path" Prepared v2.6.0 pending "sha256:$(printf 'b%.0s' $(seq 1 64))" ;;
+    released_pending) write_note "$path" Released v2.6.0 pending "$digest" ;;
+    wrong_tag) write_note "$path" Prepared v2.5.9 pending pending ;;
+  esac
+  if bash tools/verify_release_note.sh "$path" v2.6.0 "$commit" "$digest" >/dev/null 2>&1; then
+    echo "test_release_contract: $case_name note unexpectedly passed" >&2
+    exit 1
+  fi
+done
+
 printf 'release contract test ok\n'
