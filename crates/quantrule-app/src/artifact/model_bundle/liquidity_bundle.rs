@@ -1,10 +1,12 @@
-//! The line-specific ELPM model bundle.
+//! The liquidity line's combined artifact bundle.
 //!
-//! It writes the fixed 80 mass-output reading table, the separate canonical
-//! sparse distribution stream, the owned event header, and provenance that
-//! records the grid identity, scales, lookback, and computation identity. The
-//! bundle is written atomically with the distribution as its availability
-//! marker, so a missing or failed distribution never appears published.
+//! The bundle carries the existing liquidity proxy columns and the unified
+//! ELPM mass outputs in one `readings.csv`, the separate sparse
+//! `distribution.ndjson` stream, and the line's owned events. When the model
+//! configuration has no optional ELPM block the mass columns are null and the
+//! distribution stream is empty, never fabricated zeros. The distribution is
+//! written as the availability marker so a failed write never publishes a
+//! partial bundle.
 
 use std::io;
 use std::path::Path;
@@ -25,7 +27,6 @@ use super::error::ModelBundleError;
 use super::provenance::config_files;
 use crate::artifact::elpm::{
     ELPM_ARTIFACT_SCHEMA, ELPM_DISTRIBUTION_SCHEMA, grid_identity, production_distribution_ndjson,
-    production_readings_csv, production_readings_header,
 };
 use crate::artifact::render_report::{self, Provenance};
 use crate::config::RunConfig;
@@ -33,7 +34,7 @@ use crate::config::RunConfig;
 // The arguments are the independent bundle inputs; grouping them would add a
 // wrapper that enforces no invariant.
 #[allow(clippy::too_many_arguments)]
-pub(super) fn elpm_model_bundle(
+pub(super) fn liquidity_model_bundle(
     config: &RunConfig,
     out: &Path,
     model_run: &ModelRun,
@@ -43,37 +44,38 @@ pub(super) fn elpm_model_bundle(
     code_identity: &str,
     runtime_version: &str,
 ) -> Result<BundleOutput, ModelBundleError> {
-    let line = "liquidation-pressure";
+    let line = "liquidity";
     let manifest = portfolio::candidate_model(line)
-        .ok_or_else(|| io_error("the liquidation-pressure domain model manifest is missing"))?;
+        .ok_or_else(|| io_error("the liquidity domain model manifest is missing"))?;
     let columns = portfolio::artifact_reading_columns(line)
-        .ok_or_else(|| io_error("liquidation-pressure has no reading-column contract"))?;
+        .ok_or_else(|| io_error("liquidity has no reading-column contract"))?;
     let codes = portfolio::artifact_event_codes(line)
-        .ok_or_else(|| io_error("liquidation-pressure has no event-ownership contract"))?;
+        .ok_or_else(|| io_error("liquidity has no event-ownership contract"))?;
     let events: Vec<String> = codes
         .iter()
         .filter_map(|code| {
             quantrule_backtest::strategy::registry::event_id(*code).map(str::to_owned)
         })
         .collect();
-    let settings = effective_model
-        .elpm()
-        .ok_or_else(|| io_error("liquidation-pressure requires an elpm configuration block"))?;
-    let grid = grid_identity(settings).map_err(io_error)?;
 
-    let header_text = production_readings_header();
-    let header: Vec<&str> = header_text.split(',').collect();
-    if header != columns {
-        return Err(io_error(
-            "the ELPM readings header disagrees with the registered artifact columns",
-        ));
-    }
-    let readings = production_readings_csv(model_run, ladder, &config.data.timestamp_convention)
-        .map_err(io_error)?;
-    let distribution = production_distribution_ndjson(model_run, ladder).map_err(io_error)?;
+    let full_readings =
+        artifacts::domain_readings_csv(model_run, ladder, &config.data.timestamp_convention);
+    let readings = artifacts::filter_csv_columns(&full_readings, columns)
+        .map_err(|message| ModelBundleError::Output(io::Error::other(message)))?;
     let full_events =
         artifacts::domain_events_csv(model_run, ladder, &config.data.timestamp_convention);
-    let owned_events = artifacts::filter_events_csv(&full_events, &codes).map_err(io_error)?;
+    let owned_events = artifacts::filter_events_csv(&full_events, &codes)
+        .map_err(|message| ModelBundleError::Output(io::Error::other(message)))?;
+    let elpm_settings = effective_model.elpm();
+    let grid = match elpm_settings {
+        Some(settings) => Some(grid_identity(settings).map_err(io_error)?),
+        None => None,
+    };
+    let distribution = if grid.is_some() {
+        production_distribution_ndjson(model_run, ladder).map_err(io_error)?
+    } else {
+        String::new()
+    };
 
     let bundle = out.join("model");
     render_report::ensure_available(&bundle).map_err(ModelBundleError::Bundle)?;
@@ -124,12 +126,17 @@ pub(super) fn elpm_model_bundle(
     );
     let dependencies = portfolio::model_computation_dependencies(line);
     let dependency_fingerprint = portfolio::model_dependency_fingerprint(line).unwrap_or("missing");
-    let elpm_config_bytes = serde_json::to_vec(&grid.metadata)
-        .map_err(|error| io_error(format!("cannot encode the ELPM configuration: {error}")))?;
-    let elpm_config_hash = Digest::sha256(&elpm_config_bytes);
-    let parameters_seed = format!(
-        "{}|{}|{}",
-        config.model_input_hash, grid.hash, elpm_config_hash
+    let parameters_seed = grid.as_ref().map_or_else(
+        || config.model_input_hash.clone(),
+        |grid| {
+            let bytes = serde_json::to_vec(&grid.metadata).unwrap_or_default();
+            format!(
+                "{}|{}|{}",
+                config.model_input_hash,
+                grid.hash,
+                Digest::sha256(&bytes)
+            )
+        },
     );
     let parameters_hash = Digest::sha256(parameters_seed.as_bytes()).to_string();
     let computation = computation_identity(&ComputationIdentityInputs {
@@ -189,7 +196,9 @@ pub(super) fn elpm_model_bundle(
         "ladder": ladder.iter().map(|seconds| timeframe_label(*seconds)).collect::<Vec<_>>(),
         "model_portfolio": portfolio_metadata,
     });
-    config_value["elpm"] = grid.metadata;
+    if let Some(grid) = &grid {
+        config_value["elpm"] = grid.metadata.clone();
+    }
     let provenance = render_report::provenance_bytes(&Provenance {
         report: "model",
         model_id: config.model_id.as_deref(),

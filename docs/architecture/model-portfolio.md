@@ -1,7 +1,7 @@
 # Model Portfolio Contract
 
 - Date: 2026-12-17 (UTC)
-- Status: Current for Phase 0/1 contracts and the 16 executable domain model artifacts (15 single-series including diagnostic ELPM, plus the panel cross-asset line)
+- Status: Current for Phase 0/1 contracts and the 15 executable domain-model artifacts (14 single-series plus the panel cross-asset line)
 - Approval: Human, 2026-12-17 (UTC), `APROVED PROCEED WITH THE FULL IMPLEMENTATION`
 - Scope: model portfolio governance, ownership, contract separation, dependency resolution
 - Claim type: ADR (Architecture Decision)
@@ -10,14 +10,16 @@
 
 ## 1. Purpose
 
-The model layer is a modular portfolio of deterministic domain models, not 16
-statistically independent experts and not one monolithic model. Each domain
+The model layer is a modular portfolio of deterministic domain models, not 15
+statistically independent experts and not one monolithic model. The `liquidity`
+line owns the unified estimated liquidation-pressure (ELPM) surface and its
+pending predictive claims `CLM-0465`/`CLM-0466`. Each domain
 model owns one trading-area question, its event and claim ownership, artifact
 manifest, tests, evidence, and baseline. A strategy selects one or more accepted
 domain-model identities and consumes only their accepted claims.
 
 `model:price-core@2026-12-25` and `MODEL-2026-12-25-01` remain frozen history.
-Current `model:price-core@2027-01-05` requires value-area re-entry close inside `[VAL, VAH]` and publishes Ichimoku/Bollinger crossed boundary/band primary with close reference under registry `2027-01-04.1`; `model:price-core@2027-01-04` fixed CMF cross direction and numeric-target measured-move identity; `model:price-core@2027-01-03` fixed strict VWAP crossing and neutral zero-transition directions; `model:price-core@2027-01-02` makes session value-area acceptance one event per streak and clarifies Fibonacci reaction episode wording; `model:price-core@2026-12-30` added range-aware volume-profile scopes and multi-leg Fibonacci measurements; `model:price-core@2026-12-29` added the diagnostic `balance_price` derived readings, the diagnostic `level.balance_price_test` event, and claim `CLM-0450`; no baseline is accepted or migration added.
+Current `model:price-core@2027-01-05` requires value-area re-entry close inside `[VAL, VAH]` and publishes Ichimoku/Bollinger crossed boundary/band primary with close reference under the 2027-01-04.1 freeze; registry `2027-01-05.1` moves ELPM into `liquidity` and adds the derived pressure readings/event; `model:price-core@2027-01-04` fixed CMF cross direction and numeric-target measured-move identity; `model:price-core@2027-01-03` fixed strict VWAP crossing and neutral zero-transition directions; `model:price-core@2027-01-02` makes session value-area acceptance one event per streak and clarifies Fibonacci reaction episode wording; `model:price-core@2026-12-30` added range-aware volume-profile scopes and multi-leg Fibonacci measurements; `model:price-core@2026-12-29` added the diagnostic `balance_price` derived readings, the diagnostic `level.balance_price_test` event, and claim `CLM-0450`; no baseline is accepted or migration added.
 
 ## 2. Model Portfolio Contract
 
@@ -64,13 +66,14 @@ and [`model-research-governance.md`](../governance/2026-12-17/model-research-gov
 
 ## 4. Candidate model inventory
 
-The 16 candidate lines are a design inventory, not a final claim that the areas
-are statistically independent or complete. Fifteen single-series lines have
+The 15 candidate lines are a design inventory, not a final claim that the areas
+are statistically independent or complete. Fourteen single-series lines have
 executable artifact contracts over existing registry readings/events, including
-diagnostic `liquidation-pressure` over the optional ELPM configuration, and
-`cross-asset` has an executable panel artifact contract over a point-in-time
-`quantrule.model-spec/v2` panel run. The fixed list and ownership map are generated from
-`docs/registry/indicators.json` by `crates/quantrule-model/build.rs`.
+`liquidity`, which owns the optional ELPM configuration and the unified
+derived-pressure surface; `cross-asset` has an executable panel artifact
+contract over a point-in-time `quantrule.model-spec/v2` panel run. The fixed
+list and ownership map are generated from `docs/registry/indicators.json` by
+`crates/quantrule-model/build.rs`.
 
 | Line | Area | Slice status |
 |---|---|---|
@@ -81,7 +84,7 @@ diagnostic `liquidation-pressure` over the optional ELPM configuration, and
 | `volume` | volume | Executable |
 | `participation` | participation | Executable |
 | `flow` | flow | Executable |
-| `liquidity` | liquidity | Executable; OHLCV proxies only, not order-book liquidity |
+| `liquidity` | liquidity | Executable; OHLCV proxies plus unified ELPM fixed mass, `distribution.ndjson`, derived shares, and signal event; not order-book liquidity |
 | `price-action` | price_action | Executable |
 | `structure` | structure | Executable |
 | `progression` | progression | Executable |
@@ -89,7 +92,6 @@ diagnostic `liquidation-pressure` over the optional ELPM configuration, and
 | `cross-asset` | cross_asset | Executable over a point-in-time panel run; no forward fill |
 | `session` | session | Executable |
 | `calendar` | calendar | Executable |
-| `liquidation-pressure` | liquidation_pressure | Executable; diagnostic only (ELPM, no accepted claim or baseline) |
 
 Boundary rules: trend (persistent structure/continuation) differs from momentum
 (rate/acceleration/exhaustion); price-action differs from structure; volume,
@@ -153,7 +155,7 @@ Related/overlapping claims have reciprocal `related_claims` in
 Event contracts record level-event precedence where enforced. Probes are
 research-only and never production-selectable; the stage path consumes frozen
 artifacts through a model-selection manifest. A single-timeframe ladder can
-combine all 16 domain lines (including cross-asset); mixed multi-timeframe
+combine all 15 domain lines (including cross-asset); mixed multi-timeframe
 selections must keep the same ladder across selected artifacts.
 
 ## 7. Evidence and runtime boundary

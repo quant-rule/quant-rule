@@ -102,7 +102,7 @@ const CODE_KEYS: [&str; 27] = [
 ];
 const ROLES: [&str; 3] = ["signal", "context", "diagnostic"];
 const STATUSES: [&str; 4] = ["active", "planned", "retired", "experimental"];
-const TAXONOMIES: [&str; 16] = [
+const TAXONOMIES: [&str; 15] = [
     "trend",
     "momentum",
     "structure",
@@ -118,7 +118,6 @@ const TAXONOMIES: [&str; 16] = [
     "calendar",
     "risk",
     "liquidity",
-    "liquidation_pressure",
 ];
 const AFFECTS: [&str; 5] = ["model", "policy", "execution", "portfolio", "benchmark"];
 const PARAMETER_TYPES: [&str; 9] = [
@@ -574,7 +573,7 @@ fn validate(root: &Path, path: &Path, registry: &Value, diagnostics: &mut Vec<Di
         } else {
             let declared = codes.get("sources").and_then(Value::as_object);
             for source in &sources {
-                let numeric = source.as_i64().is_some_and(|code| (1..=94).contains(&code));
+                let numeric = source.as_i64().is_some_and(|code| (1..=95).contains(&code));
                 let registered = source
                     .as_i64()
                     .map(|code| code.to_string())

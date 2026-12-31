@@ -244,6 +244,7 @@ pub fn event_name(code: u16) -> &'static str {
         189 => "level.fib_break",
         190 => "level.fib_invalidation",
         191 => "level.fib_confluence_test",
+        192 => "signal.liquidation_pressure_imbalance",
         _ => "unknown",
     }
 }
@@ -383,6 +384,7 @@ pub fn source_label(code: u16) -> &'static str {
         92 => "Session overlap",
         93 => "Opening range extension",
         94 => "Calendar seasonality baseline",
+        95 => "Estimated liquidation pressure",
         _ => "unknown",
     }
 }

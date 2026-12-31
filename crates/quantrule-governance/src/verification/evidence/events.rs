@@ -109,6 +109,9 @@ pub fn row_event_tests(ident: &str) -> Option<&'static [&'static str]> {
             "per_row_balance_price_event::level_balance_price_test_row_contract",
             "per_row_balance_price_event::level_balance_price_test_tolerance_edge_contract",
         ]),
+        "signal.liquidation_pressure_imbalance" => {
+            Some(&["elpm_pressure::liquidation_pressure_imbalance_event_golden_contract"])
+        }
         "level.band_test" => {
             Some(&["per_row_extended_session_events::level_band_test_row_contract"])
         }
@@ -672,6 +675,7 @@ pub fn row_event_golden(ident: &str) -> bool {
             | "level.absorption_test"
             | "level.balance_price_test"
             | "level.band_test"
+            | "signal.liquidation_pressure_imbalance"
             | "level.break"
             | "level.cross"
             | "level.fib_test"
@@ -988,10 +992,7 @@ pub fn event_golden_override(ident: &str) -> Option<&'static [&'static str]> {
 
 pub fn event_availability_override(ident: &str) -> Option<&'static [&'static str]> {
     match ident {
-        "signal.lower_high_sequence" => Some(&[
-            "event_validation::sequence_events_record_the_pivot_occurrence_and_availability",
-        ]),
-        "signal.lower_low_sequence" => Some(&[
+        "signal.lower_high_sequence" | "signal.lower_low_sequence" => Some(&[
             "event_validation::sequence_events_record_the_pivot_occurrence_and_availability",
         ]),
         _ => None,

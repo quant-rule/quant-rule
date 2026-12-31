@@ -40,7 +40,7 @@ fn elpm_computes_only_for_the_bound_elpm_scope() {
     let inputs = [TimeframeInput::new(300, &candles)];
     let config = config_with_elpm();
 
-    let elpm_scope = ComputeScope::for_model("liquidation-pressure").expect("ELPM scope");
+    let elpm_scope = ComputeScope::for_model("liquidity").expect("liquidity scope");
     assert!(elpm_scope.needs_elpm());
     let elpm_run = ModelRun::compute_scoped(&inputs, &config, &elpm_scope);
     let elpm_model = elpm_run.timeframe(300).expect("ELPM timeframe");
@@ -51,6 +51,16 @@ fn elpm_computes_only_for_the_bound_elpm_scope() {
     assert_eq!(
         elpm_model.elpm_outputs().map(<[_]>::len),
         Some(candles.len())
+    );
+    assert!(
+        quantrule_model::timeframe::TimeframeModel::supports_reading_column(
+            "liquidation_pressure_imbalance"
+        )
+    );
+    assert!(
+        elpm_model
+            .reading_column("liquidation_pressure_abs_imbalance", candles.len() - 1)
+            .is_some()
     );
 
     // A non-ELPM bound scope never computes ELPM, even with v5 settings.
@@ -88,7 +98,7 @@ fn existing_line_outputs_are_identical_with_and_without_elpm_settings() {
 fn elpm_scope_without_config_is_unavailable_not_zero() {
     let candles = candles(10);
     let inputs = [TimeframeInput::new(300, &candles)];
-    let scope = ComputeScope::for_model("liquidation-pressure").expect("ELPM scope");
+    let scope = ComputeScope::for_model("liquidity").expect("liquidity scope");
     let run = ModelRun::compute_scoped(&inputs, &MarketStateConfig::default(), &scope);
     let model = run.timeframe(300).expect("timeframe");
     assert!(model.anchored_price_activity().is_none());

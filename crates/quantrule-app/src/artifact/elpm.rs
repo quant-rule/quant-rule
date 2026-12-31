@@ -279,7 +279,7 @@ pub fn production_readings_csv(
             .ok_or_else(|| format!("the model run has no {timeframe_secs}s timeframe"))?;
         let outputs = timeframe
             .elpm_outputs()
-            .ok_or_else(|| "the model line liquidation-pressure did not compute ELPM".to_owned())?;
+            .ok_or_else(|| "the liquidity model line did not compute ELPM".to_owned())?;
         if outputs.len() != timeframe.len() {
             return Err("the ELPM output length does not match the timeframe bars".to_owned());
         }
@@ -369,7 +369,7 @@ pub fn production_distribution_ndjson(run: &ModelRun, ladder: &[u64]) -> Result<
             .ok_or_else(|| format!("the model run has no {timeframe_secs}s timeframe"))?;
         let outputs = timeframe
             .elpm_outputs()
-            .ok_or_else(|| "the model line liquidation-pressure did not compute ELPM".to_owned())?;
+            .ok_or_else(|| "the liquidity model line did not compute ELPM".to_owned())?;
         if outputs.len() != timeframe.len() {
             return Err("the ELPM output length does not match the timeframe bars".to_owned());
         }

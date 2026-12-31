@@ -21,7 +21,7 @@ use super::cache::{
 };
 use super::error::ModelBundleError;
 use super::provenance::{config_files, spec_provenance, spec_v2_provenance};
-use super::{artifacts, elpm_bundle, period_label, simulation};
+use super::{artifacts, liquidity_bundle, period_label, simulation};
 use crate::artifact::render_report::{self, Provenance};
 use crate::config::RunConfig;
 use crate::pipeline;
@@ -181,8 +181,8 @@ fn model_bundle_with(
                 runtime_version,
             );
         }
-        if line == "liquidation-pressure" {
-            return elpm_bundle::elpm_model_bundle(
+        if line == "liquidity" {
+            return liquidity_bundle::liquidity_model_bundle(
                 config,
                 out,
                 model_run,

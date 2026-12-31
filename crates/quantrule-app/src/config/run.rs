@@ -318,12 +318,10 @@ impl RunConfig {
             });
         validate_identity_fields(IdentityFields {
             run_file: file_name(&self.paths.run),
-            model_file: file_name(&self.paths.model),
             model_id: self.model_id.as_deref(),
             model_ids: &self.model_ids,
             execution_id: self.execution_id.as_deref(),
             portfolio_id: self.portfolio_id.as_deref(),
-            model: &self.model,
             strategy_models: strategy_models.as_deref(),
         })
     }
@@ -508,12 +506,10 @@ fn validate_pack_independent(
     let model_ids = run.models.as_deref().unwrap_or(&[]);
     validate_identity_fields(IdentityFields {
         run_file: run_name,
-        model_file: model_name,
         model_id: run.model_id.as_deref(),
         model_ids,
         execution_id: run.execution_id.as_deref(),
         portfolio_id: run.portfolio_id.as_deref(),
-        model,
         strategy_models: None,
     })?;
     data::validate_ladder(data, model, data_name, model_name)?;
@@ -528,24 +524,20 @@ fn validate_pack_independent(
 /// Identity rules shared by the full loader and the v5 structural loader.
 struct IdentityFields<'a> {
     run_file: &'a str,
-    model_file: &'a str,
     model_id: Option<&'a str>,
     model_ids: &'a [String],
     execution_id: Option<&'a str>,
     portfolio_id: Option<&'a str>,
-    model: &'a MarketStateConfig,
     strategy_models: Option<&'a [String]>,
 }
 
 fn validate_identity_fields(fields: IdentityFields<'_>) -> Result<(), ConfigError> {
     let IdentityFields {
         run_file,
-        model_file,
         model_id,
         model_ids,
         execution_id,
         portfolio_id,
-        model,
         strategy_models,
     } = fields;
     // A current run must name its model edition. `none`/`unknown` are
@@ -554,16 +546,20 @@ fn validate_identity_fields(fields: IdentityFields<'_>) -> Result<(), ConfigErro
     if model_id.is_none() {
         return Err(ConfigError::missing_field(run_file, "$.model_id"));
     }
-    let selects_elpm = model_id
+    for model in model_id
         .into_iter()
         .chain(model_ids.iter().map(String::as_str))
-        .any(|model| {
-            Identity::parse(model).is_ok_and(|identity| {
-                identity.kind() == IdentityKind::Model && identity.line() == "liquidation-pressure"
-            })
-        });
-    if selects_elpm && model.elpm().is_none() {
-        return Err(ConfigError::missing_field(model_file, "$.elpm"));
+    {
+        if Identity::parse(model).is_ok_and(|identity| {
+            identity.kind() == IdentityKind::Model && identity.line() == "liquidation-pressure"
+        }) {
+            return Err(ConfigError::range(
+                run_file,
+                "$.model_id",
+                "an active domain model line; liquidation-pressure is merged into liquidity",
+                model,
+            ));
+        }
     }
     super::selection::validate_selection_fields(run_file, model_id, model_ids, strategy_models)?;
     for (field, value, kind) in [

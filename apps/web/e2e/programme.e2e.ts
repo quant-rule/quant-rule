@@ -205,7 +205,7 @@ test("renders the shared ELPM report and unavailable bars without recalculating"
         await route.fulfill({
           json: {
             schema: "quantrule.elpm-report/v1",
-            model_version: "model:liquidation-pressure@2026-12-20",
+            model_version: "model:liquidity@2026-12-31",
             data_version: query.get("data_version") ?? "",
             timeframe: query.get("timeframe") ?? "5m",
             timeframe_secs: 300,

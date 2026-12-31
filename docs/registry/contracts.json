@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.contract-records/v1",
-  "registry_version": "2027-01-04.1",
+  "registry_version": "2027-01-05.1",
   "validation_version": "quantrule.validation/v3",
   "indicators": [
     {
@@ -2372,9 +2372,9 @@
       "schema_version": "quantrule.indicator-contract/v1",
       "code": 87,
       "owner_library": "shared_registry",
-      "taxonomy": "liquidation_pressure",
-      "role": "diagnostic",
-      "formula": "TP(t)=(H(t)+L(t)+C(t))/3; mass(t)=RoundToNearestTiesToEven(exact_binary64(V(t))*S); A(t,k)=sum(mass(i)) over i in [t-N+1,t] whose TP(i) lies in [B(k),B(k+1)); B(k)=Q(anchor*multiplier^k); sparse positive records ordered by signed bin index; unavailable when any required bar is incomplete, volume is missing/unconvertible, or TP is outside the grid.",
+      "taxonomy": "liquidity",
+      "role": "context",
+      "formula": "TP(t)=(H(t)+L(t)+C(t))/3; mass(t)=RoundToNearestTiesToEven(exact_binary64(V(t))*S); A(t,k)=sum(mass(i)) over i in [t-N+1,t] whose TP(i) lies in [B(k),B(k+1)); B(k)=Q(anchor*multiplier^k); sparse positive records ordered by signed bin index; readings L(t,l,s,b) and R(t,l) for bands A..G; S=scenario index 1 (10x), near bands A+B; long_share=sum_{b<2} L(t,S,b)/sum_b L(t,S,b), short_share=sum_{b<2} R(t,S,b)/sum_b R(t,S,b), imbalance=short_share-long_share, abs_imbalance=abs(imbalance); null when unavailable or total=0; signal crosses +0.10 (direction +1) or -0.10 (direction -1) from the previous bar",
       "inputs": [
         "high",
         "low",
@@ -2388,15 +2388,18 @@
         "model.elpm.grid.multiplier",
         "model.elpm.price_scale",
         "model.elpm.mass_scale",
-        "model.elpm.lookback"
+        "model.elpm.lookback",
+        "model.elpm.pressure.scenario_index",
+        "model.elpm.pressure.near_band_count",
+        "model.elpm.pressure.event_threshold"
       ],
       "units": "integer mass units",
       "warmup": "N complete bars where N is the registered per-timeframe lookback",
       "numerical_behavior": "Q uses exact integer quantization ties-to-even; mass conversion uses exact binary64*S ties-to-even; lookup uses comparisons only; null readings and unavailable reasons when the window is incomplete or inputs are not convertible/in grid.",
       "dependencies": [],
-      "available_at": "N complete bars; every required volume available and convertible; every required typical price inside the finite anchored grid",
+      "available_at": "N complete bars with every required volume available and convertible and every required typical price inside the finite anchored grid; derived shares also require positive total source mass; signal needs previous and current imbalance",
       "edge_cases": "Empty or short series produces unavailable bars; missing volume is unavailable not zero; zero volume is an available empty distribution; source or destination prices outside the finite grid are handled by availability or out-of-range accounting.",
-      "source_version": "2026-12-20.1",
+      "source_version": "2027-01-05.1",
       "owner": "shared_registry",
       "created_date": "2026-12-20"
     },
@@ -6558,6 +6561,28 @@
       "source_version": "docs/registry/indicators.json@2026-12-31.1",
       "owner": "structure",
       "created_date": "2026-12-29",
+      "observation_resolution_split": false
+    },
+    {
+      "record_id": "signal.liquidation_pressure_imbalance",
+      "schema_version": "quantrule.event-contract/v1",
+      "code": 192,
+      "owner_model": "liquidity",
+      "trigger": "let I(t)=short_near_share(t)-long_near_share(t) at 10x scenario with near bands A+B; I(t)>0.10 and I(t-1)<=0.10 -> direction +1; I(t)<-0.10 and I(t-1)>=-0.10 -> direction -1; primary=I(t), reference=+/-0.10; unavailable bars suppress the event",
+      "event_time": "occurred_bar_index timestamp on the event timeframe",
+      "confirmation": "available at available_bar_index on the event timeframe",
+      "lifecycle": [
+        "occurred",
+        "available"
+      ],
+      "available_at": "close of available_bar_index on the event timeframe",
+      "source_indicator_bindings": [
+        "anchored_price_activity"
+      ],
+      "precedence": [],
+      "source_version": "docs/registry/indicators.json@2027-01-05.1",
+      "owner": "liquidity",
+      "created_date": "2026-12-31",
       "observation_resolution_split": false
     }
   ],
@@ -28155,7 +28180,7 @@
     {
       "claim_id": "CLM-0448",
       "schema_version": "quantrule.claim-contract/v1",
-      "model_owner": "liquidation-pressure",
+      "model_owner": "liquidity",
       "claim_type": "diagnostic",
       "target_variable": "anchored_price_activity_distribution",
       "horizon": "not_applicable",
@@ -28176,7 +28201,7 @@
       "source_bindings": [
         "indicator:anchored_price_activity"
       ],
-      "primitive_family": "liquidation_pressure",
+      "primitive_family": "liquidity",
       "related_claims": [],
       "computation_dependencies": [],
       "semantic_overlap": [
@@ -28193,7 +28218,7 @@
       ],
       "preregistration_reference": "ELPM-RD-001",
       "record_id": "CLM-0448",
-      "owner": "liquidation-pressure",
+      "owner": "liquidity",
       "source_version": "docs/registry/indicators.json@2026-12-20.1",
       "created_date": "2026-12-20"
     },
@@ -28925,6 +28950,104 @@
       "owner": "structure",
       "source_version": "docs/registry/indicators.json@2026-12-30.1",
       "created_date": "2026-12-28"
+    },
+    {
+      "claim_id": "CLM-0465",
+      "schema_version": "quantrule.claim-contract/v1",
+      "model_owner": "liquidity",
+      "claim_type": "magnitude",
+      "target_variable": "liquidation_pressure_abs_imbalance",
+      "horizon": "20 bars",
+      "units": "ratio",
+      "evaluation_population": "model_dev development partition only",
+      "available_at": "bar close of available_bar_index for events; reading available_at for indicators",
+      "event_time": "occurred_bar_index timestamp for events; bar timestamp for readings",
+      "causal_provenance": "source_version=docs/registry/indicators.json@2027-01-05.1; model_version=model:liquidity@2026-12-31",
+      "null_hypothesis": "absolute near-price estimated liquidation-pressure imbalance has no forward range_atr rank effect",
+      "expected_direction": "increase",
+      "minimum_meaningful_effect": 0.05,
+      "evaluation_metric": "range_atr",
+      "baseline": "unconditional",
+      "correction_family": "PROGRAM-2026-12-31-01",
+      "validation_requirements": [
+        "construct_test:elpm_pressure::anchored_price_activity_pressure_readings_contract"
+      ],
+      "source_bindings": [
+        "indicator:anchored_price_activity"
+      ],
+      "primitive_family": "liquidity",
+      "related_claims": [
+        "CLM-0466"
+      ],
+      "computation_dependencies": [
+        "anchored_price_activity"
+      ],
+      "semantic_overlap": [
+        "volume_profile"
+      ],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/model/2026-12-31/liquidity-elpm.md"
+      ],
+      "permitted_composition": {
+        "policy": "explicit_evidence_required"
+      },
+      "source_indicators": [
+        "anchored_price_activity"
+      ],
+      "preregistration_reference": "config/research/PROGRAM-2026-12-31-01/claims.json",
+      "record_id": "CLM-0465",
+      "owner": "liquidity",
+      "source_version": "docs/registry/indicators.json@2027-01-05.1",
+      "created_date": "2026-12-31"
+    },
+    {
+      "claim_id": "CLM-0466",
+      "schema_version": "quantrule.claim-contract/v1",
+      "model_owner": "liquidity",
+      "claim_type": "direction",
+      "target_variable": "signal.liquidation_pressure_imbalance",
+      "horizon": "20 bars",
+      "units": "barrier_net",
+      "evaluation_population": "model_dev development partition only",
+      "available_at": "bar close of available_bar_index for events; reading available_at for indicators",
+      "event_time": "occurred_bar_index timestamp for events; bar timestamp for readings",
+      "causal_provenance": "source_version=docs/registry/indicators.json@2027-01-05.1; model_version=model:liquidity@2026-12-31",
+      "null_hypothesis": "threshold crossings of estimated liquidation-pressure imbalance do not predict matched-barrier barrier_net in the stated direction",
+      "expected_direction": "positive for +1 imbalance cross and negative for -1 imbalance cross",
+      "minimum_meaningful_effect": 0.05,
+      "evaluation_metric": "barrier_net",
+      "baseline": "matched_barrier",
+      "correction_family": "PROGRAM-2026-12-31-01",
+      "validation_requirements": [
+        "construct_test:elpm_pressure::liquidation_pressure_imbalance_event_golden_contract"
+      ],
+      "source_bindings": [
+        "event:signal.liquidation_pressure_imbalance"
+      ],
+      "primitive_family": "liquidity",
+      "related_claims": [
+        "CLM-0465"
+      ],
+      "computation_dependencies": [
+        "anchored_price_activity"
+      ],
+      "semantic_overlap": [
+        "anchored_price_activity"
+      ],
+      "evidence_dependence": [
+        "scope=model_dev;condition=no_accepted_evidence_programme_closure_retired_or_untested;evidence=docs/model/2026-12-31/liquidity-elpm.md"
+      ],
+      "permitted_composition": {
+        "policy": "explicit_evidence_required"
+      },
+      "source_indicators": [
+        "anchored_price_activity"
+      ],
+      "preregistration_reference": "config/research/PROGRAM-2026-12-31-01/claims.json",
+      "record_id": "CLM-0466",
+      "owner": "liquidity",
+      "source_version": "docs/registry/indicators.json@2027-01-05.1",
+      "created_date": "2026-12-31"
     }
   ]
 }

@@ -9,6 +9,7 @@ use quantrule_data::Candle;
 use crate::activity::ActivityOutput;
 use crate::context::{ContextBar, ContextSeries};
 use crate::elpm::ElpmBarOutput;
+use crate::elpm_pressure::LiquidationPressureReadings;
 use crate::events::EventRecord;
 use crate::events::extended::ExtendedEventSeries;
 use crate::input::{MarketStateConfig, TimeframeInput};
@@ -465,6 +466,10 @@ impl TimeframeModel {
                 | "high_activity_limited_progress_flag"
                 | "historical_extreme_range_ratio"
                 | "ichimoku_kijun"
+                | "liquidation_pressure_abs_imbalance"
+                | "liquidation_pressure_imbalance"
+                | "liquidation_pressure_long_share"
+                | "liquidation_pressure_short_share"
                 | "measured_move_target"
                 | "momentum_atr"
                 | "opening_range_extension"
@@ -535,6 +540,18 @@ impl TimeframeModel {
                 self.extended.historical_extreme_range_ratio.get(bar)
             }
             "ichimoku_kijun" => self.extended.ichimoku_kijun.get(bar),
+            "liquidation_pressure_abs_imbalance" => {
+                LiquidationPressureReadings::from_output(self.elpm_at(bar)).abs_imbalance
+            }
+            "liquidation_pressure_imbalance" => {
+                LiquidationPressureReadings::from_output(self.elpm_at(bar)).imbalance
+            }
+            "liquidation_pressure_long_share" => {
+                LiquidationPressureReadings::from_output(self.elpm_at(bar)).long_share
+            }
+            "liquidation_pressure_short_share" => {
+                LiquidationPressureReadings::from_output(self.elpm_at(bar)).short_share
+            }
             "measured_move_target" => self.extended.measured_move_target.get(bar),
             "momentum_atr" => self.extended.momentum_atr.get(bar),
             "opening_range_extension" => self.session.opening_range_extension.get(bar),

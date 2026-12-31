@@ -33,7 +33,7 @@ impl ComputeScope {
 
     /// The bound closure for one candidate domain-model line.
     ///
-    /// Returns `None` when the line is not one of the sixteen candidate domain
+    /// Returns `None` when the line is not one of the fifteen candidate domain
     /// models, so legacy model lines keep the full computation.
     #[must_use]
     pub fn for_model(line: &str) -> Option<Self> {

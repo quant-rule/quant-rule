@@ -1,0 +1,32 @@
+{
+  "schema": "quantrule.validation/v2",
+  "version": "research-plan-2026-12-31",
+  "claims": [
+    {
+      "id": "LP-01-abs-imbalance",
+      "subject": "anchored_price_activity",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "liquidation_pressure_abs_imbalance",
+      "min_effect": 0.05,
+      "expected_direction": "increase",
+      "notes": "PROGRAM-2026-12-31-01 CELL-01: higher absolute near-price estimated liquidation-pressure imbalance at 10x scenario with near bands A+B ranks forward 20-bar range_atr higher than lower imbalance."
+    },
+    {
+      "id": "LP-02-imbalance-cross",
+      "subject": "signal.liquidation_pressure_imbalance",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "min_effect": 0.05,
+      "notes": "PROGRAM-2026-12-31-01 CELL-02: a cross of estimated near-price liquidation-pressure imbalance above +0.10 predicts positive forward barrier_net and a cross below -0.10 predicts negative barrier_net more often than a matched barrier base."
+    }
+  ]
+}

@@ -51,7 +51,7 @@ pub const CHECK_TO: &str = "2022-12-31";
 /// The model identity the simulation workflow accepts.
 pub const ENTRY_MODEL_VERSION: &str = "model:price-core@2027-01-05";
 /// The registry identity the simulation workflow accepts.
-pub const ENTRY_REGISTRY_VERSION: &str = "2027-01-04.1";
+pub const ENTRY_REGISTRY_VERSION: &str = "2027-01-05.1";
 
 /// Why a criteria document or a resolved parameter is unusable.
 #[derive(Debug, Clone, PartialEq, Eq)]

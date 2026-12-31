@@ -461,6 +461,30 @@ mod tests {
             }
             "historical_extreme_range_ratio" => extended.historical_extreme_range_ratio.get(bar),
             "ichimoku_kijun" => extended.ichimoku_kijun.get(bar),
+            "liquidation_pressure_abs_imbalance" => {
+                quantrule_model::elpm_pressure::LiquidationPressureReadings::from_output(
+                    model.elpm_at(bar),
+                )
+                .abs_imbalance
+            }
+            "liquidation_pressure_imbalance" => {
+                quantrule_model::elpm_pressure::LiquidationPressureReadings::from_output(
+                    model.elpm_at(bar),
+                )
+                .imbalance
+            }
+            "liquidation_pressure_long_share" => {
+                quantrule_model::elpm_pressure::LiquidationPressureReadings::from_output(
+                    model.elpm_at(bar),
+                )
+                .long_share
+            }
+            "liquidation_pressure_short_share" => {
+                quantrule_model::elpm_pressure::LiquidationPressureReadings::from_output(
+                    model.elpm_at(bar),
+                )
+                .short_share
+            }
             "measured_move_target" => extended.measured_move_target.get(bar),
             "momentum_atr" => extended.momentum_atr.get(bar),
             "opening_range_extension" => session.opening_range_extension.get(bar),

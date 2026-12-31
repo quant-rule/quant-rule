@@ -125,4 +125,4 @@ bundles with different conventions fails closed.
   declared before access.
 - `docs/workflows/data-lifecycle.md` and the Data Steward record the final
   allocation before any confirmation evidence is consumed; no existing 2023
-  partition is assumed sufficient for cross-asset or all 16 executable models.
+  partition is assumed sufficient for cross-asset or all 15 executable models.

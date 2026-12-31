@@ -119,7 +119,6 @@ fn build(fixture: &Fixture, label: &str, _line: &str) -> (ModelBundle, BTreeMap<
     let loaded = ModelBundle::load(&bundle.path).expect("the strategy reader loads the artifact");
     (loaded, files)
 }
-
 #[test]
 fn trend_artifact_contains_only_trend_outputs_and_owned_events() {
     let fixture = Fixture::new("trend", "model:trend@2026-12-17");
@@ -270,9 +269,13 @@ fn every_executable_domain_artifact_publishes_its_closed_slice() {
     ] {
         let fixture = Fixture::new(line, &format!("model:{line}@2026-12-17"));
         let (loaded, files) = build(&fixture, "out-domain", line);
+        let mut expected_files = vec!["events.csv", "provenance.json", "readings.csv"];
+        if line == "liquidity" {
+            expected_files.insert(0, "distribution.ndjson");
+        }
         assert_eq!(
-            files.keys().cloned().collect::<Vec<_>>(),
-            vec!["events.csv", "provenance.json", "readings.csv"],
+            files.keys().map(String::as_str).collect::<Vec<_>>(),
+            expected_files,
             "{line}"
         );
         let readings = std::str::from_utf8(&files["readings.csv"]).expect("utf8");

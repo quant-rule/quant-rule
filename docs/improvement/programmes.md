@@ -2,7 +2,7 @@
 
 - Date: 2026-12-12 (UTC)
 - Updated: 2026-12-17 (UTC) with the RVOL methodology advisory
-- Status: Current; `PROGRAM-2026-12-28-01` is closed `no_edge` with all ten cells retired; no claim or baseline accepted
+- Status: Current; `PROGRAM-2026-12-31-01` is closed `no_edge` with both ELPM cells retired; no claim or baseline accepted
 - Charter template: [`docs/governance/2026-11-04/program-charter-template.md`](../governance/2026-11-04/program-charter-template.md)
 - Mandate: [`docs/governance/2026-11-04/research-mandate.md`](../governance/2026-11-04/research-mandate.md)
 - Claim type: programme registry; no edge claim
@@ -141,6 +141,19 @@ was accepted and no validation, confirmation, strategy, or portfolio partition
 was opened. The evidence is
 [`balance-price-ten-premise-campaign.md`](../reports/2026-12-28/balance-price-ten-premise-campaign.md)
 and `docs/reports/2026-12-28/balance-price-results/`.
+
+The liquidity/ELPM development screen
+[`PROGRAM-2026-12-31-01`](../governance/2026-12-31/liquidity-elpm-screen.md)
+was pre-registered before outcome read for two claims on the unified
+`model:liquidity@2026-12-31` surface. Five `model_dev` evaluation bundles were
+composed from the closed `liquidity` and `volatility` artifacts using the
+declared ELPM grids. Under the cumulative 960-opportunity correction,
+`CELL-01` (indicator magnitude) failed and `CELL-02` (event direction) is an
+evaluator stop because EURUSD-2018 had no code-192 predictions; both cells are
+retired, the programme closed `no_edge`, and no claim or baseline was accepted.
+The evidence is
+[`liquidity-elpm-development-screen.md`](../reports/2026-12-31/liquidity-elpm-development-screen.md)
+and `docs/reports/2026-12-31/liquidity-elpm-results/`.
 
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.

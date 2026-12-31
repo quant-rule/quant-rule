@@ -1,0 +1,136 @@
+{
+  "alpha": 0.05,
+  "baseline": "unconditional",
+  "campaign_verdict": "fail",
+  "claim_id": "LP-01-abs-imbalance",
+  "claim_type": "magnitude",
+  "clusters": 215,
+  "corrected_alpha": 0.00005208333333333334,
+  "cost_bps": 0.0,
+  "coverage": 0.9940306566277709,
+  "criteria": {
+    "calibration": null,
+    "min_effect": 0.05
+  },
+  "dependence": {
+    "bandwidth_bars": 60,
+    "method": "hac_bartlett",
+    "scales": [
+      {
+        "bandwidth_bars": 20,
+        "lcb_corrected": -0.9124020515695892,
+        "primary": false,
+        "se": 0.12860994278522866,
+        "ucb_corrected": 0.1283291500749768
+      },
+      {
+        "bandwidth_bars": 40,
+        "lcb_corrected": -0.9534830002174632,
+        "primary": false,
+        "se": 0.1387632243373088,
+        "ucb_corrected": 0.16941009872285084
+      },
+      {
+        "bandwidth_bars": 60,
+        "lcb_corrected": -0.9530308909884749,
+        "primary": true,
+        "se": 0.13865148416466677,
+        "ucb_corrected": 0.16895798949386254
+      }
+    ]
+  },
+  "effect": -0.3920364507473062,
+  "effect_lcb": -0.663793359710053,
+  "effect_lcb_corrected": -0.9530308909884749,
+  "effect_ratio": 0.9264413517191675,
+  "effect_ucb": -0.12027954178455935,
+  "effect_ucb_corrected": 0.16895798949386254,
+  "expected_direction": "increase",
+  "horizon_bars": 20,
+  "instrument_effects": [
+    {
+      "effect": -0.4954974274597097,
+      "instrument": "btcusdt",
+      "n": 25485,
+      "positive": false,
+      "rank_ic": null
+    },
+    {
+      "effect": 0.05451744098537947,
+      "instrument": "eurusd",
+      "n": 7653,
+      "positive": true,
+      "rank_ic": null
+    }
+  ],
+  "instruments": [
+    {
+      "instrument": "btcusdt",
+      "mean": 4.971724152996924,
+      "n": 8435,
+      "name": "btcusdt-2018",
+      "rank_ic": -0.08617089965084467
+    },
+    {
+      "instrument": "btcusdt",
+      "mean": 5.251919063839899,
+      "n": 8529,
+      "name": "btcusdt-2019",
+      "rank_ic": -0.09855483400914014
+    },
+    {
+      "instrument": "btcusdt",
+      "mean": 5.065065256799411,
+      "n": 8521,
+      "name": "btcusdt-2020",
+      "rank_ic": -0.11436655493683778
+    },
+    {
+      "instrument": "eurusd",
+      "mean": 5.227170845877975,
+      "n": 4100,
+      "name": "eurusd-2018",
+      "rank_ic": null
+    },
+    {
+      "instrument": "eurusd",
+      "mean": 5.289874763608002,
+      "n": 3553,
+      "name": "eurusd-2019",
+      "rank_ic": null
+    }
+  ],
+  "lcb_method": "hac_bartlett",
+  "limitations": [
+    "Magnitude and risk claims are evaluated on the recorded readings/events; no execution or P&L.",
+    "Rank and ratio metrics are descriptive; the calibration threshold is the pre-registered criterion.",
+    "A missing reading or a non-positive ATR yields no entry, not a fabricated zero.",
+    "Permutation draws were raised to the minimum resolution required by the corrected alpha."
+  ],
+  "metric": "range_atr",
+  "min_instruments": 2,
+  "monotonicity": null,
+  "n": 33138,
+  "partition": "model_dev",
+  "primary_cells": 960,
+  "purged": 4961,
+  "random_at_resolution_boundary": false,
+  "random_draws": 19199,
+  "random_draws_requested": 2000,
+  "random_exceedances": 19179,
+  "random_min_attainable_p": 0.00005208333333333334,
+  "random_p": 0.9989583333333333,
+  "random_valid_draws": 19199,
+  "rank_ic": -0.11454041026757092,
+  "rank_ic_lcb": null,
+  "rank_ic_lcb_corrected": null,
+  "replication": 1,
+  "schema": "quantrule.model-claim/v1",
+  "seed": 0,
+  "stability": null,
+  "target_claim": null,
+  "top_bottom_ratio": 0.866884581973646,
+  "top_bottom_ratio_lcb": null,
+  "top_bottom_ratio_lcb_corrected": null,
+  "verdict": "fail"
+}

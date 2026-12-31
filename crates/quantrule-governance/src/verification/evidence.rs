@@ -178,7 +178,16 @@ pub const AREAS: &[(&str, &[&str])] = &[
             "calendar_bucket",
         ],
     ),
-    ("11 Liquidation pressure", &["anchored_price_activity"]),
+    (
+        "12 Liquidity",
+        &[
+            "close_location_volume_pressure",
+            "price_impact_proxy",
+            "volume_per_range",
+            "confirmed_pivot_rejection",
+            "anchored_price_activity",
+        ],
+    ),
 ];
 
 pub const ROW_INDICATOR_CONTRACTS: &[&str] = &[

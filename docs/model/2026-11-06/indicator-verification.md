@@ -74,10 +74,10 @@
 | 64 | `high_activity_limited_progress` | 64 | — | 1/0/3 | ✅ | per_row_extended_indicators::high_activity_limited_progress_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 65 | `force_index` | 65 | — | 0/0/1 | ✅ | per_row_extended_indicators::force_index_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 66 | `chaikin_oscillator` | 66 | — | 0/0/0 | ✅ | per_row_extended_indicators::chaikin_oscillator_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
-| 67 | `close_location_volume_pressure` | 67 | — | 0/0/0 | ✅ | per_row_extended_indicators::close_location_volume_pressure_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
-| 68 | `price_impact_proxy` | 68 | — | 0/0/0 | ✅ | per_row_extended_indicators::price_impact_proxy_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
-| 69 | `volume_per_range` | 69 | — | 0/0/0 | ✅ | per_row_extended_indicators::volume_per_range_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
-| 70 | `confirmed_pivot_rejection` | 70 | — | 0/0/2 | ✅ | per_row_extended_indicators::confirmed_pivot_rejection_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 67 | `close_location_volume_pressure` | 67 | 12 Liquidity | 0/0/0 | ✅ | per_row_extended_indicators::close_location_volume_pressure_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 68 | `price_impact_proxy` | 68 | 12 Liquidity | 0/0/0 | ✅ | per_row_extended_indicators::price_impact_proxy_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 69 | `volume_per_range` | 69 | 12 Liquidity | 0/0/0 | ✅ | per_row_extended_indicators::volume_per_range_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 70 | `confirmed_pivot_rejection` | 70 | 12 Liquidity | 0/0/2 | ✅ | per_row_extended_indicators::confirmed_pivot_rejection_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 71 | `chart_pattern` | 71 | — | 0/0/1 | ✅ | per_row_extended_indicators::chart_pattern_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 72 | `equal_highs_lows` | 72 | — | 1/0/0 | ✅ | per_row_extended_indicators::equal_highs_lows_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 73 | `measured_move_targets` | 73 | — | 1/0/1 | ✅ | per_row_extended_indicators::measured_move_targets_row_contract, events::extended::tests::audit::measured_move_target_identity_is_the_numeric_target_price | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
@@ -94,7 +94,7 @@
 | 84 | `session_overlap` | 84 | — | 0/0/0 | ✅ | per_row_extended_indicators::session_overlap_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 85 | `opening_range_extension` | 85 | — | 0/0/1 | ✅ | per_row_extended_indicators::opening_range_extension_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 86 | `calendar_seasonality_baseline` | 86 | — | 0/0/0 | ✅ | per_row_extended_indicators::calendar_seasonality_baseline_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
-| 87 | `anchored_price_activity` | 87 | 11 Liquidation pressure | 0/0/0 | ✅ | elpm_activity_golden::anchored_price_activity_row_contract | not_applicable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 87 | `anchored_price_activity` | 87 | 12 Liquidity | 0/0/1 | ✅ | elpm_activity_golden::anchored_price_activity_row_contract, elpm_pressure::anchored_price_activity_pressure_readings_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 88 | `balance_price` | 88 | 2 Volume by price | 1/0/0 | ✅ | per_row_extended_indicators::balance_price_row_contract | not_applicable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 
 ## Area totals
@@ -112,5 +112,5 @@
 | 8 Path and duration | 5 | 0 | 0 | 7 | 7 |
 | 9 Cross-asset | 5 | 0 | 6 | 5 | 11 |
 | 10 Calendar and session | 5 | 2 | 0 | 10 | 12 |
-| 11 Liquidation pressure | 1 | 0 | 0 | 0 | 0 |
-| **Total** | **88** | **37** | **36** | **114** | **187** |
+| 12 Liquidity | 5 | 0 | 0 | 3 | 3 |
+| **Total** | **88** | **37** | **36** | **115** | **188** |

@@ -105,13 +105,12 @@ fn each_domain_model_line_has_a_dependency_fingerprint() {
         "cross-asset",
         "session",
         "calendar",
-        "liquidation-pressure",
     ];
     let fingerprints: std::collections::BTreeSet<&str> = lines
         .iter()
         .filter_map(|line| quantrule_model::model_dependency_fingerprint(line))
         .collect();
-    assert_eq!(fingerprints.len(), 16);
+    assert_eq!(fingerprints.len(), 15);
 }
 
 #[test]

@@ -7,11 +7,11 @@ use super::{
 };
 
 #[test]
-fn the_candidate_portfolio_has_sixteen_unique_lines() {
+fn the_candidate_portfolio_has_fifteen_unique_lines() {
     let models = candidate_models();
-    assert_eq!(models.len(), 16);
+    assert_eq!(models.len(), 15);
     let lines: BTreeSet<&str> = models.iter().map(|model| model.line).collect();
-    assert_eq!(lines.len(), 16);
+    assert_eq!(lines.len(), 15);
     for model in &models {
         assert!(!model.line.is_empty());
         assert!(!model.area.is_empty());
@@ -32,7 +32,8 @@ fn the_candidate_portfolio_has_sixteen_unique_lines() {
     assert!(is_executable_model("calendar"));
     assert!(is_executable_model("cross-asset"));
     assert!(is_executable_model("liquidity"));
-    assert!(is_executable_model("liquidation-pressure"));
+    assert!(!candidate_model("liquidation-pressure").is_some());
+    assert!(!is_executable_model("liquidation-pressure"));
 }
 
 #[test]
@@ -65,7 +66,7 @@ fn every_active_registry_entry_has_one_owner_model() {
             total_events += 1;
         }
     }
-    assert_eq!(total_events, 187);
+    assert_eq!(total_events, 188);
     assert_eq!(super::events_for_model("trend").len(), 9);
     assert_eq!(super::events_for_model("volatility").len(), 18);
 }
@@ -174,7 +175,6 @@ fn executable_artifact_slices_are_isolated_and_keep_base_columns() {
         "cross-asset",
         "session",
         "calendar",
-        "liquidation-pressure",
     ] {
         let columns = artifact_reading_columns(line).unwrap_or_else(|| panic!("{line} slice"));
         let unique: BTreeSet<&str> = columns.iter().copied().collect();
@@ -246,17 +246,18 @@ fn executable_artifact_slices_are_isolated_and_keep_base_columns() {
     assert!(liquidity.contains(&"price_impact_proxy"));
     assert!(liquidity.contains(&"volume_per_range"));
     assert!(liquidity.contains(&"confirmed_pivot_rejection"));
-    assert!(artifact_event_codes("liquidity").is_some());
-    let elpm = artifact_reading_columns("liquidation-pressure").expect("ELPM slice");
-    assert!(elpm.contains(&"long_5x_band_a_mass"));
-    assert!(elpm.contains(&"short_100x_out_of_range_mass"));
+    assert!(liquidity.contains(&"liquidation_pressure_imbalance"));
+    assert!(liquidity.contains(&"liquidation_pressure_abs_imbalance"));
+    assert!(liquidity.contains(&"long_5x_band_a_mass"));
+    assert!(liquidity.contains(&"short_100x_out_of_range_mass"));
     assert_eq!(
-        elpm.iter()
+        liquidity
+            .iter()
             .filter(|column| column.ends_with("_mass"))
             .count(),
         80
     );
-    assert!(artifact_event_codes("liquidation-pressure").is_some());
+    assert!(artifact_event_codes("liquidity").is_some());
 }
 
 #[test]

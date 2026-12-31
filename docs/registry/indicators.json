@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2027-01-04.1",
+  "version": "2027-01-05.1",
   "indicators": [
     {
       "id": "ema",
@@ -3136,10 +3136,10 @@
       "id": "anchored_price_activity",
       "code": 87,
       "name": "Anchored price activity",
-      "taxonomy": "liquidation_pressure",
-      "role": "diagnostic",
-      "claim": "The anchored typical-price activity distribution allocates each eligible candle's converted integer mass to one immutable signed grid bin over a complete causal lookback.",
-      "formula": "TP(t)=(H(t)+L(t)+C(t))/3; mass(t)=RoundToNearestTiesToEven(exact_binary64(V(t))*S); A(t,k)=sum(mass(i)) over i in [t-N+1,t] whose TP(i) lies in [B(k),B(k+1)); B(k)=Q(anchor*multiplier^k); sparse positive records ordered by signed bin index; unavailable when any required bar is incomplete, volume is missing/unconvertible, or TP is outside the grid.",
+      "taxonomy": "liquidity",
+      "role": "context",
+      "claim": "Estimated near-price liquidation pressure shares and imbalance condition forward volatility and threshold crossings; the raw distribution remains descriptive and the line is not strategy-eligible until a claim and baseline are accepted.",
+      "formula": "TP(t)=(H(t)+L(t)+C(t))/3; mass(t)=RoundToNearestTiesToEven(exact_binary64(V(t))*S); A(t,k)=sum(mass(i)) over i in [t-N+1,t] whose TP(i) lies in [B(k),B(k+1)); B(k)=Q(anchor*multiplier^k); sparse positive records ordered by signed bin index; readings L(t,l,s,b) and R(t,l) for bands A..G; S=scenario index 1 (10x), near bands A+B; long_share=sum_{b<2} L(t,S,b)/sum_b L(t,S,b), short_share=sum_{b<2} R(t,S,b)/sum_b R(t,S,b), imbalance=short_share-long_share, abs_imbalance=abs(imbalance); null when unavailable or total=0; signal crosses +0.10 (direction +1) or -0.10 (direction -1) from the previous bar",
       "inputs": [
         "high",
         "low",
@@ -3153,13 +3153,22 @@
         "model.elpm.grid.multiplier",
         "model.elpm.price_scale",
         "model.elpm.mass_scale",
-        "model.elpm.lookback"
+        "model.elpm.lookback",
+        "model.elpm.pressure.scenario_index",
+        "model.elpm.pressure.near_band_count",
+        "model.elpm.pressure.event_threshold"
       ],
       "outputs": [
-        "anchored_price_activity_distribution"
+        "anchored_price_activity_distribution",
+        "liquidation_pressure_long_share",
+        "liquidation_pressure_short_share",
+        "liquidation_pressure_imbalance",
+        "liquidation_pressure_abs_imbalance"
       ],
-      "availability": "N complete bars; every required volume available and convertible; every required typical price inside the finite anchored grid",
-      "events": [],
+      "availability": "N complete bars with every required volume available and convertible and every required typical price inside the finite anchored grid; derived shares also require positive total source mass; signal needs previous and current imbalance",
+      "events": [
+        "signal.liquidation_pressure_imbalance"
+      ],
       "tests": [
         "causality",
         "determinism",
@@ -3168,7 +3177,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1",
+      "implementation_revision": "2",
       "output_contract": {
         "schema": "quantrule.indicator-typed-output/v1",
         "kind": "sparse_distribution",
@@ -7375,6 +7384,35 @@
       ],
       "status": "active",
       "implementation_revision": "3"
+    },
+    {
+      "id": "signal.liquidation_pressure_imbalance",
+      "code": 192,
+      "event_type": 3,
+      "subtype": 1,
+      "source": 95,
+      "indicator": "anchored_price_activity",
+      "role": "signal",
+      "claim": "A cross of the estimated near-price liquidation-pressure imbalance above +0.10 predicts positive forward barrier_net and a cross below -0.10 predicts negative barrier_net more often than a matched barrier base.",
+      "formula": "let I(t)=short_near_share(t)-long_near_share(t) at 10x scenario with near bands A+B; I(t)>0.10 and I(t-1)<=0.10 -> direction +1; I(t)<-0.10 and I(t-1)>=-0.10 -> direction -1; primary=I(t), reference=+/-0.10; unavailable bars suppress the event",
+      "inputs": [
+        "anchored_price_activity"
+      ],
+      "parameters": [
+        "model.elpm.pressure.scenario_index",
+        "model.elpm.pressure.near_band_count",
+        "model.elpm.pressure.event_threshold"
+      ],
+      "tests": [
+        "event",
+        "golden",
+        "causality",
+        "determinism",
+        "edge_cases",
+        "property"
+      ],
+      "status": "active",
+      "implementation_revision": "1"
     }
   ],
   "parameters": [
@@ -9509,6 +9547,48 @@
         "model"
       ],
       "status": "active"
+    },
+    {
+      "id": "model.elpm.pressure.scenario_index",
+      "path": "fixed",
+      "type": "integer",
+      "default": 1,
+      "min": 0,
+      "max": 4,
+      "unit": "none",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.elpm.pressure.near_band_count",
+      "path": "fixed",
+      "type": "integer",
+      "default": 2,
+      "min": 1,
+      "max": 7,
+      "unit": "none",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.elpm.pressure.event_threshold",
+      "path": "fixed",
+      "type": "number",
+      "default": 0.1,
+      "min": 0,
+      "max": 1,
+      "unit": "fraction",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
     }
   ],
   "codes": {
@@ -9648,7 +9728,8 @@
       "91": "Session opening gap",
       "92": "Session overlap",
       "93": "Opening range extension",
-      "94": "Calendar seasonality baseline"
+      "94": "Calendar seasonality baseline",
+      "95": "Estimated liquidation pressure"
     },
     "roles": {
       "1": "signal",

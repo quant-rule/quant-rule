@@ -1,0 +1,106 @@
+{
+  "schema": "quantrule.research-program/v1",
+  "program_id": "PROGRAM-2026-12-31-01",
+  "status": "closed_no_edge",
+  "owner": "human",
+  "approved_on": "2026-12-31",
+  "premise": "Two model-tier premises test whether the causal estimated liquidation-pressure scalar surface on the unified liquidity line carries forward magnitude and direction information on model_dev.",
+  "economic_rationale": "Near-price estimated long-liquidation pressure below the close and short-liquidation pressure above the close proxy forced-position pressure from OHLCV activity; when one side dominates near price, the hypothesis is that realized range or directional continuation is larger than a matched baseline. The construct is an estimate, not observed liquidation or order-book liquidity, and no result is an edge claim.",
+  "tier": "model",
+  "changed": "model",
+  "frozen": [
+    "strategy",
+    "portfolio"
+  ],
+  "frozen_other": [
+    "execution",
+    "analytics"
+  ],
+  "partition_dev": "model_dev",
+  "partition_validation": "model_validation",
+  "timeframe_secs": 3600,
+  "horizon_bars": 20,
+  "costs": {
+    "commission_bps": 0,
+    "slippage_bps": 0,
+    "funding": 0
+  },
+  "seed": 0,
+  "registry": "2027-01-05.1",
+  "model": "model:liquidity@2026-12-31",
+  "elpm_grids": {
+    "BTCUSDT": {
+      "k_min": -2000,
+      "k_max": 2000,
+      "anchor": 10000.0,
+      "multiplier": 1.0025,
+      "price_scale": 10000,
+      "mass_scale": 100,
+      "lookback_1h": 60
+    },
+    "EURUSD": {
+      "k_min": -500,
+      "k_max": 500,
+      "anchor": 1.1,
+      "multiplier": 1.0025,
+      "price_scale": 10000,
+      "mass_scale": 100,
+      "lookback_1h": 60
+    }
+  },
+  "model_bundle_cohort": "five model_dev evaluation bundles: BTCUSDT 2018-2020 and EURUSD 2018-2019 at 1h composed from liquidity and volatility domain artifacts",
+  "correction": {
+    "method": "bonferroni",
+    "primary_cells": 2,
+    "program_family_alpha": 0.05,
+    "familywise_alpha": 0.05,
+    "cumulative_opportunities": 960,
+    "cumulative_alpha": 5.208333333333333e-05,
+    "notes": "Prior recorded search ledger 958 plus this programme's 2 cells; evaluator receives --primary-cells 960."
+  },
+  "green_criteria": {
+    "min_entries": 200,
+    "min_clusters": 20,
+    "min_positive_instruments": 2,
+    "alpha": 0.05,
+    "notes": "Exploratory screen only; evaluator verdict and campaign verdict must pass at declared cumulative alpha, sample, and replication criteria; no claim acceptance or baseline."
+  },
+  "max_parallel": 1,
+  "iteration_cap": 1,
+  "validation_access": "none",
+  "claims_file": "config/research/PROGRAM-2026-12-31-01/claims.json",
+  "cells": [
+    {
+      "cell_id": "CELL-01",
+      "hypothesis": "higher absolute near-price estimated liquidation-pressure imbalance ranks forward range higher",
+      "primary": true,
+      "command": [
+        "qr-governance",
+        "improvement",
+        "model-claim",
+        "--claim-id",
+        "LP-01-abs-imbalance",
+        "--out",
+        "{out}"
+      ],
+      "result_parser": "summary_json"
+    },
+    {
+      "cell_id": "CELL-02",
+      "hypothesis": "an imbalance threshold cross predicts forward barrier direction in the imbalance sign",
+      "primary": true,
+      "command": [
+        "qr-governance",
+        "improvement",
+        "model-claim",
+        "--claim-id",
+        "LP-02-imbalance-cross",
+        "--out",
+        "{out}"
+      ],
+      "result_parser": "summary_json"
+    }
+  ],
+  "retired": true,
+  "retirement_note": "Closed 2026-12-31 after one evaluator pass per cell on model_dev with the cumulative 960-opportunity correction; CELL-01 failed and CELL-02 is an evaluator stop (no code-192 prediction rows in EURUSD-2018); both cells retired; no claim or baseline accepted and no validation or confirmatory access."
+}

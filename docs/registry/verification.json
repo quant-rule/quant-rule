@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.verification/v1",
-  "version": "2027-01-04.1",
+  "version": "2027-01-05.1",
   "indicators": [
     {
       "id": "ema",
@@ -6817,25 +6817,29 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "elpm_activity_golden::anchored_price_activity_row_contract"
+            "elpm_activity_golden::anchored_price_activity_row_contract",
+            "elpm_pressure::anchored_price_activity_pressure_readings_contract"
           ]
         },
         "causality": {
           "scope": "row",
           "tests": [
-            "elpm_activity_golden::anchored_price_activity_row_contract"
+            "elpm_activity_golden::anchored_price_activity_row_contract",
+            "elpm_pressure::anchored_price_activity_pressure_readings_contract"
           ]
         },
         "determinism": {
           "scope": "row",
           "tests": [
-            "elpm_activity_golden::anchored_price_activity_row_contract"
+            "elpm_activity_golden::anchored_price_activity_row_contract",
+            "elpm_pressure::anchored_price_activity_pressure_readings_contract"
           ]
         },
         "golden": {
           "scope": "row",
           "tests": [
-            "elpm_activity_golden::anchored_price_activity_row_contract"
+            "elpm_activity_golden::anchored_price_activity_row_contract",
+            "elpm_pressure::anchored_price_activity_pressure_readings_contract"
           ]
         },
         "property": {
@@ -6850,13 +6854,15 @@
         "edge": {
           "scope": "row",
           "tests": [
-            "elpm_activity_golden::anchored_price_activity_row_contract"
+            "elpm_activity_golden::anchored_price_activity_row_contract",
+            "elpm_pressure::anchored_price_activity_pressure_readings_contract"
           ]
         },
         "availability": {
           "scope": "row",
           "tests": [
-            "elpm_activity_golden::anchored_price_activity_row_contract"
+            "elpm_activity_golden::anchored_price_activity_row_contract",
+            "elpm_pressure::anchored_price_activity_pressure_readings_contract"
           ]
         },
         "no_double_count": {
@@ -6870,12 +6876,14 @@
         "math": {
           "scope": "row",
           "tests": [
-            "elpm_activity_golden::anchored_price_activity_row_contract"
+            "elpm_pressure::anchored_price_activity_pressure_readings_contract"
           ]
         },
         "spec": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
         },
         "emitter": {
           "scope": "n/a",
@@ -22015,6 +22023,83 @@
             "event_validation::repeated_model_runs_publish_the_same_events",
             "event_validation::one_occurrence_is_recorded_once",
             "event_validation::extended_and_session_events_match_their_fixtures"
+          ]
+        },
+        "precedence": {
+          "scope": "n/a",
+          "tests": []
+        },
+        "math": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker registry"
+          ]
+        },
+        "spec": {
+          "scope": "family",
+          "tests": [
+            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
+          ]
+        },
+        "emitter": {
+          "scope": "tool",
+          "tests": [
+            "qr-governance check --checker event-emitters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "signal.liquidation_pressure_imbalance",
+      "kind": "event",
+      "evidence": {
+        "formula": {
+          "scope": "row",
+          "tests": [
+            "elpm_pressure::liquidation_pressure_imbalance_event_golden_contract"
+          ]
+        },
+        "causality": {
+          "scope": "row",
+          "tests": [
+            "elpm_pressure::liquidation_pressure_imbalance_event_golden_contract"
+          ]
+        },
+        "determinism": {
+          "scope": "row",
+          "tests": [
+            "elpm_pressure::liquidation_pressure_imbalance_event_golden_contract"
+          ]
+        },
+        "golden": {
+          "scope": "row",
+          "tests": [
+            "elpm_pressure::liquidation_pressure_imbalance_event_golden_contract"
+          ]
+        },
+        "property": {
+          "scope": "family",
+          "tests": [
+            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+            "domain_properties::domain_events_handle_edge_cases"
+          ]
+        },
+        "edge": {
+          "scope": "family",
+          "tests": [
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
+          ]
+        },
+        "availability": {
+          "scope": "row",
+          "tests": [
+            "elpm_pressure::liquidation_pressure_imbalance_event_golden_contract"
+          ]
+        },
+        "no_double_count": {
+          "scope": "row",
+          "tests": [
+            "elpm_pressure::liquidation_pressure_imbalance_event_golden_contract"
           ]
         },
         "precedence": {

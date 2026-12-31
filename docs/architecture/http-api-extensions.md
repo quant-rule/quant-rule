@@ -1,6 +1,6 @@
 # HTTP API — Simulation, Profiles, Prohibitions, and Accounts
 
-- Status: Current; released as v1.3.0 on 2026-11-17; current in v2.5.2; extends [`http-api.md`](http-api.md)
+- Status: Current; released as v1.3.0 on 2026-11-17; current in v2.6.0; extends [`http-api.md`](http-api.md)
 - Part of: [`README.md`](README.md)
 - Claim type: Behaviour Claim
 
@@ -38,7 +38,7 @@ The series/SVG read one continuous bundle; the window is a viewport. The meta ev
 A create body carries `premise`, `bundle`, `inputs` (optional; absent records `unspecified`), `seed`, and `criteria`. The shared types live in `quantrule-api`; the service re-exports them.
 Rules:
 
-- Create refuses a bundle that is not `model:price-core@2027-01-05`/`2027-01-04.1` or leaves `strategy_dev` 2018–2022; the detail names data, model, registry, and partition.
+- Create refuses a bundle that is not `model:price-core@2027-01-05`/`2027-01-05.1` or leaves `strategy_dev` 2018–2022; the detail names data, model, registry, and partition.
 - `sim_id` is server-assigned; the client never supplies it.
 - `marked_time_utc` is assigned by the server; the client clock is untrusted.
 - `series`/`meta`/`check` publish numeric codes and structured failure codes; clients map codes to words.

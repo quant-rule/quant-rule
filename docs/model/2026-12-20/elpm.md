@@ -1,7 +1,7 @@
 # Estimated Liquidation Pressure Model — Production Contract
 
 - Date: 2026-12-20 (UTC)
-- Status: Current; production diagnostic integration (no accepted claim or baseline)
+- Status: Historical; superseded by the unified `liquidity` contract in [`2026-12-31/liquidity-elpm.md`](../2026-12-31/liquidity-elpm.md); original diagnostic integration record preserved
 - Model: `ELPM` (16th candidate line; no production baseline)
 - Claim type: model contract
 - Research design: [`elpm-research-design.md`](elpm-research-design.md)

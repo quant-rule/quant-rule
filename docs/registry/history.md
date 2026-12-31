@@ -6,12 +6,19 @@
 
 ## 1. Current surface
 
-The working product keeps one current model: `model:price-core@2027-01-05`. Its
-registry is version `2027-01-04.1` and the contract is
-[`docs/model/2027-01-05/price-core.md`](../model/2027-01-05/price-core.md).
-Version `2027-01-04.1` requires `level.profile_va_reentry` close inside
-`[VAL, VAH]` and publishes Ichimoku/Bollinger crossed boundary/band primary with
-close reference (88 indicators, 187 active events, 464 claims, 166 parameters);
+The working product keeps the current flat model `model:price-core@2027-01-05`
+and the current domain model `model:liquidity@2026-12-31` (ELPM unified into
+`liquidity`). The registry is version `2027-01-05.1`; the flat contract is
+[`docs/model/2027-01-05/price-core.md`](../model/2027-01-05/price-core.md) and
+the liquidity contract is
+[`docs/model/2026-12-31/liquidity-elpm.md`](../model/2026-12-31/liquidity-elpm.md).
+Version `2027-01-05.1` moves ELPM under `liquidity`, adds four derived pressure
+readings, `signal.liquidation_pressure_imbalance` (code 192/source 95), three
+fixed parameters, and pending claims `CLM-0465`/`CLM-0466` (88 indicators, 188
+active events, 466 claims, 169 parameters). The prior flat record
+`2027-01-04.1` required `level.profile_va_reentry` close inside `[VAL, VAH]`
+and published Ichimoku/Bollinger crossed boundary/band primary with close
+reference (88 indicators, 187 active events, 464 claims, 166 parameters);
 `model:price-core@2027-01-04` / registry `2027-01-03.1` fixed
 `signal.cmf_cross` direction to follow the CMF cross and keyed measured-move
 target state and once-per-target hit emission by numeric target price;
@@ -62,12 +69,13 @@ The current surface is:
 | `crates/quantrule-app/**` | Shared application use cases |
 | `crates/quantrule-*/**` | Contracts, runtime, services, governance, shell |
 | `docs/registry/**` | Registry, validation, verification, this boundary |
-| `docs/model/2027-01-05/**` | Current model contracts |
+| `docs/model/2027-01-05/**` | Current flat price-core contracts |
+| `docs/model/2026-12-31/liquidity-elpm.md` | Current liquidity/ELPM domain contract |
 | `docs/model/2027-01-04/**` | Historical 2027-01-04 model contract |
 | `docs/model/2027-01-03/**` | Historical 2027-01-03 model contract |
 | `docs/model/2027-01-02/**` | Historical 2027-01-02 model contract |
 | `docs/model/2027-01-01/**` | Historical 2027-01-01 model contract |
-| `docs/model/2026-12-31/**` | Historical 2026-12-31 model contract |
+| `docs/model/2026-12-31/**` | Current liquidity/ELPM and historical price-core contracts |
 | `docs/model/2026-12-30/**` | Historical 2026-12-30 model contract |
 | `docs/model/2026-12-29/**` | Historical 2026-12-29 model contract |
 | `docs/model/2026-12-28/**` | Historical 2026-12-28 model contract |

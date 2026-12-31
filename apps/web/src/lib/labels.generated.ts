@@ -195,6 +195,7 @@ export const SOURCES: Readonly<Record<number, string>> = {
   92: "Session overlap",
   93: "Opening range extension",
   94: "Calendar seasonality baseline",
+  95: "Estimated liquidation pressure",
 };
 
 export const ROLES: Readonly<Record<number, string>> = {
@@ -474,6 +475,7 @@ export const EVENTS: Readonly<Record<number, string>> = {
   189: "level.fib_break",
   190: "level.fib_invalidation",
   191: "level.fib_confluence_test",
+  192: "signal.liquidation_pressure_imbalance",
 };
 
 export const INDICATORS: Readonly<Record<number, string>> = {

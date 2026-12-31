@@ -1,6 +1,6 @@
 # Liquidity Domain Unification and ELPM Promotion — Execution Plan
 
-- Status: Approved
+- Status: In Review
 - Date: 2026-12-31 (UTC)
 - Issue: unassigned (no issue number; slug `liquidity-elpm-unification`)
 - Claim type: Behaviour Claim
@@ -109,17 +109,17 @@ Excluded:
 | WP5 | Research screen closure and Quant Validator record | Quant Researcher + Quant Validator (sequential same-agent) | `config/research/PROGRAM-2026-12-31-01/`, `docs/governance/2026-12-31/`, `docs/reports/2026-12-31/` |
 | WP6 | Full gate, release note, PR/merge, tag, cleanup | Release verifier + Orchestrator | `CHANGELOG.md`, `docs/releases/2026-12-31/v2.6.0.md`, git metadata |
 
-## 7. Verification
+## Verification table
 
-| ID | Item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
+| ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V1 | Registry unification | 15 lines, 88 indicators, 188 active events, 466 claims, no active liquidation_pressure | `cargo run -q -p quantrule-governance -- check --checker registry`, `--checker validation`, `--checker model-contracts` | Pass | pending | Pending | Code Reviewer | 2026-12-31 | |
-| V2 | Derived readings/event | causality, golden, determinism, edge, property tests | `cargo test -p quantrule-model elpm_pressure`, `elpm_event`, `elpm_scope` | Pass | pending | Pending | Test Engineer | 2026-12-31 | |
-| V3 | Liquidity artifact | columns, distribution, optional ELPM, determinism, cache isolation | `cargo test -p quantrule-app elpm_production`, `domain_tests` | Pass | pending | Pending | Test Engineer | 2026-12-31 | |
-| V4 | Service/client surfaces | ELPM report accepts liquidity model identity | `cargo test -p quantrule-model-service elpm`, shell/client parity tests | Pass | pending | Pending | Test Engineer | 2026-12-31 | |
-| V5 | Research closure | pending claims, no fabricated baseline | `cargo run -q -p quantrule-governance -- research program --check` | Recorded | pending | Pending | Quant Validator | 2026-12-31 | Sequential same-agent pass |
-| V6 | Full gate | format, clippy, tests, docs, web | `tools/gate.sh` | Pass | pending | Pending | Release Verifier | 2026-12-31 | |
-| V7 | Release | v2.6.0 changelog/note/tag on merged main | `git status`, `git tag`, release check | Pass | pending | Pending | Release Verifier | 2026-12-31 | |
+| V1 | Registry unification | 15 lines, 88 indicators, 188 active events, 466 claims, no active liquidation_pressure | `qr-governance check --checker registry`, `--checker validation`, `--checker model-contracts`, `check --all` | Pass | `governance check ok`; registry 88 indicators, 188 active events, 466 claims, 169 parameters; 15 executable lines | Pass | Code Reviewer (sequential same-agent) | 2026-12-31 | No critical findings; generated tables current |
+| V2 | Derived readings/event | causality, golden, determinism, edge, property tests | `cargo test -p quantrule-model --test elpm_pressure`, `--test elpm_scope`; workspace gate | Pass | 2 unit + 2 integration pressure tests and 3 scope tests passed; full workspace tests passed in gate | Pass | Test Engineer (sequential same-agent) | 2026-12-31 | Golden fixture `elpm_pressure_golden.txt`; u128 mass preserved |
+| V3 | Liquidity artifact | columns, distribution, optional ELPM, determinism, cache isolation | `cargo test -p quantrule-app --tests`, `--lib` | Pass | app tests passed including liquidity bundle header 103 columns, distribution, deterministic bytes, null/empty no-ELPM, cache isolation; independent five-bundle screen produced 103-column artifacts | Pass | Test Engineer (sequential same-agent) | 2026-12-31 | `price-core` oracle unchanged except version string hash |
+| V4 | Service/client surfaces | ELPM report accepts liquidity model identity | model-service, shell, evidence-service, web tests | Pass | model-service 24 unit + 5 ELPM + 8 model tests passed; shell/evidence tests passed in gate; web 397 tests, svelte-check 0/0, Vite build passed | Pass | Test Engineer (sequential same-agent) | 2026-12-31 | Retired line rejected; pending claims remain ineligible |
+| V5 | Research closure | pending claims, no fabricated baseline | `PROGRAM-2026-12-31-01`, raw claim/error, manifests, report | Recorded | CELL-01 failed (n=33,138, clusters=215, effect=-0.3920, corr LCB=-0.9530); CELL-02 evaluator stop (no EURUSD-2018 code-192 rows); closed no_edge; claims pending; no baseline | Pass | Quant Validator (sequential same-agent) | 2026-12-31 | Not independent review; no validation access |
+| V6 | Full gate | format, clippy, tests, docs, web | `tools/gate.sh` | Pass | `gate passed: full`; fmt, clippy `-D warnings`, workspace tests, rustdoc `-D warnings`, governance `check --all`, svelte-check 0/0, 397 web tests, Vite build | Pass | Release Verifier (sequential same-agent) | 2026-12-31 | Worktree-local `target/gate` |
+| V7 | Release | v2.6.0 changelog/note/tag on merged main | `release note --tag v2.6.0`, `contract check`, `check --all`, git tag | Pass | `release note` resolves `docs/releases/2026-12-31/v2.6.0.md`; `contract ok: 111 commands, 161 views, 51 errors`; `governance check ok`; annotated tag pending merge | Pending | Release Verifier | 2026-12-31 | Tag follows merge; image/SBOM/CVE evidence is Prepared for tag workflow |
 
 ## 8. Risks and recovery
 

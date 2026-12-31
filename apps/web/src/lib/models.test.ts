@@ -18,7 +18,7 @@ describe("the shared ELPM report client", () => {
       return new Response(
         JSON.stringify({
           schema: "quantrule.elpm-report/v1",
-          model_version: "model:liquidation-pressure@2026-12-20",
+          model_version: "model:liquidity@2026-12-31",
           data_version: `sha256:${"c".repeat(64)}`,
           timeframe: "5m",
           timeframe_secs: 300,
