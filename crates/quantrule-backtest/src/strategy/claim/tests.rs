@@ -113,9 +113,30 @@ static TEST_DIRECTION: ClaimMeta = ClaimMeta {
     owner_model: "trend",
 };
 
+static TEST_DIRECTION_ALT: ClaimMeta = ClaimMeta {
+    claim_id: "CLM-0133",
+    subject: "signal.ema_pair_cross",
+    kind: "event",
+    claim_type: "direction",
+    eligible: true,
+    trust_grade: Some("B"),
+    acceptance_status: "accepted",
+    predictive_status: "pass",
+    source_column: None,
+    units: None,
+    timeframes: &[],
+    horizon_bars: Some(20),
+    model_version: "model:price-core@2026-12-25",
+    source_version: "docs/registry/indicators.json@2026-12-25.1",
+    definition_sha256: "test",
+    owner_model: "trend",
+};
+
 fn test_lookup(claim_id: &str) -> Option<&'static ClaimMeta> {
     if claim_id == "CLM-0132" {
         Some(&TEST_DIRECTION)
+    } else if claim_id == "CLM-0133" {
+        Some(&TEST_DIRECTION_ALT)
     } else {
         meta(claim_id)
     }
@@ -412,5 +433,67 @@ fn later_bars_do_not_change_an_earlier_decision() {
     assert_eq!(
         strategy.decide(&earlier, StrategyPosition::flat()),
         strategy.decide(&with_later_event, StrategyPosition::flat())
+    );
+}
+
+fn direction_condition_for(
+    claim_id: &'static str,
+    direction: i8,
+    contrarian: bool,
+) -> ClaimCondition {
+    ClaimCondition::Event(TypedEventCondition {
+        claim_id,
+        timeframe_secs: 3600,
+        event_type: 3,
+        subtype: 2,
+        source: 1,
+        event_code: 9,
+        direction,
+        contrarian,
+    })
+}
+
+#[test]
+fn an_agreeing_contrarian_pair_enters_the_effective_side() {
+    let config = ClaimCompositeConfig::new_with_lookup(
+        1,
+        0,
+        &[
+            direction_condition_for("CLM-0132", -1, true),
+            direction_condition_for("CLM-0133", 1, false),
+        ],
+        &[],
+        &test_lookup,
+    )
+    .expect("both contrarian claims select the long side");
+    let strategy = ClaimCompositeStrategy::new(config, RiskPolicy::default(), true);
+    let mut opposite = event_view();
+    opposite.direction = -1;
+    let decision = strategy.decide(
+        &input(vec![opposite, event_view()], None, 1),
+        StrategyPosition::flat(),
+    );
+    let Decision::Enter(entry) = decision else {
+        panic!("the agreeing contrarian entry must fire");
+    };
+    assert_eq!(entry.side(), Side::Long);
+}
+
+#[test]
+fn a_conflicting_contrarian_pair_is_rejected() {
+    let error = ClaimCompositeConfig::new_with_lookup(
+        1,
+        0,
+        &[
+            direction_condition_for("CLM-0132", 1, true),
+            direction_condition_for("CLM-0133", 1, false),
+        ],
+        &[],
+        &test_lookup,
+    )
+    .expect_err("opposite effective sides conflict");
+    assert_eq!(
+        error,
+        crate::strategy::StrategyConfigError::EventDirectionConflict
     );
 }

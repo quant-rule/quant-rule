@@ -180,7 +180,7 @@ describe("history parity fixture", () => {
 });
 
 describe("history list without an explicit limit", () => {
-  it("requests no limit query and keeps all 51 datasets", async () => {
+  it("requests the contract default for every kind and caps datasets", async () => {
     const requested: string[] = [];
     const datasets = Array.from({ length: 51 }, (_, index) => ({
       data_version: "sha256:" + String(index).padStart(64, "0"),
@@ -200,10 +200,22 @@ describe("history list without an explicit limit", () => {
         headers: { "content-type": "application/json" },
       });
     }) as unknown as typeof fetch;
-    const runs = await list("run", false);
-    expect(runs).toEqual([]);
-    const rows = await list("dataset", false);
-    expect(rows).toHaveLength(51);
-    expect(requested[0]).not.toContain("limit=");
+    for (const kind of HISTORY_KINDS.map((item) => item.id)) {
+      const rows = await list(kind, false);
+      if (kind === "dataset") {
+        expect(rows).toHaveLength(50);
+      } else {
+        expect(rows).toEqual([]);
+      }
+    }
+    expect(requested).toHaveLength(5);
+    for (const url of requested) {
+      const parsed = new URL(url, "http://quantrule.test");
+      if (parsed.pathname.endsWith("/catalog/datasets")) {
+        continue;
+      }
+      expect(parsed.searchParams.get("limit")).toBe("50");
+    }
+    expect(requested.some((url) => url.includes("/catalog/datasets"))).toBe(true);
   });
 });

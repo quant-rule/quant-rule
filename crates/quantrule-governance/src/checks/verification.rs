@@ -69,8 +69,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             "manifest schema must be quantrule.verification/v1",
         ));
     }
-    let functions = rust_tests::function_names(root);
-    let event_functions = rust_tests::event_test_names(root);
+    let rust_tests = rust_tests::TestIndex::load(root);
     for (kind, active) in [
         ("indicators", active_ids(&registry, "indicators")),
         ("events", active_ids(&registry, "events")),
@@ -191,8 +190,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                     continue;
                 }
                 for test in &tests {
-                    let name = test.rsplit("::").next().unwrap_or(test);
-                    if !functions.contains(name) {
+                    if !rust_tests.contains(test) {
                         diagnostics.push(Diagnostic::path(
                             "verification",
                             &manifest_path,
@@ -235,8 +233,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                 }
                 if kind == "events" && class == "edge" && scope != "tool" {
                     for test in &tests {
-                        let name = test.rsplit("::").next().unwrap_or(test);
-                        if !event_functions.contains(name) {
+                        if !rust_tests.is_event_test(test) {
                             diagnostics.push(Diagnostic::path(
                                 "verification",
                                 &manifest_path,

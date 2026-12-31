@@ -27,6 +27,7 @@
   } from "./simulationCriteria";
   import { scopeRevision } from "./profileScope.svelte";
   import { useRecordRoute } from "./recordRoute.svelte";
+  import { recordId } from "./router.svelte";
   import { create, load, setFilters, simulations } from "./simulation.svelte";
   import { profiles } from "./profiles.svelte";
   import RecordPicker from "./RecordPicker.svelte";
@@ -114,7 +115,11 @@
     }
     seenRevision = revision;
     seenActive = profile;
+    const openId = selected;
     selected = null;
+    if (openId !== null && recordId() === openId) {
+      routeState.cleared();
+    }
     status = "";
     limit = SIMULATION_LIST_LIMIT;
     clearForm();
@@ -171,7 +176,7 @@
     const simId = await create(input);
     if (simId !== null) {
       clearForm();
-      selected = simId;
+      routeState.visited(simId);
     }
   }
 </script>
@@ -180,6 +185,7 @@
   {#key selected}
     <SimulationRunDetail simId={selected} onBack={() => {
       selected = null;
+      routeState.cleared();
       void load();
     }} />
   {/key}

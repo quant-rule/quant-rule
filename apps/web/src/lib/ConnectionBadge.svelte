@@ -3,7 +3,7 @@
    * One connection-state word with a tone.
    *
    * The state code is the data; the label is this table. Both panels show the
-   * same seven states, so the mapping lives in one place. The wrapper keeps the
+   * same state set, so the mapping lives in one place. The wrapper keeps the
    * `data-field`/`data-value` seam that the conformance suite addresses.
    */
   import StatusBadge from "./StatusBadge.svelte";
@@ -31,6 +31,7 @@
     contract_mismatch: "contract mismatch",
     unreachable: "unreachable",
     unauthorized: "token required",
+    signed_out: "signed out",
   };
 
   const TONES: Readonly<
@@ -43,6 +44,7 @@
     contract_mismatch: "error",
     unreachable: "error",
     unauthorized: "error",
+    signed_out: "warn",
   };
 
   const label = $derived(LABELS[state]);

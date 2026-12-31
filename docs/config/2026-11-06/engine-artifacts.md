@@ -4,7 +4,7 @@
 - Applies to: the artifact set a submitted run writes and the data inspection commands
 - Related: [`command-surface.md`](../../architecture/command-surface.md),
   [`run-v4-strategy.md`](../2026-11-13/run-v4-strategy.md),
-  [`price-core.md`](../../model/2027-01-03/price-core.md),
+  [`price-core.md`](../../model/2027-01-04/price-core.md),
   [`model-research.md`](../../workflows/model-research.md),
   [`strategy-research.md`](../../workflows/strategy-research.md),
   [`portfolio-research.md`](../../workflows/portfolio-research.md)
@@ -243,8 +243,10 @@ position, cash, or P&L.
 The run's strategy stage consumes the merged event set (`all_events()`),
 including the core and extended events. The bundle reader re-sorts the evidence
 rows by event code for display; the engines match by identity and are
-order-independent. The event-composite language names only the base subtypes
-`1..=7`; the compression bracket names the registered range event `(3,8,5)`.
+order-independent. The event-composite language accepts any registered event
+identity whose role is `signal` or `context`, not a fixed subtype range; see
+[`strategy-config.md`](strategy-config.md). The compression bracket names the
+registered range event `(3,8,5)`.
 
 `summary.txt` carries the counts by decision, side, and reason, the data version,
 the config identity, and the model source. It carries no fill or P&L.

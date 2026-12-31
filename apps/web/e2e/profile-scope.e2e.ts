@@ -801,6 +801,49 @@ test("a profile switch clears the research pre-registration form", async ({ page
   await expect(page.getByTestId("research-preflight")).toContainText("Run the preflight");
 });
 
+test("a delayed research preflight is dropped after a profile switch", async ({
+  page,
+}) => {
+  const server: Server = { online: true, gate: null };
+  await install(page, server);
+  await page.goto("/");
+
+  await openScreen(page, "Research");
+  await page.getByLabel("Hypothesis").fill("the default profile hypothesis");
+  await page.getByLabel("Data version").fill(DATA);
+  await page.getByLabel("Config id").fill("cfg_default");
+  await page.getByLabel("Code commit").fill("c236539f");
+  await page.getByLabel("Criterion 1 metric").selectOption("profit_factor");
+  await page.getByLabel("Criterion 1 target").fill("0.9");
+  await page.getByLabel("Criterion 1 unit").fill("ratio");
+
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  server.holds = [
+    { path: "/research/validate", profile: "default", gate },
+  ];
+  const validateRequest = page.waitForRequest(
+    (request) =>
+      request.url().endsWith("/api/v1/research/validate") &&
+      request.method() === "POST",
+  );
+  await page.getByRole("button", { name: "Validate preflight" }).click();
+  await validateRequest;
+  await expect(page.getByRole("button", { name: "Validating…" })).toBeVisible();
+
+  await page.getByLabel("Active profile").selectOption("alpha");
+  await expect(page.getByLabel("Hypothesis")).toHaveValue("");
+  release();
+  await page.waitForTimeout(100);
+  await expect(page.getByTestId("research-preflight")).toContainText(
+    "Run the preflight",
+  );
+  await expect(page.getByTestId("research-preflight")).not.toContainText("ready");
+  await expect(page.getByTestId("research-coverage")).toHaveCount(0);
+});
+
 test("a profile switch returns the research artifacts screen to Packs", async ({ page }) => {
   const server: Server = { online: true, gate: null };
   await install(page, server);

@@ -771,47 +771,39 @@ fn is_rfc3339_utc(value: &str) -> bool {
     else {
         return false;
     };
-    let Some((date, time)) = rest.split_once('T') else {
-        return false;
-    };
-    let date_parts: Vec<&str> = date.split('-').collect();
-    if date_parts.len() != 3
-        || date_parts
-            .iter()
-            .any(|part| !part.chars().all(|c| c.is_ascii_digit()))
+    let bytes = rest.as_bytes();
+    if bytes.len() < 19
+        || bytes[4] != b'-'
+        || bytes[7] != b'-'
+        || bytes[10] != b'T'
+        || bytes[13] != b':'
+        || bytes[16] != b':'
     {
         return false;
     }
-    let Ok(year) = date_parts[0].parse::<i32>() else {
+    let digits =
+        |range: std::ops::Range<usize>| bytes[range].iter().all(|byte| byte.is_ascii_digit());
+    if !(digits(0..4)
+        && digits(5..7)
+        && digits(8..10)
+        && digits(11..13)
+        && digits(14..16)
+        && digits(17..19))
+    {
         return false;
-    };
-    let Ok(month) = date_parts[1].parse::<u32>() else {
+    }
+    if bytes.len() > 19 && (bytes[19] != b'.' || bytes.len() == 20 || !digits(20..bytes.len())) {
         return false;
-    };
-    let Ok(day) = date_parts[2].parse::<u32>() else {
-        return false;
-    };
+    }
+    let year = rest[0..4].parse::<i32>().unwrap_or(0);
+    let month = rest[5..7].parse::<u32>().unwrap_or(0);
+    let day = rest[8..10].parse::<u32>().unwrap_or(0);
     if !valid_date(year, month, day) {
         return false;
     }
-    let time = time.split('.').next().unwrap_or(time);
-    let time_parts: Vec<&str> = time.split(':').collect();
-    if time_parts.len() != 3
-        || time_parts
-            .iter()
-            .any(|part| !part.chars().all(|c| c.is_ascii_digit()))
-    {
-        return false;
-    }
-    let Ok(hour) = time_parts[0].parse::<u32>() else {
-        return false;
-    };
-    let Ok(minute) = time_parts[1].parse::<u32>() else {
-        return false;
-    };
-    let Ok(second) = time_parts[2].parse::<u32>() else {
-        return false;
-    };
+    let hour = rest[11..13].parse::<u32>().unwrap_or(0);
+    let minute = rest[14..16].parse::<u32>().unwrap_or(0);
+    let second = rest[17..19].parse::<u32>().unwrap_or(0);
     hour < 24 && minute < 60 && second < 60
 }
 

@@ -55,7 +55,8 @@ worker count, shard order, and merge order.
 |---|---|
 | `results.json` | `provenance.json` |
 | `*.csv` | logs |
-| `*.ndjson` | host name, timestamps, image digest |
+| every `metrics.json` | host name, timestamps, image digest |
+| `*.ndjson` | |
 
 `provenance.json` is excluded on purpose: it records where and when the run
 happened, so including it would make every correct comparison fail.
@@ -71,6 +72,8 @@ happened, so including it would make every correct comparison fail.
 ## What this does not prove
 
 Cross-CPU equality is not proven by one machine. The signal path forbids
-transcendental and fused-multiply-add operations so the arithmetic is exactly
-specified, and a build-time guard enforces it. The reviewer's run on a second
-CPU is the end-to-end confirmation.
+transcendental and fused-multiply-add operations, except the single fixed
+`log10` helper inside `choppiness_index` authorized by
+[ADR-2026-12-17](../../adr/2026-12-17/choppiness-log.md), so the arithmetic is
+exactly specified, and a build-time guard enforces it. The reviewer's run on a
+second CPU is the end-to-end confirmation.

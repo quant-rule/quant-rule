@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { ApiError } from "./api";
 import {
+  authFailureState,
   classify,
   classifyFailure,
   blocksData,
@@ -94,6 +95,7 @@ describe("blocksData", () => {
     expect(blocksData("degraded")).toBe(false);
     expect(blocksData("unreachable")).toBe(false);
     expect(blocksData("unauthorized")).toBe(false);
+    expect(blocksData("signed_out")).toBe(false);
     expect(blocksData("unknown")).toBe(false);
   });
 });
@@ -104,6 +106,7 @@ describe("canMutate", () => {
       "unknown",
       "unreachable",
       "unauthorized",
+      "signed_out",
       "mismatch",
       "contract_mismatch",
     ] as const) {
@@ -116,6 +119,14 @@ describe("canMutate", () => {
     expect(connectionUsable("connected")).toBe(true);
     expect(connectionUsable("degraded")).toBe(true);
     expect(connectionUsable("unreachable")).toBe(false);
+    expect(connectionUsable("signed_out")).toBe(false);
+  });
+
+  it("describes a signed-out accounts session without asking for a bearer token", () => {
+    const reason = mutationBlockReason("signed_out");
+    expect(reason).toContain("Sign in");
+    expect(reason).not.toContain("bearer token");
+    expect(mutationBlockReason("unauthorized")).toContain("bearer token");
   });
 });
 
@@ -129,5 +140,23 @@ describe("classifyFailure", () => {
   it("reports every other failure as unreachable", () => {
     expect(classifyFailure(new ApiError(500, "internal", "boom"))).toBe("unreachable");
     expect(classifyFailure(new Error("connection refused"))).toBe("unreachable");
+  });
+});
+
+describe("authFailureState", () => {
+  const required = new ApiError(401, "auth.required", "sign in is required");
+  const token = new ApiError(401, "auth.unauthorized", "a bearer token is required");
+
+  it("distinguishes an accounts signed-out session from a rejected bearer token", () => {
+    expect(authFailureState("accounts", required)).toBe("signed_out");
+    expect(authFailureState("accounts", token)).toBe("signed_out");
+    expect(authFailureState("token", token)).toBe("unauthorized");
+    expect(authFailureState("open", token)).toBe("unauthorized");
+    expect(authFailureState(null, required)).toBe("unauthorized");
+  });
+
+  it("leaves non-401 failures to the screen that owns the route", () => {
+    expect(authFailureState("accounts", new ApiError(500, "internal", "boom"))).toBeNull();
+    expect(authFailureState("token", new Error("refused"))).toBeNull();
   });
 });

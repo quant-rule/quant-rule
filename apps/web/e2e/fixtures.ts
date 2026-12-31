@@ -33,8 +33,8 @@ export interface Fixture {
   health?: Partial<HealthFixture>;
   profiles?: unknown[];
   /**
-   * Require this bearer token on every API route except `/version` and
-   * `/health`, mirroring the gateway's bearer seam.
+   * Require this bearer token on every API route except the public auth/health
+   * routes, mirroring the gateway's token seam.
    */
   token?: string;
   /** The account mode the fixture reports; open by default, token with a token. */
@@ -58,9 +58,11 @@ export interface Fixture {
 /**
  * Install the HTTP fixture router.
  *
- * One place owns the shell endpoints (`/version`, `/health`, `/profiles`) so a
- * Playwright test declares only the endpoint it exercises. An unknown endpoint
- * is a 404 with a stable test code rather than a silent empty body.
+ * One place owns the shell endpoints (`/version`, `/health`, `/profiles`,
+ * `/auth/status`, and `/auth/session`) so a Playwright test declares only the
+ * endpoint it exercises. Accounts mode refuses every gated route until the
+ * session is signed in; an unknown endpoint is a 404 with a stable test code
+ * rather than a silent empty body.
  */
 export async function installFixture(page: Page, fixture: Fixture = {}): Promise<void> {
   let signedIn = fixture.auth?.signedIn ?? false;
@@ -97,6 +99,17 @@ export async function installFixture(page: Page, fixture: Fixture = {}): Promise
       path === "/auth/status" ||
       path === "/auth/request" ||
       path === "/auth/verify";
+    if (mode === "accounts" && !open && !signedIn) {
+      await route.fulfill({
+        status: 401,
+        headers: { "www-authenticate": "Bearer" },
+        json: {
+          v: API,
+          error: { code: "auth.required", message: "sign in is required" },
+        },
+      });
+      return;
+    }
     const gated = mode === "token" && fixture.token !== undefined && !open;
     if (gated && route.request().headers()["authorization"] !== `Bearer ${fixture.token}`) {
       await route.fulfill({
@@ -120,16 +133,6 @@ export async function installFixture(page: Page, fixture: Fixture = {}): Promise
       return;
     }
     if (mode === "accounts") {
-      if (path === "/auth/session" && !signedIn) {
-        await route.fulfill({
-          status: 401,
-          json: {
-            v: API,
-            error: { code: "auth.required", message: "sign in is required" },
-          },
-        });
-        return;
-      }
       if (path === "/auth/request") {
         await route.fulfill({ status: 202, json: { requested: true } });
         return;

@@ -75,6 +75,8 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
 /// full-year stage event table. Artifact downloads do not use this path; they
 /// stream to disk with no body-size cap.
 const MAX_TEXT_BODY: u64 = 256 * 1024 * 1024;
+/// The largest signal artifact the data service serves.
+const MAX_SIGNAL_ARTIFACT_BYTES: u64 = 512 * 1024 * 1024;
 /// The deadline for one artifact download attempt.
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(300);
 /// The bounded attempts for one immutable artifact download.
@@ -270,6 +272,93 @@ impl Client {
             }
         }
         Err(last.error)
+    }
+
+    /// Download one content-addressed signal artifact to a file.
+    ///
+    /// The body streams through [`Sha256`] into a uniquely named sibling part
+    /// file, is capped at [`MAX_SIGNAL_ARTIFACT_BYTES`] without buffering, and
+    /// is renamed into place only after its digest matches the content id. A
+    /// failed or oversized download leaves no partial file.
+    ///
+    /// # Errors
+    ///
+    /// Returns the gateway envelope for a refused signal, the transport
+    /// failure after the last attempt, or a file failure for the target.
+    pub(crate) fn download_signal(
+        &self,
+        path: &str,
+        target: &Path,
+        expected_sha256: &Digest,
+        label: &str,
+    ) -> Result<u64, RunError> {
+        let mut last = DownloadFailure::other(RunError::transport(1));
+        for attempt in 1..=DOWNLOAD_ATTEMPTS {
+            last = match self.download_signal_once(path, target, expected_sha256, label) {
+                Ok(written) => return Ok(written),
+                Err(failure) => failure,
+            };
+            let retryable = matches!(last.error, RunError::Transport { .. })
+                || last.status.is_some_and(retry::is_retryable_status);
+            if !retryable || attempt == DOWNLOAD_ATTEMPTS {
+                break;
+            }
+            if let Some(delay) = retry::delay_after(attempt) {
+                thread::sleep(delay);
+            }
+        }
+        Err(last.error)
+    }
+
+    fn download_signal_once(
+        &self,
+        path: &str,
+        target: &Path,
+        expected_sha256: &Digest,
+        label: &str,
+    ) -> Result<u64, DownloadFailure> {
+        let url = self.url(path);
+        let builder = self
+            .agent
+            .get(&url)
+            .config()
+            .timeout_global(Some(DOWNLOAD_TIMEOUT))
+            .build();
+        let response = self
+            .common_headers(builder)
+            .call()
+            .map_err(|_| DownloadFailure::other(RunError::transport(1)))?;
+        let status = response.status().as_u16();
+        if !(200..300).contains(&status) {
+            let mut body = response.into_body();
+            let bytes = body
+                .with_config()
+                .limit(MAX_TEXT_BODY)
+                .read_to_vec()
+                .map_err(|_| DownloadFailure::other(RunError::transport(1)))?;
+            return checked(
+                Response {
+                    status,
+                    headers: std::collections::BTreeMap::new(),
+                    body: bytes,
+                },
+                path,
+            )
+            .map(|_| 0)
+            .map_err(|error| DownloadFailure {
+                error,
+                status: Some(status),
+            });
+        }
+        let mut reader = response.into_body().into_reader();
+        write_verified_stream(
+            &mut reader,
+            target,
+            MAX_SIGNAL_ARTIFACT_BYTES,
+            expected_sha256,
+            label,
+        )
+        .map_err(DownloadFailure::other)
     }
 
     fn download_once(
@@ -498,6 +587,111 @@ impl Client {
     }
 }
 
+/// Stream one response body into a sibling part file and rename it into place
+/// only after the byte cap and content digest both match.
+fn write_verified_stream(
+    reader: &mut impl Read,
+    target: &Path,
+    max_bytes: u64,
+    expected_sha256: &Digest,
+    label: &str,
+) -> Result<u64, RunError> {
+    let parent = target
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    fs::create_dir_all(parent).map_err(|error| RunError::file(parent.display(), error))?;
+    let name = target
+        .file_name()
+        .and_then(std::ffi::OsStr::to_str)
+        .filter(|name| !name.is_empty())
+        .ok_or_else(|| {
+            RunError::Usage(format!(
+                "the download target {} must name a file",
+                target.display()
+            ))
+        })?;
+    let mut temporary: Option<(PathBuf, File)> = None;
+    for attempt in 0..100u32 {
+        let candidate = parent.join(format!(".{name}.part-{}-{attempt}", std::process::id()));
+        match fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&candidate)
+        {
+            Ok(file) => {
+                temporary = Some((candidate, file));
+                break;
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(RunError::file(candidate.display(), error)),
+        }
+    }
+    let Some((part, file)) = temporary else {
+        return Err(RunError::Usage(format!(
+            "cannot allocate a temporary file beside {}",
+            target.display()
+        )));
+    };
+    let mut guard = PartFile {
+        path: part.clone(),
+        keep: false,
+    };
+    let result = (|| -> Result<u64, RunError> {
+        let mut writer = BufWriter::new(file);
+        let mut hasher = Sha256::new();
+        let mut written = 0_u64;
+        let mut buffer = [0_u8; 64 * 1024];
+        loop {
+            let read = reader
+                .read(&mut buffer)
+                .map_err(|error| RunError::file(target.display(), error))?;
+            if read == 0 {
+                break;
+            }
+            written = written.saturating_add(read as u64);
+            if written > max_bytes {
+                return Err(RunError::Api {
+                    code: String::from("internal"),
+                    message: format!(
+                        "artifact {label} is larger than the signal cap; the download was refused"
+                    ),
+                });
+            }
+            hasher.update(&buffer[..read]);
+            writer
+                .write_all(&buffer[..read])
+                .map_err(|error| RunError::file(target.display(), error))?;
+        }
+        writer
+            .flush()
+            .map_err(|error| RunError::file(target.display(), error))?;
+        drop(writer);
+        let digest = Digest::from_sha256(hasher.finish());
+        if digest != *expected_sha256 {
+            return Err(RunError::Api {
+                code: String::from("internal"),
+                message: format!(
+                    "the downloaded {label} does not match its content id; the file was not written"
+                ),
+            });
+        }
+        #[cfg(windows)]
+        {
+            let _ = fs::remove_file(target);
+        }
+        fs::rename(&part, target).map_err(|error| RunError::file(target.display(), error))?;
+        Ok(written)
+    })();
+    match result {
+        Ok(written) => {
+            guard.keep = true;
+            Ok(written)
+        }
+        Err(error) => Err(error),
+    }
+}
+
 /// Read every certificate in a PEM CA bundle for a private deployment.
 ///
 /// The default `ureq` roots are a fixed webpki set, so a private CA is not
@@ -614,8 +808,10 @@ fn checked(response: Response, path: &str) -> Result<Response, RunError> {
 mod tests {
     use std::sync::atomic::{AtomicU64, Ordering};
 
-    use super::{encode, load_ca, validate_base_url};
+    use super::{encode, load_ca, validate_base_url, write_verified_stream};
     use crate::error::RunError;
+    use quantrule_api::Digest;
+    use std::io::Cursor;
 
     static COUNTER: AtomicU64 = AtomicU64::new(0);
 
@@ -626,6 +822,17 @@ mod tests {
             COUNTER.fetch_add(1, Ordering::Relaxed)
         ));
         std::fs::write(&path, content).expect("temp file");
+        path
+    }
+
+    fn temp_dir() -> std::path::PathBuf {
+        let path = std::env::temp_dir().join(format!(
+            "qr-shell-stream-{}-{}",
+            std::process::id(),
+            COUNTER.fetch_add(1, Ordering::Relaxed)
+        ));
+        let _ = std::fs::remove_dir_all(&path);
+        std::fs::create_dir_all(&path).expect("temp dir");
         path
     }
 
@@ -704,5 +911,79 @@ mod tests {
                 "{value}: {error}"
             );
         }
+    }
+
+    #[test]
+    fn a_streamed_signal_at_the_cap_is_written_and_verified() {
+        let directory = temp_dir();
+        let target = directory.join("signal.json");
+        let bytes = b"12345678";
+        let expected = Digest::sha256(bytes);
+        let written =
+            write_verified_stream(&mut Cursor::new(bytes), &target, 8, &expected, "signal")
+                .expect("a body at the cap is accepted");
+        assert_eq!(written, 8);
+        assert_eq!(std::fs::read(&target).expect("written file"), bytes);
+        assert_eq!(
+            std::fs::read_dir(&directory).expect("directory").count(),
+            1,
+            "no partial file remains"
+        );
+        let _ = std::fs::remove_dir_all(directory);
+    }
+
+    #[test]
+    fn a_streamed_signal_over_the_cap_or_mismatched_is_refused() {
+        let directory = temp_dir();
+        let target = directory.join("signal.json");
+        let bytes = b"123456789";
+        let expected = Digest::sha256(bytes);
+        let error = write_verified_stream(&mut Cursor::new(bytes), &target, 8, &expected, "signal")
+            .expect_err("a body over the cap is refused");
+        assert!(
+            error.to_string().contains("larger than the signal cap"),
+            "{error}"
+        );
+        assert!(!target.exists());
+
+        let expected_other = Digest::sha256(b"different");
+        let error = write_verified_stream(
+            &mut Cursor::new(bytes),
+            &target,
+            64,
+            &expected_other,
+            "signal",
+        )
+        .expect_err("a mismatched digest is refused");
+        assert!(error.to_string().contains("does not match"), "{error}");
+        assert!(!target.exists());
+        assert_eq!(
+            std::fs::read_dir(&directory).expect("directory").count(),
+            0,
+            "no partial file remains"
+        );
+        let _ = std::fs::remove_dir_all(directory);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_streamed_signal_replaces_a_symlink_instead_of_following_it() {
+        let directory = temp_dir();
+        let victim = directory.join("victim");
+        std::fs::write(&victim, b"original").expect("victim");
+        let target = directory.join("signal.json");
+        std::os::unix::fs::symlink(&victim, &target).expect("symlink");
+        let bytes = b"the verified bytes";
+        let expected = Digest::sha256(bytes);
+        write_verified_stream(&mut Cursor::new(bytes), &target, 1024, &expected, "signal")
+            .expect("the download is written");
+        assert_eq!(std::fs::read(&victim).expect("victim"), b"original");
+        assert_eq!(std::fs::read(&target).expect("target"), bytes);
+        assert!(
+            !std::fs::symlink_metadata(&target)
+                .expect("metadata")
+                .is_symlink()
+        );
+        let _ = std::fs::remove_dir_all(directory);
     }
 }

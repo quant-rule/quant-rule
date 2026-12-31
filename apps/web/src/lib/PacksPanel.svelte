@@ -11,6 +11,7 @@
   import PackSchemaHelp from "./PackSchemaHelp.svelte";
   import { type PackSummary } from "./packs";
   import {
+    clearSelection as clearPackSelection,
     load as loadPacks,
     select as selectPack,
   } from "./packs.svelte";
@@ -68,7 +69,16 @@
     buttons?.[next]?.focus();
   }
 
-  const routeState = useRecordRoute("packs", (id) => void selectPack(id));
+  const routeState = useRecordRoute(
+    "packs",
+    (id) => void selectPack(id),
+    clearPackSelection,
+  );
+
+  function closePackDetail(): void {
+    clearPackSelection();
+    routeState.cleared();
+  }
 
   let seenRevision = $state(scopeRevision());
 
@@ -219,6 +229,7 @@
         <div class="row">
           <h3>Pack detail</h3>
           <span class="badge">definition · not evidence</span>
+          <button type="button" onclick={closePackDetail}>Close</button>
         </div>
         <RecordDetail
           view={VIEWS.PackRecord}

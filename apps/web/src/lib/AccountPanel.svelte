@@ -5,7 +5,7 @@
   import { auth, logout } from "./auth.svelte";
   import CommandPreview from "./CommandPreview.svelte";
   import ConfirmDialog from "./ConfirmDialog.svelte";
-  import { connection } from "./connection.svelte";
+  import { connection, invalidateToken } from "./connection.svelte";
   import { canMutate } from "./connection";
   import CopyableId from "./CopyableId.svelte";
   import { requireCommand } from "./screens";
@@ -254,6 +254,7 @@
     }
     clearProfiles();
     clearProfileScope();
+    invalidateToken();
   }
 
   function lastUsed(session: SessionSummary): string {

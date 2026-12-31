@@ -68,6 +68,11 @@ mkdir -p "$work/bin"
 cat > "$work/bin/curl" <<'FAKE'
 #!/bin/sh
 printf '%s\n' "$*" >> "$QR_FAKE_CURL_LOG"
+case " $* " in
+  *" --config - "*)
+    cat >> "$QR_FAKE_CURL_CONFIG_LOG"
+    ;;
+esac
 exit 7
 FAKE
 chmod +x "$work/bin/curl"
@@ -79,12 +84,17 @@ fi
 grep -q -- "--cacert $ca" "$work/curl.log" || fail "curl did not receive --cacert"
 
 : > "$work/curl.log"
-if PATH="$work/bin:$PATH" QR_FAKE_CURL_LOG="$work/curl.log" QUANTRULE_SHELL=/bin/true \
+: > "$work/curl.config"
+if PATH="$work/bin:$PATH" QR_FAKE_CURL_LOG="$work/curl.log" \
+  QR_FAKE_CURL_CONFIG_LOG="$work/curl.config" QUANTRULE_SHELL=/bin/true \
   QUANTRULE_TOKEN=test-token "$verify" --cacert "$ca" --api-url http://127.0.0.1:1 >/dev/null 2>"$work/err"; then
   fail "the fake curl failure was reported as success"
 fi
-grep -q -- "Authorization: Bearer test-token" "$work/curl.log" \
-  || fail "curl did not receive the bearer token"
+if grep -q -- "test-token" "$work/curl.log"; then
+  fail "the bearer token appeared in curl command arguments"
+fi
+grep -q -- "Authorization: Bearer test-token" "$work/curl.config" \
+  || fail "curl did not receive the bearer token through its config"
 contract_hash="$(grep -oE 'sha256:[0-9a-f]{64}' \
   "$root/crates/quantrule-api/src/client_contract_hash.rs" | head -n 1)"
 [ -n "$contract_hash" ] || fail "cannot read the generated client contract hash"

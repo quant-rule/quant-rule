@@ -1,7 +1,7 @@
 {
   "schema": "quantrule.model-freeze-exceptions/v1",
   "approved_on": "2026-12-30",
-  "decision": "docs/governance/2026-12-30/whole-project-independent-audit-model-freeze-approval.md",
+  "decision": "docs/governance/2026-12-30/fresh-whole-project-audit-model-freeze-approval.md",
   "model_editions": [
     {
       "model_id": "model:price-core@2026-12-29",
@@ -32,6 +32,11 @@
       "model_id": "model:price-core@2027-01-03",
       "approved_on": "2026-12-30",
       "reason": "Human-approved future-dated edition for strict VWAP crossing and neutral zero-transition direction corrections (AUD-2026-12-30-80/-81); historical editions retained unchanged."
+    },
+    {
+      "model_id": "model:price-core@2027-01-04",
+      "approved_on": "2026-12-30",
+      "reason": "Human-approved future-dated edition for CMF cross-direction and numeric-target measured-move identity corrections (AUD-2026-12-30-86/-87); historical editions retained unchanged."
     }
   ],
   "registry_versions": [
@@ -59,6 +64,11 @@
       "version": "2027-01-02.1",
       "approved_on": "2026-12-30",
       "reason": "Human-approved future-dated registry revision for the 2027-01-03 edition (AUD-2026-12-30-80/-81)."
+    },
+    {
+      "version": "2027-01-03.1",
+      "approved_on": "2026-12-30",
+      "reason": "Human-approved future-dated registry revision for the 2027-01-04 edition (AUD-2026-12-30-86/-87)."
     }
   ]
 }

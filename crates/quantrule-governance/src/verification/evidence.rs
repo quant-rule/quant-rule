@@ -66,6 +66,22 @@ pub(super) fn profile_fibonacci_event_formula(ident: &str) -> Option<&'static [&
         "signal.obv_slope" | "signal.profile_skew" | "signal.vwap_slope" => Some(&[
             "events::extended::tests::audit::sign_change_events_publish_neutral_direction_on_zero",
         ]),
+        "signal.cmf_cross" => Some(&[
+            "events::extended::tests::audit::cmf_cross_direction_follows_the_cross_not_the_candle_body",
+        ]),
+        "signal.measured_move_target_hit" | "level.measured_move_target_test" => Some(&[
+            "events::extended::tests::audit::measured_move_target_identity_is_the_numeric_target_price",
+        ]),
+        _ => None,
+    }
+}
+
+/// Indicator formula evidence added by the 2026-12-30 fresh audit remediation.
+pub(super) fn audit_indicator_formula(ident: &str) -> Option<&'static [&'static str]> {
+    match ident {
+        "measured_move_targets" => Some(&[
+            "events::extended::tests::audit::measured_move_target_identity_is_the_numeric_target_price",
+        ]),
         _ => None,
     }
 }

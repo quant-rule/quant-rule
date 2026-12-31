@@ -22,8 +22,17 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     };
     let mut diagnostics = Vec::new();
     for path in living_documents(root) {
-        let Ok(text) = fs::read_to_string(&path) else {
-            continue;
+        let text = match fs::read_to_string(&path) {
+            Ok(text) => text,
+            Err(_) => {
+                diagnostics.push(Diagnostic::path(
+                    "current-release",
+                    &path,
+                    root,
+                    "cannot read living document",
+                ));
+                continue;
+            }
         };
         for (marker, suffix) in [
             ("current in v", ""),
@@ -49,8 +58,15 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             );
         }
     }
-    if let Some(release) = current_release(root) {
-        check_release_surfaces(root, &release, &expected, &mut diagnostics);
+    let release_index = root.join("docs/releases/README.md");
+    match current_release(root) {
+        Ok(release) => check_release_surfaces(root, &release, &expected, &mut diagnostics),
+        Err(message) => diagnostics.push(Diagnostic::path(
+            "current-release",
+            &release_index,
+            root,
+            message,
+        )),
     }
     diagnostics
 }
@@ -62,25 +78,37 @@ struct CurrentRelease {
     description: String,
 }
 
-fn current_release(root: &Path) -> Option<CurrentRelease> {
-    let text = fs::read_to_string(root.join("docs/releases/README.md")).ok()?;
+fn current_release(root: &Path) -> Result<CurrentRelease, String> {
+    let text = fs::read_to_string(root.join("docs/releases/README.md"))
+        .map_err(|_| "docs/releases/README.md is missing or unreadable".to_owned())?;
     let marker = "The current release is `v";
-    let start = text.find(marker)? + marker.len();
+    let start = text
+        .find(marker)
+        .map(|index| index + marker.len())
+        .ok_or_else(|| "docs/releases/README.md has no current release marker".to_owned())?;
     let rest = &text[start..];
-    let version_end = rest.find('`')?;
+    let version_end = rest
+        .find('`')
+        .ok_or_else(|| "docs/releases/README.md has an unterminated release tag".to_owned())?;
     let version = rest[..version_end].to_owned();
     let rest = &rest[version_end + 1..];
-    let rest = rest.strip_prefix(" (")?;
-    let date_end = rest.find(')')?;
+    let rest = rest
+        .strip_prefix(" (")
+        .ok_or_else(|| "docs/releases/README.md current release has no date".to_owned())?;
+    let date_end = rest
+        .find(')')
+        .ok_or_else(|| "docs/releases/README.md current release date is unterminated".to_owned())?;
     let date = rest[..date_end].to_owned();
-    let rest = rest[date_end + 1..].strip_prefix(", the ")?;
+    let rest = rest[date_end + 1..]
+        .strip_prefix(", the ")
+        .ok_or_else(|| "docs/releases/README.md current release has no description".to_owned())?;
     let description = rest
         .split_once(" ([note]")
         .or_else(|| rest.split_once(" ("))
         .map_or(rest, |(description, _)| description)
         .trim()
         .to_owned();
-    Some(CurrentRelease {
+    Ok(CurrentRelease {
         version,
         date,
         description,
@@ -268,6 +296,7 @@ mod tests {
         fs::create_dir_all(root.join("docs/config")).expect("tree");
         fs::create_dir_all(root.join("docs/tutorials")).expect("tree");
         fs::create_dir_all(root.join("docs/workflows")).expect("tree");
+        fs::create_dir_all(root.join("docs/releases")).expect("releases tree");
         fs::write(
             root.join("Cargo.toml"),
             "[workspace.package]\nversion = \"1.8.0\"\n",
@@ -276,6 +305,21 @@ mod tests {
         fs::write(root.join("README.md"), text).expect("readme");
         fs::write(root.join("AGENTS.md"), "").expect("agents");
         fs::write(root.join("docs/config/README.md"), "").expect("config");
+        fs::write(
+            root.join("docs/releases/README.md"),
+            "The current release is `v1.8.0` (2026-12-02), the audit closure ([note](2026-12-02/v1.8.0.md)).\n",
+        )
+        .expect("release index");
+        fs::write(
+            root.join("CHANGELOG.md"),
+            "The current tag is `v1.8.0`.\n\n## [1.8.0] - 2026-12-02\n",
+        )
+        .expect("changelog");
+        fs::write(
+            root.join("docs/architecture/README.md"),
+            "`v1.8.0` is the current release (2026-12-02), the audit closure;\n",
+        )
+        .expect("architecture");
     }
 
     #[test]
@@ -295,8 +339,45 @@ mod tests {
     fn the_current_marker_passes() {
         let root =
             std::env::temp_dir().join(format!("qr-current-release-{}-current", std::process::id()));
-        write(&root, "The current release tag is **v1.8.0**.\n");
-        assert!(check(&root).is_empty());
+        write(
+            &root,
+            "The current release tag is **v1.8.0** (2026-12-02), the audit closure.\n",
+        );
+        assert!(check(&root).is_empty(), "{:?}", check(&root));
+    }
+
+    #[test]
+    fn a_missing_or_malformed_release_index_is_reported() {
+        let root = std::env::temp_dir().join(format!(
+            "qr-current-release-{}-missing-index",
+            std::process::id()
+        ));
+        write(&root, "");
+        fs::remove_file(root.join("docs/releases/README.md")).expect("remove release index");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics.iter().any(|diagnostic| {
+                diagnostic
+                    .message
+                    .contains("docs/releases/README.md is missing or unreadable")
+            }),
+            "{diagnostics:?}"
+        );
+        fs::write(
+            root.join("docs/releases/README.md"),
+            "# Releases\n\nNo current release line.\n",
+        )
+        .expect("malformed release index");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics.iter().any(|diagnostic| {
+                diagnostic
+                    .message
+                    .contains("docs/releases/README.md has no current release marker")
+            }),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
     }
 
     #[test]

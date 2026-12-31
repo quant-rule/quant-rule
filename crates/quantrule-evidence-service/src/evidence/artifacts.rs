@@ -98,7 +98,7 @@ pub async fn read_blob(
     }
 }
 
-/// The canonical digest over `results.json`, `*.csv`, and `*.ndjson`.
+/// The canonical digest over `results.json`, every `metrics.json`, `*.csv`, and `*.ndjson`.
 #[must_use]
 pub fn digest(artifacts: &[ArtifactRef]) -> Digest {
     quantrule_service_api::canonical_digest(artifacts)

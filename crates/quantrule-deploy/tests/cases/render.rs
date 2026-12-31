@@ -291,6 +291,65 @@ fn v3_render_cert_mode_keeps_the_ingress_key_private() {
     let _ = std::fs::remove_dir_all(directory);
 }
 
+#[cfg(unix)]
+#[test]
+fn v3_render_refuses_a_symlinked_secrets_subdirectory() {
+    let directory = temp_dir();
+    let descriptor = local_descriptor(&directory);
+    let out = directory.join("out");
+    let first = run(&[
+        "render",
+        descriptor.to_str().expect("path"),
+        "--out",
+        out.to_str().expect("path"),
+        "--target",
+        "swarm",
+    ]);
+    assert!(first.status.success(), "{}", stderr(&first));
+
+    let victim = directory.join("victim");
+    std::fs::create_dir_all(&victim).expect("victim dir");
+    std::fs::write(victim.join("keep"), "original").expect("victim file");
+    std::fs::remove_dir_all(out.join("secrets")).expect("remove rendered secrets");
+    std::os::unix::fs::symlink(&victim, out.join("secrets")).expect("secrets symlink");
+
+    let second = run(&[
+        "render",
+        descriptor.to_str().expect("path"),
+        "--out",
+        out.to_str().expect("path"),
+        "--target",
+        "swarm",
+    ]);
+    assert!(
+        !second.status.success(),
+        "the symlinked subdir must be refused"
+    );
+    let error = stderr(&second);
+    assert!(error.contains("deploy.render.path"), "{error}");
+    assert!(error.contains("symlink"), "{error}");
+    assert_eq!(
+        std::fs::read_to_string(victim.join("keep")).expect("victim file"),
+        "original"
+    );
+    let victim_entries: Vec<String> = std::fs::read_dir(&victim)
+        .expect("victim entries")
+        .map(|entry| {
+            entry
+                .expect("entry")
+                .file_name()
+                .to_string_lossy()
+                .into_owned()
+        })
+        .collect();
+    assert_eq!(
+        victim_entries,
+        vec!["keep".to_owned()],
+        "no secret was written outside out"
+    );
+    let _ = std::fs::remove_dir_all(directory);
+}
+
 #[test]
 fn v3_render_requires_a_target_and_v2_refuses_one() {
     let directory = temp_dir();

@@ -13,6 +13,14 @@
   import { explain, stages, submitStrategy } from "./stages.svelte";
   import type { StageDecision } from "./types";
 
+  let {
+    onOpenRecord,
+    onCloseRecord,
+  }: {
+    onOpenRecord?: (id: string) => void;
+    onCloseRecord?: () => void;
+  } = $props();
+
   const view = $derived(stages());
   const detail = $derived(view.detail as StageDetailRow | null);
   const submitSpec = requireCommand("stage.run.strategy");
@@ -85,6 +93,8 @@
   artifactHeading="Decision bundle"
   loadingMessage="Loading strategy stages…"
   emptyMessage="No strategy stages. Submit one above."
+  {onOpenRecord}
+  {onCloseRecord}
 >
   {#snippet submitForm(reload: () => Promise<void>)}
     <div data-testid="strategy-submit">

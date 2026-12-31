@@ -157,6 +157,12 @@ fn forbid_contains(
 ) {
     let path = root.join(relative);
     let Ok(text) = fs::read_to_string(&path) else {
+        diagnostics.push(Diagnostic::path(
+            "status-records",
+            &path,
+            root,
+            format!("{relative} is missing"),
+        ));
         return;
     };
     let lower = text.to_lowercase();
@@ -219,6 +225,25 @@ mod tests {
         let _ = fs::remove_dir_all(&root);
         clean(&root);
         assert!(check(&root).is_empty(), "{:?}", check(&root));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_missing_forbidden_content_input_is_reported() {
+        let root =
+            std::env::temp_dir().join(format!("qr-status-records-missing-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        clean(&root);
+        fs::remove_file(root.join(IMPROVEMENT_WORKFLOW)).expect("remove workflow");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics.iter().any(|diagnostic| {
+                diagnostic
+                    .message
+                    .contains("improvement-workflow.md is missing")
+            }),
+            "{diagnostics:?}"
+        );
         fs::remove_dir_all(&root).expect("cleanup");
     }
 

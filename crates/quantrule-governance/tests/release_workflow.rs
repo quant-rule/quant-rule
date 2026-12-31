@@ -378,6 +378,23 @@ fn the_release_commit_is_resolved_after_checkout() {
 }
 
 #[test]
+fn the_ci_lookup_selects_only_a_push_to_main_run() {
+    let text = workflow();
+    for expected in [
+        "--event push",
+        "--branch main",
+        ".event == \"push\"",
+        ".headBranch == \"main\"",
+        "no successful push-to-main CI run",
+    ] {
+        assert!(
+            text.contains(expected),
+            "the CI lookup must select a push-to-main run that produced release-binaries: missing {expected:?}"
+        );
+    }
+}
+
+#[test]
 fn a_missing_release_binary_download_is_reported() {
     let seeded = workflow().replace(
         "          gh run download \"${{ needs.gate.outputs.ci_run_id }}\"",

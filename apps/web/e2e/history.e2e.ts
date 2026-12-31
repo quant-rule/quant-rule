@@ -190,7 +190,7 @@ test("previews archive and erase without calling the server", async ({ page }) =
   expect(mutations).toEqual([]);
 });
 
-test("omits the limit by default and excludes archived records", async ({ page }) => {
+test("uses the default 50 limit and excludes archived records", async ({ page }) => {
   const queries: URLSearchParams[] = [];
   await installFixture(page, {
     routes: async (path: string, route: Route) => {
@@ -205,17 +205,26 @@ test("omits the limit by default and excludes archived records", async ({ page }
   await page.goto("/");
   await openScreen(page, "History");
 
+  await expect(page.getByLabel("History limit")).toHaveAttribute(
+    "placeholder",
+    "default 50",
+  );
   await expect.poll(() => queries.at(-1)?.get("include_archived")).toBeNull();
-  expect(queries.at(-1)?.get("limit")).toBeNull();
+  expect(queries.at(-1)?.get("limit")).toBe("50");
   const includeArchived = page.getByTestId("history-include-archived");
   await expect(includeArchived).not.toBeChecked();
 
   await includeArchived.check();
   await expect.poll(() => queries.at(-1)?.get("include_archived")).toBe("true");
 
-  await page.getByLabel("History limit").fill("20");
-  await page.getByLabel("History limit").press("Tab");
+  const limit = page.getByLabel("History limit");
+  await limit.fill("20");
+  await limit.press("Tab");
   await expect.poll(() => queries.at(-1)?.get("limit")).toBe("20");
+
+  await limit.fill("");
+  await limit.press("Tab");
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("50");
 });
 
 test("the stage tab has no archive and no archive filter", async ({ page }) => {

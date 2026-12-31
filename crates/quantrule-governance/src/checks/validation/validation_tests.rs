@@ -126,13 +126,77 @@ mod tests {
     }
 
     #[test]
-    fn a_test_that_names_the_event_code_is_reachable() {
-        let root = reachability_fixture("constructs", "    let _ = codes::LEVEL_GAP_TEST;");
+    fn a_test_that_observes_the_event_code_is_reachable() {
+        let root = reachability_fixture(
+            "constructs",
+            "    let events: Vec<EventRecord> = Vec::new();\n    assert!(events.iter().any(|event| event.event_code == codes::LEVEL_GAP_TEST));",
+        );
         let diagnostics = check(&root);
         assert!(
             !diagnostics
                 .iter()
-                .any(|d| d.message.contains("do not construct event"))
+                .any(|d| d.message.contains("do not construct event")),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_constant_list_helper_is_not_construct_coverage() {
+        let root = reachability_fixture(
+            "constant_list_constructs",
+            "    let codes = constant_codes();\n    assert_eq!(codes.len(), 1);\n}\n\nfn constant_codes() -> Vec<u64> {\n    vec![codes::LEVEL_GAP_TEST]\n}\n",
+        );
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("do not construct event")),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_wrong_module_construct_citation_is_reported() {
+        let root = reachability_fixture(
+            "constructs",
+            "    let events: Vec<EventRecord> = Vec::new();\n    assert!(events.iter().any(|event| event.event_code == codes::LEVEL_GAP_TEST));",
+        );
+        let path = root.join("docs/registry/validation.json");
+        let mut document: Value =
+            serde_json::from_str(&fs::read_to_string(&path).expect("validation fixture"))
+                .expect("validation JSON");
+        let definition = document["claims"][0]["definition"]
+            .as_object_mut()
+            .expect("definition");
+        definition.insert(
+            "construct_tests".to_owned(),
+            json!(["other_module::constructs"]),
+        );
+        let hash = sha256_hex(
+            serde_json::to_string(&Value::Object(definition.clone()))
+                .expect("canonical definition")
+                .as_bytes(),
+        );
+        document["claims"][0]["definition_sha256"] = json!(hash);
+        for event in document["claims"][0]["history"]
+            .as_array_mut()
+            .expect("history")
+        {
+            event["definition_sha256"] = json!(hash);
+        }
+        fs::write(
+            &path,
+            serde_json::to_string(&document).expect("validation JSON"),
+        )
+        .expect("rewrite citation");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("names a missing function")),
+            "{diagnostics:?}"
         );
         fs::remove_dir_all(&root).expect("cleanup");
     }

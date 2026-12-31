@@ -45,9 +45,9 @@ Do not use it when:
 | Stage | Question | Input | Command | Output | Evidence |
 |---|---|---|---|---|---|
 | Data | Is the input valid, ordered, and what ladder does it produce? | CSV or a recorded dataset | `dataset upload`, `dataset show`, `inspect candles`, `inspect timeframes` | `data_version`, quality, ladder | Input identity; never a result |
-| Model | What does the model measure on this data? | `data_version`, `config_id` | `stage run model <data_version> <config_id>` | `stage_run_id`, `model_artifact_id` | Diagnostic only |
-| Strategy | What decisions does this rule make against a frozen model? | `model_artifact_id`, `config_id` | `stage run strategy <model_artifact_id> <config_id>` | `stage_run_id`, `decisions_artifact_id` | Diagnostic only |
-| Portfolio | What fills and account outcome result from fixed decisions? | `decisions_artifact_id`, `config_id` | `stage run portfolio <decisions_artifact_id> <config_id>` | `stage_run_id`, `portfolio_artifact_id` | Diagnostic only |
+| Model | What does the model measure on this data? | `data_version`, `config_id` | `stage run model <data_version> <config_id>` | `stage_run_id`, `artifact_id` | Diagnostic only |
+| Strategy | What decisions does this rule make against a frozen model? | `model_artifact_id`, `config_id` | `stage run strategy <model_artifact_id> <config_id>` | `stage_run_id`, `artifact_id` | Diagnostic only |
+| Portfolio | What fills and account outcome result from fixed decisions? | `decisions_artifact_id`, `config_id` | `stage run portfolio <decisions_artifact_id> <config_id>` | `stage_run_id`, `artifact_id` | Diagnostic only |
 
 There is no `data run`. The data engine is already reached by upload and
 inspection; a separate run would duplicate the catalog record. There is no
@@ -68,7 +68,8 @@ Artifacts: the dataset record, the quality report, the timeframe ladder.
 ### 3.2 Model
 
 1. `stage run model <data_version> <config_id>` computes the model bundle and
-   returns a `stage_run_id` and a `model_artifact_id`.
+   returns a `stage_run_id` and an `artifact_id` (the model artifact id that
+   later stages and promoted runs name `model_artifact_id`).
 2. `stage show <stage_run_id>` reads coverage, event counts, levels, legs, and
    provenance. `stage events <stage_run_id> --timeframe <tf>` reads the event
    batch.
@@ -85,7 +86,8 @@ and codes, never labels. It carries no strategy, execution, portfolio, or P&L.
 1. Freeze the model artifact that the rule will read. The artifact's model config
    hash must match the model file in the run config.
 2. `stage run strategy <model_artifact_id> <config_id>` computes the decisions
-   bundle and returns a `stage_run_id` and a `decisions_artifact_id`.
+   bundle and returns a `stage_run_id` and an `artifact_id` (the decisions
+   artifact id that the portfolio stage names `decisions_artifact_id`).
 3. `stage show <stage_run_id>` reads the decisions table;
    `stage explain <stage_run_id> --bar <n>` reads one decision's conditions and
    as-of context.
@@ -97,8 +99,9 @@ and codes, never labels. It carries no strategy, execution, portfolio, or P&L.
 
 1. Freeze the decisions artifact to inspect.
 2. `stage run portfolio <decisions_artifact_id> <config_id>` runs execution and
-   portfolio accounting together and returns fills, costs, equity, drawdown,
-   exposure, and halt state.
+   portfolio accounting together and returns a `stage_run_id` and an
+   `artifact_id` whose bundle carries fills, costs, equity, drawdown, exposure,
+   and halt state.
 3. `stage show <stage_run_id>` reads the fills and metrics.
 4. The stage is for debugging mechanics. **Never use stage fills or metrics as
    evidence.** The backtest recomputes execution and portfolio from the frozen
@@ -154,11 +157,14 @@ A stage run is green when:
 | Artifact | Shape | Owner | Status |
 |---|---|---|---|
 | `stage_run_id` | Content-derived stage identity | Evidence `stage` schema | queued, running, succeeded, failed, cancelled |
-| `model_artifact_id` | Model bundle manifest digest | Model stage | diagnostic |
-| `decisions_artifact_id` | Decisions bundle digest | Strategy stage | diagnostic |
-| `portfolio_artifact_id` | Fills + metrics bundle digest | Portfolio stage | diagnostic |
+| `artifact_id` | Model bundle manifest digest | Model stage | diagnostic |
+| `artifact_id` | Decisions bundle digest | Strategy stage | diagnostic |
+| `artifact_id` | Fills + metrics bundle digest | Portfolio stage | diagnostic |
 | Stage manifest | `quantrule.stage-manifest/v1` | Evidence / object store | immutable |
 | Stage provenance | `quantrule.stage-provenance/v1` | Stage bundle | immutable |
+
+The command inputs `model_artifact_id` and `decisions_artifact_id` are stage
+artifact ids; every stage output field is `artifact_id`.
 
 Stage records are owned by the evidence service's `stage` schema and expire
 according to its retention window. They are not improvement runs and are not in

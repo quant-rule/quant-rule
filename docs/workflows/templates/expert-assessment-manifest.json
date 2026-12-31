@@ -10,8 +10,8 @@
   "snapshot": {
     "commit": "0000000000000000000000000000000000000000",
     "release": "v2.5.2",
-    "model": "model:price-core@2027-01-03",
-    "registry": "2027-01-02.1"
+    "model": "model:price-core@2027-01-04",
+    "registry": "2027-01-03.1"
   },
   "parts": [
     {

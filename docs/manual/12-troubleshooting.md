@@ -12,6 +12,15 @@ stale data. The token code is `auth.unauthorized`; there is no `token.invalid`.
 | Code | Cause | Client behavior | Next action |
 |---|---|---|---|
 | `auth.unauthorized` | Missing or wrong bearer token on a gated gateway | Shell prints the code; browser shows `token required` | Enter the token on Connection, or pass `--token` / `QUANTRULE_TOKEN` |
+| `auth.required` | Missing or expired sign-in session on an accounts-mode gateway | Shell prints the code; browser shows the sign-in screen | Run `auth login` and `auth verify`, or sign in in the browser |
+| `auth.invalid` | Sign-in link or code is invalid, expired, or already used | Verification is refused | Request a new sign-in email and use the latest code |
+| `auth.email_invalid` | Email address is malformed | Sign-in request is refused | Enter one address with one `@` and a dotted domain |
+| `auth.rate_limited` | A sign-in email was sent too recently | Sign-in request is refused | Wait before requesting another email |
+| `auth.mode_disabled` | The gateway is not in accounts mode | Accounts command is refused | Use the deployment's configured authentication mode |
+| `mail.unavailable` | Mail transport did not accept the message | Email send is refused | Check the SMTP configuration and mail health |
+| `report.rate_limited` | Account reached the report-email rate limit | Email send is refused | Wait for the one-hour window to pass |
+| `session.not_found` | Session id is unknown to this user | Session revoke is refused | Refresh the account screen and session list |
+| `token.not_found` | Agent token id is unknown to this user | Token revoke is refused | Refresh the token list |
 | `client.contract_mismatch` | Client contract hash is missing or differs from the gateway contract | Gateway refuses the request before any handler; browser gates content and data calls; shell prints both hashes | Use the client built for this gateway contract; run `version` to compare hashes |
 | `profile.not_found` | Missing or unknown profile header | Shell refuses the call; browser clears profile rows | Create the profile or select an existing one |
 | `profile.invalid` | Profile name or id failed validation | The create form reports the code | Use lowercase letters, digits, and hyphens |
@@ -20,12 +29,20 @@ stale data. The token code is `auth.unauthorized`; there is no `token.invalid`.
 | `dataset.invalid` | Blank name, bad UTF-8, or a rejected candle | Upload is refused; tolerant mode reports skipped rows | Fix the file, or choose tolerant deliberately |
 | `config.invalid` | Schema or cross-config rule failed | The config shows `invalid`; submit is disabled | Read the parser message; fix the config |
 | `signal.invalid` | A signal request names a non-frozen, wrong-kind or fold-mode pack, or a mismatched model source | The internal signal call is refused before any write | Freeze the signal pack; use a signal-mode pack and the model id the manifest reports |
+| `pack.invalid` | Pack document or lifecycle request is invalid | Pack action is refused | Validate the pack document against its schema |
+| `pack.not_found` | Unknown pack id in this profile | Pack read or action is refused | List packs and use a returned `pack_id` |
+| `pack.conflict` | Pack lifecycle does not allow this transition | Lifecycle action is refused | Read the pack state before retrying |
+| `artifact.not_found` | Unknown computed artifact or signal id in this profile | Read or fetch is refused | List signals and use a returned `signal_id` |
 | `hypothesis.not_found` | Unknown sealed hypothesis fingerprint | The read is refused | Re-read the hypothesis source; do not guess a fingerprint |
 | `hypothesis.invalid` | Hypothesis failed validation | The write is refused | Fix the hypothesis JSON |
 | `run.not_found` | Unknown run id in this profile | The run detail is unavailable | Re-read `run list` |
 | `run.invalid` | Malformed id, dataset, or config reference | The call is refused | Re-read both ids from their lists |
 | `run.model_artifact_invalid` | Missing, non-succeeded, or mismatched frozen model artifact | Submit is refused | Re-run the model stage or choose a matching artifact |
 | `run.conflict` | Cancel after a terminal state | The cancel is refused | Read `run status`; do not retry |
+| `run.lineage_not_found` | The run has no recorded research-artifact lineage | Lineage read is refused | Read `run status` to confirm the run recorded lineage |
+| `chart.not_found` | Unknown chart id in the run chart manifest | Chart export is refused | Use a chart id from the run chart manifest |
+| `history.protected` | Runtime record is protected by its state or a live reference | Archive or erase is refused | Archive and release references before erasing |
+| `history.state` | History transition is not allowed in the current state | Archive or erase is refused | Refresh the record and use the state-appropriate action |
 | `stage.not_found` | Unknown stage id or upstream artifact | The stage read is refused | Re-read `stage list`; use a succeeded stage in this profile |
 | `stage.invalid` | Bad stage input, config, or provenance | Submit or read is refused | Read the message; fix the reference |
 | `stage.conflict` | Terminal stage, or no artifact yet | Cancel/delete/events may be refused | Read `stage show`; wait or submit a new stage |

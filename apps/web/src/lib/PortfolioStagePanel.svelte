@@ -19,6 +19,14 @@
   import StatTile from "./StatTile.svelte";
   import { stages, submitPortfolio } from "./stages.svelte";
 
+  let {
+    onOpenRecord,
+    onCloseRecord,
+  }: {
+    onOpenRecord?: (id: string) => void;
+    onCloseRecord?: () => void;
+  } = $props();
+
   const view = $derived(stages());
   const submitSpec = requireCommand("stage.run.portfolio");
   let formValues = $state<FormValues>({});
@@ -117,6 +125,8 @@
   artifactHeading="Artifacts"
   loadingMessage="Loading portfolio stages…"
   emptyMessage="No portfolio stages. Submit one above."
+  {onOpenRecord}
+  {onCloseRecord}
 >
   {#snippet submitForm(reload: () => Promise<void>)}
     <div data-testid="portfolio-submit">

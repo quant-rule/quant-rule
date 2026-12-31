@@ -217,6 +217,44 @@ test("submits, inspects, downloads, and deletes a model stage", async ({ page })
   expect(stage.deleted()).toBe(true);
 });
 
+test("a stage detail is addressable, survives reload, and clears its URL on Back", async ({
+  page,
+}) => {
+  await mockStage(page, "succeeded");
+  await openWorkbench(page);
+  await page.getByRole("button", { name: `Open ${STAGE}` }).click();
+  await expect(page.getByTestId("stage-detail")).toContainText("M1.0");
+  await expect
+    .poll(() => new URL(page.url()).hash.split("?")[0])
+    .toBe(`#/workbench/${encodeURIComponent(STAGE)}`);
+
+  await page.reload();
+  await expect(page.getByTestId("stage-detail")).toContainText("M1.0");
+  await expect(page.getByRole("tab", { name: "Model" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+
+  await page.getByRole("button", { name: "Back to stages" }).click();
+  await expect(page.getByTestId("stage-detail")).toHaveCount(0);
+  await expect
+    .poll(() => new URL(page.url()).hash)
+    .toBe("#/workbench?tab=model");
+
+  await page.getByLabel("Open stage by id").fill(STAGE);
+  await page.getByRole("button", { name: "Open stage" }).click();
+  await expect(page.getByTestId("stage-detail")).toContainText("M1.0");
+  await expect
+    .poll(() => new URL(page.url()).hash.split("?")[0])
+    .toBe(`#/workbench/${encodeURIComponent(STAGE)}`);
+
+  await page.goBack();
+  await expect(page.getByTestId("stage-detail")).toHaveCount(0);
+  await expect
+    .poll(() => new URL(page.url()).hash)
+    .toBe("#/workbench?tab=model");
+});
+
 test("cancels a running stage", async ({ page }) => {
   await mockStage(page, "running");
   await openWorkbench(page);

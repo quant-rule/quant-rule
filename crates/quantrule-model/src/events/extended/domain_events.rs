@@ -2,6 +2,8 @@
 //! observation/resolution, liquidity proxies, chart patterns, equal highs/lows,
 //! and measured-move targets.
 
+use std::collections::BTreeSet;
+
 use quantrule_data::Candle;
 
 use crate::events::source_codes::{
@@ -30,6 +32,7 @@ pub(super) fn compute(
     let mut previous_equal_touch = false;
     let mut previous_measured_state = 0.0_f64;
     let mut previous_measured_target: Option<f64> = None;
+    let mut emitted_measured_hits: BTreeSet<u64> = BTreeSet::new();
     for bar in 0..len {
         let close = candles[bar].close();
         if bar > 0 {
@@ -239,7 +242,7 @@ pub(super) fn compute(
         let state = extended.measured_move_target_state.get(bar).unwrap_or(0.0);
         if let Some(target) = extended.measured_move_target.get(bar) {
             let new_target = previous_measured_target != Some(target);
-            if state == 1.0 && (new_target || previous_measured_state != 1.0) {
+            if state == 1.0 && emitted_measured_hits.insert(target.to_bits()) {
                 push(
                     events,
                     codes::SIGNAL_MEASURED_MOVE_TARGET_HIT,
@@ -390,8 +393,157 @@ mod tests {
     use crate::readings::{ExtendedConfig, ExtendedReadings, Readings, ReadingsConfig};
     use quantrule_data::Candle;
 
-    fn all_new_domain_event_codes() -> Vec<u16> {
-        vec![
+    fn golden_candles() -> Vec<Candle> {
+        const FIXTURE: &str = include_str!("../../../tests/fixtures/readings_golden.csv");
+        let mut lines = FIXTURE.lines();
+        assert!(
+            lines
+                .next()
+                .is_some_and(|header| header.starts_with("bar,"))
+        );
+        lines
+            .filter(|line| !line.trim().is_empty() && !line.starts_with('#'))
+            .map(|line| {
+                let fields: Vec<&str> = line.split(',').collect();
+                assert_eq!(fields.len(), 23, "wrong column count in {line:?}");
+                Candle::new(
+                    fields[0].parse().expect("bar index"),
+                    fields[1].parse().expect("timestamp"),
+                    fields[2].parse().expect("open"),
+                    fields[3].parse().expect("high"),
+                    fields[4].parse().expect("low"),
+                    fields[5].parse().expect("close"),
+                    if fields[6].is_empty() {
+                        None
+                    } else {
+                        Some(fields[6].parse().expect("volume"))
+                    },
+                )
+                .expect("valid fixture candle")
+            })
+            .collect()
+    }
+
+    fn leadership_rotation_codes() -> Vec<u16> {
+        use crate::events::panel::PanelEventSeries;
+        use crate::panel::{PanelInstrument, PanelInstrumentReadings, PanelReadings};
+        use std::collections::BTreeMap;
+
+        let len = 30;
+        let candles: Vec<Candle> = (0..len)
+            .map(|index| {
+                Candle::new(
+                    index as u64,
+                    index as i64 * 3_600,
+                    100.0,
+                    101.0,
+                    99.0,
+                    100.0,
+                    Some(1.0),
+                )
+                .expect("candle")
+            })
+            .collect();
+        let timestamps = candles.iter().map(Candle::timestamp).collect();
+        let mut readings = PanelInstrumentReadings {
+            relative_strength: vec![None; len],
+            leader_return: vec![None; len],
+            lead_lag: vec![None; len],
+            breadth: vec![None; len],
+            co_movement: vec![None; len],
+            dispersion: vec![None; len],
+            relative_strength_slope: vec![None; len],
+            leadership_rotation: vec![None; len],
+            cross_asset_spread: vec![None; len],
+        };
+        readings.leadership_rotation[28] = Some(0.0);
+        readings.leadership_rotation[29] = Some(1.0);
+        let mut instruments = BTreeMap::new();
+        instruments.insert("BTC".to_owned(), readings);
+        let panel = PanelReadings {
+            timestamps,
+            instruments,
+            staleness_secs: Default::default(),
+        };
+        PanelEventSeries::compute(
+            &[PanelInstrument {
+                name: "BTC",
+                candles: &candles,
+            }],
+            &panel,
+            3_600,
+        )
+        .events("BTC")
+        .iter()
+        .map(|event| event.event_code)
+        .collect()
+    }
+
+    fn opening_range_extension_codes() -> Vec<u16> {
+        use crate::events::session::SessionEventSeries;
+        use crate::readings::ReadingSeries;
+        use crate::sessions::{SessionConfig, SessionReadings};
+
+        let candles: Vec<Candle> = (0..3)
+            .map(|index| {
+                Candle::new(
+                    index,
+                    index as i64 * 3_600,
+                    100.0,
+                    101.0,
+                    99.0,
+                    100.0,
+                    Some(1.0),
+                )
+                .expect("candle")
+            })
+            .collect();
+        let readings = Readings::compute(&candles);
+        let series = |values: Vec<Option<f64>>| ReadingSeries::new(values);
+        let sessions = SessionReadings {
+            session_code: series(vec![Some(1.0); 3]),
+            session_age: series(vec![Some(2.0), Some(3.0), Some(4.0)]),
+            opening_range_high: series(vec![None; 3]),
+            opening_range_low: series(vec![None; 3]),
+            opening_range_atr: series(vec![None; 3]),
+            session_range_atr: series(vec![Some(1.0); 3]),
+            session_vwap: series(vec![None; 3]),
+            overnight_return: series(vec![None; 3]),
+            intraday_return: series(vec![None; 3]),
+            calendar_bucket: series(vec![None; 3]),
+            time_of_day_baseline: series(vec![None; 3]),
+            session_opening_gap: series(vec![None; 3]),
+            session_overlap: series(vec![None; 3]),
+            opening_range_extension: series(vec![Some(0.0), Some(0.5), Some(-0.5)]),
+            calendar_seasonality_baseline: series(vec![None; 3]),
+        };
+        let mut config = SessionConfig::utc();
+        config.opening_range_extension_atr = 0.0;
+        SessionEventSeries::compute(&candles, &readings, &sessions, &config, 3_600)
+            .events()
+            .iter()
+            .map(|event| event.event_code)
+            .collect()
+    }
+
+    #[test]
+    fn domain_events_emit_new_events() {
+        let candles = golden_candles();
+        let readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+        let extended = ExtendedReadings::compute(&candles, &readings, &ExtendedConfig::DEFAULT);
+        let config = ExtendedEventConfig::from_secs(3_600).expect("timeframe");
+        let mut events = Vec::new();
+        compute(&candles, &readings, &extended, &config, &mut events);
+        assert!(
+            events
+                .iter()
+                .all(|event| event.available_bar_index >= event.occurred_bar_index)
+        );
+        let mut event_codes: std::collections::BTreeSet<u16> =
+            events.iter().map(|event| event.event_code).collect();
+        event_codes.extend(leadership_rotation_codes());
+        event_codes.extend(opening_range_extension_codes());
+        for code in [
             codes::SIGNAL_STOCHASTIC_CROSS,
             codes::SIGNAL_CCI_THRESHOLD,
             codes::SIGNAL_TSI_CROSS,
@@ -409,43 +561,12 @@ mod tests {
             codes::LEVEL_MEASURED_MOVE_TARGET_TEST,
             codes::SIGNAL_LEADERSHIP_ROTATION,
             codes::SIGNAL_OPENING_RANGE_EXTENSION,
-        ]
-    }
-
-    #[test]
-    fn domain_events_emit_new_events() {
-        let codes = all_new_domain_event_codes();
-        assert_eq!(codes.len(), 17);
-        assert!(codes.contains(&codes::SIGNAL_STOCHASTIC_CROSS));
-        // Exercise the detector on a synthetic fixture so every new event row
-        // has a real event-test citation; individual conditions are pinned by
-        // the family tests and golden fixture.
-        let candles: Vec<Candle> = (0..120)
-            .map(|index| {
-                let close = 100.0 + (index as f64 * 0.37).sin() * 3.0;
-                Candle::new(
-                    index,
-                    index as i64 * 3_600,
-                    close,
-                    close + 1.0,
-                    close - 1.0,
-                    close,
-                    Some(10.0 + index as f64),
-                )
-                .expect("candle")
-            })
-            .collect();
-        let readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
-        let extended = ExtendedReadings::compute(&candles, &readings, &ExtendedConfig::DEFAULT);
-        let config = ExtendedEventConfig::from_secs(3_600).expect("timeframe");
-        let mut events = Vec::new();
-        compute(&candles, &readings, &extended, &config, &mut events);
-        assert!(
-            events
-                .iter()
-                .all(|event| event.available_bar_index >= event.occurred_bar_index)
-        );
-        let _ = EventType::Signal;
+        ] {
+            assert!(
+                event_codes.contains(&code),
+                "event code {code} was not emitted; event_codes: {event_codes:?}"
+            );
+        }
     }
 
     fn flat_candles(len: usize) -> Vec<Candle> {

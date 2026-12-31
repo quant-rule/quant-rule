@@ -285,26 +285,21 @@ impl SmtpMailer {
             }
             None => (None, authority),
         };
-        let (host, port) = match host_port.rsplit_once(':') {
-            Some((host, port)) => (
-                host,
-                port.parse::<u16>()
-                    .map_err(|_| MailError("the SMTP port is invalid".to_owned()))?,
-            ),
-            None => (host_port, if scheme == "smtps" { 465 } else { 25 }),
-        };
+        let default_port = if scheme == "smtps" { 465 } else { 25 };
+        let (host, port) = parse_smtp_authority(host_port, default_port)?;
         let builder = if scheme == "smtps" {
-            SmtpTransport::relay(host)
+            SmtpTransport::relay(&host)
                 .map_err(|_| MailError("the SMTP relay is invalid".to_owned()))?
         } else if scheme == "smtp" {
-            let loopback = matches!(host, "localhost" | "127.0.0.1" | "::1");
-            if !loopback && std::env::var("QR_SMTP_ALLOW_PLAINTEXT").ok().as_deref() != Some("1") {
+            let allow_plaintext =
+                std::env::var("QR_SMTP_ALLOW_PLAINTEXT").ok().as_deref() == Some("1");
+            if !plaintext_smtp_permitted(&host, allow_plaintext) {
                 return Err(MailError(
                     "plaintext SMTP is allowed only on loopback unless QR_SMTP_ALLOW_PLAINTEXT=1"
                         .to_owned(),
                 ));
             }
-            SmtpTransport::builder_dangerous(host)
+            SmtpTransport::builder_dangerous(&host)
         } else {
             return Err(MailError("the SMTP scheme is not smtp or smtps".to_owned()));
         };
@@ -318,6 +313,35 @@ impl SmtpMailer {
             .map_err(|_| MailError("the sender address is invalid".to_owned()))?;
         Ok((builder.build(), from))
     }
+}
+
+fn parse_smtp_authority(host_port: &str, default_port: u16) -> Result<(String, u16), MailError> {
+    if let Some(rest) = host_port.strip_prefix('[') {
+        let (host, tail) = rest
+            .split_once(']')
+            .ok_or_else(|| MailError("the SMTP host is invalid".to_owned()))?;
+        let port = match tail {
+            "" => default_port,
+            tail => tail
+                .strip_prefix(':')
+                .ok_or_else(|| MailError("the SMTP port is invalid".to_owned()))?
+                .parse::<u16>()
+                .map_err(|_| MailError("the SMTP port is invalid".to_owned()))?,
+        };
+        return Ok((format!("[{host}]"), port));
+    }
+    match host_port.rsplit_once(':') {
+        Some((host, port)) => Ok((
+            host.to_owned(),
+            port.parse::<u16>()
+                .map_err(|_| MailError("the SMTP port is invalid".to_owned()))?,
+        )),
+        None => Ok((host_port.to_owned(), default_port)),
+    }
+}
+
+fn plaintext_smtp_permitted(host: &str, allow_plaintext: bool) -> bool {
+    allow_plaintext || crate::config::is_loopback_host(host)
 }
 
 fn percent_decode(value: &str) -> String {
@@ -592,6 +616,25 @@ mod tests {
             .expect("send");
         assert_eq!(mailer.messages().len(), 1);
         assert_eq!(mailer.last().expect("last").to, "a@b.test");
+    }
+
+    #[test]
+    fn plaintext_smtp_accepts_ipv6_loopback_and_rejects_remote_hosts() {
+        let (host, port) = parse_smtp_authority("[::1]:25", 25).expect("ipv6 authority");
+        assert_eq!(host, "[::1]");
+        assert_eq!(port, 25);
+        assert!(plaintext_smtp_permitted(&host, false));
+        let mailer = SmtpMailer::new("smtp://[::1]:25".to_owned(), "a@b.test".to_owned());
+        assert!(mailer.transport().is_ok());
+
+        let (remote, port) =
+            parse_smtp_authority("[2001:db8::1]:2525", 25).expect("remote ipv6 authority");
+        assert_eq!(port, 2525);
+        assert!(!plaintext_smtp_permitted(&remote, false));
+        assert!(plaintext_smtp_permitted(&remote, true));
+        let (loopback, port) = parse_smtp_authority("[::1]", 25).expect("bare ipv6 authority");
+        assert_eq!(loopback, "[::1]");
+        assert_eq!(port, 25);
     }
 }
 

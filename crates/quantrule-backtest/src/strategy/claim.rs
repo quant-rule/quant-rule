@@ -358,10 +358,18 @@ impl ClaimCompositeConfig {
                 let meta = lookup(event.claim_id).ok_or(StrategyConfigError::ClaimUnregistered)?;
                 if meta.claim_type == "direction" {
                     direction_events += 1;
-                    if event.direction != 0 {
+                    // Runtime inversion is applied to the matched event, so the
+                    // conflict check must compare the effective side, not the raw
+                    // filter direction.
+                    let effective = if event.contrarian {
+                        -event.direction
+                    } else {
+                        event.direction
+                    };
+                    if effective != 0 {
                         if entry_side == 0 {
-                            entry_side = event.direction;
-                        } else if entry_side != event.direction {
+                            entry_side = effective;
+                        } else if entry_side != effective {
                             return Err(StrategyConfigError::EventDirectionConflict);
                         }
                     }

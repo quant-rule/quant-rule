@@ -878,7 +878,7 @@ pub fn indicator_formula_extra(ident: &str) -> Option<&'static [&'static str]> {
             "readings::extended::band::tests::horizontal_band_ties_go_to_nearest_close",
             "readings::extended::band::tests::horizontal_band_equal_centers_go_to_lower",
         ]),
-        _ => None,
+        _ => super::audit_indicator_formula(ident),
     }
 }
 

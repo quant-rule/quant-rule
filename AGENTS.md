@@ -27,11 +27,11 @@ INPUT > DATA ENGINE > MODEL ENGINE > OUTPUT
 
 The application service is not a fifth stage. It wraps the pipeline: it owns workspace, dataset, configuration, run orchestration, artifact I/O, and the shared pipeline-stage use cases both clients reach. The stages above describe data flow. The browser client and the command shell are the two clients through which that flow is reached. The shell keeps command parsing, terminal output, and rendering; the browser client keeps rendering and client state. Both speak `quantrule.api/v1` through the gateway and neither holds domain logic.
 
-The deployment splits the system into two planes. The **data plane** is synchronous and deterministic: one run, a fixed order, content-addressed references. The **control plane** is asynchronous: submission, queue, retry, cancellation. Events never carry a model reading, never sit between pipeline stages, and never influence a strategy decision.
+The deployment splits the system into two deployment planes, plus a separate research plane. The **data plane** is synchronous and deterministic: one run, a fixed order, content-addressed references. The **control plane** is asynchronous: submission, queue, retry, cancellation. Events never carry a model reading, never sit between pipeline stages, and never influence a strategy decision.
 
 - **GATEWAY and WORKERS — the services.** Seven services, seven binaries, one image. `gateway` owns the HTTP boundary, email accounts, sessions, the static client, `data` owns ingestion and the catalog; `model` owns measurements; `backtest` orchestrates a run and owns the per-bar strategy/execution/portfolio fold; `strategy` validates signal-mode packs and computes signal artifacts; `evidence` owns provenance, the canonical digest, run records, and memory; `simulation` owns chart-first research. The engines are unchanged; data, model, and backtest are thin adapters over `quantrule-app`, strategy is a stateless adapter over `quantrule-app::signal`, evidence uses `quantrule-research`, and simulation uses `quantrule-simulation`. A service never reads another service's schema, never accepts a client path, and never renders a label.
 
-- **THE RESEARCH PLANE.** `simulation` is a third plane: synchronous, interactive, and hindsight by design. It reads a recorded bundle and never computes a model; it never writes a run artifact; no strategy, execution, or portfolio code may read it; it has no `run_id`, no canonical digest, and no queue message. A simulation run records an inputs digest and no output digest, because human marks are judgment, not computation.
+- **THE RESEARCH PLANE.** `simulation` is a separate research plane, not one of the two deployment planes: synchronous, interactive, and hindsight by design. It reads a recorded bundle and never computes a model; it never writes a run artifact; no strategy, execution, or portfolio code may read it; it has no `run_id`, no canonical digest, and no queue message. A simulation run records an inputs digest and no output digest, because human marks are judgment, not computation.
 
 - **BROWSER and SHELL — the clients.** The browser client is a Svelte single-page application served by the gateway. The command shell is an HTTP client with no engine dependency. Both own presentation only. The command set remains the stable agent interface. Windows and Linux are the supported browser and CLI platforms; macOS is unsupported. A capability that one client cannot reach is a parity gap, not a completed feature.
 
@@ -40,7 +40,7 @@ Invariants that the pipeline depends on:
 - Multi-timeframe: each timeframe is a first-class series with the same shape and semantics as every other timeframe.
 - Candles-only: the system consumes OHLCV. Tick data, order books, and other externally derived series are out of scope.
 - Rule-based signals: signal generation is a deterministic rule over OHLCV candles. Statistical, machine-learning, and neural-network signal generation are out of scope; statistics is used only to evaluate and validate rule-based signals.
-- Rule purity: the signal path uses only addition, subtraction, multiplication, division, comparison, clamp, sign, and rounding. No statistical or fitted field may enter a model event value or a strategy decision.
+- Rule purity: the signal path uses only addition, subtraction, multiplication, division, comparison, clamp, sign, and rounding, with the single narrow exception of the fixed `log10` helper inside `choppiness_index` authorized by [`ADR-2026-12-17`](docs/adr/2026-12-17/choppiness-log.md); any other transcendental operation requires a new ADR. No statistical or fitted field may enter a model event value or a strategy decision.
 - Configuration ownership: strategy is human-owned; model, execution, portfolio, and analytics are technical contracts validated against the data and portfolio configs. The strategy never contains an indicator or accounting rule.
 - Layer isolation: the data engine never calls into the model engine, and the model engine never reaches back upstream. Dependencies point one way.
 - Indicator and event roles: every indicator and event is registered as `signal`, `context`, or `diagnostic` with its own definition and claim. A strategy may read only `signal` and `context`; a diagnostic never enters a decision.
@@ -1153,14 +1153,14 @@ QuantRule is a deterministic, rule-based system. A backtest that cannot be repro
 
 - **Same input, same output.** The same input candles, the same configuration, and the same image digest must produce the same data artifacts, every time. This holds across repeated runs, across process restarts, across worker counts, and across changes in unrelated code.
 - **The claim boundary.** Determinism is compared by the **canonical digest**: SHA-256 over the sorted list of `(path, sha256)` for the legacy `results.json` when present, `*.csv`, every `metrics.json`, and `*.ndjson`, excluding `provenance.json`, logs, and any file that records where or when the run happened. A comparison that includes provenance fails for a correct system and is therefore not a determinism test.
-- **Cross-machine.** The invariant is enforced, not sampled: no transcendental or fused-multiply-add operation in the signal path, a pinned target triple, fixed accumulation order, and float-roundtrip serialization. Scale invariance is tested locally. End-to-end confirmation across two CPUs belongs to reviewer verification, and no document claims it was observed otherwise.
+- **Cross-machine.** The invariant is enforced, not sampled: no transcendental or fused-multiply-add operation in the signal path except the fixed `log10` helper inside `choppiness_index` authorized by [`ADR-2026-12-17`](docs/adr/2026-12-17/choppiness-log.md), a pinned target triple, fixed accumulation order, and float-roundtrip serialization. Scale invariance is tested locally. End-to-end confirmation across two CPUs belongs to reviewer verification, and no document claims it was observed otherwise.
 - **No wall-clock time in the signal path.** Computation that determines a signal may not read the system clock. Time is a parameter, injected by the caller, and is normally derived from the data.
 - **No unseeded randomness.** Any random component takes an explicit seed, and the seed is part of the configuration that is recorded with the run.
 - **No dependence on unordered iteration.** Iteration over a `HashMap` or `HashSet` must not affect output. Sort explicitly, or use an ordered collection.
 - **No dependence on thread scheduling.** Concurrent work must not make results depend on the order in which threads happen to finish.
 - **UTC.** All timestamps are UTC, stored and compared in a single explicit format. A timezone is a configuration value, never an ambient environment default.
 - **Numeric stability.** The same computation must not produce a different result merely because it was split differently. Where floating-point accumulation order could matter, the order is fixed and documented.
-- **A fixed numeric contract.** The smoothing seeds, the availability delays, the clamp bounds, and the accumulation order are fixed in the model's contract document and are not re-derived at each call site. Only addition, subtraction, multiplication, division, comparison, and the absolute value appear in the signal path, together with the rounding and sign operations the contract defines, so the same input yields the same values on every conforming platform.
+- **A fixed numeric contract.** The smoothing seeds, the availability delays, the clamp bounds, and the accumulation order are fixed in the model's contract document and are not re-derived at each call site. Only addition, subtraction, multiplication, division, comparison, and the absolute value appear in the signal path, together with the rounding and sign operations the contract defines, except for the single fixed `log10` helper inside `choppiness_index` authorized by [`ADR-2026-12-17`](docs/adr/2026-12-17/choppiness-log.md); any other transcendental use requires a new ADR. The same input yields the same values on every conforming platform.
 - **Bounded retention.** A per-timeframe event history is kept in a bounded buffer whose size is recorded in the model contract. The window counts the model publishes are computed from the retained records, and the bound is large enough to cover every published window.
 - **Recorded provenance.** A result that is meant to be reproducible records the data version and the configuration that produced it, so a later run can be shown to have used the same inputs. The data version is the catalog identity of the input series — the SHA-256 of the normalized candle bytes, assigned by the data service. A config's `data_version` string is a caller-set source and coverage label recorded beside the catalog digest, not the identity itself.
 - **Deterministic output.** What the shell prints is part of the reproducible result. The same command, the same data version, and the same configuration produce the same output in the same order, every time, and a non-interactive invocation prints what the interactive one prints.
@@ -1173,14 +1173,15 @@ Follow these stages in order for planned work.
 ### Stage 0 — Work intake
 
 The human or the owning workflow defines the work. Select the workflow from
-[`docs/workflows/README.md`](docs/workflows/README.md): Audit, Refactor,
-Engine Execution, Backtest, End-to-End Verification, Full-Run, Improvement,
-Model Research, Model Change, Strategy Research, Portfolio Research,
-Simulation Research, Data Lifecycle, Requirements & Design, Execution Plan,
-Release & Operations, Deprecation & Retirement, Recordkeeping, or the Research
-Swarm. The audit, run, assessment, charter, or requirements record exists; when
-the work changes code, the Planner has a plan and the human has approved it. No
-implementation starts before this gate.
+[`docs/workflows/README.md`](docs/workflows/README.md): Audit, Refactor, Expert
+Assessment, Engine Execution, Backtest, End-to-End Verification, Full-Run,
+Improvement, Run Contract, Research Swarm, Model Research, Model Change,
+Simulation Research, Strategy Research, Portfolio Research, Policy Change
+(historical), Data Lifecycle, Requirements & Design, Execution Plan,
+Change-Scope Gate, Release & Operations, Deprecation & Retirement, or
+Recordkeeping. The audit, run, assessment, charter, or requirements record
+exists; when the work changes code, the Planner has a plan and the human has
+approved it. No implementation starts before this gate.
 
 ### Stage 1 — Read-only Preflight
 

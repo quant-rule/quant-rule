@@ -51,13 +51,23 @@ export const HISTORY_KINDS: { id: HistoryKind; label: string }[] = [
 /**
  * The list limit the generated `history list` command declares.
  *
- * The browser therefore omits `--limit` with the same value the shell uses
- * when the option is absent.
+ * The browser and shell use the same default when `--limit` is absent.
  */
 export const HISTORY_LIST_LIMIT = Number(
   commandById("history.list")?.options.find((option) => option.name === "limit")
     ?.default ?? "50",
 );
+
+/**
+ * Resolve one history limit against the generated bounds.
+ *
+ * A blank, missing, or invalid value uses the contract default for every kind,
+ * so the dataset branch cannot return an unbounded list while the server kinds
+ * return the default page.
+ */
+export function historyListLimit(limit: unknown): number {
+  return normalizedLimit(commandById("history.list"), limit);
+}
 
 /** Whether a kind can be archived. */
 export function canArchive(kind: HistoryKind): boolean {
@@ -96,11 +106,8 @@ export async function list(
   includeArchived: boolean,
   limit?: number,
 ): Promise<HistoryEntry[]> {
-  const safeLimit =
-    limit === undefined || limit === null
-      ? undefined
-      : normalizedLimit(commandById("history.list"), limit);
-  const limitQuery = safeLimit === undefined ? "" : `limit=${safeLimit}`;
+  const safeLimit = historyListLimit(limit);
+  const limitQuery = `limit=${safeLimit}`;
   const withQuery = (...parts: string[]): string => {
     const query = parts.filter((part) => part !== "").join("&");
     return query === "" ? "" : `?${query}`;
@@ -161,7 +168,7 @@ export async function list(
     case "dataset": {
       const path = `/catalog/datasets${includeArchived ? "?include_archived=true" : ""}`;
       const rows = await call<DatasetSummary[]>(path);
-      const bounded = safeLimit === undefined ? rows : rows.slice(0, safeLimit);
+      const bounded = rows.slice(0, safeLimit);
       return bounded.map((row) => ({
         kind,
         id: row.data_version,

@@ -24,6 +24,44 @@ pub(super) struct Expected {
     pub(super) reference: f64,
 }
 
+const ROW_CONTRACT_FIXTURE: &str = include_str!("../../../tests/row_signal_contracts_golden.csv");
+const ROW_CONTRACT_HEADER: &str = "event_id,event_code,event_type_code,event_subtype_code,source_code,direction_code,occurred_bar_index,available_bar_index,primary_value,reference_value";
+
+pub(super) fn expected_row(code: u16) -> Expected {
+    let mut lines = ROW_CONTRACT_FIXTURE
+        .lines()
+        .filter(|line| !line.trim().is_empty() && !line.starts_with('#'));
+    assert_eq!(
+        lines.next(),
+        Some(ROW_CONTRACT_HEADER),
+        "the row-contract fixture header changed"
+    );
+    let mut found = None;
+    for line in lines {
+        let fields: Vec<&str> = line.split(',').collect();
+        assert_eq!(fields.len(), 10, "wrong column count in {line:?}");
+        let row_code: u16 = fields[1].parse().expect("the event code");
+        if row_code != code {
+            continue;
+        }
+        assert!(found.is_none(), "the fixture repeats event code {code}");
+        let event_type_code: u8 = fields[2].parse().expect("the event type");
+        let event_type = EventType::from_code(event_type_code)
+            .unwrap_or_else(|| panic!("unknown event type code {event_type_code}"));
+        found = Some(Expected {
+            event_type,
+            subtype: fields[3].parse().expect("the subtype"),
+            source: fields[4].parse().expect("the source"),
+            direction: fields[5].parse().expect("the direction"),
+            occurred: fields[6].parse().expect("the occurrence bar"),
+            available: fields[7].parse().expect("the availability bar"),
+            primary: fields[8].parse().expect("the primary value"),
+            reference: fields[9].parse().expect("the reference value"),
+        });
+    }
+    found.unwrap_or_else(|| panic!("the row-contract fixture has no row for event code {code}"))
+}
+
 pub(super) fn candle(
     index: u64,
     open: f64,

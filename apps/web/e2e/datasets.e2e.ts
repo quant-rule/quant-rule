@@ -182,6 +182,18 @@ test("a dataset row opens its stored record", async ({ page }) => {
     "null",
   );
   await expect(detail.getByText("Raw dataset record")).toBeVisible();
+  await expect
+    .poll(() => new URL(page.url()).hash)
+    .toBe(`#/datasets/${encodeURIComponent(DATA)}`);
+
+  await page.reload();
+  await expect(page.getByTestId("dataset-detail")).toContainText("datasets/bbb");
+
+  await page.getByRole("button", { name: "Close dialog" }).click();
+  await expect(page.getByTestId("dataset-detail")).toHaveCount(0);
+  await expect.poll(() => new URL(page.url()).hash).toBe("#/datasets");
+  await page.reload();
+  await expect(page.getByTestId("dataset-detail")).toHaveCount(0);
 });
 
 test("a delayed dataset open cannot replace the newer selected dataset", async ({ page }) => {

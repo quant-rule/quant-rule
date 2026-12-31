@@ -64,7 +64,7 @@
   const accounts = $derived(auth().status?.mode === "accounts");
   const unhealthy = $derived(
     (link.health !== null && link.health.state !== "healthy") ||
-      ["degraded", "unreachable", "mismatch", "contract_mismatch", "unauthorized"].includes(
+      ["degraded", "unreachable", "mismatch", "contract_mismatch", "unauthorized", "signed_out"].includes(
         link.state,
       ),
   );
@@ -127,6 +127,7 @@
     clearAuth();
     clearProfiles();
     clearProfileScope();
+    invalidateToken();
     accountMenu = false;
   }
   $effect(() => {

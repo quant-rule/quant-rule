@@ -251,7 +251,9 @@ if [ -z "$token" ] && [ -n "${QUANTRULE_TOKEN_FILE:-}" ]; then
   token=$(cat "$QUANTRULE_TOKEN_FILE")
 fi
 if [ -n "$token" ]; then
-  curl_args+=(-H "Authorization: Bearer $token")
+  case "$token" in
+    *$'\n'*|*$'\r'*) fail "the bearer token must not contain newlines" ;;
+  esac
 fi
 
 if [ -n "${QUANTRULE_SHELL:-}" ]; then
@@ -283,9 +285,22 @@ say() {
   printf 'verify: %s\n' "$*" >&2
 }
 
+# Pass the bearer header through a curl config on stdin so the token never
+# appears in curl's process arguments.
+api_curl() {
+  if [ -n "$token" ]; then
+    local escaped=${token//\\/\\\\}
+    escaped=${escaped//\"/\\\"}
+    printf 'header = "Authorization: Bearer %s"\n' "$escaped" \
+      | curl "${curl_args[@]}" --config - "$@"
+  else
+    curl "${curl_args[@]}" "$@"
+  fi
+}
+
 require_stack() {
   local health
-  health="$(curl "${curl_args[@]}" -fsS --max-time 5 "$api_url/health" 2>/dev/null)" \
+  health="$(api_curl -fsS --max-time 5 "$api_url/health" 2>/dev/null)" \
     || fail "the gateway is not reachable at $api_url; run 'make up' first"
   printf '%s' "$health" | grep -q '"state":"healthy"' \
     || fail "the gateway at $api_url is not healthy; run 'make up' first"
@@ -375,7 +390,7 @@ upload_config() {
   response="$work/bundle-response.json"
   bundle_json "$directory" "$label" > "$body" \
     || fail "cannot build the config bundle for $run_path"
-  status="$(curl "${curl_args[@]}" -sS -o "$response" -w '%{http_code}' \
+  status="$(api_curl -sS -o "$response" -w '%{http_code}' \
     -X POST -H "X-QuantRule-Profile: $profile" \
     -H 'content-type: application/json' \
     --data-binary @"$body" "$api_url/catalog/configs")" \
@@ -467,7 +482,7 @@ fetch_artifacts() {
     esac
     file="$directory/$name"
     mkdir -p "$(dirname "$file")"
-    code="$(curl "${curl_args[@]}" -sS -o "$file" -w '%{http_code}' \
+    code="$(api_curl -sS -o "$file" -w '%{http_code}' \
       -H "X-QuantRule-Profile: $profile" \
       "$api_url/runs/${run_id//:/%3A}/artifacts/$name")" \
       || fail "cannot reach the gateway for $name"

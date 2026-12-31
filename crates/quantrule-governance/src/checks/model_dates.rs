@@ -240,14 +240,26 @@ fn check_model_editions(
             continue;
         }
         let price_core = path.join("price-core.md");
-        let Ok(text) = fs::read_to_string(&price_core) else {
+        if !price_core.is_file() {
             continue;
+        }
+        let text = match fs::read_to_string(&price_core) {
+            Ok(text) => text,
+            Err(_) => {
+                diagnostics.push(finding(&price_core, root, "cannot read price-core.md"));
+                continue;
+            }
         };
         let Some(model_id) = text
             .lines()
             .find_map(|line| line.strip_prefix("- Model ID: "))
             .map(|value| value.trim().trim_matches('`').to_owned())
         else {
+            diagnostics.push(finding(
+                &price_core,
+                root,
+                "price-core.md has no Model ID line",
+            ));
             continue;
         };
         let Some((line, edition)) = parse_model_id(&model_id) else {
@@ -288,22 +300,44 @@ fn check_model_editions(
             ));
         }
     }
-    if let Ok(readme) = fs::read_to_string(root.join(MODEL_README))
-        && let Some(model_id) = readme
-            .lines()
-            .find_map(|line| line.strip_prefix("- Model:"))
-            .map(|value| value.trim().trim_matches('`').to_owned())
-        && let Some((_, edition)) = parse_model_id(&model_id)
-        && edition.as_str() > today
-        && !approved_models.contains(&model_id)
-    {
-        diagnostics.push(finding(
-            &root.join(MODEL_README),
+    let readme_path = root.join(MODEL_README);
+    match fs::read_to_string(&readme_path) {
+        Ok(readme) => {
+            let Some(model_id) = readme
+                .lines()
+                .find_map(|line| line.strip_prefix("- Model:"))
+                .map(|value| value.trim().trim_matches('`').to_owned())
+            else {
+                diagnostics.push(finding(
+                    &readme_path,
+                    root,
+                    "docs/model/README.md has no Model line",
+                ));
+                return;
+            };
+            let Some((_, edition)) = parse_model_id(&model_id) else {
+                diagnostics.push(finding(
+                    &readme_path,
+                    root,
+                    format!("current model edition {model_id} is not a model identity"),
+                ));
+                return;
+            };
+            if edition.as_str() > today && !approved_models.contains(&model_id) {
+                diagnostics.push(finding(
+                    &readme_path,
+                    root,
+                    format!(
+                        "current model edition {model_id} is future-dated without a recorded exception"
+                    ),
+                ));
+            }
+        }
+        Err(_) => diagnostics.push(finding(
+            &readme_path,
             root,
-            format!(
-                "current model edition {model_id} is future-dated without a recorded exception"
-            ),
-        ));
+            "docs/model/README.md is missing",
+        )),
     }
 }
 
@@ -315,17 +349,30 @@ fn check_registry_versions(
 ) {
     for relative in REGISTRY_FILES {
         let path = root.join(relative);
-        let Ok(text) = fs::read_to_string(&path) else {
-            continue;
+        let text = match fs::read_to_string(&path) {
+            Ok(text) => text,
+            Err(_) => {
+                diagnostics.push(finding(&path, root, format!("cannot read {relative}")));
+                continue;
+            }
         };
-        let Ok(value) = serde_json::from_str::<Value>(&text) else {
-            continue;
+        let value = match serde_json::from_str::<Value>(&text) {
+            Ok(value) => value,
+            Err(_) => {
+                diagnostics.push(finding(
+                    &path,
+                    root,
+                    format!("{relative} is not valid JSON"),
+                ));
+                continue;
+            }
         };
         let version = value
             .get("version")
             .or_else(|| value.get("registry_version"))
             .and_then(Value::as_str);
         let Some(version) = version else {
+            diagnostics.push(finding(&path, root, format!("{relative} has no version")));
             continue;
         };
         let Some((day, _)) = parse_registry_version(version) else {
@@ -354,14 +401,23 @@ fn check_claims(
     diagnostics: &mut Vec<Diagnostic>,
 ) {
     let path = root.join(VALIDATION);
-    let Ok(text) = fs::read_to_string(&path) else {
-        return;
+    let text = match fs::read_to_string(&path) {
+        Ok(text) => text,
+        Err(_) => {
+            diagnostics.push(finding(&path, root, "validation.json is missing"));
+            return;
+        }
     };
     let Ok(value) = serde_json::from_str::<Value>(&text) else {
         diagnostics.push(finding(&path, root, "validation.json is not valid JSON"));
         return;
     };
     let Some(claims) = value.get("claims").and_then(Value::as_array) else {
+        diagnostics.push(finding(
+            &path,
+            root,
+            "validation.json claims must be an array",
+        ));
         return;
     };
     for claim in claims {
@@ -626,6 +682,51 @@ mod tests {
             diagnostics
                 .iter()
                 .any(|d| d.message.contains("future-dated history")),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn missing_or_malformed_registry_inputs_fail_closed() {
+        let root = fixture("malformed-inputs");
+        fs::remove_file(root.join("docs/registry/indicators.json")).expect("remove indicators");
+        fs::write(root.join("docs/registry/verification.json"), "{not json")
+            .expect("corrupt verification");
+        fs::remove_file(root.join("docs/registry/contracts.json")).expect("remove contracts");
+        fs::remove_file(root.join("docs/registry/validation.json")).expect("remove validation");
+        fs::write(root.join("docs/model/README.md"), "# Model\n").expect("readme without model");
+        let diagnostics = check_at(&root, "2026-12-29");
+        for needle in [
+            "cannot read docs/registry/indicators.json",
+            "docs/registry/verification.json is not valid JSON",
+            "cannot read docs/registry/contracts.json",
+            "validation.json is missing",
+            "docs/model/README.md has no Model line",
+        ] {
+            assert!(
+                diagnostics
+                    .iter()
+                    .any(|diagnostic| diagnostic.message.contains(needle)),
+                "missing {needle:?}: {diagnostics:?}"
+            );
+        }
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_malformed_model_contract_file_fails_closed() {
+        let root = fixture("malformed-contract");
+        fs::write(
+            root.join("docs/model/2026-12-29/price-core.md"),
+            "# price-core without a model identity\n",
+        )
+        .expect("malformed price core");
+        let diagnostics = check_at(&root, "2026-12-29");
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("has no Model ID line")),
             "{diagnostics:?}"
         );
         fs::remove_dir_all(&root).expect("cleanup");

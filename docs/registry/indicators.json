@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2027-01-02.1",
+  "version": "2027-01-03.1",
   "indicators": [
     {
       "id": "ema",
@@ -725,7 +725,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "mfi",
@@ -2739,7 +2739,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "3"
+      "implementation_revision": "4"
     },
     {
       "id": "run_length",
@@ -4660,7 +4660,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.cmf_threshold",
@@ -7020,7 +7020,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "3"
+      "implementation_revision": "4"
     },
     {
       "id": "level.measured_move_target_test",
@@ -7042,7 +7042,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "3"
+      "implementation_revision": "4"
     },
     {
       "id": "signal.leadership_rotation",

@@ -107,7 +107,8 @@ async fn computed_run(runs: &MemoryRuns, objects: &MemoryObjects, seed: &[u8]) -
         .put(&RunManifest::blob_key(&artifact.sha256), bytes.to_vec())
         .await
         .expect("artifact");
-    let manifest = RunManifest::from_artifacts(&run_id, std::slice::from_ref(&artifact));
+    let manifest = RunManifest::from_artifacts(&run_id, std::slice::from_ref(&artifact))
+        .expect("manifest artifacts");
     objects
         .put(
             &RunManifest::key(&run_id),

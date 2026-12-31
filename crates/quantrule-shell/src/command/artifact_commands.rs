@@ -1,9 +1,10 @@
 //! The pack, signal and run-lineage command executors.
 //!
 //! Each handler builds one gateway call, decodes the contract type, and hands it
-//! to the renderer. A pack create sends the operator's file bytes; a pack or
-//! signal fetch verifies the downloaded body against its content id before it
-//! writes the local file. No handler computes a signal or reads a signal row.
+//! to the renderer. A pack create sends the operator's file bytes; a pack fetch
+//! verifies its downloaded body in memory while a signal fetch streams to a
+//! capped part file, verifying its content id before the atomic rename. No
+//! handler computes a signal or reads a signal row.
 
 use std::fs;
 use std::io::Write;
@@ -238,10 +239,8 @@ pub(crate) fn signal_fetch(
     file: &Path,
 ) -> Result<(), RunError> {
     let path = format!("{}/bytes", signal_path(signal_id));
-    let response = client.get(&path)?;
-    write_verified(file, &response.body, signal_id, "signal")?;
-    let bytes = response.body.len() as u64;
-    let sha256 = Digest::sha256(&response.body).to_string();
+    let bytes = client.download_signal(&path, file, signal_id, "signal")?;
+    let sha256 = signal_id.to_string();
     let view = json!({
         "signal_id": signal_id.to_string(),
         "file": file.display().to_string(),

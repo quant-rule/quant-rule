@@ -50,10 +50,19 @@ impl std::error::Error for ManifestError {}
 
 impl RunManifest {
     /// Build a manifest from a run's artifact references.
-    #[must_use]
-    pub fn from_artifacts(run_id: &str, artifacts: &[ArtifactRef]) -> Self {
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ManifestError`] when two artifacts share one name.
+    pub fn from_artifacts(run_id: &str, artifacts: &[ArtifactRef]) -> Result<Self, ManifestError> {
         let mut sorted = artifacts.to_vec();
         sorted.sort_by(|left, right| left.name.cmp(&right.name));
+        if let Some(pair) = sorted.windows(2).find(|pair| pair[0].name == pair[1].name) {
+            return Err(ManifestError(format!(
+                "the manifest has a duplicate artifact name: {}",
+                pair[0].name
+            )));
+        }
         let entries: Vec<ManifestArtifact> = sorted
             .iter()
             .map(|artifact| ManifestArtifact {
@@ -62,12 +71,12 @@ impl RunManifest {
                 sha256: artifact.sha256.clone(),
             })
             .collect();
-        Self {
+        Ok(Self {
             schema: SCHEMA.to_owned(),
             run_id: run_id.to_owned(),
             digest: canonical_digest(&sorted),
             artifacts: entries,
-        }
+        })
     }
 
     /// Decode and validate a manifest.
@@ -75,7 +84,8 @@ impl RunManifest {
     /// # Errors
     ///
     /// Returns [`ManifestError`] when the bytes are not JSON, the schema is not
-    /// the current one, the entries are not sorted, or a run id is empty.
+    /// the current one, the entries are not sorted or contain a duplicate, the
+    /// digest does not match the entries, or a run id is empty.
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, ManifestError> {
         let manifest: Self = serde_json::from_slice(bytes)
             .map_err(|error| ManifestError(format!("the manifest is not JSON: {error}")))?;
@@ -91,10 +101,24 @@ impl RunManifest {
         if manifest
             .artifacts
             .windows(2)
-            .any(|pair| pair[0].name >= pair[1].name)
+            .any(|pair| pair[0].name == pair[1].name)
+        {
+            return Err(ManifestError(
+                "the manifest has a duplicate artifact name".to_owned(),
+            ));
+        }
+        if manifest
+            .artifacts
+            .windows(2)
+            .any(|pair| pair[0].name > pair[1].name)
         {
             return Err(ManifestError(
                 "the manifest entries are not sorted by name".to_owned(),
+            ));
+        }
+        if manifest.digest != manifest.computed_digest() {
+            return Err(ManifestError(
+                "the manifest digest does not match its canonical artifacts".to_owned(),
             ));
         }
         Ok(manifest)
@@ -297,8 +321,8 @@ mod tests {
     fn the_manifest_round_trips_and_ignores_input_order() {
         let a = artifact("results.json", b"a");
         let b = artifact("trades.csv", b"b");
-        let first = RunManifest::from_artifacts("run", &[a.clone(), b.clone()]);
-        let second = RunManifest::from_artifacts("run", &[b, a]);
+        let first = RunManifest::from_artifacts("run", &[a.clone(), b.clone()]).expect("manifest");
+        let second = RunManifest::from_artifacts("run", &[b, a]).expect("manifest");
         assert_eq!(first, second);
         let decoded = RunManifest::from_bytes(&first.to_bytes().expect("bytes")).expect("decode");
         assert_eq!(decoded, first);
@@ -343,7 +367,8 @@ mod tests {
     #[test]
     fn a_mismatched_entry_is_rejected() {
         let results = artifact("results.json", b"a");
-        let manifest = RunManifest::from_artifacts("run", std::slice::from_ref(&results));
+        let manifest =
+            RunManifest::from_artifacts("run", std::slice::from_ref(&results)).expect("manifest");
         assert!(manifest.matches(&[results]));
         assert!(!manifest.matches(&[artifact("results.json", b"changed")]));
         assert!(!manifest.matches(&[artifact("other.csv", b"a")]));
@@ -352,7 +377,7 @@ mod tests {
     #[test]
     fn an_unsorted_or_wrong_schema_manifest_is_rejected() {
         let results = artifact("results.json", b"a");
-        let mut manifest = RunManifest::from_artifacts("run", &[results]);
+        let mut manifest = RunManifest::from_artifacts("run", &[results]).expect("manifest");
         manifest.schema = "quantrule.run-manifest/v2".to_owned();
         assert!(RunManifest::from_bytes(&manifest.to_bytes().expect("bytes")).is_err());
     }
@@ -361,11 +386,50 @@ mod tests {
     fn the_digest_is_stable_across_runs() {
         let results = artifact("results.json", b"a");
         let trades = artifact("trades.csv", b"b");
-        let first = RunManifest::from_artifacts("run", &[results.clone(), trades.clone()]);
-        let second = RunManifest::from_artifacts("run", &[trades, results]);
+        let first = RunManifest::from_artifacts("run", &[results.clone(), trades.clone()])
+            .expect("manifest");
+        let second = RunManifest::from_artifacts("run", &[trades, results]).expect("manifest");
         assert_eq!(
             first.to_bytes().expect("bytes"),
             second.to_bytes().expect("bytes")
         );
+    }
+
+    #[test]
+    fn duplicate_artifact_names_are_rejected_by_builder_and_decoder() {
+        let first = artifact("results.json", b"a");
+        let second = artifact("results.json", b"b");
+        let error = RunManifest::from_artifacts("run", &[first, second])
+            .expect_err("duplicate names are refused");
+        assert!(error.to_string().contains("duplicate"), "{error}");
+
+        let results = artifact("results.json", b"a");
+        let manifest =
+            RunManifest::from_artifacts("run", std::slice::from_ref(&results)).expect("manifest");
+        let mut value = serde_json::to_value(&manifest).expect("JSON");
+        value["artifacts"] = serde_json::json!([
+            {
+                "name": results.name,
+                "bytes": results.bytes,
+                "sha256": results.sha256,
+            },
+            {
+                "name": "results.json",
+                "bytes": results.bytes,
+                "sha256": results.sha256,
+            }
+        ]);
+        assert!(RunManifest::from_bytes(&serde_json::to_vec(&value).expect("bytes")).is_err());
+    }
+
+    #[test]
+    fn a_tampered_manifest_digest_is_rejected() {
+        let results = artifact("results.json", b"a");
+        let mut manifest =
+            RunManifest::from_artifacts("run", std::slice::from_ref(&results)).expect("manifest");
+        manifest.digest = Digest::sha256(b"tampered");
+        let error = RunManifest::from_bytes(&manifest.to_bytes().expect("bytes"))
+            .expect_err("the digest must match the entries");
+        assert!(error.to_string().contains("digest"), "{error}");
     }
 }

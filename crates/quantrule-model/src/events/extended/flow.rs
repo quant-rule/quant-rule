@@ -9,15 +9,13 @@ use super::{
 use crate::kernel::sign;
 
 pub(super) fn flow_events(
-    candles: &[Candle],
+    _candles: &[Candle],
     extended: &ExtendedReadings,
     config: &ExtendedEventConfig,
     bar: usize,
     events: &mut Vec<EventRecord>,
 ) {
     let timeframe = config.timeframe_secs();
-    let close = candles[bar].close();
-    let direction = sign(close - candles[bar].open()) as i8;
     if cross_up_series(&extended.obv, &extended.obv_ma, bar) {
         push(
             events,
@@ -72,7 +70,7 @@ pub(super) fn flow_events(
             CMF_SOURCE_CODE,
             timeframe,
             bar,
-            direction,
+            1,
             extended.cmf.get(bar),
             Some(0.0),
         );
@@ -85,7 +83,7 @@ pub(super) fn flow_events(
             CMF_SOURCE_CODE,
             timeframe,
             bar,
-            -direction,
+            -1,
             extended.cmf.get(bar),
             Some(0.0),
         );

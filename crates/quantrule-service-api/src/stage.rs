@@ -572,9 +572,8 @@ impl StageManifest {
 
     /// The bundle digest recomputed from the entries.
     ///
-    /// This is the `model_artifact_id`, `decisions_artifact_id`, or
-    /// `portfolio_artifact_id` the Engine Execution workflow names for the
-    /// stage's output.
+    /// This is the `artifact_id` the stage API, shell, and Engine Execution
+    /// workflow name for the stage's output.
     #[must_use]
     pub fn computed_digest(&self) -> Digest {
         StageArtifact::digest(&self.artifacts)
