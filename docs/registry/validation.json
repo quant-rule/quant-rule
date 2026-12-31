@@ -21291,6 +21291,96 @@
           "note": "Registered with the volume-profile and Fibonacci remediation; no predictive evidence yet."
         }
       ]
+    },
+    {
+      "claim_id": "CLM-0465",
+      "subject": "anchored_price_activity",
+      "kind": "indicator",
+      "definition": {
+        "baseline": "unconditional",
+        "claim_type": "magnitude",
+        "construct_status": "covered",
+        "construct_tests": [
+          "elpm_pressure::anchored_price_activity_pressure_readings_contract"
+        ],
+        "data_partitions": [
+          "model_dev"
+        ],
+        "expected_direction": "increase",
+        "horizon_bars": 20,
+        "metric": "range_atr",
+        "min_effect": 0.05,
+        "model_version": "model:liquidity@2026-12-31",
+        "notes": "Higher absolute near-price estimated liquidation-pressure imbalance at 10x scenario predicts larger forward range_atr than lower absolute imbalance; pending development evidence; not an accepted claim or baseline.",
+        "preregistration": "config/research/PROGRAM-2026-12-31-01/claims.json",
+        "primary_outcome": "volatility",
+        "source_column": "liquidation_pressure_abs_imbalance",
+        "source_formula": "abs(short_near_share-long_near_share) at 10x scenario with near bands A+B, null on unavailable/zero mass",
+        "source_version": "docs/registry/indicators.json@2027-01-05.1",
+        "timeframes": [
+          "1h"
+        ],
+        "units": "ratio",
+        "validation_results": []
+      },
+      "definition_sha256": "d10e77b3f4ad1256f0c24b3784aa523b2b06b530f9f57cdbb2b2b9ebf5e670a0",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-31",
+          "event": "registered",
+          "actor": "quant-developer",
+          "definition_sha256": "d10e77b3f4ad1256f0c24b3784aa523b2b06b530f9f57cdbb2b2b9ebf5e670a0",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the liquidity/ELPM unification; pending development evidence; no accepted claim or baseline."
+        }
+      ]
+    },
+    {
+      "claim_id": "CLM-0466",
+      "subject": "signal.liquidation_pressure_imbalance",
+      "kind": "event",
+      "definition": {
+        "baseline": "matched_barrier",
+        "claim_type": "direction",
+        "construct_status": "covered",
+        "construct_tests": [
+          "elpm_pressure::liquidation_pressure_imbalance_event_golden_contract"
+        ],
+        "data_partitions": [
+          "model_dev"
+        ],
+        "horizon_bars": 20,
+        "metric": "barrier_net",
+        "model_version": "model:liquidity@2026-12-31",
+        "notes": "A cross of estimated near-price liquidation-pressure imbalance above +0.10 predicts positive barrier_net and a cross below -0.10 predicts negative barrier_net more often than a matched barrier base; pending development evidence.",
+        "preregistration": "config/research/PROGRAM-2026-12-31-01/claims.json",
+        "primary_outcome": "path_directional",
+        "source_version": "docs/registry/indicators.json@2027-01-05.1",
+        "stop_atr": 1.0,
+        "target_atr": 1.0,
+        "timeframes": [
+          "1h"
+        ],
+        "units": null,
+        "validation_results": []
+      },
+      "definition_sha256": "788ca90580c28219bcc68fc29d29b1d89945e5bd8dc31dcdd07640ba97f359f3",
+      "history": [
+        {
+          "seq": 1,
+          "date": "2026-12-31",
+          "event": "registered",
+          "actor": "quant-developer",
+          "definition_sha256": "788ca90580c28219bcc68fc29d29b1d89945e5bd8dc31dcdd07640ba97f359f3",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Registered with the liquidity/ELPM unification; pending development evidence; no accepted claim or baseline."
+        }
+      ]
     }
   ]
 }

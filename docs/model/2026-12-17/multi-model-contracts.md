@@ -1,9 +1,9 @@
 # Multi-Model Domain Contracts
 
 - Date: 2026-12-17 (UTC)
-- Status: Current for Phase 0/1 contracts and the 16 executable domain model artifacts (15 single-series including diagnostic ELPM, plus the panel cross-asset line)
+- Status: Current for Phase 0/1 contracts and the 15 executable domain-model artifacts (14 single-series plus the panel cross-asset line; ELPM unified into `liquidity`)
 - Model portfolio contract: [`docs/architecture/model-portfolio.md`](../../architecture/model-portfolio.md)
-- Registry: [`docs/registry/indicators.json`](../../registry/indicators.json), version `2027-01-04.1`
+- Registry: [`docs/registry/indicators.json`](../../registry/indicators.json), version `2027-01-05.1`
 - Current legacy model: `model:price-core@2027-01-05` (frozen; no baseline is accepted for this edition; `MODEL-2026-12-25-01` remains historical for the 2026-12-25 edition)
 - Claim type: Behaviour Claim / architecture contract
 
@@ -87,11 +87,11 @@ timestamp/availability fields; it adds no data source and no ingestion change.
 ## 4. Executable model bindings
 
 The build-generated catalog maps active registry entries to candidate lines by
-taxonomy. Fifteen single-series models publish closed slices, including
-diagnostic `liquidation-pressure` over the optional ELPM configuration;
-`liquidity` owns OHLCV proxy readings and events, and `cross-asset` publishes
-its closed slice from a point-in-time `quantrule.model-spec/v2` panel run with
-no forward fill.
+taxonomy. Fourteen single-series models publish closed slices; `liquidity` owns the
+OHLCV proxy readings/events and the unified ELPM fixed mass readings, sparse
+distribution, derived pressure readings, and signal event. `cross-asset`
+publishes its closed slice from a point-in-time `quantrule.model-spec/v2`
+panel run with no forward fill.
 The wave-one
 `trend`/`volatility` additions are specified in
 [`trend-volatility-indicators.md`](trend-volatility-indicators.md); their
@@ -106,7 +106,7 @@ formulas, fixed parameters, events, and verification evidence are registered.
 | `volume` | `vwap`, `volume_profile`, `balance_price`, `anchored_vwap` | `vwap`, `vwap_distance_atr`, `vwap_slope`, `vwap_band_upper`, `vwap_band_lower`, `poc`, `vah`, `val`, `poc_distance_atr`, `va_position`, `profile_skew`, `profile_concentration`, `poc_migration`, `profile_hvn_nearest`, `profile_lvn_nearest`, `profile_hvn_count`, `profile_lvn_count`, `session_profile_poc`, `session_profile_vah`, `session_profile_val`, `session_profile_va_position`, `session_profile_poc_distance_atr`, `session_profile_poc_migration`, `session_profile_ready`, `composite_poc`, `composite_vah`, `composite_val`, `composite_va_position`, `composite_poc_distance_atr`, `naked_poc_above`, `naked_poc_below`, `naked_poc_above_distance_atr`, `naked_poc_below_distance_atr`, `naked_poc_count`, `balance_price`, `balance_price_displacement_atr`, `balance_price_reclaim_signal`, `balance_price_migration_atr`, `balance_price_compression_atr`, `abs_balance_price_displacement_atr`, `balance_price_upper_stretch_atr`, `balance_price_poc_relation`, `anchored_vwap` |
 | `participation` | `rvol`, `volume_climax`, `volume_oscillator`, `rvol_time_of_day`, `high_activity_limited_progress` | `rvol`, `rvol_fast`, `rvol_slow`, `extended_rvol_ratio`, `rvol_regime`, `volume_oscillator`, `climax_flag`, `climax_direction`, `climax_strength`, `rvol_time_of_day`, `high_activity_limited_progress_flag`, `high_activity_limited_progress_direction` |
 | `flow` | `obv`, `cmf`, `mfi`, `ad_line`, `force_index`, `chaikin_oscillator` | `obv`, `obv_ma`, `obv_slope`, `cmf`, `cmf_slope`, `mfi`, `ad_line`, `ad_ma`, `force_index`, `chaikin_oscillator` |
-| `liquidity` | `close_location_volume_pressure`, `price_impact_proxy`, `volume_per_range`, `confirmed_pivot_rejection` | `close_location_volume_pressure`, `price_impact_proxy`, `volume_per_range`, `confirmed_pivot_rejection` |
+| `liquidity` | `close_location_volume_pressure`, `price_impact_proxy`, `volume_per_range`, `confirmed_pivot_rejection`, `anchored_price_activity` | `close_location_volume_pressure`, `price_impact_proxy`, `volume_per_range`, `confirmed_pivot_rejection`, `liquidation_pressure_long_share`, `liquidation_pressure_short_share`, `liquidation_pressure_imbalance`, `liquidation_pressure_abs_imbalance`, 70 fixed pressure band columns and 10 out-of-range accounting columns; sparse distribution in `distribution.ndjson` |
 | `price-action` | `candle_anatomy`, `candle_pattern`, `gap`, `chart_pattern` | `body_ratio`, `upper_wick_ratio`, `lower_wick_ratio`, `close_position`, `pattern_code`, `pattern_direction`, `gap_atr`, `gap_filled`, `chart_pattern_code`, `chart_pattern_direction` |
 | `structure` | `pivots`, `donchian`, `swing_structure`, `level_strength`, `aroon`, `bos_choch`, `pivot_sequence`, `fibonacci`, `horizontal_band`, `equal_highs_lows` | `structure_state`, `lower_high_count`, `lower_low_count`, `higher_high_count`, `higher_low_count`, `fib_direction`, `fib_low`, `fib_high`, `fib_236`, `fib_382`, `fib_500`, `fib_618`, `fib_786`, `fib_position`, `fib_nearest_ratio`, `fib_nearest_atr`, `fib_leg_state`, `fib_leg_age_bars`, `fib_origin`, `fib_1272`, `fib_1618`, `fib_2618`, `fib_nearest_extension_ratio`, `fib_nearest_extension_atr`, `fib_secondary_direction`, `fib_secondary_low`, `fib_secondary_high`, `fib_secondary_236`, `fib_secondary_382`, `fib_secondary_500`, `fib_secondary_618`, `fib_secondary_786`, `fib_secondary_position`, `fib_secondary_nearest_ratio`, `fib_confluence_price`, `fib_confluence_count`, `fib_confluence_distance_atr`, `band_upper`, `band_lower`, `band_center`, `band_touches`, `band_age`, `band_width_atr`, `band_position`, `donchian_upper`, `donchian_lower`, `donchian_position`, `last_pivot_high`, `last_pivot_low`, `level_touches`, `level_age`, `aroon_up`, `aroon_down`, `aroon_osc`, `equal_highs_lows_flag`, `equal_highs_lows_level` |
 | `progression` | `progression`, `measured_move_targets` | `progression_stage_code`, `progression_leg_direction`, `progress`, `leg_direction`, `progression_lifecycle_code`, `measured_move_target`, `measured_move_target_state` |
@@ -114,7 +114,6 @@ formulas, fixed parameters, events, and verification evidence are registered.
 | `session` | `session`, `opening_range`, `overnight_intraday`, `session_range`, `time_of_day_baseline`, `session_opening_gap`, `session_overlap`, `opening_range_extension` | `session_code`, `session_age`, `session_vwap`, `opening_range_high`, `opening_range_low`, `opening_range_atr`, `overnight_return`, `intraday_return`, `session_range_atr`, `time_of_day_baseline`, `session_opening_gap`, `session_overlap`, `opening_range_extension` |
 | `cross-asset` | `relative_strength`, `lead_lag`, `breadth`, `co_movement`, `dispersion`, `relative_strength_slope`, `leadership_rotation`, `cross_asset_spread` | `relative_strength`, `leader_return`, `lead_lag`, `breadth`, `co_movement`, `dispersion`, `relative_strength_slope`, `leadership_rotation`, `cross_asset_spread` |
 | `calendar` | `calendar_bucket`, `calendar_seasonality_baseline` | `calendar_bucket`, `calendar_seasonality_baseline` |
-| `liquidation-pressure` | `anchored_price_activity` | 70 fixed pressure band columns and 10 out-of-range accounting columns (80 mass-output columns); the sparse distribution is in separate `distribution.ndjson` |
 
 A domain artifact is computed through its bound `ComputeScope`: the run
 computes only the model line's owned indicators, their active-indicator input
@@ -173,8 +172,8 @@ and no production migration from `price-core` occurs.
   claims are historical exceptions and ineligible for strategy selection.
 - `crates/quantrule-model/build.rs` generates model ownership/dependency tables
   from `docs/registry/indicators.json`.
-- `crates/quantrule-model/src/portfolio.rs` tests 16 candidate lines, ownership
-  completeness (88 indicators, 187 active events) as asserted by the tests, dependency propagation, and
+- `crates/quantrule-model/src/portfolio.rs` tests 15 candidate lines, ownership
+  completeness (88 indicators, 188 active events) as asserted by the tests, dependency propagation, and
   closed artifact slices.
 - `crates/quantrule-app/src/artifact/model_bundle/domain_tests.rs` tests every
   executable domain slice's isolation, provenance separation, determinism,

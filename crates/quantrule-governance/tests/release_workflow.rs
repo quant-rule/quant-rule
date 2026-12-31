@@ -449,6 +449,17 @@ fn a_push_before_the_contract_check_is_reported() {
 }
 
 #[test]
+fn the_publish_job_verifies_the_release_note_through_the_testable_helper() {
+    let text = workflow();
+    assert!(
+        text.contains(
+            "bash tools/verify_release_note.sh \"$note\" \"$RELEASE_TAG\" \"$COMMIT\" \"$DIGEST\""
+        ),
+        "the publish job must verify the release note tag, commit, digest, and status through the tested helper"
+    );
+}
+
+#[test]
 fn the_release_workflow_reads_the_current_tag_map_as_json() {
     let text = workflow();
     assert!(

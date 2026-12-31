@@ -201,7 +201,7 @@ report, and the release note; there is no separate download site.
 | 6. Contract check | `/version` reports the product version; `/health` reports the digest |
 | 7. Verification | Composed tier and a clean-host `make verify` |
 | 8. Unsigned boundary | The note records `Image signature: none (ADR-PC-001)`; no cosign key, bundle, or signed image is produced |
-| 9. Note | The five supply-chain fields carry the digest and evidence hashes; PLAT-008 resolved 13 deployable infra pins and the Patroni base, and the app, `minio`, `minio_client`, and derived Patroni image are fixture templates in the lab/reference descriptors |
+| 9. Note | The five supply-chain fields carry the digest and evidence hashes after the tag workflow; a tag-time Prepared note keeps Commit and Image digest pending and the publish job checks the tag and any concrete value. PLAT-008 resolved 13 deployable infra pins and the Patroni base, and the app, `minio`, `minio_client`, and derived Patroni image are fixture templates in the lab/reference descriptors |
 | 10. Tag | Annotated `vMAJOR.MINOR.PATCH` from `main` after the release PR merges; human authorization |
 
 A `workflow_dispatch` with `publish_snapshot` pushes, scans, and records a

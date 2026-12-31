@@ -112,7 +112,7 @@ mod tests {
     fn elpm_report_view_round_trips() {
         let view = ElpmReportView {
             schema: ELPM_REPORT_VIEW_SCHEMA.to_owned(),
-            model_version: "model:liquidation-pressure@2026-12-20".to_owned(),
+            model_version: "model:liquidity@2026-12-31".to_owned(),
             data_version: Digest::sha256(b"data"),
             timeframe: "5m".to_owned(),
             timeframe_secs: 300,

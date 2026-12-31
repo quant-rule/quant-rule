@@ -9,6 +9,7 @@ use quantrule_data::Candle;
 
 use crate::activity::{ActivityInput, ActivityOutput};
 use crate::context::ContextSeries;
+use crate::elpm_pressure::LiquidationPressureReadings;
 use crate::events::codes;
 use crate::events::compression::{
     CompressionBreakoutConfig, CompressionBreakoutSeries, CompressionRangeConfig,
@@ -16,6 +17,7 @@ use crate::events::compression::{
 };
 use crate::events::divergence::{DivergenceConfig, DivergenceEventSeries};
 use crate::events::dmi::{DmiConfig, DmiEventSeries};
+use crate::events::elpm::liquidation_pressure_events;
 use crate::events::extended::{ExtendedEventConfig, ExtendedEventSeries};
 use crate::events::level::{LevelEventConfig, LevelEventSeries};
 use crate::events::retest::BreakoutRetestHoldSeries;
@@ -324,6 +326,7 @@ pub(super) fn compute(
         codes::SIGNAL_BREAKOUT_RETEST_HOLD,
         codes::SIGNAL_OPENING_RANGE_BREAKOUT,
         codes::SIGNAL_OPENING_RANGE_FADE,
+        codes::SIGNAL_LIQUIDATION_PRESSURE_IMBALANCE,
         // Panel events are computed by SpecRun over the panel readings.
         86,
         87,
@@ -369,39 +372,6 @@ pub(super) fn compute(
         ExtendedEventSeries::empty()
     };
 
-    let mut events: Vec<EventRecord> = level_events
-        .events()
-        .iter()
-        .chain(divergence_events.events())
-        .chain(signal_events.events())
-        .chain(dmi_events.events())
-        .chain(trend_events.events())
-        .chain(compression_events.events())
-        .chain(retest_events.events())
-        .chain(range_events.events())
-        .chain(onset_events.events())
-        .copied()
-        .collect();
-    events.retain(|event| scope.needs_event(event.event_code));
-    // Keep the detector append order within one availability/occurrence bar;
-    // the contract fixes the level reference order and the signal detector order.
-    events.sort_by_key(|event| (event.available_bar_index, event.occurred_bar_index));
-
-    let mut merged_events =
-        Vec::with_capacity(events.len() + extended_events.len() + session_events.len());
-    merged_events.extend_from_slice(&events);
-    merged_events.extend_from_slice(extended_events.events());
-    merged_events.extend_from_slice(&session_events);
-    merged_events.sort_by_key(|event| (event.available_bar_index, event.occurred_bar_index));
-
-    let all_events = EventBatch::new(merged_events);
-    let event_history = EventHistory::from_batch(&all_events);
-    let events = EventBatch::new(events);
-    let registry = ConfirmedLevelRegistry::from_pivots(&readings.pivots);
-    let levels: Vec<ConfirmedLevel> = registry.levels().to_vec();
-
-    let open_times = input.candles.iter().map(Candle::timestamp).collect();
-
     let (anchored_price_activity, elpm) = if scope.needs_elpm() {
         match config.elpm() {
             Some(settings) => {
@@ -424,6 +394,51 @@ pub(super) fn compute(
     } else {
         (None, None)
     };
+
+    let mut events: Vec<EventRecord> = level_events
+        .events()
+        .iter()
+        .chain(divergence_events.events())
+        .chain(signal_events.events())
+        .chain(dmi_events.events())
+        .chain(trend_events.events())
+        .chain(compression_events.events())
+        .chain(retest_events.events())
+        .chain(range_events.events())
+        .chain(onset_events.events())
+        .copied()
+        .collect();
+    if scope.needs_event(codes::SIGNAL_LIQUIDATION_PRESSURE_IMBALANCE) {
+        let pressure: Vec<LiquidationPressureReadings> = elpm
+            .as_deref()
+            .map(|outputs| {
+                outputs
+                    .iter()
+                    .map(|output| LiquidationPressureReadings::from_output(Some(output)))
+                    .collect()
+            })
+            .unwrap_or_default();
+        events.extend(liquidation_pressure_events(&pressure, input.timeframe_secs));
+    }
+    events.retain(|event| scope.needs_event(event.event_code));
+    // Keep the detector append order within one availability/occurrence bar;
+    // the contract fixes the level reference order and the signal detector order.
+    events.sort_by_key(|event| (event.available_bar_index, event.occurred_bar_index));
+
+    let mut merged_events =
+        Vec::with_capacity(events.len() + extended_events.len() + session_events.len());
+    merged_events.extend_from_slice(&events);
+    merged_events.extend_from_slice(extended_events.events());
+    merged_events.extend_from_slice(&session_events);
+    merged_events.sort_by_key(|event| (event.available_bar_index, event.occurred_bar_index));
+
+    let all_events = EventBatch::new(merged_events);
+    let event_history = EventHistory::from_batch(&all_events);
+    let events = EventBatch::new(events);
+    let registry = ConfirmedLevelRegistry::from_pivots(&readings.pivots);
+    let levels: Vec<ConfirmedLevel> = registry.levels().to_vec();
+
+    let open_times = input.candles.iter().map(Candle::timestamp).collect();
 
     Some(TimeframeModel {
         timeframe_secs: input.timeframe_secs,

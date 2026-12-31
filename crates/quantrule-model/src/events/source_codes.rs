@@ -187,6 +187,8 @@ pub const SESSION_OVERLAP_SOURCE_CODE: u16 = 92;
 pub const OPENING_RANGE_EXTENSION_SOURCE_CODE: u16 = 93;
 /// Calendar seasonality baseline.
 pub const CALENDAR_SEASONALITY_BASELINE_SOURCE_CODE: u16 = 94;
+/// Estimated liquidation pressure.
+pub const LIQUIDATION_PRESSURE_SOURCE_CODE: u16 = 95;
 
 /// Every source code the model currently emits.
 pub const ALL: &[u16] = &[
@@ -279,6 +281,7 @@ pub const ALL: &[u16] = &[
     SESSION_OVERLAP_SOURCE_CODE,
     OPENING_RANGE_EXTENSION_SOURCE_CODE,
     CALENDAR_SEASONALITY_BASELINE_SOURCE_CODE,
+    LIQUIDATION_PRESSURE_SOURCE_CODE,
 ];
 
 #[cfg(test)]
@@ -290,7 +293,7 @@ mod tests {
         let mut seen = std::collections::BTreeSet::new();
         for code in ALL.iter().copied() {
             assert!(
-                (1..=94).contains(&code),
+                (1..=95).contains(&code),
                 "source code {code} is out of range"
             );
             assert!(seen.insert(code), "source code {code} is duplicated");

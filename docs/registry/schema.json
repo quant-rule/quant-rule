@@ -74,8 +74,7 @@
         "session",
         "calendar",
         "risk",
-        "liquidity",
-        "liquidation_pressure"
+        "liquidity"
       ]
     },
     "indicator": {

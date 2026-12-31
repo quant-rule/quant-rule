@@ -6,7 +6,7 @@
 
 ## Goal
 
-Read the 16 candidate domain models with their claim grades, accepted
+Read the 15 candidate domain models with their claim grades, accepted
 baselines, and the model selection declared by a `quantrule.strategy/v12`
 configuration. Both clients show the same read model; neither computes a
 reading or an acceptance.

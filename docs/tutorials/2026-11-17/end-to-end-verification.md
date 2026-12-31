@@ -1,7 +1,7 @@
 # Tutorial — End-to-End Verification on a Clean Stack
 
 - Date: 2026-11-17 (UTC)
-- Status: Current in v2.5.2
+- Status: Current in v2.6.0
 - Audience: operator, reviewer, Release / Operations Verifier
 - Related: [End-to-End Verification workflow](../../workflows/end-to-end-verification.md),
   [HTTP API](../../architecture/http-api.md), [Deployment](../../architecture/deployment.md),
@@ -42,7 +42,7 @@ make up
 Expected output on a clean host:
 
 ```text
-QuantRule v2.5.2 ready → http://localhost:8080
+QuantRule v2.6.0 ready → http://localhost:8080
 ```
 
 `make up` builds the image, starts the ten long-running containers, waits for
@@ -64,7 +64,7 @@ canonical digest sha256:<64 lowercase hex characters>
 ```
 
 The current reference digest is **pending** for the current model edition
-(`model:price-core@2027-01-05`, registry `2027-01-04.1`). The last recorded
+(`model:price-core@2027-01-05`, registry `2027-01-05.1`). The last recorded
 reference digest, from the 2026-12-24/2026-12-25 edition on the isolated
 single-host audit stack (image digest
 `sha256:c67c9a05b74717c8c12e803429f19d2fd128ddd6dc3b7e1ae0c9ddf127b5c1aa`), is
@@ -76,7 +76,7 @@ historical and `Unverified` for the current edition:
 | Replica run id | `sha256:79b5367da378fa1ad304e3f2980e028c6c29d6428f0fd254b6b0a74c729b60e3` |
 | Canonical digest | `sha256:91a7aee31215ad078040dfc14ff024e23bea0de2136acc66e74c9fa17eff23b6` (historical; `Unverified` for the current edition) |
 | Artifacts | 13 canonical artifacts and 3,857,897 bytes per run (historical) |
-| Observed product | 2.5.2 |
+| Observed product | 2.6.0 |
 
 The earlier 2026-12-12 reference digest `sha256:b2a814…` (3,875,377 bytes)
 is historical; the changed model/execution contract outputs are recorded in
@@ -121,7 +121,7 @@ tools/test_tiers.sh composed
 Expected output for the recorded image:
 
 ```text
-composed: gateway healthy, product 2.5.2, queue isolation verified, quorum/DLQ verified, v4 and v5 run parity verified
+composed: gateway healthy, product 2.6.0, queue isolation verified, quorum/DLQ verified, v4 and v5 run parity verified
 ```
 
 The tier starts nothing. It checks the running gateway, then submits the same

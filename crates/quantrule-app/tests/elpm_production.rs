@@ -124,15 +124,55 @@ fn bundle_files(root: &Path) -> BTreeMap<String, Vec<u8>> {
 }
 
 #[test]
-fn selecting_elpm_without_config_is_an_explicit_error() {
-    let fixture = Fixture::new(
-        "missing-elpm",
-        "model:liquidation-pressure@2026-12-20",
-        "v4",
+fn selecting_liquidity_without_elpm_is_valid_and_publishes_null_elpm_outputs() {
+    let fixture = Fixture::new("missing-elpm", "model:liquidity@2026-12-31", "v4");
+    let config = fixture
+        .load()
+        .expect("liquidity without ELPM remains valid");
+    assert!(config.model.elpm().is_none());
+    let run = pipeline::run_model(&config).expect("liquidity model run");
+    let timeframe = run.timeframe(300).expect("5m");
+    assert!(timeframe.elpm_outputs().is_none());
+    assert!(timeframe.anchored_price_activity().is_none());
+    assert_eq!(
+        timeframe.reading_column("liquidation_pressure_imbalance", 100),
+        None
     );
-    let error = fixture.load().expect_err("v4 without ELPM must fail");
+    let out = fixture.root.join("out-no-elpm");
+    let bundle = model_bundle_from(&config, &out, &run).expect("liquidity bundle");
+    let files = bundle_files(&bundle.path);
+    assert_eq!(files["distribution.ndjson"], b"");
+    let readings = std::str::from_utf8(&files["readings.csv"]).expect("utf8");
+    assert!(readings.contains("liquidation_pressure_imbalance"));
+    let header: Vec<&str> = readings
+        .lines()
+        .next()
+        .expect("header")
+        .split(',')
+        .collect();
+    let index = header
+        .iter()
+        .position(|column| *column == "liquidation_pressure_imbalance")
+        .expect("scalar column");
+    assert!(
+        readings
+            .lines()
+            .skip(1)
+            .all(|line| line.split(',').nth(index).is_some_and(str::is_empty))
+    );
+}
+
+#[test]
+fn retired_liquidation_pressure_model_line_is_rejected() {
+    let fixture = Fixture::new(
+        "retired-line",
+        "model:liquidation-pressure@2026-12-20",
+        "v5",
+    );
+    let error = fixture.load().expect_err("retired line must fail");
     let text = error.to_string();
-    assert!(text.contains("$.elpm"), "{text}");
+    assert!(text.contains("liquidation-pressure"), "{text}");
+    assert!(text.contains("liquidity"), "{text}");
 }
 
 #[test]
@@ -147,8 +187,8 @@ fn v4_config_remains_readable_and_disables_elpm() {
 }
 
 #[test]
-fn elpm_bundle_shape_provenance_determinism_and_cache_key() {
-    let fixture = Fixture::new("v5", "model:liquidation-pressure@2026-12-20", "v5");
+fn liquidity_bundle_shape_provenance_determinism_and_cache_key() {
+    let fixture = Fixture::new("v5", "model:liquidity@2026-12-31", "v5");
     let config = fixture.load().expect("v5 config");
     let elpm = config.model.elpm().expect("ELPM config");
     assert_eq!(elpm.lookback(60), Some(3));
@@ -176,7 +216,12 @@ fn elpm_bundle_shape_provenance_determinism_and_cache_key() {
         .expect("header")
         .split(',')
         .collect();
-    assert_eq!(header.len(), 8 + 6 + 80 + 1);
+    assert_eq!(
+        header.len(),
+        quantrule_model::portfolio::artifact_reading_columns("liquidity")
+            .expect("liquidity columns")
+            .len()
+    );
     assert_eq!(
         header
             .iter()
@@ -187,6 +232,9 @@ fn elpm_bundle_shape_provenance_determinism_and_cache_key() {
     assert_eq!(header[0], "timeframe_secs");
     assert!(header.contains(&"long_5x_band_a_mass"));
     assert!(header.contains(&"short_100x_out_of_range_mass"));
+    assert!(header.contains(&"liquidation_pressure_imbalance"));
+    assert!(header.contains(&"liquidation_pressure_abs_imbalance"));
+    assert!(header.contains(&"price_impact_proxy"));
     assert!(header.contains(&"available_at"));
     let distribution = std::str::from_utf8(&first_files["distribution.ndjson"]).expect("utf8");
     assert!(!distribution.is_empty());
@@ -259,12 +307,18 @@ fn elpm_bundle_shape_provenance_determinism_and_cache_key() {
         "quantrule.elpm-artifact/v1"
     );
     assert_eq!(
+        provenance["config"]["model_portfolio"]["model_line"],
+        "liquidity"
+    );
+    assert_eq!(
         provenance["config"]["model_portfolio"]["indicator_bindings"],
-        json!(["anchored_price_activity"])
+        json!(quantrule_model::portfolio::indicators_for_model(
+            "liquidity"
+        ))
     );
     assert_eq!(
         provenance["config"]["model_portfolio"]["owned_events"],
-        json!([])
+        json!(quantrule_model::portfolio::artifact_event_codes("liquidity").expect("events"))
     );
     let cache_key = provenance["config"]["model_portfolio"]["cache_key"]
         .as_str()
@@ -272,7 +326,7 @@ fn elpm_bundle_shape_provenance_determinism_and_cache_key() {
         .to_owned();
 
     // Grid, mass-scale, and lookback changes move the cache key without
-    // touching the existing fifteen lines.
+    // touching unrelated model lines.
     let mut changed = config.clone();
     changed.model.set_elpm(Some(
         ElpmSettings::new(
@@ -327,27 +381,24 @@ fn elpm_bundle_shape_provenance_determinism_and_cache_key() {
 }
 
 #[test]
-fn missing_elpm_output_leaves_no_partial_bundle() {
-    let fixture = Fixture::new(
-        "missing-output",
-        "model:liquidation-pressure@2026-12-20",
-        "v5",
-    );
+fn configured_elpm_without_output_leaves_no_partial_bundle() {
+    let fixture = Fixture::new("missing-output", "model:liquidity@2026-12-31", "v5");
     let mut config = fixture.load().expect("v5 config");
+    let configured = config.clone();
     config.model.set_elpm(None);
     let model_run = pipeline::run_model(&config).expect("model run without ELPM");
     let out = fixture.root.join("out-missing");
-    let error = model_bundle_from(&config, &out, &model_run)
+    let error = model_bundle_from(&configured, &out, &model_run)
         .err()
-        .expect("missing ELPM output must fail");
-    assert!(error.to_string().contains("elpm"), "{error}");
+        .expect("configured ELPM with no output must fail");
+    assert!(error.to_string().to_lowercase().contains("elpm"), "{error}");
     assert!(!out.join("model").exists());
     assert!(!out.join("model/distribution.ndjson").exists());
 }
 
 #[test]
 fn elpm_flat_report_variant_carries_summary_and_distribution_reference() {
-    let fixture = Fixture::new("flat", "model:liquidation-pressure@2026-12-20", "v5");
+    let fixture = Fixture::new("flat", "model:liquidity@2026-12-31", "v5");
     let config = fixture.load().expect("v5 config");
     let model_run = pipeline::run_model(&config).expect("model run");
     let report = FlatReport::compute_with_session(&model_run, &[300], &config.data.session);
@@ -391,10 +442,10 @@ fn elpm_flat_report_variant_carries_summary_and_distribution_reference() {
 }
 
 #[test]
-fn strategy_v12_rejects_the_unaccepted_elpm_line() {
+fn retired_liquidation_pressure_line_is_not_selectable() {
     let strategy = json!({
         "schema": "quantrule.strategy/v12",
-        "id": "strategy:elpm-test@2026-12-20",
+        "id": "strategy:elpm-test@2026-12-31",
         "models": ["model:liquidation-pressure@2026-12-20"],
         "model_baselines": {
             "model:liquidation-pressure@2026-12-20": "MODEL-ELPM-TEST-01"
@@ -407,10 +458,43 @@ fn strategy_v12_rejects_the_unaccepted_elpm_line() {
         "risk": {"stop_atr_multiple": 2.0, "reward_to_risk": 1.5}
     });
     let error = quantrule_app::config::parse_strategy(&strategy, "strategy.json")
-        .expect_err("diagnostic ELPM must not be selectable");
+        .expect_err("retired line must not be selectable");
     let text = error.to_string();
     assert!(text.contains("$.models"), "{text}");
-    assert!(text.contains("accepted eligible claim"), "{text}");
+}
+
+#[test]
+fn liquidity_elpm_claims_remain_pending_and_ineligible_for_strategy() {
+    let strategy = json!({
+        "schema": "quantrule.strategy/v12",
+        "id": "strategy:liquidity-pending-test@2026-12-31",
+        "models": ["model:liquidity@2026-12-31"],
+        "model_baselines": {
+            "model:liquidity@2026-12-31": "MODEL-LIQUIDITY-PENDING-01"
+        },
+        "engine": "event_composite",
+        "execution_timeframe": "1h",
+        "context_timeframes": [],
+        "entry": [{
+            "kind": "event",
+            "claim_id": "CLM-0466",
+            "timeframe": "1h",
+            "event_type": 3,
+            "subtype": 1,
+            "source": 95,
+            "event_code": 192,
+            "direction": 0
+        }],
+        "exit": [],
+        "risk": {"stop_atr_multiple": 2.0, "reward_to_risk": 1.5}
+    });
+    let error = quantrule_app::config::parse_strategy(&strategy, "strategy.json")
+        .expect_err("pending claim must stay ineligible");
+    let text = error.to_string();
+    assert!(
+        text.contains("ineligible-claim") || text.contains("not_accepted"),
+        "{text}"
+    );
 }
 
 #[test]
@@ -431,13 +515,13 @@ fn _scope_compiles(_: ComputeScope, _: MarketStateConfig, _: ModelRun, _: Digest
 fn elpm_indicator_changes_invalidate_only_the_elpm_line() {
     let affected =
         quantrule_model::portfolio::affected_models_by_indicator_change("anchored_price_activity");
-    assert_eq!(affected, vec!["liquidation-pressure"]);
+    assert_eq!(affected, vec!["liquidity"]);
     let lines =
         quantrule_app::artifact::model_bundle::invalidated_model_lines("anchored_price_activity");
-    assert_eq!(lines, vec!["liquidation-pressure"]);
+    assert_eq!(lines, vec!["liquidity"]);
     assert!(!lines.contains(&"trend"));
-    let elpm_fp = quantrule_model::model_dependency_fingerprint("liquidation-pressure")
-        .expect("ELPM fingerprint");
+    let elpm_fp =
+        quantrule_model::model_dependency_fingerprint("liquidity").expect("liquidity fingerprint");
     let trend_fp =
         quantrule_model::model_dependency_fingerprint("trend").expect("trend fingerprint");
     assert_ne!(elpm_fp, trend_fp);

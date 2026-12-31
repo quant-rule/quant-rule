@@ -67,12 +67,10 @@ pub(super) async fn elpm_report(
         .ok_or_else(|| failure(ErrorCode::ConfigInvalid, "the config has no model_id"))?;
     let identity = quantrule_api::Identity::parse(&model_version)
         .map_err(|error| failure(ErrorCode::ConfigInvalid, error.reason().to_owned()))?;
-    if identity.kind() != quantrule_api::IdentityKind::Model
-        || identity.line() != "liquidation-pressure"
-    {
+    if identity.kind() != quantrule_api::IdentityKind::Model || identity.line() != "liquidity" {
         return Err(failure(
             ErrorCode::ConfigInvalid,
-            "the ELPM report requires model:liquidation-pressure",
+            "the ELPM report requires model:liquidity",
         ));
     }
     if !model.ladder.contains(&timeframe) {
@@ -121,12 +119,8 @@ pub(super) async fn elpm_report(
             .await
             .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
             .map_err(|error| failure(ErrorCode::DatasetInvalid, error.to_string()))?;
-    let scope = ComputeScope::for_model("liquidation-pressure").ok_or_else(|| {
-        failure(
-            ErrorCode::Internal,
-            "the liquidation-pressure model scope is missing",
-        )
-    })?;
+    let scope = ComputeScope::for_model("liquidity")
+        .ok_or_else(|| failure(ErrorCode::Internal, "the liquidity model scope is missing"))?;
     let timeframe_secs = u64::from(timeframe.seconds());
     let run = tokio::task::spawn_blocking(move || {
         quantrule_app::pipeline::model_run_from_set_with_ladder_scoped(
@@ -147,7 +141,7 @@ pub(super) async fn elpm_report(
     let outputs = timeframe_model.elpm_outputs().ok_or_else(|| {
         failure(
             ErrorCode::Internal,
-            "the liquidation-pressure run produced no ELPM output",
+            "the liquidity run produced no ELPM output",
         )
     })?;
     let as_of = query.bar.unwrap_or_else(|| outputs.len().saturating_sub(1));

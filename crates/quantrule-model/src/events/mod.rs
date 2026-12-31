@@ -15,6 +15,7 @@ pub mod codes;
 pub mod compression;
 pub mod divergence;
 pub mod dmi;
+pub mod elpm;
 pub mod extended;
 pub mod level;
 pub mod panel;

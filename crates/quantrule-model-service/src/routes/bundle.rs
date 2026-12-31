@@ -61,12 +61,6 @@ pub(super) async fn compute_bundle(
                 format!("{model_id} is not an executable candidate domain model"),
             ));
         }
-        if identity.line() == "liquidation-pressure" && config.model.elpm().is_none() {
-            return Err(failure(
-                ErrorCode::ConfigInvalid,
-                "the liquidation-pressure model requires an elpm configuration block",
-            ));
-        }
         config.model_id = Some(model_id.clone());
         model.model_id = Some(model_id);
     }

@@ -364,12 +364,14 @@ pub const SIGNAL_LEADERSHIP_ROTATION: u16 = 177;
 pub const SIGNAL_OPENING_RANGE_EXTENSION: u16 = 178;
 /// `level.balance_price_test`.
 pub const LEVEL_BALANCE_PRICE_TEST: u16 = 179;
+/// `signal.liquidation_pressure_imbalance`.
+pub const SIGNAL_LIQUIDATION_PRESSURE_IMBALANCE: u16 = 192;
 
 /// The number of registered event codes.
-pub const COUNT: usize = 191;
+pub const COUNT: usize = 192;
 
 /// Every registered event code.
-pub const ALL: [u16; 191] = [
+pub const ALL: [u16; 192] = [
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
     27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
     51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74,
@@ -378,7 +380,7 @@ pub const ALL: [u16; 191] = [
     118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136,
     137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155,
     156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174,
-    175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191,
+    175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192,
 ];
 
 /// The registered family for each event code: `(code, type, subtype, sources)`.
@@ -574,6 +576,7 @@ pub const FAMILIES: &[(u16, u8, u8, &[u16])] = &[
     (189, 1, 3, &[56]),
     (190, 1, 3, &[56]),
     (191, 1, 1, &[56]),
+    (192, 3, 1, &[95]),
 ];
 
 /// `signal.profile_va_acceptance`.

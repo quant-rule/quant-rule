@@ -26,10 +26,10 @@ struct ModelOverride {
     exclusions: &'static [&'static str],
 }
 
-/// The explicit ELPM artifact fields published by the diagnostic model. The
-/// registry owns the distribution indicator; the artifact expands it into the
-/// per-level columns the bundle writer emits.
-const LIQUIDATION_PRESSURE_ARTIFACT_COLUMNS: &[&str] = &[
+/// The explicit ELPM artifact fields published beside the liquidity proxies.
+/// The registry owns the distribution indicator; the artifact expands it into
+/// the per-level columns the bundle writer emits.
+const LIQUIDITY_ELPM_ARTIFACT_COLUMNS: &[&str] = &[
     "availability",
     "unavailable_reason",
     "distribution_coverage",
@@ -146,8 +146,8 @@ const OVERRIDES: &[ModelOverride] = &[
         exclusions: &["published_leg", "minor_leg", "major_leg"],
     },
     ModelOverride {
-        line: "liquidation-pressure",
-        additions: LIQUIDATION_PRESSURE_ARTIFACT_COLUMNS,
+        line: "liquidity",
+        additions: LIQUIDITY_ELPM_ARTIFACT_COLUMNS,
         exclusions: &["anchored_price_activity_distribution"],
     },
 ];

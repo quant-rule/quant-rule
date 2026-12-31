@@ -307,7 +307,7 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
             200,
             &json!({
                 "schema": "quantrule.elpm-report/v1",
-                "model_version": "model:liquidation-pressure@2026-12-20",
+                "model_version": "model:liquidity@2026-12-31",
                 "data_version": data_version,
                 "timeframe": timeframe,
                 "timeframe_secs": if timeframe == "1h" { 3600 } else { 300 },

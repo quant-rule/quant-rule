@@ -1,7 +1,7 @@
 # ELPM Diagnostic Claim Definition
 
 - Date: 2026-12-20 (UTC)
-- Status: Registered diagnostic claim (CLM-0448); not accepted
+- Status: Registered historical diagnostic claim (CLM-0448); not accepted; current ownership moved to `liquidity`
 - Claim type: diagnostic construct claim
 - Owner model: `liquidation-pressure`
 - Subject indicator: `anchored_price_activity`

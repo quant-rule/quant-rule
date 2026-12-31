@@ -5,9 +5,8 @@ evidence — and keeps that evidence auditable after the client that submitted i
 has closed. It is candles-only, rule-based, and deterministic. There is no
 multi-tenancy, no cloud provider, and no live trading.
 
-> **Status.** The current release tag is **v2.5.2** (2026-12-23), the
-> release CVE-gate closure for the document export/email sharing and evaluator
-> statistical-validity remediation release. **v2.5.1** is withdrawn because its
+> **Status.** The current release tag is **v2.6.0** (2026-12-31), the
+> liquidity and ELPM unification release. **v2.5.1** is withdrawn because its
 > release workflow failed the CVE gate on unfixed High `CVE-2026-120664`;
 > **v2.5.0** is withdrawn because its release workflow failed on GLIBC 2.43
 > versus the runtime GLIBC 2.41. **v2.4.0** is withdrawn because
@@ -34,7 +33,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > apt/OpenSSL runtime packages without an allowlist waiver;
 > `v2.4.1` is the previous release-workflow fix for the frontend UX evolution,
 > whole-project audit remediation, and structural refactor release. The current
-> model edition is `model:price-core@2027-01-05` with registry `2027-01-04.1`,
+> model edition is `model:price-core@2027-01-05` with registry `2027-01-05.1`,
 > carrying range-aware volume-profile scopes, HVN/LVN and naked-POC readings,
 > multi-leg Fibonacci extensions/confluence/invalidation events, previous-bar
 > ATR band semantics, the diagnostic `balance_price` derived readings, and the
@@ -60,7 +59,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > supported browser and CLI platforms; macOS is unsupported. The browser client
 > and command shell share one `quantrule.api/v1` contract.
 > Current note:
-> [`docs/releases/2026-12-23/v2.5.2.md`](docs/releases/2026-12-23/v2.5.2.md);
+> [`docs/releases/2026-12-31/v2.6.0.md`](docs/releases/2026-12-31/v2.6.0.md);
 > boundary: [`ADR-PC-001`](docs/adr/2026-11-29/1230-programme-boundary.md);
 > remote accounts: [`ADR-2026-12-07-01`](docs/adr/2026-12-07/remote-accounts-client-boundary.md);
 > mapping: [`docs/releases/README.md`](docs/releases/README.md). The
@@ -94,7 +93,7 @@ make up
 the stack, waits for health, and prints:
 
 ```text
-QuantRule v2.5.2 ready → http://localhost:8080
+QuantRule v2.6.0 ready → http://localhost:8080
 ```
 
 `make` is the Linux path. Windows runs the same Compose file directly,

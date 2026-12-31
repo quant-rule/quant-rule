@@ -8,7 +8,7 @@ use crate::report::Diagnostic;
 
 const CHANGELOG: &str = "CHANGELOG.md";
 const README: &str = "README.md";
-const RELEASE_NOTE: &str = "docs/releases/2026-12-23/v2.5.2.md";
+const RELEASE_NOTE: &str = "docs/releases/2026-12-31/v2.6.0.md";
 const RUN_CONTRACT: &str = "docs/workflows/run-contract.md";
 const FULL_RUN: &str = "docs/workflows/full-run.md";
 const IMPROVEMENT_WORKFLOW: &str = "docs/workflows/improvement-workflow.md";

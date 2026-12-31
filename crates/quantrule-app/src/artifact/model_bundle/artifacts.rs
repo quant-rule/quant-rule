@@ -25,7 +25,7 @@ const READINGS_HEADER: &str = "timeframe_secs,bar,timestamp,open,high,low,close,
 /// The legacy `price-core` artifact keeps its exact bytes. A domain model
 /// artifact can bind these published progression and session values without
 /// changing the legacy bundle schema.
-const DOMAIN_EXTRA_HEADER: &str = "progress,leg_direction,progression_lifecycle_code,session_code,session_age,session_vwap,opening_range_high,opening_range_low,opening_range_atr,overnight_return,intraday_return,session_range_atr,calendar_bucket,supertrend,supertrend_direction,ichimoku_tenkan,ichimoku_kijun,ichimoku_cloud_upper,ichimoku_cloud_lower,bollinger_middle,bollinger_upper,bollinger_lower,bollinger_bandwidth,chaikin_volatility,stochastic_k,stochastic_d,cci,tsi,force_index,chaikin_oscillator,historical_extreme_range_ratio,adverse_close_streak,anchored_vwap,rvol_time_of_day,close_location_volume_pressure,price_impact_proxy,volume_per_range,confirmed_pivot_rejection,equal_highs_lows_flag,equal_highs_lows_level,measured_move_target,measured_move_target_state,chart_pattern_code,chart_pattern_direction,high_activity_limited_progress_flag,high_activity_limited_progress_direction,run_length,pullback_depth,bar_overlap_ratio,range_compression_ratio,choppiness_index,time_of_day_baseline,session_opening_gap,session_overlap,opening_range_extension,calendar_seasonality_baseline,available_at";
+const DOMAIN_EXTRA_HEADER: &str = "progress,leg_direction,progression_lifecycle_code,session_code,session_age,session_vwap,opening_range_high,opening_range_low,opening_range_atr,overnight_return,intraday_return,session_range_atr,calendar_bucket,supertrend,supertrend_direction,ichimoku_tenkan,ichimoku_kijun,ichimoku_cloud_upper,ichimoku_cloud_lower,bollinger_middle,bollinger_upper,bollinger_lower,bollinger_bandwidth,chaikin_volatility,stochastic_k,stochastic_d,cci,tsi,force_index,chaikin_oscillator,historical_extreme_range_ratio,adverse_close_streak,anchored_vwap,rvol_time_of_day,close_location_volume_pressure,price_impact_proxy,volume_per_range,confirmed_pivot_rejection,equal_highs_lows_flag,equal_highs_lows_level,measured_move_target,measured_move_target_state,chart_pattern_code,chart_pattern_direction,high_activity_limited_progress_flag,high_activity_limited_progress_direction,run_length,pullback_depth,bar_overlap_ratio,range_compression_ratio,choppiness_index,time_of_day_baseline,session_opening_gap,session_overlap,opening_range_extension,calendar_seasonality_baseline";
 
 /// The per-bar readings and states for every ladder timeframe.
 pub(super) fn readings_csv(run: &ModelRun, ladder: &[u64]) -> String {
@@ -64,6 +64,8 @@ fn readings_csv_inner(
     if domain_columns {
         csv.push(',');
         csv.push_str(DOMAIN_EXTRA_HEADER);
+        super::elpm_csv::append_header(&mut csv);
+        csv.push_str(",available_at");
     }
     csv.push('\n');
     for &timeframe_secs in ladder {
@@ -341,15 +343,18 @@ fn readings_csv_inner(
                     optional(session.session_overlap.get(bar)),
                     optional(session.opening_range_extension.get(bar)),
                     optional(session.calendar_seasonality_baseline.get(bar)),
-                    available_at_timestamp(
-                        candle.timestamp(),
-                        timeframe_secs,
-                        timestamp_convention,
-                    )
-                    .to_string(),
                 ];
                 csv.push(',');
                 csv.push_str(&extra.join(","));
+                let elpm_values = super::elpm_csv::domain_values(
+                    timeframe,
+                    bar,
+                    candle.timestamp(),
+                    timeframe_secs,
+                    timestamp_convention,
+                );
+                csv.push(',');
+                csv.push_str(&elpm_values.join(","));
             }
             csv.push('\n');
         }
@@ -689,7 +694,6 @@ mod tests {
         domain_readings_csv, events_csv, filter_csv_columns, filter_events_csv, legs_csv,
         levels_csv, panel_csv, readings_csv, session_csv,
     };
-
     #[test]
     fn csv_column_filter_preserves_order_and_fails_on_missing_column() {
         let csv = "a,b,c\n1,2,3\n4,5,6\n";
@@ -700,7 +704,6 @@ mod tests {
         let error = filter_csv_columns(csv, &["missing"]).expect_err("missing column");
         assert!(error.contains("missing"), "{error}");
     }
-
     #[test]
     fn event_filter_keeps_only_owned_codes() {
         let csv = "timeframe_secs,event_index,event_code,event_type_code\n60,0,9,3\n60,1,42,2\n";
@@ -729,7 +732,6 @@ mod tests {
             })
             .collect()
     }
-
     #[test]
     fn panel_csv_is_sorted_and_marks_the_leader() {
         let series = |relative: Option<f64>, lag: Option<f64>| PanelInstrumentReadings {
@@ -762,7 +764,6 @@ mod tests {
              100,ETH,0,400,0,-0.5,1,-1,0.6666666666666666,1,0,0,0,0\n"
         );
     }
-
     #[test]
     fn session_csv_publishes_the_calendar_bucket() {
         let candles = candles()[..3].to_vec();
@@ -914,68 +915,71 @@ mod tests {
             legacy_header.as_slice()
         );
         let extras = &domain_header[legacy_header.len()..];
-        assert_eq!(
-            extras,
-            &[
-                "progress",
-                "leg_direction",
-                "progression_lifecycle_code",
-                "session_code",
-                "session_age",
-                "session_vwap",
-                "opening_range_high",
-                "opening_range_low",
-                "opening_range_atr",
-                "overnight_return",
-                "intraday_return",
-                "session_range_atr",
-                "calendar_bucket",
-                "supertrend",
-                "supertrend_direction",
-                "ichimoku_tenkan",
-                "ichimoku_kijun",
-                "ichimoku_cloud_upper",
-                "ichimoku_cloud_lower",
-                "bollinger_middle",
-                "bollinger_upper",
-                "bollinger_lower",
-                "bollinger_bandwidth",
-                "chaikin_volatility",
-                "stochastic_k",
-                "stochastic_d",
-                "cci",
-                "tsi",
-                "force_index",
-                "chaikin_oscillator",
-                "historical_extreme_range_ratio",
-                "adverse_close_streak",
-                "anchored_vwap",
-                "rvol_time_of_day",
-                "close_location_volume_pressure",
-                "price_impact_proxy",
-                "volume_per_range",
-                "confirmed_pivot_rejection",
-                "equal_highs_lows_flag",
-                "equal_highs_lows_level",
-                "measured_move_target",
-                "measured_move_target_state",
-                "chart_pattern_code",
-                "chart_pattern_direction",
-                "high_activity_limited_progress_flag",
-                "high_activity_limited_progress_direction",
-                "run_length",
-                "pullback_depth",
-                "bar_overlap_ratio",
-                "range_compression_ratio",
-                "choppiness_index",
-                "time_of_day_baseline",
-                "session_opening_gap",
-                "session_overlap",
-                "opening_range_extension",
-                "calendar_seasonality_baseline",
-                "available_at",
-            ]
-        );
+        let mut expected = vec![
+            "progress",
+            "leg_direction",
+            "progression_lifecycle_code",
+            "session_code",
+            "session_age",
+            "session_vwap",
+            "opening_range_high",
+            "opening_range_low",
+            "opening_range_atr",
+            "overnight_return",
+            "intraday_return",
+            "session_range_atr",
+            "calendar_bucket",
+            "supertrend",
+            "supertrend_direction",
+            "ichimoku_tenkan",
+            "ichimoku_kijun",
+            "ichimoku_cloud_upper",
+            "ichimoku_cloud_lower",
+            "bollinger_middle",
+            "bollinger_upper",
+            "bollinger_lower",
+            "bollinger_bandwidth",
+            "chaikin_volatility",
+            "stochastic_k",
+            "stochastic_d",
+            "cci",
+            "tsi",
+            "force_index",
+            "chaikin_oscillator",
+            "historical_extreme_range_ratio",
+            "adverse_close_streak",
+            "anchored_vwap",
+            "rvol_time_of_day",
+            "close_location_volume_pressure",
+            "price_impact_proxy",
+            "volume_per_range",
+            "confirmed_pivot_rejection",
+            "equal_highs_lows_flag",
+            "equal_highs_lows_level",
+            "measured_move_target",
+            "measured_move_target_state",
+            "chart_pattern_code",
+            "chart_pattern_direction",
+            "high_activity_limited_progress_flag",
+            "high_activity_limited_progress_direction",
+            "run_length",
+            "pullback_depth",
+            "bar_overlap_ratio",
+            "range_compression_ratio",
+            "choppiness_index",
+            "time_of_day_baseline",
+            "session_opening_gap",
+            "session_overlap",
+            "opening_range_extension",
+            "calendar_seasonality_baseline",
+        ];
+        expected.extend(crate::artifact::model_bundle::elpm_csv::ELPM_DOMAIN_HEADER.split(','));
+        let pressure_fields = quantrule_model::elpm_artifact::pressure_field_names();
+        expected.extend(pressure_fields.iter().map(String::as_str));
+        let accounting_fields = quantrule_model::elpm_artifact::out_of_range_field_names();
+        expected.extend(accounting_fields.iter().map(String::as_str));
+        expected.push("available_at");
+        assert_eq!(extras, expected.as_slice());
         let first_domain_row: Vec<&str> = domain.lines().nth(1).expect("row").split(',').collect();
         let expected_available_at = (candles[0].timestamp() + 300).to_string();
         assert_eq!(

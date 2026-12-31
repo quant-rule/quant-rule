@@ -599,25 +599,7 @@ jobs:
           fi
           note="docs/releases/$relative"
           [ -f "$note" ] || { echo "::error::$RELEASE_TAG resolves to missing $note" >&2; exit 1; }
-          note_commit="$(sed -n 's/^- Commit:[[:space:]]*//p' "$note" | head -n 1 | tr -d '`' | awk '{print $1}')"
-          case "$note_commit" in
-            ""|pending)
-              echo "::error::$note has no concrete Commit line" >&2
-              exit 1
-              ;;
-          esac
-          case "$COMMIT" in
-            "$note_commit"*) ;;
-            *)
-              echo "::error::$note Commit $note_commit does not match the tag commit $COMMIT" >&2
-              exit 1
-              ;;
-          esac
-          note_digest="$(sed -n 's/^- Image digest:[[:space:]]*//p' "$note" | head -n 1 | tr -d '`' | awk '{print $1}')"
-          if [ "$note_digest" != "$DIGEST" ]; then
-            echo "::error::$note Image digest ${note_digest:-missing} does not match the built digest $DIGEST" >&2
-            exit 1
-          fi
+          bash tools/verify_release_note.sh "$note" "$RELEASE_TAG" "$COMMIT" "$DIGEST"
 
       - name: Build the release body
         env:

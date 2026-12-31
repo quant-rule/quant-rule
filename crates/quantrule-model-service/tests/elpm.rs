@@ -21,7 +21,7 @@ fn elpm_files(mass_scale: u64, grid_min: i32) -> BTreeMap<String, String> {
     let mut files = valid_files();
     let mut run: serde_json::Value =
         serde_json::from_str(files.get("run.json").expect("run.json")).expect("run JSON");
-    run["model_id"] = serde_json::json!("model:liquidation-pressure@2026-12-20");
+    run["model_id"] = serde_json::json!("model:liquidity@2026-12-31");
     run["model_timeframes"] = serde_json::json!(["5m"]);
     files.insert("run.json".to_owned(), run.to_string());
     let mut model: serde_json::Value =
@@ -108,10 +108,7 @@ async fn the_public_model_object_is_the_elpm_flat_report_variant() {
     assert_eq!(response.status(), StatusCode::OK);
     let object: ModelObject =
         serde_json::from_slice(&body_bytes(response).await).expect("model object");
-    assert_eq!(
-        object.model_version,
-        "model:liquidation-pressure@2026-12-20"
-    );
+    assert_eq!(object.model_version, "model:liquidity@2026-12-31");
     assert_eq!(object.timeframes, vec!["5m".to_owned()]);
     let objects = state.objects.as_ref().expect("objects");
     let bytes = objects.get(&object.object_key).await.expect("object bytes");
@@ -261,7 +258,7 @@ async fn the_shared_elpm_report_route_serves_available_and_unavailable_bars() {
     assert_eq!(response.status(), StatusCode::OK);
     let view: ElpmReportView = serde_json::from_slice(&body_bytes(response).await).expect("report");
     assert_eq!(view.schema, ELPM_REPORT_VIEW_SCHEMA);
-    assert_eq!(view.model_version, "model:liquidation-pressure@2026-12-20");
+    assert_eq!(view.model_version, "model:liquidity@2026-12-31");
     assert_eq!(view.data_version, seed.data_version);
     assert_eq!(view.timeframe, "5m");
     assert_eq!(view.lookback, 3);
@@ -306,11 +303,11 @@ async fn the_shared_elpm_report_route_serves_available_and_unavailable_bars() {
 }
 
 #[tokio::test]
-async fn a_v4_config_cannot_be_forced_to_the_elpm_line() {
+async fn the_retired_elpm_line_is_refused_while_liquidity_runs_without_elpm() {
     let seed = seed().await;
     let state = state(&seed);
     let before: Vec<String> = seed.objects.keys();
-    let response = post_json(
+    let refused = post_json(
         state.clone(),
         "/internal/v1/model/bundle",
         serde_json::json!({
@@ -320,15 +317,27 @@ async fn a_v4_config_cannot_be_forced_to_the_elpm_line() {
         }),
     )
     .await;
-    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
-    let text = String::from_utf8(body_bytes(response).await).expect("utf8");
+    assert_eq!(refused.status(), StatusCode::BAD_REQUEST);
+    let text = String::from_utf8(body_bytes(refused).await).expect("utf8");
     assert!(text.contains("config.invalid"), "{text}");
-    let mut after: Vec<String> = seed.objects.keys();
+    let mut after_refused: Vec<String> = seed.objects.keys();
     let mut before = before;
     before.sort();
-    after.sort();
+    after_refused.sort();
     assert_eq!(
-        after, before,
+        after_refused, before,
         "a refused bundle must not publish an artifact"
     );
+
+    let accepted = post_json(
+        state,
+        "/internal/v1/model/bundle",
+        serde_json::json!({
+            "data_version": seed.data_version,
+            "config_id": "cfg_valid",
+            "model_id": "model:liquidity@2026-12-31",
+        }),
+    )
+    .await;
+    assert_eq!(accepted.status(), StatusCode::OK);
 }

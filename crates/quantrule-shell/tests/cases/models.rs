@@ -79,7 +79,7 @@ fn model_elpm_prints_the_shared_report_and_partial_coverage() {
     assert_success(&output);
     let text = body(&output);
     assert!(
-        text.contains("model_version: model:liquidation-pressure@2026-12-20"),
+        text.contains("model_version: model:liquidity@2026-12-31"),
         "{text}"
     );
     assert!(text.contains("timeframe: 5m (300s)"), "{text}");

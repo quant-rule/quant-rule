@@ -1,0 +1,6 @@
+schema=quantrule.elpm-pressure-golden/v1
+bar=0 availability=available long=0.000000 short=0.000000 imbalance=0.000000 abs=0.000000 event=none
+bar=1 availability=available long=0.000000 short=1.000000 imbalance=1.000000 abs=1.000000 event=192:1:1:0.1
+bar=2 availability=available long=1.000000 short=0.000000 imbalance=-1.000000 abs=1.000000 event=192:-1:-1:-0.1
+bar=3 availability=available long=0.500000 short=0.500000 imbalance=0.000000 abs=0.000000 event=none
+bar=4 availability=unavailable long=null short=null imbalance=null abs=null event=none

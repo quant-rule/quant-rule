@@ -1,7 +1,7 @@
 # Support Matrix and Licence Boundary
 
 - Date: 2026-11-25 (UTC)
-- Status: Current for v2.5.2; the software licence is MIT, support terms are separate; releases up to v1.6.0 remain available under their published MIT OR Apache-2.0 dual grant
+- Status: Current for v2.6.0; the software licence is MIT, support terms are separate; releases up to v1.6.0 remain available under their published MIT OR Apache-2.0 dual grant
 - Issue: [#1130](https://github.com/quant-rule/quant-rule/issues/1130) (DOC-003)
 - Claim type: Behaviour Claim
 - Related: [reference topologies](../2026-11-24/reference-topologies.md), [registry and supply chain](../2026-11-24/registry.md), [deployment v3](../2026-11-22/deploy-v3.md), [manual 15](../../manual/15-ha-deployment.md)

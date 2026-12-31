@@ -1,0 +1,34 @@
+{
+  "common_columns": [
+    "timeframe_secs",
+    "bar",
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "available_at"
+  ],
+  "events_columns": 15,
+  "events_rows": 7018,
+  "events_sha256": "3473cd07c72d2a4148c7ba95302c70dbf55acd610ecb3f035b637cce2707c3a2",
+  "readings_columns": 124,
+  "readings_rows": 8760,
+  "readings_sha256": "01a4ef4334bf678c4e486f60a0ca8405bd504d1205ebd2194840295a6d3b0ed9",
+  "schema": "quantrule.evaluation-bundle/v1",
+  "sources": [
+    {
+      "events_sha256": "9a7aefa3267abf9f454fec85609e49c09d8d9521e0039a4c31b63a93f5732237",
+      "name": "liquidity",
+      "provenance_sha256": "ca49450b4d405f681d6a0f858ef527c195d6dc775430b70d4804567761c46d52",
+      "readings_sha256": "c28bd9aa38dcd27a9bbb0b88803126651949a17fa0c54a4aee41501f2ce0a37b"
+    },
+    {
+      "events_sha256": "224be511860079132551b763f8a93871f52aa4bb95dad1ec4111a8bb91c09612",
+      "name": "volatility",
+      "provenance_sha256": "2f0e10cfcb626c139bfeb061f12c44a6056cda6705a30bb8743ce6036cf5d413",
+      "readings_sha256": "82a16031a6ef4cff2e634d893dd897cf9cc40bdceddcd3c7a57e852667f985f2"
+    }
+  ]
+}

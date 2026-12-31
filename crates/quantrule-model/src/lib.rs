@@ -22,6 +22,7 @@ pub mod calendar;
 pub mod context;
 pub mod elpm;
 pub mod elpm_artifact;
+pub mod elpm_pressure;
 pub mod events;
 pub mod grid;
 pub mod input;
@@ -48,4 +49,4 @@ pub use portfolio::{candidate_model, is_executable_model, model_dependency_finge
 ///
 /// It must match `docs/registry/indicators.json`; a registry change updates
 /// both in the same pull request.
-pub const REGISTRY_VERSION: &str = "2027-01-04.1";
+pub const REGISTRY_VERSION: &str = "2027-01-05.1";

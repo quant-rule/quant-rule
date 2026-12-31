@@ -7158,7 +7158,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:962faab81aea0400bf53254053ba16706489a07a58a7c43036b8bbe59ca3c16e";
+export const CONTRACT_HASH = "sha256:be5e193993ef5f9e7e644daf6a4d0d7f838c11f8c0e1dcc827ec450a1fc46fbd";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

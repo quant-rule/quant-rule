@@ -13,7 +13,7 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v2.5.2`. See
+> and records the version it was prepared as. The current tag is `v2.6.0`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
@@ -59,6 +59,21 @@ history is in Git and the pull requests.
 - Fresh audit hardening (`AUD-2026-12-30-88`, `100`, `101`, `104`, `111`): signal fetch streams through a bounded temporary file with digest verification and atomic rename; the v3 renderer refuses symlink output paths and writes through per-file temporary files; RFC3339 validation requires exact separators and widths; gateway accounts/SMTP loopback checks handle bracketed IPv6; operational scripts remove bearer tokens from curl command arguments and use the checked atomic mode-600 writer for `secrets/bearer_token`.
 - Audit hardening (`AUD-2026-12-30-04`, `13`, `14`, `18`, `19`, `30`, `42`): v2 deploy secrets are limited to safe characters and `infra.env` is consumed as data, never sourced; `tools/secrets.sh --out` uses marker/symlink/root/home safeguards; private-key scanning checks nested `pki/` directories; uploads bound and clean temporary spools; research references are released through durable tombstones; the timestamp validator returns a structured error for multibyte input; builder/test images are pinned by digest.
 - Release mode rejects checked-in fixture credentials unless the explicit lab/test opt-in is set; destructive PKI rotation and lab provisioning require validated destinations/explicit confirmation; remote descriptor values are restricted and quoted; PDF document identity headers are forwarded through the gateway for verified exports.
+
+## [2.6.0] - 2026-12-31
+
+### Added
+
+- Unified the estimated liquidation-pressure (ELPM) surface into the `liquidity` domain line: the `liquidation-pressure` line is retired as a current line, `anchored_price_activity` moves to `liquidity`, and the artifact publishes the existing liquidity proxies beside the 80 fixed ELPM mass fields and separate `distribution.ndjson` under `model:liquidity@2026-12-31` / registry `2027-01-05.1`. Added `liquidation_pressure_long_share`, `liquidation_pressure_short_share`, `liquidation_pressure_imbalance`, `liquidation_pressure_abs_imbalance`, `signal.liquidation_pressure_imbalance` (code 192, source 95), three fixed parameters, and pending claims `CLM-0465`/`CLM-0466`; existing ELPM conservation, exact `u128` serialization, and `price-core` bytes are unchanged.
+- Recorded the pre-registered `PROGRAM-2026-12-31-01` development screen for the ELPM scalar surface on five `model_dev` evaluation bundles: `CELL-01` magnitude failed and `CELL-02` direction is an evaluator stop because EURUSD-2018 had no code-192 prediction rows; both cells were retired and the programme closed `no_edge` with no claim or baseline accepted and no validation or confirmation access.
+
+### Changed
+
+- The workspace, web package, client contract, generated contract hash, model-service oracle, and living release markers advance to `2.6.0`; the registry has 88 indicators, 188 active events, 466 claims, 169 parameters across 15 executable domain-model lines. The retired `model:liquidation-pressure@2026-12-20` identity is rejected as a current line; historical records remain readable.
+
+### Fixed
+
+- Release publishing now verifies the release note's tag line, any concrete commit/digest against the tag commit and built image, and rejects pending commit/digest fields in a Released note; a tag-time Prepared note may remain pending until the post-release evidence record fills them, matching the documented release procedure.
 
 ## [2.5.2] - 2026-12-23
 
