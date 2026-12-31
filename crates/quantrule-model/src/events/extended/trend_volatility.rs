@@ -68,8 +68,8 @@ pub(super) fn compute(
                     timeframe,
                     bar,
                     1,
-                    Some(close),
                     Some(current_upper),
+                    Some(close),
                 );
             } else if close < current_lower && previous_close >= previous_lower {
                 push(
@@ -81,8 +81,8 @@ pub(super) fn compute(
                     timeframe,
                     bar,
                     -1,
-                    Some(close),
                     Some(current_lower),
+                    Some(close),
                 );
             }
         }
@@ -112,8 +112,8 @@ pub(super) fn compute(
                     timeframe,
                     bar,
                     1,
-                    Some(close),
                     Some(current_upper),
+                    Some(close),
                 );
             } else if close < current_lower && previous_close >= previous_lower {
                 push(
@@ -125,8 +125,8 @@ pub(super) fn compute(
                     timeframe,
                     bar,
                     -1,
-                    Some(close),
                     Some(current_lower),
+                    Some(close),
                 );
             }
         }
@@ -207,7 +207,8 @@ mod tests {
             .collect();
         assert_eq!(breaks.len(), 1);
         assert_eq!(breaks[0].direction_code, 1);
-        assert_eq!(breaks[0].primary_value, Some(102.0));
+        assert_eq!(breaks[0].primary_value, Some(101.0));
+        assert_eq!(breaks[0].reference_value, Some(102.0));
     }
 
     #[test]
@@ -223,17 +224,27 @@ mod tests {
         extended.bollinger_lower = series(6, &[(4, 99.0), (5, 99.0)]);
         let mut events = Vec::new();
         compute(&up, &extended, &config(), &mut events);
-        assert!(events.iter().any(|event| {
-            event.event_code == codes::SIGNAL_BOLLINGER_BREAKOUT && event.direction_code == 1
-        }));
+        let up_event = events
+            .iter()
+            .find(|event| {
+                event.event_code == codes::SIGNAL_BOLLINGER_BREAKOUT && event.direction_code == 1
+            })
+            .expect("an upper-band breakout");
+        assert_eq!(up_event.primary_value, Some(101.0));
+        assert_eq!(up_event.reference_value, Some(102.0));
         let mut events = Vec::new();
         let mut extended_down = extended.clone();
         extended_down.bollinger_upper = series(6, &[(4, 101.0), (5, 101.0)]);
         extended_down.bollinger_lower = series(6, &[(4, 99.0), (5, 99.0)]);
         compute(&down, &extended_down, &config(), &mut events);
-        assert!(events.iter().any(|event| {
-            event.event_code == codes::SIGNAL_BOLLINGER_BREAKOUT && event.direction_code == -1
-        }));
+        let down_event = events
+            .iter()
+            .find(|event| {
+                event.event_code == codes::SIGNAL_BOLLINGER_BREAKOUT && event.direction_code == -1
+            })
+            .expect("a lower-band breakout");
+        assert_eq!(down_event.primary_value, Some(99.0));
+        assert_eq!(down_event.reference_value, Some(98.0));
     }
 
     #[test]

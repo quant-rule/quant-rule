@@ -230,7 +230,7 @@ const BUILD_INPUTS: &[&str] = &[
 /// Paths under `docs/` that Rust tests read or include directly.
 const TEST_INPUTS: &[&str] = &[
     "docs/registry/contracts.json",
-    "docs/model/2027-01-04/price-core.md",
+    "docs/model/2027-01-05/price-core.md",
     "docs/config/2026-11-24/chaos-matrix.json",
     "docs/config/2026-11-24/reference-topologies.md",
     "docs/improvement/programmes.md",
@@ -329,7 +329,7 @@ mod tests {
             );
         }
         for path in [
-            "docs/model/2027-01-04/price-core.md",
+            "docs/model/2027-01-05/price-core.md",
             "docs/config/2026-11-24/chaos-matrix.json",
             "docs/config/2026-11-24/reference-topologies.md",
             "docs/improvement/programmes.md",

@@ -473,3 +473,114 @@ fn measured_move_target_identity_is_the_numeric_target_price() {
     );
     assert_eq!(tests[0].occurred_bar_index, 21);
 }
+
+#[test]
+fn profile_va_reentry_requires_close_inside_the_value_area() {
+    let config = event_config();
+    let cases = [
+        (120.0, 90.0, -1_i8),
+        (120.0, 70.0, 0_i8),
+        (70.0, 90.0, 1_i8),
+        (70.0, 110.0, 0_i8),
+    ];
+    for (previous_close, close, expected) in cases {
+        let mut candles = flat_candles();
+        candles[0] = candle(
+            0,
+            previous_close,
+            previous_close,
+            previous_close,
+            previous_close,
+            10.0,
+        );
+        candles[1] = candle(1, close, close, close, close, 10.0);
+        let readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+        let mut extended = ExtendedReadings::empty(candles.len());
+        extended.vah = series_at(candles.len(), &[(0, 100.0), (1, 100.0)]);
+        extended.val = series_at(candles.len(), &[(0, 80.0), (1, 80.0)]);
+        let mut events = Vec::new();
+        profile_events(&candles, &readings, &extended, &config, 1, &mut events);
+        let reentries: Vec<_> = events
+            .iter()
+            .filter(|event| event.event_code == codes::LEVEL_PROFILE_VA_REENTRY)
+            .collect();
+        if expected == 0 {
+            assert!(
+                reentries.is_empty(),
+                "close {close} after {previous_close} must not emit a re-entry: {reentries:?}"
+            );
+        } else {
+            assert_eq!(reentries.len(), 1, "close {close} after {previous_close}");
+            assert_eq!(reentries[0].direction_code, expected);
+            let expected_reference = if expected < 0 { 100.0 } else { 80.0 };
+            assert_eq!(reentries[0].primary_value, Some(close));
+            assert_eq!(reentries[0].reference_value, Some(expected_reference));
+        }
+    }
+}
+
+#[test]
+fn ichimoku_cloud_break_publishes_boundary_as_primary_and_close_as_reference() {
+    let mut candles = flat_candles();
+    candles[4] = candle(4, 100.0, 100.5, 99.5, 100.0, 1.0);
+    candles[5] = candle(5, 100.0, 103.0, 99.5, 102.0, 1.0);
+    let mut extended = ExtendedReadings::empty(6);
+    extended.ichimoku_cloud_upper = series_at(6, &[(4, 101.0), (5, 101.0)]);
+    extended.ichimoku_cloud_lower = series_at(6, &[(4, 99.0), (5, 99.0)]);
+    let config = ExtendedEventConfig::from_secs(3_600).expect("timeframe");
+    let mut events = Vec::new();
+    super::super::trend_volatility::compute(&candles, &extended, &config, &mut events);
+    let event = events
+        .iter()
+        .find(|event| event.event_code == codes::SIGNAL_ICHIMOKU_CLOUD_BREAK)
+        .expect("the upper cloud break");
+    assert_eq!(event.direction_code, 1);
+    assert_eq!(event.primary_value, Some(101.0));
+    assert_eq!(event.reference_value, Some(102.0));
+
+    let mut down = flat_candles();
+    down[4] = candle(4, 100.0, 100.5, 99.5, 100.0, 1.0);
+    down[5] = candle(5, 100.0, 100.5, 97.0, 98.0, 1.0);
+    let mut events = Vec::new();
+    super::super::trend_volatility::compute(&down, &extended, &config, &mut events);
+    let event = events
+        .iter()
+        .find(|event| event.event_code == codes::SIGNAL_ICHIMOKU_CLOUD_BREAK)
+        .expect("the lower cloud break");
+    assert_eq!(event.direction_code, -1);
+    assert_eq!(event.primary_value, Some(99.0));
+    assert_eq!(event.reference_value, Some(98.0));
+}
+
+#[test]
+fn bollinger_breakout_publishes_band_as_primary_and_close_as_reference() {
+    let mut candles = flat_candles();
+    candles[4] = candle(4, 100.0, 100.5, 99.5, 100.0, 1.0);
+    candles[5] = candle(5, 100.0, 103.0, 99.5, 102.0, 1.0);
+    let mut extended = ExtendedReadings::empty(6);
+    extended.bollinger_upper = series_at(6, &[(4, 101.0), (5, 101.0)]);
+    extended.bollinger_lower = series_at(6, &[(4, 99.0), (5, 99.0)]);
+    let config = ExtendedEventConfig::from_secs(3_600).expect("timeframe");
+    let mut events = Vec::new();
+    super::super::trend_volatility::compute(&candles, &extended, &config, &mut events);
+    let event = events
+        .iter()
+        .find(|event| event.event_code == codes::SIGNAL_BOLLINGER_BREAKOUT)
+        .expect("the upper band breakout");
+    assert_eq!(event.direction_code, 1);
+    assert_eq!(event.primary_value, Some(101.0));
+    assert_eq!(event.reference_value, Some(102.0));
+
+    let mut down = flat_candles();
+    down[4] = candle(4, 100.0, 100.5, 99.5, 100.0, 1.0);
+    down[5] = candle(5, 100.0, 100.5, 97.0, 98.0, 1.0);
+    let mut events = Vec::new();
+    super::super::trend_volatility::compute(&down, &extended, &config, &mut events);
+    let event = events
+        .iter()
+        .find(|event| event.event_code == codes::SIGNAL_BOLLINGER_BREAKOUT)
+        .expect("the lower band breakout");
+    assert_eq!(event.direction_code, -1);
+    assert_eq!(event.primary_value, Some(99.0));
+    assert_eq!(event.reference_value, Some(98.0));
+}

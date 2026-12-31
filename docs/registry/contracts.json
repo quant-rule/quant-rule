@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.contract-records/v1",
-  "registry_version": "2027-01-03.1",
+  "registry_version": "2027-01-04.1",
   "validation_version": "quantrule.validation/v3",
   "indicators": [
     {
@@ -3177,7 +3177,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 34,
       "owner_model": "volume",
-      "trigger": "C[t-1] > VAH and C[t] <= VAH, or the mirror below VAL",
+      "trigger": "C[t] in [VAL[t], VAH[t]] and (C[t-1] > VAH[t-1] -> direction -1, reference VAH[t]; or C[t-1] < VAL[t-1] -> direction +1, reference VAL[t]); gap-through emits no event",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -5839,7 +5839,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 159,
       "owner_model": "volatility",
-      "trigger": "close_t > upper_t and close_(t-1) <= upper_(t-1) -> direction +1; close_t < lower_t and close_(t-1) >= lower_(t-1) -> direction -1",
+      "trigger": "close_t > upper_t and close_(t-1) <= upper_(t-1) -> direction +1; close_t < lower_t and close_(t-1) >= lower_(t-1) -> direction -1; primary=crossed band, reference=close",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -5861,7 +5861,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 160,
       "owner_model": "trend",
-      "trigger": "close_t > cloud_upper_t and close_(t-1) <= cloud_upper_(t-1) -> direction +1; close_t < cloud_lower_t and close_(t-1) >= cloud_lower_(t-1) -> direction -1",
+      "trigger": "close_t > cloud_upper_t and close_(t-1) <= cloud_upper_(t-1) -> direction +1; close_t < cloud_lower_t and close_(t-1) >= cloud_lower_(t-1) -> direction -1; primary=crossed cloud boundary, reference=close",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [

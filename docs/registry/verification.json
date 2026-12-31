@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.verification/v1",
-  "version": "2027-01-03.1",
+  "version": "2027-01-04.1",
   "indicators": [
     {
       "id": "ema",
@@ -9529,7 +9529,8 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "per_row_extended_session_events::level_profile_va_reentry_row_contract"
+            "per_row_extended_session_events::level_profile_va_reentry_row_contract",
+            "events::extended::tests::audit::profile_va_reentry_requires_close_inside_the_value_area"
           ]
         },
         "causality": {
@@ -18957,7 +18958,8 @@
           "tests": [
             "events::extended::trend_volatility::tests::bollinger_breakout_emits_both_directions",
             "events::extended::tests::appending_future_bars_does_not_change_past_events",
-            "events::extended::tests::repeated_computation_is_identical"
+            "events::extended::tests::repeated_computation_is_identical",
+            "events::extended::tests::audit::bollinger_breakout_publishes_band_as_primary_and_close_as_reference"
           ]
         },
         "causality": {
@@ -19046,7 +19048,8 @@
           "tests": [
             "events::extended::trend_volatility::tests::ichimoku_cloud_break_uses_prior_close_and_boundary",
             "events::extended::tests::appending_future_bars_does_not_change_past_events",
-            "events::extended::tests::repeated_computation_is_identical"
+            "events::extended::tests::repeated_computation_is_identical",
+            "events::extended::tests::audit::ichimoku_cloud_break_publishes_boundary_as_primary_and_close_as_reference"
           ]
         },
         "causality": {

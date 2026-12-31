@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2027-01-03.1",
+  "version": "2027-01-04.1",
   "indicators": [
     {
       "id": "ema",
@@ -529,7 +529,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "6"
+      "implementation_revision": "7"
     },
     {
       "id": "volume_climax",
@@ -2104,7 +2104,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "bollinger_bands",
@@ -2139,7 +2139,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "chaikin_volatility",
@@ -4048,7 +4048,7 @@
       "indicator": "volume_profile",
       "role": "context",
       "claim": "A close back inside the value area after a close outside marks a value-area re-entry.",
-      "formula": "C[t-1] > VAH and C[t] <= VAH, or the mirror below VAL",
+      "formula": "C[t] in [VAL[t], VAH[t]] and (C[t-1] > VAH[t-1] -> direction -1, reference VAH[t]; or C[t-1] < VAL[t-1] -> direction +1, reference VAL[t]); gap-through emits no event",
       "parameters": [],
       "tests": [
         "event",
@@ -4057,7 +4057,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "2"
+      "implementation_revision": "3"
     },
     {
       "id": "divergence.profile_poc_bullish",
@@ -6646,7 +6646,7 @@
       "indicator": "bollinger_bands",
       "role": "signal",
       "claim": "A close outside the Bollinger MAD envelope is followed by wider forward range more often than a non-event baseline.",
-      "formula": "close_t > upper_t and close_(t-1) <= upper_(t-1) -> direction +1; close_t < lower_t and close_(t-1) >= lower_(t-1) -> direction -1",
+      "formula": "close_t > upper_t and close_(t-1) <= upper_(t-1) -> direction +1; close_t < lower_t and close_(t-1) >= lower_(t-1) -> direction -1; primary=crossed band, reference=close",
       "parameters": [
         "model.bollinger.window",
         "model.bollinger.deviations"
@@ -6658,7 +6658,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.ichimoku_cloud_break",
@@ -6669,7 +6669,7 @@
       "indicator": "ichimoku",
       "role": "signal",
       "claim": "A close crossing the causal Ichimoku cloud boundary is followed by directional continuation more often than the base rate.",
-      "formula": "close_t > cloud_upper_t and close_(t-1) <= cloud_upper_(t-1) -> direction +1; close_t < cloud_lower_t and close_(t-1) >= cloud_lower_(t-1) -> direction -1",
+      "formula": "close_t > cloud_upper_t and close_(t-1) <= cloud_upper_(t-1) -> direction +1; close_t < cloud_lower_t and close_(t-1) >= cloud_lower_(t-1) -> direction -1; primary=crossed cloud boundary, reference=close",
       "parameters": [
         "model.ichimoku.conversion",
         "model.ichimoku.base",
@@ -6683,7 +6683,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.supertrend_flip",

@@ -322,7 +322,8 @@ pub(super) fn profile_events(
                     Some(val),
                 );
             }
-            if close <= vah && previous_close > previous_vah {
+            let current_inside = close >= val && close <= vah;
+            if current_inside && previous_close > previous_vah {
                 push_unique(
                     events,
                     &mut seen,
@@ -336,7 +337,7 @@ pub(super) fn profile_events(
                     Some(close),
                     Some(vah),
                 );
-            } else if close >= val && previous_close < previous_val {
+            } else if current_inside && previous_close < previous_val {
                 push_unique(
                     events,
                     &mut seen,
