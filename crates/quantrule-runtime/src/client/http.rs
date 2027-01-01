@@ -235,10 +235,36 @@ impl HttpServiceClient {
                 .map_or("/", http::uri::PathAndQuery::as_str),
         )?;
         let request = Request::from_parts(parts, body);
-        tokio::time::timeout(deadline, self.transport.send(request))
+        let started = tokio::time::Instant::now();
+        let response = tokio::time::timeout(deadline, self.transport.send(request))
             .await
             .map_err(|_| ClientError::Timeout { service })?
-            .map_err(|message| ClientError::Unreachable { service, message })
+            .map_err(|message| ClientError::Unreachable { service, message })?;
+        let body_deadline = started + deadline;
+        let (parts, body) = response.into_parts();
+        let stream = futures_util::stream::unfold(
+            (body.into_data_stream(), body_deadline),
+            |(mut stream, deadline)| async move {
+                match tokio::time::timeout_at(deadline, futures_util::StreamExt::next(&mut stream))
+                    .await
+                {
+                    Ok(Some(Ok(bytes))) => Some((Ok(bytes), (stream, deadline))),
+                    Ok(Some(Err(error))) => Some((
+                        Err(std::io::Error::other(error.to_string())),
+                        (stream, deadline),
+                    )),
+                    Ok(None) => None,
+                    Err(_) => Some((
+                        Err(std::io::Error::new(
+                            std::io::ErrorKind::TimedOut,
+                            "forwarded response body exceeded the transfer deadline",
+                        )),
+                        (stream, deadline),
+                    )),
+                }
+            },
+        );
+        Ok(Response::from_parts(parts, Body::from_stream(stream)))
     }
 
     fn endpoint(&self, service: Service, path: &str) -> Result<Uri, ClientError> {

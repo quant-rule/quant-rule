@@ -133,7 +133,7 @@ links the subdirectory, not a transient console line.
 
 The report expands every prefix to the full value and records the actual digest
 of the release under test. Current-edition v4/v5 expectations are **pending** a
-new full-run report on `model:price-core@2027-01-05` (registry `2027-01-05.1`);
+new full-run report on `model:price-core@2027-01-06` (registry `2027-01-06.1`);
 the v4/v5 values below are the last recorded historical pair and must not be
 used as pass criteria for the current edition.
 
@@ -160,7 +160,7 @@ tree `af68a511` for the 2026-12-24 reference and 2026-12-25 model edition in
 Later editions — 2026-12-28 (`balance_price` reading), 2026-12-29 (derived
 readings and diagnostic test event), 2026-12-30 (range-aware volume-profile and
 multi-leg Fibonacci readings/events), 2026-12-31, 2027-01-01, 2027-01-02, and
-the current 2027-01-05 edition under registry `2027-01-05.1` — changed
+the current 2027-01-06 edition under registry `2027-01-06.1` — changed
 readings, events, and the readings header, so those digests cannot match
 current outputs and are
 `Unverified` until a new full-run report re-records them. The `verify-mini`

@@ -39,7 +39,18 @@ fn simulation_path_allowed(path: &str) -> bool {
     PREFIXES.iter().any(|prefix| {
         path.strip_prefix(prefix)
             .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
-    }) && !path
-        .split('/')
-        .any(|segment| segment == ".." || segment == ".")
+    }) && super::clean_path_segments(path)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::simulation_path_allowed;
+
+    #[test]
+    fn empty_and_dot_segments_are_refused() {
+        assert!(simulation_path_allowed("/simulation/runs/sim-1"));
+        assert!(!simulation_path_allowed("/simulation//runs"));
+        assert!(!simulation_path_allowed("/simulation/./runs"));
+        assert!(!simulation_path_allowed("/simulation/../runs"));
+    }
 }

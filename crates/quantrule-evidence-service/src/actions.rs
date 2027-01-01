@@ -63,11 +63,17 @@ pub(crate) fn run_detail_actions(
 ///
 /// A cited artifact cannot be deleted, so `delete` is omitted rather than
 /// advertising a control the delete route refuses with `history.protected`.
-/// `fetch` needs the artifact the succeeded stage recorded.
+/// `fetch` needs the artifact the succeeded stage recorded. Only the stage
+/// owner may cancel a shared stage, so a non-owner never receives `cancel`.
 #[must_use]
-pub(crate) fn stage_actions(state: StageState, has_artifact: bool, cited: bool) -> Vec<ActionId> {
+pub(crate) fn stage_actions(
+    state: StageState,
+    has_artifact: bool,
+    cited: bool,
+    is_owner: bool,
+) -> Vec<ActionId> {
     let mut actions = Vec::new();
-    if state.is_cancellable() {
+    if is_owner && state.is_cancellable() {
         actions.push(ActionId::Cancel);
     }
     if !cited {
@@ -219,10 +225,19 @@ mod tests {
                         | (StageState::Cancelled, _, true) => serde_json::json!([]),
                     };
                     assert_eq!(
-                        tokens(stage_actions(state, has_artifact, cited)),
+                        tokens(stage_actions(state, has_artifact, cited, true)),
                         expected,
                         "{state:?} artifact={has_artifact} cited={cited}"
                     );
+                    if state.is_cancellable() {
+                        assert!(
+                            !tokens(stage_actions(state, has_artifact, cited, false))
+                                .as_array()
+                                .expect("actions")
+                                .iter()
+                                .any(|action| action == "cancel")
+                        );
+                    }
                 }
             }
         }

@@ -118,7 +118,7 @@ ps: ## Show container status
 
 scale: ## Scale model and backtest (make scale N=4)
 	@case "$(N)" in \
-		''|*[!0-9]*) echo "scale: set N to a whole number, for example make scale N=4" >&2; exit 2 ;; \
+		''|0|*[!0-9]*) echo "scale: set N to a whole number of at least 1, for example make scale N=4" >&2; exit 2 ;; \
 	esac
 	@active="$$($(COMPOSE_ENV) config --services)" || { echo "scale: cannot read the Compose service list" >&2; exit 1; }; \
 	if printf '%s\n' "$$active" | grep -qx model; then \

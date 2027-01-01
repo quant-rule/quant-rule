@@ -133,6 +133,15 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     else {
         return diagnostics;
     };
+    if relationships.get("version") != registry.get("version") {
+        check_relationship_version(
+            &registry,
+            &relationships,
+            &relationships_path,
+            root,
+            &mut diagnostics,
+        );
+    }
     artifact_columns::check(root, &registry_path, &registry, &mut diagnostics);
     check_relationships(
         root,
@@ -725,13 +734,33 @@ fn evidence_entry_error(value: &str, root: &Path) -> Option<String> {
     None
 }
 
+fn check_relationship_version(
+    registry: &Value,
+    relationships: &Value,
+    relationships_path: &Path,
+    root: &Path,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    if relationships.get("version") != registry.get("version") {
+        diagnostics.push(finding(
+            relationships_path,
+            root,
+            format!(
+                "claim-relationships.json version {:?} does not match indicators.json version {:?}",
+                relationships.get("version").and_then(Value::as_str),
+                registry.get("version").and_then(Value::as_str)
+            ),
+        ));
+    }
+}
+
 fn finding(path: &Path, root: &Path, message: impl Into<String>) -> Diagnostic {
     Diagnostic::path("model-contracts", path, root, message)
 }
 
 #[cfg(test)]
 mod tests {
-    use super::check;
+    use super::{check, check_relationship_version};
     use std::path::PathBuf;
 
     fn empty_registry_root(name: &str) -> PathBuf {
@@ -740,6 +769,24 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("docs/registry")).expect("registry dir");
         root
+    }
+
+    #[test]
+    fn a_relationship_version_mismatch_is_reported() {
+        let root = empty_registry_root("relationship-version");
+        let registry = serde_json::json!({"version": "2027-01-06.1"});
+        let relationships = serde_json::json!({"version": "2027-01-04.1"});
+        let path = root.join("docs/registry/claim-relationships.json");
+        let mut diagnostics = Vec::new();
+        check_relationship_version(&registry, &relationships, &path, &root, &mut diagnostics);
+        assert!(
+            diagnostics.iter().any(|diagnostic| diagnostic
+                .message
+                .contains("claim-relationships.json version")
+                && diagnostic.message.contains("does not match")),
+            "{diagnostics:?}"
+        );
+        std::fs::remove_dir_all(&root).expect("cleanup");
     }
 
     #[test]

@@ -39,7 +39,7 @@ were retired with them.
 - A failed hypothesis is not re-pre-registered as a variant.
 - The last accepted model baseline `MODEL-2026-12-25-01` belongs to the
   superseded `model:price-core@2026-12-25` edition; no baseline is accepted for
-  the current `model:price-core@2027-01-05` edition. `MODEL-2026-12-24-01` and
+  the current `model:price-core@2027-01-06` edition. `MODEL-2026-12-24-01` and
   `MODEL-2026-12-15-01` are retained as superseded history; the strategy tier
   may start only with a human-owned hypothesis and pre-registration, and the
   portfolio tier stays closed until a strategy baseline is accepted.

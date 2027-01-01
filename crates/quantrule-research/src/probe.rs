@@ -181,7 +181,7 @@ impl ResearchProbe {
             research_only: self.research_only,
         };
         let bytes = serde_json::to_vec(&value).map_err(|_| ProbeError::Serialize)?;
-        Ok(format!("fnv1a64:{}", sha256_hex(&bytes)))
+        Ok(format!("fnv1a64:{}", fnv1a64_hex(&bytes)))
     }
 
     /// Evaluates a synthetic/designated fixture deterministically.
@@ -234,7 +234,7 @@ pub struct ProbeResult {
     pub production_strategy_selectable: bool,
 }
 
-fn sha256_hex(bytes: &[u8]) -> String {
+fn fnv1a64_hex(bytes: &[u8]) -> String {
     // The research crate has no cryptographic dependency; the probe manifest
     // hash is a deterministic content fingerprint, not a security boundary.
     let mut hash: u64 = 0xcbf2_9ce4_8422_2325;

@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.contract-records/v1",
-  "registry_version": "2027-01-05.1",
+  "registry_version": "2027-01-06.1",
   "validation_version": "quantrule.validation/v3",
   "indicators": [
     {
@@ -2514,7 +2514,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 4,
       "owner_model": "momentum",
-      "trigger": "L[t] < L[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p\u00b1w, w = model.divergence.window",
+      "trigger": "L[t] < L[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p±w, w = model.divergence.window",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -2536,7 +2536,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 5,
       "owner_model": "momentum",
-      "trigger": "H[t] > H[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p\u00b1w, w = model.divergence.window",
+      "trigger": "H[t] > H[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p±w, w = model.divergence.window",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -2558,7 +2558,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 6,
       "owner_model": "momentum",
-      "trigger": "L[t] > L[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p\u00b1w, w = model.divergence.window",
+      "trigger": "L[t] > L[p] and RSI[t] < RSI[p] at consecutive confirmed major pivots p; RSI at p is the minimum over p±w, w = model.divergence.window",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -2580,7 +2580,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 7,
       "owner_model": "momentum",
-      "trigger": "H[t] < H[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p\u00b1w, w = model.divergence.window",
+      "trigger": "H[t] < H[p] and RSI[t] > RSI[p] at consecutive confirmed major pivots p; RSI at p is the maximum over p±w, w = model.divergence.window",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [

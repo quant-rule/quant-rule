@@ -6,6 +6,9 @@ use crate::routes::{ApiFailure, failure};
 use crate::runs::RunRecord;
 use crate::state::EvidenceState;
 
+/// The largest artifact the inline chart/analysis readers buffer in memory.
+const MAX_INLINE_ARTIFACT_BYTES: u64 = 128 * 1024 * 1024;
+
 /// Read one artifact from the run's recorded set.
 ///
 /// Returns `Ok(None)` when the run does not record the name. A recorded blob is
@@ -26,6 +29,14 @@ pub(crate) async fn read(
         .objects
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no object store is configured"))?;
+    if artifact.bytes > MAX_INLINE_ARTIFACT_BYTES {
+        return Err(failure(
+            ErrorCode::RunInvalid,
+            format!(
+                "the stored artifact {name} exceeds the inline analysis limit of {MAX_INLINE_ARTIFACT_BYTES} bytes"
+            ),
+        ));
+    }
     let bytes = crate::evidence::artifacts::read_blob(objects, &artifact.sha256, &artifact.name)
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;

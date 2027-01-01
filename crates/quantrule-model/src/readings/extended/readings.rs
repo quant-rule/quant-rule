@@ -365,7 +365,7 @@ pub struct ExtendedReadings {
     pub run_length: ReadingSeries,
     /// Pullback depth from the path-window high.
     pub pullback_depth: ReadingSeries,
-    /// Bar-overlap ratio over the path window.
+    /// Bar-overlap ratio between the previous and current bar.
     pub bar_overlap_ratio: ReadingSeries,
     /// Bar range divided by mean path-window range.
     pub range_compression_ratio: ReadingSeries,

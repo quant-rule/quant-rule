@@ -83,18 +83,21 @@ impl BreakoutRetestHoldSeries {
                 .saturating_add(RETEST_BARS.saturating_sub(1))
                 .min(candles.len().saturating_sub(1));
             for (bar, candle) in candles.iter().enumerate().take(end + 1).skip(start) {
-                let Some(atr) = readings.atr14.get(bar).filter(|atr| *atr > 0.0) else {
-                    continue;
-                };
                 let candle = *candle;
-                let tolerance = RETEST_ATR * atr;
                 let long = breakout.direction_code > 0;
+                // A close through the boundary invalidates the break even when
+                // ATR is unavailable on this bar; ATR is only needed for the
+                // retest touch tolerance.
                 if long && candle.close() < boundary {
                     break;
                 }
                 if !long && candle.close() > boundary {
                     break;
                 }
+                let Some(atr) = readings.atr14.get(bar).filter(|atr| *atr > 0.0) else {
+                    continue;
+                };
+                let tolerance = RETEST_ATR * atr;
                 let touched =
                     candle.low() <= boundary + tolerance && candle.high() >= boundary - tolerance;
                 if !touched {
@@ -328,5 +331,28 @@ mod tests {
         let readings = Readings::compute(&[]);
         let series = BreakoutRetestHoldSeries::from_breakouts(&[], &readings, &[]);
         assert!(series.is_empty());
+    }
+
+    #[test]
+    fn a_missing_or_zero_atr_bar_still_invalidates_the_break() {
+        for atr_value in [None, Some(0.0)] {
+            let (mut candles, mut readings, _) = fixture();
+            // Bar 26 closes through the long boundary; bar 27 retests and
+            // closes back above it, which must not emit after invalidation.
+            candles[26] = candle(26, 100.9, 100.2, 100.4);
+            candles[27] = candle(27, 101.1, 100.6, 101.0);
+            let mut atr_values = readings.atr14.values().to_vec();
+            atr_values[26] = atr_value;
+            readings.atr14 = crate::readings::ReadingSeries::new(atr_values);
+            let series = BreakoutRetestHoldSeries::from_breakouts(
+                &candles,
+                &readings,
+                &[breakout(1, 100.5, 25)],
+            );
+            assert!(
+                series.is_empty(),
+                "ATR {atr_value:?} must not suppress boundary invalidation"
+            );
+        }
     }
 }

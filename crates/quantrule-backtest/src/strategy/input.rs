@@ -81,13 +81,20 @@ impl StrategyInput {
     /// Projects a published execution model bar onto the snapshot.
     ///
     /// The candle, readings, states, events, levels, context, and any
-    /// cross-timeframe view are deliberately dropped.
+    /// cross-timeframe view are deliberately dropped. The caller supplies the
+    /// model's timestamp convention so close-convention bars normalize to their
+    /// true UTC open time.
     #[must_use]
-    pub fn from_model_bar(bar: &ModelBar, execution_contiguous: bool) -> Self {
+    pub fn from_model_bar(
+        bar: &ModelBar,
+        execution_contiguous: bool,
+        convention: quantrule_data::TimestampConvention,
+    ) -> Self {
+        let interval = i64::try_from(bar.timeframe_secs).unwrap_or(i64::MAX);
         Self {
             timeframe_secs: bar.timeframe_secs,
             bar_index: bar.bar_index,
-            open_time: bar.candle.timestamp(),
+            open_time: convention.bar_start(bar.candle.timestamp(), interval),
             progression_leg_direction: bar.progression.leg_direction,
             progression_stage_code: bar.progression.stage_code,
             execution_contiguous,

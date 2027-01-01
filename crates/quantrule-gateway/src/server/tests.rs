@@ -10,6 +10,14 @@ fn long_routes_get_the_transfer_deadline() {
         LONG_REQUEST_TIMEOUT
     );
     assert_eq!(
+        proxy_deadline(&Method::POST, "/catalog/configs"),
+        LONG_REQUEST_TIMEOUT
+    );
+    assert_eq!(
+        proxy_deadline(&Method::POST, "/catalog/packs"),
+        LONG_REQUEST_TIMEOUT
+    );
+    assert_eq!(
         proxy_deadline(&Method::POST, "/model/compute"),
         LONG_REQUEST_TIMEOUT
     );
@@ -85,6 +93,14 @@ fn the_documented_api_base_gets_the_same_deadline() {
     );
     assert_eq!(
         proxy_deadline(&Method::POST, "/api/v1/model/compute"),
+        LONG_REQUEST_TIMEOUT
+    );
+    assert_eq!(
+        proxy_deadline(&Method::POST, "/api/v1/catalog/configs"),
+        LONG_REQUEST_TIMEOUT
+    );
+    assert_eq!(
+        proxy_deadline(&Method::POST, "/api/v1/catalog/packs"),
         LONG_REQUEST_TIMEOUT
     );
     assert_eq!(

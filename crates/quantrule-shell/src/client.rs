@@ -78,9 +78,32 @@ const MAX_TEXT_BODY: u64 = 256 * 1024 * 1024;
 /// The largest signal artifact the data service serves.
 const MAX_SIGNAL_ARTIFACT_BYTES: u64 = 512 * 1024 * 1024;
 /// The deadline for one artifact download attempt.
-const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(300);
+const DOWNLOAD_TIMEOUT: Duration = retry::REQUEST_DEADLINE;
 /// The bounded attempts for one immutable artifact download.
 const DOWNLOAD_ATTEMPTS: u32 = retry::ATTEMPTS;
+
+/// The POST tasks that may outlive the ordinary default deadline, matching the
+/// gateway's transfer routes on both the root and `/api/v1` bases.
+fn post_deadline(path: &str) -> Duration {
+    let path = path.split('?').next().unwrap_or(path);
+    let path = path
+        .strip_prefix("/api/v1")
+        .filter(|rest| rest.is_empty() || rest.starts_with('/'))
+        .unwrap_or(path);
+    if matches!(
+        path,
+        "/catalog/datasets"
+            | "/catalog/datasets/tolerant"
+            | "/catalog/configs"
+            | "/catalog/packs"
+            | "/model/compute"
+            | "/signals"
+    ) {
+        retry::REQUEST_DEADLINE
+    } else {
+        REQUEST_TIMEOUT
+    }
+}
 
 /// A partial download that removes itself unless it was renamed into place.
 struct PartFile {
@@ -110,6 +133,34 @@ impl Drop for PartFile {
             let _ = fs::remove_file(&self.path);
         }
     }
+}
+
+/// Allocate a new uniquely named temporary file beside the download target.
+///
+/// `create_new(true)` refuses an existing symlink or file, so a stale or
+/// attacker-controlled temp path can never be followed or truncated. The
+/// process id and attempt counter keep concurrent downloads to the same target
+/// from sharing a partial file.
+fn create_part_file(parent: &Path, file_name: &str) -> Result<(PathBuf, File), RunError> {
+    for attempt in 0..100u32 {
+        let candidate = parent.join(format!(
+            ".{file_name}.part-{}-{attempt}",
+            std::process::id()
+        ));
+        match fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&candidate)
+        {
+            Ok(file) => return Ok((candidate, file)),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(RunError::file(candidate.display(), error)),
+        }
+    }
+    Err(RunError::Usage(format!(
+        "cannot allocate a temporary file beside {}",
+        parent.join(file_name).display()
+    )))
 }
 
 /// One response, before the command decodes it.
@@ -241,7 +292,7 @@ impl Client {
     /// its byte count and digest match the run or stage record; a failure
     /// removes the partial file. The download uses the same three-attempt
     /// bounded retry and backoff over the same transport and transient statuses
-    /// as a JSON `GET`, with a 300 s per-attempt deadline; a mismatch is never
+    /// as a JSON `GET`, with the 900 s transfer deadline; a mismatch is never
     /// retried.
     ///
     /// # Errors
@@ -415,16 +466,12 @@ impl Client {
             .file_name()
             .and_then(std::ffi::OsStr::to_str)
             .unwrap_or("artifact");
-        let part = target.with_file_name(format!(".{file_name}.part"));
-        let _ = fs::remove_file(&part);
+        let (part, file) = create_part_file(parent, file_name).map_err(DownloadFailure::other)?;
         let mut guard = PartFile {
             path: part.clone(),
             keep: false,
         };
-        let mut writer = BufWriter::new(
-            File::create(&part)
-                .map_err(|error| DownloadFailure::other(RunError::file(part.display(), error)))?,
-        );
+        let mut writer = BufWriter::new(file);
         let mut reader = response.into_body().into_reader();
         let mut hasher = Sha256::new();
         let mut written = 0_u64;
@@ -512,8 +559,14 @@ impl Client {
         body: Vec<u8>,
     ) -> Result<Response, RunError> {
         let url = self.url(path);
+        let builder = self
+            .agent
+            .post(&url)
+            .config()
+            .timeout_global(Some(post_deadline(path)))
+            .build();
         let response = exchange(
-            self.common_headers(self.agent.post(&url))
+            self.common_headers(builder)
                 .header("content-type", content_type)
                 .send(body),
         )
@@ -537,7 +590,13 @@ impl Client {
     /// Returns the same failures as [`Client::get`], with one attempt.
     pub(crate) fn post_empty(&self, path: &str) -> Result<Response, RunError> {
         let url = self.url(path);
-        let response = exchange(self.common_headers(self.agent.post(&url)).send_empty())
+        let builder = self
+            .agent
+            .post(&url)
+            .config()
+            .timeout_global(Some(post_deadline(path)))
+            .build();
+        let response = exchange(self.common_headers(builder).send_empty())
             .map_err(|()| RunError::transport(1))?;
         checked(response, path)
     }
@@ -805,185 +864,5 @@ fn checked(response: Response, path: &str) -> Result<Response, RunError> {
 }
 
 #[cfg(test)]
-mod tests {
-    use std::sync::atomic::{AtomicU64, Ordering};
-
-    use super::{encode, load_ca, validate_base_url, write_verified_stream};
-    use crate::error::RunError;
-    use quantrule_api::Digest;
-    use std::io::Cursor;
-
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-
-    fn temp_file(name: &str, content: &str) -> std::path::PathBuf {
-        let path = std::env::temp_dir().join(format!(
-            "qr-shell-ca-{}-{}-{name}",
-            std::process::id(),
-            COUNTER.fetch_add(1, Ordering::Relaxed)
-        ));
-        std::fs::write(&path, content).expect("temp file");
-        path
-    }
-
-    fn temp_dir() -> std::path::PathBuf {
-        let path = std::env::temp_dir().join(format!(
-            "qr-shell-stream-{}-{}",
-            std::process::id(),
-            COUNTER.fetch_add(1, Ordering::Relaxed)
-        ));
-        let _ = std::fs::remove_dir_all(&path);
-        std::fs::create_dir_all(&path).expect("temp dir");
-        path
-    }
-
-    #[test]
-    fn a_missing_ca_file_is_a_local_error() {
-        let path = std::env::temp_dir().join(format!(
-            "qr-shell-missing-ca-{}-{}",
-            std::process::id(),
-            COUNTER.fetch_add(1, Ordering::Relaxed)
-        ));
-        let error = load_ca(&path).expect_err("a missing CA");
-        assert!(error.to_string().contains("cannot use"), "{}", error);
-    }
-
-    #[test]
-    fn a_file_that_is_not_a_pem_certificate_is_refused() {
-        let path = temp_file("not-a-cert", "not a certificate\n");
-        let error = load_ca(&path).expect_err("a malformed CA");
-        assert!(
-            error.to_string().contains("PEM CA certificate"),
-            "{}",
-            error
-        );
-        let _ = std::fs::remove_file(path);
-    }
-
-    #[test]
-    fn a_pem_bundle_loads_every_certificate() {
-        let path =
-            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/two-ca.pem");
-        let certificates = load_ca(&path).expect("the two-certificate bundle");
-        assert_eq!(certificates.len(), 2);
-    }
-
-    #[test]
-    fn a_digest_becomes_one_encoded_segment() {
-        assert_eq!(encode("sha256:abc"), "sha256%3Aabc");
-    }
-
-    #[test]
-    fn an_unreserved_value_is_unchanged() {
-        assert_eq!(encode("cfg_01-alpha.json~"), "cfg_01-alpha.json~");
-    }
-
-    #[test]
-    fn a_space_and_a_slash_are_encoded() {
-        assert_eq!(encode("a b/c"), "a%20b%2Fc");
-    }
-
-    #[test]
-    fn an_absolute_http_or_https_base_is_accepted_and_normalized() {
-        assert_eq!(
-            validate_base_url(" http://127.0.0.1:8080/api/v1/ ").expect("http base"),
-            "http://127.0.0.1:8080/api/v1"
-        );
-        assert_eq!(
-            validate_base_url("https://quantrule.dev/api/v1").expect("https base"),
-            "https://quantrule.dev/api/v1"
-        );
-    }
-
-    #[test]
-    fn a_relative_or_unsupported_base_url_is_a_usage_error() {
-        for value in [
-            "",
-            "not a url",
-            "ftp://example.com/api/v1",
-            "/api/v1",
-            "http://",
-            "localhost:8080/api/v1",
-        ] {
-            let error = validate_base_url(value).expect_err(value);
-            assert!(matches!(error, RunError::Usage(_)), "{value}: {error}");
-            assert!(
-                error.to_string().contains("QUANTRULE_API_URL is invalid"),
-                "{value}: {error}"
-            );
-        }
-    }
-
-    #[test]
-    fn a_streamed_signal_at_the_cap_is_written_and_verified() {
-        let directory = temp_dir();
-        let target = directory.join("signal.json");
-        let bytes = b"12345678";
-        let expected = Digest::sha256(bytes);
-        let written =
-            write_verified_stream(&mut Cursor::new(bytes), &target, 8, &expected, "signal")
-                .expect("a body at the cap is accepted");
-        assert_eq!(written, 8);
-        assert_eq!(std::fs::read(&target).expect("written file"), bytes);
-        assert_eq!(
-            std::fs::read_dir(&directory).expect("directory").count(),
-            1,
-            "no partial file remains"
-        );
-        let _ = std::fs::remove_dir_all(directory);
-    }
-
-    #[test]
-    fn a_streamed_signal_over_the_cap_or_mismatched_is_refused() {
-        let directory = temp_dir();
-        let target = directory.join("signal.json");
-        let bytes = b"123456789";
-        let expected = Digest::sha256(bytes);
-        let error = write_verified_stream(&mut Cursor::new(bytes), &target, 8, &expected, "signal")
-            .expect_err("a body over the cap is refused");
-        assert!(
-            error.to_string().contains("larger than the signal cap"),
-            "{error}"
-        );
-        assert!(!target.exists());
-
-        let expected_other = Digest::sha256(b"different");
-        let error = write_verified_stream(
-            &mut Cursor::new(bytes),
-            &target,
-            64,
-            &expected_other,
-            "signal",
-        )
-        .expect_err("a mismatched digest is refused");
-        assert!(error.to_string().contains("does not match"), "{error}");
-        assert!(!target.exists());
-        assert_eq!(
-            std::fs::read_dir(&directory).expect("directory").count(),
-            0,
-            "no partial file remains"
-        );
-        let _ = std::fs::remove_dir_all(directory);
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn a_streamed_signal_replaces_a_symlink_instead_of_following_it() {
-        let directory = temp_dir();
-        let victim = directory.join("victim");
-        std::fs::write(&victim, b"original").expect("victim");
-        let target = directory.join("signal.json");
-        std::os::unix::fs::symlink(&victim, &target).expect("symlink");
-        let bytes = b"the verified bytes";
-        let expected = Digest::sha256(bytes);
-        write_verified_stream(&mut Cursor::new(bytes), &target, 1024, &expected, "signal")
-            .expect("the download is written");
-        assert_eq!(std::fs::read(&victim).expect("victim"), b"original");
-        assert_eq!(std::fs::read(&target).expect("target"), bytes);
-        assert!(
-            !std::fs::symlink_metadata(&target)
-                .expect("metadata")
-                .is_symlink()
-        );
-        let _ = std::fs::remove_dir_all(directory);
-    }
-}
+#[path = "client_tests.rs"]
+mod tests;

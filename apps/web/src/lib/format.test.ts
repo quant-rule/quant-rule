@@ -57,6 +57,10 @@ describe("the published-value formatter", () => {
     expect(formatTimestamp(null)).toBe("—");
   });
 
+  it("renders an out-of-range epoch without throwing", () => {
+    expect(formatEpochSeconds(1e20)).toBe("100000000000000000000");
+  });
+
   it("renders a calendar month", () => {
     expect(formatMonth(2024, 1)).toBe("2024-Jan");
     expect(formatMonth(2024, 12)).toBe("2024-Dec");

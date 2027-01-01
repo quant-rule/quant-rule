@@ -116,6 +116,9 @@ pub struct EventStrategyInput {
 impl EventStrategyInput {
     /// Projects the execution timeframe of a completed model run.
     ///
+    /// The execution open time is normalized with the timeframes' declared
+    /// timestamp convention, so close-convention runs still expose open time.
+    ///
     /// `window_bars` is at least one. An event is included when its
     /// `available_bar_index` is at or before the selected bar and no more than
     /// `window_bars` behind it. Higher-timeframe views are added explicitly with
@@ -131,8 +134,16 @@ impl EventStrategyInput {
         let mut timeframes = Vec::new();
         let execution_open_time = run
             .timeframe(execution_timeframe_secs)
-            .and_then(|timeframe| timeframe.candle(execution_bar_index))
-            .map_or(0, |candle| candle.timestamp());
+            .and_then(|timeframe| {
+                let candle = timeframe.candle(execution_bar_index)?;
+                let interval = i64::try_from(execution_timeframe_secs).unwrap_or(i64::MAX);
+                Some(
+                    timeframe
+                        .timestamp_convention()
+                        .bar_start(candle.timestamp(), interval),
+                )
+            })
+            .unwrap_or(0);
         if let Some(timeframe) = run.timeframe(execution_timeframe_secs)
             && let Some(view) = view(timeframe, execution_bar_index, window_bars)
         {
@@ -223,10 +234,13 @@ fn view(
     let all_events = timeframe.all_events();
     let start = all_events.partition_point(|event| event.available_bar_index < window_start);
     let end = all_events.partition_point(|event| event.available_bar_index <= bar_index);
+    let interval = i64::try_from(timeframe.timeframe_secs()).unwrap_or(i64::MAX);
     Some(EventTimeframeView {
         timeframe_secs: timeframe.timeframe_secs(),
         bar_index,
-        open_time: bar.candle.timestamp(),
+        open_time: timeframe
+            .timestamp_convention()
+            .bar_start(bar.candle.timestamp(), interval),
         states: bar.states,
         progression_stage: bar.progression.stage_code,
         progression_leg_direction: bar.progression.leg_direction,
@@ -590,6 +604,31 @@ mod tests {
             oldest >= 19,
             "the 20-bar 5m window must reach back only 7 15m bars, not 20; oldest event: {oldest}"
         );
+    }
+
+    #[test]
+    fn close_convention_bars_normalize_to_open_time() {
+        let candles: Vec<Candle> = (0..10)
+            .map(|index| {
+                let close = 100.0 + index as f64;
+                Candle::new(
+                    index,
+                    index as i64 * 300,
+                    close,
+                    close + 1.0,
+                    close - 1.0,
+                    close,
+                    Some(1.0),
+                )
+                .expect("the test candle is valid")
+            })
+            .collect();
+        let mut config = MarketStateConfig::default();
+        config.set_timestamp_convention(quantrule_data::TimestampConvention::Close);
+        let run = ModelRun::compute(&[TimeframeInput::new(300, &candles)], &config);
+        let input = EventStrategyInput::from_model_run(&run, 300, 5, 5);
+        assert_eq!(input.execution_open_time, 5 * 300 - 300);
+        assert_eq!(input.timeframe(300).expect("view").open_time, 5 * 300 - 300);
     }
 
     #[test]

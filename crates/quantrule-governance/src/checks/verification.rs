@@ -1,6 +1,6 @@
 //! Check the per-row verification manifest.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
@@ -70,6 +70,33 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         ));
     }
     let rust_tests = rust_tests::TestIndex::load(root);
+    let taxonomies: BTreeMap<String, String> = registry
+        .get("indicators")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|indicator| {
+            Some((
+                indicator.get("id")?.as_str()?.to_owned(),
+                indicator.get("taxonomy")?.as_str()?.to_owned(),
+            ))
+        })
+        .collect();
+    let event_targets: BTreeMap<String, (u64, String)> = registry
+        .get("events")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|event| {
+            Some((
+                event.get("id")?.as_str()?.to_owned(),
+                (
+                    event.get("code")?.as_u64()?,
+                    event.get("indicator")?.as_str()?.to_owned(),
+                ),
+            ))
+        })
+        .collect();
     for (kind, active) in [
         ("indicators", active_ids(&registry, "indicators")),
         ("events", active_ids(&registry, "events")),
@@ -218,6 +245,35 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                         ));
                     }
                 }
+                if scope == "family" && matches!(class, "property" | "edge") {
+                    let target = if kind == "events" {
+                        event_targets.get(ident).and_then(|(code, indicator)| {
+                            family_token(indicator, taxonomies.get(indicator).map(String::as_str))
+                                .map(|token| (*code, token))
+                        })
+                    } else {
+                        family_token(ident, taxonomies.get(ident).map(String::as_str))
+                            .map(|token| (0, token))
+                    };
+                    if let Some((code, token)) = target {
+                        let reaches = tests.iter().any(|citation| {
+                            rust_tests.resolve(citation).iter().any(|test| {
+                                (code != 0 && test.event_codes().contains(&code))
+                                    || test.expanded_body().contains(token)
+                            })
+                        });
+                        if !reaches {
+                            diagnostics.push(Diagnostic::path(
+                                "verification",
+                                &manifest_path,
+                                root,
+                                format!(
+                                    "{ident}.{class}: family evidence does not reach target family/event"
+                                ),
+                            ));
+                        }
+                    }
+                }
                 if kind == "events"
                     && matches!(class, "causality" | "determinism" | "golden")
                     && scope != "row"
@@ -283,6 +339,17 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         }
     }
     diagnostics
+}
+
+fn family_token<'a>(ident: &str, taxonomy: Option<&str>) -> Option<&'a str> {
+    if ident == "anchored_price_activity" {
+        return Some("LiquidationPressure");
+    }
+    match taxonomy {
+        Some("cross_asset") => Some("Panel"),
+        Some("session") => Some("Session"),
+        _ => None,
+    }
 }
 
 fn load(path: &Path) -> Result<Value, ()> {
@@ -363,6 +430,75 @@ mod tests {
             diagnostics
                 .iter()
                 .any(|d| d.message.contains("math") && d.message.contains("cannot be n/a")),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_family_citation_that_never_reaches_the_target_family_is_reported() {
+        let root =
+            std::env::temp_dir().join(format!("qr-verification-family-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/registry")).expect("tree");
+        fs::create_dir_all(root.join("crates/x/src")).expect("source tree");
+        fs::write(
+            root.join("docs/registry/indicators.json"),
+            r#"{
+                "indicators": [{"id": "leadership_rotation", "taxonomy": "cross_asset", "status": "active"}],
+                "events": [{"id": "signal.leadership_rotation", "code": 177, "indicator": "leadership_rotation", "status": "active"}]
+            }"#,
+        )
+        .expect("registry fixture");
+        fs::write(
+            root.join("crates/x/src/lib.rs"),
+            r#"
+                #[test]
+                fn generic_event_test() {
+                    let events: Vec<EventRecord> = Vec::new();
+                    let _ = events.len();
+                }
+            "#,
+        )
+        .expect("source fixture");
+        let mut evidence = serde_json::Map::new();
+        for class in CLASSES {
+            let (scope, tests) = match class {
+                "math" | "emitter" => ("tool", serde_json::json!([TOOLS[0]])),
+                "precedence" | "no_double_count" => ("n/a", serde_json::json!([])),
+                "property" | "edge" => ("family", serde_json::json!(["generic_event_test"])),
+                _ => ("row", serde_json::json!(["generic_event_test"])),
+            };
+            evidence.insert(
+                class.to_owned(),
+                serde_json::json!({"scope": scope, "tests": tests}),
+            );
+        }
+        fs::write(
+            root.join("docs/registry/verification.json"),
+            serde_json::json!({
+                "schema": "quantrule.verification/v1",
+                "indicators": [],
+                "events": [{
+                    "id": "signal.leadership_rotation",
+                    "kind": "event",
+                    "evidence": evidence
+                }]
+            })
+            .to_string(),
+        )
+        .expect("manifest fixture");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics.iter().any(|d| d.message.contains(
+                "signal.leadership_rotation.property: family evidence does not reach target family/event"
+            )),
+            "{diagnostics:?}"
+        );
+        assert!(
+            diagnostics.iter().any(|d| d.message.contains(
+                "signal.leadership_rotation.edge: family evidence does not reach target family/event"
+            )),
             "{diagnostics:?}"
         );
         fs::remove_dir_all(&root).expect("cleanup");

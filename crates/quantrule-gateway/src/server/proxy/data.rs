@@ -39,7 +39,20 @@ fn data_path_allowed(path: &str) -> bool {
     PREFIXES.iter().any(|prefix| {
         path.strip_prefix(prefix)
             .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
-    }) && !path
-        .split('/')
-        .any(|segment| segment == ".." || segment == ".")
+    }) && super::clean_path_segments(path)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::data_path_allowed;
+
+    #[test]
+    fn empty_and_dot_segments_are_refused() {
+        assert!(data_path_allowed("/catalog/configs"));
+        assert!(data_path_allowed("/datasets/sha256:abc/candles"));
+        assert!(!data_path_allowed("/catalog//configs"));
+        assert!(!data_path_allowed("/catalog/./configs"));
+        assert!(!data_path_allowed("/catalog/../configs"));
+        assert!(!data_path_allowed("/catalog/configs/"));
+    }
 }

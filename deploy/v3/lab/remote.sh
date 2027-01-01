@@ -75,11 +75,25 @@ remote_phase() {
   [ "$code" = "200" ] || unverified "curl with the private CA answered HTTP $code"
   say "remote curl: $code"
 
-  if curl --cacert /dev/null -sS -o /dev/null --max-time 15 \
-    https://quantrule.dev/health >/dev/null 2>&1; then
-    unverified "the empty-trust-store curl succeeded; the negative control is not isolated"
+  local unrelated_ca unrelated_key negative_out negative_status=0
+  unrelated_ca=$(mktemp "${TMPDIR:-/tmp}/qr-unrelated-ca.XXXXXX") \
+    || unverified "cannot create the negative-control CA file"
+  unrelated_key="${unrelated_ca}.key"
+  if ! openssl req -x509 -newkey rsa:2048 -nodes \
+    -keyout "$unrelated_key" -out "$unrelated_ca" -days 1 \
+    -subj "/CN=unrelated.invalid" >/dev/null 2>&1; then
+    rm -f "$unrelated_ca" "$unrelated_key"
+    unverified "cannot create the unrelated negative-control CA"
   fi
-  say "remote untrusted CA: refused"
+  negative_out=$(curl --cacert "$unrelated_ca" -sS -o /dev/null --max-time 15 \
+    https://quantrule.dev/health 2>&1) || negative_status=$?
+  rm -f "$unrelated_ca" "$unrelated_key"
+  if [ "$negative_status" -eq 0 ]; then
+    unverified "the unrelated-CA curl succeeded; the negative control is not isolated"
+  fi
+  printf '%s\n' "$negative_out" | grep -qiE 'SSL certificate problem|certificate verify failed|unable to get local issuer' \
+    || unverified "unrelated-CA curl failed without a certificate-verification error: $negative_out"
+  say "remote untrusted CA: refused by certificate verification"
 
   write_remote_evidence "$remote_evidence" ok ok ok "$code" refused "$digest"
   say "browser: Unverified here; run the lab-gated apps/web suite (QR_REMOTE_BROWSER=1, QR_REMOTE_URL)"

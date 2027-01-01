@@ -215,15 +215,25 @@ fn indicator_entry(indicator: &Value, claims: &BTreeMap<String, Value>, events: 
     map.set("golden", family_tests[2].clone());
     map.set(
         "property",
-        slot(
-            "family",
-            tests_of(&[
-                "domain_properties::domain_readings_preserve_length_and_finiteness",
-                "domain_properties::domain_readings_are_causal_and_deterministic",
-                "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-                "domain_properties::domain_events_handle_edge_cases",
-            ]),
-        ),
+        if ident == "anchored_price_activity" {
+            slot(
+                "family",
+                tests_of(&[
+                    "elpm_pressure::anchored_price_activity_pressure_readings_contract",
+                    "elpm_activity_golden::anchored_price_activity_row_contract",
+                ]),
+            )
+        } else {
+            slot(
+                "family",
+                tests_of(&[
+                    "domain_properties::domain_readings_preserve_length_and_finiteness",
+                    "domain_properties::domain_readings_are_causal_and_deterministic",
+                    "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+                    "domain_properties::domain_events_handle_edge_cases",
+                ]),
+            )
+        },
     );
     map.set("edge", family_tests[3].clone());
     // Arithmetic evidence is the numeric row contract or golden fixture, not a
@@ -371,21 +381,60 @@ fn event_entry(
                 .map_or_else(|| tests_of(event_golden(event)), tests_of),
         ),
     );
+    let event_indicator = event
+        .get("indicator")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let panel_or_session = evidence::ROW_PANEL_CONTRACTS.contains(&event_indicator)
+        || evidence::ROW_SESSION_CONTRACTS.contains(&event_indicator)
+        || matches!(
+            event_indicator,
+            "opening_range_extension"
+                | "time_of_day_baseline"
+                | "session_opening_gap"
+                | "session_overlap"
+        );
     map.set(
         "property",
-        slot(
-            "family",
-            tests_of(&[
-                "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-                "domain_properties::domain_events_handle_edge_cases",
-            ]),
-        ),
+        if panel_or_session {
+            slot(
+                "family",
+                tests_of(&["event_edge_cases::event_batches_are_safe_on_edge_inputs"]),
+            )
+        } else if ident == "signal.liquidation_pressure_imbalance" {
+            slot(
+                "family",
+                tests_of(&["elpm_pressure::liquidation_pressure_imbalance_event_golden_contract"]),
+            )
+        } else {
+            slot(
+                "family",
+                tests_of(&[
+                    "domain_properties::domain_events_are_causal_ordered_and_deterministic",
+                    "domain_properties::domain_events_handle_edge_cases",
+                ]),
+            )
+        },
     );
-    let mut edge = tests_of(evidence::EVENT_EDGE_TESTS);
+    let mut edge = if ident == "signal.liquidation_pressure_imbalance" {
+        tests_of(&["elpm_pressure::liquidation_pressure_imbalance_event_golden_contract"])
+    } else {
+        tests_of(evidence::EVENT_EDGE_TESTS)
+    };
     if let Some(extra) = evidence::event_edge_extra(&ident) {
         edge.extend(extra.iter().map(|test| (*test).to_owned()));
     }
-    map.set("edge", slot("family", edge));
+    map.set(
+        "edge",
+        slot(
+            if ident == "signal.liquidation_pressure_imbalance" {
+                "row"
+            } else {
+                "family"
+            },
+            edge,
+        ),
+    );
     map.set(
         "availability",
         slot(

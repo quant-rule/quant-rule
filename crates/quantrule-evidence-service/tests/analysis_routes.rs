@@ -10,7 +10,9 @@ mod runs_support;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use common::body_bytes;
-use quantrule_api::{Digest, PROFILE_HEADER, RunAnalysis, RunChartManifest};
+use quantrule_api::{
+    Digest, ErrorCode, ErrorEnvelope, PROFILE_HEADER, RunAnalysis, RunChartManifest,
+};
 use quantrule_evidence_service::leader::LeaderLease;
 use quantrule_evidence_service::router;
 use quantrule_evidence_service::runs::{ClaimOutcome, MemoryRuns, NewRun, RunStore};
@@ -142,6 +144,26 @@ async fn finished_with(
     objects: &common::MemoryObjects,
     files: &[(&str, &[u8])],
 ) -> (String, Digest) {
+    let mut artifacts = Vec::new();
+    for (name, body) in files {
+        let artifact = quantrule_api::ArtifactRef {
+            name: (*name).to_owned(),
+            bytes: body.len() as u64,
+            sha256: Digest::sha256(body),
+        };
+        objects
+            .store(&RunManifest::blob_key(&artifact.sha256), body.to_vec())
+            .await
+            .expect("store the artifact");
+        artifacts.push(artifact);
+    }
+    finished_with_artifacts(runs, artifacts).await
+}
+
+async fn finished_with_artifacts(
+    runs: &MemoryRuns,
+    artifacts: Vec<quantrule_api::ArtifactRef>,
+) -> (String, Digest) {
     let submitted = runs
         .submit(
             common::profile("default"),
@@ -174,19 +196,6 @@ async fn finished_with(
         panic!("the run was not claimable");
     };
     let term = record.lease_term;
-    let mut artifacts = Vec::new();
-    for (name, body) in files {
-        let artifact = quantrule_api::ArtifactRef {
-            name: (*name).to_owned(),
-            bytes: body.len() as u64,
-            sha256: Digest::sha256(body),
-        };
-        objects
-            .store(&RunManifest::blob_key(&artifact.sha256), body.to_vec())
-            .await
-            .expect("store the artifact");
-        artifacts.push(artifact);
-    }
     let digest = Digest::sha256(b"analysis-canonical");
     let leader_term = runs
         .leader_lease()
@@ -257,6 +266,53 @@ fn metric_value(analysis: &RunAnalysis, id: &str) -> Option<f64> {
         .iter()
         .find(|metric| metric.id == id)
         .and_then(|metric| metric.value)
+}
+
+#[tokio::test]
+async fn an_oversized_inline_artifact_is_refused_without_reading_the_blob() {
+    let runs = MemoryRuns::default();
+    let oversized = 128_u64 * 1024 * 1024 + 1;
+    let (id, _) = finished_with_artifacts(
+        &runs,
+        vec![
+            quantrule_api::ArtifactRef {
+                name: "portfolio/metrics.json".to_owned(),
+                bytes: oversized,
+                sha256: Digest::sha256(b"unread-metrics"),
+            },
+            quantrule_api::ArtifactRef {
+                name: "portfolio/trades.csv".to_owned(),
+                bytes: oversized,
+                sha256: Digest::sha256(b"unread-trades"),
+            },
+        ],
+    )
+    .await;
+    let state = state_with(runs, common::MemoryObjects::default());
+    let analysis_path = format!("/runs/{id}/analysis");
+    let charts_path = format!("/runs/{id}/charts");
+    let (analysis, charts) = tokio::join!(
+        get(Arc::clone(&state), &analysis_path),
+        get(Arc::clone(&state), &charts_path)
+    );
+    for (route, response) in [("analysis", analysis), ("charts", charts)] {
+        assert_eq!(
+            response.status(),
+            StatusCode::BAD_REQUEST,
+            "{route}: the oversized artifact is refused"
+        );
+        let envelope: ErrorEnvelope =
+            serde_json::from_slice(&body_bytes(response).await).expect("error envelope");
+        assert_eq!(envelope.error.code, ErrorCode::RunInvalid, "{route}");
+        assert!(
+            envelope
+                .error
+                .message
+                .contains("exceeds the inline analysis limit"),
+            "{route}: {}",
+            envelope.error.message
+        );
+    }
 }
 
 #[tokio::test]

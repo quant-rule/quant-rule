@@ -286,13 +286,13 @@ wait_ready() {
     remote_ready "$prom_host" prometheus "http://127.0.0.1:9090/-/ready" || failed="Prometheus /-/ready"
     if [ -z "$failed" ]; then
       targets=$(remote_get "$prom_host" prometheus "http://127.0.0.1:9090/api/v1/targets?state=active" || true)
-      printf '%s\n' "$targets" | grep -q '"health":"up"' || failed="Prometheus targets"
-      printf '%s\n' "$targets" | grep -q '"health":"down"' && failed="Prometheus target down"
+      printf '%s\n' "$targets" | jq -e '.status == "success" and (.data.activeTargets | length) > 0 and all(.data.activeTargets[]; .health == "up")' >/dev/null 2>&1 \
+        || failed="Prometheus targets (missing, down, or unknown)"
     fi
     if [ -z "$failed" ]; then
       rules=$(remote_get "$prom_host" prometheus "http://127.0.0.1:9090/api/v1/rules?type=alert" || true)
-      rows=$(printf '%s\n' "$rules" | grep -o '"failure_row":"F[0-9][0-9]"' | sort -u | wc -l | tr -d ' ')
-      [ "$rows" = "17" ] || failed="alert rules (found $rows failure rows)"
+      printf '%s\n' "$rules" | jq -e '([.data.groups[].rules[]] | length) == 38 and ([.data.groups[].rules[].labels.failure_row] | map(select(. != null)) | unique | length) == 17' >/dev/null 2>&1 \
+        || failed="alert rules (expected 38 rules and 17 failure rows)"
     fi
     if [ -z "$failed" ]; then
       remote_ready "$alert_host" alertmanager "http://127.0.0.1:9093/-/ready" || failed="Alertmanager /-/ready"
@@ -309,7 +309,7 @@ wait_ready() {
       probe_ready "$(unit_host grafana)" grafana "/api/health" || failed="Grafana /api/health"
     fi
     if [ -z "$failed" ]; then
-      printf 'observability: ready: Prometheus, every target, 17 rule rows, Alertmanager, Loki, promtail, Grafana\n'
+      printf 'observability: ready: Prometheus, every target up, 38 rules across 17 failure rows, Alertmanager, Loki, promtail, Grafana\n'
       return 0
     fi
     [ "$attempt" -lt "$attempts" ] || die "not ready after $attempts attempts: $failed"
@@ -351,16 +351,20 @@ verify() {
   prom_host=$(unit_host prometheus)
   alert_host=$(unit_host alertmanager)
   # shellcheck disable=SC2086
-  if $ssh_bin "$prom_host" "$sudo_bin $docker_bin exec quantrule-prometheus promtool check rules /etc/prometheus/alert-rules.yml" >/dev/null 2>&1; then
+  if ! $ssh_bin "$prom_host" "$sudo_bin $docker_bin exec quantrule-prometheus sh -c 'command -v promtool >/dev/null 2>&1'" >/dev/null 2>&1; then
+    printf 'observability: promtool is unavailable on the Prometheus image; the rule API check above is the fallback\n'
+  elif $ssh_bin "$prom_host" "$sudo_bin $docker_bin exec quantrule-prometheus promtool check rules /etc/prometheus/alert-rules.yml" >/dev/null 2>&1; then
     printf 'observability: promtool accepted the alert rules\n'
   else
-    printf 'observability: promtool is unavailable; the rule API check above is the fallback\n'
+    die "promtool rejected /etc/prometheus/alert-rules.yml"
   fi
   # shellcheck disable=SC2086
-  if $ssh_bin "$alert_host" "$sudo_bin $docker_bin exec quantrule-alertmanager amtool check-config /etc/alertmanager/alertmanager.yml" >/dev/null 2>&1; then
+  if ! $ssh_bin "$alert_host" "$sudo_bin $docker_bin exec quantrule-alertmanager sh -c 'command -v amtool >/dev/null 2>&1'" >/dev/null 2>&1; then
+    printf 'observability: amtool is unavailable on the Alertmanager image; readiness above is the fallback\n'
+  elif $ssh_bin "$alert_host" "$sudo_bin $docker_bin exec quantrule-alertmanager amtool check-config /etc/alertmanager/alertmanager.yml" >/dev/null 2>&1; then
     printf 'observability: amtool accepted the Alertmanager config\n'
   else
-    printf 'observability: amtool is unavailable; readiness above is the fallback\n'
+    die "amtool rejected /etc/alertmanager/alertmanager.yml"
   fi
   manager_quorum
   if [ "${QR_OBSERVABILITY_STAMP:-0}" = "1" ]; then

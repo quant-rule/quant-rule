@@ -538,7 +538,11 @@ describe("client parity", () => {
     }
   });
 
-  it("invokes every declared command operation with its method, route, query, and body", async () => {
+  // Scope: request forwarding through call(), not screen reachability. The
+  // component binding and test id for each command are checked by
+  // contractBinding.test.ts; this loop only proves the shared transport sends
+  // the operation the generated contract declares.
+  it("forwards every declared command operation through call() with its method, route, query, and body", async () => {
     const seen: { method: string; path: string; query: string; body: string | null }[] = [];
     globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
       const raw = String(input);

@@ -18,6 +18,7 @@ pub struct TestFunction {
     /// Short function name.
     pub name: String,
     body: String,
+    expanded_body: String,
     event_test: bool,
     event_codes: BTreeSet<u64>,
 }
@@ -33,6 +34,13 @@ impl TestFunction {
     #[must_use]
     pub fn event_codes(&self) -> &BTreeSet<u64> {
         &self.event_codes
+    }
+
+    /// The test body plus the local helper bodies it reaches, used by the
+    /// verification checker to prove a family citation reaches its target.
+    #[must_use]
+    pub fn expanded_body(&self) -> &str {
+        &self.expanded_body
     }
 }
 
@@ -64,6 +72,7 @@ impl TestIndex {
                 qualified_name: function.qualified_name.clone(),
                 name: function.name.clone(),
                 body: function.body.clone(),
+                expanded_body: expanded.join("\n"),
                 event_test,
                 event_codes,
             });

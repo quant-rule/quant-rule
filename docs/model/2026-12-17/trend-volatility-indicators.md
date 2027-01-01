@@ -2,7 +2,7 @@
 
 - Date: 2026-12-17 (UTC)
 - Status: Current
-- Registry: `2027-01-04.1` (entries introduced in the 2026-12-17 registry revision)
+- Registry: `2027-01-06.1` (entries introduced in the 2026-12-17 registry revision)
 - Claim type: Behaviour Claim / model contract
 - Portfolio contracts: [`multi-model-contracts.md`](multi-model-contracts.md), [`model-portfolio.md`](../../architecture/model-portfolio.md)
 - ADR: [`bollinger-mad.md`](../../adr/2026-12-17/bollinger-mad.md)
@@ -107,5 +107,5 @@ Fixed constants are registered as non-configurable parameters.
 The legacy `readings.csv` header remains unchanged; domain-only header
 extensions publish the new measurements. The `model:price-core@...` legacy
 run path disables this additive wave gate so its published readings and events
-stay on the frozen price-core surface (2026-12-13; current edition `model:price-core@2027-01-05`); candidate domain model identities enable
+stay on the frozen price-core surface (2026-12-13; current edition `model:price-core@2027-01-06`); candidate domain model identities enable
 it.
