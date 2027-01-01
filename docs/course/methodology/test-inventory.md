@@ -23,6 +23,19 @@ every test case declared in the repository suites, not a sample.
   opt-in tier ran on this docs-only change; the release note records the
   release workflow's gates.
 
+### Browser e2e title extraction
+
+The 250 source titles are reproduced with:
+
+```bash
+perl -0777 -ne 'while (/test\(\s*(?:"([^"\n]+)"|`([^`\n]+)`)/g) { print "$ARGV :: " . (defined($1) ? $1 : $2) . "\n" }' apps/web/e2e/*.e2e.ts | sed 's#apps/web/##' | sort
+```
+
+Conditional skips in source: five Chromium-only visual baseline/width guards
+(`auth-ux.e2e.ts` two, `visual.e2e.ts` three) and two accounts-live Mailpit
+cases gated by `QR_E2E_ACCOUNTS=1` (`accounts-live.e2e.ts` two). Their titles
+remain in the list; a skipped run does not execute them.
+
 ## Rust test cases (5,460)
 
 ### Ignored Rust tests (70)

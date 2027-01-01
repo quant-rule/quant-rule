@@ -25,7 +25,7 @@ cost-aware evidence.
   production environment; no live trading; no profitability claim. The
   supported deployment is single-host; multi-user remote access uses accounts
   over HTTPS; no Real HA/failover and no signed image.
-- **Team:** individual project; the student is the sole named human contributor
-  and decision owner. AI assistance and its verification are recorded in
+- **Team:** individual project; Santiago Rojas is the sole named human
+  contributor and decision owner. AI assistance and its verification are recorded in
   [`docs/ai-transparency-log/`](../../../ai-transparency-log/) and summarized in
   [`00-general-notes.md`](00-general-notes.md).
