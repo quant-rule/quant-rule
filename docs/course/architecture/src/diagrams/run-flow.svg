@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="720" viewBox="0 0 1400 720" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1400" height="720" fill="#ffffff"/>
+  <text x="24" y="38" font-size="24" font-weight="bold" fill="#111">QuantRule — Run Flow (control plane + data plane)</text>
+  <text x="24" y="62" font-size="14" fill="#444">Submit → persist/outbox → queue → worker → deterministic stages → artifacts → evidence finalize → client result</text>
+
+  <!-- 1 submit -->
+  <rect x="30" y="100" width="190" height="80" rx="8" fill="#fff4d6" stroke="#8a6d1f" stroke-width="2"/>
+  <text x="125" y="126" font-size="14" font-weight="bold" text-anchor="middle">1. Client submits</text>
+  <text x="125" y="146" font-size="11" text-anchor="middle">browser or shell</text>
+  <text x="125" y="162" font-size="11" text-anchor="middle">POST /runs · quantrule.api/v1</text>
+
+  <!-- 2 gateway -->
+  <rect x="255" y="100" width="210" height="80" rx="8" fill="#dff2e1" stroke="#1f6b35" stroke-width="2"/>
+  <text x="360" y="126" font-size="14" font-weight="bold" text-anchor="middle">2. Gateway validates</text>
+  <text x="360" y="146" font-size="11" text-anchor="middle">auth, profile ownership, contract</text>
+  <text x="360" y="162" font-size="11" text-anchor="middle">proxy to evidence</text>
+
+  <!-- 3 evidence -->
+  <rect x="500" y="100" width="225" height="80" rx="8" fill="#eef2ff" stroke="#3d4b9c" stroke-width="2"/>
+  <text x="612" y="126" font-size="14" font-weight="bold" text-anchor="middle">3. Evidence records run</text>
+  <text x="612" y="146" font-size="11" text-anchor="middle">runs row + outbox intent (same txn)</text>
+  <text x="612" y="162" font-size="11" text-anchor="middle">returns 202 immediately</text>
+
+  <!-- 4 queue -->
+  <rect x="760" y="100" width="225" height="80" rx="8" fill="#fff0f0" stroke="#9b3d3d" stroke-width="2"/>
+  <text x="872" y="126" font-size="14" font-weight="bold" text-anchor="middle">4. Control plane</text>
+  <text x="872" y="146" font-size="11" text-anchor="middle">RabbitMQ quorum queue</text>
+  <text x="872" y="162" font-size="11" text-anchor="middle">retries · dead-letter · lease expiry</text>
+
+  <!-- 5 worker -->
+  <rect x="1020" y="100" width="330" height="80" rx="8" fill="#eef2ff" stroke="#3d4b9c" stroke-width="2"/>
+  <text x="1185" y="126" font-size="14" font-weight="bold" text-anchor="middle">5. Backtest worker consumes (qr-backtest)</text>
+  <text x="1185" y="146" font-size="11" text-anchor="middle">asks data for config/dataset; model for model bundle</text>
+  <text x="1185" y="162" font-size="11" text-anchor="middle">runs strategy → execution → portfolio sequentially</text>
+
+  <!-- arrows row -->
+  <line x1="220" y1="140" x2="255" y2="140" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="465" y1="140" x2="500" y2="140" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="725" y1="140" x2="760" y2="140" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="985" y1="140" x2="1020" y2="140" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- data plane stages -->
+  <rect x="30" y="245" width="260" height="95" rx="8" fill="#eef2ff" stroke="#3d4b9c" stroke-width="2"/>
+  <text x="160" y="272" font-size="14" font-weight="bold" text-anchor="middle">data (qr-data)</text>
+  <text x="160" y="292" font-size="11" text-anchor="middle">dataset/config/pack catalog</text>
+  <text x="160" y="308" font-size="11" text-anchor="middle">data_version, ladder, inspection</text>
+  <text x="160" y="324" font-size="10" text-anchor="middle">authority: catalog + object bytes</text>
+
+  <rect x="320" y="245" width="260" height="95" rx="8" fill="#eef2ff" stroke="#3d4b9c" stroke-width="2"/>
+  <text x="450" y="272" font-size="14" font-weight="bold" text-anchor="middle">model (qr-model)</text>
+  <text x="450" y="292" font-size="11" text-anchor="middle">readings, states, confirmed levels</text>
+  <text x="450" y="308" font-size="11" text-anchor="middle">events, progression, context, report</text>
+  <text x="450" y="324" font-size="10" text-anchor="middle">numbers/codes only; no labels</text>
+
+  <rect x="610" y="245" width="300" height="95" rx="8" fill="#eef2ff" stroke="#3d4b9c" stroke-width="2"/>
+  <text x="760" y="272" font-size="14" font-weight="bold" text-anchor="middle">strategy stage (qr-strategy / backtest)</text>
+  <text x="760" y="292" font-size="11" text-anchor="middle">frozen model artifact + signal-mode pack</text>
+  <text x="760" y="308" font-size="11" text-anchor="middle">signal artifact; no DB/queue ownership</text>
+  <text x="760" y="324" font-size="10" text-anchor="middle">strategy reads only signal/context + position</text>
+
+  <rect x="940" y="245" width="220" height="95" rx="8" fill="#eef2ff" stroke="#3d4b9c" stroke-width="2"/>
+  <text x="1050" y="272" font-size="14" font-weight="bold" text-anchor="middle">execution + portfolio</text>
+  <text x="1050" y="292" font-size="11" text-anchor="middle">fills, position, cash, costs</text>
+  <text x="1050" y="308" font-size="11" text-anchor="middle">per-bar fold; deterministic</text>
+  <text x="1050" y="324" font-size="10" text-anchor="middle">backtest stays sequential per run</text>
+
+  <rect x="1190" y="245" width="180" height="95" rx="8" fill="#eef2ff" stroke="#3d4b9c" stroke-width="2"/>
+  <text x="1280" y="272" font-size="14" font-weight="bold" text-anchor="middle">artifacts</text>
+  <text x="1280" y="292" font-size="11" text-anchor="middle">CSV/metrics/NDJSON</text>
+  <text x="1280" y="308" font-size="11" text-anchor="middle">content-addressed</text>
+  <text x="1280" y="324" font-size="10" text-anchor="middle">object store (MinIO)</text>
+
+  <!-- arrows stages -->
+  <line x1="160" y1="180" x2="160" y2="245" stroke="#3d4b9c" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="290" y1="292" x2="320" y2="292" stroke="#3d4b9c" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="580" y1="292" x2="610" y2="292" stroke="#3d4b9c" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="910" y1="292" x2="940" y2="292" stroke="#3d4b9c" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1160" y1="292" x2="1190" y2="292" stroke="#3d4b9c" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- evidence finalize -->
+  <rect x="360" y="405" width="400" height="95" rx="8" fill="#dff2e1" stroke="#1f6b35" stroke-width="2"/>
+  <text x="560" y="432" font-size="14" font-weight="bold" text-anchor="middle">6. Evidence finalizes</text>
+  <text x="560" y="452" font-size="11" text-anchor="middle">re-verifies manifest and proposes canonical digest</text>
+  <text x="560" y="468" font-size="11" text-anchor="middle">owns run record, canonical digest, provenance, memory</text>
+  <text x="560" y="484" font-size="10" text-anchor="middle">succeeded only after every artifact hash verifies; no partial publish</text>
+
+  <line x1="1280" y1="340" x2="760" y2="405" stroke="#1f6b35" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="945" y="375" font-size="11" fill="#1f6b35">manifest + artifact references</text>
+
+  <rect x="850" y="405" width="520" height="95" rx="8" fill="#fff4d6" stroke="#8a6d1f" stroke-width="2"/>
+  <text x="1110" y="432" font-size="14" font-weight="bold" text-anchor="middle">7. Client returns / reads</text>
+  <text x="1110" y="452" font-size="11" text-anchor="middle">queued → running → succeeded/failed; provenance, stages, digest, artifacts</text>
+  <text x="1110" y="468" font-size="11" text-anchor="middle">run outlives the client; reviewer runs make verify</text>
+  <text x="1110" y="484" font-size="10" text-anchor="middle">browser and shell see the same run record through the gateway</text>
+
+  <line x1="760" y1="450" x2="850" y2="450" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- research plane -->
+  <rect x="30" y="545" width="670" height="120" rx="8" fill="#f3e8ff" stroke="#6b3d9b" stroke-width="2"/>
+  <text x="50" y="570" font-size="14" font-weight="bold" fill="#4b2570">Separate research plane (hindsight by design; not part of this run)</text>
+  <text x="50" y="592" font-size="11" fill="#4b2570">simulation records windows, human marks, oracle, review, check and decision; inputs digest only, no output digest, no run_id.</text>
+  <text x="50" y="612" font-size="11" fill="#4b2570">It reads a recorded bundle and never writes a run artifact, never publishes to the queue, and cannot be read by strategy, execution, or portfolio.</text>
+  <text x="50" y="636" font-size="11" fill="#4b2570">Isolation is enforced by the service boundary guard; research results are a hypothesis for Model/Strategy Research or a stop.</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#333"/>
+    </marker>
+  </defs>
+</svg>

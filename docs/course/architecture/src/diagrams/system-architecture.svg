@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="1400" height="900" fill="#ffffff"/>
+  <text x="24" y="38" font-size="24" font-weight="bold" fill="#111">QuantRule — Current Architecture View (v2.6.0)</text>
+  <text x="24" y="62" font-size="14" fill="#444">Actors, system boundary, seven services, planes, flows, authoritative data, external systems, contracts, and trust boundary</text>
+
+  <!-- Actors -->
+  <rect x="30" y="95" width="210" height="56" rx="6" fill="#e8f1fb" stroke="#2f5d8a" stroke-width="2"/>
+  <text x="135" y="118" font-size="14" font-weight="bold" text-anchor="middle" fill="#173a5e">Researcher (human)</text>
+  <text x="135" y="137" font-size="12" text-anchor="middle" fill="#173a5e">browser workstation</text>
+
+  <rect x="30" y="170" width="210" height="56" rx="6" fill="#e8f1fb" stroke="#2f5d8a" stroke-width="2"/>
+  <text x="135" y="193" font-size="14" font-weight="bold" text-anchor="middle" fill="#173a5e">Reviewer</text>
+  <text x="135" y="212" font-size="12" text-anchor="middle" fill="#173a5e">browser or CLI; portable bundle</text>
+
+  <rect x="30" y="245" width="210" height="56" rx="6" fill="#e8f1fb" stroke="#2f5d8a" stroke-width="2"/>
+  <text x="135" y="268" font-size="14" font-weight="bold" text-anchor="middle" fill="#173a5e">Agent / operator</text>
+  <text x="135" y="287" font-size="12" text-anchor="middle" fill="#173a5e">command shell (HTTP client)</text>
+
+  <!-- Trust boundary / host -->
+  <rect x="285" y="80" width="1085" height="745" rx="12" fill="#fbfbfb" stroke="#333" stroke-width="3" stroke-dasharray="10 6"/>
+  <text x="305" y="108" font-size="16" font-weight="bold" fill="#111">System boundary: QuantRule host (single-host supported deployment)</text>
+  <text x="305" y="128" font-size="12" fill="#555">Trust boundary: host/container network trusted; only gateway :8080 is exposed; LAN/remote clients use accounts + HTTPS or a private network gate</text>
+
+  <!-- Client layer -->
+  <rect x="320" y="155" width="255" height="62" rx="6" fill="#fff4d6" stroke="#8a6d1f" stroke-width="2"/>
+  <text x="447" y="178" font-size="14" font-weight="bold" text-anchor="middle">Browser client (Svelte SPA)</text>
+  <text x="447" y="198" font-size="12" text-anchor="middle">apps/web — presentation only</text>
+
+  <rect x="320" y="235" width="255" height="62" rx="6" fill="#fff4d6" stroke="#8a6d1f" stroke-width="2"/>
+  <text x="447" y="258" font-size="14" font-weight="bold" text-anchor="middle">Command shell (quantrule)</text>
+  <text x="447" y="278" font-size="12" text-anchor="middle">crates/quantrule-shell — HTTP client</text>
+
+  <rect x="320" y="315" width="255" height="62" rx="6" fill="#fff4d6" stroke="#8a6d1f" stroke-width="2"/>
+  <text x="447" y="338" font-size="14" font-weight="bold" text-anchor="middle">HTTP contract: quantrule.api/v1</text>
+  <text x="447" y="358" font-size="12" text-anchor="middle">one contract, two hosts; parity test</text>
+
+  <!-- Gateway -->
+  <rect x="640" y="185" width="300" height="120" rx="8" fill="#dff2e1" stroke="#1f6b35" stroke-width="2"/>
+  <text x="790" y="212" font-size="16" font-weight="bold" text-anchor="middle">gateway (qr-gateway) :8080</text>
+  <text x="790" y="234" font-size="12" text-anchor="middle">HTTP boundary, static client, upload streaming</text>
+  <text x="790" y="252" font-size="12" text-anchor="middle">email accounts, sessions, profile ownership</text>
+  <text x="790" y="270" font-size="12" text-anchor="middle">proxy table, health/ready, result-email consumer</text>
+  <text x="790" y="291" font-size="11" text-anchor="middle" fill="#245c35">Owns gateway schema; never computes readings or rules</text>
+
+  <!-- Arrows clients -> gateway -->
+  <line x1="575" y1="186" x2="640" y2="220" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="575" y1="266" x2="640" y2="255" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="585" y="176" font-size="11" fill="#333">HTTPS / HTTP · cookies or bearer</text>
+
+  <!-- Data / control / research planes -->
+  <rect x="640" y="340" width="700" height="150" rx="8" fill="#eef2ff" stroke="#3d4b9c" stroke-width="2"/>
+  <text x="655" y="363" font-size="14" font-weight="bold" fill="#26316e">Deployment planes and services</text>
+  <!-- services row -->
+  <rect x="655" y="378" width="130" height="58" rx="5" fill="#ffffff" stroke="#3d4b9c"/>
+  <text x="720" y="399" font-size="13" font-weight="bold" text-anchor="middle">data (qr-data)</text>
+  <text x="720" y="416" font-size="10" text-anchor="middle">ingest, catalog, ladder</text>
+  <text x="720" y="429" font-size="10" text-anchor="middle">dataset/config/pack objects</text>
+
+  <rect x="800" y="378" width="130" height="58" rx="5" fill="#ffffff" stroke="#3d4b9c"/>
+  <text x="865" y="399" font-size="13" font-weight="bold" text-anchor="middle">model (qr-model)</text>
+  <text x="865" y="416" font-size="10" text-anchor="middle">readings, states, events</text>
+  <text x="865" y="429" font-size="10" text-anchor="middle">levels, progression, report</text>
+
+  <rect x="945" y="378" width="145" height="58" rx="5" fill="#ffffff" stroke="#3d4b9c"/>
+  <text x="1017" y="399" font-size="13" font-weight="bold" text-anchor="middle">backtest (qr-backtest)</text>
+  <text x="1017" y="416" font-size="10" text-anchor="middle">orchestrates run, strategy</text>
+  <text x="1017" y="429" font-size="10" text-anchor="middle">execution, portfolio, stages</text>
+
+  <rect x="1105" y="378" width="130" height="58" rx="5" fill="#ffffff" stroke="#3d4b9c"/>
+  <text x="1170" y="399" font-size="13" font-weight="bold" text-anchor="middle">strategy (qr-strategy)</text>
+  <text x="1170" y="416" font-size="10" text-anchor="middle">signal packs, signal compute</text>
+  <text x="1170" y="429" font-size="10" text-anchor="middle">stateless; metadata only</text>
+
+  <rect x="1250" y="378" width="75" height="58" rx="5" fill="#ffffff" stroke="#3d4b9c"/>
+  <text x="1287" y="399" font-size="12" font-weight="bold" text-anchor="middle">evidence</text>
+  <text x="1287" y="416" font-size="10" text-anchor="middle">runs, digest,</text>
+  <text x="1287" y="429" font-size="10" text-anchor="middle">finalize, memory</text>
+
+  <!-- data plane arrows -->
+  <line x1="785" y1="407" x2="800" y2="407" stroke="#3d4b9c" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="930" y1="407" x2="945" y2="407" stroke="#3d4b9c" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1090" y1="407" x2="1105" y2="407" stroke="#3d4b9c" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- control plane -->
+  <rect x="655" y="447" width="330" height="32" rx="5" fill="#fff0f0" stroke="#9b3d3d"/>
+  <text x="820" y="468" font-size="12" text-anchor="middle" fill="#6d2020">control plane: RabbitMQ quorum queues (quantrule.queue/v1) — submit → worker → finalize</text>
+
+  <!-- research plane -->
+  <rect x="1000" y="447" width="325" height="32" rx="5" fill="#f3e8ff" stroke="#6b3d9b"/>
+  <text x="1162" y="468" font-size="12" text-anchor="middle" fill="#4b2570">research plane: simulation (qr-simulation) — hindsight, no queue/run id, no strategy read</text>
+
+  <!-- External systems -->
+  <rect x="640" y="520" width="700" height="145" rx="8" fill="#f6f6f6" stroke="#555" stroke-width="2"/>
+  <text x="655" y="543" font-size="14" font-weight="bold">Stores and internal infrastructure (external systems to the stateless services)</text>
+
+  <rect x="660" y="558" width="210" height="58" rx="5" fill="#ffffff" stroke="#555"/>
+  <text x="765" y="581" font-size="13" font-weight="bold" text-anchor="middle">PostgreSQL (TLS)</text>
+  <text x="765" y="599" font-size="10" text-anchor="middle">gateway, catalog, evidence, simulation schemas</text>
+
+  <rect x="890" y="558" width="210" height="58" rx="5" fill="#ffffff" stroke="#555"/>
+  <text x="995" y="581" font-size="13" font-weight="bold" text-anchor="middle">MinIO S3-compatible store (TLS)</text>
+  <text x="995" y="599" font-size="10" text-anchor="middle">candle bytes, model/run artifacts, bundles</text>
+
+  <rect x="1120" y="558" width="200" height="58" rx="5" fill="#ffffff" stroke="#555"/>
+  <text x="1220" y="581" font-size="13" font-weight="bold" text-anchor="middle">RabbitMQ (TLS)</text>
+  <text x="1220" y="599" font-size="10" text-anchor="middle">quorum run/stage queues + DLX</text>
+
+  <text x="660" y="643" font-size="12" fill="#333">Authoritative records: run record + canonical digest + provenance (evidence); dataset/config/pack catalog (data); profile and user ownership (gateway); research marks (simulation); artifact bytes (object store).</text>
+  <text x="660" y="660" font-size="12" fill="#333">Contracts: quantrule.api/v1 (clients) · quantrule.internal/v1 (service API) · quantrule.queue/v1 (control plane) · quantrule.run/v1 (manifest) · quantrule.bundle/v1 (evidence bundle).</text>
+
+  <!-- gateway arrows to services/stores -->
+  <line x1="790" y1="305" x2="790" y2="378" stroke="#1f6b35" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="798" y="333" font-size="11" fill="#1f6b35">proxies /internal/v1, catalog, runs, simulation</text>
+  <line x1="700" y1="305" x2="700" y2="558" stroke="#1f6b35" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="618" y="530" font-size="10" fill="#1f6b35">TLS</text>
+  <line x1="790" y1="520" x2="790" y2="490" stroke="#333" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+  <!-- Legend -->
+  <rect x="30" y="650" width="230" height="170" rx="8" fill="#ffffff" stroke="#aaa"/>
+  <text x="45" y="674" font-size="13" font-weight="bold">Legend / reading</text>
+  <rect x="45" y="686" width="18" height="12" fill="#dff2e1" stroke="#1f6b35"/><text x="72" y="697" font-size="11">public ingress (gateway)</text>
+  <rect x="45" y="706" width="18" height="12" fill="#eef2ff" stroke="#3d4b9c"/><text x="72" y="717" font-size="11">internal service / plane</text>
+  <rect x="45" y="726" width="18" height="12" fill="#fff0f0" stroke="#9b3d3d"/><text x="72" y="737" font-size="11">asynchronous control plane</text>
+  <rect x="45" y="746" width="18" height="12" fill="#f3e8ff" stroke="#6b3d9b"/><text x="72" y="757" font-size="11">isolated research plane</text>
+  <text x="45" y="781" font-size="11" fill="#333">Dashed border = system/trust boundary</text>
+  <text x="45" y="797" font-size="11" fill="#333">One image, seven binaries, one published port</text>
+  <text x="45" y="813" font-size="11" fill="#333">Accounts + HTTPS for remote clients; private network or token gate for lab paths</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#333"/>
+    </marker>
+  </defs>
+</svg>

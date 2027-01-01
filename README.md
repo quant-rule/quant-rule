@@ -489,7 +489,7 @@ as presentation-only). The canonical record and digest are unchanged. The contra
 | `crates/quantrule-document` | Deterministic in-memory document model and tagged PDF renderer |
 | `crates/quantrule-governance` | Repository governance and historical evidence (`qr-governance`) |
 | `apps/web` | Svelte 5 browser client, built with Bun |
-| `docs/` | Contracts, workflows, plans, releases, course |
+| `docs/` | Contracts, workflows, plans, releases; CM0639 course package in [`docs/course/`](docs/course/README.md) |
 | `tools/` | Data, research, and checker tooling |
 
 ## Development
