@@ -10,7 +10,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 IMAGE="${PANDOC_IMAGE:-pandoc/extra:latest}"
-DATE="2026-11-16"
+DATE="2027-01-01"
 AUTHOR="QuantRule"
 
 if ! command -v docker >/dev/null 2>&1; then
@@ -57,6 +57,7 @@ build_dir() {
       --from markdown \
       --to pdf \
       --pdf-engine=xelatex \
+      --resource-path="/work/docs/course/$source_dir" \
       --include-in-header=tools/course/header.tex \
       --variable geometry:margin=2.2cm \
       --variable fontsize=11pt \

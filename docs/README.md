@@ -11,7 +11,7 @@ Work-item documents use `docs/<kind>/<YYYY-MM-DD>/<file>.md`: the kind comes fir
 | AI transparency log | The record of material AI contributions for a work item, per `AGENTS.md` section 6. | `docs/ai-transparency-log/<YYYY-MM-DD>/<issue>-<slug>.md` |
 | Agent roles | The quant and engineering roles, their handoffs, and when each is required. | `docs/roles/<YYYY-MM-DD>/<file>.md` |
 | Architecture | The living system documentation: overview, product kata, architecture characteristics, style/quantum, cross-cutting views, and the identity contract. | `docs/architecture/<file>.md` |
-| Course deliverables | Submission sources and generated PDFs for the Software Architecture and Development Methodologies courses. | `docs/course/{architecture,methodology}/{src,deliverables}` |
+| Course deliverables | Submission sources, diagrams, General Notes, security self-check, test inventory, and generated PDFs for the CM0639 Software Architectures and Development Methodologies courses (v2.6.0 snapshot). | `docs/course/{architecture,methodology}/{src,deliverables}`; `docs/course/methodology/test-inventory.md` |
 | Model | The analytical model's contract and evidence. The implementation follows it. | `docs/model/<YYYY-MM-DD>/<file>.md` |
 | Registry | The indicator, event, parameter, code, validation, and verification registry; `indicators.json` is the source of truth. | `docs/registry/README.md` |
 | Analytics (historical) | Retired research output contracts; `quantrule-research` is the current research domain. | `docs/analytics/<YYYY-MM-DD>/<file>.md` |

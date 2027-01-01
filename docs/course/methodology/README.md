@@ -1,33 +1,41 @@
 # Methodology Deliverables
 
-- Status: Final; submission-ready; updated 2026-11-16 for release v1.2.0
+- Status: Final; submission-ready for the v2.6.0 snapshot (2027-01-01)
 - Course: CM0639 Development Methodologies
-- Claim type: Outcome Claim
-- Plan: [`docs/execution-plans/2026-11-12/dist-000-distributed-platform.md`](../../execution-plans/2026-11-12/dist-000-distributed-platform.md)
-- Release: [`docs/releases/2026-11-16/v1.2.0.md`](../../releases/2026-11-16/v1.2.0.md)
+- Claim type: Behaviour Claim
+- Plan: [`docs/execution-plans/2027-01-01/cm0639-course-compliance-remediation.md`](../../execution-plans/2027-01-01/cm0639-course-compliance-remediation.md)
+- Release: [`docs/releases/2026-12-31/v2.6.0.md`](../../releases/2026-12-31/v2.6.0.md)
 
-> **Tag note.** Current release: `v1.2.0`. The server platform first shipped as
-> `v0.9.0`, the desktop package as `v1.0.0`, and the 1.1.0 alignment release as
-> `v1.1.0`. The authoritative map is
+> **Tag note.** Current snapshot release: `v2.6.0` (2026-12-31); previous
+> verified release: `v2.5.2`. The authoritative tag map is
 > [`docs/releases/README.md`](../../releases/README.md).
 
 Each checkpoint has two layers: a spoken script in the first person, then a
-compact evidence appendix with exact tests, commands, and links. A is one page
-and runs 45-60 seconds. B, C, D, and E are two pages; B runs about three minutes.
-The spoken scripts carry the claim, evidence, limit, and decision in prose. The
-appendices carry the traceable detail.
+compact evidence appendix with exact tests, commands, and links. The spoken
+script for A runs 45-60 seconds; B is about three minutes. The spoken scripts
+carry the claim, evidence, limit, and decision in prose. The appendices carry
+the traceable detail. General Notes gives the work split, contribution, AI
+summary, how to run, reading map, and known gaps. Appendix length varies with
+the evidence included; the course prescribes no page cap for the hand-in
+source.
 
 ## Sources and deliverables
 
-| Source | Deliverable | Pages |
-|---|---|---|
-| `src/00-project-overview.md` | `deliverables/00-project-overview.pdf` | 1 |
-| `src/checkpoint-a-context.md` | `deliverables/checkpoint-a-context.pdf` | 1 |
-| `src/checkpoint-b-operating-model.md` | `deliverables/checkpoint-b-operating-model.pdf` | 2 |
-| `src/checkpoint-c-quality-evidence.md` | `deliverables/checkpoint-c-quality-evidence.pdf` | 2 |
-| `src/checkpoint-d-architecture-changeability.md` | `deliverables/checkpoint-d-architecture-changeability.pdf` | 2 |
-| `src/checkpoint-e-delivery-observation-recovery.md` | `deliverables/checkpoint-e-delivery-observation-recovery.pdf` | 2 |
+| Source / artifact | Deliverable / use |
+|---|---|
+| `src/00-general-notes.md` | `deliverables/00-general-notes.pdf` — work split, contribution, AI, run instructions, reading map, gaps |
+| `src/00-project-overview.md` | `deliverables/00-project-overview.pdf` |
+| `src/checkpoint-a-context.md` | `deliverables/checkpoint-a-context.pdf` |
+| `src/checkpoint-b-operating-model.md` | `deliverables/checkpoint-b-operating-model.pdf` |
+| `src/checkpoint-c-quality-evidence.md` | `deliverables/checkpoint-c-quality-evidence.pdf` |
+| `src/checkpoint-d-architecture-changeability.md` | `deliverables/checkpoint-d-architecture-changeability.pdf` |
+| `src/checkpoint-e-delivery-observation-recovery.md` | `deliverables/checkpoint-e-delivery-observation-recovery.pdf` |
+| `src/security-self-check.md` | `deliverables/security-self-check.pdf` — L23 self-check |
+| `test-inventory.md` | Complete Rust/Bun/e2e test inventory (Markdown; not a PDF) |
 
-The current scope is release v1.2.0: six services in one image, a browser client,
-a command shell, and a self-contained desktop package. The product is
-single-principal.
+The current scope is release `v2.6.0`: seven services in one image, browser and
+command shell clients, seven binaries, ten long-running containers plus
+one-shot setup/migration jobs, accounts/profiles over HTTPS for remote
+deployment, and the retired desktop distribution. The product is single-host
+supported and supports multiple individual users; it is not a team or tenant
+product.

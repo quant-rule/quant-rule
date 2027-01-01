@@ -1,27 +1,35 @@
 # Architecture Deliverables
 
-- Status: Final; submission-ready
+- Status: Final; submission-ready for the v2.6.0 snapshot
 - Course: CM0639 Software Architectures
-- Claim type: ADR (Architecture Decision)
-- Plan: [`docs/execution-plans/2026-11-12/dist-000-distributed-platform.md`](../../execution-plans/2026-11-12/dist-000-distributed-platform.md)
+- Claim type: Behaviour Claim
+- Plan: [`docs/execution-plans/2027-01-01/cm0639-course-compliance-remediation.md`](../../execution-plans/2027-01-01/cm0639-course-compliance-remediation.md)
 
 ## Sources
 
 | Source | Purpose |
 |---|---|
-| `src/01-kata.md` | One-page product kata |
-| `src/02-architecture-characteristics.md` | Measurable characteristics and trade-offs |
-| `src/03-architecture-description.md` | Architecture description with code references |
-| `src/04-user-journey-and-value.md` | How the operator uses the product and what it returns |
-| `src/05-deployment-and-operations.md` | Deployment, health, backup, upgrade, and release |
+| `src/01-kata.md` | One-page product kata (description, users, requirements, context/non-goals) |
+| `src/02-architecture-characteristics.md` | Selected 9+1+1 characteristics and domain drivers, SMART targets, measurements, observed evidence |
+| `src/03-architecture-description.md` | Current seven-service architecture, code references, contracts, ADRs, changeability |
+| `src/04-user-journey-and-value.md` | Users, first run, accounts/HTTPS, research loop, value |
+| `src/05-deployment-and-operations.md` | Deployment, topology, configuration, health, backup, rollback, release |
+| `src/diagrams/system-architecture.svg/.png` | Electronic architecture view: actors, boundary, components, flows, authoritative data, contracts, trust boundary |
+| `src/diagrams/run-flow.svg/.png` | Electronic run-flow view |
 
 ## Deliverables
 
 The PDFs in `deliverables/` are the submission copies. They are generated from
-the source Markdown by `tools/course/build_pdfs.sh`.
+the source Markdown by `tools/course/build_pdfs.sh`; the source Markdown is
+authoritative. The diagrams are embedded in `03-architecture-description.md`
+and Checkpoint D.
 
 ## Boundary
 
-The current target is a distributed, single-operator platform with six services
-and three planes. Distribution is the container image and a GitHub Release asset
-for the desktop shell.
+Current snapshot is the distributed platform of `v2.6.0`: seven services, seven
+binaries, one image, browser and command shell clients, Postgres/MinIO/RabbitMQ
+on internal TLS, and a separate simulation research plane. The desktop
+distribution is retired. Distribution is the container image and GitHub Release
+assets; the static download page is retired. Where this package and
+[`docs/architecture/`](../../architecture/README.md) differ, the living
+architecture documentation governs.

@@ -1,16 +1,31 @@
-# QuantRule - Project Overview
+# QuantRule — Project Overview
 
-A research workstation that helps one researcher find a trading edge by turning
-an OHLCV hypothesis into reproducible, cost-aware evidence.
+A deterministic research platform that helps individual researchers find a
+rule-based trading edge by turning an OHLCV hypothesis into reproducible,
+cost-aware evidence.
 
-- **User:** one quantitative researcher, working alone on one machine or a small
-  internal server.
-- **Reviewer:** one person per result, who reproduces it from a bundle and a
-  digest, without an account.
-- **What exists:** a deterministic pipeline - candles, model, strategy,
-  execution, portfolio, backtest, qualification, analytics - behind a command
-  shell. Released as v1.2.0: six services, one image, nine containers, a browser
-  client, a command shell, and a self-contained desktop package.
-- **How it is judged:** the same candles and configuration produce the same
-  bytes; a reviewer compares one digest; a negative result is a valid outcome.
-- **Constraint:** no accounts, no cloud runtime, candle data stays local.
+- **Users:** multiple individual quantitative researchers on one machine or a
+  small internal server; each user owns private profiles. A reviewer reproduces
+  a result from a portable bundle and digest without an account. One operator
+  runs the stack.
+- **What exists:** a deterministic pipeline — data, model, backtest
+  (strategy/execution/portfolio), and evidence — plus a separate simulation
+  research plane. Released as `v2.6.0`: seven services, seven binaries, one
+  image, ten long-running containers plus one-shot setup/migration jobs, a
+  PostgreSQL instance with four logical databases, MinIO, and RabbitMQ. Clients
+  are the Svelte browser client and the `quantrule` command shell; the desktop
+  distribution is retired.
+- **How it is judged:** the same candles, configuration, and image digest
+  produce the same canonical digest; a reviewer compares one digest; a negative
+  result is a valid outcome. The architecture is a service-based system with a
+  synchronous deterministic data plane, an asynchronous control plane, and a
+  separate hindsight research plane.
+- **Constraints and non-goals:** candles-only; rule-based deterministic signals
+  (no ML/statistical signal path); no teams, tenancy, cloud runtime, or hosted
+  production environment; no live trading; no profitability claim. The
+  supported deployment is single-host; multi-user remote access uses accounts
+  over HTTPS; no Real HA/failover and no signed image.
+- **Team:** individual project; the student is the sole named human contributor
+  and decision owner. AI assistance and its verification are recorded in
+  [`docs/ai-transparency-log/`](../../../ai-transparency-log/) and summarized in
+  [`00-general-notes.md`](00-general-notes.md).
