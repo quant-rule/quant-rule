@@ -552,6 +552,116 @@ fn ichimoku_cloud_break_publishes_boundary_as_primary_and_close_as_reference() {
     assert_eq!(event.reference_value, Some(98.0));
 }
 
+fn rejection_series(rows: &[(f64, f64, f64)]) -> Vec<Candle> {
+    rows.iter()
+        .enumerate()
+        .map(|(index, (high, low, close))| candle(index as u64, *close, *high, *low, *close, 10.0))
+        .collect()
+}
+
+fn high_then_low_rejection_candles() -> Vec<Candle> {
+    let mut rows = vec![(10.0, 9.0, 9.5); 5];
+    rows.push((20.0, 9.5, 15.0));
+    rows.extend([(12.0, 9.0, 10.0); 6]);
+    rows.push((10.0, 5.0, 8.0));
+    rows.extend([(9.0, 8.0, 8.5); 5]);
+    rows.push((21.0, 15.0, 19.5));
+    rows.extend([(9.0, 8.0, 8.5); 2]);
+    rejection_series(&rows)
+}
+
+fn low_then_high_rejection_candles() -> Vec<Candle> {
+    let mut rows = vec![(82.0, 80.0, 81.0); 5];
+    rows.push((80.5, 70.0, 75.0));
+    rows.extend([(82.0, 78.0, 80.0); 6]);
+    rows.push((90.0, 79.0, 85.0));
+    rows.extend([(85.0, 78.0, 80.0); 5]);
+    rows.push((76.0, 68.0, 70.5));
+    rows.extend([(85.0, 78.0, 80.0); 2]);
+    rejection_series(&rows)
+}
+
+fn rejection_events(candles: &[Candle], atr: f64) -> Vec<EventRecord> {
+    let mut readings = Readings::compute_with_config(candles, &ReadingsConfig::DEFAULT);
+    readings.atr14 = ReadingSeries::new(vec![Some(atr); candles.len()]);
+    let extended = ExtendedReadings::compute(candles, &readings, &ExtendedConfig::DEFAULT);
+    let config = ExtendedEventConfig::from_secs(3_600).expect("timeframe");
+    ExtendedEventSeries::compute(candles, &readings, &extended, &config)
+        .events()
+        .iter()
+        .filter(|event| {
+            matches!(
+                event.event_code,
+                codes::SIGNAL_CONFIRMED_PIVOT_REJECTION_HIGH
+                    | codes::SIGNAL_CONFIRMED_PIVOT_REJECTION_LOW
+            )
+        })
+        .copied()
+        .collect()
+}
+
+#[test]
+fn confirmed_pivot_rejection_high_emits_after_a_later_low() {
+    let events = rejection_events(&high_then_low_rejection_candles(), 2.0);
+    assert_eq!(events.len(), 1, "{events:?}");
+    let event = events[0];
+    assert_eq!(
+        event.event_code,
+        codes::SIGNAL_CONFIRMED_PIVOT_REJECTION_HIGH
+    );
+    assert_eq!(event.direction_code, -1);
+    assert_eq!(event.occurred_bar_index, 18);
+    assert_eq!(event.available_bar_index, 18);
+    assert_eq!(event.primary_value, Some(19.5));
+    assert_eq!(event.reference_value, Some(2.0));
+}
+
+#[test]
+fn confirmed_pivot_rejection_low_emits_after_a_later_high() {
+    let events = rejection_events(&low_then_high_rejection_candles(), 2.0);
+    assert_eq!(events.len(), 1, "{events:?}");
+    let event = events[0];
+    assert_eq!(
+        event.event_code,
+        codes::SIGNAL_CONFIRMED_PIVOT_REJECTION_LOW
+    );
+    assert_eq!(event.direction_code, 1);
+    assert_eq!(event.occurred_bar_index, 18);
+    assert_eq!(event.available_bar_index, 18);
+    assert_eq!(event.primary_value, Some(70.5));
+    assert_eq!(event.reference_value, Some(2.0));
+}
+
+#[test]
+fn confirmed_pivot_rejection_high_wins_the_same_bar_tie() {
+    let mut rows = vec![(10.0, 9.0, 9.5); 5];
+    rows.push((20.0, 9.5, 15.0));
+    rows.extend([(12.0, 9.0, 10.0); 6]);
+    rows.push((10.0, 5.0, 8.0));
+    rows.extend([(9.0, 8.0, 8.5); 5]);
+    rows.push((22.0, 3.0, 12.0));
+    rows.extend([(9.0, 8.0, 8.5); 2]);
+    let events = rejection_events(&rejection_series(&rows), 20.0);
+    assert_eq!(events.len(), 1, "{events:?}");
+    assert_eq!(
+        events[0].event_code,
+        codes::SIGNAL_CONFIRMED_PIVOT_REJECTION_HIGH
+    );
+    assert_eq!(events[0].direction_code, -1);
+    assert_eq!(events[0].primary_value, Some(12.0));
+    assert_eq!(events[0].reference_value, Some(20.0));
+}
+
+#[test]
+fn confirmed_pivot_rejection_events_are_causal_and_deterministic() {
+    let candles = high_then_low_rejection_candles();
+    let full = rejection_events(&candles, 2.0);
+    let again = rejection_events(&candles, 2.0);
+    assert_eq!(full, again);
+    let prefix = rejection_events(&candles[..19], 2.0);
+    assert_eq!(full, prefix);
+}
+
 #[test]
 fn bollinger_breakout_publishes_band_as_primary_and_close_as_reference() {
     let mut candles = flat_candles();

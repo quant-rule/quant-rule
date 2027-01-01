@@ -81,15 +81,16 @@ impl ProxyTarget {
     }
 }
 
-/// A streaming upload/download, a model compute, or a signal create gets a
-/// transfer deadline.
+/// A streaming upload/download, a model compute, a derived document, or a
+/// signal create gets a transfer deadline.
 pub(crate) const LONG_REQUEST_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 
 /// The deadline for one proxied request.
 ///
 /// A candle download, an artifact download, a dataset/config/pack upload, a
-/// model compute, a signal create, or a signal-byte download can outlive the
-/// default read deadline; every other call keeps it.
+/// model compute or event inspection, a derived analysis/chart/document read,
+/// a signal create, or a signal-byte download can outlive the default read
+/// deadline; every other call keeps it.
 pub(crate) fn proxy_deadline(method: &Method, path: &str) -> Duration {
     let path = normalize_api_path(path);
     let long = (method == Method::POST
@@ -105,6 +106,13 @@ pub(crate) fn proxy_deadline(method: &Method, path: &str) -> Duration {
         || (method == Method::GET
             && (path.starts_with("/datasets/")
                 || path.contains("/artifacts/")
+                || path == "/inspect/events"
+                || path == "/model/elpm/report"
+                || (path.starts_with("/runs/")
+                    && (path.ends_with("/analysis")
+                        || path.ends_with("/charts")
+                        || path.ends_with("/charts.zip")
+                        || path.contains("/charts/")))
                 || (path.starts_with("/signals/") && path.ends_with("/bytes"))
                 || path.ends_with("/report.pdf")
                 || path.ends_with("/comparison.pdf")
@@ -136,12 +144,16 @@ pub(super) fn clean_path_segments(path: &str) -> bool {
 }
 
 /// Forward one proxied request under the deadline its route needs.
+///
+/// The deadline is chosen from the public route before a handler rewrites the
+/// path for an internal upstream; `/inspect/events` becomes
+/// `/internal/v1/events` and must keep the compute deadline.
 pub(super) async fn forward_upstream(
     upstream: &HttpServiceClient,
     service: Service,
     request: Request<axum::body::Body>,
+    deadline: Duration,
 ) -> Result<Response, ClientError> {
-    let deadline = proxy_deadline(request.method(), request.uri().path());
     upstream
         .forward_with_deadline(service, request, deadline)
         .await
@@ -175,8 +187,9 @@ async fn forward_family(
     {
         return Err(failure(ErrorCode::RouteNotFound, target.not_route()));
     }
+    let deadline = proxy_deadline(request.method(), request.uri().path());
     let forwarded = prepare(request, &profile)?;
-    let response = forward_upstream(upstream.as_ref(), target.service(), forwarded)
+    let response = forward_upstream(upstream.as_ref(), target.service(), forwarded, deadline)
         .await
         .map_err(|error| failure(ErrorCode::ServiceUnavailable, error.public_message()))?;
     Ok(proxy_response(response))

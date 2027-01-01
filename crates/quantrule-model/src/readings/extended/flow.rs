@@ -45,13 +45,37 @@ fn money_flow_volume(candle: &Candle) -> Option<f64> {
     money_flow(candle).map(|(flow, _)| flow)
 }
 
+/// Cumulative accumulation/distribution line with shared money-flow null rules.
+///
+/// The line seeds at zero only when the first bar has a usable money-flow
+/// observation. A missing-volume or zero-range bar makes the cumulative line
+/// unavailable from that bar onward because a later bar cannot reconstruct the
+/// missing flow.
+pub(super) fn accumulation_distribution(candles: &[Candle]) -> Vec<Option<f64>> {
+    let mut values = vec![None; candles.len()];
+    let mut running = candles.first().and_then(money_flow).map(|_| 0.0);
+    if let Some(value) = running
+        && let Some(first) = values.first_mut()
+    {
+        *first = Some(value);
+    }
+    for bar in 1..candles.len() {
+        running = match (running, money_flow_volume(&candles[bar])) {
+            (Some(previous), Some(flow)) => Some(previous + flow),
+            _ => None,
+        };
+        values[bar] = running;
+    }
+    values
+}
+
 pub(super) fn flow_series(candles: &[Candle], config: &ExtendedConfig) -> FlowSeries {
     let len = candles.len();
     let mut result = FlowSeries::empty(len);
     if len == 0 {
         return result;
     }
-    // The cumulative lines are seeded at zero only when the first bar carries a
+    // The cumulative OBV is seeded at zero only when the first bar carries a
     // measured volume. Once a volume is missing, the cumulative value cannot be
     // reconstructed, so every later bar stays unavailable rather than restarting
     // from a fabricated baseline.
@@ -59,23 +83,15 @@ pub(super) fn flow_series(candles: &[Candle], config: &ExtendedConfig) -> FlowSe
         .first()
         .and_then(|candle| candle.volume())
         .map(|_| 0.0);
-    // A zero-range first bar has no money-flow multiplier, so the cumulative
-    // line starts unavailable rather than at a fabricated zero.
-    let mut ad = candles.first().and_then(money_flow).map(|_| 0.0);
     result.obv[0] = obv;
-    result.ad_line[0] = ad;
+    result.ad_line = accumulation_distribution(candles);
     for bar in 1..len {
         let change = candles[bar].close() - candles[bar - 1].close();
         obv = match (obv, candles[bar].volume()) {
             (Some(previous), Some(volume)) => Some(previous + sign(change) * volume),
             _ => None,
         };
-        ad = match (ad, money_flow_volume(&candles[bar])) {
-            (Some(previous), Some(flow)) => Some(previous + flow),
-            _ => None,
-        };
         result.obv[bar] = obv;
-        result.ad_line[bar] = ad;
     }
     let window = config.flow_window;
     if window > 0 {

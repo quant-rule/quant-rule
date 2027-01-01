@@ -42,7 +42,7 @@ run still freezes strategy and portfolio. Stages are never research inputs.
 
 The only accepted model baseline, `MODEL-2026-12-25-01`, is historical for
 `model:price-core@2026-12-25`; no baseline is accepted for the current
-`model:price-core@2027-01-06` edition.
+`model:price-core@2027-01-07` edition.
 
 `research validate` is the read-only preflight. It applies the same config,
 partition-window, manifest, and green-criteria rules as create, but allocates no

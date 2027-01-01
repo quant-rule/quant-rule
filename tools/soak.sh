@@ -2,10 +2,10 @@
 # Run a repeated soak over the live Compose stack.
 #
 # Each cycle cycles the model/backtest worker count, submits one fixed v4
-# verification run, checks the canonical digest, and samples health, queue
-# depth, PostgreSQL connections, disk, and memory. The default is the 48-hour
-# release gate; a shorter duration is a sample and a longer run is a non-goal
-# sample, not release evidence.
+# verification run, checks the canonical digest, and samples health, readiness
+# queue depth/workers, PostgreSQL connections, disk, and memory. The default is
+# the 48-hour release gate; a shorter duration is a sample and a longer run is a
+# non-goal sample, not release evidence.
 #
 # Usage:
 #   tools/soak.sh --preview
@@ -18,6 +18,7 @@
 #   SOAK_EVIDENCE       Evidence directory (default deploy/v3/evidence/soak-<UTC>)
 #   SOAK_MIN_MEM_MB     Required available memory (default 512)
 #   SOAK_MIN_DISK_GB    Required free disk (default 5)
+#   SOAK_VERIFY         Verification command (default ./tools/verify.sh)
 #
 # The script starts nothing. Start the stack with `make up` first. It reads no
 # secret into output and writes value-free JSON plus the verification log.
@@ -35,6 +36,7 @@ expected="sha256:a0372f02db7bc65460906eba3242943da8c56f26c46fde470726cee856bc4ce
 evidence=${SOAK_EVIDENCE:-}
 min_mem_mb=${SOAK_MIN_MEM_MB:-512}
 min_disk_gb=${SOAK_MIN_DISK_GB:-5}
+verify_cmd=${SOAK_VERIFY:-./tools/verify.sh}
 preview=0
 
 usage() {
@@ -97,8 +99,8 @@ print_preview() {
 soak: preview (no Docker, network, secret, or host is read)
 soak: preflight: MemAvailable >= SOAK_MIN_MEM_MB (default 512 MiB), free disk >= SOAK_MIN_DISK_GB (default 5 GiB), docker info, gateway healthy
 soak: cycles: alternate the configured worker counts with `make scale N=<n>`
-soak: each cycle: one fixed v4 run via tools/verify.sh --expected <digest>, then health, queue depth, PostgreSQL connections, disk, and memory samples
-soak: fail: unhealthy gateway, queue depth above zero after a run, digest mismatch, DB connections above baseline + 20, available memory below 256 MiB, or disk below 1 GiB
+soak: each cycle: one fixed v4 run via tools/verify.sh --expected <digest>, then health, readiness queue depth/workers, PostgreSQL connections, disk, and memory samples
+soak: fail: unhealthy gateway, readiness not healthy, queue depth above zero for a run, digest mismatch, DB connections above baseline + 20, available memory below 256 MiB, or disk below 1 GiB
 soak: evidence: value-free JSON and per-cycle verification logs under the evidence directory
 soak: 48h is the release gate; a shorter --duration is a sample and a longer run is a non-goal sample, not the gate
 PREVIEW
@@ -177,13 +179,20 @@ db_connections() {
 }
 
 sample() {
-  local health_json queue db disk mem
-  health_json=$(curl -fsS --max-time 5 "$api_url/health" 2>/dev/null || true)
-  queue=$(printf '%s' "$health_json" | jq -r '.queue_depth // 0' 2>/dev/null || printf '0')
+  local ready_json queue workers ready_state db disk mem
+  # `/health` is local liveness only; queue depth and workers live on `/ready`.
+  # Accept a 503 body as well: curl without -f returns the readiness report.
+  ready_json=$(curl -sS --max-time 5 "$api_url/ready" 2>/dev/null || true)
+  queue=$(printf '%s' "$ready_json" | jq -er '.queue_depth | numbers' 2>/dev/null || true)
+  workers=$(printf '%s' "$ready_json" | jq -er '.workers | numbers' 2>/dev/null || true)
+  ready_state=$(printf '%s' "$ready_json" | jq -er '.state | strings' 2>/dev/null || true)
+  [ -n "$queue" ] || queue=unknown
+  [ -n "$workers" ] || workers=unknown
+  [ -n "$ready_state" ] || ready_state=unknown
   db=$(db_connections)
   disk=$(df -Pk "$root" | awk 'NR == 2 { print $4 }')
   mem=$(awk '/^MemAvailable:/ { print $2 }' /proc/meminfo)
-  printf '%s\t%s\t%s\t%s\n' "$queue" "$db" "$disk" "$mem"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$queue" "$workers" "$ready_state" "$db" "$disk" "$mem"
 }
 
 printf 'soak: start %s duration=%ss interval=%ss cycles=%s evidence=%s\n' \
@@ -202,7 +211,7 @@ for index in $(seq 1 "$total_cycles"); do
   fi
   before=$(sample)
   set +e
-  ./tools/verify.sh --api-url "$api_url" --timeout "$run_timeout" --expected "$expected" \
+  $verify_cmd --api-url "$api_url" --timeout "$run_timeout" --expected "$expected" \
     >>"$log" 2>&1
   status=$?
   set -e
@@ -212,6 +221,10 @@ for index in $(seq 1 "$total_cycles"); do
     | jq -r '.state // empty' 2>/dev/null || true)
   queue=${after%%$'\t'*}
   rest=${after#*$'\t'}
+  workers=${rest%%$'\t'*}
+  rest=${rest#*$'\t'}
+  ready_state=${rest%%$'\t'*}
+  rest=${rest#*$'\t'}
   db=${rest%%$'\t'*}
   rest=${rest#*$'\t'}
   disk=${rest%%$'\t'*}
@@ -225,10 +238,22 @@ for index in $(seq 1 "$total_cycles"); do
     failures=$((failures + 1))
     printf 'soak: cycle %s gateway is not healthy: %s\n' "$index" "${cycle_health:-missing}" >&2
   fi
-  if [ "$queue" != 0 ]; then
+  if [ "$ready_state" != healthy ]; then
     failures=$((failures + 1))
-    printf 'soak: cycle %s queue depth is %s, expected 0\n' "$index" "$queue" >&2
+    printf 'soak: cycle %s gateway readiness is %s, expected healthy\n' "$index" "$ready_state" >&2
   fi
+  case "$queue" in
+    '' | *[!0-9]*)
+      failures=$((failures + 1))
+      printf 'soak: cycle %s queue depth is %s, expected a measured 0\n' "$index" "$queue" >&2
+      ;;
+    *)
+      if [ "$queue" -ne 0 ]; then
+        failures=$((failures + 1))
+        printf 'soak: cycle %s queue depth is %s, expected 0\n' "$index" "$queue" >&2
+      fi
+      ;;
+  esac
   if [ "$db" != unknown ] && [ "$baseline_db" != unknown ] && [ "$db" -gt $((baseline_db + 20)) ]; then
     failures=$((failures + 1))
     printf 'soak: cycle %s PostgreSQL connections %s exceed baseline %s + 20\n' "$index" "$db" "$baseline_db" >&2
@@ -244,15 +269,19 @@ for index in $(seq 1 "$total_cycles"); do
   last_mem=$mem
   jq -n \
     --arg v "quantrule.soak-cycle/v1" \
-    --arg cycle "$index" --arg workers "$worker" \
+    --arg cycle "$index" --arg worker_count "$worker" \
     --arg start "$cycle_start" --arg end "$cycle_end" \
     --arg log "$log" --argjson status "$status" \
-    --argjson queue "$queue" --argjson db "$db" \
-    --argjson disk_kb "$disk" --argjson mem_kb "$mem" \
+    --arg queue "$queue" --arg workers "$workers" --arg ready_state "$ready_state" \
+    --arg db "$db" --argjson disk_kb "$disk" --argjson mem_kb "$mem" \
     --arg expected "$expected" \
-    '{v:$v, cycle:($cycle|tonumber), workers:($workers|tonumber), start:$start, end:$end,
-      verify_status:$status, expected:$expected, queue_depth:$queue,
-      db_connections:$db, disk_avail_kb:$disk_kb, mem_avail_kb:$mem_kb, log:$log}' \
+    '{v:$v, cycle:($cycle|tonumber), workers:($worker_count|tonumber), start:$start, end:$end,
+      verify_status:$status, expected:$expected,
+      queue_depth:(if ($queue|test("^[0-9]+$")) then ($queue|tonumber) else null end),
+      ready_workers:(if ($workers|test("^[0-9]+$")) then ($workers|tonumber) else null end),
+      ready_state:$ready_state,
+      db_connections:($db|if type == "number" then . elif test("^[0-9]+$") then tonumber else null end),
+      disk_avail_kb:$disk_kb, mem_avail_kb:$mem_kb, log:$log}' \
     >>"$ndjson"
   if [ "$failures" -ne 0 ]; then
     break

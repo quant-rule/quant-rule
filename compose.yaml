@@ -51,6 +51,7 @@ x-server: &server
     # The gateway probes the seventh service only when this URL is set. The v2
     # multi-host profile leaves it absent and still starts.
     QR_STRATEGY_URL: http://strategy:8080
+    QR_BACKTEST_HEALTH_URL: http://backtest:9090
     QR_OBJECT_STORE_URL: https://minio:9000
     QR_OBJECT_BUCKET: quantrule
     # Every declared queue name carries this generation. A changed queue
@@ -147,6 +148,8 @@ services:
       simulation:
         condition: service_healthy
       strategy:
+        condition: service_healthy
+      backtest:
         condition: service_healthy
       postgres:
         condition: service_healthy

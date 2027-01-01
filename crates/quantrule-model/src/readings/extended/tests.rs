@@ -985,4 +985,5 @@ fn direction_changes_counts_a_zero_delta_as_a_sign_side() {
 
 mod balance_price;
 mod band_atr;
+mod pivot_rejection;
 mod volume_flow;

@@ -1,7 +1,7 @@
 # New OHLCV Construct Contracts and §ADR (D3, D4)
 
 - Date: 2026-12-17 (UTC)
-- Updated: 2026-12-30 for the 2027-01-03 event-boundary contract; 2027-01-01 for the 2027-01-06 current model edition
+- Updated: 2027-01-01 for the 2027-01-07 current model edition; 2026-12-30 for the 2027-01-03 event-boundary contract; 2027-01-01 for the 2027-01-06 edition
 - Status: Current construct contract (D3/D4 decisions recorded and implemented)
 - Claim type: model contract
 - Related: [`claim-contract.md`](claim-contract.md), [`canonical-ohlcv.md`](../../config/2026-12-17/canonical-ohlcv.md)
@@ -22,12 +22,12 @@ market impact, order-book liquidity, or a fitted coefficient.
 - Existing `vwap` is a rolling 24-bar typical-price `(H+L+C)/3` volume-weighted
   average; its MAD bands use mean absolute deviation. No trade-level VWAP is
   claimed.
-- Current `volume_profile` (`model:price-core@2027-01-06`) uses a rolling 96-bar
+- Current `volume_profile` (`model:price-core@2027-01-07`) uses a rolling 96-bar
   window and 24 equal-width price bins over `[low_min, high_max]`; a candle's
   volume is spread uniformly across every bin its high-low range overlaps, and
   a zero-range candle puts its complete volume in its typical-price bin. The
   exact current allocation, scopes, node, naked-POC, and event rules are in
-  [`docs/model/2027-01-06/volume-profile-fibonacci.md`](../../model/2027-01-06/volume-profile-fibonacci.md).
+  [`docs/model/2027-01-07/volume-profile-fibonacci.md`](../../model/2027-01-07/volume-profile-fibonacci.md).
   The earlier typical-price-only allocation (a candle's entire volume assigned
   to the bin containing its typical price, with no spreading) is retained for
   historical editions and for the diagnostic `balance_price` reading; it is not
@@ -63,6 +63,12 @@ market impact, order-book liquidity, or a fitted coefficient.
   warm-up nulls; earlier bars are null. The seed and propagation are causal and
   deterministic, and a later null ends that series instead of inventing values
   across a missing region.
+- `chaikin_oscillator` is `EMA(AD, 3) - EMA(AD, 10)` using the shared
+  accumulation/distribution line. `AD` seeds at `0` on the first bar only when
+  that bar has a usable money-flow observation, accumulates close-location
+  volume flow thereafter, and becomes `null` at and after the first zero-range
+  (`high == low`) or missing-volume bar; the EMA seed and propagation never use
+  a carried value across that null.
 - The scoped `session` artifact publishes the registered
   `signal.opening_range_extension` event alongside the opening-range breakout
   and fade events; other spec-only session diagnostics remain outside the
@@ -105,9 +111,13 @@ market impact, order-book liquidity, or a fitted coefficient.
   for POC). They enter the model indicator closure and dependency fingerprint.
   Scoped domain artifacts publish only their owned event codes and never emit
   legacy absorption events 50–52.
-- `confirmed_pivot_rejection`: wick beyond a confirmed pivot extreme followed
-  by a close back inside within ATR. "Liquidity sweep" is a labelled hypothesis;
-  no claim asserts stop orders or liquidity consumption.
+- `confirmed_pivot_rejection`: evaluate the latest confirmed major pivot high
+  and the latest confirmed major pivot low independently. A high wick above the
+  high pivot that closes back below it within ATR is `-1` (event 171); a low
+  wick below the low pivot that closes back above it within ATR is `+1` (event
+  172). When both predicates hold on one bar, the bearish high rejection takes
+  precedence and only event 171 is published. "Liquidity sweep" is a labelled
+  hypothesis; no claim asserts stop orders or liquidity consumption.
 - `historical_extreme_range_ratio`: current range divided by its historical
   extreme range over the trailing window; a historical description, never a
   forward tail forecast. Risk claims target forward adverse movement separately.

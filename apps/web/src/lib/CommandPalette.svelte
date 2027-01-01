@@ -10,6 +10,7 @@
   import { SECTIONS, type Section } from "./capabilities";
   import { METRIC_DOCS, PANEL_GUIDES, type MetricDoc, type PanelGuide } from "./docs";
   import { COMMANDS, type CommandSpec } from "./generated/contract";
+  import { focusControl, navigateToBinding } from "./commandNavigation";
   import type { RecentRecord } from "./router.svelte";
   import { navigate, recentRecords } from "./router.svelte";
   import { SCREEN_BINDINGS } from "./screens";
@@ -160,30 +161,6 @@
     document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
   });
 
-  function focusControl(testId: string): void {
-    const selector = `[data-testid="${testId}"]`;
-    let remaining = 60;
-    const attempt = (): void => {
-      const target = document.querySelector<HTMLElement>(selector);
-      if (target !== null && target.getClientRects().length > 0) {
-        // A panel's stable test id often sits on its table or region wrapper.
-        // A negative tab index makes that exact control programmatically
-        // focusable without inserting it into the page's tab order.
-        if (!target.hasAttribute("tabindex")) {
-          target.setAttribute("tabindex", "-1");
-        }
-        target.focus({ preventScroll: true });
-        target.scrollIntoView({ block: "center", inline: "nearest" });
-        return;
-      }
-      remaining -= 1;
-      if (remaining > 0) {
-        window.setTimeout(attempt, 50);
-      }
-    };
-    window.setTimeout(attempt, 0);
-  }
-
   function choose(index: number): void {
     const item = items[index];
     if (item === undefined) {
@@ -191,8 +168,7 @@
     }
     choosing = true;
     if (item.kind === "command") {
-      const binding = SCREEN_BINDINGS[item.command.id];
-      navigate(binding.section);
+      const binding = navigateToBinding(item.command.id);
       onClose();
       focusControl(binding.testId);
     } else if (item.kind === "panel") {

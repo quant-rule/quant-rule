@@ -39,8 +39,8 @@ fn new_run(sim_id: &str) -> NewSimulation {
         seed: 0,
         criteria: "min_events=30".to_owned(),
         data_version: "fixture".to_owned(),
-        model_version: "model:price-core@2027-01-06".to_owned(),
-        registry_version: "2027-01-06.1".to_owned(),
+        model_version: "model:price-core@2027-01-07".to_owned(),
+        registry_version: "2027-01-07.1".to_owned(),
         partition: "strategy_dev".to_owned(),
         window_spec: WindowSpec {
             event_codes: vec![149],
@@ -99,8 +99,8 @@ fn check_record(sim_id: &str, claim: &str) -> CheckRecord {
         from_text: "2018-01-01".to_owned(),
         to_text: "2022-12-31".to_owned(),
         data_version: "fixture".to_owned(),
-        model: "model:price-core@2027-01-06".to_owned(),
-        registry_version: "2027-01-06.1".to_owned(),
+        model: "model:price-core@2027-01-07".to_owned(),
+        registry_version: "2027-01-07.1".to_owned(),
         thresholds: quantrule_simulation::check::Thresholds {
             min_events: 30,
             min_positive_half_years: 3,
@@ -485,13 +485,13 @@ async fn the_postgres_row_keeps_the_identity() {
         .expect("the run read")
         .expect("the run");
     assert_eq!(stored.data_version, "fixture");
-    assert_eq!(stored.model_version, "model:price-core@2027-01-06");
-    assert_eq!(stored.registry_version, "2027-01-06.1");
+    assert_eq!(stored.model_version, "model:price-core@2027-01-07");
+    assert_eq!(stored.registry_version, "2027-01-07.1");
     assert_eq!(stored.partition, "strategy_dev");
     let detail = stored.detail();
     assert_eq!(detail.data_version, "fixture");
-    assert_eq!(detail.model_version, "model:price-core@2027-01-06");
-    assert_eq!(detail.registry_version, "2027-01-06.1");
+    assert_eq!(detail.model_version, "model:price-core@2027-01-07");
+    assert_eq!(detail.registry_version, "2027-01-07.1");
     assert_eq!(detail.partition, "strategy_dev");
 }
 

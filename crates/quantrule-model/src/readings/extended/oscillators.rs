@@ -3,6 +3,7 @@
 //! missing or zero denominator.
 
 use super::Candle;
+use super::flow::accumulation_distribution;
 use super::shared::volume;
 
 /// Recursive EMA with an SMA seed, matching the model's EMA convention.
@@ -148,32 +149,16 @@ pub(super) fn force_index(candles: &[Candle], period: usize) -> Vec<Option<f64>>
 }
 
 /// Chaikin oscillator: EMA(AD, 3) - EMA(AD, 10).
+///
+/// AD comes from the shared accumulation/distribution helper, so a zero-range
+/// or missing-volume bar makes AD—and therefore the oscillator—unavailable at
+/// and after that bar. The EMA helper never seeds from or bridges that gap.
 pub(super) fn chaikin_oscillator(candles: &[Candle]) -> Vec<Option<f64>> {
-    let len = candles.len();
-    let mut ad = vec![None; len];
-    let mut running = 0.0;
-    let mut complete = true;
-    for bar in 0..len {
-        let candle = candles[bar];
-        let Some(volume) = volume(&candle) else {
-            complete = false;
-            continue;
-        };
-        let span = candle.high() - candle.low();
-        if !complete {
-            continue;
-        }
-        if span > 0.0 {
-            let multiplier =
-                ((candle.close() - candle.low()) - (candle.high() - candle.close())) / span;
-            running += multiplier * volume;
-        }
-        ad[bar] = Some(running);
-    }
+    let ad = accumulation_distribution(candles);
     let fast = ema_series(&ad, 3);
     let slow = ema_series(&ad, 10);
-    let mut out = vec![None; len];
-    for bar in 0..len {
+    let mut out = vec![None; candles.len()];
+    for bar in 0..candles.len() {
         if let (Some(fast), Some(slow)) = (fast[bar], slow[bar]) {
             out[bar] = Some(fast - slow);
         }
@@ -215,7 +200,7 @@ pub(super) fn log10_fixed(value: f64) -> Option<f64> {
 
 #[cfg(test)]
 mod tests {
-    use super::{ema_series, force_index, stochastic, tsi};
+    use super::{chaikin_oscillator, ema_series, force_index, stochastic, tsi};
     use quantrule_data::Candle;
 
     fn wave(count: usize) -> Vec<Candle> {
@@ -268,6 +253,59 @@ mod tests {
             force[14..].iter().all(Option::is_some),
             "force index stayed null"
         );
+    }
+
+    fn ranged(index: u64, volume: Option<f64>) -> Candle {
+        let base = 100.0 + index as f64 * 0.1;
+        Candle::new(
+            index,
+            index as i64 * 60,
+            base,
+            base + 1.0,
+            base - 1.0,
+            base,
+            volume,
+        )
+        .expect("ranged candle")
+    }
+
+    fn flat(index: u64, volume: Option<f64>) -> Candle {
+        let base = 100.0 + index as f64 * 0.1;
+        Candle::new(index, index as i64 * 60, base, base, base, base, volume).expect("flat candle")
+    }
+
+    #[test]
+    fn chaikin_oscillator_is_null_at_and_after_a_zero_range_bar() {
+        let mut candles: Vec<Candle> = (0..12).map(|i| ranged(i, Some(10.0))).collect();
+        candles.push(flat(12, Some(10.0)));
+        candles.extend((13..20).map(|i| ranged(i, Some(10.0))));
+        let values = chaikin_oscillator(&candles);
+        assert!(values[11].is_some(), "the pre-gap value must be available");
+        assert!(
+            values[12..].iter().all(Option::is_none),
+            "a zero-range bar must not carry or reseed AD: {values:?}"
+        );
+        assert!(values.iter().flatten().all(|value| value.is_finite()));
+    }
+
+    #[test]
+    fn chaikin_oscillator_is_never_seeded_from_a_zero_range_first_bar() {
+        let mut candles = vec![flat(0, Some(10.0))];
+        candles.extend((1..20).map(|i| ranged(i, Some(10.0))));
+        assert!(
+            chaikin_oscillator(&candles).iter().all(Option::is_none),
+            "a zero-range first bar leaves the cumulative line unavailable"
+        );
+    }
+
+    #[test]
+    fn chaikin_oscillator_uses_shared_missing_volume_null_semantics() {
+        let mut candles: Vec<Candle> = (0..12).map(|i| ranged(i, Some(10.0))).collect();
+        candles.push(ranged(12, None));
+        candles.extend((13..20).map(|i| ranged(i, Some(10.0))));
+        let values = chaikin_oscillator(&candles);
+        assert!(values[11].is_some());
+        assert!(values[12..].iter().all(Option::is_none));
     }
 
     #[test]

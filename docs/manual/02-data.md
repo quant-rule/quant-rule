@@ -28,8 +28,8 @@ and the next identical upload reuses it.
 
 | # | Shell | Browser | Expect |
 |---:|---|---|---|
-| 1 | `quantrule dataset upload candles.csv --name btc-1m` | **Workbench → Data** → CSV file → Upload | The record and its `data_version` |
-| 2 | `quantrule dataset upload candles.csv --tolerant` | **Workbench → Data** → Skip bad rows → Upload | A quality report with accepted and skipped rows |
+| 1 | `quantrule dataset upload candles.csv --name btc-1m` | **Diagnostics → Data** → CSV file → Upload | The record and its `data_version` |
+| 2 | `quantrule dataset upload candles.csv --tolerant` | **Diagnostics → Data** → Skip bad rows → Upload | A quality report with accepted and skipped rows |
 | 3 | `quantrule dataset list` | **Datasets** → table | One row per dataset, newest records reachable |
 | 4 | `quantrule dataset show <data_version>` | **Datasets** → Details | Object key, SHA-256, coverage, bytes, quality, created time |
 | 5 | `quantrule inspect candles <data_version>` | **Inspect** → Candles | Candle count, first and last bar, bytes |

@@ -91,6 +91,59 @@ pub(super) fn audit_indicator_formula(ident: &str) -> Option<&'static [&'static 
         "measured_move_targets" => Some(&[
             "events::extended::tests::audit::measured_move_target_identity_is_the_numeric_target_price",
         ]),
+        "chaikin_oscillator" => Some(&[
+            "readings::extended::oscillators::tests::chaikin_oscillator_is_null_at_and_after_a_zero_range_bar",
+            "readings::extended::oscillators::tests::chaikin_oscillator_is_never_seeded_from_a_zero_range_first_bar",
+            "readings::extended::oscillators::tests::chaikin_oscillator_uses_shared_missing_volume_null_semantics",
+            "per_row_extended_indicators::chaikin_oscillator_zero_range_bars_publish_null",
+        ]),
+        "confirmed_pivot_rejection" => Some(&[
+            "readings::extended::tests::pivot_rejection::confirmed_pivot_rejection_evaluates_the_latest_high_after_a_later_low",
+            "readings::extended::tests::pivot_rejection::confirmed_pivot_rejection_evaluates_the_latest_low_after_a_later_high",
+            "readings::extended::tests::pivot_rejection::confirmed_pivot_rejection_high_wins_same_bar_tie",
+            "readings::extended::tests::pivot_rejection::confirmed_pivot_rejection_is_causal_and_deterministic",
+        ]),
+        _ => None,
+    }
+}
+
+/// Additional edge evidence for the 2027-01-07 model corrections.
+pub(super) fn audit_indicator_edge(ident: &str) -> Option<&'static [&'static str]> {
+    match ident {
+        "chaikin_oscillator" => Some(&[
+            "readings::extended::oscillators::tests::chaikin_oscillator_is_null_at_and_after_a_zero_range_bar",
+            "readings::extended::oscillators::tests::chaikin_oscillator_is_never_seeded_from_a_zero_range_first_bar",
+            "readings::extended::oscillators::tests::chaikin_oscillator_uses_shared_missing_volume_null_semantics",
+            "per_row_extended_indicators::chaikin_oscillator_zero_range_bars_publish_null",
+        ]),
+        _ => None,
+    }
+}
+
+/// Event formula evidence for the 2027-01-07 rejection corrections, falling
+/// back to the earlier profile/Fibonacci event evidence map.
+pub(super) fn audit_or_profile_event_formula(ident: &str) -> Option<&'static [&'static str]> {
+    match ident {
+        "signal.confirmed_pivot_rejection_high" => Some(&[
+            "events::extended::tests::audit::confirmed_pivot_rejection_high_emits_after_a_later_low",
+            "events::extended::tests::audit::confirmed_pivot_rejection_high_wins_the_same_bar_tie",
+            "events::extended::tests::audit::confirmed_pivot_rejection_events_are_causal_and_deterministic",
+        ]),
+        "signal.confirmed_pivot_rejection_low" => Some(&[
+            "events::extended::tests::audit::confirmed_pivot_rejection_low_emits_after_a_later_high",
+            "events::extended::tests::audit::confirmed_pivot_rejection_high_wins_the_same_bar_tie",
+            "events::extended::tests::audit::confirmed_pivot_rejection_events_are_causal_and_deterministic",
+        ]),
+        _ => profile_fibonacci_event_formula(ident),
+    }
+}
+
+/// Precedence evidence for the 2027-01-07 high-rejection tie rule.
+pub(super) fn audit_event_precedence(ident: &str) -> Option<&'static str> {
+    match ident {
+        "signal.confirmed_pivot_rejection_high" => Some(
+            "events::extended::tests::audit::confirmed_pivot_rejection_high_wins_the_same_bar_tie",
+        ),
         _ => None,
     }
 }

@@ -30,7 +30,20 @@ pub(crate) fn route(
             Response::json(201, &created)
         }
         ("GET", ["catalog", "datasets"]) => {
-            Response::json(200, &json!([dataset_summary("candles.csv")]))
+            let mut rows = Vec::with_capacity(state.dataset_count);
+            for index in 0..state.dataset_count {
+                let name = if index == 0 {
+                    "candles.csv".to_owned()
+                } else {
+                    format!("candles-{index}.csv")
+                };
+                let mut row = dataset_summary(&name);
+                if index > 0 {
+                    row["data_version"] = json!(format!("sha256:{index:064x}"));
+                }
+                rows.push(row);
+            }
+            Response::json(200, &Value::Array(rows))
         }
         ("POST", ["catalog", "datasets"]) | ("POST", ["catalog", "datasets", "tolerant"]) => {
             let name = request

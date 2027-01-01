@@ -156,6 +156,8 @@ struct FixtureState {
     annotations: Vec<Value>,
     /// Whether `/ready` answers 503 with a down dependency.
     readiness_down: bool,
+    /// The number of rows returned by `GET /catalog/datasets`.
+    dataset_count: usize,
 }
 
 /// The response a handler builds.
@@ -333,6 +335,7 @@ impl Fixture {
             watch_states: Vec::new(),
             annotations: Vec::new(),
             readiness_down: false,
+            dataset_count: 1,
         }));
         let stop = Arc::new(AtomicBool::new(false));
         let handle = {
@@ -509,6 +512,11 @@ impl Fixture {
     /// Make `/ready` answer `503` with a down `data` dependency.
     pub fn set_readiness_down(&self, down: bool) {
         self.state.lock().expect("the fixture lock").readiness_down = down;
+    }
+
+    /// Set the number of dataset summaries returned by the fixture catalog.
+    pub fn set_dataset_count(&self, count: usize) {
+        self.state.lock().expect("the fixture lock").dataset_count = count;
     }
 
     /// Answer the next `times` matching requests with `status` instead of the route.

@@ -615,11 +615,15 @@ async fn report_pdf(Path(id): Path<String>) -> Response {
     Response::builder()
         .status(StatusCode::OK)
         .header(header::CONTENT_TYPE, "application/pdf")
+        .header(header::CONTENT_LENGTH, PDF_BODY.len().to_string())
         .header(
             header::CONTENT_DISPOSITION,
             "attachment; filename=\"run-report.pdf\"",
         )
-        .header("x-quantrule-document-schema", "quantrule.run-report-pdf/v1")
+        .header(
+            "x-quantrule-document-schema",
+            quantrule_api::RUN_REPORT_DOCUMENT_SCHEMA,
+        )
         .header("x-quantrule-renderer-version", "0.1.0")
         .header("x-quantrule-document-sha256", digest)
         .body(Body::from(PDF_BODY.to_vec()))
@@ -651,7 +655,7 @@ async fn a_pdf_document_keeps_its_identity_headers_through_the_proxy() {
             .headers()
             .get("x-quantrule-document-schema")
             .and_then(|value| value.to_str().ok()),
-        Some("quantrule.run-report-pdf/v1")
+        Some(quantrule_api::RUN_REPORT_DOCUMENT_SCHEMA)
     );
     assert_eq!(
         response
@@ -659,6 +663,13 @@ async fn a_pdf_document_keeps_its_identity_headers_through_the_proxy() {
             .get("x-quantrule-renderer-version")
             .and_then(|value| value.to_str().ok()),
         Some("0.1.0")
+    );
+    assert_eq!(
+        response
+            .headers()
+            .get(header::CONTENT_LENGTH)
+            .and_then(|value| value.to_str().ok()),
+        Some(PDF_BODY.len().to_string().as_str())
     );
     let digest = format!(
         "sha256:{}",

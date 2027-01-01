@@ -155,6 +155,37 @@ test("lands on the overview and opens the work it names", async ({ page }) => {
   await expect.poll(() => new URL(page.url()).hash).toBe(`#/datasets/${encodeURIComponent(DATA)}`);
 });
 
+test("opens the accepted baseline row at its detail", async ({ page }) => {
+  const baseline = FULL.baselines[0]!;
+  await installFixture(page, {
+    routes: async (path, route) => {
+      if (path === "/overview" && route.request().method() === "GET") {
+        await route.fulfill({ json: FULL });
+        return true;
+      }
+      if (path === "/research/runs" || path === "/research/invalidations") {
+        await route.fulfill({ json: [] });
+        return true;
+      }
+      if (path === "/research/baselines") {
+        await route.fulfill({ json: [baseline] });
+        return true;
+      }
+      if (path === "/research/baselines/model") {
+        await route.fulfill({ json: baseline });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto("/");
+  await expect(page.getByTestId("overview-baselines")).toContainText(BASELINE);
+  await page.getByTestId("overview-baselines").getByRole("button", { name: "Open" }).click();
+  await expect.poll(() => new URL(page.url()).hash).toContain("baseline=");
+  await expect(page.getByTestId("baseline-detail")).toContainText(BASELINE);
+  await expect(page.getByTestId("baseline-detail")).toContainText("1m, 4 ATR over 20 bars");
+});
+
 test("shows an empty overview without inventing work", async ({ page }) => {
   await installFixture(page, {
     routes: async (path, route) => {

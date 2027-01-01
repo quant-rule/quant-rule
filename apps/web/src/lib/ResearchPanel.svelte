@@ -44,6 +44,7 @@
     research,
     reset,
     select,
+    showBaseline,
   } from "./research.svelte";
   import type { FormValues } from "./optionForm";
   import { requireCommand } from "./screens";
@@ -108,6 +109,7 @@
   let eraseInput = $state<HTMLInputElement | null>(null);
   let seenRevision = $state(scopeRevision());
   let seenActive = $state(profiles().active);
+  let requestedBaselineKey = $state<string | null>(null);
   let validationGeneration = 0;
 
   const criteria = $derived(criteriaFrom(criteriaMode, criteriaRows, criteriaJson));
@@ -151,6 +153,28 @@
     // issue a second detail GET for the same id. The profile scope also resets
     // and reloads this store, so cleanup drops the panel's generation.
     return () => reset();
+  });
+
+  // An Overview baseline row links here with `?baseline=<id>`. Once the
+  // accepted-baseline registry has loaded, read that tier's detail instead of
+  // dropping the requested record id.
+  $effect(() => {
+    const baselineId = route().query.get("baseline");
+    if (baselineId === null || baselineId === "") {
+      return;
+    }
+    const match = view.baselines.find(
+      (baseline) => baseline.baseline_id === baselineId,
+    );
+    if (match === undefined) {
+      return;
+    }
+    const key = `${profiles().active}:${scopeRevision()}:${baselineId}`;
+    if (requestedBaselineKey === key) {
+      return;
+    }
+    requestedBaselineKey = key;
+    void showBaseline(match.tier);
   });
 
   function stepOf(value: string | null): Step {

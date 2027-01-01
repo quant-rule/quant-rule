@@ -9,6 +9,7 @@
     type CommandSpec,
     type OptionSpec,
   } from "./generated/contract";
+  import { focusControl, navigateToBinding } from "./commandNavigation";
   import { navigate, route } from "./router.svelte";
   import { SCREEN_BINDINGS } from "./screens";
 
@@ -24,14 +25,23 @@
 
   const GLOSSARY: readonly GlossaryEntry[] = HELP_TOPICS.glossary.entries;
 
-  const INTENTIONS: readonly { label: string; detail: string; section: "datasets" | "configs" | "workbench" | "runs" | "research"; command: string }[] = [
-    { label: "Check data readiness", detail: "Datasets, timeframes, coverage and gaps", section: "datasets", command: "inspect coverage" },
-    { label: "Prepare a backtest", detail: "Config bundle, validation and submission", section: "configs", command: "run submit" },
-    { label: "Diagnose one stage", detail: "Data → Model → Strategy → Portfolio", section: "workbench", command: "stage list" },
-    { label: "Compare two results", detail: "Published deltas, risk and assumptions", section: "runs", command: "run compare" },
-    { label: "Inspect a trade or equity", detail: "Closed trades, costs and published equity", section: "runs", command: "run trades" },
-    { label: "Pre-register and decide research", detail: "Preflight, coupled submit and human decision", section: "research", command: "research decide" },
+  const INTENTIONS: readonly { label: string; detail: string; command: string }[] = [
+    { label: "Check data readiness", detail: "Datasets, timeframes, coverage and gaps", command: "inspect coverage" },
+    { label: "Prepare a backtest", detail: "Config bundle, validation and submission", command: "run submit" },
+    { label: "Diagnose one stage", detail: "Data → Model → Strategy → Portfolio", command: "stage list" },
+    { label: "Compare two results", detail: "Published deltas, risk and assumptions", command: "run compare" },
+    { label: "Inspect a trade or equity", detail: "Closed trades, costs and published equity", command: "run trades" },
+    { label: "Pre-register and decide research", detail: "Preflight, coupled submit and human decision", command: "research decide" },
   ];
+
+  function openIntention(commandName: string): void {
+    const command = COMMANDS.find((item) => item.name === commandName);
+    if (command === undefined) {
+      return;
+    }
+    const binding = navigateToBinding(command.id);
+    focusControl(binding.testId);
+  }
 
   function screenLabel(section: string): string {
     return SECTIONS.find((item) => item.id === section)?.label ?? section;
@@ -213,7 +223,7 @@
     </div>
     <div class="intention-grid">
       {#each INTENTIONS as item (item.label)}
-        <button type="button" class="intention" onclick={() => navigate(item.section)}>
+        <button type="button" class="intention" onclick={() => openIntention(item.command)}>
           <strong>{item.label}</strong>
           <span class="muted small">{item.detail}</span>
           <span class="mono xs">quantrule {item.command}</span>

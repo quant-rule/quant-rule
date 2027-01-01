@@ -55,7 +55,11 @@ descriptor=${DESCRIPTOR:-deploy/v3/deploy.example.json}
 preview=0
 confirm=0
 restore=0
-source_bucket=${QR_OBJECT_ARCHIVE_SOURCE_BUCKET:-quantrule}
+source_bucket=${QR_OBJECT_ARCHIVE_SOURCE_BUCKET:-}
+source_bucket_explicit=0
+if [ -n "$source_bucket" ]; then
+  source_bucket_explicit=1
+fi
 target_bucket=${QR_OBJECT_ARCHIVE_TARGET_BUCKET:-}
 source_alias=${QR_OBJECT_ARCHIVE_SOURCE_ALIAS:-qr-source}
 target_alias=${QR_OBJECT_ARCHIVE_TARGET_ALIAS:-qr-target}
@@ -113,6 +117,7 @@ while [ "$#" -gt 0 ]; do
     --source-bucket)
       [ "$#" -ge 2 ] || usage_error "--source-bucket needs a value"
       source_bucket=$2
+      source_bucket_explicit=1
       shift 2
       ;;
     --target-bucket)
@@ -145,10 +150,19 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
+mode=archive
+[ "$restore" -eq 1 ] && mode=restore
+
+if [ "$restore" -eq 0 ] && [ "$source_bucket_explicit" -eq 0 ]; then
+  source_bucket=quantrule
+fi
+
 # The source and target are always distinct buckets. A same-bucket mirror is a
 # recursive copy or a no-op, never an archive; refuse it before a host is read.
-[ -n "$source_bucket" ] || usage_error "--source-bucket must not be empty"
-if [ -n "$target_bucket" ] && [ "$source_bucket" = "$target_bucket" ]; then
+if [ "$restore" -eq 0 ] || [ "$source_bucket_explicit" -eq 1 ]; then
+  [ -n "$source_bucket" ] || usage_error "--source-bucket must not be empty"
+fi
+if [ -n "$source_bucket" ] && [ -n "$target_bucket" ] && [ "$source_bucket" = "$target_bucket" ]; then
   usage_error "the source and target buckets must differ; '$source_bucket' is not an archive target"
 fi
 for name in source_alias target_alias; do
@@ -160,16 +174,34 @@ done
 [ "$source_alias" != "$target_alias" ] \
   || usage_error "the source and target aliases must differ"
 
-mode=archive
-[ "$restore" -eq 1 ] && mode=restore
+# Read only the archive target name from the descriptor for a restore preview;
+# the preview stays jq/mc/secret-free.
+preview_archive_bucket() {
+  [ -r "$descriptor" ] || return 0
+  tr -d '\n' < "$descriptor" \
+    | sed -n 's/.*"object_archive"[^}]*"target"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' \
+    | head -n 1
+}
 
 if [ "$preview" -eq 1 ]; then
+  if [ "$restore" -eq 1 ]; then
+    if [ "$source_bucket_explicit" -eq 1 ]; then
+      source_preview=$source_bucket
+    else
+      archive_preview=$(preview_archive_bucket)
+      source_preview=${archive_preview:-<descriptor backup.object_archive.target>}
+    fi
+    target_preview=${target_bucket:-<fresh scratch target bucket required>}
+  else
+    source_preview=$source_bucket
+    target_preview=${target_bucket:-<descriptor backup.object_archive.target>}
+  fi
   cat <<PREVIEW
 object-archive: preview (no Docker, jq, mc, SSH, or secret file is read)
 object-archive: mode: $mode
 object-archive: descriptor: $descriptor
-object-archive: source: bucket $source_bucket as $source_alias, read-only identity
-object-archive: target: ${target_bucket:-<descriptor backup.object_archive.target>} as $target_alias, redacted in evidence
+object-archive: source: bucket $source_preview as $source_alias, read-only identity
+object-archive: target: $target_preview as $target_alias, redacted in evidence
 object-archive: 1 check: object_replication is false; the target bucket differs from the source
 object-archive: 2 version: the source bucket keeps versioning enabled; the archive does not claim version history
 object-archive: 3 mirror: mc mirror --overwrite --summary (one way; no --remove, no --watch, no mc replicate)
@@ -200,12 +232,24 @@ fi
 replication=$(jq -r '.backup.object_replication // false' "$descriptor")
 [ "$replication" = "false" ] \
   || die "backup.object_replication must be false; this tool is an archive, not replication"
-if [ -z "$target_bucket" ]; then
-  target_bucket=$(jq -r '.backup.object_archive.target // empty' "$descriptor")
+if [ "$restore" -eq 0 ]; then
+  if [ -z "$target_bucket" ]; then
+    target_bucket=$(jq -r '.backup.object_archive.target // empty' "$descriptor")
+  fi
+  [ -n "$target_bucket" ] || die "no target bucket; pass --target-bucket or enable backup.object_archive"
+else
+  # Restore reads the archive target and writes into a fresh scratch bucket.
+  # The archive target is never the default destination.
+  if [ "$source_bucket_explicit" -eq 0 ]; then
+    source_bucket=$(jq -r '.backup.object_archive.target // empty' "$descriptor")
+    [ -n "$source_bucket" ] \
+      || die "no archive source bucket declared; pass --source-bucket or set backup.object_archive.target"
+  fi
+  [ -n "$target_bucket" ] \
+    || die "restore requires a fresh target bucket; pass --target-bucket or QR_OBJECT_ARCHIVE_TARGET_BUCKET"
 fi
-[ -n "$target_bucket" ] || die "no target bucket; pass --target-bucket or enable backup.object_archive"
 [ "$source_bucket" != "$target_bucket" ] \
-  || die "the source and target buckets are both $source_bucket; refuse a same-bucket archive"
+  || die "the source and target buckets are both $source_bucket; refuse a same-bucket $mode"
 
 if [ -z "$source_url" ]; then
   source_url=$(jq -r '.endpoints.object_store.scheme + "://" + .endpoints.object_store.host + ":" + (.endpoints.object_store.port | tostring)' "$descriptor")

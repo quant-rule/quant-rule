@@ -937,4 +937,35 @@ mod tests {
         );
         assert!(text.contains("OK succeeded"));
     }
+
+    #[test]
+    fn metric_formatting_matches_the_cross_client_fixture() {
+        let fixture: Vec<serde_json::Value> = serde_json::from_str(include_str!(
+            "../../../../tests/fixtures/client-parity/metric-format.json"
+        ))
+        .expect("the metric formatting fixture");
+        for row in fixture {
+            let metric = quantrule_api::AnalysisMetric {
+                id: row["id"].as_str().expect("id").to_owned(),
+                section: "trades".to_owned(),
+                value: row["value"].as_f64(),
+                unit: row["unit"].as_str().expect("unit").to_owned(),
+                direction: "higher".to_owned(),
+                source: "derived".to_owned(),
+                status: if row["value"].is_null() {
+                    "unavailable".to_owned()
+                } else {
+                    "available".to_owned()
+                },
+                reason: None,
+                observations: None,
+            };
+            assert_eq!(
+                super::metric_text(&metric),
+                row["expected"].as_str().expect("expected"),
+                "{}",
+                metric.id
+            );
+        }
+    }
 }

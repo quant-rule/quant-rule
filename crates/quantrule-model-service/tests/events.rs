@@ -73,6 +73,54 @@ async fn a_dataset_and_timeframe_publish_their_event_batch() {
     );
 }
 
+fn long_csv(minutes: usize) -> Vec<u8> {
+    let mut text = String::new();
+    for offset in 0..minutes {
+        let day = offset / 1440;
+        let minute_of_day = offset % 1440;
+        let hour = minute_of_day / 60;
+        let minute = minute_of_day % 60;
+        let (month, day_of_month) = if day < 31 {
+            (1, day + 1)
+        } else if day < 60 {
+            (2, day - 31 + 1)
+        } else {
+            (3, day - 60 + 1)
+        };
+        let open = 100.0 + offset as f64 * 0.001;
+        text.push_str(&format!(
+            "2024-{month:02}-{day_of_month:02} {hour:02}:{minute:02}:00+00:00,{open},{},{},{},10\n",
+            open + 0.5,
+            open - 0.5,
+            open + 0.25
+        ));
+    }
+    common::canonical(&text)
+}
+
+#[tokio::test]
+async fn a_dataset_above_the_legacy_100k_cap_returns_an_event_batch() {
+    let candles = 100_001;
+    let bytes = long_csv(candles);
+    let seed = seed_from(&bytes, candles as u64).await;
+    let query = format!("data_version={}&timeframe=1h", seed.data_version);
+    let response = events(state(&seed), &query, Some("default")).await;
+    assert_eq!(
+        response.status(),
+        StatusCode::OK,
+        "a valid 600,000-candle-bound dataset must be inspectable"
+    );
+    let body = axum::body::to_bytes(response.into_body(), 64 * 1024 * 1024)
+        .await
+        .expect("the large event batch body");
+    let batch: EventBatch = serde_json::from_slice(&body).expect("event batch");
+    assert_eq!(batch.timeframe, "1h");
+    assert!(
+        !batch.events.is_empty(),
+        "the oversized fixture publishes events"
+    );
+}
+
 #[tokio::test]
 async fn an_unknown_timeframe_is_rejected() {
     let seed = seed().await;

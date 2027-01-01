@@ -49,28 +49,70 @@ export const METRIC_GROUPS: readonly MetricGroup[] = [
   },
 ];
 
-/** Format one published analysis metric with the shared precision rules. */
+/** Metric ids whose return or currency value carries an explicit sign. */
+const SIGNED_METRIC_IDS = new Set([
+  "total_return",
+  "annualized_return",
+  "cagr",
+  "expectancy",
+  "expectancy_return",
+  "daily_return_mean",
+  "monthly_return_mean",
+  "best_month",
+  "worst_month",
+  "best_year",
+  "worst_year",
+  "benchmark_return",
+  "excess_return",
+  "alpha_annualized",
+  "gross_return",
+  "net_return",
+  "average_win",
+  "average_loss",
+  "largest_win",
+  "largest_loss",
+  "median_trade_return",
+]);
+
+function fixed(value: number, digits: number): string {
+  if (!Number.isFinite(value)) return String(value);
+  return value.toFixed(digits);
+}
+
+function signedFixed(value: number, digits: number): string {
+  if (!Number.isFinite(value)) return String(value);
+  const body = Math.abs(value).toFixed(digits);
+  return value < 0 ? `-${body}` : `+${body}`;
+}
+
+/**
+ * Format one published analysis metric with the cross-client precision
+ * contract: days 1, currency 2, ratio 3, bars 0, bps 2, counts 0, fractions 2%.
+ * Trailing zeros are kept and there is no grouping, so the shell prints the
+ * same string for the same published value.
+ */
 export function formatMetric(item: AnalysisMetric | null | undefined): string {
   if (item === null || item === undefined || item.value === null) {
     return "—";
   }
+  const signed = SIGNED_METRIC_IDS.has(item.id);
   switch (item.unit) {
     case "fraction":
-      return formatPercent(item.value);
+      return `${signed ? signedFixed(item.value * 100, 2) : fixed(item.value * 100, 2)}%`;
     case "currency":
-      return formatDecimal(item.value, 2);
+      return signed ? signedFixed(item.value, 2) : fixed(item.value, 2);
     case "count":
-      return formatInteger(item.value);
+      return fixed(item.value, 0);
     case "days":
-      return `${formatInteger(item.value)}d`;
+      return `${fixed(item.value, 1)}d`;
     case "bars":
-      return `${formatInteger(item.value)} bars`;
+      return `${fixed(item.value, 0)} bars`;
     case "bps":
-      return `${formatDecimal(item.value, 2)} bps`;
+      return `${fixed(item.value, 2)} bps`;
     case "ratio":
-      return formatDecimal(item.value, 3);
+      return fixed(item.value, 3);
     default:
-      return formatDecimal(item.value, 3);
+      return fixed(item.value, 3);
   }
 }
 

@@ -45,7 +45,8 @@
 #   QR_STATEFUL_RELAX_PERMISSIONS  1 makes copied configs/secrets world-readable for
 #                          the disposable Docker-in-Docker lab only; never set in production
 #   QR_STATEFUL_QUEUE_URL  queue_url file for queue-bootstrap (default: the
-#                          descriptor secrets.files.queue_url path)
+#                          descriptor secrets.files.queue_url path when it is
+#                          locally readable, else $OUT/secrets/queue_url)
 #
 # The overlay step must run on a Swarm manager. A three-VM lab is `Simulated HA`;
 # `Real HA` remains HA-014. A missing lab or precondition is `UNVERIFIED`, never
@@ -601,7 +602,16 @@ wait_ready() {
 queue_bootstrap() {
   url_file=${QR_STATEFUL_QUEUE_URL:-}
   if [ -z "$url_file" ]; then
-    url_file=$(jq -r '.secrets.files.queue_url // empty' "$descriptor")
+    declared=$(jq -r '.secrets.files.queue_url // empty' "$descriptor")
+    if [ -n "$declared" ] && [ -f "$declared" ]; then
+      url_file=$declared
+    elif [ -f "$out/secrets/queue_url" ]; then
+      # The descriptor names the path on the remote host; the render output
+      # holds the local copy created by `qr-deploy render`.
+      url_file="$out/secrets/queue_url"
+    else
+      url_file=$declared
+    fi
   fi
   [ -n "$url_file" ] || die "queue_url is not declared; set QR_STATEFUL_QUEUE_URL"
   [ -f "$url_file" ] || die "cannot read the queue_url file $url_file"

@@ -71,7 +71,9 @@ it is diagnostic only and never evidence.
 | POST | `/stages/runs/{id}/cancel` | — | `202` or `409`; summaries/details carry `cited` and `allowed_actions`, omitting `delete` when cited |
 
 `/health` names its process in `service`; `/ready` aggregates the configured
-upstream reports and returns `503` when one is unreachable or misidentified.
+upstream reports (including the backtest worker's internal listener) and returns
+`503` when one is unreachable or misidentified. Aggregate `queue_depth` and
+`workers` include the backtest run queue and worker count.
 
 The gateway owns `/profiles` and proxies `/catalog/*`, `/datasets/*`,
 `/inspect/*`, `/model/compute`, `/runs/*`, `/stages/*`, `/research/*`,
@@ -94,7 +96,7 @@ validates the config and provenance, computes `run_id`, writes `queued`,
 publishes `run.requested`, and returns `{run_id,status,created}`. `202` means new work; `200` means the identical run already exists, and `created` is `true` for `202` and `false` for `200`. A run is content-addressed and shared: each profile that submits it gets a submission row, and a duplicate submission republishes the message so a retry after a lost publish recovers.
 
 A proxied timeout is `503 service.unavailable`; a repeated submission is safe, because uploads and run submissions are content-addressed and return the existing record.
-Upload, artifact download, model compute, signal create, and signal bytes get 15 minutes; other calls get 30 seconds, on both the `/api/v1` base and the root form.
+Upload, artifact download, model compute (including `/model/elpm/report` and `/inspect/events`), derived analysis/chart/document reads, signal create, and signal bytes get 15 minutes; other calls get 30 seconds, on both the `/api/v1` base and the root form.
 The internal client caps typed JSON at 8 MiB and pack bytes at 64 MiB. A content-addressed signal read is not subject to the pack cap: a signal may exceed 64 MiB, and the data service verifies its stored hash before serving it. Clients retry only GET reads (a transport failure or `408`/`429`/`502`/`503`/`504`).
 A retry is never a mutation and is client-local: it does not change server idempotency or run identity.
 
@@ -104,7 +106,7 @@ A run detail carries `run_id`, `status`, `owner`, `stages`, optional
 `model_artifact_id`, optional `model_selection`, `provenance`, `artifacts`,
 `digest`, and `error`. `elapsed_ms` is control-plane metadata and never appears inside an artifact.
 
-`provenance.model_version` is the model identity from the run configuration (for example `model:price-core@2027-01-06`); `provenance.object_version` is the package version (`CARGO_PKG_VERSION`). The bundle manifest carries the identity; the registry version (`2027-01-06.1`) is in the report and object key. A legacy row omits `config_hash`/`image_digest` with a `*_unavailable` reason.
+`provenance.model_version` is the model identity from the run configuration (for example `model:price-core@2027-01-07`); `provenance.object_version` is the package version (`CARGO_PKG_VERSION`). The bundle manifest carries the identity; the registry version (`2027-01-07.1`) is in the report and object key. A legacy row omits `config_hash`/`image_digest` with a `*_unavailable` reason.
 
 ## 5. Error codes
 

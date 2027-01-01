@@ -108,7 +108,7 @@ pub(super) async fn event_batch(
     let bytes = dataset_bytes(&state, profile, &query.data_version).await?;
     let code = timeframe.code().to_owned();
     let events = tokio::task::spawn_blocking(move || {
-        let set = series(&bytes, quantrule_data::MAX_SERIES)
+        let set = series(&bytes, quantrule_data::EXTENDED_SERIES)
             .map_err(|error| failure(ErrorCode::DatasetInvalid, error.to_string()))?;
         let run = quantrule_app::pipeline::model_run_from_set_with_ladder(
             &set,

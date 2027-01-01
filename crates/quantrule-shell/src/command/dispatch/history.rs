@@ -94,15 +94,29 @@ pub(super) fn history_list(
             };
             let response = client.get(path)?;
             let mut rows: Vec<DatasetSummary> = decode_json!(Vec<DatasetSummary>, response, path);
-            if let Some(limit) = limit {
-                rows.truncate(limit);
-            }
+            let effective_limit = limit.unwrap_or_else(history_default_limit);
+            rows.truncate(effective_limit);
             let view = Value::Array(rows.iter().map(dataset_row).collect());
             output::emit(globals.json, view, stdout, |writer| {
                 output::history(writer, kind.as_str(), &[], &[], &[], &[], &rows)
             })
         }
     }
+}
+
+/// The generated `history list --limit` default, so the shell dataset branch
+/// caps at the same page size as the browser and the server-backed kinds.
+fn history_default_limit() -> usize {
+    crate::command::generated::command("history list")
+        .and_then(|command| {
+            command
+                .options
+                .iter()
+                .find(|option| option.name == "limit")
+                .and_then(|option| option.default)
+        })
+        .and_then(|value| value.parse::<usize>().ok())
+        .unwrap_or(50)
 }
 
 pub(super) fn history_archive(

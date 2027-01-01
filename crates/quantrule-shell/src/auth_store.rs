@@ -21,7 +21,7 @@ const SESSION_FILE: &str = "session.json";
 const PENDING_FILE: &str = "pending-login.json";
 
 /// Create the shell home private when this call creates it.
-fn ensure_home(home: &Path) -> Result<(), RunError> {
+pub(crate) fn ensure_home(home: &Path) -> Result<(), RunError> {
     let created = !home.exists();
     fs::create_dir_all(home).map_err(|error| RunError::file(home.display(), error))?;
     #[cfg(unix)]
@@ -35,7 +35,8 @@ fn ensure_home(home: &Path) -> Result<(), RunError> {
 
 /// Write one fresh private file. On Unix the mode is set before any bytes are
 /// written, so another local user cannot read the token in a creation window.
-fn write_private(path: &Path, body: &[u8]) -> std::io::Result<()> {
+/// `create_new` refuses an existing file or symlink on every platform.
+pub(crate) fn write_private(path: &Path, body: &[u8]) -> std::io::Result<()> {
     #[cfg(unix)]
     {
         use std::os::unix::fs::OpenOptionsExt;
@@ -49,11 +50,16 @@ fn write_private(path: &Path, body: &[u8]) -> std::io::Result<()> {
     }
     #[cfg(not(unix))]
     {
-        fs::write(path, body)
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(path)?;
+        file.write_all(body)?;
+        Ok(())
     }
 }
 
-fn remove_file(path: &Path) -> Result<(), RunError> {
+pub(crate) fn remove_file(path: &Path) -> Result<(), RunError> {
     match fs::remove_file(path) {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
@@ -66,7 +72,7 @@ fn remove_file(path: &Path) -> Result<(), RunError> {
 /// Unix renames over the target atomically. Windows refuses to rename onto an
 /// existing file, so the old file is removed first; recovery from a corrupt
 /// session requires that overwrite to succeed there too.
-fn replace_file(temporary: &Path, target: &Path) -> std::io::Result<()> {
+pub(crate) fn replace_file(temporary: &Path, target: &Path) -> std::io::Result<()> {
     #[cfg(windows)]
     match fs::remove_file(target) {
         Ok(()) => {}

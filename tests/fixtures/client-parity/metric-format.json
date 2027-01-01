@@ -1,0 +1,12 @@
+[
+  { "id": "total_return", "unit": "fraction", "value": 0.124, "expected": "+12.40%" },
+  { "id": "win_rate", "unit": "fraction", "value": 0.548, "expected": "54.80%" },
+  { "id": "profit_factor", "unit": "ratio", "value": 1.5, "expected": "1.500" },
+  { "id": "expectancy", "unit": "currency", "value": 10000, "expected": "+10000.00" },
+  { "id": "net_costs", "unit": "currency", "value": 10000, "expected": "10000.00" },
+  { "id": "average_holding_days", "unit": "days", "value": 1.9, "expected": "1.9d" },
+  { "id": "total_trades", "unit": "count", "value": 142, "expected": "142" },
+  { "id": "average_holding_bars", "unit": "bars", "value": 7.6, "expected": "8 bars" },
+  { "id": "slippage_cost_bps", "unit": "bps", "value": 6, "expected": "6.00 bps" },
+  { "id": "liquidity_regime", "unit": "fraction", "value": null, "expected": "—" }
+]

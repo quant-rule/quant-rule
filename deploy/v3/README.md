@@ -192,14 +192,19 @@ operator-provided target with `mc mirror --overwrite --summary`. There is no
 `--remove`, no `--watch`, and no `mc replicate`: it is an archive, not
 replication, and the source versioning stays on. The evidence is value-free JSON
 with a redacted target identity and a per-key SHA-256 manifest. `--restore`
-mirrors the archive into a fresh scratch bucket before rows.
+defaults its source bucket to `backup.object_archive.target`, requires an
+explicit fresh target bucket, and mirrors the archive into that target before
+rows.
 
 `deploy/v3/dr.sh --preview` prints the scratch or `--in-place` drill. The default
 scratch target restores a fresh PGDATA and a fresh object bucket in its own
-Compose project; `--in-place` requires `--confirm`, `lab-single-host`, and a
-fresh full pre-restore backup, and restores every lab Patroni node with
-`pgbackrest restore --delta`. Both rerun the same run/config and compare the
-canonical digest; a mismatch fails. RPO is the target minus the newest covered
+Compose project, renders a scratch-scoped `qr_app` MinIO policy, and waits for
+gateway `/ready` before recording startup, queue, and digest phases; a clean
+scratch restore with no pending outbox rows records `queue=Measured` when
+evidence is running and `/ready` is healthy. `--in-place` requires `--confirm`,
+`lab-single-host`, and a fresh full pre-restore backup, and restores every lab
+Patroni node with `pgbackrest restore --delta`. Both rerun the same run/config
+and compare the canonical digest; a mismatch fails. RPO is the target minus the newest covered
 marker, object RPO is the archive interval, and the RTO is split into restore,
 startup, and digest. The three-VM lab is `Simulated HA`; a scratch row is
 `Measured` only for the operations run; Real HA is a permanent non-goal.

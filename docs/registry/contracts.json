@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.contract-records/v1",
-  "registry_version": "2027-01-06.1",
+  "registry_version": "2027-01-07.1",
   "validation_version": "quantrule.validation/v3",
   "indicators": [
     {
@@ -1808,7 +1808,7 @@
       "owner_library": "shared_registry",
       "taxonomy": "flow",
       "role": "context",
-      "formula": "EMA(AD,3)-EMA(AD,10); AD uses close-location volume flow",
+      "formula": "EMA(AD,3)-EMA(AD,10); AD is the shared cumulative close-location volume flow seeded at 0 on the first bar when available and null at and after the first zero-range or missing-volume bar",
       "inputs": [
         "high",
         "low",
@@ -1915,7 +1915,7 @@
       "owner_library": "shared_registry",
       "taxonomy": "liquidity",
       "role": "signal",
-      "formula": "high > confirmed pivot high and close < pivot high and close >= pivot high-ATR -> bearish; symmetric low -> bullish",
+      "formula": "latest confirmed major pivot high: high > pivot high and close < pivot high and close >= pivot high-ATR -> bearish (-1); latest confirmed major pivot low: low < pivot low and close > pivot low and close <= pivot low+ATR -> bullish (+1); when both hold on one bar, bearish high rejection takes precedence",
       "inputs": [
         "high",
         "low",
@@ -6106,7 +6106,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 171,
       "owner_model": "liquidity",
-      "trigger": "high > confirmed major pivot high and close < pivot high and close >= pivot high-ATR",
+      "trigger": "high > latest confirmed major pivot high and close < pivot high and close >= pivot high-ATR; high rejection takes precedence when both rejections hold on one bar",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [
@@ -6117,7 +6117,9 @@
       "source_indicator_bindings": [
         "confirmed_pivot_rejection"
       ],
-      "precedence": [],
+      "precedence": [
+        "signal.confirmed_pivot_rejection_low"
+      ],
       "source_version": "docs/registry/indicators.json@2026-12-17.2",
       "owner": "liquidity",
       "created_date": "2026-12-17",
@@ -6128,7 +6130,7 @@
       "schema_version": "quantrule.event-contract/v1",
       "code": 172,
       "owner_model": "liquidity",
-      "trigger": "low < confirmed major pivot low and close > pivot low and close <= pivot low+ATR",
+      "trigger": "low < latest confirmed major pivot low and close > pivot low and close <= pivot low+ATR; suppressed when the high rejection also holds on the bar",
       "event_time": "occurred_bar_index timestamp on the event timeframe",
       "confirmation": "available at available_bar_index on the event timeframe",
       "lifecycle": [

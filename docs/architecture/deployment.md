@@ -125,16 +125,16 @@ Service configuration is environment variables only; no config file is required.
 | `QR_IMAGE_DIGEST` | image digest; `make up` records the built image id, v3 sets the descriptor `image.digest` | Required for a run/stage submission; reported by `/health` and written to provenance. A server without it refuses the submission. |
 | `QR_INTERNAL_ONLY` | unset | When `1`, an HTTP service refuses a public or unspecified bind; the multi-host profile sets it on the internal services. |
 | `QR_DATABASE_URL_FILE` / `QR_DATABASE_OWNER_URL_FILE` | secret file | The app role of a long-running service / the owner role of its one-shot migration job; model and backtest receive neither; long-running services require `QR_MIGRATE=0` |
-| `QR_DATA_URL` | compose value | Data service, used by the gateway, worker and strategy service |
-| `QR_MODEL_URL` / `QR_SIMULATION_URL` | compose value | Model service / simulation service, used by the gateway |
-| `QR_EVIDENCE_URL` | compose value | Evidence service, used by the gateway and the backtest worker |
+| `QR_DATA_URL` / `QR_MODEL_URL` / `QR_EVIDENCE_URL` / `QR_SIMULATION_URL` | compose values | Data, model, evidence, and simulation clients used by the gateway, worker, and strategy service |
 | `QR_STRATEGY_URL` | compose value | Optional strategy probe; v2 leaves it absent and still starts |
+| `QR_BACKTEST_HEALTH_URL` | compose `http://backtest:9090` | Backtest worker internal readiness probe; its queue depth and workers join the gateway `/ready` aggregate |
 | `QR_OBJECT_STORE_URL` | compose value | MinIO endpoint without userinfo; `https://` in the deployed profile |
 | `QR_DATABASE_TLS_CA_PATH` / `QR_QUEUE_TLS_CA_PATH` / `QR_OBJECT_STORE_TLS_CA_PATH` | `/run/pki/ca.crt` | Internal CA bundles; a TLS endpoint without its CA is a startup error |
 | `QR_OBJECT_STORE_ACCESS_KEY_FILE` / `QR_OBJECT_STORE_SECRET_KEY_FILE` | secret file | The explicit S3 credentials; no AWS default chain |
 | `QR_QUEUE_URL_FILE` / `QR_QUEUE_GENERATION` | secret file / `2` | RabbitMQ endpoint / queue-generation suffix; a changed queue declaration uses a new generation |
 | `QR_LEADER_ID` | hostname + process id | Evidence leader holder; a distinct value per replica makes logs clear, and the term, not the holder, is the fence |
 | `QR_UPLOAD_LIMIT_BYTES` | `536870912` | Dataset upload cap; a config bundle is capped at 4 MiB separately |
+| `QR_MODEL_COMPUTE_LIMIT` / `QR_STRATEGY_COMPUTE_LIMIT` | `2` | Positive admission-limit for concurrent model / strategy computes; an unset, non-numeric, or zero value uses `2` |
 | `QR_BEARER_TOKEN_FILE` | unset | Enables authentication when set; the gateway re-reads it every `QR_TOKEN_RELOAD_SECONDS` and on `SIGHUP` |
 | Unknown `QR_*` | — | A near miss of a secret variable is a startup error; any other unknown `QR_*` is ignored with a warning |
 | `QR_BACKTEST_CONCURRENCY` | `1` | Runs per worker |

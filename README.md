@@ -33,11 +33,12 @@ multi-tenancy, no cloud provider, and no live trading.
 > apt/OpenSSL runtime packages without an allowlist waiver;
 > `v2.4.1` is the previous release-workflow fix for the frontend UX evolution,
 > whole-project audit remediation, and structural refactor release. The current
-> model edition is `model:price-core@2027-01-06` with registry `2027-01-06.1`,
+> model edition is `model:price-core@2027-01-07` with registry `2027-01-07.1`,
 > carrying range-aware volume-profile scopes, HVN/LVN and naked-POC readings,
 > multi-leg Fibonacci extensions/confluence/invalidation events, previous-bar
-> ATR band semantics, the diagnostic `balance_price` derived readings, and the
-> strict VWAP-cross and neutral zero-transition event-boundary corrections; the
+> ATR band semantics, the diagnostic `balance_price` derived readings, the
+> strict VWAP-cross and neutral zero-transition event-boundary corrections, and
+> the 2027-01-07 Chaikin AD-null and pivot-rejection kind/precedence corrections; the
 > accepted model baseline `MODEL-2026-12-25-01` remains historical for frozen
 > `model:price-core@2026-12-25`; `model:price-core@2026-12-24` and
 > `MODEL-2026-12-24-01` are superseded history;
@@ -459,7 +460,7 @@ as presentation-only). The canonical record and digest are unchanged. The contra
 | [Stage to backtest tutorial](docs/tutorials/2026-11-17/stage-to-backtest.md) | Diagnostic stages to a promoted evidence run |
 | [End-to-end verification tutorial](docs/tutorials/2026-11-17/end-to-end-verification.md) | Clean-stack proof and the two-run digest |
 | [`docs/workflows/README.md`](docs/workflows/README.md) | Workflow index |
-| [`docs/model/2027-01-06/price-core.md`](docs/model/2027-01-06/price-core.md) | Current model contract |
+| [`docs/model/2027-01-07/price-core.md`](docs/model/2027-01-07/price-core.md) | Current model contract |
 | [`CHANGELOG.md`](CHANGELOG.md) | Grouped release history |
 | [`AGENTS.md`](AGENTS.md) | Repository rules and approval gates |
 

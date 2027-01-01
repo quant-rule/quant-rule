@@ -230,7 +230,7 @@ const BUILD_INPUTS: &[&str] = &[
 /// Paths under `docs/` that Rust tests read or include directly.
 const TEST_INPUTS: &[&str] = &[
     "docs/registry/contracts.json",
-    "docs/model/2027-01-05/price-core.md",
+    "docs/model/2027-01-07/price-core.md",
     "docs/config/2026-11-24/chaos-matrix.json",
     "docs/config/2026-11-24/reference-topologies.md",
     "docs/improvement/programmes.md",
@@ -329,7 +329,7 @@ mod tests {
             );
         }
         for path in [
-            "docs/model/2027-01-05/price-core.md",
+            "docs/model/2027-01-07/price-core.md",
             "docs/config/2026-11-24/chaos-matrix.json",
             "docs/config/2026-11-24/reference-topologies.md",
             "docs/improvement/programmes.md",
@@ -348,6 +348,23 @@ mod tests {
             );
         }
         assert_eq!(mode(&["docs/model/2026-11-06/price-core.md"]), Mode::Docs);
+        let model_test = include_str!("../../quantrule-model/tests/session_scope_events.rs");
+        let included = model_test
+            .split("include_str!(\"../../../")
+            .skip(1)
+            .filter_map(|rest| rest.split('"').next())
+            .collect::<Vec<_>>();
+        assert!(
+            !included.is_empty(),
+            "the model contract test no longer includes a docs contract"
+        );
+        for path in included {
+            assert_eq!(
+                mode(&[path]),
+                Mode::Full,
+                "the model contract test includes a file the classifier does not send to the full gate: {path}"
+            );
+        }
         assert_eq!(mode(&["docs/config/2026-11-24/other.md"]), Mode::Docs);
         assert_eq!(
             mode(&["crates/quantrule-governance/src/gate.rs"]),
