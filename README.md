@@ -33,7 +33,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > apt/OpenSSL runtime packages without an allowlist waiver;
 > `v2.4.1` is the previous release-workflow fix for the frontend UX evolution,
 > whole-project audit remediation, and structural refactor release. The current
-> model edition is `model:price-core@2027-01-05` with registry `2027-01-05.1`,
+> model edition is `model:price-core@2027-01-06` with registry `2027-01-06.1`,
 > carrying range-aware volume-profile scopes, HVN/LVN and naked-POC readings,
 > multi-leg Fibonacci extensions/confluence/invalidation events, previous-bar
 > ATR band semantics, the diagnostic `balance_price` derived readings, and the
@@ -42,10 +42,11 @@ multi-tenancy, no cloud provider, and no live trading.
 > `model:price-core@2026-12-25`; `model:price-core@2026-12-24` and
 > `MODEL-2026-12-24-01` are superseded history;
 > no baseline is accepted for the current edition and no strategy or portfolio
-> baseline is accepted; `v2.5.2` carries forward-only
-> migrations `0043`–`0044`, and the unreleased tree adds `0045` (stage lease
-> epochs), `0046` (seeds the revalidated model baseline `MODEL-2026-12-24-01`),
-> and `0047` (seeds the revalidated model baseline `MODEL-2026-12-25-01`). The current tree exposes the 111-command client surface.
+> baseline is accepted; `v2.5.2` carries forward-only migrations `0043`–`0044`;
+> `v2.6.0` carries forward-only migrations `0043`–`0047` (including `0045`
+> stage lease epochs, `0046` seeding `MODEL-2026-12-24-01`, and `0047` seeding
+> `MODEL-2026-12-25-01`) plus simulation migration `0018`, with the migration
+> ledger updated accordingly. The current tree exposes the 111-command client surface.
 > The final boundary is research-only: the image is published by digest and
 > unsigned, HA evidence stops at `Simulated HA` on the single-host lab, the soak
 > is 48 hours, the supported deployment is single-host, and accounts mode
@@ -140,9 +141,9 @@ one-shot database bootstrap, and four one-shot migration jobs; see
 | `make test-composed` / `test-parity` / `test-ha` | Composed, port-parity, and opt-in Swarm HA lab tiers |
 | `make remote` | Legacy token mode: write `secrets/bearer_token`, bind `:8080`, print the token and usage |
 | `make accounts` / `accounts-seed` / `accounts-smoke` | Disposable email-accounts stack, test identities, isolation proof |
-| `make token` | Print a new bearer token; `--out` writes a mode-600 file |
-| `make compose-check` | Validate both Compose files with disposable secrets and PKI |
-| `make backup` / `make restore FILE=…` | Backup and restore (DIST-080, #671) |
+| `make token` | Print a new bearer token (`tools/token.sh --out PATH` writes a mode-600 file) |
+| `make compose-check` | Validate base, remote, and accounts Compose files with disposable secrets and PKI |
+| `make backup` / `make restore FILE=…` | Backup and restore; use `tools/restore.sh --check ARCHIVE` to verify without Docker |
 | `make dev-web` | Web client dev server against `localhost:8080` |
 
 For a multi-user deployment, start the disposable accounts stack:
@@ -458,7 +459,7 @@ as presentation-only). The canonical record and digest are unchanged. The contra
 | [Stage to backtest tutorial](docs/tutorials/2026-11-17/stage-to-backtest.md) | Diagnostic stages to a promoted evidence run |
 | [End-to-end verification tutorial](docs/tutorials/2026-11-17/end-to-end-verification.md) | Clean-stack proof and the two-run digest |
 | [`docs/workflows/README.md`](docs/workflows/README.md) | Workflow index |
-| [`docs/model/2027-01-05/price-core.md`](docs/model/2027-01-05/price-core.md) | Current model contract |
+| [`docs/model/2027-01-06/price-core.md`](docs/model/2027-01-06/price-core.md) | Current model contract |
 | [`CHANGELOG.md`](CHANGELOG.md) | Grouped release history |
 | [`AGENTS.md`](AGENTS.md) | Repository rules and approval gates |
 

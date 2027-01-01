@@ -4,6 +4,9 @@
  * `SCREEN_BINDINGS` is explicit so a new `CommandId` fails `svelte-check`; this
  * test proves the explicit table still matches the generated `browser` block,
  * names a real section, and points at a component that carries the test id.
+ * This is the component-level reachability guard for the browser surface;
+ * `clientParity.test.ts` covers only the shared `call()` transport forwarding
+ * and does not claim to render or invoke a screen control.
  */
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";

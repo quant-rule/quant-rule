@@ -86,7 +86,7 @@ chaos_leader_kill() {
       host=$node
       container=$(remote "$host" "$docker_bin ps --filter name=$task --format '{{.ID}}'" </dev/null | head -n 1)
       [ -n "$container" ] || continue
-      if remote "$host" "$docker_bin exec $container sh -c 'curl -fsS http://\$(hostname -i):9100/metrics'" </dev/null 2>/dev/null \
+      if remote "$host" "$docker_bin exec $container sh -c 'qr-gateway --healthcheck http://\$(hostname -i):9100/metrics --print'" </dev/null 2>/dev/null \
         | grep -Eq '^quantrule_leader_term\{[^}]*service="evidence"[^}]*\} [1-9][0-9]*$'; then
         state_before=$(chaos_field "$run_id" status)
         start=$SECONDS

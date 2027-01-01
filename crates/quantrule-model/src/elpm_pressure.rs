@@ -56,10 +56,13 @@ impl LiquidationPressureReadings {
             return Self::unavailable();
         };
         let pressure = &result.pressure;
-        let Some(total) = side_total(pressure, Side::Long) else {
+        let Some(long_total) = side_total(pressure, Side::Long) else {
             return Self::unavailable();
         };
-        if total == 0 {
+        let Some(short_total) = side_total(pressure, Side::Short) else {
+            return Self::unavailable();
+        };
+        if long_total == 0 || short_total == 0 {
             return Self::unavailable();
         }
         let Some(long_near) = near_mass(pressure, Side::Long) else {
@@ -68,9 +71,8 @@ impl LiquidationPressureReadings {
         let Some(short_near) = near_mass(pressure, Side::Short) else {
             return Self::unavailable();
         };
-        let denominator = total as f64;
-        let long_share = long_near as f64 / denominator;
-        let short_share = short_near as f64 / denominator;
+        let long_share = long_near as f64 / long_total as f64;
+        let short_share = short_near as f64 / short_total as f64;
         let imbalance = short_share - long_share;
         Self {
             long_share: Some(long_share),
@@ -158,6 +160,22 @@ mod tests {
         );
         assert_eq!(
             LiquidationPressureReadings::from_output(None),
+            LiquidationPressureReadings::unavailable()
+        );
+    }
+
+    #[test]
+    fn derived_readings_use_side_specific_totals_and_zero_side_is_null() {
+        let unequal = available([50, 50, 0, 0, 0, 0, 0], [10, 10, 0, 0, 0, 0, 0]);
+        let readings = LiquidationPressureReadings::from_output(Some(&unequal));
+        assert_eq!(readings.long_share, Some(1.0));
+        assert_eq!(readings.short_share, Some(1.0));
+        assert_eq!(readings.imbalance, Some(0.0));
+        assert_eq!(readings.abs_imbalance, Some(0.0));
+
+        let zero_short = available([50, 50, 0, 0, 0, 0, 0], [0; BAND_COUNT]);
+        assert_eq!(
+            LiquidationPressureReadings::from_output(Some(&zero_short)),
             LiquidationPressureReadings::unavailable()
         );
     }

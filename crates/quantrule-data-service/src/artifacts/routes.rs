@@ -568,9 +568,16 @@ async fn release_reference(
             "the body is not a reference release",
         )
     })?;
+    let reference_id = request.reference_id.trim().to_owned();
+    if reference_id.is_empty() || reference_id.len() > 256 {
+        return Err(failure(
+            ErrorCode::ArtifactInvalid,
+            "a reference id must be between 1 and 256 characters",
+        ));
+    }
     let _gate = state.artifact_gate.lock().await;
     let references = catalog(&state)?
-        .release_reference(profile, kind, id, request.reference_id)
+        .release_reference(profile, kind, id, reference_id)
         .await
         .map_err(store_failure)?;
     Ok(Json(ArtifactReferenceCount { references }))

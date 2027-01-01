@@ -26,8 +26,8 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         root,
         README,
         &[
-            "migrations `0043`–`0044`",
-            "adds `0045`",
+            "migrations `0043`–`0047`",
+            "`0045`",
             "`0046`",
             "`0047`",
             "MODEL-2026-12-25-01",
@@ -37,10 +37,15 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     forbid_contains(
         root,
         README,
-        &["migrations `0043`–`0045`"],
+        &["migrations `0043`–`0045`", "unreleased tree adds `0045`"],
         &mut diagnostics,
     );
-    require_contains(root, RELEASE_NOTE, &["`0043`–`0044`"], &mut diagnostics);
+    require_contains(
+        root,
+        RELEASE_NOTE,
+        &["`0043`–`0044`", "Dated addendum"],
+        &mut diagnostics,
+    );
     forbid_contains(root, RELEASE_NOTE, &["`0043`–`0045`"], &mut diagnostics);
     let mut run_required = vec!["MODEL-2026-12-25-01", "six rows"];
     require_contains(root, RUN_CONTRACT, &run_required, &mut diagnostics);
@@ -97,7 +102,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     match fs::read_to_string(root.join(CHANGELOG)) {
         Ok(text) => {
             let unreleased = text
-                .split("## [Unreleased]")
+                .split("## [2.6.0]")
                 .nth(1)
                 .and_then(|rest| rest.split("\n## ").next())
                 .unwrap_or("");
@@ -107,7 +112,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                     "status-records",
                     &root.join(CHANGELOG),
                     root,
-                    "the Unreleased section does not record passwordless sign-in and the Account hub",
+                    "the 2.6.0 section does not record passwordless sign-in and the Account hub",
                 ));
             }
         }
@@ -188,9 +193,11 @@ mod tests {
             fs::create_dir_all(path.parent().expect("parent")).expect("tree");
             let text = match relative {
                 README => {
-                    "migrations `0043`–`0044`, and the unreleased tree adds `0045`, adds `0046`, adds `0047` (MODEL-2026-12-25-01)\n"
+                    "migrations `0043`–`0047` including `0045`, `0046`, `0047` (MODEL-2026-12-25-01)\n"
                 }
-                RELEASE_NOTE => "existing forward-only migrations `0043`–`0044` are additive\n",
+                RELEASE_NOTE => {
+                    "existing forward-only migrations `0043`–`0044` are additive\nDated addendum\n"
+                }
                 RUN_CONTRACT => "six rows including MODEL-2026-12-25-01\n",
                 FULL_RUN => {
                     "six seeded model baselines including MODEL-2026-12-25-01 and MODEL-2026-12-24-01\n"
@@ -213,7 +220,7 @@ mod tests {
         }
         fs::write(
             root.join(CHANGELOG),
-            "## [Unreleased]\n\n### Added\n\n- Passwordless email sign-in and the Account hub.\n\n## [1.0.0] - 2026-01-01\n",
+            "## [Unreleased]\n\n### Changed\n\n- Dated correction: entries moved to 2.6.0.\n\n## [2.6.0] - 2026-12-31\n\n### Added\n\n- Passwordless email sign-in and the Account hub.\n\n## [1.0.0] - 2026-01-01\n",
         )
         .expect("changelog");
     }

@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.verification/v1",
-  "version": "2027-01-05.1",
+  "version": "2027-01-06.1",
   "indicators": [
     {
       "id": "ema",
@@ -6845,10 +6845,8 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_readings_preserve_length_and_finiteness",
-            "domain_properties::domain_readings_are_causal_and_deterministic",
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "elpm_pressure::anchored_price_activity_pressure_readings_contract",
+            "elpm_activity_golden::anchored_price_activity_row_contract"
           ]
         },
         "edge": {
@@ -13339,8 +13337,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -13416,8 +13413,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -13493,8 +13489,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -13570,8 +13565,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -13647,8 +13641,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -13724,8 +13717,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -16419,8 +16411,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -16496,8 +16487,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -16573,8 +16563,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -16650,8 +16639,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -16727,8 +16715,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -16804,8 +16791,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -16881,8 +16867,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -16958,8 +16943,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -17035,8 +17019,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -17112,8 +17095,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -17189,8 +17171,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -17266,8 +17247,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -17343,8 +17323,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -17574,8 +17553,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -17651,8 +17629,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -17728,8 +17705,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -17805,8 +17781,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -20414,8 +20389,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -20491,8 +20465,7 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
           ]
         },
         "edge": {
@@ -22080,14 +22053,13 @@
         "property": {
           "scope": "family",
           "tests": [
-            "domain_properties::domain_events_are_causal_ordered_and_deterministic",
-            "domain_properties::domain_events_handle_edge_cases"
+            "elpm_pressure::liquidation_pressure_imbalance_event_golden_contract"
           ]
         },
         "edge": {
-          "scope": "family",
+          "scope": "row",
           "tests": [
-            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
+            "elpm_pressure::liquidation_pressure_imbalance_event_golden_contract"
           ]
         },
         "availability": {

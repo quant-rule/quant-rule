@@ -87,15 +87,20 @@ pub(crate) const LONG_REQUEST_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 
 /// The deadline for one proxied request.
 ///
-/// A candle download, an artifact download, a dataset upload, a model compute,
-/// a signal create, or a signal-byte download can outlive the default read
-/// deadline; every other call keeps it.
+/// A candle download, an artifact download, a dataset/config/pack upload, a
+/// model compute, a signal create, or a signal-byte download can outlive the
+/// default read deadline; every other call keeps it.
 pub(crate) fn proxy_deadline(method: &Method, path: &str) -> Duration {
     let path = normalize_api_path(path);
     let long = (method == Method::POST
         && matches!(
             path,
-            "/catalog/datasets" | "/catalog/datasets/tolerant" | "/model/compute" | "/signals"
+            "/catalog/datasets"
+                | "/catalog/datasets/tolerant"
+                | "/catalog/configs"
+                | "/catalog/packs"
+                | "/model/compute"
+                | "/signals"
         ))
         || (method == Method::GET
             && (path.starts_with("/datasets/")
@@ -120,6 +125,14 @@ fn normalize_api_path(path: &str) -> &str {
     path.strip_prefix("/api/v1")
         .filter(|rest: &&str| rest.is_empty() || rest.starts_with('/'))
         .unwrap_or(path)
+}
+
+/// Whether every path segment is non-empty and neither `.` nor `..`.
+pub(super) fn clean_path_segments(path: &str) -> bool {
+    !path
+        .trim_start_matches('/')
+        .split('/')
+        .any(|segment| segment.is_empty() || segment == ".." || segment == ".")
 }
 
 /// Forward one proxied request under the deadline its route needs.

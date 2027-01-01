@@ -2,8 +2,9 @@
 
 - Date: 2026-11-24 (UTC)
 - Status: Current for the 23-row matrix and the `--chaos` cases. The 2026-11-25
-  single-host lab proves HA-08, HA-10, HA-12, HA-14, HA-15, and HA-18..HA-21 as
-  `Simulated HA`. HA-22/HA-23 are `Permanent non-goal` under [ADR-PC-001](../../adr/2026-11-29/1230-programme-boundary.md);
+  single-host lab proves HA-01, HA-03, HA-08, HA-10, HA-11, HA-12, HA-14, HA-15,
+  HA-17, and HA-18..HA-21 (13 rows) as `Simulated HA`. HA-22/HA-23 are
+  `Permanent non-goal` under [ADR-PC-001](../../adr/2026-11-29/1230-programme-boundary.md);
   `Simulated HA` is the maximum claim.
 - Issue: [#1112](https://github.com/quant-rule/quant-rule/issues/1112)
 - Claim type: Behaviour Claim
@@ -30,14 +31,15 @@ The 15 delivery issues are separate; no row ID is a delivery issue number.
 
 `F01..F17` are the alert/contract rows in the [observability
 contract](../2026-11-23/observability.md). A `Current` F row claims the static
-alert and check coverage only; the live failure is not run here. HA-08, HA-10,
-HA-12, HA-14, HA-15, and HA-18..HA-21 carry `Simulated HA` lab evidence.
+alert and check coverage only; the live failure is not run here. HA-01, HA-03,
+HA-08, HA-10, HA-11, HA-12, HA-14, HA-15, HA-17, and HA-18..HA-21 carry
+`Simulated HA` lab evidence (13 rows).
 
 | ID | Claim | Test / evidence | Status | Live |
 |---|---|---|---|---|
-| HA-01 | F01 ingress and gateway alert/check coverage | `alerts.rs` HA-matrix test | `Current` | `Unverified` |
+| HA-01 | F01 ingress and gateway alert/check coverage | `alerts.rs` HA-matrix test; lab [`HA-01.json`](../../reports/2026-11-25/ha-014/HA-01.json) | `Simulated HA` | `Simulated HA` |
 | HA-02 | F02 readiness alert/check coverage | `alerts.rs` HA-matrix test | `Current` | `Unverified` |
-| HA-03 | F03 service replica alert/check coverage | `alerts.rs` HA-matrix test | `Current` | `Unverified` |
+| HA-03 | F03 service replica alert/check coverage | `alerts.rs` HA-matrix test; lab [`HA-01.json`](../../reports/2026-11-25/ha-014/HA-01.json) | `Simulated HA` | `Simulated HA` |
 | HA-04 | F04 drain alert/check coverage | `alerts.rs` HA-matrix test | `Current` | `Unverified` |
 | HA-05 | F05 consumer reconnect alert/check coverage | `alerts.rs` HA-matrix test | `Current` | `Unverified` |
 | HA-06 | F06 evidence leader alert/check coverage | `alerts.rs` HA-matrix test | `Current` | `Unverified` |
@@ -45,13 +47,13 @@ HA-12, HA-14, HA-15, and HA-18..HA-21 carry `Simulated HA` lab evidence.
 | HA-08 | F08 Patroni leader/backend alert/check coverage | `alerts.rs` HA-matrix test; lab [`database.json`](../../reports/2026-11-25/ha-014/database.json) | `Simulated HA` | `Simulated HA` |
 | HA-09 | F09 Patroni lag alert/check coverage | `alerts.rs` HA-matrix test | `Current` | `Unverified` |
 | HA-10 | F10 Patroni sync alert/check coverage | `alerts.rs` HA-matrix test; lab [`database.json`](../../reports/2026-11-25/ha-014/database.json) | `Simulated HA` | `Simulated HA` |
-| HA-11 | F11 etcd alert/check coverage | `alerts.rs` HA-matrix test | `Current` | `Unverified` |
+| HA-11 | F11 etcd alert/check coverage | `alerts.rs` HA-matrix test; lab [`lab.md`](../../reports/2026-11-25/ha-014/lab.md) | `Simulated HA` | `Simulated HA` |
 | HA-12 | F12 RabbitMQ node/quorum alert/check coverage | `alerts.rs` HA-matrix test; lab [`queue.json`](../../reports/2026-11-25/ha-014/queue.json) | `Simulated HA` | `Simulated HA` |
 | HA-13 | F13 RabbitMQ alarm/backlog alert/check coverage | `alerts.rs` HA-matrix test | `Current` | `Unverified` |
 | HA-14 | F14 MinIO node/drive/health alert/check coverage | `alerts.rs` HA-matrix test; lab [`object.json`](../../reports/2026-11-25/ha-014/object.json) | `Simulated HA` | `Simulated HA` |
 | HA-15 | F15 MinIO healing/capacity alert/check coverage | `alerts.rs` HA-matrix test; lab [`object.json`](../../reports/2026-11-25/ha-014/object.json) | `Simulated HA` | `Simulated HA` |
 | HA-16 | F16 backup/verify/token/self alert/check coverage | `alerts.rs` HA-matrix test | `Current` | `Unverified` |
-| HA-17 | F17 manager/node capacity alert/check coverage | `alerts.rs` HA-matrix test | `Current` | `Unverified` |
+| HA-17 | F17 manager/node capacity alert/check coverage | `alerts.rs` HA-matrix test; lab [`lab.md`](../../reports/2026-11-25/ha-014/lab.md) | `Simulated HA` | `Simulated HA` |
 | HA-18 | Worker SIGKILL: no `succeeded` without a digest; lease retry gives one digest | `test.sh --chaos --confirm`; lab [`HA-18.json`](../../reports/2026-11-25/ha-014/HA-18.json) | `Simulated HA` | `Simulated HA` |
 | HA-19 | Evidence-leader SIGKILL: one takeover, one finalisation, one digest | `test.sh --chaos --confirm`; lab [`HA-19.json`](../../reports/2026-11-25/ha-014/HA-19.json) | `Simulated HA` | `Simulated HA` |
 | HA-20 | No partial publish after a worker or leader kill | `test.sh --chaos --confirm`; lab [`HA-20.json`](../../reports/2026-11-25/ha-014/HA-20.json) | `Simulated HA` | `Simulated HA` |

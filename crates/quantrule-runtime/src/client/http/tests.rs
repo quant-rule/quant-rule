@@ -237,6 +237,34 @@ async fn a_stalled_body_hits_the_request_deadline() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn a_forwarded_body_hits_the_request_deadline() {
+    let client = stalled_body_client(Service::Evidence);
+    let request = Request::builder()
+        .uri("/x")
+        .body(Body::empty())
+        .expect("a forwarded request");
+    let started = tokio::time::Instant::now();
+    let response = client
+        .forward_with_deadline(Service::Evidence, request, REQUEST_TIMEOUT)
+        .await
+        .expect("the headers arrive before the deadline");
+    let result = tokio::time::timeout(
+        REQUEST_TIMEOUT * 2,
+        axum::body::to_bytes(response.into_body(), usize::MAX),
+    )
+    .await;
+    let error = result
+        .expect("the outer timeout must not fire")
+        .expect_err("a stalled forwarded body is not a complete response");
+    assert!(
+        error.to_string().contains("exceeded the transfer deadline")
+            || error.to_string().contains("timed out"),
+        "{error}"
+    );
+    assert!(started.elapsed() >= REQUEST_TIMEOUT);
+}
+
+#[tokio::test(start_paused = true)]
 async fn a_stage_completion_uses_its_longer_deadline() {
     let client = stalled_body_client(Service::Evidence);
     let started = tokio::time::Instant::now();

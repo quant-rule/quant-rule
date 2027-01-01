@@ -86,9 +86,9 @@ contracts are pinned in [four-databases](../config/2026-11-22/four-databases.md)
 | `make test-composed` / `test-parity` / `test-ha` | Composed, port-parity, and opt-in Swarm HA lab tiers |
 | `make gate` | Full workspace gate |
 | `make remote` | Layer `compose.remote.yaml`, write `secrets/bearer_token`, publish only `:8080`, print the token and usage |
-| `make token` | Print a new 256-bit bearer token; `--out` writes a mode-600 file |
-| `make compose-check` | Validate both Compose files with disposable secrets |
-| `make backup` | Dump the four logical databases and mirror objects; `--check` verifies an archive without Docker |
+| `make token` | Print a new 256-bit bearer token (`tools/token.sh --out PATH` writes a mode-600 file) |
+| `make compose-check` | Validate base, remote, and accounts Compose files with disposable secrets |
+| `make backup` | Dump the four logical databases and mirror objects; use `tools/restore.sh --check ARCHIVE` to verify an archive without Docker |
 | `make restore FILE=…` | Restore into a clean stack |
 | `make dev-web` | Bun dev server for the web client, proxying `localhost:8080` |
 

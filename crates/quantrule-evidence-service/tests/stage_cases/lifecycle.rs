@@ -241,6 +241,90 @@ async fn artifacts_are_exposed_only_after_success_and_cancellation_is_idempotent
 }
 
 #[tokio::test]
+async fn a_non_owner_stage_detail_redacts_the_owner_and_hides_cancel() {
+    let harness = harness();
+    let data_version = digest(b"candles-a");
+    let response = submit(
+        Arc::clone(&harness.state),
+        "default",
+        "model",
+        &model_body(&data_version),
+    )
+    .await;
+    let created: StageSubmitResponse = json(response).await;
+    let id = created.stage_run_id.to_string();
+    let response = submit(
+        Arc::clone(&harness.state),
+        "alpha",
+        "model",
+        &model_body(&data_version),
+    )
+    .await;
+    let shared: StageSubmitResponse = json(response).await;
+    assert_eq!(shared.stage_run_id.to_string(), id);
+    assert!(!shared.created, "the second profile joins the shared stage");
+
+    let owner = stage_json(Arc::clone(&harness.state), &id).await;
+    assert_eq!(owner["owner"], "default");
+    assert!(
+        owner["allowed_actions"]
+            .as_array()
+            .expect("owner actions")
+            .iter()
+            .any(|action| action == "cancel"),
+        "the owner can cancel"
+    );
+
+    let response = router(Arc::clone(&harness.state))
+        .oneshot(
+            Request::get(format!("/stages/runs/{id}"))
+                .header(PROFILE_HEADER, "alpha")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let detail: serde_json::Value =
+        serde_json::from_slice(&body_bytes(response).await).expect("detail");
+    assert_eq!(
+        detail["owner"], "alpha",
+        "a non-owner sees its own profile, not the submitter"
+    );
+    let actions = detail["allowed_actions"].as_array().expect("actions");
+    assert!(
+        !actions.iter().any(|action| action == "cancel"),
+        "a non-owner must not be offered cancel: {actions:?}"
+    );
+    assert!(actions.iter().any(|action| action == "delete"));
+
+    let response = router(Arc::clone(&harness.state))
+        .oneshot(
+            Request::get("/stages/runs")
+                .header(PROFILE_HEADER, "alpha")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let rows: Vec<serde_json::Value> =
+        serde_json::from_slice(&body_bytes(response).await).expect("list");
+    let row = rows
+        .iter()
+        .find(|row| row["stage_run_id"] == serde_json::json!(id))
+        .expect("the shared stage is visible to the co-submitter");
+    assert!(
+        !row["allowed_actions"]
+            .as_array()
+            .expect("actions")
+            .iter()
+            .any(|action| action == "cancel"),
+        "the list must not advertise cancel to a non-owner"
+    );
+}
+
+#[tokio::test]
 async fn allowed_actions_follow_the_stage_state() {
     let harness = harness();
     let data_version = digest(b"candles-b");

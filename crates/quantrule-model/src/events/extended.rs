@@ -352,9 +352,9 @@ pub struct ExtendedEventSeries {
 /// Removes duplicate occurrences while preserving distinct measured values.
 ///
 /// The event code already identifies the type, subtype, and source. The key
-/// therefore adds the bar, direction, reference, and reference value. The
-/// reference value matters: one MFI threshold event code can fire for 20, 50,
-/// and 80 on the same bar, and each crossing is a distinct occurrence.
+/// adds the bar, availability, direction, source, reference, reference value,
+/// and primary value. Distinct threshold crossings and distinct measured
+/// values must survive.
 fn deduplicate_occurrences(events: &mut Vec<EventRecord>) {
     events.sort_by_key(|event| (event.available_bar_index, event.occurred_bar_index));
     let mut seen = BTreeSet::new();
@@ -363,9 +363,14 @@ fn deduplicate_occurrences(events: &mut Vec<EventRecord>) {
             event.timeframe_secs,
             event.event_code,
             event.occurred_bar_index,
+            event.available_bar_index,
             event.direction_code,
+            event.source_code,
+            event.event_type.code(),
+            event.event_subtype_code,
             event.reference_code,
             event.reference_value.map(f64::to_bits),
+            event.primary_value.map(f64::to_bits),
         ))
     });
 }
@@ -574,3 +579,39 @@ pub(crate) use divergence::divergence_subtype;
 pub(crate) use shared::{
     cross_down_value, cross_up_value, push, push_confirmed, push_with_reference,
 };
+
+#[cfg(test)]
+mod dedup_tests {
+    use super::deduplicate_occurrences;
+    use crate::events::{EventRecord, EventType};
+
+    fn record(primary: f64, available: usize) -> EventRecord {
+        EventRecord {
+            event_code: 8,
+            event_type: EventType::Signal,
+            event_subtype_code: 1,
+            source_code: 4,
+            timeframe_secs: 300,
+            occurred_bar_index: 5,
+            available_bar_index: available,
+            direction_code: 1,
+            reference_code: None,
+            primary_value: Some(primary),
+            reference_value: Some(30.0),
+        }
+    }
+
+    #[test]
+    fn distinct_primary_values_and_availability_survive_deduplication() {
+        let mut events = vec![
+            record(10.0, 5),
+            record(11.0, 5),
+            record(10.0, 6),
+            record(10.0, 5),
+        ];
+        deduplicate_occurrences(&mut events);
+        assert_eq!(events.len(), 3);
+        assert!(events.iter().any(|event| event.primary_value == Some(11.0)));
+        assert!(events.iter().any(|event| event.available_bar_index == 6));
+    }
+}

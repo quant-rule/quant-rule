@@ -316,7 +316,7 @@ option B with this residual risk; human acceptance remains the final gate.
 Fast evidence: `cargo test -p quantrule-runtime` (config pairing, S3/RabbitMQ
 seams, `rcgen` success/wrong-CA/hostname/expiry fixture) and
 `cargo test -p quantrule-deploy` (descriptor, render, queue rows, definitions).
-`make compose-check` validates both Compose files with a disposable PKI and
+`make compose-check` validates base, remote, and accounts Compose files with a disposable PKI and
 `docker compose config -q`. Composed handshakes and CA overlap remain later
 evidence; the Patroni/etcd/HAProxy paths are rendered, and a live handshake is
 lab evidence. `pitr: true` and the archive knobs are configured, not verified.

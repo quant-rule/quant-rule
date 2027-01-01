@@ -172,22 +172,28 @@ pub(crate) async fn list_stages(
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no stage store is configured"))?;
     let summaries = stages
-        .list(profile, kind, status, limit)
+        .list(profile.clone(), kind, status, limit)
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    Ok(Json(
-        summaries
-            .into_iter()
-            .map(|summary| {
-                let allowed_actions =
-                    stage_actions(summary.state, summary.artifact_id.is_some(), summary.cited);
-                StageRunSummaryView {
-                    allowed_actions,
-                    stage: summary,
-                }
-            })
-            .collect(),
-    ))
+    let mut views = Vec::with_capacity(summaries.len());
+    for summary in summaries {
+        let is_owner = stages
+            .get(profile.clone(), summary.stage_run_id.to_string())
+            .await
+            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+            .is_some_and(|record| record.owner == profile.as_str());
+        let allowed_actions = stage_actions(
+            summary.state,
+            summary.artifact_id.is_some(),
+            summary.cited,
+            is_owner,
+        );
+        views.push(StageRunSummaryView {
+            allowed_actions,
+            stage: summary,
+        });
+    }
+    Ok(Json(views))
 }
 
 pub(crate) async fn get_stage(
@@ -201,9 +207,10 @@ pub(crate) async fn get_stage(
         .stages
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no stage store is configured"))?;
-    match stages.get(profile, id.clone()).await {
+    match stages.get(profile.clone(), id.clone()).await {
         Ok(Some(record)) => {
-            let detail = stage_detail_view(stages.as_ref(), record.detail()).await?;
+            let detail =
+                stage_detail_view(stages.as_ref(), record.detail(), profile.as_str()).await?;
             Ok(Json(detail))
         }
         Ok(None) => Err(failure(
@@ -218,14 +225,26 @@ pub(crate) async fn get_stage(
 async fn stage_detail_view(
     stages: &dyn StageStore,
     mut detail: StageRunDetail,
+    profile: &str,
 ) -> Result<StageRunDetailView, ApiFailure> {
+    let is_owner = detail.owner == profile;
+    if !is_owner {
+        // A shared stage is visible to every submitter, but the first
+        // submitter's profile id is not theirs to learn.
+        detail.owner = profile.to_owned();
+    }
     if let Some(artifact) = detail.artifact.as_ref() {
         detail.cited = stages
             .artifact_cited(artifact.artifact_id.clone())
             .await
             .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     }
-    let allowed_actions = stage_actions(detail.state, detail.artifact.is_some(), detail.cited);
+    let allowed_actions = stage_actions(
+        detail.state,
+        detail.artifact.is_some(),
+        detail.cited,
+        is_owner,
+    );
     Ok(StageRunDetailView {
         stage: detail,
         allowed_actions,
@@ -329,6 +348,7 @@ pub(crate) async fn cancel_stage(
         .stages
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no stage store is configured"))?;
+    let profile_text = profile.as_str().to_owned();
     match stages.cancel(profile, id.clone()).await {
         Ok(StageCancelOutcome::Cancelled(record)) => {
             // The stage row is authoritative; the message is an observation for
@@ -344,7 +364,7 @@ pub(crate) async fn cancel_stage(
             }
             Ok((
                 StatusCode::ACCEPTED,
-                Json(stage_detail_view(stages.as_ref(), record.detail()).await?),
+                Json(stage_detail_view(stages.as_ref(), record.detail(), &profile_text).await?),
             ))
         }
         Ok(StageCancelOutcome::Conflict(record)) => Err(failure(

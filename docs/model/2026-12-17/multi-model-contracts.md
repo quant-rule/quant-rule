@@ -3,8 +3,8 @@
 - Date: 2026-12-17 (UTC)
 - Status: Current for Phase 0/1 contracts and the 15 executable domain-model artifacts (14 single-series plus the panel cross-asset line; ELPM unified into `liquidity`)
 - Model portfolio contract: [`docs/architecture/model-portfolio.md`](../../architecture/model-portfolio.md)
-- Registry: [`docs/registry/indicators.json`](../../registry/indicators.json), version `2027-01-05.1`
-- Current legacy model: `model:price-core@2027-01-05` (frozen; no baseline is accepted for this edition; `MODEL-2026-12-25-01` remains historical for the 2026-12-25 edition)
+- Registry: [`docs/registry/indicators.json`](../../registry/indicators.json), version `2027-01-06.1`
+- Current legacy model: `model:price-core@2027-01-06` (frozen; no baseline is accepted for this edition; `MODEL-2026-12-25-01` remains historical for the 2026-12-25 edition)
 - Claim type: Behaviour Claim / architecture contract
 
 ## 1. Contract boundaries

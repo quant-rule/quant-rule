@@ -112,7 +112,11 @@ export function formatEpochSeconds(value: unknown): string {
   if (value === null || value === undefined) return "—";
   const number = Number(value);
   if (!Number.isFinite(number)) return String(value);
-  return formatTimestamp(new Date(number * 1_000).toISOString());
+  try {
+    return formatTimestamp(new Date(number * 1_000).toISOString());
+  } catch {
+    return String(value);
+  }
 }
 
 /** A Unix millisecond count as a UTC timestamp. */
@@ -120,7 +124,11 @@ export function formatEpochMillis(value: unknown): string {
   if (value === null || value === undefined) return "—";
   const number = Number(value);
   if (!Number.isFinite(number)) return String(value);
-  return formatTimestamp(new Date(number).toISOString());
+  try {
+    return formatTimestamp(new Date(number).toISOString());
+  } catch {
+    return String(value);
+  }
 }
 
 /** A calendar month as `YYYY-MM`. */

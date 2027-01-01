@@ -6,12 +6,16 @@
 
 ## 1. Current surface
 
-The working product keeps the current flat model `model:price-core@2027-01-05`
+The working product keeps the current flat model `model:price-core@2027-01-06`
 and the current domain model `model:liquidity@2026-12-31` (ELPM unified into
-`liquidity`). The registry is version `2027-01-05.1`; the flat contract is
-[`docs/model/2027-01-05/price-core.md`](../model/2027-01-05/price-core.md) and
+`liquidity`). The registry is version `2027-01-06.1`; the flat contract is
+[`docs/model/2027-01-06/price-core.md`](../model/2027-01-06/price-core.md) and
 the liquidity contract is
 [`docs/model/2026-12-31/liquidity-elpm.md`](../model/2026-12-31/liquidity-elpm.md).
+Version `2027-01-06.1` fixes retest boundary invalidation with missing/zero ATR,
+side-specific ELPM pressure denominators, and event deduplication primary and
+availability preservation (88 indicators, 188 active events, 466 claims, 169
+parameters); the prior record
 Version `2027-01-05.1` moves ELPM under `liquidity`, adds four derived pressure
 readings, `signal.liquidation_pressure_imbalance` (code 192/source 95), three
 fixed parameters, and pending claims `CLM-0465`/`CLM-0466` (88 indicators, 188
@@ -69,8 +73,9 @@ The current surface is:
 | `crates/quantrule-app/**` | Shared application use cases |
 | `crates/quantrule-*/**` | Contracts, runtime, services, governance, shell |
 | `docs/registry/**` | Registry, validation, verification, this boundary |
-| `docs/model/2027-01-05/**` | Current flat price-core contracts |
+| `docs/model/2027-01-06/**` | Current flat price-core contracts |
 | `docs/model/2026-12-31/liquidity-elpm.md` | Current liquidity/ELPM domain contract |
+| `docs/model/2027-01-05/**` | Historical 2027-01-05 model contract |
 | `docs/model/2027-01-04/**` | Historical 2027-01-04 model contract |
 | `docs/model/2027-01-03/**` | Historical 2027-01-03 model contract |
 | `docs/model/2027-01-02/**` | Historical 2027-01-02 model contract |

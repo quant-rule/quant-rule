@@ -15,7 +15,7 @@
 | Docker Compose | v2.30 or later | `make up`, `make remote`, the four migration jobs |
 | Browser client | Windows and Linux | Current Chromium and Firefox; no desktop package; accounts mode supports another machine over HTTPS |
 | Command shell | Windows and Linux | Built from source; one HTTP client; accounts mode supports another machine over HTTPS |
-| macOS | Unsupported | Not a supported server or client in v2.5.2 |
+| macOS | Unsupported | Not a supported server or client in v2.6.0 |
 | ARM64 server | Unsupported | The image and the pinned infrastructure are `linux/amd64` |
 | Cloud runtime | Unsupported | The operator runs the host; no managed control plane |
 
@@ -62,7 +62,7 @@ evidence.
 
 ## 4. Support window
 
-- v2.5.2 is supported on the matrix above, for multiple individual users and one deployment.
+- v2.6.0 is supported on the matrix above, for multiple individual users and one deployment.
 - Support is best-effort; there is no SLA or 24×7 commitment.
 - An upgrade follows the release note and `tools/swarm.sh upgrade` /
   `rollback` or the Compose restore path. A downgrade is an image rollback, not

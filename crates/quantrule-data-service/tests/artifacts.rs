@@ -437,6 +437,60 @@ async fn a_referenced_artifact_is_retained_and_an_unreferenced_one_is_collected(
 }
 
 #[tokio::test]
+async fn a_padded_reference_id_is_trimmed_on_add_and_release() {
+    let (state, _objects, _packs, _artifacts) = state_with_research_artifacts().await;
+    let bytes = b"padded-reference-signal";
+    let record = register_signal(&state, bytes).await;
+    let id = record.summary.artifact_id.to_string();
+
+    let response = router(std::sync::Arc::clone(&state))
+        .oneshot(
+            Request::post(format!("/internal/v1/artifacts/signal/{id}/references"))
+                .header(PROFILE_HEADER, "default")
+                .header("content-type", "application/json")
+                .body(Body::from(
+                    serde_json::to_vec(&serde_json::json!({
+                        "reference_id": "  run:padded  ",
+                        "kind": DatasetReferenceKind::Run
+                    }))
+                    .expect("body"),
+                ))
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let count: ArtifactReferenceCount =
+        serde_json::from_slice(&body_bytes(response).await).expect("count");
+    assert_eq!(count.references, 1);
+
+    let response = router(state)
+        .oneshot(
+            Request::post(format!(
+                "/internal/v1/artifacts/signal/{id}/references/release"
+            ))
+            .header(PROFILE_HEADER, "default")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                serde_json::to_vec(&serde_json::json!({
+                    "reference_id": "  run:padded  "
+                }))
+                .expect("body"),
+            ))
+            .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let count: ArtifactReferenceCount =
+        serde_json::from_slice(&body_bytes(response).await).expect("count");
+    assert_eq!(
+        count.references, 0,
+        "release must trim the same reference id add trimmed"
+    );
+}
+
+#[tokio::test]
 async fn a_reference_needs_a_known_artifact_and_a_known_consumer_kind() {
     let (state, _objects, _packs, _artifacts) = state_with_research_artifacts().await;
     let missing = Digest::sha256(b"missing");

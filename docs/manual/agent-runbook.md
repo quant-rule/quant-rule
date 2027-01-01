@@ -16,7 +16,7 @@
 | Security | [Security](../architecture/security.md) |
 
 QuantRule has a browser GUI and a headless CLI. There is no desktop app, installer,
-Tauri window, or macOS support in v2.5.2.
+Tauri window, or macOS support in v2.6.0.
 
 ## 2. Guardrails
 
