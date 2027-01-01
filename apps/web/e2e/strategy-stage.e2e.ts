@@ -187,6 +187,8 @@ test("submits, explains, downloads, and shows the no-P&L boundary", async ({ pag
   await expect(
     page.getByText(/standalone strategy simulates its own position/),
   ).toBeVisible();
+  await expect(page.getByText(/consumes a frozen model artifact/)).toBeVisible();
+  await expect(page.getByText(/replays a frozen decisions artifact for inspection/)).toHaveCount(0);
   await page.getByLabel("Model artifact id").fill(MODEL);
   await page.getByLabel("Config id").fill("cfg_abc");
   await page.getByRole("button", { name: "Run strategy stage" }).click();

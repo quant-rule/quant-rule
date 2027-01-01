@@ -85,7 +85,7 @@
   kind="strategy"
   testIdPrefix="strategy"
   title="Strategy stage"
-  notice="A diagnostic stage is not evidence, not a baseline, and not a canonical digest. This stage replays a frozen decisions artifact for inspection; it does not enter research memory or authorize a claim."
+  notice="A diagnostic stage is not evidence, not a baseline, and not a canonical digest. This stage consumes a frozen model artifact and publishes diagnostic decisions for inspection; it does not enter research memory or authorize a claim."
   note="The standalone strategy simulates its own position. It never reads execution feedback, fills, cash, P&L, exposure, or drawdown. No P&L is published here."
   backLabel="Back to strategies"
   detailTitle="Strategy detail"

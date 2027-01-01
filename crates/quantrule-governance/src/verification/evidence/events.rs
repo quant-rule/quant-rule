@@ -848,7 +848,7 @@ pub fn row_event_precedence(ident: &str) -> Option<&'static str> {
         "level.break" => Some("per_row_base_events::level_break_row_contract"),
         "level.cross" => Some("per_row_base_events::level_cross_row_contract"),
         "level.test" => Some("per_row_base_events::level_test_row_contract"),
-        _ => None,
+        _ => super::audit_event_precedence(ident),
     }
 }
 
@@ -913,7 +913,7 @@ pub fn indicator_edge_extra(ident: &str) -> Option<&'static [&'static str]> {
             "readings::extended::band::tests::horizontal_band_requires_two_levels",
             "readings::extended::band::tests::horizontal_band_equal_levels_form_a_zero_width_cluster",
         ]),
-        _ => None,
+        _ => super::audit_indicator_edge(ident),
     }
 }
 
@@ -954,7 +954,7 @@ pub fn event_formula_extra(ident: &str) -> Option<&'static [&'static str]> {
             "events::compression::tests::the_trigger_bar_does_not_have_to_carry_the_coiling_code",
             "events::compression::tests::a_coiling_window_followed_by_a_breakout_emits_one_event",
         ]),
-        _ => super::profile_fibonacci_event_formula(ident),
+        _ => super::audit_or_profile_event_formula(ident),
     }
 }
 

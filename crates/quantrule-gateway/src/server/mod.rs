@@ -69,6 +69,8 @@ pub struct Services {
     pub simulation_upstream: Option<Arc<HttpServiceClient>>,
     /// The strategy service's HTTP transport, for the readiness probe.
     pub strategy_upstream: Option<Arc<HttpServiceClient>>,
+    /// The backtest worker's internal health transport, for the readiness probe.
+    pub backtest_upstream: Option<Arc<HttpServiceClient>>,
     /// The evidence service's profile run count.
     pub runs: Option<Arc<dyn RunCounter>>,
     /// The simulation service's profile simulation count.
@@ -103,6 +105,9 @@ pub struct AppState {
     pub simulation_upstream: Option<Arc<HttpServiceClient>>,
     /// The strategy service's HTTP transport; optional so v2 starts without it.
     pub strategy_upstream: Option<Arc<HttpServiceClient>>,
+    /// The backtest worker's internal health transport; optional when no worker
+    /// health URL is configured.
+    pub backtest_upstream: Option<Arc<HttpServiceClient>>,
     /// The evidence service's profile run count; absent in a test that does not use it.
     pub runs: Option<Arc<dyn RunCounter>>,
     /// The simulation service's profile count; absent in a test that does not use it.
@@ -143,6 +148,7 @@ impl std::fmt::Debug for AppState {
             .field("evidence_upstream", &self.evidence_upstream.is_some())
             .field("simulation_upstream", &self.simulation_upstream.is_some())
             .field("strategy_upstream", &self.strategy_upstream.is_some())
+            .field("backtest_upstream", &self.backtest_upstream.is_some())
             .field("runs", &self.runs.is_some())
             .field("simulations", &self.simulations.is_some())
             .field("token_source", &self.token_source.is_some())
@@ -221,6 +227,7 @@ impl AppState {
             evidence_upstream: services.evidence_upstream,
             simulation_upstream: services.simulation_upstream,
             strategy_upstream: services.strategy_upstream,
+            backtest_upstream: services.backtest_upstream,
             runs: services.runs,
             simulations: services.simulations,
             token_source,

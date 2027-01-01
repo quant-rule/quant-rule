@@ -20,7 +20,7 @@ use serde_json::Value;
 use crate::routes::{ApiFailure, failure, request_profile};
 use crate::state::EvidenceState;
 
-use super::artifact_read::{parse_candles, timeframe_seconds, timestamp_convention};
+use super::artifact_read::{parse_candles_file, timeframe_seconds, timestamp_convention};
 use super::chart_series::{
     Data, aligned_benchmark_points, daily_returns, month_of_rfc3339, monthly_returns,
     periods_per_year, regime_returns, yearly_returns,
@@ -228,10 +228,27 @@ async fn load_data(
         .and_then(timeframe_seconds);
     let model_provenance = artifact::read(state, record, MODEL_PROVENANCE).await?;
     let convention = timestamp_convention(model_provenance.as_deref());
-    let candles = match (artifact::read(state, record, READINGS).await?, timeframe) {
-        (Some(bytes), Some(seconds)) => parse_candles(&bytes, seconds, &convention)
-            .map_err(|message| failure(ErrorCode::Internal, message))?,
-        _ => Vec::new(),
+    let candles = match timeframe {
+        Some(seconds) => match artifact::stage(state, record, READINGS).await? {
+            Some(staged) => {
+                let path = staged.path();
+                let convention = convention.clone();
+                tokio::task::spawn_blocking(move || {
+                    let _staged = staged;
+                    parse_candles_file(&path, seconds, &convention)
+                })
+                .await
+                .map_err(|error| {
+                    failure(
+                        ErrorCode::Internal,
+                        format!("the readings task did not finish: {error}"),
+                    )
+                })?
+                .map_err(|message| failure(ErrorCode::Internal, message))?
+            }
+            None => Vec::new(),
+        },
+        None => Vec::new(),
     };
     let metrics = match artifact::read(state, record, "portfolio/metrics.json").await? {
         Some(bytes) => super::report::parse_metrics(&bytes).ok(),

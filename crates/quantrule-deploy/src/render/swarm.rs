@@ -234,6 +234,10 @@ fn service_plan(
                 service_url(descriptor, "strategy")?,
             );
             plan.env.insert(
+                "QR_BACKTEST_HEALTH_URL".to_owned(),
+                service_url(descriptor, "backtest")?,
+            );
+            plan.env.insert(
                 "QR_EVIDENCE_URL".to_owned(),
                 service_url(descriptor, "evidence")?,
             );

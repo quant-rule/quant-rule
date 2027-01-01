@@ -56,4 +56,23 @@ describe("screen bindings", () => {
       expect(binding.component.endsWith(".svelte"), binding.command).toBe(true);
     }
   });
+
+  it("names the tab, mode, or record target for controls behind route state", () => {
+    expect(SCREEN_BINDINGS["stage.run.model"].query).toEqual({ tab: "model" });
+    expect(SCREEN_BINDINGS["stage.run.strategy"].query).toEqual({ tab: "strategy" });
+    expect(SCREEN_BINDINGS["stage.run.portfolio"].query).toEqual({ tab: "portfolio" });
+    expect(SCREEN_BINDINGS["stage.list"].query).toEqual({ tab: "model" });
+    expect(SCREEN_BINDINGS["profile.list"].query).toEqual({ tab: "profiles" });
+    expect(SCREEN_BINDINGS["profile.create"].query).toEqual({ tab: "profiles" });
+    expect(SCREEN_BINDINGS["inspect.coverage"].query).toEqual({ mode: "coverage" });
+    expect(SCREEN_BINDINGS["run.status"].record).toBe(true);
+    expect(SCREEN_BINDINGS["run.report"]).toMatchObject({
+      query: { tab: "report" },
+      record: true,
+    });
+    expect(SCREEN_BINDINGS["run.analysis"]).toMatchObject({
+      query: { tab: "analysis" },
+      record: true,
+    });
+  });
 });

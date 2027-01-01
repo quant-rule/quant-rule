@@ -42,9 +42,9 @@ there is no plaintext fallback ([TLS contract](../config/2026-11-23/internal-tls
 
 | # | Shell | Browser | Expect |
 |---:|---|---|---|
-| 1 | `quantrule health` | **Connection** → health table | `/ready` readiness states, live queue depth and worker counts, and the image digest |
-| 2 | `quantrule profile list` | **Profiles** → profile table | Profiles with dataset, run, and simulation counts |
-| 3 | `quantrule profile create "Research Lab" --id research-lab` | Profiles → create form | Shell prints the row and keeps the active profile; the browser creates and selects it |
+| 1 | `quantrule health` | **Connection** → health table | `/ready` readiness states including the backtest worker, live queue depth and worker counts, and the image digest |
+| 2 | `quantrule profile list` | **Profile → Research profiles** → profile table | Profiles with dataset, run, and simulation counts |
+| 3 | `quantrule profile create "Research Lab" --id research-lab` | **Profile → Research profiles** → create form | Shell prints the row and keeps the active profile; the browser creates and selects it |
 | 4 | `quantrule profile use research-lab` | **Profile switcher** → profile | The local default and the active profile change |
 | 5 | `quantrule verify <run_id>` | **Operations** → run id → Verify digest | The recorded canonical digest |
 | 6 | Read `GET /operations` through the gateway | **Operations** → retention | Days, store presence, last cleanup, counts, error |
@@ -163,15 +163,7 @@ A draining worker stops claiming and lets its in-flight run finish; a deadline
 leaves it `running` with its lease and no digest, recovered by expiry and the
 outbox. Shutdown never writes `failed`.
 
-Internal GET reads and the audited dataset-reference writes retry three times
-with a 200 ms base, factor four, a 5 s maximum and a 15 s deadline; a claim,
-compute, signal/stage create, decision, cancel and streaming body never retry. A
-queue consumer reconnects with 1–30 s backoff, rebuilds the connection, then
-restarts with `restart_policy: any`; a drain during backoff is a clean stop.
-
-The shell retries a GET on 3 attempts, 200 ms base, factor four, 5 s cap and
-15 s deadline; the browser uses 3 attempts, 250 ms base, factor four and 4 s
-cap. A mutation never retries; the browser banner persists until a read succeeds.
+Internal GET reads and the audited dataset-reference writes retry three times with a 200 ms base, factor four, a 5 s maximum and a 15 s runtime total deadline; a claim, compute, signal/stage create, decision, cancel and streaming body never retry. A queue consumer reconnects with 1–30 s backoff, rebuilds the connection, then restarts with `restart_policy: any`; a drain during backoff is a clean stop. The shell retries a GET on 3 attempts, 200 ms base, factor four, 5 s cap and a 900 s per-attempt deadline (artifact downloads use the same policy); the internal runtime retry policy keeps its separate 15 s total deadline. The browser uses 3 attempts, 250 ms base, factor four and 4 s cap. A mutation never retries; the browser banner persists until a read succeeds.
 
 Logs are one JSON object per line on stderr; `QR_LOG_FORMAT=text` is local
 debugging only and `QR_LOG` is the filter. `x-request-id` and a valid W3C

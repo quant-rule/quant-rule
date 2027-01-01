@@ -49,4 +49,4 @@ pub use portfolio::{candidate_model, is_executable_model, model_dependency_finge
 ///
 /// It must match `docs/registry/indicators.json`; a registry change updates
 /// both in the same pull request.
-pub const REGISTRY_VERSION: &str = "2027-01-06.1";
+pub const REGISTRY_VERSION: &str = "2027-01-07.1";

@@ -447,6 +447,107 @@ fn zero_address() -> SocketAddr {
     "127.0.0.1:9".parse().expect("address")
 }
 
+async fn fake_backtest_ready() -> (StatusCode, Json<serde_json::Value>) {
+    (
+        StatusCode::OK,
+        Json(serde_json::json!({
+            "v": "quantrule.api/v1",
+            "service": "backtest",
+            "state": "healthy",
+            "services": [],
+            "queue_depth": 4,
+            "workers": 2,
+            "image_digest": null
+        })),
+    )
+}
+
+async fn fake_backtest_service() -> (SocketAddr, tokio::task::JoinHandle<()>) {
+    let app = Router::new().route("/ready", get(fake_backtest_ready));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("listener");
+    let address = listener.local_addr().expect("address");
+    let handle = tokio::spawn(async move {
+        axum::serve(listener, app).await.expect("backtest upstream");
+    });
+    (address, handle)
+}
+
+fn ready_state_with_backtest(
+    addresses: [SocketAddr; 4],
+    backtest: Option<SocketAddr>,
+) -> Arc<AppState> {
+    let [data, model, evidence, simulation] = addresses;
+    let client = |service: Service, address: SocketAddr| {
+        Arc::new(HttpServiceClient::new(service, &format!("http://{address}")).expect("client"))
+    };
+    Arc::new(AppState::with_services(
+        &Config::default(),
+        HealthRegistry::named("gateway"),
+        Services {
+            upstream: Some(client(Service::Data, data)),
+            model_upstream: Some(client(Service::Model, model)),
+            evidence_upstream: Some(client(Service::Evidence, evidence)),
+            simulation_upstream: Some(client(Service::Simulation, simulation)),
+            backtest_upstream: backtest.map(|address| client(Service::Backtest, address)),
+            ..Services::default()
+        },
+    ))
+}
+
+#[tokio::test]
+async fn ready_probes_the_backtest_worker_and_sums_its_queue_and_workers() {
+    let (data, data_handle) = fake_service("data").await;
+    let (model, model_handle) = fake_service("model").await;
+    let (evidence, evidence_handle) = fake_service("evidence").await;
+    let (simulation, simulation_handle) = fake_service("simulation").await;
+    let (backtest, backtest_handle) = fake_backtest_service().await;
+
+    let response = router(ready_state_with_backtest(
+        [data, model, evidence, simulation],
+        Some(backtest),
+    ))
+    .oneshot(Request::get("/ready").body(Body::empty()).expect("request"))
+    .await
+    .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let report: HealthReport =
+        serde_json::from_slice(&body_bytes(response).await).expect("health report");
+    assert_eq!(report.state, ServiceState::Healthy);
+    assert_eq!(report.queue_depth, 4);
+    assert_eq!(report.workers, 2);
+    let entry = report
+        .services
+        .iter()
+        .find(|entry| entry.name == "backtest")
+        .expect("backtest entry");
+    assert_eq!(entry.state, ServiceState::Healthy);
+
+    let unreachable = router(ready_state_with_backtest(
+        [data, model, evidence, simulation],
+        Some(zero_address()),
+    ))
+    .oneshot(Request::get("/ready").body(Body::empty()).expect("request"))
+    .await
+    .expect("response");
+    assert_eq!(unreachable.status(), StatusCode::SERVICE_UNAVAILABLE);
+    let report: HealthReport =
+        serde_json::from_slice(&body_bytes(unreachable).await).expect("health report");
+    let entry = report
+        .services
+        .iter()
+        .find(|entry| entry.name == "backtest")
+        .expect("backtest entry");
+    assert_eq!(entry.state, ServiceState::Down);
+
+    data_handle.abort();
+    model_handle.abort();
+    evidence_handle.abort();
+    simulation_handle.abort();
+    backtest_handle.abort();
+}
+
 #[tokio::test]
 async fn ready_rejects_a_response_from_another_service() {
     let (data, data_handle) = fake_service("gateway").await;

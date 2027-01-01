@@ -176,6 +176,17 @@ fn history_erase_surfaces_a_protected_refusal() {
 }
 
 #[test]
+fn history_list_caps_datasets_at_the_contract_default() {
+    let fixture = Fixture::start();
+    fixture.set_dataset_count(60);
+    let output = fixture.run(&["history", "list", "--kind", "dataset"]);
+    assert_success(&output);
+    let text = body(&output);
+    assert!(text.starts_with("datasets: 50\n"), "{text}");
+    assert_eq!(text.lines().count(), 51, "{text}");
+}
+
+#[test]
 fn history_list_carries_the_selected_profile() {
     let fixture = Fixture::start();
     let output = fixture.run(&["--profile", "alpha", "history", "list", "--kind", "run"]);

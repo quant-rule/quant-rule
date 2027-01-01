@@ -292,25 +292,9 @@ node_exporter and is not a production signal.
 
 ## 12. Object archive, DR, and queue
 
-`tools/object-archive.sh` is a one-way archive, not replication
-([ADR-STR-001](../../adr/2026-11-26/1227-minio-object-dr.md)). The source
-`qr_archive_reader` may list and get and nothing else; `object-bootstrap`
-creates it when `object_archive_reader_secret_key` is declared. `--confirm` runs
-`mc mirror --overwrite --summary` from `quantrule` to the target, with no
-`--remove`, no `--watch`, and no `mc replicate`. A changed key is overwritten; a
-key removed from the source stays in the target. Source versioning stays on; the
-archive makes no version-history, second-site, or `object_replication` claim.
-`--preview` is Docker/jq/mc/secret-free; the evidence is value-free, redacts the
-target, and writes a per-key SHA-256 manifest. `--restore` mirrors into a fresh
-scratch bucket before rows.
+`tools/object-archive.sh` is a one-way archive, not replication ([ADR-STR-001](../../adr/2026-11-26/1227-minio-object-dr.md)). The source `qr_archive_reader` may list and get and nothing else; `object-bootstrap` creates it when `object_archive_reader_secret_key` is declared. `--confirm` runs `mc mirror --overwrite --summary` from `quantrule` to the target, with no `--remove`, no `--watch`, and no `mc replicate`; a changed key is overwritten and a key removed from the source stays in the target. Source versioning stays on; the archive makes no version-history, second-site, or `object_replication` claim. `--preview` is Docker/jq/mc/secret-free; the evidence is value-free, redacts the target, and writes a per-key SHA-256 manifest. `--restore` derives its archive source bucket from `backup.object_archive.target` unless one is supplied, requires an explicit fresh target bucket distinct from the source, and never mirrors the live source as a restore.
 
-`deploy/v3/dr.sh --preview` prints the scratch or `--in-place` phases. Scratch
-restores a fresh PGDATA and bucket in its own Compose project, starts a small
-seven-service stack, and reruns the same run/config. `--in-place` requires
-`--confirm`, `lab-single-host`, and a fresh full pre-restore backup; it stops
-the app and every Patroni node, restores each lab PGDATA with `pgbackrest
-restore --delta`, restores objects before rows, rebuilds the queue user, starts
-the lab, and reruns the digest. A mismatch or a skipped row fails the drill.
+`deploy/v3/dr.sh --preview` prints the scratch or `--in-place` phases. Scratch restores a fresh PGDATA and bucket in its own Compose project, renders a scratch-scoped `qr_app` policy, starts a small seven-service stack, waits for `/ready` before recording startup and queue/digest phases, and reruns the same run/config; a clean restore with no pending outbox rows is `queue=Measured` when evidence is running and `/ready` is healthy. `--in-place` requires `--confirm`, `lab-single-host`, and a fresh full pre-restore backup; it stops the app and every Patroni node, restores each lab PGDATA with `pgbackrest restore --delta`, restores objects before rows, rebuilds the queue user, starts the lab, and reruns the digest. A mismatch or a skipped row fails the drill.
 
 Marker rows are read-only `(epoch, pg_current_wal_lsn)` samples. `rpo_seconds`
 is the target minus the newest covered marker; cluster RPO 0 is the
@@ -319,7 +303,7 @@ archive interval. RTO is split into restore, startup, and digest seconds. The
 three-VM lab is `Simulated HA`; a scratch row is `Measured` only for the
 operations run; `Real HA` is a permanent non-goal. The [matrix](chaos-matrix.md) records F16 as static `Current`; the 2026-11-25 lab records the DR, while live backup/verify alarm triggers were not claimed.
 
-The queue is not archived. Evidence migration 22 adds a lease-fenced stage claim and a stage outbox; a live lease is never stolen, a terminal row is never claimed, and a stale term cannot write an artifact. The run and stage outboxes are the only replay path: `tools/queue-rebuild.sh` imports stored topology into an empty broker, recreates the app user/vhost/permissions, and restarts evidence so both outboxes re-arm the exact unfinished set. It never purges, deletes, or publishes work; inspect DLQ messages and never replay them. The empty-broker drill is not executed; `--skip-queue-rebuild` leaves the row unrecorded.
+The queue is not archived. Evidence migration 22 adds a lease-fenced stage claim and a stage outbox; a live lease is never stolen, a terminal row is never claimed, and a stale term cannot write an artifact. The run and stage outboxes are the only replay path: `tools/queue-rebuild.sh` imports stored topology into an empty broker, recreates the app user/vhost/permissions, and restarts evidence so both outboxes re-arm the exact unfinished set. `tools/stateful.sh queue-bootstrap` reads `QR_STATEFUL_QUEUE_URL` first, then the locally readable descriptor path, then the local rendered secret `$OUT/secrets/queue_url`. It never purges, deletes, or publishes work; inspect DLQ messages and never replay them. The empty-broker drill is not executed; `--skip-queue-rebuild` leaves the row unrecorded.
 
 `cargo test -p quantrule-evidence-service` proves the stage lease, outbox, and
 rebuild; `cargo test -p quantrule-deploy` proves the descriptor, release,

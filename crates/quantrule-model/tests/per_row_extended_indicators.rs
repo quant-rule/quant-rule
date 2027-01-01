@@ -783,6 +783,45 @@ fn chaikin_oscillator_row_contract() {
         vec![("chaikin_oscillator", e.chaikin_oscillator.clone())]
     });
 }
+
+#[test]
+fn chaikin_oscillator_zero_range_bars_publish_null() {
+    let bar = |index: u64, high: f64, low: f64, close: f64, volume: Option<f64>| {
+        Candle::new(index, index as i64 * 60, close, high, low, close, volume)
+            .expect("valid chaikin bar")
+    };
+    let ranged = |index: u64| {
+        let base = 100.0 + index as f64 * 0.1;
+        bar(index, base + 1.0, base - 1.0, base, Some(10.0))
+    };
+    let mut candles: Vec<Candle> = (0..12).map(ranged).collect();
+    candles.push(bar(12, 101.2, 101.2, 101.2, Some(10.0)));
+    candles.extend((13..20).map(ranged));
+    let mid = compute(&candles);
+    assert!(mid.chaikin_oscillator.get(11).is_some());
+    assert!(
+        mid.chaikin_oscillator.values()[12..]
+            .iter()
+            .all(Option::is_none)
+    );
+    assert!(
+        mid.chaikin_oscillator
+            .values()
+            .iter()
+            .flatten()
+            .all(|value| value.is_finite())
+    );
+
+    let mut first = vec![bar(0, 100.0, 100.0, 100.0, Some(10.0))];
+    first.extend((1..20).map(ranged));
+    assert!(
+        compute(&first)
+            .chaikin_oscillator
+            .values()
+            .iter()
+            .all(Option::is_none)
+    );
+}
 #[test]
 fn close_location_volume_pressure_row_contract() {
     assert_domain_indicator("close_location_volume_pressure", |e, _| {

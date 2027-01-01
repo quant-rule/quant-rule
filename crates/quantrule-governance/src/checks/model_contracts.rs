@@ -774,7 +774,7 @@ mod tests {
     #[test]
     fn a_relationship_version_mismatch_is_reported() {
         let root = empty_registry_root("relationship-version");
-        let registry = serde_json::json!({"version": "2027-01-06.1"});
+        let registry = serde_json::json!({"version": "2027-01-07.1"});
         let relationships = serde_json::json!({"version": "2027-01-04.1"});
         let path = root.join("docs/registry/claim-relationships.json");
         let mut diagnostics = Vec::new();

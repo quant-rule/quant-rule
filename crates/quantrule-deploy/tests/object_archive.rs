@@ -94,6 +94,159 @@ fn restore_mode_is_one_way_and_does_not_delete_the_archive() {
 }
 
 #[test]
+fn restore_defaults_source_to_the_archive_target_and_requires_a_fresh_target() {
+    let directory = std::env::temp_dir().join(format!(
+        "qr-object-archive-restore-defaults-{}",
+        std::process::id()
+    ));
+    let _ = std::fs::remove_dir_all(&directory);
+    std::fs::create_dir_all(&directory).expect("directory");
+    let descriptor = directory.join("deploy.json");
+    std::fs::write(
+        &descriptor,
+        r#"{"backup":{"object_archive":{"enabled":true,"target":"quantrule-archive"},"object_replication":false},"endpoints":{"object_store":{"scheme":"https","host":"minio","port":9000,"tls_ca":"/ca.crt"}}}"#,
+    )
+    .expect("descriptor");
+    let output = Command::new(tool())
+        .args([
+            "--preview",
+            "--restore",
+            "--descriptor",
+            descriptor.to_str().expect("path"),
+            "--target-bucket",
+            "quantrule-dr-test",
+        ])
+        .output()
+        .expect("object-archive restore preview");
+    assert!(output.status.success());
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(text.contains("source: bucket quantrule-archive"), "{text}");
+    assert!(text.contains("target: quantrule-dr-test"), "{text}");
+
+    let output = Command::new(tool())
+        .args([
+            "--preview",
+            "--restore",
+            "--descriptor",
+            descriptor.to_str().expect("path"),
+            "--source-bucket",
+            "quantrule-archive",
+            "--target-bucket",
+            "quantrule-archive",
+        ])
+        .output()
+        .expect("object-archive same-bucket restore");
+    assert_eq!(output.status.code(), Some(2));
+    let text = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        text.contains("source and target buckets must differ"),
+        "{text}"
+    );
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
+fn a_live_restore_reads_the_archive_target_and_writes_restore_evidence() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let directory = std::env::temp_dir().join(format!(
+        "qr-object-archive-restore-live-{}",
+        std::process::id()
+    ));
+    let _ = std::fs::remove_dir_all(&directory);
+    let bin = directory.join("bin");
+    std::fs::create_dir_all(&bin).expect("bin");
+    let ca = directory.join("ca.crt");
+    std::fs::write(&ca, "fixture CA\n").expect("CA");
+    let descriptor = directory.join("deploy.json");
+    std::fs::write(
+        &descriptor,
+        format!(
+            r#"{{"backup":{{"object_archive":{{"enabled":true,"target":"quantrule-archive"}},"object_replication":false}},"endpoints":{{"object_store":{{"scheme":"https","host":"minio","port":9000,"tls_ca":"{}"}}}}}}"#,
+            ca.display()
+        ),
+    )
+    .expect("descriptor");
+    let source_access = directory.join("source.access");
+    let source_secret = directory.join("source.secret");
+    let target_access = directory.join("target.access");
+    let target_secret = directory.join("target.secret");
+    for path in [
+        &source_access,
+        &source_secret,
+        &target_access,
+        &target_secret,
+    ] {
+        std::fs::write(path, "fixture-key\n").expect("credential");
+    }
+    let fake_mc = bin.join("mc");
+    std::fs::write(
+        &fake_mc,
+        r#"#!/usr/bin/env bash
+set -eu
+printf '%s\n' "$*" >> "$FAKE_MC_LOG"
+case "$*" in
+  *" mb "*) exit 0 ;;
+  *" mirror "*) printf '%s\n' '{"status":"success","target":"qr-target/quantrule-dr-test/object.txt","size":3}'; exit 0 ;;
+  *" du "*) printf '%s\n' '{"objects":1,"size":3}'; exit 0 ;;
+  *" cat "*) printf 'abc'; exit 0 ;;
+esac
+exit 0
+"#,
+    )
+    .expect("fake mc");
+    std::fs::set_permissions(&fake_mc, std::fs::Permissions::from_mode(0o755))
+        .expect("chmod fake mc");
+    let mc_log = directory.join("mc.log");
+    let evidence = directory.join("restore.json");
+    let output = Command::new(tool())
+        .args(["--restore", "--confirm"])
+        .env("DESCRIPTOR", &descriptor)
+        .env(
+            "QR_OBJECT_ARCHIVE_TARGET_URL",
+            "https://scratch.example:9000",
+        )
+        .env("QR_OBJECT_ARCHIVE_TARGET_BUCKET", "quantrule-dr-test")
+        .env("QR_OBJECT_ARCHIVE_SOURCE_ACCESS_KEY_FILE", &source_access)
+        .env("QR_OBJECT_ARCHIVE_SOURCE_SECRET_KEY_FILE", &source_secret)
+        .env("QR_OBJECT_ARCHIVE_TARGET_ACCESS_KEY_FILE", &target_access)
+        .env("QR_OBJECT_ARCHIVE_TARGET_SECRET_KEY_FILE", &target_secret)
+        .env("QR_OBJECT_ARCHIVE_CA", &ca)
+        .env("QR_OBJECT_ARCHIVE_MC", &fake_mc)
+        .env("QR_OBJECT_ARCHIVE_EVIDENCE", &evidence)
+        .env("FAKE_MC_LOG", &mc_log)
+        .output()
+        .expect("restore live fixture");
+    assert!(
+        output.status.success(),
+        "stdout={} stderr={}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let document: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&evidence).expect("evidence"))
+            .expect("evidence JSON");
+    assert_eq!(document["mode"], "restore", "{document}");
+    assert_eq!(document["source_bucket"], "quantrule-archive", "{document}");
+    assert_eq!(document["target_bucket"], "quantrule-dr-test", "{document}");
+    let mc = std::fs::read_to_string(&mc_log).expect("mc log");
+    assert!(mc.contains("qr-source/quantrule-archive"), "{mc}");
+    assert!(mc.contains("qr-target/quantrule-dr-test"), "{mc}");
+    assert!(
+        !mc.contains("qr-source/quantrule "),
+        "restore must not re-archive the live quantrule bucket: {mc}"
+    );
+    let manifest = std::fs::read_to_string(evidence.with_extension("manifest")).expect("manifest");
+    assert!(
+        manifest.contains(
+            "# mode=restore source_bucket=quantrule-archive target_bucket=quantrule-dr-test"
+        ),
+        "{manifest}"
+    );
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
 fn the_tool_is_valid_shell() {
     let output = Command::new("bash")
         .arg("-n")

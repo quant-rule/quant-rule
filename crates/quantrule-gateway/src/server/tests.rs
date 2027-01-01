@@ -37,6 +37,20 @@ fn long_routes_get_the_transfer_deadline() {
         proxy_deadline(&Method::GET, "/runs/sha256:abc/report.pdf"),
         LONG_REQUEST_TIMEOUT
     );
+    for path in [
+        "/model/elpm/report",
+        "/inspect/events",
+        "/runs/sha256:abc/analysis",
+        "/runs/sha256:abc/charts",
+        "/runs/sha256:abc/charts/equity.svg",
+        "/runs/sha256:abc/charts.zip",
+    ] {
+        assert_eq!(
+            proxy_deadline(&Method::GET, path),
+            LONG_REQUEST_TIMEOUT,
+            "{path}"
+        );
+    }
     assert_eq!(
         proxy_deadline(
             &Method::GET,
@@ -111,6 +125,19 @@ fn the_documented_api_base_gets_the_same_deadline() {
         proxy_deadline(&Method::GET, "/api/v1/signals/sha256:abc/bytes"),
         LONG_REQUEST_TIMEOUT
     );
+    for path in [
+        "/api/v1/model/elpm/report",
+        "/api/v1/inspect/events",
+        "/api/v1/runs/sha256:abc/analysis",
+        "/api/v1/runs/sha256:abc/charts",
+        "/api/v1/runs/sha256:abc/charts.zip",
+    ] {
+        assert_eq!(
+            proxy_deadline(&Method::GET, path),
+            LONG_REQUEST_TIMEOUT,
+            "{path}"
+        );
+    }
     assert_eq!(
         proxy_deadline(&Method::GET, "/api/v1/runs"),
         REQUEST_TIMEOUT

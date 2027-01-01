@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2027-01-06.1",
+  "version": "2027-01-07.1",
   "indicators": [
     {
       "id": "ema",
@@ -2479,7 +2479,7 @@
       "taxonomy": "flow",
       "role": "context",
       "claim": "The Chaikin oscillator sign describes accumulation/distribution context and conditions flow claims.",
-      "formula": "EMA(AD,3)-EMA(AD,10); AD uses close-location volume flow",
+      "formula": "EMA(AD,3)-EMA(AD,10); AD is the shared cumulative close-location volume flow seeded at 0 on the first bar when available and null at and after the first zero-range or missing-volume bar",
       "inputs": [
         "high",
         "low",
@@ -2503,7 +2503,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "close_location_volume_pressure",
@@ -2604,7 +2604,7 @@
       "taxonomy": "liquidity",
       "role": "signal",
       "claim": "A wick beyond a confirmed major pivot extreme followed by a close back inside within ATR predicts reversal more often than a matched non-event baseline; liquidity sweep is a labelled hypothesis.",
-      "formula": "high > confirmed pivot high and close < pivot high and close >= pivot high-ATR -> bearish; symmetric low -> bullish",
+      "formula": "latest confirmed major pivot high: high > pivot high and close < pivot high and close >= pivot high-ATR -> bearish (-1); latest confirmed major pivot low: low < pivot low and close > pivot low and close <= pivot low+ATR -> bullish (+1); when both hold on one bar, bearish high rejection takes precedence",
       "inputs": [
         "high",
         "low",
@@ -2631,7 +2631,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "chart_pattern",
@@ -6930,9 +6930,12 @@
       "indicator": "confirmed_pivot_rejection",
       "role": "signal",
       "claim": "A high wick beyond a confirmed pivot high that closes back inside within ATR predicts bearish reversal more often than a matched non-event baseline.",
-      "formula": "high > confirmed major pivot high and close < pivot high and close >= pivot high-ATR",
+      "formula": "high > latest confirmed major pivot high and close < pivot high and close >= pivot high-ATR; high rejection takes precedence when both rejections hold on one bar",
       "parameters": [
         "model.pivots.major"
+      ],
+      "precedence": [
+        "signal.confirmed_pivot_rejection_low"
       ],
       "tests": [
         "event",
@@ -6941,7 +6944,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.confirmed_pivot_rejection_low",
@@ -6952,7 +6955,7 @@
       "indicator": "confirmed_pivot_rejection",
       "role": "signal",
       "claim": "A low wick below a confirmed pivot low that closes back inside within ATR predicts bullish reversal more often than a matched non-event baseline.",
-      "formula": "low < confirmed major pivot low and close > pivot low and close <= pivot low+ATR",
+      "formula": "low < latest confirmed major pivot low and close > pivot low and close <= pivot low+ATR; suppressed when the high rejection also holds on the bar",
       "parameters": [
         "model.pivots.major"
       ],
@@ -6963,7 +6966,7 @@
         "property"
       ],
       "status": "active",
-      "implementation_revision": "1"
+      "implementation_revision": "2"
     },
     {
       "id": "signal.chart_pattern_breakout",

@@ -233,11 +233,11 @@ test("dashboard renders a published result and a derived analysis", async ({ pag
   ]) {
     await expect(page.getByTestId(`dashboard-metric-${id}`)).toBeVisible();
   }
-  await expect(page.getByTestId("dashboard-metric-total_return")).toContainText("12.40%");
+  await expect(page.getByTestId("dashboard-metric-total_return")).toContainText("+12.40%");
   await expect(page.getByTestId("dashboard-metric-win_rate")).toContainText("54.80%");
-  await expect(page.getByTestId("dashboard-metric-profit_factor")).toContainText("1.82");
+  await expect(page.getByTestId("dashboard-metric-profit_factor")).toContainText("1.820");
   await expect(page.getByTestId("dashboard-metric-max_exposure_observed")).toContainText("unavailable");
-  await expect(page.getByTestId("dashboard-headline-total_return")).toContainText("12.40%");
+  await expect(page.getByTestId("dashboard-headline-total_return")).toContainText("+12.40%");
   await expect(page.getByTestId("dashboard-headline-max_drawdown")).toContainText("8.40%");
 
   const definition = page.getByTestId("dashboard-metric-total_return").locator("details");

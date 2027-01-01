@@ -13,7 +13,7 @@ on 2026-12-12 and remain in Git history.
 |---|---|
 | `config/defaults/` | Default portfolio and model files |
 | `config/examples/` | Current example runs: v4 runs carry `run.json`, the four engine files, and the strategy; `verify-v5/` carries a v5 `run.json`, its two engine files, and `packs/` |
-| `config/qualification/` | Qualification-criteria boundary; no current fixture |
+| `config/qualification/` | Qualification-criteria boundary and the checked-in `STRATEGY-2026-12-15-01-DEV.json` fixture referenced by the 2026-12-15 strategy charter |
 | `config/research/` | Frozen research programme and strategy pre-registration configs referenced by the registry and governance records |
 
 A file-based current `run.json` uses `quantrule.run/v4` and names five files:
@@ -25,7 +25,7 @@ model and signal artifacts by content hash. `analytics` is still rejected. The
 qualification criteria are explicit command arguments, not run fields.
 
 Identities use `<kind>:<line>@<YYYY-MM-DD>`; the model in the current examples
-is `model:price-core@2027-01-06`. The contract is
+is `model:price-core@2027-01-07`. The contract is
 [`docs/architecture/identity-and-naming.md`](../docs/architecture/identity-and-naming.md).
 Model schemas `quantrule.model/v4` and `quantrule.model/v5` are accepted;
 `quantrule.model/v5` is the default and adds the optional ELPM block. Model

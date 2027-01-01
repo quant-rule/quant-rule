@@ -236,7 +236,7 @@ DESCRIPTOR="$descriptor" ./tools/queue-definitions.sh import "$definitions"
 printf 'queue-rebuild: 1/4 topology imported and verified live\n'
 
 printf 'queue-rebuild: 2/4 recreating the application user, vhost, and permissions\n'
-DESCRIPTOR="$descriptor" ./tools/stateful.sh queue-bootstrap || die "queue bootstrap failed"
+DESCRIPTOR="$descriptor" OUT="$out" ./tools/stateful.sh queue-bootstrap || die "queue bootstrap failed"
 printf 'queue-rebuild: 2/4 queue user ready\n'
 
 printf 'queue-rebuild: 3/4 restarting %s so its outboxes re-arm; no work is published directly\n' "$evidence_service"

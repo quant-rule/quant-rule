@@ -53,11 +53,95 @@ pub(super) fn timestamp_convention(bytes: Option<&[u8]>) -> String {
     }
 }
 
+#[cfg(test)]
 pub(super) fn parse_candles(
     bytes: &[u8],
     timeframe_secs: u64,
     timestamp_convention: &str,
 ) -> Result<Vec<quantrule_research::analysis::Candle>, String> {
+    let text = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
+    let mut lines = text.lines();
+    let header = lines
+        .next()
+        .ok_or_else(|| String::from("readings.csv has no header"))?;
+    let (close_convention, interval, columns) =
+        prepare_columns(header, timeframe_secs, timestamp_convention)?;
+    let mut candles = Vec::new();
+    for (row, line) in lines.enumerate() {
+        push_candle_line(
+            line,
+            row + 2,
+            &columns,
+            timeframe_secs,
+            close_convention,
+            interval,
+            &mut candles,
+        )?;
+    }
+    candles.sort_by_key(|candle| candle.time);
+    Ok(candles)
+}
+
+/// Stream a staged `readings.csv` file and project only the columns analysis
+/// and charts need (`timeframe_secs`, `timestamp`, `close`).
+pub(super) fn parse_candles_file(
+    path: &std::path::Path,
+    timeframe_secs: u64,
+    timestamp_convention: &str,
+) -> Result<Vec<quantrule_research::analysis::Candle>, String> {
+    use std::io::BufRead;
+
+    let file = std::fs::File::open(path).map_err(|error| error.to_string())?;
+    let mut reader = std::io::BufReader::new(file);
+    let mut line = String::new();
+    if reader
+        .read_line(&mut line)
+        .map_err(|error| error.to_string())?
+        == 0
+    {
+        return Err(String::from("readings.csv has no header"));
+    }
+    let header = line.trim_end_matches(['\r', '\n']);
+    let (close_convention, interval, columns) =
+        prepare_columns(header, timeframe_secs, timestamp_convention)?;
+    let mut candles = Vec::new();
+    let mut row = 1usize;
+    loop {
+        line.clear();
+        if reader
+            .read_line(&mut line)
+            .map_err(|error| error.to_string())?
+            == 0
+        {
+            break;
+        }
+        row += 1;
+        let text = line.trim_end_matches(['\r', '\n']);
+        push_candle_line(
+            text,
+            row,
+            &columns,
+            timeframe_secs,
+            close_convention,
+            interval,
+            &mut candles,
+        )?;
+    }
+    candles.sort_by_key(|candle| candle.time);
+    Ok(candles)
+}
+
+struct CandleColumns {
+    timeframe: usize,
+    timestamp: usize,
+    close: usize,
+}
+
+fn prepare_columns(
+    header: &str,
+    timeframe_secs: u64,
+    timestamp_convention: &str,
+) -> Result<(bool, i64, CandleColumns), String> {
     let close_convention = match timestamp_convention {
         "open" => false,
         "close" => true,
@@ -68,11 +152,6 @@ pub(super) fn parse_candles(
         }
     };
     let interval = i64::try_from(timeframe_secs).unwrap_or(i64::MAX);
-    let text = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
-    let mut lines = text.lines();
-    let header = lines
-        .next()
-        .ok_or_else(|| String::from("readings.csv has no header"))?;
     let columns: Vec<&str> = header.split(',').collect();
     let index = |name: &str| {
         columns
@@ -80,39 +159,70 @@ pub(super) fn parse_candles(
             .position(|column| *column == name)
             .ok_or_else(|| format!("readings.csv has no {name} column"))
     };
-    let timeframe_index = index("timeframe_secs")?;
-    let timestamp_index = index("timestamp")?;
-    let close_index = index("close")?;
-    let mut candles = Vec::new();
-    for (row, line) in lines.enumerate() {
-        if line.trim().is_empty() {
-            continue;
-        }
-        let fields: Vec<&str> = line.split(',').collect();
-        if fields.len() <= timeframe_index.max(timestamp_index).max(close_index) {
-            return Err(format!("readings.csv row {} is short", row + 2));
-        }
-        let row_timeframe: u64 = fields[timeframe_index]
-            .parse()
-            .map_err(|_| format!("readings.csv row {} has invalid timeframe", row + 2))?;
-        if row_timeframe != timeframe_secs {
-            continue;
-        }
-        let raw_time: i64 = fields[timestamp_index]
-            .parse()
-            .map_err(|_| format!("readings.csv row {} has invalid timestamp", row + 2))?;
-        let time = if close_convention {
-            raw_time.saturating_sub(interval)
-        } else {
-            raw_time
-        };
-        let close: f64 = fields[close_index]
-            .parse()
-            .map_err(|_| format!("readings.csv row {} has invalid close", row + 2))?;
-        candles.push(quantrule_research::analysis::Candle { time, close });
+    Ok((
+        close_convention,
+        interval,
+        CandleColumns {
+            timeframe: index("timeframe_secs")?,
+            timestamp: index("timestamp")?,
+            close: index("close")?,
+        },
+    ))
+}
+
+fn push_candle_line(
+    line: &str,
+    row: usize,
+    columns: &CandleColumns,
+    timeframe_secs: u64,
+    close_convention: bool,
+    interval: i64,
+    candles: &mut Vec<quantrule_research::analysis::Candle>,
+) -> Result<(), String> {
+    if line.trim().is_empty() {
+        return Ok(());
     }
-    candles.sort_by_key(|candle| candle.time);
-    Ok(candles)
+    let mut fields = line.split(',');
+    let max_index = columns.timeframe.max(columns.timestamp).max(columns.close);
+    let mut selected = [None; 3];
+    for (index, field) in fields.by_ref().enumerate() {
+        if index == columns.timeframe {
+            selected[0] = Some(field);
+        }
+        if index == columns.timestamp {
+            selected[1] = Some(field);
+        }
+        if index == columns.close {
+            selected[2] = Some(field);
+        }
+        if index == max_index {
+            break;
+        }
+    }
+    let (Some(raw_timeframe), Some(raw_timestamp), Some(raw_close)) =
+        (selected[0], selected[1], selected[2])
+    else {
+        return Err(format!("readings.csv row {row} is short"));
+    };
+    let row_timeframe: u64 = raw_timeframe
+        .parse()
+        .map_err(|_| format!("readings.csv row {row} has invalid timeframe"))?;
+    if row_timeframe != timeframe_secs {
+        return Ok(());
+    }
+    let raw_time: i64 = raw_timestamp
+        .parse()
+        .map_err(|_| format!("readings.csv row {row} has invalid timestamp"))?;
+    let time = if close_convention {
+        raw_time.saturating_sub(interval)
+    } else {
+        raw_time
+    };
+    let close: f64 = raw_close
+        .parse()
+        .map_err(|_| format!("readings.csv row {row} has invalid close"))?;
+    candles.push(quantrule_research::analysis::Candle { time, close });
+    Ok(())
 }
 
 #[cfg(test)]

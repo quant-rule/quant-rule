@@ -47,10 +47,13 @@ use tower::ServiceExt;
 /// `2027-01-03.1` moved it again; the 2027-01-05 value-area re-entry and
 /// Ichimoku/Bollinger primary/reference correction edition and registry
 /// `2027-01-04.1` moved it again; the liquidity/ELPM unification registry
-/// `2027-01-06.1` moves only the registry-version key segment; the earlier `1.6.0`–`2.0.4` oracle hashes
-/// are recorded in Git history.
+/// `2027-01-06.1` moved only the registry-version key segment; the 2027-01-07
+/// Chaikin and pivot-rejection correction edition and registry `2027-01-07.1`
+/// move the oracle again because the readings, events, identity, and key
+/// segment change; the earlier `1.6.0`–`2.0.4` oracle hashes are recorded in
+/// Git history.
 const BASELINE_SHA256: &str =
-    "sha256:b7155b7abaab866b23b5f729291d209640877b91c54086c0f7697210c0f0c9a3";
+    "sha256:13fc7211cf560553c6f803d5d947aae6be6a10a8686a5db90504c80c9c28ecd9";
 const BASELINE_BYTES: u64 = 67_624;
 
 async fn compute(
@@ -91,13 +94,13 @@ async fn the_full_ladder_is_stored_and_reused() {
         ]
     );
     assert_eq!(object.data_version, seed.data_version);
-    assert_eq!(object.model_version, "model:price-core@2027-01-06");
+    assert_eq!(object.model_version, "model:price-core@2027-01-07");
     assert_eq!(
         object.object_key,
         format!(
             "model/c39ffbe3a18015ef81c33173615167b1ca7d8aeddf31df589f670868ac496d71/\
              ec654fac9599f62e79e2706abef23dfb7c07c08185aa86db4d8695f0b718d1b3/\
-             2027-01-06.1/{}/no-image/1m-5m-15m-1h.json",
+             2027-01-07.1/{}/no-image/1m-5m-15m-1h.json",
             env!("CARGO_PKG_VERSION")
         )
     );

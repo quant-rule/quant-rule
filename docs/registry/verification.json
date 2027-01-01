@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.verification/v1",
-  "version": "2027-01-06.1",
+  "version": "2027-01-07.1",
   "indicators": [
     {
       "id": "ema",
@@ -5180,7 +5180,11 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "per_row_extended_indicators::chaikin_oscillator_row_contract"
+            "per_row_extended_indicators::chaikin_oscillator_row_contract",
+            "readings::extended::oscillators::tests::chaikin_oscillator_is_null_at_and_after_a_zero_range_bar",
+            "readings::extended::oscillators::tests::chaikin_oscillator_is_never_seeded_from_a_zero_range_first_bar",
+            "readings::extended::oscillators::tests::chaikin_oscillator_uses_shared_missing_volume_null_semantics",
+            "per_row_extended_indicators::chaikin_oscillator_zero_range_bars_publish_null"
           ]
         },
         "causality": {
@@ -5214,6 +5218,10 @@
           "scope": "row",
           "tests": [
             "per_row_extended_indicators::chaikin_oscillator_row_contract",
+            "readings::extended::oscillators::tests::chaikin_oscillator_is_null_at_and_after_a_zero_range_bar",
+            "readings::extended::oscillators::tests::chaikin_oscillator_is_never_seeded_from_a_zero_range_first_bar",
+            "readings::extended::oscillators::tests::chaikin_oscillator_uses_shared_missing_volume_null_semantics",
+            "per_row_extended_indicators::chaikin_oscillator_zero_range_bars_publish_null",
             "edge_cases::a_flat_series_does_not_divide_by_zero",
             "edge_cases::zero_volume_publishes_no_volume_weighted_readings",
             "edge_cases::missing_volume_publishes_no_volume_weighted_readings",
@@ -5238,7 +5246,11 @@
         "math": {
           "scope": "row",
           "tests": [
-            "per_row_extended_indicators::chaikin_oscillator_row_contract"
+            "per_row_extended_indicators::chaikin_oscillator_row_contract",
+            "readings::extended::oscillators::tests::chaikin_oscillator_is_null_at_and_after_a_zero_range_bar",
+            "readings::extended::oscillators::tests::chaikin_oscillator_is_never_seeded_from_a_zero_range_first_bar",
+            "readings::extended::oscillators::tests::chaikin_oscillator_uses_shared_missing_volume_null_semantics",
+            "per_row_extended_indicators::chaikin_oscillator_zero_range_bars_publish_null"
           ]
         },
         "spec": {
@@ -5492,7 +5504,11 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "per_row_extended_indicators::confirmed_pivot_rejection_row_contract"
+            "per_row_extended_indicators::confirmed_pivot_rejection_row_contract",
+            "readings::extended::tests::pivot_rejection::confirmed_pivot_rejection_evaluates_the_latest_high_after_a_later_low",
+            "readings::extended::tests::pivot_rejection::confirmed_pivot_rejection_evaluates_the_latest_low_after_a_later_high",
+            "readings::extended::tests::pivot_rejection::confirmed_pivot_rejection_high_wins_same_bar_tie",
+            "readings::extended::tests::pivot_rejection::confirmed_pivot_rejection_is_causal_and_deterministic"
           ]
         },
         "causality": {
@@ -5550,7 +5566,11 @@
         "math": {
           "scope": "row",
           "tests": [
-            "per_row_extended_indicators::confirmed_pivot_rejection_row_contract"
+            "per_row_extended_indicators::confirmed_pivot_rejection_row_contract",
+            "readings::extended::tests::pivot_rejection::confirmed_pivot_rejection_evaluates_the_latest_high_after_a_later_low",
+            "readings::extended::tests::pivot_rejection::confirmed_pivot_rejection_evaluates_the_latest_low_after_a_later_high",
+            "readings::extended::tests::pivot_rejection::confirmed_pivot_rejection_high_wins_same_bar_tie",
+            "readings::extended::tests::pivot_rejection::confirmed_pivot_rejection_is_causal_and_deterministic"
           ]
         },
         "spec": {
@@ -19901,7 +19921,10 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "per_row_extended_session_events::signal_confirmed_pivot_rejection_high_row_contract"
+            "per_row_extended_session_events::signal_confirmed_pivot_rejection_high_row_contract",
+            "events::extended::tests::audit::confirmed_pivot_rejection_high_emits_after_a_later_low",
+            "events::extended::tests::audit::confirmed_pivot_rejection_high_wins_the_same_bar_tie",
+            "events::extended::tests::audit::confirmed_pivot_rejection_events_are_causal_and_deterministic"
           ]
         },
         "causality": {
@@ -19948,8 +19971,10 @@
           ]
         },
         "precedence": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "events::extended::tests::audit::confirmed_pivot_rejection_high_wins_the_same_bar_tie"
+          ]
         },
         "math": {
           "scope": "tool",
@@ -19978,7 +20003,10 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "per_row_extended_session_events::signal_confirmed_pivot_rejection_low_row_contract"
+            "per_row_extended_session_events::signal_confirmed_pivot_rejection_low_row_contract",
+            "events::extended::tests::audit::confirmed_pivot_rejection_low_emits_after_a_later_high",
+            "events::extended::tests::audit::confirmed_pivot_rejection_high_wins_the_same_bar_tie",
+            "events::extended::tests::audit::confirmed_pivot_rejection_events_are_causal_and_deterministic"
           ]
         },
         "causality": {

@@ -168,9 +168,19 @@ pub fn minio_conf(descriptor: &Descriptor, host: &str) -> Result<String, Error> 
     ))
 }
 
-/// The least-privilege policy for `qr_app`: the `quantrule` bucket only.
+/// The least-privilege policy for `qr_app`: the production `quantrule` bucket.
 #[must_use]
 pub fn bucket_policy() -> String {
+    bucket_policy_for(MINIO_BUCKET)
+}
+
+/// The least-privilege `qr_app` policy scoped to one bucket.
+///
+/// The DR scratch stack restores into its own isolated bucket and reuses the
+/// same policy actions; parameterizing the resource keeps the scratch app
+/// credentials least-privilege instead of attaching the production policy.
+#[must_use]
+pub fn bucket_policy_for(bucket: &str) -> String {
     format!(
         r#"{{
   "Version": "2012-10-17",
@@ -184,7 +194,7 @@ pub fn bucket_policy() -> String {
         "s3:ListBucketMultipartUploads"
       ],
       "Resource": [
-        "arn:aws:s3:::{MINIO_BUCKET}"
+        "arn:aws:s3:::{bucket}"
       ]
     }},
     {{
@@ -197,7 +207,7 @@ pub fn bucket_policy() -> String {
         "s3:PutObject"
       ],
       "Resource": [
-        "arn:aws:s3:::{MINIO_BUCKET}/*"
+        "arn:aws:s3:::{bucket}/*"
       ]
     }}
   ]
@@ -363,6 +373,19 @@ mod tests {
         ] {
             assert!(!policy.contains(forbidden), "{forbidden}: {policy}");
         }
+    }
+
+    #[test]
+    fn the_policy_can_be_scoped_to_a_scratch_bucket() {
+        let policy = bucket_policy_for("quantrule-dr-20270101");
+        for expected in [
+            "\"arn:aws:s3:::quantrule-dr-20270101\"",
+            "\"arn:aws:s3:::quantrule-dr-20270101/*\"",
+        ] {
+            assert!(policy.contains(expected), "{expected}: {policy}");
+        }
+        assert!(!policy.contains("arn:aws:s3:::quantrule\""), "{policy}");
+        assert!(!policy.contains("arn:aws:s3:::quantrule/*"), "{policy}");
     }
 
     #[test]

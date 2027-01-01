@@ -21,6 +21,84 @@ test("loads the generated command reference from a direct link", async ({ page }
   await expect(page.getByTestId("help-table")).toContainText("created flag");
 });
 
+test("intention shortcuts reach their bound tab and control", async ({ page }) => {
+  const DATA = "sha256:" + "c".repeat(64);
+  await installFixture(page, {
+    routes: async (path, route) => {
+      if (path === "/catalog/datasets") {
+        await route.fulfill({
+          json: [
+            {
+              data_version: DATA,
+              name: "candles.csv",
+              candles: 3,
+              first_bar: 1_704_067_200,
+              last_bar: 1_704_067_320,
+              bytes: 96,
+            },
+          ],
+        });
+        return true;
+      }
+      if (path === "/inspect/coverage") {
+        await route.fulfill({
+          json: {
+            data_version: DATA,
+            first_bar: 1_704_067_200,
+            last_bar: 1_704_067_320,
+            timeframes: [],
+            partitions: [],
+            holdout_covered: false,
+            excluded_2023: false,
+          },
+        });
+        return true;
+      }
+      if (path === "/stages/runs") {
+        await route.fulfill({
+          json: [
+            {
+              stage_run_id: "sha256:" + "8".repeat(64),
+              kind: "model",
+              state: "succeeded",
+              config_id: "cfg_abc",
+              submitted_at: "2026-11-17T00:00:00Z",
+              artifact_id: null,
+              evidence: false,
+              allowed_actions: ["delete"],
+            },
+          ],
+        });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto("/#/help");
+
+  await page
+    .getByTestId("help-intentions")
+    .getByRole("button", { name: /Check data readiness/ })
+    .click();
+  await expect.poll(() => new URL(page.url()).hash.split("?")[0]).toBe("#/inspect");
+  await expect(page).toHaveURL(/mode=coverage/);
+  await expect(page.getByTestId("inspect-coverage")).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid")))
+    .toBe("inspect-coverage");
+
+  await page.goto("/#/help");
+  await page
+    .getByTestId("help-intentions")
+    .getByRole("button", { name: /Diagnose one stage/ })
+    .click();
+  await expect.poll(() => new URL(page.url()).hash).toBe("#/workbench?tab=model");
+  await expect(page.getByTestId("stage-table")).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid")))
+    .toBe("stage-table");
+});
+
 test("a section link is addressable", async ({ page }) => {
   await installFixture(page);
   await page.goto("/#/operations");

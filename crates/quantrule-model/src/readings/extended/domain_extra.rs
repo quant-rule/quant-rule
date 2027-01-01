@@ -265,29 +265,26 @@ impl DomainExtraReadings {
             {
                 volume_per_range[bar] = Some(volume / range);
             }
-            if need_confirmed_rejection
-                && let Some(atr) = atr
-                && let Some(pivot) = readings
-                    .pivots
-                    .confirmed_as_of(PivotScale::Major, bar)
-                    .last()
-            {
-                match pivot.kind {
-                    PivotKind::High
-                        if candle.high() > pivot.price
-                            && candle.close() < pivot.price
-                            && candle.close() >= pivot.price - atr =>
-                    {
-                        confirmed_pivot_rejection[bar] = Some(-1.0);
+            if need_confirmed_rejection && let Some(atr) = atr {
+                let mut latest_high = None;
+                let mut latest_low = None;
+                for pivot in readings.pivots.confirmed_as_of(PivotScale::Major, bar) {
+                    match pivot.kind {
+                        PivotKind::High => latest_high = Some(pivot.price),
+                        PivotKind::Low => latest_low = Some(pivot.price),
                     }
-                    PivotKind::Low
-                        if candle.low() < pivot.price
-                            && candle.close() > pivot.price
-                            && candle.close() <= pivot.price + atr =>
-                    {
-                        confirmed_pivot_rejection[bar] = Some(1.0);
-                    }
-                    _ => {}
+                }
+                let high_rejection = latest_high.is_some_and(|price| {
+                    candle.high() > price && candle.close() < price && candle.close() >= price - atr
+                });
+                if high_rejection {
+                    // Bearish high rejection takes the single reading slot when
+                    // both kind-specific predicates hold on the same bar.
+                    confirmed_pivot_rejection[bar] = Some(-1.0);
+                } else if latest_low.is_some_and(|price| {
+                    candle.low() < price && candle.close() > price && candle.close() <= price + atr
+                }) {
+                    confirmed_pivot_rejection[bar] = Some(1.0);
                 }
             }
             let confirmed: Vec<_> = if need_confirmed {

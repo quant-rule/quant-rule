@@ -79,6 +79,7 @@ const KNOWN_VARIABLES: &[&str] = &[
     "QR_MAIL_MODE",
     "QR_METRICS_BIND",
     "QR_MIGRATE",
+    "QR_MODEL_COMPUTE_LIMIT",
     "QR_MODEL_URL",
     "QR_OBJECT_BUCKET",
     "QR_OBJECT_STORE_ACCESS_KEY",
@@ -101,6 +102,7 @@ const KNOWN_VARIABLES: &[&str] = &[
     "QR_SMTP_URL_FILE",
     "QR_STAGE_RETENTION_DAYS",
     "QR_STATIC_DIR",
+    "QR_STRATEGY_COMPUTE_LIMIT",
     "QR_STRATEGY_URL",
     "QR_TOKEN_RELOAD_SECONDS",
     "QR_UPLOAD_LIMIT_BYTES",
@@ -211,5 +213,11 @@ mod tests {
     fn the_gateway_account_variables_are_declared() {
         assert!(is_known("QR_AUTH_PUBLIC_BIND"));
         assert!(is_known("QR_SMTP_ALLOW_PLAINTEXT"));
+    }
+
+    #[test]
+    fn the_compute_limit_variables_are_declared() {
+        assert!(is_known("QR_MODEL_COMPUTE_LIMIT"));
+        assert!(is_known("QR_STRATEGY_COMPUTE_LIMIT"));
     }
 }

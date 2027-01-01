@@ -24,7 +24,7 @@ stage provenance. A supplied value that disagrees is refused.
 
 | # | Shell | Browser | Expect |
 |---:|---|---|---|
-| 1 | `quantrule stage run portfolio <decisions_artifact_id> <config_id>` | **Workbench → Portfolio** → Decisions artifact id, Config id → Run portfolio stage | `stage_run_id`, `state: queued`, `created: true` |
+| 1 | `quantrule stage run portfolio <decisions_artifact_id> <config_id>` | **Diagnostics → Portfolio** → Decisions artifact id, Config id → Run portfolio stage | `stage_run_id`, `state: queued`, `created: true` |
 | 2 | `quantrule stage list --kind portfolio --status succeeded --limit 20` | Portfolio tab → stage table | One row per portfolio stage |
 | 3 | `quantrule stage show <stage_run_id>` | Portfolio tab → open the stage | Provenance, `evidence: false`, prefixed artifact files |
 | 4 | `quantrule stage fetch <stage_run_id> ./portfolio-stage` | Portfolio tab → Download | Every file verified before writing |

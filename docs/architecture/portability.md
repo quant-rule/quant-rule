@@ -18,7 +18,7 @@ The Compose defaults use the Compose service names; every value is overridable.
 
 | Dependency | Source |
 |---|---|
-| Peer service address | `QR_DATA_URL`, `QR_MODEL_URL`, `QR_EVIDENCE_URL`, `QR_SIMULATION_URL`, `QR_STRATEGY_URL` |
+| Peer service address | `QR_DATA_URL`, `QR_MODEL_URL`, `QR_EVIDENCE_URL`, `QR_SIMULATION_URL`, `QR_STRATEGY_URL`, `QR_BACKTEST_HEALTH_URL` |
 | Database | `QR_DATABASE_URL_FILE` |
 | Queue | `QR_QUEUE_URL_FILE` |
 | Object store | `QR_OBJECT_STORE_URL` and its credential files |

@@ -247,6 +247,86 @@ fn the_wait_checks_three_running_nodes_and_no_alarms() {
 }
 
 #[test]
+fn queue_bootstrap_uses_the_local_rendered_secret_when_the_descriptor_path_is_remote() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let directory = temp_dir();
+    let out = directory.join("out");
+    std::fs::create_dir_all(out.join("secrets")).expect("out secrets");
+    let local_url = out.join("secrets/queue_url");
+    std::fs::write(&local_url, "amqps://qr_queue:rendered@rabbitmq/qr\n").expect("queue url");
+    let override_url = directory.join("override-queue-url");
+    std::fs::write(&override_url, "amqps://qr_queue:override@rabbitmq/qr\n")
+        .expect("override queue url");
+    let descriptor = directory.join("deploy.json");
+    std::fs::write(
+        &descriptor,
+        r#"{"stateful":{"rabbitmq":{"nodes":["h1"]}},"secrets":{"files":{"queue_url":"/etc/quantrule/secrets/queue_url"}}}"#,
+    )
+    .expect("descriptor");
+    let captured = directory.join("ssh.stdin");
+    let ssh = directory.join("fake-ssh");
+    std::fs::write(
+        &ssh,
+        format!(
+            "#!/usr/bin/env bash\ncat > '{}'\nexit 0\n",
+            captured.display()
+        ),
+    )
+    .expect("fake ssh");
+    std::fs::set_permissions(&ssh, std::fs::Permissions::from_mode(0o755)).expect("chmod ssh");
+
+    let output = Command::new("bash")
+        .arg(repo("tools/stateful.sh"))
+        .arg("queue-bootstrap")
+        .env("DESCRIPTOR", &descriptor)
+        .env("OUT", &out)
+        .env_remove("QR_STATEFUL_QUEUE_URL")
+        .env("QR_STATEFUL_SSH", &ssh)
+        .env("QR_STATEFUL_SUDO", "")
+        .env("QR_STATEFUL_DOCKER", "false")
+        .output()
+        .expect("run queue-bootstrap");
+    assert!(
+        output.status.success(),
+        "stdout={} stderr={}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(
+        std::fs::read_to_string(&captured)
+            .expect("captured stdin")
+            .contains("amqps://qr_queue:rendered@rabbitmq/qr"),
+        "the local rendered queue_url was not used"
+    );
+
+    let output = Command::new("bash")
+        .arg(repo("tools/stateful.sh"))
+        .arg("queue-bootstrap")
+        .env("DESCRIPTOR", &descriptor)
+        .env("OUT", &out)
+        .env("QR_STATEFUL_QUEUE_URL", &override_url)
+        .env("QR_STATEFUL_SSH", &ssh)
+        .env("QR_STATEFUL_SUDO", "")
+        .env("QR_STATEFUL_DOCKER", "false")
+        .output()
+        .expect("run queue-bootstrap override");
+    assert!(
+        output.status.success(),
+        "stdout={} stderr={}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(
+        std::fs::read_to_string(&captured)
+            .expect("captured stdin")
+            .contains("amqps://qr_queue:override@rabbitmq/qr"),
+        "QR_STATEFUL_QUEUE_URL override was not preserved"
+    );
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
 fn the_queue_bootstrap_never_passes_the_password_as_an_argument() {
     let text = std::fs::read_to_string(repo("tools/stateful.sh")).expect("tool");
     assert!(text.contains("IFS= read -r url"), "{text}");

@@ -16,11 +16,14 @@ use quantrule_api::{
 use quantrule_evidence_service::leader::LeaderLease;
 use quantrule_evidence_service::router;
 use quantrule_evidence_service::runs::{ClaimOutcome, MemoryRuns, NewRun, RunStore};
+use quantrule_runtime::adapters::{Backend, BoxFuture, ObjectStore, StoreError};
 use quantrule_service_api::RunManifest;
+use std::io::Write;
+use std::path::Path;
 use std::sync::Arc;
 use tower::ServiceExt;
 
-use runs_support::state_with;
+use runs_support::{state_with, state_with_objects};
 
 const METRICS: &str = r#"{
   "schema": "quantrule.portfolio-metrics/v1",
@@ -313,6 +316,144 @@ async fn an_oversized_inline_artifact_is_refused_without_reading_the_blob() {
             envelope.error.message
         );
     }
+}
+
+fn generate_large_readings(path: Option<&Path>) -> std::io::Result<(u64, Digest)> {
+    let mut file = match path {
+        Some(path) => Some(std::fs::File::create(path)?),
+        None => None,
+    };
+    let mut hasher = quantrule_api::Sha256::new();
+    let mut length = 0_u64;
+    let padding = "x".repeat(128 * 1024);
+    let mut emit = |bytes: &[u8]| -> std::io::Result<()> {
+        hasher.update(bytes);
+        length = length.saturating_add(bytes.len() as u64);
+        if let Some(file) = file.as_mut() {
+            file.write_all(bytes)?;
+        }
+        Ok(())
+    };
+    emit(b"timeframe_secs,timestamp,close,padding\n")?;
+    emit(b"86400,1735689600,100.00\n")?;
+    for _ in 0..1030 {
+        emit(b"60,0,0,")?;
+        emit(padding.as_bytes())?;
+        emit(b"\n")?;
+    }
+    drop(emit);
+    Ok((length, Digest::from_sha256(hasher.finish())))
+}
+
+struct StreamingReadingsStore {
+    inner: common::MemoryObjects,
+    key: String,
+    bytes: u64,
+    digest: Digest,
+}
+
+impl ObjectStore for StreamingReadingsStore {
+    fn backend(&self) -> Backend {
+        Backend::Filesystem
+    }
+
+    fn put(&self, key: &str, bytes: Vec<u8>) -> BoxFuture<Result<(), StoreError>> {
+        self.inner.put(key, bytes)
+    }
+
+    fn get(&self, key: &str) -> BoxFuture<Result<Vec<u8>, StoreError>> {
+        if key == self.key {
+            panic!("the streaming chart/analysis path must not buffer the readings artifact");
+        }
+        self.inner.get(key)
+    }
+
+    fn hash(&self, key: &str) -> BoxFuture<Result<(u64, Digest), StoreError>> {
+        if key == self.key {
+            let bytes = self.bytes;
+            let digest = self.digest.clone();
+            return Box::pin(async move { Ok((bytes, digest)) });
+        }
+        self.inner.hash(key)
+    }
+
+    fn get_file(&self, key: &str, path: &Path) -> BoxFuture<Result<(u64, Digest), StoreError>> {
+        if key == self.key {
+            let path = path.to_owned();
+            return Box::pin(async move {
+                generate_large_readings(Some(&path)).map_err(|error| StoreError(error.to_string()))
+            });
+        }
+        self.inner.get_file(key, path)
+    }
+
+    fn exists(&self, key: &str) -> BoxFuture<Result<bool, StoreError>> {
+        if key == self.key {
+            return Box::pin(async { Ok(true) });
+        }
+        self.inner.exists(key)
+    }
+
+    fn delete(&self, key: &str) -> BoxFuture<Result<(), StoreError>> {
+        self.inner.delete(key)
+    }
+}
+
+#[tokio::test]
+async fn a_readings_artifact_above_the_inline_cap_is_streamed_for_analysis_and_charts() {
+    let runs = MemoryRuns::default();
+    let small_objects = common::MemoryObjects::default();
+    let equity = equity_csv();
+    let mut artifacts = Vec::new();
+    for (name, body) in [
+        ("portfolio/metrics.json", METRICS.as_bytes().to_vec()),
+        ("portfolio/trades.csv", TRADES.as_bytes().to_vec()),
+        ("portfolio/equity.csv", equity.into_bytes()),
+        ("portfolio/provenance.json", PROVENANCE.as_bytes().to_vec()),
+    ] {
+        let digest = Digest::sha256(&body);
+        small_objects
+            .store(&RunManifest::blob_key(&digest), body.clone())
+            .await
+            .expect("store the small artifact");
+        artifacts.push(quantrule_api::ArtifactRef {
+            name: name.to_owned(),
+            bytes: body.len() as u64,
+            sha256: digest,
+        });
+    }
+    let (readings_bytes, readings_digest) =
+        generate_large_readings(None).expect("the large fixture generation");
+    assert!(
+        readings_bytes > 128 * 1024 * 1024,
+        "the fixture must exceed the inline cap"
+    );
+    let readings_key = RunManifest::blob_key(&readings_digest);
+    artifacts.push(quantrule_api::ArtifactRef {
+        name: "model/readings.csv".to_owned(),
+        bytes: readings_bytes,
+        sha256: readings_digest.clone(),
+    });
+    let (id, _) = finished_with_artifacts(&runs, artifacts).await;
+    let objects = Arc::new(StreamingReadingsStore {
+        inner: small_objects,
+        key: readings_key,
+        bytes: readings_bytes,
+        digest: readings_digest,
+    });
+    let state = state_with_objects(runs, objects);
+
+    let analysis = get(state.clone(), &format!("/runs/{id}/analysis")).await;
+    assert_eq!(analysis.status(), StatusCode::OK);
+    let body: RunAnalysis = serde_json::from_slice(&body_bytes(analysis).await).expect("analysis");
+    assert!(body.available);
+    assert_eq!(body.metrics.len(), 131);
+
+    let charts = get(state, &format!("/runs/{id}/charts")).await;
+    assert_eq!(charts.status(), StatusCode::OK);
+    let manifest: RunChartManifest =
+        serde_json::from_slice(&body_bytes(charts).await).expect("chart manifest");
+    assert!(manifest.available);
 }
 
 #[tokio::test]

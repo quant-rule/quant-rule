@@ -159,6 +159,13 @@ async fn main() -> Result<(), RuntimeError> {
         Err(ClientError::Unconfigured { .. }) => None,
         Err(error) => return Err(client_config_error(error)),
     };
+    let backtest_upstream = match HttpServiceClient::from_env(Service::Backtest) {
+        Ok(client) => Some(Arc::new(
+            client.with_retry(metrics.clone(), shutdown.clone()),
+        )),
+        Err(ClientError::Unconfigured { .. }) => None,
+        Err(error) => return Err(client_config_error(error)),
+    };
 
     let state = Arc::new(AppState::with_observability(
         &config,
@@ -173,6 +180,7 @@ async fn main() -> Result<(), RuntimeError> {
             evidence_upstream: Some(evidence_upstream.clone()),
             simulation_upstream: Some(simulation_upstream.clone()),
             strategy_upstream,
+            backtest_upstream,
             runs: Some(evidence_upstream),
             simulations: Some(simulation_upstream),
             token_source,

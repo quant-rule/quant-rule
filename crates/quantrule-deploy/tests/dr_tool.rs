@@ -159,6 +159,15 @@ fn scratch_prepare_writes_its_env_file_under_a_fresh_root() {
         std::fs::write(render.join(name), "key\n").expect("key fixture");
     }
     std::fs::write(render.join("pgbackrest-infra-1.conf"), "conf\n").expect("pgbackrest fixture");
+    let policy = r#"{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Effect":"Allow","Action":["s3:ListBucket"],"Resource":["arn:aws:s3:::quantrule"]},
+    {"Effect":"Allow","Action":["s3:GetObject"],"Resource":["arn:aws:s3:::quantrule/*"]}
+  ]
+}
+"#;
+    std::fs::write(render.join("minio-policy.json"), policy).expect("minio policy fixture");
     let script = r#"
 set -euo pipefail
 dr_die() { echo "die: $*" >&2; exit 2; }
@@ -206,6 +215,168 @@ dr_scratch_prepare
         .mode()
         & 0o777;
     assert_eq!(mode, 0o600);
+    let scratch_policy =
+        std::fs::read_to_string(root.join("work/minio-policy.json")).expect("scratch minio policy");
+    assert!(
+        scratch_policy.contains("\"arn:aws:s3:::quantrule-dr-test\""),
+        "{scratch_policy}"
+    );
+    assert!(
+        scratch_policy.contains("\"arn:aws:s3:::quantrule-dr-test/*\""),
+        "{scratch_policy}"
+    );
+    assert!(
+        !scratch_policy.contains("\"arn:aws:s3:::quantrule\""),
+        "{scratch_policy}"
+    );
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
+fn scratch_start_app_waits_for_ready_before_recording_startup() {
+    let directory =
+        std::env::temp_dir().join(format!("qr-dr-scratch-ready-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&directory);
+    std::fs::create_dir_all(&directory).expect("directory");
+    let calls = directory.join("calls.log");
+    let script = r#"
+set -euo pipefail
+source "$1"
+dr_say() { :; }
+dr_unverified() { echo "unverified: $*" >&2; exit 1; }
+dr_now_epoch() { echo 10; }
+dr_startup_timing() { printf 'startup\n' >> "$CALLS"; }
+dr_scratch_compose() { :; }
+sleep() { :; }
+ready_checks=0
+curl() {
+  case "$*" in
+    *"/health"*) printf '{"state":"healthy"}\n'; return 0 ;;
+    *"/ready"*) printf 'ready\n' >> "$CALLS"; ready_checks=$((ready_checks + 1)); if [ "$ready_checks" -ge 2 ]; then return 0; else return 22; fi ;;
+  esac
+  return 1
+}
+DR_SCRATCH_PROJECT=quantrule-dr-test
+DR_SCRATCH_PORT=18080
+DR_WORK="$2"
+dr_scratch_start_app
+printf 'api=%s\n' "$DR_API_URL" >> "$CALLS"
+"#;
+    let output = Command::new("bash")
+        .arg("-c")
+        .arg(script)
+        .arg("scratch-start-test")
+        .arg(repo("deploy/v3/dr/scratch.sh"))
+        .arg(&directory)
+        .env("CALLS", &calls)
+        .output()
+        .expect("run dr_scratch_start_app");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let log = std::fs::read_to_string(&calls).expect("call log");
+    let lines: Vec<&str> = log.lines().collect();
+    assert_eq!(
+        lines,
+        vec![
+            "ready",
+            "ready",
+            "startup",
+            "api=http://127.0.0.1:18080/api/v1"
+        ],
+        "{log}"
+    );
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
+fn scratch_clean_restore_records_queue_measured_and_keeps_pending_counts() {
+    let directory =
+        std::env::temp_dir().join(format!("qr-dr-scratch-queue-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&directory);
+    std::fs::create_dir_all(&directory).expect("directory");
+    let facts = directory.join("facts.log");
+    let script = r#"
+set -euo pipefail
+source "$1"
+dr_say() { :; }
+dr_unverified() { echo "unverified: $*" >&2; exit 1; }
+dr_fact() { printf 'fact:%s=%s\n' "$1" "$2" >> "$FACTS"; }
+dr_fact_num() { printf 'num:%s=%s\n' "$1" "$2" >> "$FACTS"; }
+dr_scratch_compose() {
+  case "$1" in
+    logs) printf '%s\n' "${FAKE_EVIDENCE_LOGS:-}" ;;
+    ps) printf 'evidence-container\n' ;;
+  esac
+}
+docker() { printf 'running\n'; }
+curl() { return 0; }
+DR_SCRATCH_PROJECT=quantrule-dr-test
+DR_SCRATCH_PORT=18080
+DR_SKIP_QUEUE=0
+DR_WORK="$2"
+DR_ROWS=""
+dr_scratch_queue_counts
+printf 'rows=%s\n' "$DR_ROWS" >> "$FACTS"
+"#;
+    let clean = Command::new("bash")
+        .arg("-c")
+        .arg(script)
+        .arg("scratch-queue-clean")
+        .arg(repo("deploy/v3/dr/scratch.sh"))
+        .arg(&directory)
+        .env("FACTS", &facts)
+        .output()
+        .expect("run clean queue check");
+    assert!(
+        clean.status.success(),
+        "{}",
+        String::from_utf8_lossy(&clean.stderr)
+    );
+    let clean_log = std::fs::read_to_string(&facts).expect("facts");
+    assert!(
+        clean_log.contains("fact:queue_status=Measured"),
+        "{clean_log}"
+    );
+    assert!(clean_log.contains("num:queue_rearmed=0"), "{clean_log}");
+    assert!(
+        clean_log.contains(
+            "no pending outbox rows; the evidence service is running and /ready is healthy"
+        ),
+        "{clean_log}"
+    );
+    assert!(clean_log.contains("queue=Measured"), "{clean_log}");
+
+    let pending = Command::new("bash")
+        .arg("-c")
+        .arg(script)
+        .arg("scratch-queue-pending")
+        .arg(repo("deploy/v3/dr/scratch.sh"))
+        .arg(&directory)
+        .env("FACTS", &facts)
+        .env(
+            "FAKE_EVIDENCE_LOGS",
+            "{\"message\":\"run notifications reconciled\",\"rearmed\":2}\n{\"message\":\"stage notifications reconciled\",\"rearmed\":1}\n",
+        )
+        .output()
+        .expect("run pending queue check");
+    assert!(
+        pending.status.success(),
+        "{}",
+        String::from_utf8_lossy(&pending.stderr)
+    );
+    let pending_log = std::fs::read_to_string(&facts).expect("facts");
+    assert!(pending_log.contains("num:queue_rearmed=3"), "{pending_log}");
+    assert!(
+        pending_log.contains("num:queue_replayed_runs=1"),
+        "{pending_log}"
+    );
+    assert!(
+        pending_log.contains("num:queue_replayed_stages=1"),
+        "{pending_log}"
+    );
     let _ = std::fs::remove_dir_all(directory);
 }
 

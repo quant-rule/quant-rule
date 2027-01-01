@@ -28,12 +28,12 @@ names another host.
 |---:|---|---|---|
 | 1 | `make up` | Open `http://localhost:8080` | `QuantRule v2.6.0 ready → http://localhost:8080` |
 | 2 | `quantrule health` | **Connection** → health table | Every service reported by `/ready` is up; the badge is `connected` |
-| 3 | `quantrule profile use default` | **Profiles** → active profile | The active profile is `default` |
-| 4 | `quantrule dataset upload config/examples/verify-mini/candles.csv --name verify-mini` | **Workbench → Data** → CSV file → Upload | A `data_version`, candle count, and coverage |
+| 3 | `quantrule profile use default` | **Profile → Research profiles** → active profile | The active profile is `default` |
+| 4 | `quantrule dataset upload config/examples/verify-mini/candles.csv --name verify-mini` | **Diagnostics → Data** → CSV file → Upload | A `data_version`, candle count, and coverage |
 | 5 | `quantrule config list` | **Configs** → config table | A config with the `valid` badge |
 | 6 | `quantrule config show <config_id>` | **Configs** → Details | The config id, origin, hash, and `valid: true` |
 | 7 | `quantrule run submit <data_version> <config_id>` | **Configs** → Submit | `run_id`, `status: queued`, `created: true` |
-| 8 | `quantrule run status <run_id>` | **Runs** → open the run | Four stages, each `done`; status `succeeded` |
+| 8 | `quantrule run status <run_id>` | **Backtests** → open the run | Four stages, each `done`; status `succeeded` |
 | 9 | `quantrule run fetch <run_id> ./verify-bundle` | **Run detail** → Download each artifact | One line per artifact; every hash matches |
 | 10 | `quantrule verify <run_id>` | **Run detail** → Verify | The recorded canonical digest |
 
@@ -72,7 +72,7 @@ strategy has an edge, pass a baseline, or qualify for live trading.
 
 | Code or symptom | Cause | Next action |
 |---|---|---|
-| `profile.not_found` | The active profile does not exist | Create it on Profiles, then select it |
+| `profile.not_found` | The active profile does not exist | Create it on Profile (Research profiles tab), then select it |
 | `dataset.invalid` | The CSV has a bad row or bad encoding | Inspect the row; retry with the tolerant upload only when acceptable |
 | `upload.too_large` | The file exceeds the configured limit | Split the source or raise the limit deliberately |
 | `config.invalid` | The config failed schema or cross-config validation | Read the parser message; fix the config, not the run |

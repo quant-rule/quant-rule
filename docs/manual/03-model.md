@@ -13,7 +13,7 @@ and understand when a model artifact may be reused.
 | Need | Value |
 |---|---|
 | Dataset | A `data_version` with enough history for the model |
-| Config | A valid run config whose `model_id` is a `model:<line>@<YYYY-MM-DD>` identity, such as `model:price-core@2027-01-06` |
+| Config | A valid run config whose `model_id` is a `model:<line>@<YYYY-MM-DD>` identity, such as `model:price-core@2027-01-07` |
 | Profile | The profile that owns the stage |
 | Stack | Healthy data, model, evidence, and backtest services |
 
@@ -24,7 +24,7 @@ never a baseline. Its only promotion path is `run submit --model-artifact`.
 
 | # | Shell | Browser | Expect |
 |---:|---|---|---|
-| 1 | `quantrule stage run model <data_version> <config_id>` | **Workbench → Model** → Data version, Config id → Run model stage | `stage_run_id`, `state: queued`, `created: true` |
+| 1 | `quantrule stage run model <data_version> <config_id>` | **Diagnostics → Model** → Data version, Config id → Run model stage | `stage_run_id`, `state: queued`, `created: true` |
 | 2 | `quantrule stage list --kind model --status succeeded --limit 20` | Model tab → stage table | One row per model stage, newest first |
 | 3 | `quantrule stage show <stage_run_id>` | Model tab → open the stage | State, owner, provenance, `evidence: false`, artifact id, files |
 | 4 | `quantrule stage events <stage_run_id> --timeframe 5m` | Model tab → Read events | Event rows and one coverage line per report timeframe |

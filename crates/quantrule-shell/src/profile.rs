@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 
 use quantrule_api::ProfileId;
 
+use crate::auth_store::{ensure_home, remove_file, replace_file, write_private};
 use crate::error::RunError;
 
 /// The file name inside the shell's home directory.
@@ -94,21 +95,23 @@ pub(crate) fn load(home: &Path) -> Result<Option<ProfileId>, RunError> {
 ///
 /// Returns [`RunError::file`] when the directory or the file cannot be written.
 pub(crate) fn store(home: &Path, profile: &ProfileId) -> Result<(), RunError> {
-    fs::create_dir_all(home).map_err(|error| RunError::file(home.display(), error))?;
+    ensure_home(home)?;
     let target = home.join(PROFILE_FILE);
     let temporary = home.join(format!("{PROFILE_FILE}.tmp"));
-    fs::write(&temporary, format!("{profile}\n"))
-        .map_err(|error| RunError::file(temporary.display(), error))?;
-    #[cfg(windows)]
-    match fs::remove_file(&target) {
-        Ok(()) => {}
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-        Err(error) => {
-            let _ = fs::remove_file(&temporary);
-            return Err(RunError::file(target.display(), error));
-        }
+    // Use the same fresh exclusive temp writer as the stored session. Removing
+    // a stale temp first also unlinks a planted symlink without touching its
+    // target; `create_new` then refuses a concurrent replacement.
+    remove_file(&temporary)?;
+    let body = format!("{profile}\n");
+    if let Err(error) = write_private(&temporary, body.as_bytes()) {
+        let _ = fs::remove_file(&temporary);
+        return Err(RunError::file(temporary.display(), error));
     }
-    fs::rename(&temporary, &target).map_err(|error| RunError::file(target.display(), error))
+    if let Err(error) = replace_file(&temporary, &target) {
+        let _ = fs::remove_file(&temporary);
+        return Err(RunError::file(target.display(), error));
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -211,5 +214,24 @@ mod tests {
         let error = load(&home).expect_err("a malformed value must fail");
         assert!(error.to_string().contains("is invalid"), "{error}");
         let _ = std::fs::remove_dir_all(&home);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_symlinked_temp_path_does_not_clobber_its_target() {
+        let home = temporary_home("symlink-temp");
+        let sentinel = temporary_home("symlink-sentinel");
+        std::fs::create_dir_all(&home).expect("home");
+        std::fs::write(&sentinel, b"sentinel bytes").expect("sentinel");
+        std::os::unix::fs::symlink(&sentinel, home.join("profile.tmp")).expect("symlink");
+        let profile = ProfileId::parse("research").expect("valid profile");
+        store(&home, &profile).expect("the profile is stored");
+        assert_eq!(
+            std::fs::read(&sentinel).expect("sentinel readable"),
+            b"sentinel bytes"
+        );
+        assert_eq!(load(&home).expect("the profile loads"), Some(profile));
+        let _ = std::fs::remove_dir_all(&home);
+        let _ = std::fs::remove_file(&sentinel);
     }
 }

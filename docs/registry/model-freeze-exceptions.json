@@ -1,7 +1,7 @@
 {
   "schema": "quantrule.model-freeze-exceptions/v1",
   "approved_on": "2027-01-01",
-  "decision": "docs/governance/2027-01-01/whole-project-audit-model-freeze-approval.md",
+  "decision": "docs/governance/2027-01-01/fresh-whole-project-audit-model-freeze-approval.md",
   "model_editions": [
     {
       "model_id": "model:price-core@2026-12-29",
@@ -47,6 +47,11 @@
       "model_id": "model:price-core@2027-01-06",
       "approved_on": "2027-01-01",
       "reason": "Human-approved future-dated edition for retest invalidation, side-specific ELPM denominators, and event dedup preservation (AUD-2026-12-31-01/-14/-15); historical editions retained unchanged."
+    },
+    {
+      "model_id": "model:price-core@2027-01-07",
+      "approved_on": "2027-01-01",
+      "reason": "Human-approved future-dated edition for Chaikin zero-range/missing-volume AD null semantics, confirmed-pivot-rejection latest high/low selection, and high-rejection same-bar precedence (AUD-2027-01-01-07/-08); historical editions retained unchanged."
     }
   ],
   "registry_versions": [
@@ -94,6 +99,11 @@
       "version": "2027-01-06.1",
       "approved_on": "2027-01-01",
       "reason": "Human-approved future-dated registry revision for the 2027-01-06 edition (AUD-2026-12-31-01/-14/-15)."
+    },
+    {
+      "version": "2027-01-07.1",
+      "approved_on": "2027-01-01",
+      "reason": "Human-approved future-dated registry revision for the 2027-01-07 edition (AUD-2027-01-01-07/-08)."
     }
   ]
 }

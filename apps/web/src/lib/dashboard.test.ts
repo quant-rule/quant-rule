@@ -26,13 +26,24 @@ describe("dashboard metric groups", () => {
 describe("shared metric formatting", () => {
   it("keeps published precision and null semantics", () => {
     const ratio = { ...ANALYSIS.metrics[0]!, id: "profit_factor", value: 1.82, unit: "ratio" } as AnalysisMetric;
-    expect(formatMetric(ratio)).toBe("1.82");
-    expect(formatMetric({ ...ratio, value: 1.2 })).toBe("1.2");
+    expect(formatMetric(ratio)).toBe("1.820");
+    expect(formatMetric({ ...ratio, value: 1.2 })).toBe("1.200");
     expect(formatMetric({ ...ratio, value: null, status: "unavailable", reason: "not_published" })).toBe("—");
     const count = { ...ratio, unit: "count", value: 142 } as AnalysisMetric;
     expect(formatMetric(count)).toBe("142");
     const fraction = { ...ratio, unit: "fraction", value: 0.124 } as AnalysisMetric;
     expect(formatMetric(fraction)).toBe("12.40%");
+  });
+
+  it("matches the cross-client metric formatting fixture", () => {
+    const fixture = JSON.parse(
+      readFileSync(new URL("../../../../tests/fixtures/client-parity/metric-format.json", import.meta.url), "utf8"),
+    ) as { id: string; unit: string; value: number | null; expected: string }[];
+    const base = ANALYSIS.metrics[0]!;
+    for (const row of fixture) {
+      const metric = { ...base, id: row.id, value: row.value, unit: row.unit } as AnalysisMetric;
+      expect(formatMetric(metric)).toBe(row.expected);
+    }
   });
 });
 

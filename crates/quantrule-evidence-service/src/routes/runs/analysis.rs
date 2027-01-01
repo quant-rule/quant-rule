@@ -26,7 +26,7 @@ use crate::state::EvidenceState;
 
 use super::artifact;
 use super::artifact_read::{
-    days_from_civil, parse_candles, timeframe_seconds, timestamp_convention,
+    days_from_civil, parse_candles_file, timeframe_seconds, timestamp_convention,
 };
 use super::{equity, parse_run_id, report, trades};
 
@@ -116,7 +116,6 @@ pub(crate) async fn get_run_analysis(
     let summary_bytes = artifact::read(&state, &record, EXECUTION_SUMMARY).await?;
     let fills_bytes = artifact::read(&state, &record, FILLS).await?;
     let rejections_bytes = artifact::read(&state, &record, REJECTIONS).await?;
-    let readings_bytes = artifact::read(&state, &record, READINGS).await?;
 
     let trades = trades_bytes
         .as_deref()
@@ -170,13 +169,28 @@ pub(crate) async fn get_run_analysis(
         .map(parse_summary)
         .unwrap_or_default();
 
-    let candles = readings_bytes
-        .as_deref()
-        .zip(timeframe)
-        .map(|(bytes, seconds)| parse_candles(bytes, seconds, &convention))
-        .transpose()
-        .map_err(|message| failure(ErrorCode::Internal, message))?
-        .unwrap_or_default();
+    let candles = match timeframe {
+        Some(seconds) => match artifact::stage(&state, &record, READINGS).await? {
+            Some(staged) => {
+                let path = staged.path();
+                let convention = convention.clone();
+                tokio::task::spawn_blocking(move || {
+                    let _staged = staged;
+                    parse_candles_file(&path, seconds, &convention)
+                })
+                .await
+                .map_err(|error| {
+                    failure(
+                        ErrorCode::Internal,
+                        format!("the readings task did not finish: {error}"),
+                    )
+                })?
+                .map_err(|message| failure(ErrorCode::Internal, message))?
+            }
+            None => Vec::new(),
+        },
+        None => Vec::new(),
+    };
     for (name, len) in [
         ("trades", trades.len()),
         ("equity", equity_points.len()),
@@ -493,7 +507,8 @@ fn costs(
 
 #[cfg(test)]
 mod tests {
-    use super::{parse_candles, parse_time, parse_utc, timeframe_seconds};
+    use super::super::artifact_read::parse_candles;
+    use super::{parse_time, parse_utc, timeframe_seconds};
 
     #[test]
     fn the_contract_time_is_parsed_to_unix_seconds() {

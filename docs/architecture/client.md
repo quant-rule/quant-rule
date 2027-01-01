@@ -70,7 +70,7 @@ same error-envelope check. The profile header is attached in one place.
 Retries are client-local and GET-only. The shell uses 3 attempts, a 200 ms base,
 factor 4, a 5 s per-delay cap, and a 900 s per-attempt deadline; the browser uses
 3 attempts, a 250 ms base, factor 4, and a 4 s cap. Artifact downloads use the
-same three attempts and backoff with a 300 s per-attempt deadline. A transport
+same three attempts, backoff, and 900 s per-attempt deadline as a shell GET. A transport
 error, `408`, `429`, `502`, `503` and `504` retry; `401`, `403`, `404`, other
 `4xx`, invalid response, and POST/PUT/DELETE/streaming uploads do not. There is
 no jitter or random source; a retry never changes run identity, server

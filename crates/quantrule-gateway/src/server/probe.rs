@@ -80,6 +80,14 @@ async fn compute_ready(
         report.workers += probe.1;
         report.services.push(probe.2);
     }
+    // The backtest worker publishes its readiness on the internal listener.
+    // Include its workers and run-queue depth whenever the URL is configured.
+    if let Some(client) = state.backtest_upstream.as_ref() {
+        let probe = probe("backtest", Some(client), Service::Backtest).await;
+        report.queue_depth += probe.0;
+        report.workers += probe.1;
+        report.services.push(probe.2);
+    }
     // Accounts mode cannot complete a sign-in without a mail transport. The
     // configured transport is reported as a dependency so an operator sees a
     // missing mailer on the same readiness surface as the services.

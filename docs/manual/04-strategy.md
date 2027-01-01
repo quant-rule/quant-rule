@@ -23,7 +23,7 @@ The strategy stage does not need execution, cash, P&L, or a portfolio config.
 
 | # | Shell | Browser | Expect |
 |---:|---|---|---|
-| 1 | `quantrule stage run strategy <model_artifact_id> <config_id>` | **Workbench → Strategy** → Model artifact id, Config id → Run strategy stage | `stage_run_id`, `state: queued`, `created: true` |
+| 1 | `quantrule stage run strategy <model_artifact_id> <config_id>` | **Diagnostics → Strategy** → Model artifact id, Config id → Run strategy stage | `stage_run_id`, `state: queued`, `created: true` |
 | 2 | `quantrule stage list --kind strategy --status succeeded --limit 20` | Strategy tab → stage table | One row per strategy stage |
 | 3 | `quantrule stage show <stage_run_id>` | Strategy tab → open the stage | Provenance, `evidence: false`, artifact id, files |
 | 4 | `quantrule stage explain <stage_run_id> --bar 12` | Strategy tab → Explain bar | Decision, side, reason, position before/after, published evidence |

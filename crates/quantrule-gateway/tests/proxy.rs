@@ -102,6 +102,13 @@ async fn start(fake: Fake) -> (SocketAddr, tokio::task::JoinHandle<()>) {
         .route("/api/v1/datasets/{version}/candles", get(candles))
         .route("/api/v1/catalog/datasets", post(slow_transfer))
         .route("/api/v1/model/compute", post(slow_transfer))
+        .route("/api/v1/model/elpm/report", get(slow_transfer))
+        .route("/api/v1/inspect/events", get(slow_transfer))
+        .route("/internal/v1/events", get(slow_transfer))
+        .route("/api/v1/runs/{id}/analysis", get(slow_transfer))
+        .route("/api/v1/runs/{id}/charts", get(slow_transfer))
+        .route("/api/v1/runs/{id}/charts/{chart}", get(slow_transfer))
+        .route("/api/v1/runs/{id}/charts.zip", get(slow_transfer))
         .route("/catalog/datasets", post(upload))
         .route("/slow", get(slow))
         .fallback(|State(fake): State<Fake>, uri: Uri| async move {
@@ -124,6 +131,8 @@ async fn gateway(address: SocketAddr) -> Arc<AppState> {
         .expect("upstream client");
     let model_upstream = HttpServiceClient::new(Service::Model, &format!("http://{address}"))
         .expect("model upstream client");
+    let evidence_upstream = HttpServiceClient::new(Service::Evidence, &format!("http://{address}"))
+        .expect("evidence upstream client");
     Arc::new(AppState::with_services(
         &Config::default(),
         HealthRegistry::new(),
@@ -131,6 +140,7 @@ async fn gateway(address: SocketAddr) -> Arc<AppState> {
             profiles: Some(memory_profiles(&["default", "alpha"]).await),
             upstream: Some(Arc::new(upstream)),
             model_upstream: Some(Arc::new(model_upstream)),
+            evidence_upstream: Some(Arc::new(evidence_upstream)),
             ..Services::default()
         },
     ))
@@ -175,6 +185,36 @@ async fn the_official_api_base_gets_the_transfer_deadline() {
                     .header(PROFILE_HEADER, "default")
                     .header("content-type", "application/json")
                     .body(Body::from("{}"))
+                    .expect("request"),
+            )
+            .await
+            .expect("response");
+        assert_eq!(
+            response.status(),
+            StatusCode::OK,
+            "{path} did not get the transfer deadline"
+        );
+    }
+    handle.abort();
+}
+
+#[tokio::test(start_paused = true)]
+async fn compute_and_render_get_routes_get_the_transfer_deadline() {
+    let (address, handle) = start(Fake::default()).await;
+    let state = gateway(address).await;
+    for path in [
+        "/api/v1/model/elpm/report",
+        "/api/v1/inspect/events",
+        "/api/v1/runs/sha256:abc/analysis",
+        "/api/v1/runs/sha256:abc/charts",
+        "/api/v1/runs/sha256:abc/charts/equity.svg",
+        "/api/v1/runs/sha256:abc/charts.zip",
+    ] {
+        let response = router(Arc::clone(&state))
+            .oneshot(
+                Request::get(path)
+                    .header(PROFILE_HEADER, "default")
+                    .body(Body::empty())
                     .expect("request"),
             )
             .await

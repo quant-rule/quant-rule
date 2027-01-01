@@ -104,6 +104,24 @@ dr_scratch_prepare() {
   else
     od -An -N32 -tx1 /dev/urandom | tr -d ' \n'
   fi)
+  # The scratch bucket is isolated from the production bucket. Re-scope the
+  # rendered qr_app policy to the scratch bucket before attaching it.
+  DR_SCRATCH_POLICY="$DR_WORK/minio-policy.json"
+  jq --arg bucket "$DR_SCRATCH_BUCKET" '
+    .Statement |= map(.Resource |= map(
+      if . == "arn:aws:s3:::quantrule" then "arn:aws:s3:::" + $bucket
+      elif . == "arn:aws:s3:::quantrule/*" then "arn:aws:s3:::" + $bucket + "/*"
+      else . end
+    ))
+  ' "$render/minio-policy.json" > "$DR_SCRATCH_POLICY" \
+    || dr_unverified "cannot generate the scratch MinIO bucket policy"
+  chmod 600 "$DR_SCRATCH_POLICY"
+  jq -e --arg bucket "$DR_SCRATCH_BUCKET" '
+    [.Statement[].Resource[]] as $resources
+    | ($resources | index("arn:aws:s3:::" + $bucket)) != null
+      and ($resources | index("arn:aws:s3:::" + $bucket + "/*")) != null
+  ' "$DR_SCRATCH_POLICY" >/dev/null \
+    || dr_unverified "the scratch MinIO policy does not name $DR_SCRATCH_BUCKET"
   DR_SCRATCH_ENV="$DR_SCRATCH_ROOT/env/compose.env"
   {
     printf 'COMPOSE_PROJECT_NAME=%s\n' "$DR_SCRATCH_PROJECT"
@@ -240,7 +258,7 @@ fi
   docker run --rm --network "${DR_SCRATCH_PROJECT}_quantrule" \
     --entrypoint /bin/sh \
     -v "$work:/mc:ro" \
-    -v "$DR_RENDER/minio-policy.json:/policy.json:ro" \
+    -v "$DR_SCRATCH_POLICY:/policy.json:ro" \
     -v "$DR_RENDER/secrets/object_store_secret_key:/secrets/app_secret:ro" \
     -v "$DR_SCRATCH_PKI/minio/CAs/ca.crt:/certs/ca.crt:ro" \
     -e SSL_CERT_FILE=/certs/ca.crt \
@@ -300,13 +318,33 @@ dr_scratch_start_app() {
     attempt=$((attempt + 1))
     if curl -fsS --max-time 2 "http://127.0.0.1:$DR_SCRATCH_PORT/health" 2>/dev/null \
       | grep -q '"state":"healthy"'; then
+      break
+    fi
+    sleep 2
+  done
+  if [ "$attempt" -ge 90 ] && ! curl -fsS --max-time 2 "http://127.0.0.1:$DR_SCRATCH_PORT/health" 2>/dev/null \
+    | grep -q '"state":"healthy"'; then
+    dr_unverified "the scratch gateway did not become healthy on 127.0.0.1:$DR_SCRATCH_PORT"
+  fi
+  attempt=0
+  while [ "$attempt" -lt 90 ]; do
+    attempt=$((attempt + 1))
+    if curl -fsS --max-time 2 "http://127.0.0.1:$DR_SCRATCH_PORT/ready" >/dev/null 2>&1; then
       dr_startup_timing "$start"
       DR_API_URL="http://127.0.0.1:$DR_SCRATCH_PORT/api/v1"
       return 0
     fi
     sleep 2
   done
-  dr_unverified "the scratch gateway did not become healthy on 127.0.0.1:$DR_SCRATCH_PORT"
+  dr_unverified "the scratch gateway did not become ready on 127.0.0.1:$DR_SCRATCH_PORT"
+}
+
+dr_scratch_evidence_running() {
+  local id status
+  id=$(dr_scratch_compose ps -q evidence 2>/dev/null || true)
+  [ -n "$id" ] || return 1
+  status=$(docker inspect -f '{{.State.Status}}' "$id" 2>/dev/null || true)
+  [ "$status" = "running" ]
 }
 
 dr_scratch_queue_counts() {
@@ -326,6 +364,21 @@ dr_scratch_queue_counts() {
   runs=$(printf '%s\n' "$logs" | grep -c 'run notifications reconciled' || true)
   stages=$(printf '%s\n' "$logs" | grep -c 'stage notifications reconciled' || true)
   if [ "$runs" -eq 0 ] && [ "$stages" -eq 0 ]; then
+    if dr_scratch_evidence_running \
+      && curl -fsS --max-time 2 "http://127.0.0.1:$DR_SCRATCH_PORT/ready" >/dev/null 2>&1; then
+      # A clean restore can have no pending outbox rows. The queue row is
+      # measured when evidence is running and the gateway reports ready;
+      # nothing was waiting to re-arm, so the re-arm count is zero.
+      dr_fact "queue_status" "Measured"
+      dr_fact_num "queue_rearmed" 0
+      dr_fact_num "queue_replayed_runs" 0
+      dr_fact_num "queue_replayed_stages" 0
+      dr_fact "queue_rearm_basis" "no pending outbox rows; the evidence service is running and /ready is healthy"
+      DR_ROWS="${DR_ROWS}queue=Measured
+"
+      dr_say "queue: no pending notifications; the evidence service is running and /ready is healthy"
+      return 0
+    fi
     dr_fact_num "queue_rearmed" -1
     dr_fact_num "queue_replayed_runs" -1
     dr_fact_num "queue_replayed_stages" -1

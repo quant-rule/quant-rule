@@ -19,6 +19,7 @@
   } from "./inspect";
   import { profiles } from "./profiles.svelte";
   import { scopeRevision } from "./profileScope.svelte";
+  import { route } from "./router.svelte";
   import type {
     DatasetSummary,
     CoverageReport,
@@ -32,10 +33,22 @@
 
   type Mode = "candles" | "timeframes" | "coverage" | "events";
 
+  function isMode(value: string | null): value is Mode {
+    return (
+      value === "candles" ||
+      value === "timeframes" ||
+      value === "coverage" ||
+      value === "events"
+    );
+  }
+
+  const initialMode = route().query.get("mode");
   const data = $derived(datasets());
   const active = $derived(profiles().active);
   let dataVersion = $state("");
-  let mode = $state<Mode>("candles");
+  let mode = $state<Mode>(isMode(initialMode) ? initialMode : "candles");
+  let seenModeQuery = route().query.get("mode");
+  let autoRunKey = "";
   let timeframe = $state("5m");
   let loading = $state(false);
   let error = $state<string | null>(null);
@@ -115,6 +128,35 @@
     coverage = null;
     loading = false;
     error = null;
+    autoRunKey = "";
+  });
+
+  // A command binding or Help intention can open a specific inspection mode.
+  // Only a query change switches the mode; a manual mode click remains local.
+  $effect(() => {
+    const requested = route().query.get("mode");
+    if (requested === seenModeQuery) {
+      return;
+    }
+    seenModeQuery = requested;
+    if (isMode(requested)) {
+      selectMode(requested);
+    }
+  });
+
+  // Auto-run a mode opened through the URL once the dataset list resolves, so
+  // the bound result control appears instead of an empty prompt.
+  $effect(() => {
+    const requested = route().query.get("mode");
+    if (!isMode(requested) || dataVersion === "") {
+      return;
+    }
+    const key = `${dataVersion}:${requested}`;
+    if (autoRunKey === key) {
+      return;
+    }
+    autoRunKey = key;
+    void run(requested);
   });
 
   async function loadLadder(version: string): Promise<void> {
@@ -151,7 +193,8 @@
     }
   }
 
-  async function run(): Promise<void> {
+  async function run(nextMode: Mode = mode): Promise<void> {
+    mode = nextMode;
     const at = ++readGeneration;
     loading = true;
     error = null;
@@ -159,16 +202,16 @@
     events = null;
     coverage = null;
     try {
-      if (mode === "candles") {
+      if (nextMode === "candles") {
         const next = await inspectCandles(dataVersion);
         if (at === readGeneration) candles = next;
-      } else if (mode === "timeframes") {
+      } else if (nextMode === "timeframes") {
         const next = await inspectTimeframes(dataVersion);
         if (at === readGeneration) {
           ladder = next;
           ladderFor = dataVersion;
         }
-      } else if (mode === "coverage") {
+      } else if (nextMode === "coverage") {
         const next = await inspectCoverage(dataVersion);
         if (at === readGeneration) coverage = next;
       } else {
@@ -335,56 +378,62 @@
       </p>
       <RawJson value={candles} label="Raw candle inspection" />
     </div>
-  {:else if mode === "coverage" && coverage}
+  {:else if mode === "coverage"}
     <h3>Coverage</h3>
     <div class="stack tight" data-testid="inspect-coverage">
-      {#if coverage.holdout_covered}
-        <div class="notice warn" role="status" data-testid="inspect-coverage-holdout">
-          The dataset overlaps the portfolio holdout (2025). Confirm a one-shot
-          holdout before a portfolio run.
+      {#if coverage}
+        {#if coverage.holdout_covered}
+          <div class="notice warn" role="status" data-testid="inspect-coverage-holdout">
+            The dataset overlaps the portfolio holdout (2025). Confirm a one-shot
+            holdout before a portfolio run.
+          </div>
+        {/if}
+        <div class="grid three">
+          <StatTile label="First bar (UTC)" value={formatEpochSeconds(firstBar)} />
+          <StatTile label="Last bar (UTC)" value={formatEpochSeconds(lastBar)} />
+          <StatTile label="Timeframes" value={formatInteger(coverage.timeframes.length)} />
         </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Timeframe</th><th class="num">Bars</th><th class="num">Partial</th><th class="num">Gaps</th><th class="num">Missing</th><th class="num">Coverage</th></tr></thead>
+            <tbody>
+              {#each coverage.timeframes as frame (frame.timeframe)}
+                <tr>
+                  <td>{frame.timeframe}</td>
+                  <td class="num">{formatInteger(frame.bars)}</td>
+                  <td class="num">{formatInteger(frame.partial_buckets)}</td>
+                  <td class="num">{formatInteger(frame.gaps)}</td>
+                  <td class="num">{formatInteger(frame.missing)}</td>
+                  <td class="num">{coverageShare(frame.coverage_share)}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        <h4>Partitions</h4>
+        <div class="table-scroll">
+          <table data-testid="inspect-partitions">
+            <thead><tr><th>Partition</th><th>Instruments</th><th>Window</th><th>Overlap</th><th class="num">Days</th><th>Covered</th></tr></thead>
+            <tbody>
+              {#each coverage.partitions as row (row.partition)}
+                <tr>
+                  <td>{row.partition}</td>
+                  <td class="mono" data-field="instruments">{row.instruments.length === 0 ? "—" : row.instruments.join(", ")}</td>
+                  <td class="mono">{windowText(row.from, row.to)}</td>
+                  <td class="mono">{overlapText(row.overlap_from, row.overlap_to)}</td>
+                  <td class="num">{formatInteger(row.overlap_days)}</td>
+                  <td><span class="badge {row.covered ? "ok" : ""}">{row.covered ? "covered" : "outside"}</span></td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        <RawJson value={coverage} label="Raw coverage report" testId="inspect-coverage-raw" />
+      {:else}
+        <p class="muted small">
+          Choose a dataset and run Coverage to read its timeframes and partitions.
+        </p>
       {/if}
-      <div class="grid three">
-        <StatTile label="First bar (UTC)" value={formatEpochSeconds(firstBar)} />
-        <StatTile label="Last bar (UTC)" value={formatEpochSeconds(lastBar)} />
-        <StatTile label="Timeframes" value={formatInteger(coverage.timeframes.length)} />
-      </div>
-      <div class="table-scroll">
-        <table>
-          <thead><tr><th>Timeframe</th><th class="num">Bars</th><th class="num">Partial</th><th class="num">Gaps</th><th class="num">Missing</th><th class="num">Coverage</th></tr></thead>
-          <tbody>
-            {#each coverage.timeframes as frame (frame.timeframe)}
-              <tr>
-                <td>{frame.timeframe}</td>
-                <td class="num">{formatInteger(frame.bars)}</td>
-                <td class="num">{formatInteger(frame.partial_buckets)}</td>
-                <td class="num">{formatInteger(frame.gaps)}</td>
-                <td class="num">{formatInteger(frame.missing)}</td>
-                <td class="num">{coverageShare(frame.coverage_share)}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
-      <h4>Partitions</h4>
-      <div class="table-scroll">
-        <table data-testid="inspect-partitions">
-          <thead><tr><th>Partition</th><th>Instruments</th><th>Window</th><th>Overlap</th><th class="num">Days</th><th>Covered</th></tr></thead>
-          <tbody>
-            {#each coverage.partitions as row (row.partition)}
-              <tr>
-                <td>{row.partition}</td>
-                <td class="mono" data-field="instruments">{row.instruments.length === 0 ? "—" : row.instruments.join(", ")}</td>
-                <td class="mono">{windowText(row.from, row.to)}</td>
-                <td class="mono">{overlapText(row.overlap_from, row.overlap_to)}</td>
-                <td class="num">{formatInteger(row.overlap_days)}</td>
-                <td><span class="badge {row.covered ? "ok" : ""}">{row.covered ? "covered" : "outside"}</span></td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
-      <RawJson value={coverage} label="Raw coverage report" testId="inspect-coverage-raw" />
     </div>
   {:else if mode === "timeframes" && ladder}
     <h3>Timeframe ladder</h3>
