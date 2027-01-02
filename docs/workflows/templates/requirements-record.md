@@ -16,6 +16,7 @@
 
 - Thin end-to-end outcome:
 - Acceptance criteria:
+- Claim, evidence, and limit:
 - Error behavior:
 - Non-goals:
 - Data/privacy/determinism:

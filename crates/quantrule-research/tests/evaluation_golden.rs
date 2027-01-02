@@ -4,8 +4,8 @@
 //! regression fails loudly; no value enters model or strategy output.
 
 use quantrule_research::evaluation::{
-    compound_count_summary, empirical_cdf, empirical_survival, interval_summary,
-    markov_diagnostics, mixture_summary, summarize, zero_inflation_summary,
+    bootstrap_mean_interval, compound_count_summary, empirical_cdf, empirical_survival,
+    interval_summary, markov_diagnostics, mixture_summary, summarize, zero_inflation_summary,
 };
 use serde_json::Value;
 
@@ -88,6 +88,29 @@ fn distribution_golden_matches_checked_in_values() {
             .as_f64()
             .expect("mixture golden"),
         "negative mean",
+    );
+    let bootstrap = &value["bootstrap"];
+    let seed = bootstrap["seed"].as_u64().expect("seed");
+    let confidence = bootstrap["confidence"].as_f64().expect("confidence");
+    let resamples = bootstrap["resamples"].as_u64().expect("resamples") as usize;
+    let (lower, upper) =
+        bootstrap_mean_interval(&sample, seed, confidence, resamples).expect("bootstrap");
+    close(
+        lower,
+        bootstrap["lower"].as_f64().expect("lower"),
+        "bootstrap lower",
+    );
+    close(
+        upper,
+        bootstrap["upper"].as_f64().expect("upper"),
+        "bootstrap upper",
+    );
+    let mut reversed = sample;
+    reversed.reverse();
+    assert_eq!(
+        bootstrap_mean_interval(&reversed, seed, confidence, resamples).expect("reversed"),
+        (lower, upper),
+        "bootstrap interval changed with input order"
     );
 }
 

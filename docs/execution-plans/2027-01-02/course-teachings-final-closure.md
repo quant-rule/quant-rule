@@ -1,6 +1,6 @@
 # Course Teachings Final Correctness Closure
 
-- Status: Verified
+- Status: Superseded
 - Date: 2027-01-02 (UTC)
 - Issue: none — no issue number authorized or invented; this plan, the prior closure plan, and the PR are the traceability record
 - Claim type: Behaviour Claim
@@ -9,6 +9,16 @@
 - Approved: Human instruction `aprove proceed` on 2027-01-02 (UTC), approving decisions E1–E13
 - AI log: [`docs/ai-transparency-log/2027-01-02/course-teachings-final-closure.md`](../../ai-transparency-log/2027-01-02/course-teachings-final-closure.md)
 - Predecessor: [`course-teachings-gap-closure.md`](course-teachings-gap-closure.md)
+
+> **Correction 2027-01-02:** A later verification pass found remaining gaps
+> (G1–G14: stale auth-limit docs, order-dependent bootstrap CI, missing 4-worker
+> scale coverage, stale failure-matrix test reference, unbacked operational
+> boundary test, path-only route method classification, missing governance and
+> template fields, unmeasured calibration, hardening evidence gaps, weak schema
+> compatibility assertions, pre-registration checker fail-open/seed bugs,
+> build-dependency parser blind spot, and record/course drift). The active
+> closure record is [`course-teachings-verification-closure.md`](course-teachings-verification-closure.md);
+> this file is retained as history and its Pass rows are not the current verification.
 
 ## 1. Intent
 

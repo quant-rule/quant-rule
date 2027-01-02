@@ -43,3 +43,18 @@ and cache contract in [`data-authority.md`](data-authority.md).
   event pending for retry); operators own backup retention and restore drills.
 - A new data field or source updates this map and the authority map in the same
   change; schema compatibility follows [`schema-evolution.md`](schema-evolution.md).
+
+## 3. Integration levels, source interfaces, and lifecycle
+
+| Level | Interface / authority | Rule | Lifecycle link |
+|---|---|---|---|
+| Source | `data` service ingest adapters normalize source bytes into catalogued candles; upstream modules never read a vendor format | Source access belongs to the data service; only identifiers and content references cross the boundary | [`data-lifecycle.md`](../workflows/data-lifecycle.md) |
+| Service exchange | `quantrule.internal/v1` manifests, bundles, and content-addressed references | Services exchange references, never payloads; no service reads another service's schema | [`schema-evolution.md`](schema-evolution.md), [`migrations.md`](migrations.md) |
+| Client exchange | `quantrule.api/v1` through the gateway | Both clients render the same contract; additive versions and parity checks apply | [`client-conformance.md`](client-conformance.md) |
+| Research / simulation | Separate research-plane storage and records | No run artifact, queue message, or signal path; human marks remain judgment | [`data-lifecycle.md`](../workflows/data-lifecycle.md) |
+
+Deprecation and dual-read: prefer expand/contract (add a new field or reader,
+dual-read only during a bounded migration window, then remove the old reader);
+never silently reinterpret stored data. A retired source, model event, or
+command follows [`deprecation-retirement.md`](../workflows/deprecation-retirement.md)
+and the data lifecycle workflow above.

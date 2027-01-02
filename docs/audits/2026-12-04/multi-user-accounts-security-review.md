@@ -72,5 +72,6 @@ SEC-08 is closed by source-derived route and method classification rather than
 a hand-maintained path list. The test-only parser in
 `crates/quantrule-gateway/tests/common/route_matrix.rs` enumerates every
 `.route` literal and every registered method, and the cross-user test exercises
-every profile-scoped route/method pair. A new route or method fails the gate
-until it is classified; the central ownership gate remains unchanged.
+every profile-scoped route/method pair. A new route, public method, or account
+method fails the gate until it is classified; a new profile-route method stays
+covered by the cross-user matrix; the central ownership gate remains unchanged.

@@ -1,15 +1,15 @@
 # Test Inventory — QuantRule v2.6.0 course baseline (refreshed 2027-01-02)
 
 This is the complete declared test inventory for the CM0639 hand-in snapshot,
-refreshed on 2027-01-02 for the current integration tree at `v2.7.0` (the
-course package keeps the verified `v2.6.0` submission baseline and refreshes
-its evidence for the current tree). It lists every test case declared in the
-repository suites, not a sample.
+refreshed on 2027-01-02 for the current integration tree at `v2.7.0` and the
+course-teachings verification closure (the course package keeps the verified
+`v2.6.0` submission baseline and refreshes its evidence for the current tree).
+It lists every test case declared in the repository suites, not a sample.
 
 ## Generation and counts
 
 - **Rust:** `CARGO_TARGET_DIR=target/gate cargo test --workspace -- --list`
-  → **5,540** test cases. Ignored list:
+  → **5,551** test cases. Ignored list:
   `CARGO_TARGET_DIR=target/gate cargo test --workspace -- --list --ignored`
   → **70** ignored cases (also present in the full list below).
 - **Browser unit (Bun):** `cd apps/web && bun test --reporter=junit
@@ -38,7 +38,7 @@ Conditional skips in source: five Chromium-only visual baseline/width guards
 cases gated by `QR_E2E_ACCOUNTS=1` (`accounts-live.e2e.ts` two). Their titles
 remain in the list; a skipped run does not execute them.
 
-## Rust test cases (5,540)
+## Rust test cases (5,551)
 
 ### Ignored Rust tests (70)
 
@@ -113,9 +113,10 @@ the_postgres_stores_conform
 the_postgres_submission_enforces_lineage_immutability
 the_sweep_removes_the_ladder_cache_and_completes_the_event
 two_service_migrators_do_not_deadlock
+
 ```
 
-### All Rust test cases (5,540)
+### All Rust test cases (5,551)
 
 ```
 a_100k_history_benchmark
@@ -796,6 +797,7 @@ attempts_are_bounded_and_exhaustion_reaches_dead_letter
 attempts_are_bounded_exhaustion_is_terminal_and_no_queued_state_is_stuck
 a_two_manager_cluster_is_unverified
 a_user_hash_is_refused_and_not_printed
+auth_attempt_documentation_matches_the_production_constant
 auth_exploration_is_deterministic
 auth::limiter::tests::a_failed_global_check_does_not_record_the_email_key
 auth::limiter::tests::a_limit_stops_the_next_attempt
@@ -908,6 +910,7 @@ bos_choch_row_contract
 both_reference_descriptors_render_and_check
 both_reference_descriptors_validate_and_release_names_the_remaining_blockers
 breadth_row_contract
+browser_sources_do_not_use_raw_html_injection
 bucket::tests::a_new_bucket_has_one_candle_and_is_partial
 bucket::tests::a_zero_volume_is_kept_as_a_value
 bucket::tests::complete_bucket_keeps_ohlcv_and_sums_volume
@@ -1278,6 +1281,7 @@ checks::adr_index::tests::a_complete_index_passes
 checks::adr_index::tests::missing_and_stale_rows_are_reported
 checks::adr_index::tests::new_adrs_require_the_decision_contract_headings_but_old_ones_do_not
 checks::architecture::tests::a_cycle_and_forbidden_gateway_link_are_reported
+checks::architecture::tests::build_dependency_edges_are_checked_for_forbidden_links_and_cycles
 checks::architecture::tests::coupling_report_is_sorted_and_contains_threshold_columns
 checks::audit_backlog::tests::a_fixed_major_passes
 checks::audit_backlog::tests::an_open_major_in_a_draft_passes
@@ -1476,9 +1480,11 @@ checks::research_contracts::ledger::tests::reports_malformed_prior_programme_rec
 checks::research_contracts::tests::ledger_timestamp_and_hash_tokens_are_strict
 checks::research_contracts::tests::search_space_total_counts_the_conservative_envelope
 checks::research_protocol::tests::historical_program_is_untouched_but_new_program_requires_a_protocol
+checks::research_protocol::tests::malformed_json_fails_closed
 checks::research_protocol::tests::missing_correction_or_undeclared_metric_fails
 checks::research_protocol::tests::missing_or_ambiguous_seed_fails
 checks::research_protocol::tests::missing_sample_and_power_fails_but_rationale_passes
+checks::research_protocol::tests::new_program_with_top_level_and_nested_seed_passes
 checks::research_protocol::tests::new_protocol_file_must_use_the_protocol_schema
 checks::research_protocol::tests::valid_protocol_passes
 checks::research_readiness::tests::a_duplicate_row_is_reported
@@ -2269,6 +2275,7 @@ error::tests::the_fixture_lists_every_variant
 error::tests::tokens_are_unique
 evaluation_crate_is_not_a_dependency_of_signal_or_strategy_crates
 evaluation_diagnostics_are_absent_from_signal_and_client_contract_paths
+evaluation::tests::bootstrap_interval_is_invariant_to_input_order
 evaluation::tests::confidence_intervals_are_seeded_and_have_known_reference_values
 evaluation::tests::distribution_summary_is_deterministic_and_handles_zeros
 evaluation::tests::empirical_cdf_and_survival_cover_threshold_boundaries
@@ -2772,6 +2779,7 @@ failure::an_evidence_finalize_outage_leaves_the_run_running
 failure::an_evidence_outage_holds_the_delivery
 failure::an_unknown_config_fails_the_data_stage
 failure::a_staged_backtest_failure_retries_then_dead_letters
+failure_matrix_test_references_exist
 fibonacci_availability_starts_at_both_confirmed_anchors
 fibonacci_events_are_causal_and_deterministic
 fibonacci_invalidation_nulls_levels_and_sets_state
@@ -3406,6 +3414,7 @@ naked_poc_gap_through_without_range_intersection_does_not_touch
 naked_poc_retention_evicts_oldest_completed_session
 naked_poc_touch_is_emitted_once_and_removed_from_pending
 network_only_exits_before_objects_labels_jobs_or_stack
+new_methods_on_existing_public_or_account_routes_are_unclassified
 no_destructive_or_publishing_command_is_executed
 no_destructive_or_replication_flag_is_executed
 no_file_and_no_token_keeps_the_unauthenticated_profile
@@ -3444,6 +3453,7 @@ open_cycle_ctmc_balance_matches_independent_reference
 opening_range_extension_row_contract
 opening_range_extension_waits_for_the_opening_range
 opening_range_row_contract
+operational_metrics_stay_out_of_canonical_and_signal_paths
 operations::tests::a_failed_cleanup_keeps_the_error_and_zero_counts
 operations::tests::a_failed_cleanup_records_the_error
 operations::tests::a_report_round_trips_with_a_cleanup
@@ -3893,6 +3903,7 @@ quantity::tests::a_non_grid_step_keeps_its_raw_multiple
 quantity::tests::a_ratio_below_the_boundary_still_floors_down
 quantity::tests::exact_decimal_boundaries_floor_without_dropping_a_step
 quantity::tests::non_finite_ratios_floor_safely
+queue_backpressure_contract_and_release_sbom_diff_are_documented_and_checked
 queue_bootstrap_uses_the_local_rendered_secret_when_the_descriptor_path_is_remote
 queue::tests::a_delivery_is_a_redelivery_after_the_first_attempt
 queue::tests::a_new_generation_uses_new_names_and_rejects_the_old_ones
@@ -4446,6 +4457,7 @@ run::tests::the_same_inputs_derive_the_same_run_id
 rvol_row_contract
 rvol_time_of_day_row_contract
 sbom_prints_the_subject_digest_and_hash
+scale::four_workers_produce_the_same_digest_and_one_model_call
 scale::one_worker_and_two_workers_produce_the_same_digest
 scaling_workers_improves_throughput_and_response_until_finalization
 scoped_participation_computes_profile_dependency_for_high_activity_test
@@ -5658,6 +5670,7 @@ worktree::tests::a_tampered_archive_is_refused
 worktree::tests::local_data_is_archived
 zero_volume_does_not_change_the_volatility_or_structure_state
 zero_volume_publishes_no_volume_weighted_readings
+
 ```
 
 ## Browser unit test cases — Bun (404)
@@ -6332,7 +6345,7 @@ e2e/workstation.e2e.ts :: the primary tabs are keyboard operable
 
 | Suite | Test cases | Status at snapshot |
 |---|---:|---|
-| Rust workspace (`cargo test --workspace -- --list`) | 5,540 (70 ignored) | Gate/release evidence; ignored cases listed separately |
+| Rust workspace (`cargo test --workspace -- --list`) | 5,551 (70 ignored) | Gate/release evidence; ignored cases listed separately |
 | Browser unit (`bun test`) | 404 | 404 pass, 0 fail on this worktree after `bun install --frozen-lockfile` |
 | Browser e2e (`apps/web/e2e/**/*.e2e.ts`) | 250 source titles | Opt-in/CI e2e; parameterized cases may expand |
-| **Total declared** | **6,194** | Full list above, no partial sample |
+| **Total declared** | **6,205** | Full list above, no partial sample |

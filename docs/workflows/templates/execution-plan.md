@@ -69,6 +69,7 @@ Excluded:
 - Review point:
 - Decision: approve | revise | narrow | seek context
 - Owner:
+- Essential vs accidental complexity: <essential domain complexity; accidental cost removed or recorded as a limit>
 
 ## Stop conditions
 

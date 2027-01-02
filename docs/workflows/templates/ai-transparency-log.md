@@ -41,6 +41,12 @@ Commands actually run and observed results; limitations.
 
 Suggestions rejected or output corrected, with the reason.
 
+## Risk and residual control
+
+| Risk | Control | Effort | Residual risk | Owner | Review point |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+
 ## Limits
 
 What the work does not prove; residual risk and owner.

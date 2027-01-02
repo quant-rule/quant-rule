@@ -99,6 +99,23 @@ fn confidence_intervals_are_seeded_and_have_known_reference_values() {
 }
 
 #[test]
+fn bootstrap_interval_is_invariant_to_input_order() {
+    let values = [1.0, 2.0, 3.0, 4.0, 5.0];
+    let expected = bootstrap_mean_interval(&values, 7, 0.95, 200).expect("bootstrap");
+    let mut reversed = values;
+    reversed.reverse();
+    assert_eq!(
+        bootstrap_mean_interval(&reversed, 7, 0.95, 200).expect("reversed"),
+        expected
+    );
+    let permuted = [3.0, 1.0, 5.0, 2.0, 4.0];
+    assert_eq!(
+        bootstrap_mean_interval(&permuted, 7, 0.95, 200).expect("permuted"),
+        expected
+    );
+}
+
+#[test]
 fn student_t_interval_is_conservative_beyond_the_small_df_table() {
     let sample_31: Vec<f64> = (1..=31).map(|value| value as f64).collect();
     let interval_31 = student_t_interval_95(&sample_31).expect("31 observations");
@@ -239,6 +256,14 @@ fn overdispersion_and_protocol_validation_work() {
     assert_eq!(
         bad_metric.validate(),
         Err(DiagnosticError::InvalidProtocol("primary_metric"))
+    );
+    let duplicate_metric = StatisticalProtocol {
+        metrics: vec!["expectancy_r".to_owned(), "expectancy_r".to_owned()],
+        ..valid.clone()
+    };
+    assert_eq!(
+        duplicate_metric.validate(),
+        Err(DiagnosticError::InvalidProtocol("metrics"))
     );
     let uncorrected = StatisticalProtocol {
         correction: CorrectionMethod::None,

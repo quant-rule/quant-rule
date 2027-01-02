@@ -1,6 +1,6 @@
 //! Internal contract compatibility fixtures for manifests and bundles.
 
-use quantrule_api::Digest;
+use quantrule_api::{ArtifactRef, Digest};
 use quantrule_service_api::{ConfigBundle, ModelBundleManifest, RunManifest, StageManifest};
 use serde_json::Value;
 
@@ -25,19 +25,36 @@ fn checked_in_stage_manifest_config_bundle_and_model_bundle_fixtures_parse() {
         stage
     );
 
-    let config: ConfigBundle = serde_json::from_str(include_str!("fixtures/config-bundle-v1.json"))
-        .expect("config bundle");
+    let config_raw = include_str!("fixtures/config-bundle-v1.json");
+    let config: ConfigBundle = serde_json::from_str(config_raw).expect("config bundle");
     assert!(config.valid);
     assert!(config.config_hash.is_some());
     assert!(config.model_input_hash().is_ok());
+    let unknown_config = config_raw.replace(
+        "\"config_id\": \"cfg-1\"",
+        "\"config_id\": \"cfg-1\", \"future_field\": true",
+    );
+    assert!(serde_json::from_str::<ConfigBundle>(&unknown_config).is_err());
 
-    let model: ModelBundleManifest =
-        serde_json::from_str(include_str!("fixtures/model-bundle-v2.json")).expect("model bundle");
+    let model_raw = include_str!("fixtures/model-bundle-v2.json");
+    let model: ModelBundleManifest = serde_json::from_str(model_raw).expect("model bundle");
     assert_eq!(model.schema, quantrule_service_api::MODEL_BUNDLE_SCHEMA);
     let encoded = serde_json::to_string(&model).expect("model bundle bytes");
     assert_eq!(
         serde_json::from_str::<ModelBundleManifest>(&encoded).expect("model bundle round trip"),
         model
+    );
+    let unknown_model = model_raw.replace(
+        "\"schema\": \"quantrule.model-bundle/v2\"",
+        "\"schema\": \"quantrule.model-bundle/v2\", \"future_field\": true",
+    );
+    assert!(serde_json::from_str::<ModelBundleManifest>(&unknown_model).is_err());
+    let wrong_model = model_raw.replace("quantrule.model-bundle/v2", "quantrule.model-bundle/v1");
+    let wrong_model: ModelBundleManifest =
+        serde_json::from_str(&wrong_model).expect("schema is a plain field in the contract type");
+    assert_ne!(
+        wrong_model.schema,
+        quantrule_service_api::MODEL_BUNDLE_SCHEMA
     );
 
     let wrong_config = include_str!("fixtures/config-bundle-v1.json")
@@ -48,14 +65,6 @@ fn checked_in_stage_manifest_config_bundle_and_model_bundle_fixtures_parse() {
         "\"evidence\": false, \"future_field\": true",
     );
     assert!(StageManifest::from_bytes(unknown_stage.as_bytes()).is_err());
-    let wrong_model = include_str!("fixtures/model-bundle-v2.json")
-        .replace("quantrule.model-bundle/v2", "quantrule.model-bundle/v1");
-    let wrong_model: ModelBundleManifest =
-        serde_json::from_str(&wrong_model).expect("unknown schema still decodes as a field");
-    assert_ne!(
-        wrong_model.schema,
-        quantrule_service_api::MODEL_BUNDLE_SCHEMA
-    );
 }
 
 #[test]
@@ -85,6 +94,19 @@ fn incompatible_manifest_schema_and_unsorted_entries_are_refused() {
     let raw = include_str!("fixtures/run-manifest-v1.json");
     let changed = raw.replace("quantrule.run-manifest/v1", "quantrule.run-manifest/v2");
     assert!(RunManifest::from_bytes(changed.as_bytes()).is_err());
+    let old = ArtifactRef {
+        name: "a.json".to_owned(),
+        bytes: 1,
+        sha256: Digest::sha256(b"a"),
+    };
+    let later = ArtifactRef {
+        name: "b.json".to_owned(),
+        bytes: 1,
+        sha256: Digest::sha256(b"b"),
+    };
+    let mut manifest = RunManifest::from_artifacts("run", &[old, later]).expect("manifest");
+    manifest.artifacts.reverse();
+    assert!(RunManifest::from_bytes(&manifest.to_bytes().expect("bytes")).is_err());
 }
 
 #[test]

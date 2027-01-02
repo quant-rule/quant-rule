@@ -227,6 +227,36 @@ async fn a_complete_published_bundle_is_reused_without_recomputation() {
         .expect("cache lookup")
         .is_none()
     );
+    let mut wrong_schema = manifest.clone();
+    wrong_schema.schema = "quantrule.model-bundle/v1".to_owned();
+    store
+        .put(
+            &key,
+            serde_json::to_vec(&wrong_schema).expect("wrong schema json"),
+        )
+        .await
+        .expect("wrong schema manifest");
+    assert!(
+        cached_manifest(
+            &store,
+            &key,
+            &data,
+            "cfg_1",
+            &config,
+            "model:price-core@2026-12-12",
+            &ladder,
+        )
+        .await
+        .expect("cache lookup")
+        .is_none()
+    );
+    store
+        .put(
+            &key,
+            serde_json::to_vec(&manifest).expect("valid manifest json"),
+        )
+        .await
+        .expect("restore valid manifest");
     store
         .put(&format!("{prefix}/a.txt"), b"corrupt".to_vec())
         .await

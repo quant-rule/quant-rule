@@ -29,11 +29,21 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     collect(&directory, &mut files);
     files.sort();
     for path in files {
-        let Ok(raw) = fs::read_to_string(&path) else {
-            continue;
+        let raw = match fs::read_to_string(&path) {
+            Ok(raw) => raw,
+            Err(_) => continue,
         };
-        let Ok(value) = serde_json::from_str::<Value>(&raw) else {
-            continue;
+        let value = match serde_json::from_str::<Value>(&raw) {
+            Ok(value) => value,
+            Err(_) => {
+                diagnostics.push(Diagnostic::path(
+                    "research-protocol",
+                    &path,
+                    root,
+                    "research record is not valid JSON",
+                ));
+                continue;
+            }
         };
         let relative = path
             .strip_prefix(root)
@@ -70,15 +80,15 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                         ));
                         continue;
                     }
-                    let nested = serde_json::to_string(protocol).unwrap_or_default();
-                    if seed_key_count(&raw) > seed_key_count(&nested) {
+                    if object_seed_key_count(&raw, "statistical_protocol") != Some(1) {
                         diagnostics.push(Diagnostic::path(
                             "research-protocol",
                             &path,
                             root,
-                            "seed must appear exactly once (ambiguous seed is rejected)",
+                            "statistical_protocol must contain exactly one seed key (ambiguous seed is rejected)",
                         ));
                     }
+                    let nested = serde_json::to_string(protocol).unwrap_or_default();
                     validate(&path, root, protocol, &nested, &mut diagnostics);
                 }
                 None => diagnostics.push(Diagnostic::path(
@@ -161,6 +171,62 @@ fn seed_key_count(raw: &str) -> usize {
         index += 1;
     }
     count
+}
+
+/// Count direct `"seed"` keys inside the named top-level JSON object without
+/// losing duplicate keys (serde_json keeps only the last duplicate).
+fn object_seed_key_count(raw: &str, object_key: &str) -> Option<usize> {
+    let marker = format!("\"{object_key}\"");
+    let key_start = raw.find(&marker)?;
+    let after_key = &raw[key_start + marker.len()..];
+    let colon = after_key.find(':')?;
+    let rest = after_key[colon + 1..].trim_start();
+    if !rest.starts_with('{') {
+        return None;
+    }
+    let bytes = rest.as_bytes();
+    let mut depth = 0_usize;
+    let mut index = 0_usize;
+    let mut count = 0_usize;
+    while index < bytes.len() {
+        let byte = bytes[index];
+        if byte == b'"' {
+            let start = index + 1;
+            let mut end = start;
+            let mut escaped = false;
+            while end < bytes.len() {
+                if escaped {
+                    escaped = false;
+                } else if bytes[end] == b'\\' {
+                    escaped = true;
+                } else if bytes[end] == b'"' {
+                    break;
+                }
+                end += 1;
+            }
+            let text = &rest[start..end.min(bytes.len())];
+            if depth == 1 && text == "seed" {
+                let after = rest.get(end + 1..).unwrap_or("").trim_start();
+                if after.starts_with(':') {
+                    count += 1;
+                }
+            }
+            index = end.saturating_add(1);
+            continue;
+        }
+        match byte {
+            b'{' => depth += 1,
+            b'}' => {
+                depth = depth.saturating_sub(1);
+                if depth == 0 {
+                    break;
+                }
+            }
+            _ => {}
+        }
+        index += 1;
+    }
+    Some(count)
 }
 
 fn validate(path: &Path, root: &Path, value: &Value, raw: &str, diagnostics: &mut Vec<Diagnostic>) {
@@ -310,6 +376,75 @@ mod tests {
             check(&root)
                 .iter()
                 .any(|d| d.message.contains("exactly once"))
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn malformed_json_fails_closed() {
+        let root = fixture("malformed-json", "{ not valid json");
+        assert!(
+            check(&root)
+                .iter()
+                .any(|d| d.message.contains("not valid JSON")),
+            "{:?}",
+            check(&root)
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn new_program_with_top_level_and_nested_seed_passes() {
+        let root =
+            std::env::temp_dir().join(format!("qr-research-program-seeds-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        write_at(
+            &root,
+            "config/research/PROGRAM-2027-01-02-01/program.json",
+            r#"{
+              "schema": "quantrule.research-program/v1",
+              "approved_on": "2027-01-02",
+              "seed": 0,
+              "statistical_protocol": {
+                "schema": "quantrule.research-protocol/v1",
+                "protocol_id": "P-2027-01-02-01",
+                "test_family": "pricing-wave",
+                "primary_metric": "expectancy_r",
+                "metrics": ["expectancy_r", "profit_factor"],
+                "correction": {"method": "holm_bonferroni", "family_size": 2},
+                "seed": 7,
+                "minimum_sample": 30,
+                "stopping_rule": "stop at the pre-registered sample"
+              }
+            }"#,
+        );
+        assert!(check(&root).is_empty(), "{:?}", check(&root));
+        write_at(
+            &root,
+            "config/research/PROGRAM-2027-01-02-01/program.json",
+            r#"{
+              "schema": "quantrule.research-program/v1",
+              "approved_on": "2027-01-02",
+              "seed": 0,
+              "statistical_protocol": {
+                "schema": "quantrule.research-protocol/v1",
+                "protocol_id": "P-2027-01-02-01",
+                "test_family": "pricing-wave",
+                "primary_metric": "expectancy_r",
+                "metrics": ["expectancy_r", "profit_factor"],
+                "correction": {"method": "holm_bonferroni", "family_size": 2},
+                "seed": 7, "seed": 8,
+                "minimum_sample": 30,
+                "stopping_rule": "stop at the pre-registered sample"
+              }
+            }"#,
+        );
+        assert!(
+            check(&root)
+                .iter()
+                .any(|d| d.message.contains("exactly one seed key")),
+            "{:?}",
+            check(&root)
         );
         fs::remove_dir_all(&root).expect("cleanup");
     }

@@ -66,6 +66,10 @@ A release is ready when:
 - the release image digest, SBOM hash, CVE summary, and
   `Image signature: none (ADR-PC-001)` are recorded; no cosign key or signed
   image is required;
+- the release operator compares the new SBOM with the prior release SBOM using
+  `tools/release.sh sbom-diff <old.spdx.json> <new.spdx.json>` and records every
+  added, removed, or version-changed package in the release note (an unchanged
+  dependency set is recorded as none);
 - no Critical audit finding is open on the changed path;
 - no unvalidated model or strategy change is included;
 - the command surface, README, help, and tutorials agree;

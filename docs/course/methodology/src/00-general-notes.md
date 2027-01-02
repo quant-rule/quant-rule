@@ -35,6 +35,8 @@ course-package logs are:
 - `docs/ai-transparency-log/2026-11-16/course-methodology-tag-consistency.md`
 - `docs/ai-transparency-log/2027-01-01/cm0639-course-compliance-remediation.md`
   (this remediation work item)
+- `docs/ai-transparency-log/2027-01-02/course-teachings-verification-closure.md`
+  (final verification closure)
 - the per-work-item logs for the distributed platform, simulation, profiles,
   accounts, model, and gate described by the architecture logs from
   `2026-11-12` onward.
@@ -122,7 +124,7 @@ and the repository [`README.md`](../../../../README.md).
   reviewer-executed, not claimed as observed here. The release image is unsigned
   by design; the open security residual risks are listed in the security
   self-check and `docs/architecture/security.md`.
-- **Test boundaries:** the inventory lists **5,540 Rust** test cases (70
+- **Test boundaries:** the inventory lists **5,551 Rust** test cases (70
   ignored separately), **404 Bun** unit tests (404 pass, 0 fail on this
   worktree), and **250 Playwright** e2e source titles. Ignored tests are listed
   separately in the inventory. It does not imply every opt-in tier was executed

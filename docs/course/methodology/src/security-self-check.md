@@ -28,9 +28,11 @@ map to the [architecture diagram](../../architecture/src/diagrams/system-archite
 - **Input/rejection:** config guard, contract gate, upload/config/schema validation and stable error codes.
 - **Secrets:** `qr-governance` private-key/secret-scan checks; no committed secret.
 
-**Declared gaps:** SEC-08 is verified for current route literals/methods; a new
-route or method fails `authz_matrix.rs` until classified, and the central
-ownership gate remains. Remaining recorded security gaps are D5
+**Declared gaps:** SEC-08 is verified for current route literals and methods; a
+new route, new public method, or new account method fails `authz_matrix.rs`
+until classified, and a new profile-route method stays covered by the exhaustive
+cross-user matrix; the central ownership gate remains. Remaining recorded
+security gaps are D5
 (hash-chained audit storage; current evidence map in
 [`security-audit-events.md`](../../../architecture/security-audit-events.md))
 and D6 (second factor/passkeys). Key/credential contracts are in

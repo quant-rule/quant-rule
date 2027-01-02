@@ -12,22 +12,30 @@ gaps without claiming a hosted production environment.
 
 | Risk | Control | Documented limit / operator action |
 |---|---|---|
-| Slowloris / partial HTTP request | HTTP/1.1 header-read uses Hyper's documented upstream 30 s default (not independently timed in the fast gate); proxied request/response streaming is bounded by the route transfer deadline (`LONG_REQUEST_TIMEOUT` 15 min for uploads/computes/documents, `REQUEST_TIMEOUT` 30 s otherwise); `serve.rs` test proves a partial header neither blocks another request nor receives an early response | Upstream header-read timeout is a documented limit; the gate proves non-blocking behavior, not exact timeout expiry; treat an anomalous wedged listener as a host/operator incident |
+| Slowloris / partial HTTP request | HTTP/1.1 header-read uses Hyper's documented upstream 30 s default (not independently timed in the fast gate); proxied request/response streaming and forwarded bodies are bounded by the route transfer deadline (`LONG_REQUEST_TIMEOUT` 15 min for uploads/computes/documents, `REQUEST_TIMEOUT` 30 s otherwise); `serve.rs` partial-header test proves non-blocking behavior; `runtime/src/client/http/tests.rs::a_stalled_body_hits_the_request_deadline` and `::a_forwarded_body_hits_the_request_deadline` prove body deadlines | Upstream header-read timeout is a documented limit; the gate proves non-blocking behavior and body-deadline enforcement, not exact inbound timeout expiry; treat an anomalous wedged listener as a host/operator incident |
+| Queue backpressure | Each consumer owns its channel and a single prefetch slot (`basic_qos(1)`), so a slow handler holds at most one unacked delivery per consumer; broker queues use the quorum delivery limit and dead-letter routing; `quantrule_queue_depth` and `quantrule_workers` expose backlog/capacity | Backpressure is broker-mediated, not an unbounded in-memory queue; operator watches `/ready`, queue depth, worker count, and DLQ; fast gate checks the prefetch/delivery-limit contract statically, the opt-in RabbitMQ quorum test proves delivery-limit/DLQ topology; no hosted traffic timing claim |
 | Concurrent request admission | `QR_MAX_INFLIGHT_REQUESTS` (default 256, range 1–100000) bounds concurrent gateway requests with a Tokio semaphore; excess requests return `503 service.unavailable`; `server::tests::admission_limit_returns_service_unavailable_and_recovers_when_a_permit_frees` | Operator raises the limit only with capacity review; a refused request is retried by the client after reading the stable error |
 | Oversized upload / config | `QR_UPLOAD_LIMIT_BYTES` (default 512 MiB) with streamed spool; data config body cap 4 MiB; schema/header validation | Operator changes `QR_UPLOAD_LIMIT_BYTES` only with capacity review; data caps are fixed |
 | Login/code/email abuse | Single-use time-limited codes; peppered code hash; per-email/global sign-in limits; per-token attempt cap; report/document email limits | Inspect `/operations`/logs, wait for window expiry, rotate pepper only via deployment |
 | Compute/memory pressure | `QR_BACKTEST_CONCURRENCY`, queue depth/worker gauges, bounded artifact/document readers, retention sweeps | Watch `/ready`, `quantrule_queue_depth`, `quantrule_workers`; lower concurrency or resubmit after diagnosis |
-| Injection / traversal / malformed input | Typed parsing, identifier grammar, parameterized SQL, HTML escaping, no path from client | Reject with stable code; never interpolate client text into paths/SQL |
+| Injection / traversal / malformed input | Typed parsing, identifier grammar, parameterized SQL, client rendering through escaped Svelte interpolation/`textContent` (no raw `{@html}` or `innerHTML` injection), no path from client | Reject with stable code; never interpolate client text into paths/SQL; a raw-HTML escape hatch is refused by static test |
 | CSRF / origin / host | Host/origin gate, SameSite/HttpOnly session cookie, Origin mutation check | Public URL must match configured origin; missing/wrong Origin is refused |
 | Secret exposure | File secrets mode 600, mode-700 directories, redaction, no token in URL/log, private-key checker | Inspect logs for `<redacted>`; rotate compromised secrets; never commit |
 
 Any new route, upload, or long-running operation adds a denied/limit test and
-states its resource bound. Tests: `config_guard.rs`, `proxy.rs` upload cap,
-`account_cases/limits.rs`, `session_usage.rs`, runtime `logging.rs`/`config`
-tests, gateway admission tests, and document/chart bounded-reader tests.
+states its resource bound. Tests: `config_guard.rs`, `proxy.rs`
+(`an_over_limit_upload_keeps_the_413_envelope`, `an_explicit_deadline_allows_a_slow_forward`,
+`a_short_deadline_times_out`), `account_cases/limits.rs`, `session_usage.rs`,
+runtime `logging.rs`/`config` tests, runtime `client/http/tests.rs` body-deadline
+cases, gateway admission tests, `analysis_routes.rs::an_oversized_inline_artifact_is_refused_without_reading_the_blob`,
+`documents.rs::sampling_keeps_ends_and_stays_bounded`, and `report_email.rs`
+encoded-message-cap cases. `security_hardening.rs` statically checks the broker
+prefetch/delivery-limit contract and the absence of raw HTML injection paths.
 `tools/test_release_contract.sh` exercises the CVE allowlist validator with
 valid, expired, missing-owner, and malformed fixtures through
-`tools/release.sh allowlist-check`.
+`tools/release.sh allowlist-check` and the SBOM diff command; the release
+workflow requires the operator to compare the prior SBOM and record dependency
+changes as described in `docs/workflows/release-operations.md`.
 
 ## 2. Malware, intrusion detection and audit coverage
 

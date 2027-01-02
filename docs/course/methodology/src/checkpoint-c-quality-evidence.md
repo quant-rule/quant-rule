@@ -69,7 +69,7 @@ security and review controls are recorded in
   - `cargo test -p quantrule-model`
   - the full gate (`tools/gate.sh`) passes on the current tree; the current
     release note records the release gate and the complete test inventory
-    (5,540 Rust cases with 70 ignored listed separately, 404 Bun unit tests,
+    (5,551 Rust cases with 70 ignored listed separately, 404 Bun unit tests,
     250 Playwright e2e source titles) is in
     [`../test-inventory.md`](../test-inventory.md).
 - **Limit:** the tests prove the tested readings are causal, not a strategy
