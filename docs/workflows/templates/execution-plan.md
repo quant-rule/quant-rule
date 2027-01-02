@@ -17,6 +17,17 @@ Included:
 
 Excluded:
 
+## Claim, evidence, and limit
+
+- Claim:
+- Evidence:
+- Limit:
+
+## Abuse cases and security acceptance
+
+- Abuse cases:
+- Security acceptance criteria / denied-path tests:
+
 ## Assumptions and uncertainty
 
 ## Decisions
@@ -41,11 +52,23 @@ Excluded:
 |---|---|---|
 |  |  |  |
 
+## Risk control matrix
+
+| Risk | Control | Effort | Residual risk | Owner | Review point |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+
 ## Risks and recovery
 
 | Risk | Control | Recovery |
 |---|---|---|
 |  |  |  |
+
+## Review and decision
+
+- Review point:
+- Decision: approve | revise | narrow | seek context
+- Owner:
 
 ## Stop conditions
 

@@ -72,62 +72,98 @@ async fn every_profile_scoped_route_family_refuses_another_users_profile() {
     let bob_token = bob["session_token"].as_str().expect("bob token").to_owned();
     assert_ne!(alice_token, bob_token);
 
-    let paths = [
-        "/catalog",
-        "/catalog/datasets",
-        "/catalog/configs",
-        "/catalog/packs",
-        "/datasets/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "/datasets/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/candles",
+    let digest = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    let any_routes = [
+        "/runs",
+        "/runs/{id}",
+        "/runs/{id}/annotations",
+        "/runs/{id}/archive",
+        "/runs/{id}/cancel",
+        "/runs/{id}/digest",
+        "/runs/{id}/report",
+        "/runs/{id}/report.pdf",
+        "/runs/{id}/analysis",
+        "/runs/{id}/charts",
+        "/runs/{id}/charts/{chart}",
+        "/runs/{id}/charts.zip",
+        "/runs/{id}/trades",
+        "/runs/{id}/equity",
+        "/runs/{id}/compare",
+        "/runs/{id}/lineage",
+        "/runs/{id}/artifacts/{*name}",
         "/hypotheses",
-        "/hypotheses/deadbeef",
-        "/inspect/candles",
-        "/inspect/timeframes",
-        "/inspect/coverage",
-        "/inspect/events",
-        "/model/status",
-        "/operations",
-        "/operations/retention",
+        "/hypotheses/{*rest}",
         "/overview",
         "/programme",
-        "/research/runs",
-        "/research/runs/MODEL-2026-12-04-01",
-        "/research/baselines",
-        "/research/invalidations",
-        "/runs",
-        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/annotations",
-        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/artifacts/results.json",
-        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/compare",
-        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/digest",
-        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/equity",
-        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/lineage",
-        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/report",
-        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/trades",
-        "/signals",
-        "/signals/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "/signals/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bytes",
-        "/simulation/runs",
-        "/simulation/runs/sim-1",
-        "/stages/runs",
-        "/stages/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "/stages/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/artifacts",
-        "/stages/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/artifacts/report.json",
+        "/models",
+        "/models/{*rest}",
+        "/research",
+        "/research/{*rest}",
+        "/operations",
+        "/operations/{*rest}",
+        "/stages",
+        "/stages/{*rest}",
+        "/catalog",
+        "/catalog/{*rest}",
+        "/datasets/{*rest}",
+        "/inspect/{*rest}",
+        "/model",
+        "/model/{*rest}",
+        "/simulation",
+        "/simulation/{*rest}",
     ];
-    for path in paths {
+    let expand = |path: &str| {
+        path.replace("{id}", digest)
+            .replace("{chart}", "equity")
+            .replace("{*name}", "results.json")
+            .replace("{*rest}", "datasets")
+    };
+    let mut routes: Vec<(String, String)> = Vec::new();
+    for template in any_routes {
+        for method in ["GET", "POST", "PATCH", "DELETE"] {
+            routes.push((method.to_owned(), expand(template)));
+        }
+    }
+    for template in [
+        "/runs/{id}/email/preview",
+        "/research/runs/{id}/email/preview",
+        "/simulation/runs/{id}/email/preview",
+        "/signals/{id}",
+        "/signals/{id}/bytes",
+        "/inspect/events",
+    ] {
+        routes.push(("GET".to_owned(), expand(template)));
+    }
+    for template in [
+        "/runs/{id}/email",
+        "/research/runs/{id}/email",
+        "/simulation/runs/{id}/email",
+    ] {
+        routes.push((
+            "POST".to_owned(),
+            expand(template).replace(digest, "MODEL-2026-12-04-01"),
+        ));
+    }
+    routes.push(("GET".to_owned(), "/signals".to_owned()));
+    routes.push(("POST".to_owned(), "/signals".to_owned()));
+    routes.push(("GET".to_owned(), format!("/signals/{digest}")));
+    routes.push(("GET".to_owned(), format!("/signals/{digest}/bytes")));
+    for (method, path) in routes {
+        let request = Request::builder()
+            .method(method.as_str())
+            .uri(&path)
+            .header(header::AUTHORIZATION, format!("Bearer {bob_token}"))
+            .header("x-quantrule-profile", &alice_profile)
+            .body(Body::empty())
+            .expect("request");
         let response = router(Arc::clone(&fixture.state))
-            .oneshot(
-                Request::get(path)
-                    .header(header::AUTHORIZATION, format!("Bearer {bob_token}"))
-                    .header("x-quantrule-profile", &alice_profile)
-                    .body(Body::empty())
-                    .expect("request"),
-            )
+            .oneshot(request)
             .await
             .expect("response");
         assert_eq!(
             response.status(),
             StatusCode::NOT_FOUND,
-            "bob was not refused on {path}"
+            "bob was not refused on {method} {path}"
         );
     }
 }

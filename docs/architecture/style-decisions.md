@@ -37,7 +37,9 @@
   condition.
 - ADR and plan records should carry: Context, Decision, Alternatives, Reason,
   Evidence, Limit, Revisit, Owner. QuantRule's existing ADR index is the
-  authority; new ADRs follow this shape.
+  authority; new ADRs use [`../workflows/templates/adr.md`](../workflows/templates/adr.md)
+  and the `adr-index` checker enforces these headings for ADRs dated 2027-01-02
+  or later (historical records are unchanged).
 - Characteristics remain the source of style choice. Read
   [`characteristics.md`](characteristics.md) before adding a service, queue, or
   boundary; if the characteristics do not require it, prefer the simpler

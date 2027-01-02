@@ -26,15 +26,22 @@ export interface BulkFailure {
   message: string;
 }
 
+/** Loads one report; tests inject a deterministic loader. */
+export type ReportLoader = (runId: string) => Promise<RunReport>;
+
 /** Reads and caches per-run report metrics for visible rows. */
 export class RunsReportCache {
   reportCache = $state<Record<string, RunReport | null>>({});
   private readonly requestedReports = new Set<string>();
   private readonly failedReports = new Set<string>();
   private readonly scopeGeneration: () => number;
+  private readonly loadReport: ReportLoader;
 
-  constructor(scopeGeneration: () => number) {
+  constructor(scopeGeneration: () => number, loadReport?: ReportLoader) {
     this.scopeGeneration = scopeGeneration;
+    this.loadReport =
+      loadReport ??
+      ((runId) => call<RunReport>(`/runs/${encodeURIComponent(runId)}/report`));
   }
 
   reset(): void {
@@ -80,9 +87,7 @@ export class RunsReportCache {
   private async readReport(runId: string): Promise<void> {
     const at = this.scopeGeneration();
     try {
-      const report = await call<RunReport>(
-        `/runs/${encodeURIComponent(runId)}/report`,
-      );
+      const report = await this.loadReport(runId);
       if (at !== this.scopeGeneration()) {
         return;
       }

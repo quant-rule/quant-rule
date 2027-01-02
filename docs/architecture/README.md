@@ -108,6 +108,12 @@ repeating a status.
 | [`release-readiness.md`](release-readiness.md) | Current | Readiness evidence, SLI/SLO release signal and recovery |
 | [`ai-assisted-development.md`](ai-assisted-development.md) | Current | Task contracts, permissions, oracle independence and repair closure |
 | [`evidence-spine.md`](evidence-spine.md) | Current | Claim-to-delivery evidence chain and checkpoints |
+| [`evaluation-methods.md`](evaluation-methods.md) | Current | Evaluation-only probability/statistics boundary, diagnostics and fixtures |
+| [`tamarin-auth-model.md`](tamarin-auth-model.md) | Current | Optional symbolic auth protocol artifact and limits |
+| [`key-management.md`](key-management.md) | Current | Credential/key storage contract, file safety and legacy-key lessons |
+| [`security-audit-events.md`](security-audit-events.md) | Current | Security event-to-row evidence map and D5 residual gap |
+| [`schema-evolution.md`](schema-evolution.md) | Current | Additive contract compatibility policy and fixtures |
+| [`data-governance.md`](data-governance.md) | Current | Data inventory, lineage, PII and retention map |
 | [S3 command-surface plan](../execution-plans/2026-11-06/s3-command-surface.md) | Approved 2026-11-06; all phases merged; human acceptance pending | The command-surface phases |
 
 ## Glossary

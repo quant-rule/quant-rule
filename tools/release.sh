@@ -13,6 +13,7 @@
 # Usage:
 #   tools/release.sh --preview
 #   tools/release.sh sbom <reference@sha256:...> <out.spdx.json>
+#   tools/release.sh sbom-diff <old.spdx.json> <new.spdx.json>
 #   tools/release.sh scan <sbom.spdx.json> <out-dir>
 #   tools/release.sh sign <reference@sha256:...> <out-dir> [sbom.spdx.json]
 #   tools/release.sh verify <reference@sha256:...> [bundle-dir]
@@ -188,6 +189,36 @@ sbom() {
   printf 'sbom\t%s\n' "$output"
   printf 'sha256\t%s\n' "$(sha256_file "$output")"
 }
+sbom_diff() {
+  [ "$#" -eq 2 ] || usage_error "sbom-diff needs <old.spdx.json> <new.spdx.json>"
+  local old=$1 new=$2
+  [ -s "$old" ] || die "old SBOM is missing or empty: $old"
+  [ -s "$new" ] || die "new SBOM is missing or empty: $new"
+  jq -e '.packages | type == "array"' "$old" >/dev/null || die "old file is not an SPDX JSON SBOM: $old"
+  jq -e '.packages | type == "array"' "$new" >/dev/null || die "new file is not an SPDX JSON SBOM: $new"
+  local old_tsv new_tsv
+  old_tsv=$(mktemp "${TMPDIR:-/tmp}/qr-old-sbom.XXXXXX")
+  new_tsv=$(mktemp "${TMPDIR:-/tmp}/qr-new-sbom.XXXXXX")
+  jq -r '.packages[] | [(.name // ""), (.versionInfo // "")] | @tsv' "$old" | sort -t $'\t' -k1,1 -k2,2 >"$old_tsv"
+  jq -r '.packages[] | [(.name // ""), (.versionInfo // "")] | @tsv' "$new" | sort -t $'\t' -k1,1 -k2,2 >"$new_tsv"
+  awk -F '\t' '
+    NR == FNR { old[$1] = $2; if (!($1 in seen_old)) { seen_old[$1] = 1; old_names[++old_count] = $1 } next }
+    { new[$1] = $2; if (!($1 in seen_new)) { seen_new[$1] = 1; new_names[++new_count] = $1 } }
+    END {
+      for (i = 1; i <= new_count; i++) {
+        name = new_names[i]
+        if (!(name in old)) print "added\t" name "\t" new[name]
+        else if (old[name] != new[name]) print "changed\t" name "\t" old[name] " -> " new[name]
+      }
+      for (i = 1; i <= old_count; i++) {
+        name = old_names[i]
+        if (!(name in new)) print "removed\t" name "\t" old[name]
+      }
+    }
+  ' "$old_tsv" "$new_tsv" | sort
+  rm -f "$old_tsv" "$new_tsv"
+}
+
 validate_allowlist() {
   [ -f "$allowlist" ] || die "allowlist is missing: $allowlist"
   jq -e --arg v "$ALLOWLIST_VERSION" '
@@ -555,6 +586,7 @@ case "$command" in
   --preview | preview) [ "$#" -eq 0 ] || usage_error "--preview takes no arguments"; preview ;;
   install-tools) install_tools "$@" ;;
   sbom) sbom "$@" ;;
+  sbom-diff) sbom_diff "$@" ;;
   scan) scan "$@" ;;
   sign) sign "$@" ;;
   verify) verify "$@" ;;

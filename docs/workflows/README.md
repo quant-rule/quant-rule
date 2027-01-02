@@ -211,6 +211,9 @@ short map is:
 | [`templates/deprecation-record.md`](templates/deprecation-record.md) | Record a retirement |
 | [`templates/requirements-record.md`](templates/requirements-record.md) | Record a requirements/design decision |
 | [`templates/methodology-decision.md`](templates/methodology-decision.md) | Record methodology, lifecycle and feedback choice |
+| [`templates/adr.md`](templates/adr.md) | Record a new architecture decision with context, alternatives, reason, evidence, limit, revisit and owner |
+| [`templates/ai-transparency-log.md`](templates/ai-transparency-log.md) | Record an AI/agent work item with task contract, approach, permissions, oracle, evidence, rejected output and limits |
+| [`templates/testable-claim.md`](templates/testable-claim.md) | Write a testable claim with oracle/scope and select tests by risk |
 
 The audit, refactor, and improvement templates live in their own kind READMEs:
 [`docs/audits/README.md`](../audits/README.md),

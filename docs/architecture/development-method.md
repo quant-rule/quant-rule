@@ -31,8 +31,13 @@ loop until corrected. The system is governed by **WIP = throughput × lead time*
 high WIP/utilisation increases waiting even when throughput looks busy. WIP is
 kept small (one active leaf task per branch/person), queue depth and worker count
 are observed in `/ready` and metrics, and research campaign cells are recorded
-before running. Flow metrics are operational metadata; they never enter model
-readings, strategy decisions, or the canonical digest.
+before running. Operational flow mapping: `quantrule_queue_depth` (queue stock),
+`quantrule_workers` (service capacity), run submitted/completed timestamps
+(throughput/lead time), retry/reconnect counters (rework), and failed-gate
+counts (balancing loop). These are operational metadata; they never enter model
+readings, strategy decisions, or the canonical digest. The closure test
+`crates/quantrule-governance/tests/security_hardening.rs` checks the
+operational-only boundary references.
 
 ## 3. Claims, evidence, limits, skills
 
@@ -50,13 +55,16 @@ tier at a time; do not rescue a failed strategy by editing the model.
 ## 4. Quality, testing and review
 
 QA prevents/reveals/learns from defects; QC evaluates artifacts; testing
-examines selected behavior. Tests use an explicit oracle and scope:
+examines selected behavior. Tests use an explicit oracle and scope from the
+[`testable-claim` template](../workflows/templates/testable-claim.md) and its
+test-selection matrix:
 `Given [initial conditions], When [action], Then [observable result], Oracle [rule/reference], Scope [not covered]`.
 Prefer equivalence classes, boundaries, invariants, negative/denied-path tests
 and independent goldens over implementation-detail assertions. Coverage is a
 map, not proof; flaky/brittle tests are defects. AI-generated code and tests are
 untrusted until an independent rule/oracle checks them; never accept a test that
-shares the code's wrong assumption.
+shares the code's wrong assumption. New plan and AI-log records use the
+prospective contract sections enforced by the `execution-plans` checker.
 
 Review loop: propose -> inspect -> discuss -> revise if needed -> decide ->
 recheck. Decisions are approve, revise, narrow, or seek context; ask for
@@ -82,9 +90,11 @@ and physical (storage types/indexes) levels. Normalize for update integrity;
 denormalize only deliberately with update/synchronization cost recorded.
 Governance covers availability, integrity, security, privacy, lineage, audit and
 retention; account emails/backups are PII and retention sweeps must be tested.
-`quantrule.*/v1` contracts use additive, versioned evolution; state backward
-(reader handles old data), forward (old reader handles new data), and full
-compatibility expectations and fixtures. Type and semantic conflicts are
-resolved explicitly (ETL/federation/MDM where needed); matching syntax does not
-prove shared meaning. `docs/architecture/data-authority.md` owns source-of-truth
-and freshness; never create a second truth or direct cross-schema access.
+The full inventory, lineage, PII and retention map is
+[`data-governance.md`](data-governance.md). `quantrule.*/v1` contracts use
+additive, versioned evolution; the policy and checked-in compatibility fixtures
+are in [`schema-evolution.md`](schema-evolution.md). Type and semantic conflicts
+are resolved explicitly (ETL/federation/MDM where needed); matching syntax does
+not prove shared meaning. `docs/architecture/data-authority.md` owns
+source-of-truth and freshness; never create a second truth or direct cross-schema
+access.

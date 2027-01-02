@@ -1,8 +1,11 @@
 # Course Deliverables
 
 This folder holds the submission-ready course artifacts for the QuantRule
-research platform at the `v2.6.0` snapshot. The Markdown in each `src/` folder is
+research platform, based on the verified `v2.6.0` submission baseline and
+refreshed on 2027-01-02 with current assurance evidence, test inventory, and
+PDFs after the `v2.7.0` release. The Markdown in each `src/` folder is
 authoritative; the PDFs in `deliverables/` are generated submission artifacts.
+The released `v2.7.0` release note remains immutable history.
 
 ```text
 docs/course/
@@ -62,10 +65,11 @@ resource path in the build script.
 
 ## Boundary
 
-- The architecture sources describe the `v2.6.0` distributed platform in
+- The architecture sources describe the distributed platform in
   [`docs/architecture/`](../architecture/README.md): seven services, browser and
   command shell, Postgres/MinIO/RabbitMQ, and a separate simulation research
-  plane. Where they differ, the living architecture documentation governs.
+  plane. The `v2.6.0` baseline is retained and current assurance evidence is
+  refreshed; where they differ, the living architecture documentation governs.
 - Distribution is the container image and GitHub Release assets; the static
   download page and desktop distribution are retired.
 - No candle data, credentials, or private run artifacts belong in this folder.

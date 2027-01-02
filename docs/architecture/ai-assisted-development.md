@@ -17,7 +17,10 @@
 AI-DLC (inception -> construction -> operations -> observation -> adaptation)
 does not remove human judgment or the review/approval gates. Record where AI
 helped and what the human accepted, corrected or rejected in
-`docs/ai-transparency-log/`.
+`docs/ai-transparency-log/` using
+[`../workflows/templates/ai-transparency-log.md`](../workflows/templates/ai-transparency-log.md);
+new logs are checked prospectively for the task contract, permissions, oracle,
+rejected/corrected output and limits.
 
 ## 2. Task contract
 

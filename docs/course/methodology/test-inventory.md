@@ -1,19 +1,20 @@
-# Test Inventory — QuantRule v2.6.0 course snapshot (refreshed 2027-01-02)
+# Test Inventory — QuantRule v2.6.0 course baseline (refreshed 2027-01-02)
 
 This is the complete declared test inventory for the CM0639 hand-in snapshot,
-refreshed on 2027-01-02 for the current integration tree at `v2.7.0` (the course
-package otherwise remains at its verified `v2.6.0` snapshot). It lists
-every test case declared in the repository suites, not a sample.
+refreshed on 2027-01-02 for the current integration tree at `v2.7.0` (the
+course package keeps the verified `v2.6.0` submission baseline and refreshes
+its evidence for the current tree). It lists every test case declared in the
+repository suites, not a sample.
 
 ## Generation and counts
 
 - **Rust:** `CARGO_TARGET_DIR=target/gate cargo test --workspace -- --list`
-  → **5,480** test cases. Ignored list:
+  → **5,527** test cases. Ignored list:
   `CARGO_TARGET_DIR=target/gate cargo test --workspace -- --list --ignored`
   → **70** ignored cases (also present in the full list below).
 - **Browser unit (Bun):** `cd apps/web && bun test --reporter=junit
-  --reporter-outfile=/tmp/bun-tests.xml` → **400** test cases, 400 pass, 0 fail
-  at this snapshot (66 files).
+  --reporter-outfile=/tmp/bun-tests.xml` → **404** test cases, 404 pass, 0 fail
+  at this snapshot (67 files).
 - **Browser end-to-end (Playwright):** source-declared titles in
   `apps/web/e2e/**/*.e2e.ts` → **250** titles; parameterized/loop bodies may
   expand at runtime. Run with `cd apps/web && bun run e2e` (Chromium) or the CI
@@ -37,7 +38,7 @@ Conditional skips in source: five Chromium-only visual baseline/width guards
 cases gated by `QR_E2E_ACCOUNTS=1` (`accounts-live.e2e.ts` two). Their titles
 remain in the list; a skipped run does not execute them.
 
-## Rust test cases (5,480)
+## Rust test cases (5,527)
 
 ### Ignored Rust tests (70)
 
@@ -115,7 +116,7 @@ two_service_migrators_do_not_deadlock
 
 ```
 
-### All Rust test cases (5,480)
+### All Rust test cases (5,527)
 
 ```
 a_100k_history_benchmark
@@ -260,6 +261,7 @@ a_dataset_contributes_to_its_profile_count
 a_dataset_is_inspected_by_its_version
 a_dataset_is_uploaded_listed_and_read
 a_dataset_object_is_a_reference_not_a_candle_series
+additive_manifest_field_is_forward_compatible
 a_decided_research_record_refuses_erase
 a_decided_run_refuses_a_check_overwrite_in_memory
 a_decided_run_refuses_a_check_overwrite_in_postgres
@@ -763,6 +765,7 @@ a_stage_submission_and_its_read_paths_are_forwarded_unchanged
 a_stage_traversal_never_reaches_the_upstream
 a_stale_contract_header_is_refused_and_names_both_hashes
 a_stale_leader_cannot_finalize_and_the_new_term_can
+a_stale_lease_cannot_publish_a_manifest
 a_stale_pending_claim_is_reclaimed_and_a_live_one_is_not
 a_standby_still_serves_reads
 a_strategy_cell_may_submit_a_model_stage_from_another_config_hash
@@ -792,6 +795,7 @@ atr_row_contract
 atr_term_row_contract
 a_two_manager_cluster_is_unverified
 a_user_hash_is_refused_and_not_printed
+auth_exploration_is_deterministic
 auth::limiter::tests::a_failed_global_check_does_not_record_the_email_key
 auth::limiter::tests::a_limit_stops_the_next_attempt
 auth::mailer::a_file_mailer_continues_after_a_restart
@@ -824,6 +828,7 @@ auth::store::tests::a_user_round_trips_and_duplicate_email_is_refused
 auth_store::tests::debug_never_renders_the_token
 auth::store::tests::eleven_concurrent_distinct_email_claims_accept_exactly_ten
 auth::store::tests::five_wrong_codes_consume_the_row
+auth::store::tests::revocation_is_owner_scoped_and_hashed_tokens_fail_closed
 auth::tests::auth_mode_names_are_stable
 auth::tests::a_verify_request_defaults_to_the_browser_transport
 auth::tests::preferences_default_off
@@ -943,6 +948,7 @@ calendar::tests::canonical_tokens_are_stable_and_match_panel_metadata
 cancel::a_cancel_after_the_manifest_write_removes_it
 cancel::a_cancel_at_each_boundary_leaves_no_artifact
 cancel::a_missing_run_after_the_manifest_write_removes_it
+cancellation_requires_ownership_and_is_terminal
 candle_anatomy_row_contract
 candle::canonical_tests::an_absent_volume_is_empty_not_zero
 candle::canonical_tests::a_signed_zero_volume_has_one_identity
@@ -1267,6 +1273,9 @@ check::runtime::tests::the_probe_reads_backtest_health_and_every_version_endpoin
 check::runtime::tests::the_runtime_probe_passes_all_seven_services
 checks::adr_index::tests::a_complete_index_passes
 checks::adr_index::tests::missing_and_stale_rows_are_reported
+checks::adr_index::tests::new_adrs_require_the_decision_contract_headings_but_old_ones_do_not
+checks::architecture::tests::a_cycle_and_forbidden_gateway_link_are_reported
+checks::architecture::tests::coupling_report_is_sorted_and_contains_threshold_columns
 checks::audit_backlog::tests::a_fixed_major_passes
 checks::audit_backlog::tests::an_open_major_in_a_draft_passes
 checks::audit_backlog::tests::an_open_major_in_a_published_audit_is_reported
@@ -1339,6 +1348,7 @@ checks::event_emitters::tests::production_sources_exclude_test_modules
 checks::execution_plans::tests::a_current_plan_ai_log_without_required_content_is_reported
 checks::execution_plans::tests::a_plan_with_a_broken_ai_log_link_is_reported
 checks::execution_plans::tests::a_plan_without_status_is_reported
+checks::execution_plans::tests::prospective_plan_and_log_require_claim_abuse_and_risk_contract
 checks::file_size::tests::a_browser_source_over_the_limit_is_reported
 checks::file_size::tests::a_deploy_shell_source_over_the_limit_is_reported
 checks::file_size::tests::a_file_at_the_limit_passes
@@ -1414,6 +1424,7 @@ checks::py_guard::tests::a_python_invocation_in_a_root_compose_file_is_reported
 checks::py_guard::tests::a_release_guard_line_with_another_invocation_is_not_exempt
 checks::py_guard::tests::a_tooling_interpreter_reference_is_reported
 checks::py_guard::tests::documentation_and_line_scoped_guards_are_not_reported
+checks::py_guard::tests::r_files_and_rscript_references_are_reported
 checks::py_guard::tests::root_tests_and_config_interpreter_references_are_reported
 checks::reference_digests::tests::a_mismatched_prefix_is_reported
 checks::reference_digests::tests::matching_references_pass
@@ -1460,6 +1471,10 @@ checks::research_contracts::ledger::tests::rejects_wrong_entry_count_and_missing
 checks::research_contracts::ledger::tests::reports_malformed_prior_programme_records
 checks::research_contracts::tests::ledger_timestamp_and_hash_tokens_are_strict
 checks::research_contracts::tests::search_space_total_counts_the_conservative_envelope
+checks::research_protocol::tests::missing_correction_or_undeclared_metric_fails
+checks::research_protocol::tests::missing_or_ambiguous_seed_fails
+checks::research_protocol::tests::missing_sample_and_power_fails_but_rationale_passes
+checks::research_protocol::tests::valid_protocol_passes
 checks::research_readiness::tests::a_duplicate_row_is_reported
 checks::research_readiness::tests::a_missing_matrix_is_reported
 checks::research_readiness::tests::a_missing_row_is_reported
@@ -1472,6 +1487,8 @@ checks::rust_tests::tests::async_tokio_and_visibility_tests_are_recognized
 checks::rust_tests::tests::constant_list_helpers_do_not_count_as_event_observation
 checks::rust_tests::tests::helpers_after_or_inside_a_test_are_not_tests
 checks::rust_tests::tests::qualified_citations_do_not_resolve_to_another_module
+checks::secret_scan::tests::cloud_key_shapes_are_reported
+checks::secret_scan::tests::live_looking_tokens_are_reported_but_placeholders_are_not
 checks::status_records::tests::a_missing_forbidden_content_input_is_reported
 checks::status_records::tests::clean_records_pass
 checks::status_records::tests::stale_release_and_status_statements_are_reported
@@ -2106,6 +2123,8 @@ criteria::validation_tests::a_zero_check_horizon_is_refused
 criteria::validation_tests::valid_sides_and_buckets_pass
 critical_and_fixable_high_fail_the_gate
 cross_asset_spread_row_contract
+current_improvement_v3_fixture_parses
+current_run_manifest_v1_fixture_parses
 dataset::tests::a_dataset_summary_is_deterministic
 dataset::tests::a_missing_dataset_is_rejected
 dataset::tests::a_non_source_file_is_rejected_by_the_summary
@@ -2142,6 +2161,7 @@ digest::tests::the_model_input_hash_binds_period_and_convention
 direction_changes_row_contract
 dispersion_row_contract
 distinct_premises_get_distinct_runs
+distribution_golden_matches_checked_in_values
 divergence_ad_regular_bearish_row_contract
 divergence_atr_bullish_row_contract
 divergence_climax_bearish_row_contract
@@ -2166,6 +2186,7 @@ dmi_availability_starts_at_period_plus_one
 dmi_row_contract
 docker_27_empty_encryption_option_is_accepted
 docker_27_tag_only_stack_rows_are_accepted
+docker_image_contains_no_script_runtime_and_drops_privileges
 document_email::tests::document_idempotency_keys_separate_profile_type_source_and_baseline
 document::tests::attachment_kinds_use_snake_case_tokens
 document::tests::document_kinds_use_snake_case_tokens
@@ -2183,6 +2204,7 @@ drain::a_stale_worker_cannot_replace_the_new_term
 drain::tests::an_in_flight_task_finishes_before_the_deadline
 drain::tests::the_deadline_aborts_a_task_that_never_finishes
 drawdown_atr_row_contract
+duplicate_finalize_is_impossible_and_terminal_states_are_absorbing
 duplicate_references_commit_once_and_erase_still_counts_them
 duplicate_reruns_do_not_consume_the_daily_sequence
 each_service_imports_only_its_allowed_crates
@@ -2238,10 +2260,16 @@ error::tests::the_client_contract_lists_every_error_code
 error::tests::the_envelope_carries_the_contract_version
 error::tests::the_fixture_lists_every_variant
 error::tests::tokens_are_unique
+evaluation_crate_is_not_a_dependency_of_signal_or_strategy_crates
+evaluation_diagnostics_are_absent_from_signal_and_client_contract_paths
+evaluation::tests::confidence_intervals_are_seeded_and_have_known_reference_values
 evaluation::tests::distribution_summary_is_deterministic_and_handles_zeros
+evaluation::tests::empirical_cdf_and_survival_cover_threshold_boundaries
 evaluation::tests::empty_or_non_finite_distribution_is_rejected
+evaluation::tests::heavy_tail_mixture_and_zero_inflation_diagnostics_are_deterministic
 evaluation::tests::multiple_testing_corrections_are_deterministic
 evaluation::tests::overdispersion_and_protocol_validation_work
+evaluation::tests::process_diagnostics_match_known_synthetic_fixtures
 evaluation::tests::transition_diagnostics_produce_row_stochastic_matrix
 event_batches_are_safe_on_edge_inputs
 event_detection_changes_no_reading_or_progression_value
@@ -2578,7 +2606,7 @@ every_prefix_keeps_the_output_lengths_and_ranges
 every_prefix_matches_the_full_series
 every_preview_tool_refuses_the_old_plan_flag_and_names_the_replacement
 every_preview_tool_runs_without_contacting_docker
-every_reachable_state_preserves_lifecycle_safety_invariants
+every_reachable_state_preserves_lifecycle_invariants_and_reaches_terminal
 every_reading_series_matches_the_input_length
 every_record_route_injects_the_validated_profile
 every_record_route_refuses_a_missing_profile
@@ -2591,6 +2619,7 @@ every_service_ships_exactly_one_binary
 every_service_starts_metrics_and_structured_logging
 every_shell_request_carries_the_client_contract_header
 every_sizing_role_is_present_and_min_never_exceeds_recommended
+every_stage_state_holds_invariants_and_reaches_terminal
 evidence::staged::tests::a_missing_artifact_is_reported_missing
 evidence::staged::tests::staging_uses_get_file_and_removes_the_directory
 evidence::staged::tests::verification_uses_hash_and_the_legacy_key_fallback
@@ -2748,6 +2777,7 @@ files_mode_reports_the_governance_checks
 filtered_list_finds_an_older_record_behind_more_than_a_thousand_newer_rows
 fingerprint::tests::the_fingerprint_is_stable_and_content_sensitive
 finite_birth_death_balances_and_obeys_little_law
+finite_birth_death_scaling_obeys_conservation_and_monotonicity
 fixture_regenerators_are_ignored_by_default
 fixture_regenerators_reference_checked_in_fixtures
 force_index_row_contract
@@ -2772,6 +2802,7 @@ grid::tests::prices_outside_the_finite_domain_are_rejected
 grid::tests::quantization_must_keep_adjacent_boundaries_distinct
 grid::tests::representative_is_the_middle_of_its_signed_bin
 grid::tests::signed_indices_map_to_zero_based_storage
+hardening_docs_state_the_actual_image_uid_and_no_python_runtime
 health_and_version_are_the_shared_reports
 health_answers_with_the_contract_report
 health_answers_with_the_contract_report
@@ -2801,6 +2832,7 @@ health::tests::the_report_carries_the_contract_version
 health::tests::version_reports_every_contract
 high_activity_limited_progress_row_contract
 historical_extreme_range_ratio_row_contract
+historical_v2_and_unknown_schemas_are_refused
 history_gate::tests::the_memory_gate_serializes_and_releases
 history::tests::dates_are_found_in_dated_components
 history::tests::unsafe_manifest_paths_are_refused
@@ -3021,6 +3053,7 @@ improvement::tests::the_frozen_set_is_exact_for_the_tier
 improvement::tests::the_partition_unix_window_is_half_open
 improvement::tests::the_portfolio_holdout_is_final_only
 improvement::tests::the_retired_run_current_command_is_unknown
+incompatible_manifest_schema_and_unsorted_entries_are_refused
 ingest::tests::a_bad_line_is_reported_with_its_number
 ingest::tests::a_changed_price_changes_the_version
 ingest::tests::a_coarse_source_is_refused
@@ -3316,6 +3349,7 @@ migrations::tests::the_stage_migration_is_registered
 migrations::tests::versions_are_unique_and_ordered
 migrations::tests::versions_are_unique_and_ordered
 migrations::tests::versions_are_unique_and_ordered
+missing_seed_and_wrong_tier_partition_fail
 missing_volume_publishes_no_volume_weighted_readings
 model_catalog::tests::the_roster_covers_the_fifteen_candidate_lines_and_all_claims
 model::compute::tests::a_domain_model_uses_the_scoped_computation_path
@@ -3340,6 +3374,7 @@ model_contract::tests::dependency_relations_keep_four_dimensions
 model_contract::tests::envelope_schema_is_shared
 model_contract::tests::evidence_contract_has_no_formula_authority_and_round_trips
 model_contract::tests::indicator_contract_rejects_claim_and_evidence_fields
+model_exploration_is_deterministic
 model_orchestration::tests::all_fifteen_real_domain_models_plan_and_fold_deterministically
 model_orchestration::tests::control_messages_carry_references_only
 model_orchestration::tests::every_model_line_plans_but_an_unknown_line_is_rejected
@@ -3368,6 +3403,7 @@ no_file_and_no_token_keeps_the_unauthenticated_profile
 no_fixture_secret_value_appears_in_the_preview_output
 no_forbidden_destructive_command_is_executed
 no_order_is_pending_after_finish
+no_partial_publish_and_no_duplicate_finalize
 no_pivot_is_visible_before_its_availability_bar
 no_secret_is_passed_on_a_command_line
 no_secret_is_read_from_the_environment_outside_config_resolution
@@ -3387,6 +3423,7 @@ object_locks::tests::acquiring_a_set_is_order_independent_and_deduplicated
 object_locks::tests::the_lock_key_is_stable_and_distinct_for_distinct_keys
 object_locks::tests::the_memory_locks_serialize_one_key_and_leave_other_keys_free
 obv_row_contract
+offline_runbook_commands_exist_and_links_are_present
 one_changed_artifact_blocks_success
 one_fold_and_two_concurrent_folds_produce_the_same_digest
 one_occurrence_is_recorded_once
@@ -3394,6 +3431,7 @@ one_request_publishes_one_object_and_one_row
 only_the_current_post_reset_model_baseline_authorizes_a_v12_strategy
 only_the_leader_finalizes_and_a_duplicate_delivery_is_idempotent
 only_the_transport_module_uses_ureq
+open_cycle_ctmc_balance_matches_independent_reference
 opening_range_extension_row_contract
 opening_range_extension_waits_for_the_opening_range
 opening_range_row_contract
@@ -3730,9 +3768,11 @@ probe::tests::a_probe_is_frozen_and_hash_verified
 probe::tests::a_probe_rejects_blank_fields_and_production_selection
 probe::tests::a_probe_requires_a_finite_non_empty_fixture
 probe::tests::changing_a_probe_field_changes_the_hash
+process_golden_matches_checked_in_values
 profile_and_fibonacci_outputs_are_causal_and_deterministic
 profile_handles_continuous_24h_bars_and_out_of_session_boundaries
 profile_poc_equal_bin_tie_chooses_lowest_bin
+profile_scoped_routes_are_not_public_or_account_only
 profiles_report_the_counts_from_each_service
 profiles_scope_research_email_idempotency_for_colliding_ids
 profile::store::tests::an_unowned_profile_is_claimed_once
@@ -3833,7 +3873,7 @@ promotion::a_promoted_run_reuses_the_model_stage_and_keeps_the_canonical_digest
 promotion::a_strategy_only_change_reuses_the_model_stage
 prose_criteria_default_to_the_declared_partition
 prune_deletes_only_old_definition_files
-public_routes_are_only_health_ready_and_version
+public_routes_match_middleware_open_paths_and_new_routes_are_unclassified
 public_signal_routes_list_show_and_fetch_verified_bytes
 published_values_are_finite_and_unavailable_before_history
 pullback_depth_row_contract
@@ -3851,6 +3891,7 @@ queue::tests::the_stage_surface_is_separate_from_the_run_surface
 range_compression_ratio_row_contract
 range_expansion_row_contract
 range_position_row_contract
+rate_limited_and_ownership_checked_traces_never_authorize
 readiness_is_healthy_and_then_draining
 readings::adx::tests::a_downtrend_has_negative_direction_and_strength
 readings::adx::tests::a_flat_series_is_null_not_zero
@@ -4266,6 +4307,9 @@ retention::tests::a_short_batch_is_retained_whole
 retention::tests::a_simulation_owns_both_mark_mirrors
 retired_liquidation_pressure_line_is_not_selectable
 retired_liquidation_pressure_model_line_is_rejected
+retries_are_bounded_and_dlq_is_terminal
+retries_are_bounded_and_exhaustion_reaches_dead_letter
+retry_amplification_and_dead_letter_rates_match_closed_forms
 retry::tests::a_permanent_failure_stops_after_one_attempt
 retry::tests::a_transient_failure_retries_then_succeeds
 retry::tests::every_attempted_retry_increments_the_metric
@@ -4284,7 +4328,7 @@ review::tests::a_pair_is_measured_close_to_close
 review::tests::a_quality_mismatch_is_a_disagreement
 review::tests::same_quality_pairs_first_then_the_remainder_disagrees
 review::tests::the_review_renders_the_tables
-revoked_sessions_never_authorize_and_ownership_is_required
+revoked_sessions_tokens_and_wrong_owner_never_authorize
 rng::tests::different_seeds_differ
 rng::tests::the_same_seed_gives_the_same_sequence
 rng::tests::values_are_in_range
@@ -4392,6 +4436,7 @@ rvol_row_contract
 rvol_time_of_day_row_contract
 sbom_prints_the_subject_digest_and_hash
 scale::one_worker_and_two_workers_produce_the_same_digest
+scaling_workers_improves_throughput_and_response_until_finalization
 scoped_participation_computes_profile_dependency_for_high_activity_test
 scoped_participation_excludes_legacy_absorption_events
 scoped_participation_honors_extended_absorption_level_tolerance
@@ -4418,6 +4463,7 @@ server::routes::tests::local_and_ip_literal_hosts_are_allowed_but_rebinding_name
 server::tests::long_routes_get_the_transfer_deadline
 server::tests::the_documented_api_base_gets_the_same_deadline
 serve::tests::an_in_flight_request_finishes_after_the_signal
+serve::tests::a_partial_header_does_not_block_another_request_or_get_an_early_response
 serve::tests::a_request_past_the_deadline_exits_zero
 services_hold_only_the_app_url_and_migration_jobs_only_the_owner_url
 service::tests::a_model_run_is_deterministic
@@ -4642,6 +4688,7 @@ stage_cases::submission::a_model_stage_is_content_addressed_queued_and_listed
 stage_cases::submission::a_stage_is_profile_scoped_and_never_readable_as_a_run
 stage_cases::submission::a_v5_config_is_refused_before_a_strategy_stage_is_queued
 stage_cases::submission::the_submission_validates_the_config_dataset_kind_and_provenance
+stage_exploration_is_deterministic
 stage::memory::tests::a_cancelled_stage_is_terminal_and_profile_scoped
 stage::memory::tests::a_claim_starts_once_and_a_live_lease_is_never_stolen
 stage::memory::tests::a_failed_stage_records_its_error
@@ -4771,7 +4818,7 @@ stage::verify::tests::a_terminal_stage_is_returned_unchanged
 stage::verify::tests::a_transient_blob_hash_failure_is_retryable
 stage::verify::tests::a_transient_manifest_read_failure_is_retryable
 stage::verify::tests::a_verified_artifact_finishes_the_stage
-stale_lease_cannot_finalize_and_reclaim_reaches_the_same_terminal_flags
+stale_lease_cannot_finalize_and_reclaim_keeps_verification
 stateful_copy_passes_a_quoted_descriptor_path_literally
 stateless_services_have_no_database
 stateless_services_have_no_migration_job
@@ -4918,7 +4965,6 @@ temp::tests::an_old_prefixed_directory_is_removed_and_a_new_one_is_kept
 temp::tests::a_precreated_predictable_path_does_not_block_a_private_directory
 temp::tests::a_precreated_symlink_is_not_followed_by_a_private_create
 temp::tests::a_private_directory_and_file_use_owner_only_modes
-terminal_states_are_absorbing_and_cancel_requires_ownership
 tests::a_bad_cost_input_is_reported
 tests::a_changed_value_changes_the_pdf
 tests::a_chart_moves_to_a_new_page_when_space_is_insufficient
@@ -5324,6 +5370,7 @@ time::tests::rejects_a_wrong_separator
 time::tests::rejects_a_year_before_the_supported_range
 time::tests::round_trips_a_timestamp
 time::tests::the_supported_range_matches_the_parser
+token_rotation_preserves_only_active_access_and_cannot_resurrect_revocation
 token::tests::a_configured_file_is_the_startup_token
 token::tests::an_empty_environment_value_keeps_the_local_profile
 token::tests::an_empty_or_spaced_token_is_rejected
@@ -5361,6 +5408,7 @@ two_profiles_share_one_run
 two_profiles_share_the_object_and_keep_their_own_rows
 two_service_migrators_do_not_deadlock
 two_state_ctmc_stationary_balance_holds
+unknown_fields_are_rejected_until_a_new_schema_version
 unknown_records_and_unknown_baselines_have_stable_not_found_codes
 upgrade_snapshots_the_previous_stack_before_rendering_the_new_one
 upload::cleanup_tests::a_refused_spool_leaves_no_temporary_directory
@@ -5601,7 +5649,7 @@ zero_volume_publishes_no_volume_weighted_readings
 
 ```
 
-## Browser unit test cases — Bun (400)
+## Browser unit test cases — Bun (404)
 
 Format: `file :: test name`.
 
@@ -5616,19 +5664,6 @@ src/lib/actions.test.ts :: enables an action the record allows
 src/lib/actions.test.ts :: labels an action id without inventing a second name
 src/lib/actions.test.ts :: reads the list from a dataset record without a client predicate
 src/lib/actions.test.ts :: renders nothing when the record does not publish a list
-src/lib/api.test.ts :: keeps the auth entry routes open while blocked
-src/lib/api.test.ts :: keeps the stable code
-src/lib/api.test.ts :: keeps the stable code on a rejected upload
-src/lib/api.test.ts :: keeps the token out of the URL and the error message
-src/lib/api.test.ts :: notifies one global 401 handler
-src/lib/api.test.ts :: omits the header when the token is cleared
-src/lib/api.test.ts :: parses a successful response
-src/lib/api.test.ts :: refuses mutating calls while blocked and allows reads
-src/lib/api.test.ts :: sends the active profile
-src/lib/api.test.ts :: sends the bearer token when one is set
-src/lib/api.test.ts :: sends the file as CSV and returns the record
-src/lib/api.test.ts :: turns an error envelope into an ApiError
-src/lib/api.test.ts :: uses the tolerant route when asked
 src/lib/apiRetry.test.ts :: allows only GET
 src/lib/apiRetry.test.ts :: does not retry an aborted GET
 src/lib/apiRetry.test.ts :: does not retry an invalid response body
@@ -5644,6 +5679,19 @@ src/lib/apiRetry.test.ts :: retries only the transient statuses
 src/lib/apiRetry.test.ts :: still rejects a readiness response that is not a health report status
 src/lib/apiRetry.test.ts :: stops after three attempts and keeps a stable last message
 src/lib/apiRetry.test.ts :: uses the fixed delay schedule
+src/lib/api.test.ts :: keeps the auth entry routes open while blocked
+src/lib/api.test.ts :: keeps the stable code
+src/lib/api.test.ts :: keeps the stable code on a rejected upload
+src/lib/api.test.ts :: keeps the token out of the URL and the error message
+src/lib/api.test.ts :: notifies one global 401 handler
+src/lib/api.test.ts :: omits the header when the token is cleared
+src/lib/api.test.ts :: parses a successful response
+src/lib/api.test.ts :: refuses mutating calls while blocked and allows reads
+src/lib/api.test.ts :: sends the active profile
+src/lib/api.test.ts :: sends the bearer token when one is set
+src/lib/api.test.ts :: sends the file as CSV and returns the record
+src/lib/api.test.ts :: turns an error envelope into an ApiError
+src/lib/api.test.ts :: uses the tolerant route when asked
 src/lib/artifacts.test.ts :: a nested name keeps its identity
 src/lib/artifacts.test.ts :: a non-secure context gets a clear error
 src/lib/artifacts.test.ts :: a secure context hashes the bytes
@@ -5653,9 +5701,6 @@ src/lib/brutalist.test.ts :: keeps elevation flat
 src/lib/brutalist.test.ts :: keeps every radius token square
 src/lib/brutalist.test.ts :: keeps focus tight and table headers inverted and sticky
 src/lib/brutalist.test.ts :: uses a solid loading pulse instead of a shimmer gradient
-src/lib/chart.test.ts :: handles an absent or single-point series without inventing data
-src/lib/chart.test.ts :: places entry and exit markers at the nearest equity point
-src/lib/chart.test.ts :: renders the same path for the same series
 src/lib/chart/export.test.ts :: embeds background and chart rules in the exported file
 src/lib/chart/export.test.ts :: names the simulation and window
 src/lib/chart/export.test.ts :: returns a standalone SVG document with the namespace
@@ -5701,6 +5746,9 @@ src/lib/chart/scene.test.ts :: places an event at the bar it became knowable, no
 src/lib/chart/scene.test.ts :: renders an empty series without inventing a value
 src/lib/chart/scene.test.ts :: renders the same path data for the same series
 src/lib/chart/scene.test.ts :: starts a confirmed level at its availability bar
+src/lib/chart.test.ts :: handles an absent or single-point series without inventing data
+src/lib/chart.test.ts :: places entry and exit markers at the nearest equity point
+src/lib/chart.test.ts :: renders the same path for the same series
 src/lib/chartTheme.test.ts :: keeps chart tokens dark and theme-invariant
 src/lib/chartTheme.test.ts :: keeps server exports on the same dark palette
 src/lib/clientParity.test.ts :: a seeded fixture divergence fails the comparison
@@ -5719,14 +5767,14 @@ src/lib/commandPreview.test.ts :: quotes a value with whitespace
 src/lib/commandPreview.test.ts :: uses the command name, positionals, and current option values
 src/lib/configDiff.test.ts :: reports a reference-only change
 src/lib/configDiff.test.ts :: reports no change when the references are equal
-src/lib/configUpload.test.ts :: falls back to the flat file name or config
-src/lib/configUpload.test.ts :: keeps an explicit trimmed name
-src/lib/configUpload.test.ts :: uses the selected directory basename like the shell
 src/lib/configs.test.ts :: refuses an invalid config
 src/lib/configs.test.ts :: refuses while another submission is in flight
 src/lib/configs.test.ts :: refuses without a dataset
 src/lib/configs.test.ts :: requires a valid config, a dataset, and no submission in flight
 src/lib/configs.test.ts :: returns the matching record or null
+src/lib/configUpload.test.ts :: falls back to the flat file name or config
+src/lib/configUpload.test.ts :: keeps an explicit trimmed name
+src/lib/configUpload.test.ts :: uses the selected directory basename like the shell
 src/lib/conformance.test.ts :: binds every generated command once and names a real screen
 src/lib/conformance.test.ts :: carries one stable contract hash
 src/lib/conformance.test.ts :: classifies every command effect and preview surface
@@ -5867,10 +5915,10 @@ src/lib/portfolio.test.ts :: reads a published table without changing a value
 src/lib/portfolio.test.ts :: reads the published metrics and summary
 src/lib/portfolio.test.ts :: refuses a missing required artifact
 src/lib/portfolio.test.ts :: refuses a row that does not match the header
+src/lib/printDocument.test.ts :: calls the browser print dialog exactly once
 src/lib/print.test.ts :: hides application chrome, navigation, controls, forms, and transient banners
 src/lib/print.test.ts :: shows the printed header and page breaks
 src/lib/print.test.ts :: uses a light chart surface with accessible contrast in print
-src/lib/printDocument.test.ts :: calls the browser print dialog exactly once
 src/lib/profiles.test.ts :: caps the slug at sixty-four characters
 src/lib/profiles.test.ts :: keeps a stored profile the server no longer lists, and marks it unknown
 src/lib/profiles.test.ts :: keeps a stored profile while the server lists it
@@ -5910,11 +5958,15 @@ src/lib/research.test.ts :: requires the pre-registration fields before enabling
 src/lib/research.test.ts :: sends the model_confirmation partition in a create request
 src/lib/router.test.ts :: falls back to Connection for an unknown section
 src/lib/router.test.ts :: keeps a malformed escape instead of throwing
-src/lib/router.test.ts :: reads URL-backed table state
 src/lib/router.test.ts :: reads a section and a record id
 src/lib/router.test.ts :: reads a section without an id
+src/lib/router.test.ts :: reads URL-backed table state
 src/lib/router.test.ts :: redirects the retired account and profiles links to the profile hub
 src/lib/runAnnotations.test.ts :: trims, deduplicates, and sorts a comma-separated input
+src/lib/runsPanel.test.ts :: does not cache a failed read and allows an explicit retry
+src/lib/runsPanel.test.ts :: drops a stale response after the profile scope changes
+src/lib/runsPanel.test.ts :: reads a succeeded visible row once and returns its metrics
+src/lib/runsPanel.test.ts :: reset clears cached reports and in-flight ownership
 src/lib/runs.test.ts :: is true only for queued and running
 src/lib/runs.test.ts :: keeps a short value and truncates a digest
 src/lib/runs.test.ts :: polls fast while a run is active
@@ -5937,6 +5989,9 @@ src/lib/signals.test.ts :: adds the optional limit
 src/lib/signals.test.ts :: lists metadata and reads one record
 src/lib/signals.test.ts :: posts exactly the four references
 src/lib/signals.test.ts :: verifies a download against the record and refuses a substitute
+src/lib/simulationReview.test.ts :: counts every field and filters by origin
+src/lib/simulationReview.test.ts :: keeps only the named window
+src/lib/simulationReview.test.ts :: orders by window, then bar, then mark id without mutating the input
 src/lib/simulation.test.ts :: accepts a bare array
 src/lib/simulation.test.ts :: accepts a bare array and rejects a malformed window
 src/lib/simulation.test.ts :: accepts a complete request
@@ -5971,9 +6026,6 @@ src/lib/simulation.test.ts :: shares the shell's verdict vocabulary
 src/lib/simulation.test.ts :: surfaces a rejection with a stable code
 src/lib/simulation.test.ts :: surfaces an incomplete check with its stable code
 src/lib/simulation.test.ts :: surfaces the stable rejection code
-src/lib/simulationReview.test.ts :: counts every field and filters by origin
-src/lib/simulationReview.test.ts :: keeps only the named window
-src/lib/simulationReview.test.ts :: orders by window, then bar, then mark id without mutating the input
 src/lib/stage.test.ts :: builds one deterministic normalized view
 src/lib/stage.test.ts :: encodes the stage id as one segment
 src/lib/stage.test.ts :: keeps only the requested timeframe in artifact order
@@ -5998,14 +6050,14 @@ src/lib/tableState.test.ts :: reads defaults when the query is empty
 src/lib/tableState.test.ts :: restores sort, page, and columns from the query
 src/lib/tableState.test.ts :: sorts nulls last and pages within the window
 src/lib/tableState.test.ts :: toggles a column in place
-src/lib/token.test.ts :: keeps working when the browser blocks storage
-src/lib/token.test.ts :: removes the token when asked to forget it
-src/lib/token.test.ts :: round-trips a token and trims it
-src/lib/token.test.ts :: treats a blank stored value as no token
 src/lib/tokens.test.ts :: declares a light theme as well as the dark default
 src/lib/tokens.test.ts :: declares every colour role the client uses
 src/lib/tokens.test.ts :: keeps every colour literal inside the token sheet
 src/lib/tokens.test.ts :: keeps the shared utility classes defined once
+src/lib/token.test.ts :: keeps working when the browser blocks storage
+src/lib/token.test.ts :: removes the token when asked to forget it
+src/lib/token.test.ts :: round-trips a token and trims it
+src/lib/token.test.ts :: treats a blank stored value as no token
 ```
 
 ## Browser end-to-end test cases — Playwright (250 source titles)
@@ -6269,7 +6321,7 @@ e2e/workstation.e2e.ts :: the primary tabs are keyboard operable
 
 | Suite | Test cases | Status at snapshot |
 |---|---:|---|
-| Rust workspace (`cargo test --workspace -- --list`) | 5,480 (70 ignored) | Gate/release evidence; ignored cases listed separately |
-| Browser unit (`bun test`) | 400 | 400 pass, 0 fail on this worktree after `bun install --frozen-lockfile` |
+| Rust workspace (`cargo test --workspace -- --list`) | 5,527 (70 ignored) | Gate/release evidence; ignored cases listed separately |
+| Browser unit (`bun test`) | 404 | 404 pass, 0 fail on this worktree after `bun install --frozen-lockfile` |
 | Browser e2e (`apps/web/e2e/**/*.e2e.ts`) | 250 source titles | Opt-in/CI e2e; parameterized cases may expand |
-| **Total declared** | **6,130** | Full list above, no partial sample |
+| **Total declared** | **6,181** | Full list above, no partial sample |

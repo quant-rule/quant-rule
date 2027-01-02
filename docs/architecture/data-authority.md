@@ -42,3 +42,14 @@
 - The authority map answers Q2 (which system decides truth) and Q3 (what makes
   retry safe) of the architecture review checklist; changes to a boundary must
   update this table and its tests.
+
+## 4. Authority-to-test evidence
+
+| Rule | Test / checker |
+|---|---|
+| Ladder cache manifest/content hash and corrupt cache recompute | `crates/quantrule-data-service/tests/ladder.rs` |
+| Dataset erase removes ladder cache; recreated/shared cache preserved | `data-service/tests/history.rs::erase_removes_the_derived_ladder_cache`, `retention_objects.rs` |
+| Browser run report cache hit/miss/stale/reset | `apps/web/src/lib/runsPanel.test.ts` |
+| Promoted model artifact bytes and canonical digest match full run | `backtest-service/tests/worker/promotion.rs` |
+| Canonical digest order/shard invariance | `evidence-service/tests/performance_model.rs::canonical_digest_is_order_and_shard_invariant` |
+| Run record authority and manifest re-verification | `RunManifest::from_bytes` digest tests; evidence run tests; backup/restore drill |

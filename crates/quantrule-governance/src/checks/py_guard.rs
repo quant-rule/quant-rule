@@ -41,6 +41,17 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             "Python file in the repository tree",
         ));
     }
+    let mut r_files = Vec::new();
+    collect_r_files(root, &mut r_files);
+    r_files.sort();
+    for path in r_files {
+        diagnostics.push(Diagnostic::path(
+            "py-guard",
+            &path,
+            root,
+            "R script in the repository tree",
+        ));
+    }
     let mut source_files = Vec::new();
     for top in SOURCE_ROOTS {
         collect_files(&root.join(top), &mut source_files);
@@ -106,6 +117,17 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                     format!("Python interpreter reference {found:?}"),
                 ));
             }
+            if name != "crates/quantrule-governance/src/checks/py_guard.rs"
+                && rscript_reference(line)
+            {
+                diagnostics.push(Diagnostic::line(
+                    "py-guard",
+                    &path,
+                    root,
+                    index + 1,
+                    "Rscript interpreter reference",
+                ));
+            }
         }
     }
     diagnostics
@@ -151,6 +173,42 @@ fn collect_python(directory: &Path, found: &mut Vec<PathBuf>) {
             found.push(path);
         }
     }
+}
+
+fn collect_r_files(directory: &Path, found: &mut Vec<PathBuf>) {
+    let Ok(entries) = fs::read_dir(directory) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let name = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("");
+        if path.is_dir() {
+            if !SKIP.contains(&name) {
+                collect_r_files(&path, found);
+            }
+        } else if name.ends_with(".R") || name.ends_with(".Rmd") {
+            found.push(path);
+        }
+    }
+}
+
+fn rscript_reference(line: &str) -> bool {
+    for (index, _) in line.match_indices("Rscript") {
+        let before = line[..index].chars().next_back();
+        let after = line[index + "Rscript".len()..].chars().next();
+        let boundary = |ch: Option<char>| {
+            ch.is_none_or(|value| {
+                !(value.is_ascii_alphanumeric() || matches!(value, '_' | '.' | '-'))
+            })
+        };
+        if boundary(before) && boundary(after) {
+            return true;
+        }
+    }
+    false
 }
 
 fn is_source(path: &Path) -> bool {
@@ -474,6 +532,29 @@ mod tests {
             diagnostics
                 .iter()
                 .any(|diagnostic| diagnostic.path.ends_with("bad.py")),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn r_files_and_rscript_references_are_reported() {
+        let root = std::env::temp_dir().join(format!("qr-py-guard-r-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("tools")).expect("tree");
+        fs::write(root.join("tools/analysis.R"), "print(1)\n").expect("fixture");
+        fs::write(root.join("tools/run.sh"), "Rscript tools/analysis.R\n").expect("fixture");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.path.ends_with("analysis.R")),
+            "{diagnostics:?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("Rscript")),
             "{diagnostics:?}"
         );
         fs::remove_dir_all(&root).expect("cleanup");

@@ -1,6 +1,6 @@
 # Course Teachings Integration
 
-- Status: Verified
+- Status: Superseded
 - Date: 2027-01-02 (UTC)
 - Issue: none — no issue number authorized or invented; this plan and PR are the traceability record
 - Claim type: Behaviour Claim
@@ -8,6 +8,14 @@
 - Workflow: [Execution Plan](../../workflows/execution-plan.md) + [Release & Operations](../../workflows/release-operations.md)
 - Approved: Human instruction `aprove proceed` on 2027-01-02 (UTC) approving the integration plan
 - AI log: [`docs/ai-transparency-log/2027-01-02/course-teachings-integration.md`](../../ai-transparency-log/2027-01-02/course-teachings-integration.md)
+
+> **Correction 2027-01-02:** verification rows in this plan overclaimed several
+> deliverables that were only documented or partial (formal models, performance
+> model, pre-registration checker, route matrix, DoS/audit evidence, SMART
+> characteristics, schema/data governance, AI-log checker, course reconciliation).
+> The active closure plan is
+> [`course-teachings-gap-closure.md`](course-teachings-gap-closure.md); this file
+> is retained as history and its Pass rows are not the current verification.
 
 ## 1. Intent
 

@@ -1,14 +1,15 @@
 # Methodology Deliverables
 
-- Status: Final; submission-ready for the v2.6.0 snapshot (2027-01-01)
+- Status: Final; submission-ready `v2.6.0` baseline, refreshed 2027-01-02 with current assurance evidence
 - Course: CM0639 Development Methodologies
 - Claim type: Behaviour Claim
-- Plan: [`docs/execution-plans/2027-01-01/cm0639-course-compliance-remediation.md`](../../execution-plans/2027-01-01/cm0639-course-compliance-remediation.md)
-- Release: [`docs/releases/2026-12-31/v2.6.0.md`](../../releases/2026-12-31/v2.6.0.md)
+- Plan: [`docs/execution-plans/2027-01-01/cm0639-course-compliance-remediation.md`](../../execution-plans/2027-01-01/cm0639-course-compliance-remediation.md); current gap closure [`2027-01-02/course-teachings-gap-closure.md`](../../execution-plans/2027-01-02/course-teachings-gap-closure.md)
+- Release: [`docs/releases/2026-12-31/v2.6.0.md`](../../releases/2026-12-31/v2.6.0.md); current tree at `v2.7.0` plus 2027-01-02 refresh
 
-> **Tag note.** Current snapshot release: `v2.6.0` (2026-12-31); previous
-> verified release: `v2.5.2`. The authoritative tag map is
-> [`docs/releases/README.md`](../../releases/README.md).
+> **Refresh note.** Current release: `v2.7.0` (2027-01-02); this course
+> package keeps the verified `v2.6.0` submission baseline and refreshes the
+> inventory/PDF/evidence counts for the current tree. The authoritative tag map
+> is [`docs/releases/README.md`](../../releases/README.md).
 
 Each checkpoint has two layers: a spoken script in the first person, then a
 compact evidence appendix with exact tests, commands, and links. The spoken

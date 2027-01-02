@@ -29,6 +29,11 @@ history is in Git and the pull requests.
 
 - Updated architecture characteristics/fitness evidence and course test inventory/PDFs to the current suites; no product behavior or model/strategy decision changed.
 
+### Fixed
+
+- Course-teachings gap closure: completed stage/outbox/auth exhaustive models, multi-stage CTMC/calibration and equivalence evidence, evaluation-only distribution/CI/process diagnostics with golden fixtures, governance pre-registration checker, corrected threat model and exhaustive route/method authorization matrix, key-management/audit-event evidence map, hardening/UID/SBOM-diff/secret-scan checks, SMART characteristics and architecture fitness checker, ADR/AI-log/testable-claim/risk templates with prospective enforcement, schema-compatibility fixtures, PII/retention map, release-readiness links, and refreshed course inventory/PDFs; no signal-path or command contract change.
+- Corrected the prior integration plan's overclaimed verification rows: it is marked `Superseded` and the new closure plan records actual observed evidence; fixed the hardening record UID from 65532 to the image's UID 10001.
+
 ## [2.7.0] - 2027-01-02
 
 ### Changed

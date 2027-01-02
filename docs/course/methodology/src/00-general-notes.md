@@ -10,7 +10,7 @@ verified, and what remains a limit.
 
 - **Project type:** individual project (sole human contributor and decision
   owner: Santiago Rojas).
-- **Current release at this snapshot:** `v2.6.0` (2026-12-31).
+- **Current release at this snapshot:** `v2.6.0` (2026-12-31) baseline, refreshed 2027-01-02 after the `v2.7.0` release with current assurance evidence and test inventory.
 - **Repository:** `quant-rule/quant-rule`; all files and the full commit history
   are the submission. The source Markdown in `docs/course/` is authoritative;
   PDFs under `docs/course/**/deliverables/` are generated from it.
@@ -121,8 +121,8 @@ and the repository [`README.md`](../../../../README.md).
   reviewer-executed, not claimed as observed here. The release image is unsigned
   by design; the open security residual risks are listed in the security
   self-check and `docs/architecture/security.md`.
-- **Test boundaries:** the inventory lists **5,480 Rust** test cases (70
-  ignored separately), **400 Bun** unit tests (400 pass, 0 fail on this
+- **Test boundaries:** the inventory lists **5,527 Rust** test cases (70
+  ignored separately), **404 Bun** unit tests (404 pass, 0 fail on this
   worktree), and **250 Playwright** e2e source titles. Ignored tests are listed
   separately in the inventory. It does not imply every opt-in tier was executed
   on this machine. Live composed, multi-host, HA, and DR tiers are opt-in and

@@ -2,7 +2,7 @@
 
 - Status: Current
 - Part of: [`README.md`](README.md)
-- Related: [`characteristics.md`](characteristics.md), [`../workflows/execution-plan.md`](../workflows/execution-plan.md), [`../workflows/release-operations.md`](../workflows/release-operations.md)
+- Related: [`characteristics.md`](characteristics.md), [`release-readiness.md`](release-readiness.md), [`threat-model.md`](threat-model.md), [`development-method.md`](development-method.md), [`../workflows/execution-plan.md`](../workflows/execution-plan.md), [`../workflows/release-operations.md`](../workflows/release-operations.md)
 - Claim type: Behaviour Claim
 
 This is the one-page bridge between the Software Architectures and Development

@@ -29,9 +29,13 @@ managed service. Those tools are not added by this contract.
 6. Record the digest, backup reference, observed checks and residual risk in the
    release/operations note.
 
-## 2. Limits
+## 2. Command verification and limits
 
-No automatic fleet/GitOps reconciliation, air-gapped supplier attestation,
-remote patch orchestration, or cloud backup is claimed. Upgrade validation is
-manual/scripted and operator-owned. Backups and secrets stay on infrastructure
-the operator controls; keep an offline/isolated backup copy and test restore.
+The runbook commands map to existing Makefile targets (`make backup`,
+`make verify`, `make down`, `make up`), `tools/backup.sh`, and `tools/restore.sh`;
+the governance test `crates/quantrule-governance/tests/security_hardening.rs`
+checks these command references remain present. No automatic fleet/GitOps
+reconciliation, air-gapped supplier attestation, remote patch orchestration, or
+cloud backup is claimed. Upgrade validation is manual/scripted and
+operator-owned. Backups and secrets stay on infrastructure the operator
+controls; keep an offline/isolated backup copy and test restore.

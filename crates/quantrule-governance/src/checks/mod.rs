@@ -5,6 +5,7 @@
 //! has a port.
 
 pub mod adr_index;
+pub mod architecture;
 pub mod assessments;
 pub mod audit_backlog;
 pub mod board_permanence;
@@ -46,8 +47,10 @@ pub mod registry;
 pub mod release_audit;
 pub mod releases;
 pub mod research_contracts;
+pub mod research_protocol;
 pub mod research_readiness;
 pub mod rust_tests;
+pub mod secret_scan;
 pub mod status_records;
 pub mod structure;
 pub mod terms;
@@ -75,6 +78,10 @@ pub const CHECKERS: &[Checker] = &[
     Checker {
         name: "adr-index",
         run: adr_index::check,
+    },
+    Checker {
+        name: "architecture",
+        run: architecture::check,
     },
     Checker {
         name: "assessments",
@@ -245,8 +252,16 @@ pub const CHECKERS: &[Checker] = &[
         run: releases::check,
     },
     Checker {
+        name: "research-protocol",
+        run: research_protocol::check,
+    },
+    Checker {
         name: "research-readiness",
         run: research_readiness::check,
+    },
+    Checker {
+        name: "secret-scan",
+        run: secret_scan::check,
     },
     Checker {
         name: "validation",
@@ -309,7 +324,7 @@ mod tests {
 
     #[test]
     fn the_registry_has_one_unique_name_per_checker() {
-        assert_eq!(CHECKERS.len(), 48);
+        assert_eq!(CHECKERS.len(), 51);
         let names: BTreeSet<_> = CHECKERS.iter().map(|checker| checker.name).collect();
         assert_eq!(names.len(), CHECKERS.len());
     }

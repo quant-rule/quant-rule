@@ -118,4 +118,26 @@ for case_name in wrong_commit wrong_digest released_pending wrong_tag; do
   fi
 done
 
+sbom_old="$note_tmp/old.spdx.json"
+sbom_new="$note_tmp/new.spdx.json"
+cat >"$sbom_old" <<'JSON'
+{"packages":[{"name":"alpha","versionInfo":"1.0"},{"name":"beta","versionInfo":"1.0"},{"name":"gamma","versionInfo":"1.0"}]}
+JSON
+cat >"$sbom_new" <<'JSON'
+{"packages":[{"name":"alpha","versionInfo":"1.1"},{"name":"gamma","versionInfo":"1.0"},{"name":"delta","versionInfo":"2.0"}]}
+JSON
+diff_out=$(bash tools/release.sh sbom-diff "$sbom_old" "$sbom_new")
+printf '%s\n' "$diff_out" | grep -Fq $'changed\talpha\t1.0 -> 1.1' || {
+  echo "test_release_contract: sbom-diff missed changed package" >&2
+  exit 1
+}
+printf '%s\n' "$diff_out" | grep -Fq $'removed\tbeta\t1.0' || {
+  echo "test_release_contract: sbom-diff missed removed package" >&2
+  exit 1
+}
+printf '%s\n' "$diff_out" | grep -Fq $'added\tdelta\t2.0' || {
+  echo "test_release_contract: sbom-diff missed added package" >&2
+  exit 1
+}
+
 printf 'release contract test ok\n'
