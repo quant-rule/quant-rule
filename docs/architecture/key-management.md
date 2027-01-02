@@ -14,7 +14,7 @@ secret material lives, and which tests enforce the boundary.
 | Credential | Generation | At rest | Verification | Rotation/revocation |
 |---|---|---|---|---|
 | Email link token | 256-bit random URL-safe | SHA-256 hash (`link_hash`) with unique index; single-use and expiry columns | constant hash lookup, expiry and consumption checks | expiry; consumed link is terminal |
-| Short email code | 8 chars from 32-symbol alphabet | SHA-256 of `pepper || 0x1f || normalized_code`; never plaintext | normalized code hash comparison with per-token attempts (max 3) | expiry; third wrong attempt consumes/expires |
+| Short email code | 8 chars from 32-symbol alphabet | SHA-256 of `pepper || 0x1f || normalized_code`; never plaintext | normalized code hash comparison with per-token five-attempt cap (`MAX_LOGIN_ATTEMPTS = 5`) | expiry; fifth wrong attempt consumes/expires |
 | Session/agent token | 256-bit random (`qrs_`/`qra_` prefix) | SHA-256 hash (`token_hash`); raw token only in cookie/client file | opaque lookup; expiry, `revoked_at`, `last_used_at` | logout/revoke route or rotation overlap; revocation is terminal |
 | Code pepper | operator-generated secret file | mode 600 under `/run/secrets`; never in database/log | read at startup into memory | rotate with deployment; old codes expire |
 | Service/shared bearer token | `tools/token.sh` 256-bit | mode 600 file mounted at `/run/secrets/bearer_token` | constant-time comparison in gateway middleware | SIGHUP reload with short two-replica overlap |

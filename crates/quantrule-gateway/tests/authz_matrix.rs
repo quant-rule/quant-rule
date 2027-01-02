@@ -2,16 +2,18 @@
 //!
 //! Every route literal and registered method in `src/server/routes.rs` must
 //! belong to exactly one authorization class. The public set is checked against
-//! the middleware's `OPEN_PATHS`, and every remaining route must be an account
-//! route or an explicitly listed profile-scoped route. A new route or method is
-//! unclassified until it gets an ownership decision.
+//! the middleware's `OPEN_PATHS`; public and account methods are classified
+//! explicitly, while every profile-scoped route/method pair is exercised by the
+//! exhaustive cross-user matrix. A new route, public method, or account method
+//! is unclassified until it gets an ownership decision.
 
 mod common;
 
 use std::collections::BTreeSet;
 
 use common::route_matrix::{
-    account_routes, open_paths, parse_routes, profile_routes, public_routes, unclassified,
+    account_method_allowed, account_routes, open_paths, parse_routes, profile_routes,
+    public_method_allowed, public_routes, unclassified, unclassified_route_methods,
 };
 
 const HTTP_SOURCE: &str = include_str!("../src/server/http.rs");
@@ -51,7 +53,60 @@ fn every_gateway_route_has_exactly_one_authorization_class() {
             !methods.is_empty(),
             "gateway route {path} has no registered method"
         );
+        for method in methods {
+            if public.contains(path) {
+                assert!(
+                    public_method_allowed(path, method),
+                    "unclassified public method {method} {path}"
+                );
+            }
+            if account.contains(path) {
+                assert!(
+                    account_method_allowed(path, method),
+                    "unclassified account method {method} {path}"
+                );
+            }
+        }
     }
+    let unclassified_methods = unclassified_route_methods(&table);
+    assert!(
+        unclassified_methods.is_empty(),
+        "unclassified gateway route methods: {unclassified_methods:?}"
+    );
+}
+
+#[test]
+fn new_methods_on_existing_public_or_account_routes_are_unclassified() {
+    let mut table = parse_routes();
+    table
+        .methods
+        .entry("/health".to_owned())
+        .or_default()
+        .insert("POST".to_owned());
+    table
+        .methods
+        .entry("/account".to_owned())
+        .or_default()
+        .insert("DELETE".to_owned());
+    let unclassified = unclassified_route_methods(&table);
+    assert!(
+        unclassified.contains(&"POST /health".to_owned()),
+        "{unclassified:?}"
+    );
+    assert!(
+        unclassified.contains(&"DELETE /account".to_owned()),
+        "{unclassified:?}"
+    );
+    let mut profile = parse_routes();
+    profile
+        .methods
+        .entry("/signals/{id}".to_owned())
+        .or_default()
+        .insert("DELETE".to_owned());
+    assert!(
+        unclassified_route_methods(&profile).is_empty(),
+        "profile-route methods stay profile-scoped and are covered by the cross-user matrix"
+    );
 }
 
 #[test]

@@ -61,6 +61,7 @@ Review decision: <approve | revise | narrow | seek context> — <reviewer/date>
 - [ ] Anchoring: the expected result comes from an independent oracle/contract, not the implementation.
 - [ ] Authority bias: an earlier row, AI output, or existing claim was rechecked against the current tree.
 - [ ] Diffusion of responsibility: a named reviewer owns the decision and limitations.
+- [ ] Essential vs accidental complexity: essential domain complexity is named; accidental cost is removed or recorded as a limit.
 
 ## Quant validation
 

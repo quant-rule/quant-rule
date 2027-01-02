@@ -261,6 +261,11 @@ impl StatisticalProtocol {
         {
             return Err(DiagnosticError::InvalidProtocol("metrics"));
         }
+        let unique: std::collections::BTreeSet<&str> =
+            self.metrics.iter().map(String::as_str).collect();
+        if unique.len() != self.metrics.len() {
+            return Err(DiagnosticError::InvalidProtocol("metrics"));
+        }
         if self.declared_family_size == 0 {
             return Err(DiagnosticError::InvalidProtocol("declared_family_size"));
         }
@@ -473,14 +478,18 @@ pub fn bootstrap_mean_interval(
     if resamples == 0 {
         return Err(DiagnosticError::InvalidResamples);
     }
+    // Canonicalize the input order so the same sample and seed produce the
+    // same interval regardless of how the caller collected or sorted it.
+    let mut sorted = values.to_vec();
+    sorted.sort_by(f64::total_cmp);
     let mut generator = Pcg32::new(seed);
     let mut means = Vec::with_capacity(resamples);
     for _ in 0..resamples {
         let mut sum = 0.0_f64;
-        for _ in 0..values.len() {
-            sum += values[generator.below(values.len())];
+        for _ in 0..sorted.len() {
+            sum += sorted[generator.below(sorted.len())];
         }
-        means.push(sum / values.len() as f64);
+        means.push(sum / sorted.len() as f64);
     }
     means.sort_by(f64::total_cmp);
     if means.len() == 1 {

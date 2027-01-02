@@ -34,5 +34,12 @@
   "markov_sequence": [0, 1, 1, 0, 0, 0, 1],
   "markov_stationary": [0.5, 0.5],
   "interval_sample": [1.0, 2.0, 3.0, 10.0],
-  "compound_counts": [1, 2, 3]
+  "compound_counts": [1, 2, 3],
+  "bootstrap": {
+    "seed": 7,
+    "confidence": 0.95,
+    "resamples": 200,
+    "lower": -1.1428571428571428,
+    "upper": 43.142857142857146
+  }
 }

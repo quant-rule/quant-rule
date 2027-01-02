@@ -34,7 +34,7 @@ Rules mirror `crates/quantrule-gateway/tests/auth_protocol_model.rs`:
 | Session/token secrecy | only the server's stored hash/pepper and the email channel know the secret |
 | Revocation | a revoked session/token appears in no authorized access |
 | Ownership | authorized profile access implies the profile owner matches the authenticated user |
-| Bounded guessing | at most three verification attempts before credential expiry |
+| Bounded guessing | at most five verification attempts before credential expiry (`MAX_LOGIN_ATTEMPTS = 5`) |
 | Rotation | rotation preserves authorization only for the active replacement and never reactivates revoked credentials |
 
 ## Assumptions and limits

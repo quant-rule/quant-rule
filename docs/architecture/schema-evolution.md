@@ -17,7 +17,7 @@ are tested.
 | `quantrule.api/v1` request/response types | Current reader parses prior `v1` fixtures; missing optional fields use documented defaults | Unknown additive object fields are ignored by tolerant readers; `deny_unknown_fields` request types reject unknown fields and require a new schema version | New schema/version or new endpoint/command contract; human approval |
 | `quantrule.internal/v1` run manifest | Current `RunManifest::from_bytes` accepts the checked-in `v1` fixture | Additive unknown fields are accepted; schema string change is refused | New `quantrule.run-manifest/vN` reader and migration plan |
 | Improvement run manifest | `quantrule.improvement-run/v3` parses the checked-in fixture | Strict reader rejects unknown fields; historical `v2` and unknown schemas are refused, so adding a field requires a new schema version | New manifest schema; never rewrite stored records |
-| Stage manifest / config bundle / model bundle | Checked-in `stage-manifest-v1.json`, `config-bundle-v1.json`, and `model-bundle-v2.json` fixtures parse with the current readers | These readers are strict (`deny_unknown_fields`); an additive field requires a new schema version rather than silent acceptance | Version bump plus a new fixture and stage/runtime compatibility test |
+| Stage manifest / config bundle / model bundle | Checked-in `stage-manifest-v1.json`, `config-bundle-v1.json`, and `model-bundle-v2.json` fixtures parse with the current readers | These readers are strict (`deny_unknown_fields`); the model-service consumer refuses a different model-bundle schema version, and the compatibility test records that schema as a field the consumer validates; an additive field requires a new schema version rather than silent acceptance | Version bump plus a new fixture and stage/runtime compatibility test |
 | Research protocol | `quantrule.research-protocol/v1` checker accepts all required fields and reported-metric subset; from 2027-01-02 new programmes declare a nested valid protocol and new protocol files use this schema | New optional fields may be added; missing seed/correction/sample or undeclared reported metrics fail | New protocol schema; historical wave protocols untouched |
 | Artifacts / canonical digest | `canonical_digest` keeps the documented rule; checked-in `canonical-digest-v1.json` verifies sorted path/hash ordering and order invariance | New artifact names that match no canonical rule are excluded; changing the rule is an ADR | Rule change is an ADR + golden fixture update |
 
@@ -27,6 +27,10 @@ are tested.
   switch readers/writers, remove only after the rollback window.
 - A breaking contract change needs a human decision, a new version, and a
   migration/dual-read plan; never silently reinterpret an existing field.
+- Integration levels, source interfaces, and the lifecycle links are in
+  [`data-governance.md`](data-governance.md); retirement follows
+  [`deprecation-retirement.md`](../workflows/deprecation-retirement.md) and
+  [`data-lifecycle.md`](../workflows/data-lifecycle.md).
 - Historical records are immutable: a new rule applies prospectively or via a
   new versioned schema; old records stay readable under their schema.
 - Fixtures live beside the contract test (`crates/quantrule-api/tests/fixtures`,

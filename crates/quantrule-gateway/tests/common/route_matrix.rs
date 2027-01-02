@@ -2,8 +2,9 @@
 //!
 //! The router source is parsed instead of keeping a second hand-written list:
 //! every `.route` literal and every registered method must receive exactly one
-//! class. A new route or method therefore fails the authorization tests until
-//! the ownership decision is made explicit.
+//! class. Public and account methods are classified explicitly so a new method
+//! on an existing public/account route fails; every profile-scoped route method
+//! is covered by the exhaustive cross-user matrix.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -297,6 +298,54 @@ pub fn unclassified(routes: &BTreeSet<String>) -> Vec<String> {
         })
         .cloned()
         .collect()
+}
+
+/// Methods allowed for a public path. Public paths are open to middleware, so
+/// an added method must be classified here or it fails the authorization tests.
+pub fn public_method_allowed(path: &str, method: &str) -> bool {
+    let expected: &[&str] = match path {
+        "/health" | "/ready" | "/version" | "/auth/status" => &["GET"],
+        "/auth/request" | "/auth/verify" => &["POST"],
+        _ => &[],
+    };
+    expected.contains(&method)
+}
+
+/// Methods allowed for an authenticated account path.
+pub fn account_method_allowed(path: &str, method: &str) -> bool {
+    let expected: &[&str] = match path {
+        "/auth/session" | "/auth/sessions" => &["GET"],
+        "/auth/logout" => &["POST"],
+        "/auth/sessions/{id}" | "/auth/tokens/{id}" => &["DELETE"],
+        "/auth/tokens" | "/profiles" => &["GET", "POST"],
+        "/account" => &["GET", "PATCH"],
+        _ => &[],
+    };
+    expected.contains(&method)
+}
+
+/// Every registered `(method, path)` that has no public/account/profile class.
+pub fn unclassified_route_methods(table: &RouteTable) -> Vec<String> {
+    let public = public_routes();
+    let account = account_routes();
+    let profile = profile_routes();
+    let mut unclassified = Vec::new();
+    for (path, methods) in &table.methods {
+        for method in methods {
+            let classified = if public.contains(path) {
+                public_method_allowed(path, method)
+            } else if account.contains(path) {
+                account_method_allowed(path, method)
+            } else {
+                profile.contains(path)
+            };
+            if !classified {
+                unclassified.push(format!("{method} {path}"));
+            }
+        }
+    }
+    unclassified.sort();
+    unclassified
 }
 
 /// Expand a virtual path template into one concrete request path.

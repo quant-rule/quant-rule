@@ -162,7 +162,10 @@ fn workspace_dependencies(manifest: &str) -> BTreeSet<String> {
     for line in manifest.lines() {
         let line = line.trim();
         if line.starts_with('[') {
-            in_dependencies = line == "[dependencies]" || line == "[dev-dependencies]";
+            in_dependencies = line
+                .trim_start_matches('[')
+                .trim_end_matches(']')
+                .ends_with("dependencies");
             continue;
         }
         if !in_dependencies || line.starts_with('#') {
@@ -257,6 +260,37 @@ mod tests {
             diagnostics
                 .iter()
                 .any(|diagnostic| diagnostic.message.contains("cycle"))
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn build_dependency_edges_are_checked_for_forbidden_links_and_cycles() {
+        let root = fixture("build-dep");
+        fs::create_dir_all(root.join("crates/quantrule-gateway")).expect("gateway");
+        fs::write(
+            root.join("crates/quantrule-gateway/Cargo.toml"),
+            "[package]\nname = \"quantrule-gateway\"\n[build-dependencies]\nquantrule-model = { path = \"../quantrule-model\" }\n",
+        )
+        .expect("gateway");
+        fs::create_dir_all(root.join("crates/quantrule-model")).expect("model");
+        fs::write(
+            root.join("crates/quantrule-model/Cargo.toml"),
+            "[package]\nname = \"quantrule-model\"\n[dev-dependencies]\nquantrule-gateway = { path = \"../quantrule-gateway\" }\n",
+        )
+        .expect("model");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("links forbidden crates")),
+            "{diagnostics:?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("cycle")),
+            "{diagnostics:?}"
         );
         fs::remove_dir_all(&root).expect("cleanup");
     }

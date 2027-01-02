@@ -30,7 +30,10 @@ fn workspace_dependencies(manifest: &str) -> BTreeSet<String> {
     for line in manifest.lines() {
         let line = line.trim();
         if line.starts_with('[') {
-            in_dependencies = line == "[dependencies]" || line == "[dev-dependencies]";
+            in_dependencies = line
+                .trim_start_matches('[')
+                .trim_end_matches(']')
+                .ends_with("dependencies");
             continue;
         }
         if !in_dependencies || line.starts_with('#') {

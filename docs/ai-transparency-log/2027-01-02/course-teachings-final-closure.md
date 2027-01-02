@@ -152,3 +152,16 @@ PR #1877 merged as `e3a82e41`. The task worktree passed
 (`apps/web/dist`, `apps/web/node_modules`, `crates/quantrule-app/target`),
 then was removed and its local and remote branch deleted. This addendum records
 the closure; the implementation and verification evidence above is unchanged.
+
+## Post-verification correction addendum (2027-01-02)
+
+A later independent verification pass found G1–G14 (stale auth-attempt docs,
+order-dependent bootstrap interval, missing 4-worker scale coverage, stale
+failure-matrix test reference, unbacked operational-boundary test claim,
+path-only route method classification, missing governance/template fields,
+unmeasured calibration, hardening evidence gaps, weak schema compatibility
+assertions, pre-registration checker fail-open/seed bugs, architecture
+build-dependency parser blind spot, and record/course drift). This plan is
+marked `Superseded`; the active record is
+[`course-teachings-verification-closure.md`](../../execution-plans/2027-01-02/course-teachings-verification-closure.md)
+and this log is retained as history.
