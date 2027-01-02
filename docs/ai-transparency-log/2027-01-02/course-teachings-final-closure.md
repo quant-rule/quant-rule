@@ -144,3 +144,11 @@ remain approved deferrals.
 
 Verification must check production constants and record status, not only the
 existence of tests and documentation.
+
+## Post-merge closure addendum (2027-01-02)
+
+PR #1877 merged as `e3a82e41`. The task worktree passed
+`qr-governance worktree check` after removing generated build artifacts
+(`apps/web/dist`, `apps/web/node_modules`, `crates/quantrule-app/target`),
+then was removed and its local and remote branch deleted. This addendum records
+the closure; the implementation and verification evidence above is unchanged.
