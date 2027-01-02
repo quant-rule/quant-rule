@@ -5,8 +5,10 @@ evidence — and keeps that evidence auditable after the client that submitted i
 has closed. It is candles-only, rule-based, and deterministic. There is no
 multi-tenancy, no cloud provider, and no live trading.
 
-> **Status.** The current release tag is **v2.6.0** (2026-12-31), the
-> liquidity and ELPM unification release. **v2.5.1** is withdrawn because its
+> **Status.** The current release tag is **v2.7.0** (2027-01-02), the
+> audit-remediation and CM0639 course-compliance release. The previous release
+> **v2.6.0** unified the estimated liquidation-pressure surface into the
+> liquidity domain. **v2.5.1** is withdrawn because its
 > release workflow failed the CVE gate on unfixed High `CVE-2026-120664`;
 > **v2.5.0** is withdrawn because its release workflow failed on GLIBC 2.43
 > versus the runtime GLIBC 2.41. **v2.4.0** is withdrawn because
@@ -23,7 +25,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > **v2.0.0** the research workstation release, and **v1.9.7** the streaming
 > model materialisation patch. The browser and shell share one masthead, group
 > and screen tabs, dashboard, derived analysis, chart export, profile hub, and
-> in-app documentation surface. The release adds the deterministic document/PDF
+> in-app documentation surface. The product carries the deterministic document/PDF
 > engine, server and shell/browser PDF export and email-sharing surfaces with UX
 > refinement, and the evaluator statistical-validity remediation with
 > assessment/audit closure; `v2.5.0` is withdrawn because its release binaries
@@ -44,7 +46,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > `MODEL-2026-12-24-01` are superseded history;
 > no baseline is accepted for the current edition and no strategy or portfolio
 > baseline is accepted; `v2.5.2` carries forward-only migrations `0043`–`0044`;
-> `v2.6.0` carries forward-only migrations `0043`–`0047` (including `0045`
+> `v2.7.0` carries forward-only migrations `0043`–`0047` (including `0045`
 > stage lease epochs, `0046` seeding `MODEL-2026-12-24-01`, and `0047` seeding
 > `MODEL-2026-12-25-01`) plus simulation migration `0018`, with the migration
 > ledger updated accordingly. The current tree exposes the 111-command client surface.
@@ -61,7 +63,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > supported browser and CLI platforms; macOS is unsupported. The browser client
 > and command shell share one `quantrule.api/v1` contract.
 > Current note:
-> [`docs/releases/2026-12-31/v2.6.0.md`](docs/releases/2026-12-31/v2.6.0.md);
+> [`docs/releases/2027-01-02/v2.7.0.md`](docs/releases/2027-01-02/v2.7.0.md);
 > boundary: [`ADR-PC-001`](docs/adr/2026-11-29/1230-programme-boundary.md);
 > remote accounts: [`ADR-2026-12-07-01`](docs/adr/2026-12-07/remote-accounts-client-boundary.md);
 > mapping: [`docs/releases/README.md`](docs/releases/README.md). The
@@ -95,7 +97,7 @@ make up
 the stack, waits for health, and prints:
 
 ```text
-QuantRule v2.6.0 ready → http://localhost:8080
+QuantRule v2.7.0 ready → http://localhost:8080
 ```
 
 `make` is the Linux path. Windows runs the same Compose file directly,

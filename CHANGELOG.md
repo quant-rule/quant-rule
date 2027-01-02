@@ -13,14 +13,17 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v2.6.0`. See
+> and records the version it was prepared as. The current tag is `v2.7.0`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
 
+## [2.7.0] - 2027-01-02
+
 ### Changed
 
-- 2027-01-01 dated correction: entries that shipped in v2.6.0 were moved to the `2.6.0` section below; no new unreleased changes are recorded yet.
+- The workspace, web package, client contract, generated contract hash, parity fixtures, and living release markers advance to `2.7.0`; the visible scope also includes the verified CM0639 course-compliance package pinned to its `v2.6.0` snapshot.
+- 2027-01-01 dated correction: entries that shipped in v2.6.0 were moved to the `2.6.0` section below; this correction is recorded in the `2.7.0` release.
 
 ### Fixed
 
