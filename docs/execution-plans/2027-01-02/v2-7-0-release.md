@@ -1,6 +1,6 @@
 # v2.7.0 Release Preparation
 
-- Status: In Progress
+- Status: Verified
 - Date: 2027-01-02 (UTC)
 - Issue: none — no issue number authorized or invented; this plan and the release PR are the traceability record
 - Claim type: Behaviour Claim
@@ -104,9 +104,9 @@ Excluded:
 | V4 | WP4 / contract | Contract and generated surfaces current | `qr-governance contract check` | `contract ok` | `contract ok: 111 commands, 161 views, 51 errors` | Pass | Sequential verifier (same agent) | 2027-01-02 |  |
 | V5 | WP4 / full gate | Full gate passes in worktree | `tools/gate.sh` | `gate passed: full`; counts recorded | `gate passed: full`; 248 test binaries, 5,390 passed, 0 failed, 70 ignored; 400 Bun tests pass; governance and tooling checks ok | Pass | Sequential verifier (same agent) | 2027-01-02 | Initial gate exposed the expected version-string model oracle hash; hash updated and full gate rerun green |
 | V6 | WP4 / diff | Diff limited to release prep and no unintended files | `git diff --check`, `git diff --stat`, full review | Clean scoped diff | `git diff --check` clean; 49 modified files plus plan/log/note are version markers, contract artifacts, changelog, release records, model oracle hash, and README/make output; no product behavior change | Pass | Sequential verifier (same agent) | 2027-01-02 | Course package remains v2.6.0 snapshot by D3 |
-| V7 | WP5 / PR and merge | PR merged to `main`; tagged merge commit | PR URL; `git rev-parse` | Merged release prep on `main` |  | Pending |  |  |  |
-| V8 | WP5 / tag and workflow | Annotated `v2.7.0` on `main`; release workflow success; evidence recorded | `git cat-file -t`, `gh release view`, release note update | Tag annotated, workflow success, note `Released` |  | Pending |  |  |  |
-| V9 | WP5 / cleanup | Worktree check passes; task worktree and branches removed | `qr-governance worktree check <worktree>`; `git worktree list`; `git branch -a` | Cleanup complete |  | Pending |  |  |  |
+| V7 | WP5 / PR and merge | PR merged to `main`; tagged merge commit | PR URL; `git rev-parse` | Merged release prep on `main` | PR #1873 merged as `913c207608def61a35920ce3d6e53e41e366aad6`; main CI run `53261502999` success | Pass | Sequential verifier (same agent) | 2027-01-02 |  |
+| V8 | WP5 / tag and workflow | Annotated `v2.7.0` on `main`; release workflow success; evidence recorded | `git cat-file -t`, `gh release view`, release note update | Tag annotated, workflow success, note `Released` | Annotated `v2.7.0` tag points to `913c2076`; Release run `53262613447` success across Gate, Browser/tooling, CLI Linux/Windows, Image/SBOM/CVE gate, Publish; image digest `sha256:0be0612a...`, SBOM sha256 `ad88b21a...`, CVE scan sha256 `9e0eb1bf...` (0 Critical, 47 High, 34 Medium, 9 Low); GitHub release published; release note marked `Released` | Pass | Sequential verifier (same agent) | 2027-01-02 | Post-release evidence record updates the prepared note |
+| V9 | WP5 / cleanup | Worktree check passes; task worktree and branches removed | `qr-governance worktree check <worktree>`; `git worktree list`; `git branch -a` | Cleanup complete | Release-prep worktree check clean; worktree and local/remote `chore/release-v2-7-0` branch removed; evidence worktree/branch removed after this evidence merge; tag retained | Pass | Sequential verifier (same agent) | 2027-01-02 | Sequential, not independent |
 
 ## 8. Risks and recovery
 
