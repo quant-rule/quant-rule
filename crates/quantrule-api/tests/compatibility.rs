@@ -1,10 +1,20 @@
 //! Backward-compatibility contract fixtures for the public API types.
 
-use quantrule_api::ImprovementManifest;
+use quantrule_api::{AnalysisMetric, ImprovementManifest};
 use serde_json::Value;
 
 fn fixture() -> Value {
     serde_json::from_str(include_str!("fixtures/improvement-run-v3.json")).expect("fixture json")
+}
+
+#[test]
+fn current_analysis_metric_v1_fixture_parses() {
+    let metric: AnalysisMetric =
+        serde_json::from_str(include_str!("fixtures/analysis-metric-v1.json"))
+            .expect("analysis metric");
+    assert_eq!(metric.id, "analysis.total_return");
+    assert_eq!(metric.status, "available");
+    assert_eq!(metric.observations, Some(250));
 }
 
 #[test]

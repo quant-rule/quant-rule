@@ -1,0 +1,16 @@
+{
+  "schema": "quantrule.model-bundle/v2",
+  "data_version": "sha256:3a6eb0790f39ac87c94f3856b2dd2c5d110e6811602261a9a923d3bb23adc8b7",
+  "config_id": "cfg-1",
+  "config_hash": "sha256:1e6ed65d77d6364eeaed5a745ba5c4985ae2b700dd85d7cf7f027bdf294a33fc",
+  "model_version": "model:price-core@2026-12-12",
+  "ladder": ["1m", "5m"],
+  "manifest_key": "models/bundle/manifest.json",
+  "artifacts": [
+    {
+      "name": "model.json",
+      "bytes": 2,
+      "sha256": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    }
+  ]
+}

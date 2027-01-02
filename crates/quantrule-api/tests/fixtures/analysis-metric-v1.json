@@ -1,0 +1,11 @@
+{
+  "id": "analysis.total_return",
+  "section": "returns",
+  "value": 0.125,
+  "unit": "fraction",
+  "direction": "higher",
+  "source": "derived",
+  "status": "available",
+  "reason": null,
+  "observations": 250
+}

@@ -77,7 +77,9 @@ fn confidence_intervals_are_seeded_and_have_known_reference_values() {
     assert!((clt.0 - (3.0 - expected)).abs() < 1e-9);
     assert!((clt.1 - (3.0 + expected)).abs() < 1e-9);
     let t = student_t_interval_95(&values).expect("t");
-    assert!(t.0 < 3.0 && t.1 > 3.0);
+    let t_expected = 2.776 * (2.5_f64 / 5.0_f64).sqrt();
+    assert!((t.0 - (3.0 - t_expected)).abs() < 1e-9);
+    assert!((t.1 - (3.0 + t_expected)).abs() < 1e-9);
     assert_eq!(
         clt_mean_interval(&[1.0], ConfidenceLevel::NinetyFive),
         Err(DiagnosticError::SampleTooShort)
@@ -93,6 +95,36 @@ fn confidence_intervals_are_seeded_and_have_known_reference_values() {
         clt_mean_interval(&values, ConfidenceLevel::NinetyFive)
             .expect("clt")
             .0
+    );
+}
+
+#[test]
+fn student_t_interval_is_conservative_beyond_the_small_df_table() {
+    let sample_31: Vec<f64> = (1..=31).map(|value| value as f64).collect();
+    let interval_31 = student_t_interval_95(&sample_31).expect("31 observations");
+    let variance_31 = 2480.0_f64 / 30.0;
+    let standard_error_31 = (variance_31 / 31.0_f64).sqrt();
+    let expected_31 = 2.042 * standard_error_31;
+    assert!((interval_31.0 - (16.0 - expected_31)).abs() < 1e-9);
+    assert!((interval_31.1 - (16.0 + expected_31)).abs() < 1e-9);
+
+    let sample_121: Vec<f64> = (1..=121).map(|value| value as f64).collect();
+    let interval_121 = student_t_interval_95(&sample_121).expect("121 observations");
+    let variance_121 = 147_620.0_f64 / 120.0;
+    let standard_error_121 = (variance_121 / 121.0_f64).sqrt();
+    let expected_121 = 2.042 * standard_error_121;
+    assert!((interval_121.0 - (61.0 - expected_121)).abs() < 1e-9);
+    assert!((interval_121.1 - (61.0 + expected_121)).abs() < 1e-9);
+    // The conservative upper critical value is wider than the normal 1.96
+    // interval and never narrower than the exact t critical at df=30.
+    assert!(expected_121 > 1.96 * standard_error_121);
+}
+
+#[test]
+fn markov_diagnostics_rejects_an_unvisited_declared_state() {
+    assert_eq!(
+        markov_diagnostics(&[0, 0, 0], 2),
+        Err(DiagnosticError::InvalidProbability)
     );
 }
 

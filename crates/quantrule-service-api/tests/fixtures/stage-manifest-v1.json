@@ -1,0 +1,22 @@
+{
+  "schema": "quantrule.stage-manifest/v1",
+  "stage_run_id": "sha256:5c272cb94ddd3f9f957c6a800d5cc0cb4c2e9ec2bdc5197df53caf6712e948cf",
+  "kind": "model",
+  "data_version": "sha256:3a6eb0790f39ac87c94f3856b2dd2c5d110e6811602261a9a923d3bb23adc8b7",
+  "config_id": "cfg-1",
+  "config_hash": "sha256:b79606fb3afea5bd1609ed40b622142f1c98125abcfe89a76a661b0e8e343910",
+  "model_version": "model:price-core@2026-12-12",
+  "image_digest": "sha256:6105d6cc76af400325e94d588ce511be5bfdbb73b437dc51eca43917d7a43e3d",
+  "input": {
+    "kind": "data_version",
+    "data_version": "sha256:3a6eb0790f39ac87c94f3856b2dd2c5d110e6811602261a9a923d3bb23adc8b7"
+  },
+  "artifacts": [
+    {
+      "name": "model.json",
+      "bytes": 2,
+      "sha256": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    }
+  ],
+  "evidence": false
+}

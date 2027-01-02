@@ -1,0 +1,12 @@
+{
+  "config_id": "cfg-1",
+  "files": {
+    "run.json": "{\"data\":\"data.json\",\"model\":\"model.json\"}",
+    "data.json": "{\"data_version\":\"sha256:3a6eb0790f39ac87c94f3856b2dd2c5d110e6811602261a9a923d3bb23adc8b7\",\"available_timeframes\":[\"1m\",\"5m\"]}",
+    "model.json": "{}",
+    "strategy.json": "{}"
+  },
+  "valid": true,
+  "message": null,
+  "config_hash": "sha256:b79606fb3afea5bd1609ed40b622142f1c98125abcfe89a76a661b0e8e343910"
+}

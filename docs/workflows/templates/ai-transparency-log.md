@@ -30,6 +30,13 @@ Implemented changes and files; distinguish proposed from implemented.
 
 Commands actually run and observed results; limitations.
 
+## Review evidence
+
+- Reviewer / decision: <approve | revise | narrow | seek context> — <reviewer/date>
+- Independent oracle / contract checked:
+- Bias and limitation check:
+- Follow-up / residual owner:
+
 ## Rejected or corrected
 
 Suggestions rejected or output corrected, with the reason.

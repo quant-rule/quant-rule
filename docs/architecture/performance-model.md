@@ -51,12 +51,19 @@ the authentication/admission acceptance rate. With aggregate capacity
 | Dead-letter rate | `λ · a · p^{R+1}` |
 | Finalization load | `λ · a · Σ_{k=0..R} p^k (1−p) = λ · a · (1 − p^{R+1})` |
 
-For the explicit open-cycle CTMC with states `Q` (queued/retrying), `W`
-(working), `F` (finalizing), and `D` (completed/ready for the next arrival),
-the test reference uses rates `Q→W = λ`, `W→F = (1−p) μ_exec`,
-`W→Q = p μ_exec`, `F→D = μ_fin`, `D→Q = λ`. Its balance equation is `πQ = 0`,
-with normalisation `Σπ = 1`; throughput is `X = π_F μ_fin = π_D λ`.
-Little's Law gives the mean in-flight work `L = π_W + π_F` and
+For the explicit four-state phased-cycle CTMC with states `Q`
+(queued/retrying), `W` (working), `F` (finalizing), and `D` (completed/ready
+for the next arrival), the test reference uses rates `Q→W = λ`,
+`W→F = (1−p) μ_exec`, `W→Q = p μ_exec`, `F→D = μ_fin`, `D→Q = λ`. The
+stationary probabilities `π = (π_Q, π_W, π_F, π_D)` satisfy
+
+- `λ π_Q = μ_exec π_W` (W balance),
+- `(1−p) μ_exec π_W = μ_fin π_F` (F balance),
+- `λ π_Q = p μ_exec π_W + λ π_D` (Q balance),
+- `π_Q + π_W + π_F + π_D = 1` (normalisation; the D balance follows),
+
+so throughput is `X = π_F μ_fin = π_D λ` (equivalently `X = λ π_Q` under the W
+balance). Little's Law gives the mean in-flight work `L = π_W + π_F` and
 `W_response = L / X`. Scaling workers changes `μ_exec`; it cannot lower
 deterministic stage cost or remove the finalization bottleneck.
 
