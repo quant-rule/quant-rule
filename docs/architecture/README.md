@@ -96,6 +96,18 @@ repeating a status.
 | [`history-retention.md`](history-retention.md) | Current; implemented for #937; pack and signal-artifact retention added by RA-006 | Runtime history ownership, states, and safety |
 | [`data-active-active.md`](data-active-active.md) | Current for HA-007; two data replicas are supported only with this contract | Content-addressed upload, object guards, unique catalog writes, and reference/erase locks |
 | [`simulation-concurrency.md`](simulation-concurrency.md) | Current for HA-008; two simulation replicas are supported only with this contract | Row locks, terminal decisions, idempotent marks, and read isolation |
+| [`formal-models.md`](formal-models.md) | Current | Exhaustive lifecycle and auth abstractions and invariants |
+| [`performance-model.md`](performance-model.md) | Current | Control-plane queue/CTMC model, Little's Law and equivalence limits |
+| [`threat-model.md`](threat-model.md) | Current | Living boundaries, threats, controls, tests, residual owners and OWASP mapping |
+| [`security-hardening.md`](security-hardening.md) | Current | DoS/input/supply-chain/hardening/audit-gap record |
+| [`style-decisions.md`](style-decisions.md) | Current | Hybrid style, rejected alternatives and trade-off laws |
+| [`data-authority.md`](data-authority.md) | Current | Source-of-truth, freshness and cache contract |
+| [`failure-matrix.md`](failure-matrix.md) | Current | Control-plane failure/recovery matrix and broker trade-offs |
+| [`offline-operations.md`](offline-operations.md) | Current | Disconnected-first install, upgrade and rollback runbook |
+| [`development-method.md`](development-method.md) | Current | Lifecycle, flow, claims, quality, review, docs and data governance |
+| [`release-readiness.md`](release-readiness.md) | Current | Readiness evidence, SLI/SLO release signal and recovery |
+| [`ai-assisted-development.md`](ai-assisted-development.md) | Current | Task contracts, permissions, oracle independence and repair closure |
+| [`evidence-spine.md`](evidence-spine.md) | Current | Claim-to-delivery evidence chain and checkpoints |
 | [S3 command-surface plan](../execution-plans/2026-11-06/s3-command-surface.md) | Approved 2026-11-06; all phases merged; human acceptance pending | The command-surface phases |
 
 ## Glossary

@@ -210,6 +210,7 @@ short map is:
 | [`templates/release-record.md`](templates/release-record.md) | Record a release |
 | [`templates/deprecation-record.md`](templates/deprecation-record.md) | Record a retirement |
 | [`templates/requirements-record.md`](templates/requirements-record.md) | Record a requirements/design decision |
+| [`templates/methodology-decision.md`](templates/methodology-decision.md) | Record methodology, lifecycle and feedback choice |
 
 The audit, refactor, and improvement templates live in their own kind READMEs:
 [`docs/audits/README.md`](../audits/README.md),

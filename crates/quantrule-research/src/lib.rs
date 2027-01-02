@@ -14,6 +14,7 @@ pub mod analysis;
 pub mod chart;
 pub mod compare;
 pub mod costs;
+pub mod evaluation;
 pub mod explore;
 pub mod hypothesis;
 pub mod probe;
