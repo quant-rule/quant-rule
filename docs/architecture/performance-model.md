@@ -2,7 +2,7 @@
 
 - Status: Current
 - Part of: [`README.md`](README.md)
-- Related: [`control-plane.md`](control-plane.md), [`operations.md`](operations.md), [`formal-models.md`](formal-models.md)
+- Related: [`control-plane.md`](control-plane.md), [`operations.md`](operations.md), [`formal-models.md`](formal-models.md), [`data-authority.md`](data-authority.md)
 - Claim type: Behaviour Claim
 
 This document is a small, explicit performance abstraction of the asynchronous
@@ -11,70 +11,93 @@ here enters a model reading, event, strategy decision, or canonical digest.
 
 ## 1. Model and assumptions
 
-Submissions arrive at rate `λ` (jobs per second); one worker pool has aggregate
-service rate `μ`; the queue has finite capacity `K` in the bounded abstraction.
-For the infinite-buffer approximation use the M/M/1/B birth–death form with
-states `0..=K`, birth rate `λ_n = λ` for `n < K`, death rate `μ_n = μ` for
-`n > 0`, and absorption/blocking at `K`. This assumes Poisson arrivals,
-exponential service, a work-conserving pool, and no retry amplification. The
-real system adds retries, dead letters, evidence finalization and lease
-expiry; those are modelled in the qualitative failure matrix in
-[`control-plane.md`](control-plane.md), not in this closed-form slice.
+The control plane has five stages: gateway authentication/admission (rate `λ`
+accepted submissions), the evidence outbox and bounded queue (capacity `K`),
+worker claim/execution (`W` workers, aggregate execution rate
+`μ_exec = W · μ_1`), retry/dead-letter handling (retry probability `p`, at most
+`R` retries), and evidence finalization (`μ_fin`). Arrivals are Poisson, service
+times exponential, the pool is work-conserving, and finalization is a separate
+server. These assumptions are an assessment bound: the real system adds
+scheduling, leases, database/object-store latency, and bursty operator traffic.
 
-The PEPA-style view is a component `Worker` offering `claim`/`finish` at rate
-`μ` in cooperation with a queue/dispatcher, and an `Evidence` finalization
-stage. The closed-form reduction lets the team check the steady-state
-occupancy and wait-time intuition without pretending to replace queue metrics.
-The executable arithmetic checks are in
-[`crates/quantrule-evidence-service/tests/performance_model.rs`](../../crates/quantrule-evidence-service/tests/performance_model.rs).
+The PEPA-style components are `Submit` (rate `λ`), `OutboxQueue` (capacity `K`),
+`WorkerPool` (claim/finish at `W μ_1`), and `EvidenceFinalize` (finish at
+`μ_fin`). A retry returns a job from worker to queue; exhaustion routes it to a
+terminal dead-letter state. The closed-form queue slice below is the baseline
+used for checks; the executable tests cover cycles, retries, and equivalence.
 
 ## 2. Balance equations and measures
 
-For the finite birth–death abstraction with traffic `ρ = λ/μ`, the stationary
-weights are `π_n ∝ ρ^n` for `n = 0..K`, normalised so `Σπ_n = 1`. The global
-balance equations are `π_n λ_n = π_{n+1} μ_{n+1}` for neighbouring states;
-`πQ = 0` is the same system for the generator `Q`.
+For independent execution attempts, the expected number of attempts per
+accepted job is
+
+`V(p, R) = Σ_{k=0..R} p^k = (1 − p^{R+1}) / (1 − p)` for `p < 1`, and `R + 1`
+for `p = 1`.
+
+The effective execution-queue load is `λ_eff = λ · a · V(p, R)`, where `a` is
+the authentication/admission acceptance rate. With aggregate capacity
+`μ_exec = W μ_1`, the finite birth–death approximation has traffic
+`ρ = λ_eff / μ_exec`, stationary weights `π_n ∝ ρ^n` for `n = 0..K`, and:
 
 | Measure | Formula |
 |---|---|
-| Utilisation | `1 - π_0` for a work-conserving server |
-| Throughput | `λ (1 - π_K)` (accepted work; blocked submissions excluded) |
+| Normalisation | `Σ_{n=0..K} π_n = 1` |
+| Neighbour balance | `π_n λ_eff = π_{n+1} μ_exec` |
+| Blocking | `π_K` (finite capacity loss) |
+| Throughput | `X = λ_eff (1 − π_K)` |
 | Mean jobs in system | `L = Σ n π_n` |
-| Mean response time | `W = L / throughput` (Little's Law) |
-| Utilisation/throughput point | `π_n` is state probability, not a signal probability |
+| Little's Law | `W_response = L / X` |
+| Utilisation | `1 − π_0` |
+| Dead-letter rate | `λ · a · p^{R+1}` |
+| Finalization load | `λ · a · Σ_{k=0..R} p^k (1−p) = λ · a · (1 − p^{R+1})` |
 
-For the infinite-buffer M/M/1 case (`ρ < 1`): `L = ρ/(1-ρ)`, `W = 1/(μ-λ)`,
-and `X = λ`. When `λ ≥ μ` the queue grows without bound; in the finite model
-the blocking probability `π_K` absorbs the excess. In practice use queue-depth
-and worker gauges (`quantrule_queue_depth`, `quantrule_workers`) to calibrate
-the effective rates, record the observation window, and state the deviation
-from the assumptions.
+For the explicit open-cycle CTMC with states `Q` (queued/retrying), `W`
+(working), `F` (finalizing), and `D` (completed/ready for the next arrival),
+the test reference uses rates `Q→W = λ`, `W→F = (1−p) μ_exec`,
+`W→Q = p μ_exec`, `F→D = μ_fin`, `D→Q = λ`. Its balance equation is `πQ = 0`,
+with normalisation `Σπ = 1`; throughput is `X = π_F μ_fin = π_D λ`.
+Little's Law gives the mean in-flight work `L = π_W + π_F` and
+`W_response = L / X`. Scaling workers changes `μ_exec`; it cannot lower
+deterministic stage cost or remove the finalization bottleneck.
 
-## 3. Scaling and equivalence
+For the infinite-buffer M/M/1 case (`ρ < 1`), `L = ρ/(1−ρ)`,
+`W = 1/(μ−λ)`, and `X = λ`; when `λ ≥ μ` the queue grows without bound and the
+finite model blocks excess work at `π_K`. Queue depth/worker gauges
+(`quantrule_queue_depth`, `quantrule_workers`) calibrate `λ_eff` and `μ_1`
+over a recorded window; record the deviation from the Poisson/exponential
+assumptions and never feed these diagnostics into a run artifact.
 
-Scaling model/backtest workers raises effective `μ`; it cannot lower the
-deterministic stage cost or fix an object/database bottleneck. Evidence
-finalization is a separate stage: if it is slower than compute, worker scaling
-only grows the outbox/queue and must be assessed with the same balance method.
+## 3. Baseline and scaled-worker scenarios
 
-Equivalence and aggregation (PEPA lumpability / strong equivalence) are the
-formal justification for reusing work without changing output:
+| Scenario | Workers | Effective service | Expected effect |
+|---|---|---|---|
+| Baseline | `W = 1` | `μ_exec = μ_1` | lowest capacity, highest `L` and `W_response` |
+| Scaled | `W = 2, 4` | `μ_exec = W μ_1` | throughput approaches offered load until finalization/queue bounds dominate |
+| Retry-heavy | `p = 0.25, R = 3` | `V = 1.328125` | queue load rises by `V`; dead-letter rate `λ · p^4` |
+| Saturated | `λ_eff ≥ μ_exec` | finite `K` | blocking `π_K` rises; queue grows until bound |
 
-- observational equivalence for shards: partition boundaries and merge order
-  must not change the canonical digest (`Digest::canonical` sorts entries);
-- promoted-model reuse: a reused model artifact must be byte-identical to the
-  full-run model bundle;
-- cache equivalence: states that a cache merges must have identical observable
-  values after invalidation/miss; a cache is not a second source of truth.
+## 4. Equivalence, lumpability, and refinement ladder
 
-The test file checks finite balance, Little's Law, a two-class lumpable chain,
-and canonical digest order invariance. The refinement ladder from minimal
-queue model to multi-stage queue/finalization model must be recorded before
-adding parameters; no production code should depend on the model formulas.
+Strong lumpability/observational equivalence justify reusing work without
+changing output: shards may merge only when their order is sorted by path/hash
+(canonical digest), promoted model artifacts must be byte-identical to the
+full-run model bundle, and cache states that merge must have identical
+observable values after invalidation/miss. These are checked in
+[`performance_model.rs`](../../crates/quantrule-evidence-service/tests/performance_model.rs),
+the worker `scale.rs`/`promotion.rs` tests, and the ladder-cache tests.
 
-## 4. Limits
+Refinement ladder (each step adds state and names the property checked):
+
+1. **Minimal queue** — `0..K` jobs, `λ_eff/μ_exec`; balance, normalisation, blocking.
+2. **Phased job** — add `Q/W/F/D`; Little's Law and finalization bottleneck.
+3. **Retry/DLQ** — add `p`, `R`, dead-letter rate; expected-visit amplification and bounded termination.
+4. **Scaled workers** — set `μ_exec = W μ_1`; monotonic throughput/response comparison.
+5. **Observed control plane** — calibrate from queue/worker metrics and a recorded calculation; the report at [`docs/reports/2027-01-02/performance-model-calibration.md`](../reports/2027-01-02/performance-model-calibration.md) records observed vs modeled gaps.
+
+## 5. Limits
 
 No hosted production traffic exists; fixture and lab rates are small and
 controlled. Arrival/service distributions are not proven Poisson/exponential;
-the model is a sanity bound and capacity conversation, not an SLO on customer
-traffic. Cross-machine performance variation remains reviewer-executed.
+the model is a sanity bound and capacity conversation, not a customer SLO.
+Cross-machine performance variation remains reviewer-executed. The model is
+test-only and documented; no production code may depend on these formulas.

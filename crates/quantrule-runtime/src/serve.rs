@@ -138,6 +138,37 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_partial_header_does_not_block_another_request_or_get_an_early_response() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("listener");
+        let address = listener.local_addr().expect("address");
+        let app = Router::new().route("/health", get(|| async { "ok" }));
+        let (trigger, shutdown) = Shutdown::channel();
+        let drain = Drain::new(shutdown, None, Duration::from_secs(1));
+        let server = tokio::spawn(async move { serve_on(listener, app, &drain).await });
+        let mut partial = tokio::net::TcpStream::connect(address)
+            .await
+            .expect("partial connect");
+        partial
+            .write_all(b"GET /health HTTP/1.1\r\nHost: localhost\r\n")
+            .await
+            .expect("partial write");
+        tokio::time::sleep(Duration::from_millis(10)).await;
+        let complete = request(address, "/health").await;
+        assert!(complete.contains("200"), "{complete}");
+        let mut bytes = [0_u8; 64];
+        let early = tokio::time::timeout(Duration::from_millis(20), partial.read(&mut bytes)).await;
+        assert!(
+            early.is_err(),
+            "an incomplete header must not receive an early response"
+        );
+        drop(partial);
+        trigger.trigger();
+        assert!(server.await.expect("server").is_ok());
+    }
+
+    #[tokio::test]
     async fn a_request_past_the_deadline_exits_zero() {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
             .await

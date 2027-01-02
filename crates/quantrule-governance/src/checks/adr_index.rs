@@ -75,7 +75,59 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             ));
         }
     }
+    for path in &files {
+        check_new_adr_fields(root, &root.join(path), path, &mut diagnostics);
+    }
     diagnostics
+}
+
+const FIELD_BASELINE: &str = "2027-01-02";
+const REQUIRED_FIELDS: [&str; 8] = [
+    "context",
+    "decision",
+    "alternatives",
+    "reason",
+    "evidence",
+    "limit",
+    "revisit",
+    "owner",
+];
+
+fn check_new_adr_fields(
+    root: &Path,
+    path: &Path,
+    relative: &str,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    let Some(rest) = relative.strip_prefix("docs/adr/") else {
+        return;
+    };
+    let Some((date, _)) = rest.split_once('/') else {
+        return;
+    };
+    if date < FIELD_BASELINE {
+        return;
+    }
+    let Ok(text) = fs::read_to_string(path) else {
+        return;
+    };
+    let lower = text.to_lowercase();
+    let missing: Vec<&str> = REQUIRED_FIELDS
+        .iter()
+        .filter(|field| !lower.contains(&format!("## {field}")))
+        .copied()
+        .collect();
+    if !missing.is_empty() {
+        diagnostics.push(Diagnostic::path(
+            "adr-index",
+            path,
+            root,
+            format!(
+                "ADR dated {date} is missing required headings: {}",
+                missing.join(", ")
+            ),
+        ));
+    }
 }
 
 fn collect(directory: &Path, found: &mut Vec<PathBuf>) {
@@ -140,6 +192,33 @@ mod tests {
                 .any(|d| d.message.contains("missing ADR")),
             "{diagnostics:?}"
         );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn new_adrs_require_the_decision_contract_headings_but_old_ones_do_not() {
+        let root = std::env::temp_dir().join(format!("qr-adr-fields-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/adr/2027-01-02")).expect("tree");
+        fs::write(root.join("docs/adr/2027-01-02/new.md"), "# New\n").expect("adr");
+        fs::write(
+            root.join("docs/adr/README.md"),
+            "| Decision | Status | Path |\n|---|---|---|\n| New | Accepted | `docs/adr/2027-01-02/new.md` |\n",
+        )
+        .expect("index");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("missing required headings")),
+            "{diagnostics:?}"
+        );
+        fs::write(
+            root.join("docs/adr/2027-01-02/new.md"),
+            "# New\n## Context\n## Decision\n## Alternatives\n## Reason\n## Evidence\n## Limit\n## Revisit\n## Owner\n",
+        )
+        .expect("complete adr");
+        assert!(check(&root).is_empty());
         fs::remove_dir_all(&root).expect("cleanup");
     }
 }

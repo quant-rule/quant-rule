@@ -182,6 +182,7 @@ Stop and request human direction when:
 - [`requirements-design.md`](requirements-design.md)
 - [`data-lifecycle.md`](data-lifecycle.md)
 - [`deprecation-retirement.md`](deprecation-retirement.md)
+- [`release-readiness.md`](../architecture/release-readiness.md) — readiness/SLI-SLO/recovery fields
 - [`../../AGENTS.md`](../../AGENTS.md)
 - [`../../README.md`](../../README.md)
 

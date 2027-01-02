@@ -19,6 +19,8 @@
 - Error behavior:
 - Non-goals:
 - Data/privacy/determinism:
+- Abuse cases (wrong user, replayed/revoked credential, malformed/oversized input, missing secret, untrusted dependency, failed backup/audit):
+- Security acceptance criteria (denied-path test and recorded reason where no boundary exists):
 
 ## Design
 

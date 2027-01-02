@@ -168,6 +168,7 @@ pub fn report(root: &Path) -> String {
     lines.push(format!("| Workflow documents | {workflow_docs} |"));
     lines.push(format!("| Refactor documents | {refactor_docs} |"));
     lines.push(String::new());
+    lines.push(crate::checks::architecture::report(root));
     lines.join("\n")
 }
 

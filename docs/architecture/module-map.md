@@ -94,14 +94,25 @@ cannot read a strategy, write a run, publish to the queue, or compute a model.
 | Auth or result email | `gateway/src/auth/` and `gateway/src/notify.rs`; migrations `0008_accounts.sql` and `0030_run_finalized.sql` on the evidence ledger | `security.md`, `http-api.md`, accounts config, gateway and mail tests |
 | Artifact field | `evidence-service/src/` | artifact contract, golden bundle |
 
-## 4. Repository tooling
+## 4. Living contracts and evidence navigation
+
+`docs/architecture/README.md` indexes the living contracts: `characteristics.md`,
+`style-decisions.md`, `formal-models.md`, `performance-model.md`,
+`evaluation-methods.md`, `threat-model.md`, `security-hardening.md`,
+`key-management.md`, `security-audit-events.md`, `data-authority.md`,
+`data-governance.md`, `schema-evolution.md`, `failure-matrix.md`,
+`offline-operations.md`, `release-readiness.md`, `ai-assisted-development.md`,
+and `evidence-spine.md`. New code still belongs to the closest crate boundary;
+new boundaries require an ADR with the template fields.
+
+## 5. Repository tooling
 
 `crates/quantrule-governance` is the `qr-governance` binary for historical
 repository evidence. It is developer tooling, not a product service: it depends
 only on `serde_json` and `sha2`, is not in the product image, and never reads a
 runtime store.
 
-## 5. Reading order
+## 6. Reading order
 
 1. `AGENTS.md` sections 2–4.
 2. `docs/architecture/README.md`, `kata.md`, `characteristics.md`.
@@ -114,7 +125,7 @@ runtime store.
 9. `crates/quantrule-shell/src/command.rs`.
 10. `apps/web/README.md`.
 
-## 6. Maintenance
+## 7. Maintenance
 
 Update this map in the same pull request as any module move. A module that is not
 on the map is either new and incomplete or stale.

@@ -1,0 +1,17 @@
+{
+  "schema": "quantrule.improvement-run/v3",
+  "improvement_id": "STRATEGY-2027-01-02-01",
+  "tier": "strategy",
+  "hypothesis": "Pre-registered fixture hypothesis",
+  "created_utc": "2027-01-02T09:00:00Z",
+  "changed": "strategy",
+  "frozen": ["model", "portfolio"],
+  "partition": "strategy_dev",
+  "data_version": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "config_id": "cfg_fixture",
+  "criteria_id": "CRITERIA-FIXTURE",
+  "green_criteria": {"rule": "fixture pass rule"},
+  "holdout_access": "none",
+  "code_commit": "afe5f8cd",
+  "seed": 7
+}

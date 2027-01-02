@@ -26,6 +26,15 @@
 | Unvalidated model/strategy change |  |
 | Rollback path |  |
 
+| Readiness field | Content |
+|---|---|
+| Demonstrated evidence |  |
+| Missing evidence |  |
+| Recovery (fallback vs fall-forward) |  |
+| Residual risk / owner |  |
+| SLI / SLO release signal |  |
+| Release signal owner and verification window |  |
+
 ## Human authorization
 
 - Authorized by:

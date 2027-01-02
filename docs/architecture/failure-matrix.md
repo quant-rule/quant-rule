@@ -16,19 +16,19 @@ delivery goes to the dead-letter queue and is inspected, not replayed.
 
 ## 2. Failure matrix
 
-| Failure | State consequence | Recovery / idempotency | Evidence / test |
+| Failure | State consequence | Recovery / idempotency | Evidence / test (named) |
 |---|---|---|---|
-| Duplicate message delivery | same run/stage identity; recompute may repeat | stable run/stage identity, content-addressed artifacts, one terminal transition; duplicate email bounded by unique log | outbox/lease tests, `run`/`stage` conformance, email tests |
-| Worker crash mid-run | run remains running, no partial publish | lease expiration, term fence, redelivery; worker recomputes; finalization verifies manifest | queue/lease/partial-publish tests |
-| Evidence down after compute | run stays running; artifacts durable | finalization retries; no success without manifest verification | evidence outbox/finalization tests |
-| Response lost after submit | client may retry | same inputs/run identity deduplicate; read run state before resubmit | submission/dedup tests |
-| Cancellation while queued/running | terminal cancelled or ignored under lease | first owner may cancel; lease/term stops stale worker publication | cancel/ownership tests |
-| Dead-lettered message | run remains failed or queued with terminal record; DLQ holds header | inspect DLQ, never blindly replay; fix input/config or recovery path and resubmit | queue/DLQ tests and runbook |
-| Lost broker queue | acknowledged quorum messages survive one broker loss | rebuild from queued/stage rows; outbox re-arms pending work | queue-rebuild tests/drill |
-| Partial restore | missing object makes runs unverifiable | restore obeys manifest/hash order; refuse corrupt/wrong target; operator records data-loss window | backup/restore/DR tests |
-| Destructive schema change | old image may not read new state | forward-only migration; roll back image without migration job; use PgBackRest/archive/PITR for loss | migration/rollback docs and tests |
-| Duplicate result email | one extra message possible after accepted SMTP send | unique email log bounds retry; result remains in run record | email tests |
-| Shard/order variation | output could differ if merge order-dependent | only shard order-independent stages; canonical digest sorts path/hash pairs; equivalence tests | scale/digest tests |
+| Duplicate message delivery | same run/stage identity; recompute may repeat | stable run/stage identity, content-addressed artifacts, one terminal transition; duplicate email bounded by unique log | `stage/worker.rs::a_stage_succeeds_and_is_idempotent`; `stage_lifecycle_model.rs`; `email_claim.rs` |
+| Worker crash mid-run | run remains running, no partial publish | lease expiration, term fence, redelivery; worker recomputes; finalization verifies manifest | `stage/worker.rs::a_killed_worker_leaves_no_visible_artifact_and_may_retry`; `formal_lifecycle_model.rs` |
+| Evidence down after compute | run stays running; artifacts durable | finalization retries; no success without manifest verification | `stage/worker.rs::a_transient_stage_computed_failure_retries_and_keeps_the_manifest`; `formal_lifecycle_model.rs` |
+| Response lost after submit | client may retry | same inputs/run identity deduplicate; read run state before resubmit | `runs.rs` submission/dedup tests; `worker/scale.rs` |
+| Cancellation while queued/running | terminal cancelled or ignored under lease | first owner may cancel; lease/term stops stale worker publication | `runs.rs::a_non_owner_shared_run_detail_does_not_publish_cancel`; `stage/worker.rs` cancel cases |
+| Dead-lettered message | run remains failed or queued with terminal record; DLQ holds header | inspect DLQ, never blindly replay; fix input/config or recovery path and resubmit | `stage_lifecycle_model.rs::retries_are_bounded_and_dlq_is_terminal`; `acknowledged_quorum_messages_survive_and_exhausted_deliveries_reach_the_dlq` (Postgres opt-in); runbook |
+| Lost broker queue | acknowledged quorum messages survive one broker loss | rebuild from queued/stage rows; outbox re-arms pending work | `tools/queue-rebuild.sh` drill; outbox conformance; `stage_lifecycle_model.rs` |
+| Partial restore | missing object makes runs unverifiable | restore obeys manifest/hash order; refuse corrupt/wrong target; operator records data-loss window | `tools/test_backup.sh`; restore drill; `RunManifest::from_bytes` |
+| Destructive schema change | old image may not read new state | forward-only migration; roll back image without migration job; use PgBackRest/archive/PITR for loss | `migrations.md`; migration ledger tests; release rollback record |
+| Duplicate result email | one extra message possible after accepted SMTP send | unique email log bounds retry; result remains in run record | `email_claim.rs`; `report_email.rs`; `document_email.rs` |
+| Shard/order variation | output could differ if merge order-dependent | only shard order-independent stages; canonical digest sorts path/hash pairs; equivalence tests | `worker/scale.rs::one_worker_and_two_workers_produce_the_same_digest`; `performance_model.rs::canonical_digest_is_order_and_shard_invariant` |
 
 ## 3. Recovery sequence
 

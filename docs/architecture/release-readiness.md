@@ -13,12 +13,12 @@ meaningful failing gate), **release** (exposure, user-visible signal, named
 owner), **recover** (fallback/fall-forward route, state/contract/side-effect
 checks), and **bound** (demonstrated evidence, missing evidence, residual risk).
 
-| Field | Required content |
-|---|---|
-| Demonstrated | Exact image digest, full gate, composed/release checks and fixture canonical digest |
-| Missing | Traffic/environment/failure paths not exercised; opt-in tiers not run |
-| Recovery | Route (fallback vs fall-forward), state compatibility, side effects, owner |
-| Residual risk | What remains, why, who accepts, next check |
+| Field | Required content | Owner |
+|---|---|---|
+| Demonstrated | Exact image digest, full gate, composed/release checks and fixture canonical digest | Release verifier |
+| Missing | Traffic/environment/failure paths not exercised; opt-in tiers not run | Release verifier |
+| Recovery | Route (fallback vs fall-forward), state compatibility, side effects, owner | Incident responder |
+| Residual risk | What remains, why, who accepts, next check | Human release owner |
 
 ## 2. SLI/SLO and release signal
 

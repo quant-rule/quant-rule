@@ -8,6 +8,7 @@ use crate::report::Diagnostic;
 
 const BASELINE: &str = "2026-11-11";
 const AI_LOG_FIELDS_FROM: &str = "2026-12-24";
+const PROSPECTIVE_FIELDS_FROM: &str = "2027-01-03";
 const EXEMPT: [&str; 1] = ["docs/execution-plans/2026-11-11/simulation-data-recovery.md"];
 const PLAN_STATUSES: [&str; 6] = [
     "Proposed",
@@ -124,6 +125,33 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                     ),
                 ));
             }
+            if directory.as_ref() >= PROSPECTIVE_FIELDS_FROM {
+                let extra = [
+                    "task contract",
+                    "outcome",
+                    "context",
+                    "permissions",
+                    "oracle",
+                    "rejected",
+                    "limit",
+                ];
+                let missing_extra: Vec<&str> = extra
+                    .iter()
+                    .filter(|keyword| !lower.contains(**keyword))
+                    .copied()
+                    .collect();
+                if !missing_extra.is_empty() {
+                    diagnostics.push(Diagnostic::path(
+                        "execution-plans",
+                        log,
+                        root,
+                        format!(
+                            "AI log is missing prospective contract content: {}",
+                            missing_extra.join(", ")
+                        ),
+                    ));
+                }
+            }
         }
         let status = line_value(&text, "- Status:");
         let plan_status = match status {
@@ -145,6 +173,51 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                 root,
                 format!("unknown plan status {:?}", status.unwrap_or("")),
             ));
+        }
+        if directory.as_ref() >= PROSPECTIVE_FIELDS_FROM
+            && plan_status.as_deref() != Some("Superseded")
+        {
+            let lower = text.to_lowercase();
+            let required_sections = [
+                "## claim, evidence, and limit",
+                "## abuse cases and security acceptance",
+                "## risk control matrix",
+            ];
+            let missing_sections: Vec<&str> = required_sections
+                .iter()
+                .filter(|heading| !lower.contains(**heading))
+                .copied()
+                .collect();
+            if !missing_sections.is_empty() {
+                diagnostics.push(Diagnostic::path(
+                    "execution-plans",
+                    &path,
+                    root,
+                    format!(
+                        "new plan is missing required sections: {}",
+                        missing_sections.join(", ")
+                    ),
+                ));
+            }
+            if lower.contains("## risk control matrix") {
+                for column in [
+                    "risk",
+                    "control",
+                    "effort",
+                    "residual risk",
+                    "owner",
+                    "review point",
+                ] {
+                    if !lower.contains(column) {
+                        diagnostics.push(Diagnostic::path(
+                            "execution-plans",
+                            &path,
+                            root,
+                            format!("risk control matrix is missing column {column:?}"),
+                        ));
+                    }
+                }
+            }
         }
         let Some(claim) = line_value(&text, "- Claim type:") else {
             diagnostics.push(Diagnostic::path(
@@ -458,6 +531,51 @@ mod tests {
             "{diagnostics:?}"
         );
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn prospective_plan_and_log_require_claim_abuse_and_risk_contract() {
+        let root =
+            std::env::temp_dir().join(format!("qr-plans-prospective-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/execution-plans/2027-01-03")).expect("tree");
+        fs::create_dir_all(root.join("docs/ai-transparency-log/2027-01-03")).expect("logs");
+        fs::write(
+            root.join("docs/execution-plans/2027-01-03/test.md"),
+            "# Test\n\n- Date: 2027-01-03\n- Status: In Progress\n- Claim type: Behaviour Claim\n\n## Verification table\n\n| ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |\n|---|---|---|---|---|---|---|---|---|---|\n| V01 | P | C | E | X |  | Pass | R | 2027-01-03 |  |\n",
+        )
+        .expect("fixture");
+        fs::write(
+            root.join("docs/ai-transparency-log/2027-01-03/test.md"),
+            "# AI\n\n- Date: 2027-01-03\n- Tool: agent\n\n## Intent and boundary\n\nBoundary.\n\n## Verification and evidence\n\nEvidence.\n\n## Learning\n\nLearned.\n",
+        )
+        .expect("log");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("missing required sections")),
+            "{diagnostics:?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("prospective contract content")),
+            "{diagnostics:?}"
+        );
+        fs::write(
+            root.join("docs/execution-plans/2027-01-03/test.md"),
+            "# Test\n\n- Date: 2027-01-03\n- Status: In Progress\n- Claim type: Behaviour Claim\n\n## Claim, evidence, and limit\n\nClaim. Evidence. Limit.\n\n## Abuse cases and security acceptance\n\nAbuse. Denied path.\n\n## Risk control matrix\n\n| Risk | Control | Effort | Residual risk | Owner | Review point |\n|---|---|---|---|---|---|\n| R | C | L | N | O | P |\n\n## Verification table\n\n| ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |\n|---|---|---|---|---|---|---|---|---|---|\n| V01 | P | C | E | X |  | Pass | R | 2027-01-03 |  |\n",
+        )
+        .expect("complete plan");
+        fs::write(
+            root.join("docs/ai-transparency-log/2027-01-03/test.md"),
+            "# AI\n\n- Date: 2027-01-03\n- Tool: agent\n\n## Task contract\n\nOutcome. Context. Boundary. Permissions. Evidence and oracle.\n\n## Intent and boundary\n\nIntent. Boundary.\n\n## Verification and evidence\n\nEvidence.\n\n## Rejected or corrected\n\nRejected.\n\n## Limits\n\nLimit.\n\n## Learning\n\nLearned.\n",
+        )
+        .expect("complete log");
+        let diagnostics = check(&root);
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+        fs::remove_dir_all(&root).expect("cleanup");
     }
 
     #[test]

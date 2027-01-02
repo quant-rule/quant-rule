@@ -306,6 +306,64 @@ async fn a_session_refreshes_its_last_used_time() {
 }
 
 #[tokio::test]
+async fn revocation_is_owner_scoped_and_hashed_tokens_fail_closed() {
+    let store = MemoryAuthStore::default();
+    store
+        .create_user(user("u1", "a@quantrule.test"))
+        .await
+        .expect("user");
+    store
+        .create_user(user("u2", "b@quantrule.test"))
+        .await
+        .expect("user");
+    store
+        .create_session(SessionRecord {
+            session_id: "s1".to_owned(),
+            user_id: "u1".to_owned(),
+            token_hash: hash_secret("raw-session-token"),
+            kind: SessionKind::Cli,
+            label: None,
+            created_at: "2026-12-04T00:00:00Z".to_owned(),
+            last_used_at: None,
+            expires_at: "2026-12-05T00:00:00Z".to_owned(),
+            revoked_at: None,
+        })
+        .await
+        .expect("session");
+    assert!(
+        store
+            .session_for_token("raw-session-token", "2026-12-04T00:00:10Z")
+            .await
+            .expect("raw lookup")
+            .is_none(),
+        "a raw token must not match the stored hash"
+    );
+    assert!(
+        !store
+            .revoke_session("s1", "u2", "2026-12-04T00:01:00Z")
+            .await
+            .expect("foreign revoke")
+    );
+    let before = store.list_sessions("u1").await.expect("list");
+    assert!(before[0].revoked_at.is_none());
+    assert!(
+        store
+            .revoke_session("s1", "u1", "2026-12-04T00:02:00Z")
+            .await
+            .expect("owner revoke")
+    );
+    let after = store.list_sessions("u1").await.expect("list");
+    assert_eq!(after[0].revoked_at.as_deref(), Some("2026-12-04T00:02:00Z"));
+    assert!(
+        store
+            .session_for_token(&hash_secret("raw-session-token"), "2026-12-04T00:02:00Z")
+            .await
+            .expect("revoked lookup")
+            .is_none()
+    );
+}
+
+#[tokio::test]
 async fn five_wrong_codes_consume_the_row() {
     let store = MemoryAuthStore::default();
     store
