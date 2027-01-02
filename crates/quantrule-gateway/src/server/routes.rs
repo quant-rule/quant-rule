@@ -15,9 +15,11 @@ use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{any, delete, get, post};
 
-use super::AppState;
+use quantrule_api::ErrorCode;
+
 use super::probe::{health, ready, version};
 use super::proxy::{proxy_data, proxy_events, proxy_evidence, proxy_model, proxy_simulation};
+use super::{AppState, failure};
 use crate::auth::routes::{
     account, auth_status, create_token, current_session, list_sessions, list_tokens, logout,
     request_login, revoke_session, revoke_token, update_account, verify_login,
@@ -141,12 +143,36 @@ pub fn router(state: Arc<AppState>) -> Router {
             Arc::clone(&state),
             host_origin_gate,
         ))
+        .layer(middleware::from_fn_with_state(
+            Arc::clone(&state),
+            admission_gate,
+        ))
         .layer(middleware::from_fn(security_headers));
     quantrule_runtime::observability::instrument(
         router,
         state.metrics.clone(),
         state.request_ids.clone(),
     )
+}
+
+/// Bound concurrent in-flight requests so a stalled client cannot consume
+/// unbounded task and connection capacity. The permit is held for the whole
+/// request and released when the response future completes.
+async fn admission_gate(
+    State(state): State<Arc<AppState>>,
+    request: Request,
+    next: Next,
+) -> Response {
+    let Ok(permit) = Arc::clone(&state.inflight).try_acquire_owned() else {
+        return failure(
+            ErrorCode::ServiceUnavailable,
+            "too many concurrent requests; retry shortly",
+        )
+        .into_response();
+    };
+    let response = next.run(request).await;
+    drop(permit);
+    response
 }
 
 /// Refuse a request whose Host is not served by this gateway and a browser

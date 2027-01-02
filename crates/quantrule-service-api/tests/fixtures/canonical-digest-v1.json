@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "name": "model/readings.csv",
+      "sha256": "sha256:303d03f701f0908231d07f2adba99525d62792316f5d4feba788f7a14431427c"
+    },
+    {
+      "name": "metrics.json",
+      "sha256": "sha256:177a7ea3611fe6b138557deaf44941614b66c0ece1766308044c8b65c8ba2123"
+    }
+  ],
+  "expected": "sha256:cc8f3751c8d14eb07fa52630777b536d651ff20df6881045487eb0e37eef19a2"
+}

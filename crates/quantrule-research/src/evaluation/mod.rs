@@ -526,9 +526,14 @@ pub fn clt_mean_interval(
     sample_interval(values, confidence.z())
 }
 
-/// Student-t 95% confidence interval for the mean using a fixed small-df table.
+/// Student-t 95% confidence interval for the mean using a fixed table.
 ///
-/// For `df > 30` the normal 1.96 critical value is used as a documented limit.
+/// The table is exact through `df = 30`. For `df > 30` it deliberately uses
+/// the `df = 30` critical value `2.042` as a conservative bound (wider than
+/// the exact critical value, never narrower), so the interval does not
+/// under-cover relative to the 95% Student-t interval. For very large samples
+/// callers who want the narrower normal approximation can use
+/// [`clt_mean_interval`] and record that choice.
 ///
 /// # Errors
 ///
@@ -571,7 +576,7 @@ pub fn student_t_interval_95(values: &[f64]) -> Result<(f64, f64), DiagnosticErr
         28 => 2.048,
         29 => 2.045,
         30 => 2.042,
-        _ => 1.96,
+        _ => 2.042,
     };
     sample_interval(values, critical)
 }
@@ -850,6 +855,10 @@ pub fn stationary_distribution(probabilities: &[Vec<f64>]) -> Result<Vec<f64>, D
 
 /// Empirical Markov chain diagnostics: transition matrix, holding times,
 /// jump probabilities, and stationary distribution.
+///
+/// Every declared state must be visited by the sequence; an unvisited state
+/// leaves a non-row-stochastic row and returns [`DiagnosticError::InvalidProbability`]
+/// from the stationary solve.
 ///
 /// # Errors
 ///

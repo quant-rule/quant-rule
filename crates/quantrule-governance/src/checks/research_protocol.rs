@@ -1,8 +1,10 @@
 //! Validate pre-registered statistical protocol records.
 //!
 //! The checker is prospective: it validates committed records declaring the
-//! `quantrule.research-protocol/v1` schema and leaves historical research-wave
-//! protocols (`quantrule.research-wave/v1`) untouched.
+//! `quantrule.research-protocol/v1` schema and, from the cutover date, new
+//! research programmes must carry a valid `statistical_protocol` object and new
+//! protocol files must use the protocol schema. Historical research-wave
+//! protocols and programmes are left untouched.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -12,6 +14,7 @@ use serde_json::Value;
 use crate::report::Diagnostic;
 
 const SCHEMA: &str = "quantrule.research-protocol/v1";
+const CUTOVER: &str = "2027-01-02";
 const CORRECTIONS: [&str; 3] = ["none", "bonferroni", "holm_bonferroni"];
 
 /// Check all committed research-protocol records under `config/research`.
@@ -32,12 +35,89 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         let Ok(value) = serde_json::from_str::<Value>(&raw) else {
             continue;
         };
-        if value.get("schema").and_then(Value::as_str) != Some(SCHEMA) {
+        let relative = path
+            .strip_prefix(root)
+            .unwrap_or(&path)
+            .to_string_lossy()
+            .replace('\\', "/");
+        let name = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("");
+        let schema = value.get("schema").and_then(Value::as_str);
+        if schema == Some(SCHEMA) {
+            validate(&path, root, &value, &raw, &mut diagnostics);
             continue;
         }
-        validate(&path, root, &value, &raw, &mut diagnostics);
+        let is_program = name == "program.json";
+        let is_protocol = name == "protocol.json" || name.ends_with("-protocol.json");
+        if !is_program && !is_protocol {
+            continue;
+        }
+        let date = record_date(&value, &relative);
+        if !date.is_some_and(|date| date.as_str() >= CUTOVER) {
+            continue;
+        }
+        if is_program {
+            match value.get("statistical_protocol") {
+                Some(protocol) => {
+                    if protocol.get("schema").and_then(Value::as_str) != Some(SCHEMA) {
+                        diagnostics.push(Diagnostic::path(
+                            "research-protocol",
+                            &path,
+                            root,
+                            "new program.json statistical_protocol must declare quantrule.research-protocol/v1",
+                        ));
+                        continue;
+                    }
+                    let nested = serde_json::to_string(protocol).unwrap_or_default();
+                    if seed_key_count(&raw) > seed_key_count(&nested) {
+                        diagnostics.push(Diagnostic::path(
+                            "research-protocol",
+                            &path,
+                            root,
+                            "seed must appear exactly once (ambiguous seed is rejected)",
+                        ));
+                    }
+                    validate(&path, root, protocol, &nested, &mut diagnostics);
+                }
+                None => diagnostics.push(Diagnostic::path(
+                    "research-protocol",
+                    &path,
+                    root,
+                    "new program.json dated on or after 2027-01-02 must declare statistical_protocol",
+                )),
+            }
+        } else {
+            diagnostics.push(Diagnostic::path(
+                "research-protocol",
+                &path,
+                root,
+                "new protocol file dated on or after 2027-01-02 must declare schema quantrule.research-protocol/v1",
+            ));
+        }
     }
     diagnostics
+}
+
+fn record_date(value: &Value, relative: &str) -> Option<String> {
+    if let Some(date) = value.get("approved_on").and_then(Value::as_str)
+        && date.len() >= 10
+    {
+        return Some(date[..10].to_owned());
+    }
+    for component in relative.split('/') {
+        let parts: Vec<&str> = component.split('-').collect();
+        if parts.len() >= 5
+            && matches!(parts[0], "PROGRAM" | "STRATEGY")
+            && parts[1].len() == 4
+            && parts[2].len() == 2
+            && parts[3].len() == 2
+        {
+            return Some(format!("{}-{}-{}", parts[1], parts[2], parts[3]));
+        }
+    }
+    None
 }
 
 fn collect(directory: &Path, found: &mut Vec<PathBuf>) {
@@ -121,8 +201,12 @@ fn validate(path: &Path, root: &Path, value: &Value, raw: &str, diagnostics: &mu
     if !metrics_ok {
         fail("metrics must be a non-empty unique list containing primary_metric");
     }
-    if let Some(reported) = value.get("reported_metrics").and_then(Value::as_array) {
-        for metric in reported {
+    if let Some(reported) = value.get("reported_metrics") {
+        let Some(items) = reported.as_array() else {
+            fail("reported_metrics must be an array of declared metric names");
+            return;
+        };
+        for metric in items {
             let Some(text) = metric.as_str() else {
                 fail("reported_metrics must contain strings");
                 continue;
@@ -186,6 +270,14 @@ mod tests {
         root
     }
 
+    fn write_at(root: &Path, relative: &str, raw: &str) {
+        let path = root.join(relative);
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).expect("parent");
+        }
+        fs::write(path, raw).expect("write");
+    }
+
     const VALID: &str = r#"{
       "schema": "quantrule.research-protocol/v1",
       "protocol_id": "P-2027-01-02-01",
@@ -246,6 +338,17 @@ mod tests {
                 .any(|d| d.message.contains("not declared"))
         );
         fs::remove_dir_all(&root).expect("cleanup");
+        let malformed = VALID.replace(
+            "\"stopping_rule\"",
+            "\"reported_metrics\": \"expectancy_r\", \"stopping_rule\"",
+        );
+        let root = fixture("malformed-reported", &malformed);
+        assert!(
+            check(&root)
+                .iter()
+                .any(|d| d.message.contains("reported_metrics must be an array"))
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
     }
 
     #[test]
@@ -264,6 +367,77 @@ mod tests {
         let rationale = VALID.replace("\"minimum_sample\": 30,", "");
         let root = fixture("rationale", &rationale);
         assert!(check(&root).is_empty());
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn historical_program_is_untouched_but_new_program_requires_a_protocol() {
+        let root = std::env::temp_dir().join(format!(
+            "qr-research-program-protocol-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        write_at(
+            &root,
+            "config/research/PROGRAM-2026-12-31-01/program.json",
+            r#"{"schema":"quantrule.research-program/v1","approved_on":"2026-12-31","seed":0}"#,
+        );
+        assert!(check(&root).is_empty());
+
+        write_at(
+            &root,
+            "config/research/PROGRAM-2027-01-02-01/program.json",
+            r#"{"schema":"quantrule.research-program/v1","approved_on":"2027-01-02"}"#,
+        );
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("statistical_protocol")),
+            "{diagnostics:?}"
+        );
+
+        let valid_program = r#"{
+          "schema": "quantrule.research-program/v1",
+          "approved_on": "2027-01-02",
+          "statistical_protocol": {
+            "schema": "quantrule.research-protocol/v1",
+            "protocol_id": "P-2027-01-02-01",
+            "test_family": "pricing-wave",
+            "primary_metric": "expectancy_r",
+            "metrics": ["expectancy_r", "profit_factor"],
+            "correction": {"method": "holm_bonferroni", "family_size": 2},
+            "seed": 7,
+            "minimum_sample": 30,
+            "stopping_rule": "stop at the pre-registered sample"
+          }
+        }"#;
+        write_at(
+            &root,
+            "config/research/PROGRAM-2027-01-02-01/program.json",
+            valid_program,
+        );
+        assert!(check(&root).is_empty(), "{:?}", check(&root));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn new_protocol_file_must_use_the_protocol_schema() {
+        let root =
+            std::env::temp_dir().join(format!("qr-research-new-protocol-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        write_at(
+            &root,
+            "config/research/PROGRAM-2027-01-02-01/wave-protocol.json",
+            r#"{"schema":"quantrule.research-wave/v1","seed":0}"#,
+        );
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("must declare schema")),
+            "{diagnostics:?}"
+        );
         fs::remove_dir_all(&root).expect("cleanup");
     }
 }

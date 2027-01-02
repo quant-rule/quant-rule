@@ -13,7 +13,7 @@ and cache contract in [`data-authority.md`](data-authority.md).
 
 | Data | Authority / storage | Lineage / copies | PII? | Retention / erasure | Evidence tests |
 |---|---|---|---|---|---|
-| User account email, normalized email, status | Gateway `gateway.users` | Backups; session response carries email only to owner | Yes | Never-verified accounts 30 days; active account persists until operator/erasure; backups follow backup retention | `auth/store/tests.rs`, `auth/retention.rs`, `account_cases/*` |
+| User account email, normalized email, status | Gateway `gateway.users` | Backups; session response carries email only to owner | Yes | Never-verified accounts 30 days; active account persists until operator removes it under backup/retention policy — no self-service account deletion or email change exists (recorded residual); backups follow backup retention | `auth/store/tests.rs`, `auth/retention.rs`, `account_cases/*` |
 | Login links/codes and requests | Gateway `login_tokens`, `login_requests` | No external copy | Email address in login request | One day past use/expiry; sweeps delete expired rows; raw credentials never stored | `store/tests.rs`, `auth/retention.rs`, `token.rs` |
 | Sessions/agent tokens | Gateway `sessions` | Hashed token only | User id linkage | One day past expiry or revocation; revoke sets `revoked_at` | `account_cases/sessions.rs`, `tokens.rs`, `auth_rotation.rs` |
 | Email log/preferences | Gateway `email_log`, `email_preferences` | Delivery receipts | User id + subject id | Bounded by retention sweep; unique `(user,kind,subject)` | `email_claim.rs`, `report_email.rs`, `document_email.rs` |
@@ -35,7 +35,10 @@ and cache contract in [`data-authority.md`](data-authority.md).
   never payload copies. Erasure requires explicit confirmation and leaves a
   retention event/tombstone so the audit history stays explicable.
 - PII is limited to account identity/contact email, email delivery logs, and
-  backups; logs and responses redact secrets and request logs omit email.
+  backups; logs and responses redact secrets and request logs omit email. The
+  absence of self-service account deletion/email change is an explicit residual
+  risk, not an unstated erasure capability; unverified-account and row-retention
+  sweeps are the tested automated retention paths.
 - Retention sweeps are deterministic and fail-safe (a failed sweep leaves the
   event pending for retry); operators own backup retention and restore drills.
 - A new data field or source updates this map and the authority map in the same

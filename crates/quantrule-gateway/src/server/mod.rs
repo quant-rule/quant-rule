@@ -81,6 +81,8 @@ pub struct Services {
     pub auth_mode: AuthMode,
     /// The account services, present in accounts mode.
     pub auth: Option<Arc<AuthState>>,
+    /// Optional concurrent-request admission cap; absent uses the default.
+    pub max_inflight_requests: Option<usize>,
 }
 
 /// What a handler needs.
@@ -118,6 +120,8 @@ pub struct AppState {
     pub auth_mode: AuthMode,
     /// The account services, present in accounts mode.
     pub auth: Option<Arc<AuthState>>,
+    /// Concurrent in-flight request permits for bounded admission.
+    pub(crate) inflight: Arc<tokio::sync::Semaphore>,
     /// The gateway's own metrics registry.
     pub metrics: Metrics,
     /// The gateway's request identifier source.
@@ -154,6 +158,7 @@ impl std::fmt::Debug for AppState {
             .field("token_source", &self.token_source.is_some())
             .field("auth_mode", &self.auth_mode)
             .field("auth", &self.auth.is_some())
+            .field("inflight", &self.inflight.available_permits())
             .field("metrics", &self.metrics)
             .field("request_ids", &self.request_ids)
             .field("drain", &self.drain)
@@ -216,6 +221,11 @@ impl AppState {
         } else {
             services.auth_mode
         };
+        let max_inflight_requests = services
+            .max_inflight_requests
+            .unwrap_or(crate::config::DEFAULT_MAX_INFLIGHT_REQUESTS)
+            .max(1);
+        let inflight = Arc::new(tokio::sync::Semaphore::new(max_inflight_requests));
         Self {
             version: VersionInfo::current(env!("CARGO_PKG_VERSION"), config.image_digest.clone()),
             health,
@@ -233,6 +243,7 @@ impl AppState {
             token_source,
             auth_mode,
             auth: services.auth,
+            inflight,
             metrics,
             request_ids,
             drain,

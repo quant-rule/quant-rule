@@ -39,7 +39,7 @@ The tutorial kind is defined in `AGENTS.md`; current tutorials are under
 | Status area | Owner |
 |---|---|
 | Product, pipeline, and service status | [`docs/architecture/README.md`](architecture/README.md) |
-| Living contracts and evidence spine | [`docs/architecture/evidence-spine.md`](architecture/evidence-spine.md); [`docs/architecture/characteristics.md`](architecture/characteristics.md); [`docs/architecture/release-readiness.md`](architecture/release-readiness.md) |
+| Living contracts and evidence spine | [`docs/architecture/evidence-spine.md`](architecture/evidence-spine.md); [`docs/architecture/characteristics.md`](architecture/characteristics.md); [`docs/architecture/release-readiness.md`](architecture/release-readiness.md); [`docs/architecture/course-integration.md`](architecture/course-integration.md) |
 | Cross-interface design contract | [`docs/design.md`](design.md) |
 | Client boundary | [`docs/adr/2026-12-07/remote-accounts-client-boundary.md`](adr/2026-12-07/remote-accounts-client-boundary.md) |
 | Model contracts and evidence | [`docs/model/README.md`](model/README.md) |

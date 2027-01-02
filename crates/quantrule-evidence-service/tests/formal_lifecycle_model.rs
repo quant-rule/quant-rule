@@ -2,9 +2,16 @@
 //!
 //! This is a test-only formal model: it never calls production code and never
 //! feeds a model reading or a strategy decision. The abstraction is deliberately
-//! small enough to enumerate every reachable state.
+//! small enough to enumerate every reachable state. Claim attempts mirror the
+//! production `MAX_ATTEMPTS` contract: the initial claim is attempt one.
 
 use std::collections::BTreeSet;
+
+use quantrule_service_api::MAX_ATTEMPTS;
+
+fn max_attempts() -> u8 {
+    u8::try_from(MAX_ATTEMPTS).expect("the production attempt bound fits the model")
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 enum RunState {
@@ -26,7 +33,7 @@ struct State {
     manifest_verified: bool,
     published: bool,
     finalized: bool,
-    retries: u8,
+    attempts: u8,
     dead_lettered: bool,
 }
 
@@ -42,7 +49,7 @@ impl State {
             manifest_verified: false,
             published: false,
             finalized: false,
-            retries: 0,
+            attempts: 0,
             dead_lettered: false,
         }
     }
@@ -56,6 +63,7 @@ impl State {
 }
 
 fn invariants_hold(state: &State) -> bool {
+    let max = max_attempts();
     if state.run == RunState::Succeeded
         && !(state.finalized
             && state.manifest_verified
@@ -89,36 +97,59 @@ fn invariants_hold(state: &State) -> bool {
     if state.is_terminal() && (state.stage_active || state.lease_live) {
         return false;
     }
-    if state.lease_term > 3 {
+    if state.lease_term > max || state.attempts > max {
         return false;
     }
-    if state.retries > 3 {
+    if state.lease_term != state.attempts {
         return false;
     }
     if state.dead_lettered && state.run != RunState::Failed {
         return false;
     }
+    if state.dead_lettered && state.attempts != max {
+        return false;
+    }
     true
 }
 
-fn transitions(state: &State) -> Vec<State> {
+fn cancel(state: State, is_owner: bool) -> Option<State> {
+    if !is_owner || state.is_terminal() {
+        return None;
+    }
+    let mut s = state;
+    s.run = RunState::Cancelled;
+    s.lease_live = false;
+    s.stage_active = false;
+    s.manifest_verified = false;
+    s.published = false;
+    Some(s)
+}
+
+/// Environment/worker actions only; owner cancellation is a separate action.
+fn environment_transitions(state: &State) -> Vec<State> {
     let mut next = Vec::new();
     if state.is_terminal() {
         return next;
     }
+    let max = max_attempts();
     match state.run {
         RunState::Queued => {
             if state.outbox_pending {
                 let mut s = *state;
                 s.outbox_pending = false;
                 next.push(s);
-            }
-            if !state.outbox_pending && state.lease_term < 3 {
+            } else if state.attempts < max {
                 let mut s = *state;
                 s.run = RunState::Running;
+                s.attempts += 1;
                 s.lease_term += 1;
                 s.lease_live = true;
                 s.stage_active = true;
+                next.push(s);
+            } else {
+                let mut s = *state;
+                s.run = RunState::Failed;
+                s.dead_lettered = true;
                 next.push(s);
             }
         }
@@ -159,19 +190,17 @@ fn transitions(state: &State) -> Vec<State> {
                 s.artifacts_complete = false;
                 next.push(s);
             }
-            if !state.lease_live && state.retries < 3 && !state.dead_lettered {
+            if !state.lease_live && state.attempts < max && !state.dead_lettered {
                 let mut s = *state;
-                s.retries += 1;
-                if s.lease_term < 3 {
-                    s.lease_term += 1;
-                }
+                s.attempts += 1;
+                s.lease_term += 1;
                 s.lease_live = true;
                 s.stage_active = true;
                 s.artifacts_complete = false;
                 s.manifest_verified = false;
                 next.push(s);
             }
-            if !state.lease_live && state.retries >= 3 && !state.dead_lettered {
+            if !state.lease_live && state.attempts >= max && !state.dead_lettered {
                 let mut s = *state;
                 s.run = RunState::Failed;
                 s.dead_lettered = true;
@@ -183,15 +212,16 @@ fn transitions(state: &State) -> Vec<State> {
                 s.lease_live = false;
                 next.push(s);
             }
-            if let Some(s) = cancel(*state, true) {
-                next.push(s);
-            }
         }
         RunState::Succeeded | RunState::Failed | RunState::Cancelled => {}
     }
-    // Cancel is an owner action available from any non-terminal state.
-    if !state.is_terminal()
-        && let Some(s) = cancel(*state, true)
+    next
+}
+
+/// All transitions including the owner cancellation action.
+fn transitions(state: &State) -> Vec<State> {
+    let mut next = environment_transitions(state);
+    if let Some(s) = cancel(*state, true)
         && !next.contains(&s)
     {
         next.push(s);
@@ -215,7 +245,7 @@ fn explore() -> BTreeSet<State> {
     seen
 }
 
-fn can_reach_terminal(start: &State) -> bool {
+fn can_reach_terminal_without_cancel(start: &State) -> bool {
     let mut seen = BTreeSet::new();
     let mut queue = vec![*start];
     while let Some(state) = queue.pop() {
@@ -225,26 +255,18 @@ fn can_reach_terminal(start: &State) -> bool {
         if !seen.insert(state) {
             continue;
         }
-        queue.extend(transitions(&state));
+        queue.extend(environment_transitions(&state));
     }
     false
 }
 
-fn cancel(state: State, is_owner: bool) -> Option<State> {
-    if !is_owner || state.is_terminal() {
-        return None;
-    }
-    let mut s = state;
-    s.run = RunState::Cancelled;
-    s.lease_live = false;
-    s.stage_active = false;
-    s.manifest_verified = false;
-    s.published = false;
-    Some(s)
+#[test]
+fn production_attempt_bound_matches_the_model() {
+    assert_eq!(u32::from(max_attempts()), MAX_ATTEMPTS);
 }
 
 #[test]
-fn every_reachable_state_preserves_lifecycle_invariants_and_reaches_terminal() {
+fn every_reachable_state_preserves_invariants_and_reaches_terminal() {
     let states = explore();
     assert!(!states.is_empty());
     assert!(
@@ -255,8 +277,12 @@ fn every_reachable_state_preserves_lifecycle_invariants_and_reaches_terminal() {
     for state in &states {
         assert!(invariants_hold(state), "invariant failed for {state:?}");
         assert!(
-            can_reach_terminal(state),
-            "non-terminal state cannot reach terminal: {state:?}"
+            state.is_terminal() || !environment_transitions(state).is_empty(),
+            "non-terminal state has no environment transition: {state:?}"
+        );
+        assert!(
+            can_reach_terminal_without_cancel(state),
+            "non-terminal state cannot reach terminal without cancel: {state:?}"
         );
     }
 }
@@ -294,17 +320,17 @@ fn stale_lease_cannot_finalize_and_reclaim_keeps_verification() {
             state.run == RunState::Running
                 && state.lease_live
                 && state.stage_active
-                && state.lease_term < 3
+                && state.attempts < max_attempts()
         })
         .expect("a live running state");
-    let expired = transitions(running)
+    let expired = environment_transitions(running)
         .into_iter()
         .find(|state| !state.lease_live && !state.stage_active)
         .expect("lease expiry transition");
     assert!(!expired.published);
     assert!(!expired.manifest_verified);
     assert!(!expired.finalized);
-    let expired_transitions = transitions(&expired);
+    let expired_transitions = environment_transitions(&expired);
     assert!(
         !expired_transitions
             .iter()
@@ -346,16 +372,18 @@ fn duplicate_finalize_is_impossible_and_terminal_states_are_absorbing() {
 }
 
 #[test]
-fn retries_are_bounded_and_exhaustion_reaches_dead_letter() {
+fn attempts_are_bounded_and_exhaustion_reaches_dead_letter() {
     let states = explore();
+    let max = max_attempts();
     let dead_lettered: Vec<_> = states.iter().filter(|state| state.dead_lettered).collect();
     assert!(!dead_lettered.is_empty());
     for state in &states {
-        assert!(state.retries <= 3);
-        assert!(state.lease_term <= 3);
+        assert!(state.attempts <= max);
+        assert_eq!(state.attempts, state.lease_term);
     }
     for state in dead_lettered {
         assert_eq!(state.run, RunState::Failed);
+        assert_eq!(state.attempts, max);
         assert!(transitions(state).is_empty());
     }
 }

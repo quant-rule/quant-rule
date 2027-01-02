@@ -1,10 +1,17 @@
 //! Exhaustive abstract model of diagnostic stage, lease, retry and publication.
 //!
 //! Test-only formal model: it never calls production code and never feeds a
-//! model reading or strategy decision. It records the same lifecycle properties
-//! checked by the stage worker integration tests.
+//! model reading or strategy decision. Claim attempts mirror the production
+//! `MAX_ATTEMPTS` contract: every claim consumes one attempt and the terminal
+//! exhausted state is a dead-letter failure.
 
 use std::collections::BTreeSet;
+
+use quantrule_service_api::MAX_ATTEMPTS;
+
+fn max_attempts() -> u8 {
+    u8::try_from(MAX_ATTEMPTS).expect("the production attempt bound fits the model")
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 enum StageStatus {
@@ -25,7 +32,7 @@ struct State {
     lease_live: bool,
     manifest_written: bool,
     published: bool,
-    retries: u8,
+    attempts: u8,
     outbox_delivered: bool,
     dead_lettered: bool,
     error_recorded: bool,
@@ -39,7 +46,7 @@ impl State {
             lease_live: false,
             manifest_written: false,
             published: false,
-            retries: 0,
+            attempts: 0,
             outbox_delivered: true,
             dead_lettered: false,
             error_recorded: false,
@@ -55,6 +62,7 @@ impl State {
 }
 
 fn invariants_hold(state: &State) -> bool {
+    let max = max_attempts();
     if state.status == StageStatus::Finalized
         && (!state.manifest_written
             || !state.published
@@ -77,10 +85,12 @@ fn invariants_hold(state: &State) -> bool {
     if state.status == StageStatus::Manifest && !state.lease_live {
         return false;
     }
-    if state.retries > 3 || state.lease_term > 3 {
+    if state.attempts > max || state.lease_term != state.attempts {
         return false;
     }
-    if state.dead_lettered && state.status != StageStatus::Failed {
+    if state.dead_lettered
+        && (state.status != StageStatus::Failed || !state.error_recorded || state.attempts != max)
+    {
         return false;
     }
     true
@@ -98,23 +108,31 @@ fn cancel(state: State, is_owner: bool) -> Option<State> {
     Some(s)
 }
 
-fn transitions(state: &State) -> Vec<State> {
+/// Environment/worker actions only; owner cancellation is a separate action.
+fn environment_transitions(state: &State) -> Vec<State> {
     let mut next = Vec::new();
     if state.is_terminal() {
         return next;
     }
+    let max = max_attempts();
     match state.status {
         StageStatus::Queued => {
             if !state.outbox_delivered {
                 let mut s = *state;
                 s.outbox_delivered = true;
                 next.push(s);
-            }
-            if state.outbox_delivered && state.lease_term < 3 {
+            } else if state.attempts < max {
                 let mut s = *state;
                 s.status = StageStatus::Claimed;
+                s.attempts += 1;
                 s.lease_term += 1;
                 s.lease_live = true;
+                next.push(s);
+            } else {
+                let mut s = *state;
+                s.status = StageStatus::Failed;
+                s.dead_lettered = true;
+                s.error_recorded = true;
                 next.push(s);
             }
         }
@@ -127,22 +145,8 @@ fn transitions(state: &State) -> Vec<State> {
             if state.lease_live {
                 let mut s = *state;
                 s.lease_live = false;
-                next.push(s);
-            }
-            if !state.lease_live && state.retries < 3 {
-                let mut s = *state;
-                s.retries += 1;
-                if s.lease_term < 3 {
-                    s.lease_term += 1;
-                }
-                s.lease_live = true;
-                next.push(s);
-            }
-            if !state.lease_live && state.retries >= 3 {
-                let mut s = *state;
-                s.status = StageStatus::Failed;
-                s.dead_lettered = true;
-                s.error_recorded = true;
+                s.status = StageStatus::Queued;
+                s.outbox_delivered = false;
                 next.push(s);
             }
         }
@@ -170,6 +174,8 @@ fn transitions(state: &State) -> Vec<State> {
             if state.lease_live {
                 let mut s = *state;
                 s.lease_live = false;
+                s.status = StageStatus::Queued;
+                s.outbox_delivered = false;
                 next.push(s);
             }
         }
@@ -192,6 +198,12 @@ fn transitions(state: &State) -> Vec<State> {
         }
         StageStatus::Finalized | StageStatus::Failed | StageStatus::Cancelled => {}
     }
+    next
+}
+
+/// All transitions including the owner cancellation action.
+fn transitions(state: &State) -> Vec<State> {
+    let mut next = environment_transitions(state);
     if let Some(s) = cancel(*state, true)
         && !next.contains(&s)
     {
@@ -216,7 +228,7 @@ fn explore() -> BTreeSet<State> {
     seen
 }
 
-fn can_reach_terminal(start: &State) -> bool {
+fn can_reach_terminal_without_cancel(start: &State) -> bool {
     let mut seen = BTreeSet::new();
     let mut queue = vec![*start];
     while let Some(state) = queue.pop() {
@@ -226,20 +238,29 @@ fn can_reach_terminal(start: &State) -> bool {
         if !seen.insert(state) {
             continue;
         }
-        queue.extend(transitions(&state));
+        queue.extend(environment_transitions(&state));
     }
     false
 }
 
 #[test]
+fn production_attempt_bound_matches_the_model() {
+    assert_eq!(u32::from(max_attempts()), MAX_ATTEMPTS);
+}
+
+#[test]
 fn every_stage_state_holds_invariants_and_reaches_terminal() {
     let states = explore();
-    assert!(states.len() > 30, "small stage model: {}", states.len());
+    assert!(states.len() >= 30, "small stage model: {}", states.len());
     for state in &states {
         assert!(invariants_hold(state), "stage invariant failed: {state:?}");
         assert!(
-            can_reach_terminal(state),
-            "state cannot reach terminal: {state:?}"
+            state.is_terminal() || !environment_transitions(state).is_empty(),
+            "non-terminal stage has no environment transition: {state:?}"
+        );
+        assert!(
+            can_reach_terminal_without_cancel(state),
+            "state cannot reach terminal without cancel: {state:?}"
         );
     }
 }
@@ -286,7 +307,7 @@ fn a_stale_lease_cannot_publish_a_manifest() {
         assert_eq!(state.status, StageStatus::Finalized);
         assert!(!state.lease_live);
     }
-    let expired = transitions(live_manifest)
+    let expired = environment_transitions(live_manifest)
         .into_iter()
         .find(|state| state.status == StageStatus::Queued && !state.lease_live)
         .expect("expiry transition");
@@ -296,16 +317,29 @@ fn a_stale_lease_cannot_publish_a_manifest() {
 }
 
 #[test]
-fn retries_are_bounded_and_dlq_is_terminal() {
+fn attempts_are_bounded_exhaustion_is_terminal_and_no_queued_state_is_stuck() {
     let states = explore();
+    let max = max_attempts();
     assert!(states.iter().any(|state| state.dead_lettered));
     for state in &states {
-        assert!(state.retries <= 3);
-        assert!(state.lease_term <= 3);
+        assert!(state.attempts <= max);
+        assert_eq!(state.attempts, state.lease_term);
         if state.dead_lettered {
             assert_eq!(state.status, StageStatus::Failed);
             assert!(state.error_recorded);
+            assert_eq!(state.attempts, max);
             assert!(transitions(state).is_empty());
+        }
+        if state.status == StageStatus::Queued && state.outbox_delivered && state.attempts == max {
+            let exhausted: Vec<_> = environment_transitions(state)
+                .into_iter()
+                .filter(|next| next.status == StageStatus::Failed)
+                .collect();
+            assert_eq!(
+                exhausted.len(),
+                1,
+                "a delivered queued stage at the attempt bound must fail"
+            );
         }
     }
 }

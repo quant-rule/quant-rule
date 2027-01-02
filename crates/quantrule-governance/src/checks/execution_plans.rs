@@ -8,8 +8,18 @@ use crate::report::Diagnostic;
 
 const BASELINE: &str = "2026-11-11";
 const AI_LOG_FIELDS_FROM: &str = "2026-12-24";
-const PROSPECTIVE_FIELDS_FROM: &str = "2027-01-03";
+const PROSPECTIVE_FIELDS_FROM: &str = "2027-01-02";
 const EXEMPT: [&str; 1] = ["docs/execution-plans/2026-11-11/simulation-data-recovery.md"];
+const LEGACY_2027_01_02_PLANS: [&str; 3] = [
+    "docs/execution-plans/2027-01-02/course-teachings-integration.md",
+    "docs/execution-plans/2027-01-02/course-teachings-gap-closure.md",
+    "docs/execution-plans/2027-01-02/v2-7-0-release.md",
+];
+const LEGACY_2027_01_02_AI_LOGS: [&str; 3] = [
+    "docs/ai-transparency-log/2027-01-02/course-teachings-integration.md",
+    "docs/ai-transparency-log/2027-01-02/course-teachings-gap-closure.md",
+    "docs/ai-transparency-log/2027-01-02/v2-7-0-release.md",
+];
 const PLAN_STATUSES: [&str; 6] = [
     "Proposed",
     "In Progress",
@@ -99,6 +109,12 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             && let Some(log) = log.as_ref().filter(|log| log.is_file())
             && let Ok(log_text) = fs::read_to_string(log)
         {
+            let log_relative = log
+                .strip_prefix(root)
+                .unwrap_or(log)
+                .to_string_lossy()
+                .replace('\\', "/");
+            let legacy_log = LEGACY_2027_01_02_AI_LOGS.contains(&log_relative.as_str());
             let lower = log_text.to_lowercase();
             let required = [
                 ("date", "date"),
@@ -125,7 +141,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                     ),
                 ));
             }
-            if directory.as_ref() >= PROSPECTIVE_FIELDS_FROM {
+            if directory.as_ref() >= PROSPECTIVE_FIELDS_FROM && !legacy_log {
                 let extra = [
                     "task contract",
                     "outcome",
@@ -134,6 +150,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                     "oracle",
                     "rejected",
                     "limit",
+                    "review",
                 ];
                 let missing_extra: Vec<&str> = extra
                     .iter()
@@ -176,16 +193,17 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         }
         if directory.as_ref() >= PROSPECTIVE_FIELDS_FROM
             && plan_status.as_deref() != Some("Superseded")
+            && !LEGACY_2027_01_02_PLANS.contains(&relative.as_str())
         {
             let lower = text.to_lowercase();
             let required_sections = [
-                "## claim, evidence, and limit",
-                "## abuse cases and security acceptance",
-                "## risk control matrix",
+                "claim, evidence, and limit",
+                "abuse cases and security acceptance",
+                "risk control matrix",
             ];
             let missing_sections: Vec<&str> = required_sections
                 .iter()
-                .filter(|heading| !lower.contains(**heading))
+                .filter(|heading| !has_heading(&lower, heading))
                 .copied()
                 .collect();
             if !missing_sections.is_empty() {
@@ -199,7 +217,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                     ),
                 ));
             }
-            if lower.contains("## risk control matrix") {
+            if has_heading(&lower, "risk control matrix") {
                 for column in [
                     "risk",
                     "control",
@@ -239,8 +257,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                 "claim type is not one of the four approved values",
             ));
         }
-        let marker = "## Verification table";
-        let Some(section) = text.split_once(marker).map(|(_, section)| section) else {
+        let Some(section) = section_after_heading(&text, "verification table") else {
             diagnostics.push(Diagnostic::path(
                 "execution-plans",
                 &path,
@@ -249,7 +266,6 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             ));
             continue;
         };
-        let section = section.split("\n## ").next().unwrap_or(section);
         let Some(header) = section.lines().find(|line| {
             line.to_lowercase().starts_with("| id |")
                 && line.to_lowercase().contains("acceptance criterion")
@@ -413,6 +429,35 @@ fn ai_log_path(root: &Path, date: &str, stem: &str, plan: &str) -> Option<std::p
     Some(root.join("docs").join(&rest[..end]))
 }
 
+fn heading_title(line: &str) -> Option<String> {
+    let trimmed = line.trim_start();
+    if !trimmed.starts_with('#') {
+        return None;
+    }
+    let title = trimmed.trim_start_matches('#').trim();
+    let title = title.trim_start_matches(|character: char| {
+        character.is_ascii_digit() || character == '.' || character == ' '
+    });
+    Some(title.to_ascii_lowercase())
+}
+
+fn has_heading(text: &str, expected: &str) -> bool {
+    text.lines()
+        .any(|line| heading_title(line).is_some_and(|title| title.starts_with(expected)))
+}
+
+fn section_after_heading<'a>(text: &'a str, expected: &str) -> Option<&'a str> {
+    let mut offset = 0;
+    for line in text.split_inclusive('\n') {
+        if heading_title(line).is_some_and(|title| title.starts_with(expected)) {
+            let rest = &text[offset + line.len()..];
+            return Some(rest.split("\n## ").next().unwrap_or(rest));
+        }
+        offset += line.len();
+    }
+    None
+}
+
 fn line_value<'a>(text: &'a str, prefix: &str) -> Option<&'a str> {
     text.lines()
         .find_map(|line| line.strip_prefix(prefix).map(str::trim))
@@ -570,7 +615,72 @@ mod tests {
         .expect("complete plan");
         fs::write(
             root.join("docs/ai-transparency-log/2027-01-03/test.md"),
-            "# AI\n\n- Date: 2027-01-03\n- Tool: agent\n\n## Task contract\n\nOutcome. Context. Boundary. Permissions. Evidence and oracle.\n\n## Intent and boundary\n\nIntent. Boundary.\n\n## Verification and evidence\n\nEvidence.\n\n## Rejected or corrected\n\nRejected.\n\n## Limits\n\nLimit.\n\n## Learning\n\nLearned.\n",
+            "# AI\n\n- Date: 2027-01-03\n- Tool: agent\n\n## Task contract\n\nOutcome. Context. Boundary. Permissions. Evidence and oracle.\n\n## Intent and boundary\n\nIntent. Boundary.\n\n## Verification and evidence\n\nEvidence.\n\n## Review evidence\n\nReview.\n\n## Rejected or corrected\n\nRejected.\n\n## Limits\n\nLimit.\n\n## Learning\n\nLearned.\n",
+        )
+        .expect("complete log");
+        let diagnostics = check(&root);
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn prospective_fields_apply_on_2027_01_02_except_named_legacy_records() {
+        let root = std::env::temp_dir().join(format!("qr-plans-cutover-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/execution-plans/2027-01-02")).expect("plans");
+        fs::create_dir_all(root.join("docs/ai-transparency-log/2027-01-02")).expect("logs");
+        let plan = "# Test\n\n- Date: 2027-01-02\n- Status: In Progress\n- Claim type: Behaviour Claim\n\n## Verification table\n\n| ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |\n|---|---|---|---|---|---|---|---|---|---|\n| V01 | P | C | E | X |  | Pass | R | 2027-01-02 |  |\n";
+        let log = "# AI\n\n- Date: 2027-01-02\n- Tool: agent\n\n## Intent and boundary\n\nBoundary.\n\n## Verification and evidence\n\nEvidence.\n\n## Learning\n\nLearned.\n";
+        fs::write(
+            root.join("docs/execution-plans/2027-01-02/course-teachings-gap-closure.md"),
+            plan,
+        )
+        .expect("legacy plan");
+        fs::write(
+            root.join("docs/ai-transparency-log/2027-01-02/course-teachings-gap-closure.md"),
+            log,
+        )
+        .expect("legacy log");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics.is_empty(),
+            "legacy records were not exempt: {diagnostics:?}"
+        );
+
+        fs::write(
+            root.join("docs/execution-plans/2027-01-02/new-closure.md"),
+            plan,
+        )
+        .expect("new plan");
+        fs::write(
+            root.join("docs/ai-transparency-log/2027-01-02/new-closure.md"),
+            log,
+        )
+        .expect("new log");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("missing required sections")),
+            "{diagnostics:?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("prospective contract content")),
+            "{diagnostics:?}"
+        );
+
+        let complete_plan = "# Test\n\n- Date: 2027-01-02\n- Status: In Progress\n- Claim type: Behaviour Claim\n\n## 1. Claim, evidence, and limit\n\nClaim. Evidence. Limit.\n\n## 2. Abuse cases and security acceptance\n\nAbuse. Denied path.\n\n## 3. Risk control matrix\n\n| Risk | Control | Effort | Residual risk | Owner | Review point |\n|---|---|---|---|---|---|\n| R | C | L | N | O | P |\n\n## Verification table\n\n| ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |\n|---|---|---|---|---|---|---|---|---|---|\n| V01 | P | C | E | X |  | Pass | R | 2027-01-02 |  |\n";
+        let complete_log = "# AI\n\n- Date: 2027-01-02\n- Tool: agent\n\n## Task contract\n\nOutcome. Context. Boundary. Permissions. Evidence and oracle.\n\n## Intent and boundary\n\nIntent. Boundary.\n\n## Verification and evidence\n\nEvidence.\n\n## Review evidence\n\nReview.\n\n## Rejected or corrected\n\nRejected.\n\n## Limits\n\nLimit.\n\n## Learning\n\nLearned.\n";
+        fs::write(
+            root.join("docs/execution-plans/2027-01-02/new-closure.md"),
+            complete_plan,
+        )
+        .expect("complete plan");
+        fs::write(
+            root.join("docs/ai-transparency-log/2027-01-02/new-closure.md"),
+            complete_log,
         )
         .expect("complete log");
         let diagnostics = check(&root);

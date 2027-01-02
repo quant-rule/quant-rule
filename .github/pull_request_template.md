@@ -51,6 +51,17 @@ Review decision: <approve | revise | narrow | seek context> — <reviewer/date>
 
 <!-- Security, data, migration, compatibility, or operational. Write "None" when none. -->
 
+| Risk | Control | Effort | Residual risk | Owner | Review point |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+
+### Review bias checklist
+
+- [ ] Automation bias: the test/checker, not the author, proves the claim.
+- [ ] Anchoring: the expected result comes from an independent oracle/contract, not the implementation.
+- [ ] Authority bias: an earlier row, AI output, or existing claim was rechecked against the current tree.
+- [ ] Diffusion of responsibility: a named reviewer owns the decision and limitations.
+
 ## Quant validation
 
 <!-- Required when the change alters model or strategy behavior. -->

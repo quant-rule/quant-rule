@@ -1,6 +1,6 @@
 # Course Teachings Integration — Gap Closure
 
-- Status: In Review
+- Status: Verified
 - Date: 2027-01-02 (UTC)
 - Issue: none — no issue number authorized or invented; this plan, the superseded integration plan, and the PR are the traceability record
 - Claim type: Behaviour Claim
@@ -123,7 +123,7 @@ Excluded:
 | V6 | WP6 architecture | SMART characteristics; fitness/coupling checker; ADR template/checker; cache/failure/offline evidence | governance tests (555+ pass); `architecture`/`adr-index`/`security_hardening`; `structure --report`; `check --all` | Pass; docs within caps | SMART table with targets/evidence/limits/owners; architecture checker + coupling report; ADR template/checker fixture tests; failure matrix names tests; offline runbook command test | Pass | Software Architect | 2027-01-02 |  |
 | V7 | WP7 methodology/governance | Templates/checkers prospective; compatibility fixtures; data/PII map; negative tests | `compatibility` api 4 + service-api 3 pass; governance tests; `check --all` | Pass; historical records untouched | New templates indexed; prospective plan/AI-log checker fixture; schema fixtures/tests; data-governance/schema docs; historical records untouched | Pass | Requirements Analyst / Test Engineer | 2027-01-02 |  |
 | V8 | WP8 delivery/course sync | Release/AI/evidence links; inventory/PDFs/course narrative coherent; changelog/README updated | `tools/course/build_pdfs.sh` (13 PDFs); inventory extraction 5,527/70, 404 Bun, 250 e2e; `check --all` | Coherent and current | 13 PDFs rebuilt; inventory exact matches current lists (5,527/70, 404, 250; total 6,181); course/security docs updated; CHANGELOG/docs README updated | Pass | Release verifier | 2027-01-02 |  |
-| V9 | WP9 closure | Full gate, governance, diff hygiene, no signal-path change; worktree/branch cleanup after merge | `tools/gate.sh` (5,457 passed, 0 failed, 70 ignored; Bun 404 pass); `check --all`; git diff | Gate passed; clean | Full gate passed; governance ok; changed files contain no model/strategy/execution/portfolio/API production source; PR review/merge/cleanup pending human acceptance | Pending | Test Engineer / Release verifier | 2027-01-02 | PR open; cleanup after merge |
+| V9 | WP9 closure | Full gate, governance, diff hygiene, no signal-path change; worktree/branch cleanup after merge | `tools/gate.sh` (5,457 passed, 0 failed, 70 ignored; Bun 404 pass); `check --all`; git diff | Gate passed; clean | Merged as `c66d5ea3` (PR #1876); governance ok; changed files contained no model/strategy/execution/portfolio/API production source; task worktree/branch absent at post-merge verification; follow-up correctness closure tracked in `course-teachings-final-closure.md` | Pass | Release verifier (sequential) | 2027-01-02 | Post-merge closure recorded; updated full-gate evidence in final closure plan |
 
 ## 6. Methodology decision record
 
