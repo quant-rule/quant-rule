@@ -36,9 +36,9 @@ security self-check 6; the detailed appendices are retained.
 | `src/security-self-check.md` | `deliverables/security-self-check.pdf` — L23 self-check |
 | `test-inventory.md` | Complete Rust/Bun/e2e test inventory (Markdown; not a PDF) |
 
-The current scope is release `v2.6.0`: seven services in one image, browser and
-command shell clients, seven binaries, ten long-running containers plus
-one-shot setup/migration jobs, accounts/profiles over HTTPS for remote
-deployment, and the retired desktop distribution. The product is single-host
-supported and supports multiple individual users; it is not a team or tenant
-product.
+The course baseline scope is release `v2.6.0` (the current living release is
+`v2.7.0`): seven services in one image, browser and command shell clients,
+seven binaries, ten long-running containers plus one-shot setup/migration
+jobs, accounts/profiles over HTTPS for remote deployment, and the retired
+desktop distribution. The product is single-host supported and supports
+multiple individual users; it is not a team or tenant product.

@@ -10,7 +10,7 @@ verified, and what remains a limit.
 
 - **Project type:** individual project (sole human contributor and decision
   owner: Santiago Rojas).
-- **Current release at this snapshot:** `v2.6.0` (2026-12-31) baseline, refreshed 2027-01-02 after the `v2.7.0` release with current assurance evidence and test inventory.
+- **Course baseline / current tree:** the package keeps the verified `v2.6.0` (2026-12-31) submission baseline and is refreshed 2027-01-02 after the `v2.7.0` release with current assurance evidence and test inventory; `v2.7.0` is the current living release.
 - **Repository:** `quant-rule/quant-rule`; all files and the full commit history
   are the submission. The source Markdown in `docs/course/` is authoritative;
   PDFs under `docs/course/**/deliverables/` are generated from it.
@@ -76,8 +76,9 @@ make gate        # full workspace gate (Rust, governance, browser)
 tools/course/build_pdfs.sh   # rebuild this course package (Docker + network)
 ```
 
-`make up` prints `QuantRule v2.6.0 ready → http://localhost:8080` for the
-current snapshot. The supported deployment is single-host; browser and command
+At the `v2.6.0` baseline tag `make up` prints `QuantRule v2.6.0 ready →
+http://localhost:8080`; on the current refreshed `v2.7.0` tree it prints the
+current version. The supported deployment is single-host; browser and command
 shell are the two clients. For multi-user remote access use accounts mode over
 HTTPS; for the token-lab path use `make remote` only on a private network or
 behind TLS. The run contract, recovery, and configuration are in
@@ -121,7 +122,7 @@ and the repository [`README.md`](../../../../README.md).
   reviewer-executed, not claimed as observed here. The release image is unsigned
   by design; the open security residual risks are listed in the security
   self-check and `docs/architecture/security.md`.
-- **Test boundaries:** the inventory lists **5,527 Rust** test cases (70
+- **Test boundaries:** the inventory lists **5,540 Rust** test cases (70
   ignored separately), **404 Bun** unit tests (404 pass, 0 fail on this
   worktree), and **250 Playwright** e2e source titles. Ignored tests are listed
   separately in the inventory. It does not imply every opt-in tier was executed

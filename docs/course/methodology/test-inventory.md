@@ -9,7 +9,7 @@ repository suites, not a sample.
 ## Generation and counts
 
 - **Rust:** `CARGO_TARGET_DIR=target/gate cargo test --workspace -- --list`
-  → **5,527** test cases. Ignored list:
+  → **5,540** test cases. Ignored list:
   `CARGO_TARGET_DIR=target/gate cargo test --workspace -- --list --ignored`
   → **70** ignored cases (also present in the full list below).
 - **Browser unit (Bun):** `cd apps/web && bun test --reporter=junit
@@ -38,7 +38,7 @@ Conditional skips in source: five Chromium-only visual baseline/width guards
 cases gated by `QR_E2E_ACCOUNTS=1` (`accounts-live.e2e.ts` two). Their titles
 remain in the list; a skipped run does not execute them.
 
-## Rust test cases (5,527)
+## Rust test cases (5,540)
 
 ### Ignored Rust tests (70)
 
@@ -113,10 +113,9 @@ the_postgres_stores_conform
 the_postgres_submission_enforces_lineage_immutability
 the_sweep_removes_the_ladder_cache_and_completes_the_event
 two_service_migrators_do_not_deadlock
-
 ```
 
-### All Rust test cases (5,527)
+### All Rust test cases (5,540)
 
 ```
 a_100k_history_benchmark
@@ -793,6 +792,8 @@ a_trailing_slash_in_the_api_url_is_tolerated
 a_transient_store_failure_keeps_the_run_running_and_retries
 atr_row_contract
 atr_term_row_contract
+attempts_are_bounded_and_exhaustion_reaches_dead_letter
+attempts_are_bounded_exhaustion_is_terminal_and_no_queued_state_is_stuck
 a_two_manager_cluster_is_unverified
 a_user_hash_is_refused_and_not_printed
 auth_exploration_is_deterministic
@@ -974,6 +975,7 @@ candle::tests::rejects_negative_and_zero_prices
 candle::tests::rejects_non_finite_prices
 candle::tests::treats_a_missing_volume_as_none
 candle::tests::treats_an_empty_volume_as_none
+canonical_digest_fixture_matches_the_documented_rule
 canonical_digest_is_order_and_shard_invariant
 cases::check::v3_check_fails_on_a_digest_mismatch
 cases::check::v3_check_fails_on_an_unhealthy_ingress
@@ -1184,6 +1186,7 @@ check::backup::tests::regenerate_the_backup_check_fixture
 check::backup::tests::the_backup_rows_match_their_golden_fixture
 check::backup::tests::the_lab_in_cluster_repository_is_labelled_not_off_host
 check::backup::tests::the_report_carries_no_backup_secret_value
+checked_in_stage_manifest_config_bundle_and_model_bundle_fixtures_parse
 check::ingress::tests::a_failed_https_probe_does_not_claim_port_80_closure
 check::ingress::tests::a_healthy_probe_passes_headers_and_port_80_closure
 check::ingress::tests::a_missing_hsts_or_a_server_header_fails_the_header_row
@@ -1348,6 +1351,7 @@ checks::event_emitters::tests::production_sources_exclude_test_modules
 checks::execution_plans::tests::a_current_plan_ai_log_without_required_content_is_reported
 checks::execution_plans::tests::a_plan_with_a_broken_ai_log_link_is_reported
 checks::execution_plans::tests::a_plan_without_status_is_reported
+checks::execution_plans::tests::prospective_fields_apply_on_2027_01_02_except_named_legacy_records
 checks::execution_plans::tests::prospective_plan_and_log_require_claim_abuse_and_risk_contract
 checks::file_size::tests::a_browser_source_over_the_limit_is_reported
 checks::file_size::tests::a_deploy_shell_source_over_the_limit_is_reported
@@ -1471,9 +1475,11 @@ checks::research_contracts::ledger::tests::rejects_wrong_entry_count_and_missing
 checks::research_contracts::ledger::tests::reports_malformed_prior_programme_records
 checks::research_contracts::tests::ledger_timestamp_and_hash_tokens_are_strict
 checks::research_contracts::tests::search_space_total_counts_the_conservative_envelope
+checks::research_protocol::tests::historical_program_is_untouched_but_new_program_requires_a_protocol
 checks::research_protocol::tests::missing_correction_or_undeclared_metric_fails
 checks::research_protocol::tests::missing_or_ambiguous_seed_fails
 checks::research_protocol::tests::missing_sample_and_power_fails_but_rationale_passes
+checks::research_protocol::tests::new_protocol_file_must_use_the_protocol_schema
 checks::research_protocol::tests::valid_protocol_passes
 checks::research_readiness::tests::a_duplicate_row_is_reported
 checks::research_readiness::tests::a_missing_matrix_is_reported
@@ -2123,6 +2129,7 @@ criteria::validation_tests::a_zero_check_horizon_is_refused
 criteria::validation_tests::valid_sides_and_buckets_pass
 critical_and_fixable_high_fail_the_gate
 cross_asset_spread_row_contract
+current_analysis_metric_v1_fixture_parses
 current_improvement_v3_fixture_parses
 current_run_manifest_v1_fixture_parses
 dataset::tests::a_dataset_summary_is_deterministic
@@ -2267,9 +2274,11 @@ evaluation::tests::distribution_summary_is_deterministic_and_handles_zeros
 evaluation::tests::empirical_cdf_and_survival_cover_threshold_boundaries
 evaluation::tests::empty_or_non_finite_distribution_is_rejected
 evaluation::tests::heavy_tail_mixture_and_zero_inflation_diagnostics_are_deterministic
+evaluation::tests::markov_diagnostics_rejects_an_unvisited_declared_state
 evaluation::tests::multiple_testing_corrections_are_deterministic
 evaluation::tests::overdispersion_and_protocol_validation_work
 evaluation::tests::process_diagnostics_match_known_synthetic_fixtures
+evaluation::tests::student_t_interval_is_conservative_beyond_the_small_df_table
 evaluation::tests::transition_diagnostics_produce_row_stochastic_matrix
 event_batches_are_safe_on_edge_inputs
 event_detection_changes_no_reading_or_progression_value
@@ -2606,7 +2615,7 @@ every_prefix_keeps_the_output_lengths_and_ranges
 every_prefix_matches_the_full_series
 every_preview_tool_refuses_the_old_plan_flag_and_names_the_replacement
 every_preview_tool_runs_without_contacting_docker
-every_reachable_state_preserves_lifecycle_invariants_and_reaches_terminal
+every_reachable_state_preserves_invariants_and_reaches_terminal
 every_reading_series_matches_the_input_length
 every_record_route_injects_the_validated_profile
 every_record_route_refuses_a_missing_profile
@@ -2738,7 +2747,7 @@ exit::tests::the_non_overlapping_filter_is_order_invariant
 exit::tests::the_non_overlapping_filter_keeps_both_sides
 exit::tests::the_time_stop_is_the_last_close
 experiment_ledger_is_chronological_append_only_and_amendable
-expired_link_and_three_wrong_attempts_are_terminal_for_that_credential
+expired_link_and_max_wrong_attempts_are_terminal_for_that_credential
 explicit_release_and_drop_both_free_the_session_lock
 explore::tests::an_empty_group_is_refused
 explore::tests::a_signal_that_marks_the_good_bars_is_significant
@@ -3769,6 +3778,9 @@ probe::tests::a_probe_rejects_blank_fields_and_production_selection
 probe::tests::a_probe_requires_a_finite_non_empty_fixture
 probe::tests::changing_a_probe_field_changes_the_hash
 process_golden_matches_checked_in_values
+production_attempt_bound_matches_the_model
+production_attempt_bound_matches_the_model
+production_attempt_bound_matches_the_model
 profile_and_fibonacci_outputs_are_causal_and_deterministic
 profile_handles_continuous_24h_bars_and_out_of_session_boundaries
 profile_poc_equal_bin_tie_chooses_lowest_bin
@@ -4127,6 +4139,7 @@ regenerate_retest_fixture
 regenerate_session_readings_fixture
 regenerate_signal_fixture
 regenerate_the_golden_fixture
+registered_methods_are_extracted_for_single_and_chained_routes
 registry_lists_are_profile_scoped_and_show_the_tier_baseline
 relative_strength_row_contract
 relative_strength_slope_row_contract
@@ -4307,8 +4320,6 @@ retention::tests::a_short_batch_is_retained_whole
 retention::tests::a_simulation_owns_both_mark_mirrors
 retired_liquidation_pressure_line_is_not_selectable
 retired_liquidation_pressure_model_line_is_rejected
-retries_are_bounded_and_dlq_is_terminal
-retries_are_bounded_and_exhaustion_reaches_dead_letter
 retry_amplification_and_dead_letter_rates_match_closed_forms
 retry::tests::a_permanent_failure_stops_after_one_attempt
 retry::tests::a_transient_failure_retries_then_succeeds
@@ -4460,6 +4471,7 @@ server::proxy::model::tests::empty_and_dot_segments_are_refused
 server::proxy::simulation::tests::empty_and_dot_segments_are_refused
 server::routes::tests::a_cross_site_origin_does_not_match_the_host
 server::routes::tests::local_and_ip_literal_hosts_are_allowed_but_rebinding_names_are_not
+server::tests::admission_limit_returns_service_unavailable_and_recovers_when_a_permit_frees
 server::tests::long_routes_get_the_transfer_deadline
 server::tests::the_documented_api_base_gets_the_same_deadline
 serve::tests::an_in_flight_request_finishes_after_the_signal
@@ -5646,7 +5658,6 @@ worktree::tests::a_tampered_archive_is_refused
 worktree::tests::local_data_is_archived
 zero_volume_does_not_change_the_volatility_or_structure_state
 zero_volume_publishes_no_volume_weighted_readings
-
 ```
 
 ## Browser unit test cases — Bun (404)
@@ -6321,7 +6332,7 @@ e2e/workstation.e2e.ts :: the primary tabs are keyboard operable
 
 | Suite | Test cases | Status at snapshot |
 |---|---:|---|
-| Rust workspace (`cargo test --workspace -- --list`) | 5,527 (70 ignored) | Gate/release evidence; ignored cases listed separately |
+| Rust workspace (`cargo test --workspace -- --list`) | 5,540 (70 ignored) | Gate/release evidence; ignored cases listed separately |
 | Browser unit (`bun test`) | 404 | 404 pass, 0 fail on this worktree after `bun install --frozen-lockfile` |
 | Browser e2e (`apps/web/e2e/**/*.e2e.ts`) | 250 source titles | Opt-in/CI e2e; parameterized cases may expand |
-| **Total declared** | **6,181** | Full list above, no partial sample |
+| **Total declared** | **6,194** | Full list above, no partial sample |

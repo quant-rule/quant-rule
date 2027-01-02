@@ -2,7 +2,7 @@
 
 ## Spoken script
 
-The current release is v2.6.0. It ships as one image with seven binaries, seven
+The course baseline release is v2.6.0 (living release v2.7.0). It ships as one image with seven binaries, seven
 services, one published gateway port, and ten long-running containers plus
 one-shot setup and migration jobs. `make up` builds the stack, waits for health,
 and prints a URL. The supported deployment is single-host and self-hosted:
@@ -81,7 +81,7 @@ owner); the next check is a reviewer run on a second machine and a second day.
 | Queue loss | acknowledged messages survive one broker loss; rebuild from `queued` rows | queue/outbox tests; dead-letter boundary |
 | Bad image | start previous verified digest without its migration job; schema stays expanded | v2.6.0 release-note rollback addendum; migrations §5 |
 
-Links: [current release note](../../../releases/2026-12-31/v2.6.0.md),
+Links: [baseline release note](../../../releases/2026-12-31/v2.6.0.md),
 [release operations](../../../workflows/release-operations.md),
 [deployment](../../../architecture/deployment.md),
 [operations](../../../architecture/operations.md),

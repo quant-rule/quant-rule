@@ -31,7 +31,7 @@ change is a new record. The review rule is set before work: review the diff and
 run the gate. A red gate or a review comment blocks the merge. The review
 happens before the next hypothesis.
 
-The current release is v2.6.0. The pipeline, the bundle contract, the gate, and
+The course baseline release is v2.6.0 (living release v2.7.0). The pipeline, the bundle contract, the gate, and
 the distributed run lifecycle are observed; the seven-service stack, 111-command
 config surface, and browser/shell parity are current. Two equivalent runs on
 the release host are the reproducibility check; the next hypothesis is
@@ -58,7 +58,7 @@ fixed.
   and mix implementation changes with hypothesis changes.
 - **Feedback timing:** review before freeze; the run is unattended; review after
   the run changes the decision, not the frozen record.
-- **Evidence:** the gate, run contract, and release v2.6.0 records; the current
+- **Evidence:** the gate, run contract, and baseline release v2.6.0 records; the current
   test inventory lists every test case at this snapshot.
 - **Limit:** the method cannot prove an edge; it can only make a test
   reproducible and prevent silent changes.
@@ -93,7 +93,7 @@ review comment blocks the merge.
 | Proposed | the next hypothesis uses the same frozen-run path |
 | Unknown | whether any rule survives out-of-sample; a second-day and second-machine rerun remain reviewer-executed |
 
-Links: [current release note](../../../releases/2026-12-31/v2.6.0.md),
+Links: [baseline release note](../../../releases/2026-12-31/v2.6.0.md),
 [release map](../../../releases/README.md),
 [run contract](../../../workflows/run-contract.md),
 [improvement workflow](../../../workflows/improvement-workflow.md),

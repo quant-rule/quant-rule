@@ -69,7 +69,7 @@ security and review controls are recorded in
   - `cargo test -p quantrule-model`
   - the full gate (`tools/gate.sh`) passes on the current tree; the current
     release note records the release gate and the complete test inventory
-    (5,527 Rust cases with 70 ignored listed separately, 404 Bun unit tests,
+    (5,540 Rust cases with 70 ignored listed separately, 404 Bun unit tests,
     250 Playwright e2e source titles) is in
     [`../test-inventory.md`](../test-inventory.md).
 - **Limit:** the tests prove the tested readings are causal, not a strategy
@@ -90,7 +90,7 @@ security and review controls are recorded in
   invariance, not throughput. Next step: reviewer-executed cross-machine
   determinism and throughput measurement.
 
-Links: [current release (v2.6.0)](../../../releases/2026-12-31/v2.6.0.md),
+Links: [baseline release (v2.6.0)](../../../releases/2026-12-31/v2.6.0.md),
 [test inventory](../test-inventory.md),
 [security self-check](security-self-check.md),
 [scale-invariance log](../../../ai-transparency-log/2026-11-14/664-scale-invariance.md),

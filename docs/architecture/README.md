@@ -101,7 +101,7 @@ repeating a status.
 | [`threat-model.md`](threat-model.md) | Current | Living boundaries, threats, controls, tests, residual owners and OWASP mapping |
 | [`security-hardening.md`](security-hardening.md) | Current | DoS/input/supply-chain/hardening/audit-gap record |
 | [`style-decisions.md`](style-decisions.md) | Current | Hybrid style, rejected alternatives and trade-off laws |
-| [`data-authority.md`](data-authority.md) | Current | Source-of-truth, freshness and cache contract |
+| [`data-authority.md`](data-authority.md) | Current | Source-of-truth, freshness, cache contract, and Q2/Q3 authority/retry answers |
 | [`failure-matrix.md`](failure-matrix.md) | Current | Control-plane failure/recovery matrix and broker trade-offs |
 | [`offline-operations.md`](offline-operations.md) | Current | Disconnected-first install, upgrade and rollback runbook |
 | [`development-method.md`](development-method.md) | Current | Lifecycle, flow, claims, quality, review, docs and data governance |
@@ -114,6 +114,7 @@ repeating a status.
 | [`security-audit-events.md`](security-audit-events.md) | Current | Security event-to-row evidence map and D5 residual gap |
 | [`schema-evolution.md`](schema-evolution.md) | Current | Additive contract compatibility policy and fixtures |
 | [`data-governance.md`](data-governance.md) | Current | Data inventory, lineage, PII and retention map |
+| [`course-integration.md`](course-integration.md) | Current | CM0474/0546/0631/0639 course-to-contract map, executable evidence, guardrails and limits |
 | [S3 command-surface plan](../execution-plans/2026-11-06/s3-command-surface.md) | Approved 2026-11-06; all phases merged; human acceptance pending | The command-surface phases |
 
 ## Glossary

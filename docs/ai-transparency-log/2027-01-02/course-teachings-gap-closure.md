@@ -107,3 +107,11 @@ Pandoc build tool.
   several such claims from the first pass.
 - Regenerating inventory/PDFs after all tests and checking exact list equality
   prevents stale course evidence.
+
+## Post-merge closure addendum (2027-01-02)
+
+This work merged as `c66d5ea3` (PR #1876). The task worktree and branch were
+removed; the follow-up verification found remaining correctness/evidence gaps
+(G01–G14) and opened `course-teachings-final-closure.md`, which corrects them
+and updates the current full-gate evidence. This addendum records the merge and
+does not alter the original worktree observations above.
