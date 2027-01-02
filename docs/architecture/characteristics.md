@@ -123,3 +123,16 @@ Reproducibility, Temporal integrity, Auditability, or Detachability.
 - A stage that is sharded where the merge is order-dependent.
 - A client path or timestamp entering an artifact.
 - A service that reads another service's schema.
+
+## 10. Fitness functions and review evidence
+
+- `crates/quantrule-governance/tests/architecture_fitness.rs` checks workspace
+  crate dependency acyclicity and the one-way service/engine boundary.
+- `crates/quantrule-gateway/tests/service_boundary.rs` checks no gateway
+  engine/app link, no cross-schema reads and simulation isolation.
+- Determinism/causality/scale-equivalence tests are named in the tables above;
+  `crates/quantrule-evidence-service/tests/performance_model.rs` checks the
+  canonical-digest order/shard invariance and formal queue balance.
+- Every new characteristic or boundary requires a SMART target, an observed
+  measurement, a limit and an owner in this document and its linked record.
+  Prefer the smallest set; deliberately conceded characteristics stay listed.

@@ -18,6 +18,17 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Added
+
+- Formal-methods integration (`CM0474`): documented executable lifecycle and authentication protocol models plus exhaustive Rust model tests for publication safety, lease/cancel behavior, single-use/expiry/replay, revocation and ownership; documented control-plane CTMC/queue performance model, Little's Law and strong-lumpability/canonical-digest equivalence tests.
+- Evaluation-only probability integration (`CM0546`): deterministic distribution summaries, Holm/Bonferroni multiple-testing correction, statistical protocol validation and empirical transition/overdispersion diagnostics in `quantrule-research`; no statistical/probabilistic field enters model events or strategy decisions.
+- Security integration (`CM0631`): living threat model and OWASP/ASVS mapping, gateway route complete-mediation classification test, defensive/DoS/supply-chain/hardening/audit-gap record; no passkey/TOTP or audit-schema migration in this change.
+- Architecture and methodology integration (`CM0639`): style/hybrid decision matrix, data authority/cache contract, control-plane failure/recovery matrix, offline/disconnected-first runbook, development-method and evidence-spine contracts, release-readiness SLI/SLO/release-signal/recovery document, AI-assisted-development contract, methodology decision template and PR evidence fields.
+
+### Changed
+
+- Updated architecture characteristics/fitness evidence and course test inventory/PDFs to the current suites; no product behavior or model/strategy decision changed.
+
 ## [2.7.0] - 2027-01-02
 
 ### Changed

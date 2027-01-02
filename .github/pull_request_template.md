@@ -2,6 +2,11 @@
 
 <!-- Two or three sentences: what changed and why. -->
 
+Claim:
+Scope:
+Evidence:
+Limit:
+
 Closes #
 
 ## Workflow
@@ -34,6 +39,7 @@ Claim type: Problem Claim | Behaviour Claim | Outcome Claim | ADR (Architecture 
 |  |  |  |
 
 Regression guard:
+Review decision: <approve | revise | narrow | seek context> — <reviewer/date>
 
 ## Changelog
 
