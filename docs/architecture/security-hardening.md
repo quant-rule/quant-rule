@@ -12,7 +12,8 @@ gaps without claiming a hosted production environment.
 
 | Risk | Control | Documented limit / operator action |
 |---|---|---|
-| Slowloris / partial HTTP request | HTTP/1.1 header-read uses Hyper's 30 s default; proxied request/response streaming is bounded by the route transfer deadline (`LONG_REQUEST_TIMEOUT` 15 min for uploads/computes/documents, `REQUEST_TIMEOUT` 30 s otherwise) | Reject stalled/partial requests; restart stack if host networking is wedged; `serve.rs` test proves a partial header neither blocks another request nor receives an early response |
+| Slowloris / partial HTTP request | HTTP/1.1 header-read uses Hyper's documented upstream 30 s default (not independently timed in the fast gate); proxied request/response streaming is bounded by the route transfer deadline (`LONG_REQUEST_TIMEOUT` 15 min for uploads/computes/documents, `REQUEST_TIMEOUT` 30 s otherwise); `serve.rs` test proves a partial header neither blocks another request nor receives an early response | Upstream header-read timeout is a documented limit; the gate proves non-blocking behavior, not exact timeout expiry; treat an anomalous wedged listener as a host/operator incident |
+| Concurrent request admission | `QR_MAX_INFLIGHT_REQUESTS` (default 256, range 1–100000) bounds concurrent gateway requests with a Tokio semaphore; excess requests return `503 service.unavailable`; `server::tests::admission_limit_returns_service_unavailable_and_recovers_when_a_permit_frees` | Operator raises the limit only with capacity review; a refused request is retried by the client after reading the stable error |
 | Oversized upload / config | `QR_UPLOAD_LIMIT_BYTES` (default 512 MiB) with streamed spool; data config body cap 4 MiB; schema/header validation | Operator changes `QR_UPLOAD_LIMIT_BYTES` only with capacity review; data caps are fixed |
 | Login/code/email abuse | Single-use time-limited codes; peppered code hash; per-email/global sign-in limits; per-token attempt cap; report/document email limits | Inspect `/operations`/logs, wait for window expiry, rotate pepper only via deployment |
 | Compute/memory pressure | `QR_BACKTEST_CONCURRENCY`, queue depth/worker gauges, bounded artifact/document readers, retention sweeps | Watch `/ready`, `quantrule_queue_depth`, `quantrule_workers`; lower concurrency or resubmit after diagnosis |
@@ -23,7 +24,10 @@ gaps without claiming a hosted production environment.
 Any new route, upload, or long-running operation adds a denied/limit test and
 states its resource bound. Tests: `config_guard.rs`, `proxy.rs` upload cap,
 `account_cases/limits.rs`, `session_usage.rs`, runtime `logging.rs`/`config`
-tests, and document/chart bounded-reader tests.
+tests, gateway admission tests, and document/chart bounded-reader tests.
+`tools/test_release_contract.sh` exercises the CVE allowlist validator with
+valid, expired, missing-owner, and malformed fixtures through
+`tools/release.sh allowlist-check`.
 
 ## 2. Malware, intrusion detection and audit coverage
 

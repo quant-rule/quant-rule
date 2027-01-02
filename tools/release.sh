@@ -14,6 +14,7 @@
 #   tools/release.sh --preview
 #   tools/release.sh sbom <reference@sha256:...> <out.spdx.json>
 #   tools/release.sh sbom-diff <old.spdx.json> <new.spdx.json>
+#   tools/release.sh allowlist-check
 #   tools/release.sh scan <sbom.spdx.json> <out-dir>
 #   tools/release.sh sign <reference@sha256:...> <out-dir> [sbom.spdx.json]
 #   tools/release.sh verify <reference@sha256:...> [bundle-dir]
@@ -587,6 +588,11 @@ case "$command" in
   install-tools) install_tools "$@" ;;
   sbom) sbom "$@" ;;
   sbom-diff) sbom_diff "$@" ;;
+  allowlist-check)
+    [ "$#" -eq 0 ] || usage_error "allowlist-check takes no arguments"
+    validate_allowlist
+    printf 'release: allowlist ok\n'
+    ;;
   scan) scan "$@" ;;
   sign) sign "$@" ;;
   verify) verify "$@" ;;

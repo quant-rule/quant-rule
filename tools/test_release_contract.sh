@@ -140,4 +140,31 @@ printf '%s\n' "$diff_out" | grep -Fq $'added\tdelta\t2.0' || {
   exit 1
 }
 
+allowlist_file="$note_tmp/allowlist.json"
+cat >"$allowlist_file" <<'JSON'
+{"v":"quantrule.cve-allowlist/v1","entries":[{"id":"CVE-TEST-1","package":"pkg","version":"1.0","severity":"High","reason":"fixture","owner":"release","expires":"2027-02-28","ticket":"#1"}]}
+JSON
+QR_RELEASE_ALLOWLIST="$allowlist_file" QR_RELEASE_TODAY=2027-01-02 \
+  bash tools/release.sh allowlist-check >/dev/null || {
+  echo "test_release_contract: valid allowlist failed" >&2
+  exit 1
+}
+if QR_RELEASE_ALLOWLIST="$allowlist_file" QR_RELEASE_TODAY=2027-03-01 \
+  bash tools/release.sh allowlist-check >/dev/null 2>&1; then
+  echo "test_release_contract: expired allowlist unexpectedly passed" >&2
+  exit 1
+fi
+sed 's/"owner":"release",//' "$allowlist_file" >"$note_tmp/missing-owner.json"
+if QR_RELEASE_ALLOWLIST="$note_tmp/missing-owner.json" QR_RELEASE_TODAY=2027-01-02 \
+  bash tools/release.sh allowlist-check >/dev/null 2>&1; then
+  echo "test_release_contract: allowlist missing owner unexpectedly passed" >&2
+  exit 1
+fi
+sed 's/"v":"quantrule.cve-allowlist\/v1"/"v":"wrong"/' "$allowlist_file" >"$note_tmp/malformed.json"
+if QR_RELEASE_ALLOWLIST="$note_tmp/malformed.json" QR_RELEASE_TODAY=2027-01-02 \
+  bash tools/release.sh allowlist-check >/dev/null 2>&1; then
+  echo "test_release_contract: malformed allowlist unexpectedly passed" >&2
+  exit 1
+fi
+
 printf 'release contract test ok\n'

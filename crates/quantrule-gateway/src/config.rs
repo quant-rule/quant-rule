@@ -54,6 +54,29 @@ impl std::fmt::Debug for MailConfig {
     }
 }
 
+/// Default cap on concurrent in-flight gateway requests.
+pub const DEFAULT_MAX_INFLIGHT_REQUESTS: usize = 256;
+
+/// Read the bounded concurrent-request admission limit from the environment.
+///
+/// # Errors
+///
+/// Returns [`ConfigError`] when `QR_MAX_INFLIGHT_REQUESTS` is not an integer in
+/// `1..=100000`.
+pub fn admission_limit_from_env() -> Result<usize, ConfigError> {
+    let limit = integer_value(
+        "QR_MAX_INFLIGHT_REQUESTS",
+        DEFAULT_MAX_INFLIGHT_REQUESTS as u64,
+        1,
+        100_000,
+    )?;
+    usize::try_from(limit).map_err(|_| ConfigError::Invalid {
+        name: "QR_MAX_INFLIGHT_REQUESTS",
+        value: limit.to_string(),
+        reason: "does not fit this platform",
+    })
+}
+
 /// The gateway's identity configuration.
 #[derive(Clone, PartialEq, Eq)]
 pub struct AuthConfig {

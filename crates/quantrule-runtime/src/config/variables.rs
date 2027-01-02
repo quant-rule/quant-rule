@@ -77,6 +77,7 @@ const KNOWN_VARIABLES: &[&str] = &[
     "QR_MAIL_DIR",
     "QR_MAIL_FROM",
     "QR_MAIL_MODE",
+    "QR_MAX_INFLIGHT_REQUESTS",
     "QR_METRICS_BIND",
     "QR_MIGRATE",
     "QR_MODEL_COMPUTE_LIMIT",

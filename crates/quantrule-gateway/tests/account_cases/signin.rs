@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use crate::common::route_matrix::{expand_profile_path, profile_routes_with_methods};
 use crate::common::router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
@@ -72,83 +73,14 @@ async fn every_profile_scoped_route_family_refuses_another_users_profile() {
     let bob_token = bob["session_token"].as_str().expect("bob token").to_owned();
     assert_ne!(alice_token, bob_token);
 
-    let digest = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    let any_routes = [
-        "/runs",
-        "/runs/{id}",
-        "/runs/{id}/annotations",
-        "/runs/{id}/archive",
-        "/runs/{id}/cancel",
-        "/runs/{id}/digest",
-        "/runs/{id}/report",
-        "/runs/{id}/report.pdf",
-        "/runs/{id}/analysis",
-        "/runs/{id}/charts",
-        "/runs/{id}/charts/{chart}",
-        "/runs/{id}/charts.zip",
-        "/runs/{id}/trades",
-        "/runs/{id}/equity",
-        "/runs/{id}/compare",
-        "/runs/{id}/lineage",
-        "/runs/{id}/artifacts/{*name}",
-        "/hypotheses",
-        "/hypotheses/{*rest}",
-        "/overview",
-        "/programme",
-        "/models",
-        "/models/{*rest}",
-        "/research",
-        "/research/{*rest}",
-        "/operations",
-        "/operations/{*rest}",
-        "/stages",
-        "/stages/{*rest}",
-        "/catalog",
-        "/catalog/{*rest}",
-        "/datasets/{*rest}",
-        "/inspect/{*rest}",
-        "/model",
-        "/model/{*rest}",
-        "/simulation",
-        "/simulation/{*rest}",
-    ];
-    let expand = |path: &str| {
-        path.replace("{id}", digest)
-            .replace("{chart}", "equity")
-            .replace("{*name}", "results.json")
-            .replace("{*rest}", "datasets")
-    };
-    let mut routes: Vec<(String, String)> = Vec::new();
-    for template in any_routes {
-        for method in ["GET", "POST", "PATCH", "DELETE"] {
-            routes.push((method.to_owned(), expand(template)));
-        }
-    }
-    for template in [
-        "/runs/{id}/email/preview",
-        "/research/runs/{id}/email/preview",
-        "/simulation/runs/{id}/email/preview",
-        "/signals/{id}",
-        "/signals/{id}/bytes",
-        "/inspect/events",
-    ] {
-        routes.push(("GET".to_owned(), expand(template)));
-    }
-    for template in [
-        "/runs/{id}/email",
-        "/research/runs/{id}/email",
-        "/simulation/runs/{id}/email",
-    ] {
-        routes.push((
-            "POST".to_owned(),
-            expand(template).replace(digest, "MODEL-2026-12-04-01"),
-        ));
-    }
-    routes.push(("GET".to_owned(), "/signals".to_owned()));
-    routes.push(("POST".to_owned(), "/signals".to_owned()));
-    routes.push(("GET".to_owned(), format!("/signals/{digest}")));
-    routes.push(("GET".to_owned(), format!("/signals/{digest}/bytes")));
-    for (method, path) in routes {
+    let routes = profile_routes_with_methods();
+    assert!(
+        routes.len() > 50,
+        "profile route matrix is unexpectedly small: {}",
+        routes.len()
+    );
+    for (method, template) in routes {
+        let path = expand_profile_path(&template);
         let request = Request::builder()
             .method(method.as_str())
             .uri(&path)
@@ -163,7 +95,7 @@ async fn every_profile_scoped_route_family_refuses_another_users_profile() {
         assert_eq!(
             response.status(),
             StatusCode::NOT_FOUND,
-            "bob was not refused on {method} {path}"
+            "bob was not refused on {method} {template} ({path})"
         );
     }
 }

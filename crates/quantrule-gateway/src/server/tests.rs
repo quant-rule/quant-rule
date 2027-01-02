@@ -1,7 +1,13 @@
-use axum::http::Method;
+use std::sync::Arc;
+
+use axum::body::Body;
+use axum::http::{Method, Request, StatusCode};
 use quantrule_runtime::client::REQUEST_TIMEOUT;
+use quantrule_runtime::{Config, HealthRegistry};
+use tower::ServiceExt;
 
 use super::proxy::{LONG_REQUEST_TIMEOUT, proxy_deadline};
+use super::{AppState, Services, router};
 
 #[test]
 fn long_routes_get_the_transfer_deadline() {
@@ -97,6 +103,40 @@ fn long_routes_get_the_transfer_deadline() {
         proxy_deadline(&Method::GET, "/inspect/candles"),
         REQUEST_TIMEOUT
     );
+}
+
+#[tokio::test]
+async fn admission_limit_returns_service_unavailable_and_recovers_when_a_permit_frees() {
+    let state = Arc::new(AppState::with_services(
+        &Config::default(),
+        HealthRegistry::new(),
+        Services {
+            max_inflight_requests: Some(1),
+            ..Services::default()
+        },
+    ));
+    let held = Arc::clone(&state.inflight)
+        .try_acquire_owned()
+        .expect("the single permit is free");
+    let response = router(Arc::clone(&state))
+        .oneshot(
+            Request::get("/health")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
+    drop(held);
+    let response = router(state)
+        .oneshot(
+            Request::get("/health")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
 }
 
 #[test]

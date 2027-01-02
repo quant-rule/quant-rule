@@ -5,6 +5,8 @@
 
 #![allow(dead_code)]
 
+pub mod route_matrix;
+
 use axum::Router;
 use axum::body::Body;
 use axum::http::{HeaderValue, Request};

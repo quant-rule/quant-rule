@@ -68,6 +68,7 @@ async fn main() -> Result<(), RuntimeError> {
 
     let bearer_configured = config.bearer_token.is_some() || config.bearer_token_file.is_some();
     let auth_config = AuthConfig::from_env(bearer_configured)?;
+    let max_inflight_requests = quantrule_gateway::config::admission_limit_from_env()?;
     // A container binds 0.0.0.0 and publishes a host loopback port. The
     // Compose file declares that host bind and the container marker; a direct
     // binary is checked against its real bind and cannot use the override.
@@ -186,6 +187,7 @@ async fn main() -> Result<(), RuntimeError> {
             token_source,
             auth_mode,
             auth,
+            max_inflight_requests: Some(max_inflight_requests),
         },
         drain,
     ));
