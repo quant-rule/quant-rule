@@ -12,7 +12,7 @@ My project is QuantRule. Backtests are cheap, but trustworthy backtests are not:
 - **Claim:** Same inputs and image digest, same evidence bundle and canonical digest, every time.
 - **First increment:** submit one rule over one dataset → one bundle → provenance names data version, config hash, model identity, image digest, canonical digest.
 - **Non-goals:** no profitability claim, no live trading, no tick/order-book/ML signal path.
-- **Context:** candles-only; rule-based signals; deterministic; browser + command shell; course baseline release v2.6.0 (living release v2.7.0).
+- **Context:** candles-only; rule-based signals; deterministic; browser + command shell; course baseline release v2.6.0 (living release v2.8.0).
 
 ## Evidence appendix
 

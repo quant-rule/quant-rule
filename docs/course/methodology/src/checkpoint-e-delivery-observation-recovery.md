@@ -2,7 +2,7 @@
 
 ## Spoken script
 
-The course baseline release is v2.6.0 (living release v2.7.0). It ships as one image with seven binaries, seven
+The course baseline release is v2.6.0 (living release v2.8.0). It ships as one image with seven binaries, seven
 services, one published gateway port, and ten long-running containers plus
 one-shot setup and migration jobs. `make up` builds the stack, waits for health,
 and prints a URL. The supported deployment is single-host and self-hosted:

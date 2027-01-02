@@ -4,9 +4,9 @@
 - Course: CM0639 Development Methodologies
 - Claim type: Behaviour Claim
 - Plan: [`docs/execution-plans/2027-01-01/cm0639-course-compliance-remediation.md`](../../execution-plans/2027-01-01/cm0639-course-compliance-remediation.md); current gap closure [`2027-01-02/course-teachings-gap-closure.md`](../../execution-plans/2027-01-02/course-teachings-gap-closure.md)
-- Release: [`docs/releases/2026-12-31/v2.6.0.md`](../../releases/2026-12-31/v2.6.0.md); current tree at `v2.7.0` plus 2027-01-02 refresh
+- Release: [`docs/releases/2026-12-31/v2.6.0.md`](../../releases/2026-12-31/v2.6.0.md); current tree at `v2.8.0` plus 2027-01-02 refresh
 
-> **Refresh note.** Current release: `v2.7.0` (2027-01-02); this course
+> **Refresh note.** Current release: `v2.8.0` (2027-01-02); this course
 > package keeps the verified `v2.6.0` submission baseline and refreshes the
 > inventory/PDF/evidence counts for the current tree. The authoritative tag map
 > is [`docs/releases/README.md`](../../releases/README.md).
@@ -37,7 +37,7 @@ security self-check 6; the detailed appendices are retained.
 | `test-inventory.md` | Complete Rust/Bun/e2e test inventory (Markdown; not a PDF) |
 
 The course baseline scope is release `v2.6.0` (the current living release is
-`v2.7.0`): seven services in one image, browser and command shell clients,
+`v2.8.0`): seven services in one image, browser and command shell clients,
 seven binaries, ten long-running containers plus one-shot setup/migration
 jobs, accounts/profiles over HTTPS for remote deployment, and the retired
 desktop distribution. The product is single-host supported and supports

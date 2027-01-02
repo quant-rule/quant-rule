@@ -31,7 +31,7 @@ change is a new record. The review rule is set before work: review the diff and
 run the gate. A red gate or a review comment blocks the merge. The review
 happens before the next hypothesis.
 
-The course baseline release is v2.6.0 (living release v2.7.0). The pipeline, the bundle contract, the gate, and
+The course baseline release is v2.6.0 (living release v2.8.0). The pipeline, the bundle contract, the gate, and
 the distributed run lifecycle are observed; the seven-service stack, 111-command
 config surface, and browser/shell parity are current. Two equivalent runs on
 the release host are the reproducibility check; the next hypothesis is

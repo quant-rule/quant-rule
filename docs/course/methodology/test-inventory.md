@@ -1,7 +1,7 @@
 # Test Inventory — QuantRule v2.6.0 course baseline (refreshed 2027-01-02)
 
 This is the complete declared test inventory for the CM0639 hand-in snapshot,
-refreshed on 2027-01-02 for the current integration tree at `v2.7.0` and the
+refreshed on 2027-01-02 for the current integration tree at `v2.8.0` and the
 course-teachings verification closure (the course package keeps the verified
 `v2.6.0` submission baseline and refreshes its evidence for the current tree).
 It lists every test case declared in the repository suites, not a sample.
