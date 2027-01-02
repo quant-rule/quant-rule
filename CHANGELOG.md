@@ -13,10 +13,12 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v2.7.0`. See
+> and records the version it was prepared as. The current tag is `v2.8.0`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
+
+## [2.8.0] - 2027-01-02
 
 ### Added
 
@@ -27,6 +29,7 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- The workspace, web package, client contract, generated contract hash, parity fixtures, and living release markers advance to `2.8.0`; the course package refreshes its release markers and 13 PDFs while retaining the verified `v2.6.0` submission baseline.
 - Updated architecture characteristics/fitness evidence and course test inventory/PDFs to the current suites; no product behavior or model/strategy decision changed.
 
 ### Fixed

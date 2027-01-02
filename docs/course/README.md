@@ -3,9 +3,9 @@
 This folder holds the submission-ready course artifacts for the QuantRule
 research platform, based on the verified `v2.6.0` submission baseline and
 refreshed on 2027-01-02 with current assurance evidence, test inventory, and
-PDFs after the `v2.7.0` release. The Markdown in each `src/` folder is
+PDFs after the `v2.8.0` release. The Markdown in each `src/` folder is
 authoritative; the PDFs in `deliverables/` are generated submission artifacts.
-The released `v2.7.0` release note remains immutable history.
+The released `v2.7.0` and `v2.8.0` release notes remain immutable history.
 
 ```text
 docs/course/
