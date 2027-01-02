@@ -15,7 +15,7 @@ so the fallback obligation for deferred D5 is explicit and testable.
 | Sign-in request / rate limit | `gateway.login_requests` row (`email_normalized`, `requested_at`) | `account_cases/limits.rs`, `auth_conformance.rs`, `store/tests.rs` |
 | Code/link issued | `gateway.login_tokens` row with `link_hash`, `code_hash`, `purpose`, `expires_at`, `attempts = 0`, `consumed_at = NULL`; raw code/link never stored | `token.rs` hash/pepper tests; `store/tests.rs::a_code_is_consumed_once_and_expires_after_five_attempts` |
 | Verification success | `login_tokens.consumed_at` set once; session row created with `token_hash` only | `account_cases/limits.rs::a_link_or_code_is_single_use`, `signin.rs` |
-| Verification failure | `login_tokens.attempts` incremented; third/fifth failure consumes or expires the row | `store/tests.rs::five_wrong_codes_consume_the_row`, `limits.rs` |
+| Verification failure | `login_tokens.attempts` incremented; the fifth failure consumes or expires the row (`MAX_LOGIN_ATTEMPTS = 5`) | `store/tests.rs::five_wrong_codes_consume_the_row`, `limits.rs` |
 | Session created/last used | `gateway.sessions` row (`kind`, `label`, `created_at`, `last_used_at`, `expires_at`, `revoked_at`) | `account_cases/sessions.rs`, `store/tests.rs::a_session_refreshes_its_last_used_time` |
 | Session/token revoked or rotated | `sessions.revoked_at` set; old token hash refuses lookup; rotation overlap is bounded | `auth_rotation.rs`, `account_cases/tokens.rs`, `store/tests.rs` |
 | Profile ownership refusal | Gateway refuses before proxy; no record is created or mutated by a foreign profile request | `account_cases/signin.rs::every_profile_scoped_route_family_refuses_another_users_profile`, `authz_matrix.rs` |

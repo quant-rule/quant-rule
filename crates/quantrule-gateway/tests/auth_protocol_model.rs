@@ -3,9 +3,17 @@
 //!
 //! Test-only formal model: symbolic credential/session transitions without
 //! cryptography or transport. Production cookie/hash/email details remain
-//! covered by the gateway integration tests.
+//! covered by the gateway integration tests. The short-code attempt bound is
+//! imported from the production model constant.
 
 use std::collections::BTreeSet;
+
+use quantrule_gateway::auth::model::MAX_LOGIN_ATTEMPTS;
+
+fn max_attempts() -> u8 {
+    u8::try_from(MAX_LOGIN_ATTEMPTS)
+        .expect("the production short-code attempt bound fits the model")
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 enum CredentialKind {
@@ -67,7 +75,8 @@ impl State {
 
 fn transitions(state: &State) -> Vec<State> {
     let mut next = Vec::new();
-    if state.credential == CredentialState::Issued && state.attempts < 3 {
+    let max = max_attempts();
+    if state.credential == CredentialState::Issued && state.attempts < max {
         if !state.rate_limited {
             let mut verified = *state;
             verified.credential = CredentialState::Consumed;
@@ -79,9 +88,10 @@ fn transitions(state: &State) -> Vec<State> {
         }
         let mut wrong = *state;
         wrong.attempts = state.attempts.saturating_add(1);
-        if wrong.attempts >= 3 {
+        if wrong.attempts >= max {
             wrong.credential = CredentialState::Expired;
             wrong.rate_limited = true;
+            wrong.authenticated = false;
         }
         next.push(wrong);
 
@@ -128,7 +138,10 @@ fn explore() -> BTreeSet<State> {
 }
 
 fn verify(state: State) -> Option<State> {
-    if state.credential != CredentialState::Issued || state.attempts >= 3 || state.rate_limited {
+    if state.credential != CredentialState::Issued
+        || state.attempts >= max_attempts()
+        || state.rate_limited
+    {
         return None;
     }
     let mut s = state;
@@ -150,8 +163,14 @@ fn authorize_profile(state: State) -> bool {
 }
 
 #[test]
+fn production_attempt_bound_matches_the_model() {
+    assert_eq!(u32::from(max_attempts()), MAX_LOGIN_ATTEMPTS);
+}
+
+#[test]
 fn credentials_are_single_use_and_expired_or_replayed_credentials_never_verify() {
     let states = explore();
+    let max = max_attempts();
     assert!(!states.is_empty());
     assert!(
         states
@@ -170,12 +189,14 @@ fn credentials_are_single_use_and_expired_or_replayed_credentials_never_verify()
                 "non-issued credential verified: {state:?}"
             );
         }
-        if state.attempts >= 3 {
+        if state.attempts >= max {
             assert!(!state.authenticated);
             assert_eq!(state.credential, CredentialState::Expired);
         }
         if state.authenticated {
             assert_eq!(state.credential, CredentialState::Consumed);
+            assert_eq!(state.session, SessionState::Active);
+            assert_eq!(state.token, TokenState::Active);
         }
     }
 }
@@ -199,38 +220,46 @@ fn revoked_sessions_tokens_and_wrong_owner_never_authorize() {
         .find(|state| state.session == SessionState::Active && state.token == TokenState::Active)
         .expect("active session trace");
     assert!(authorize_profile(*active));
-    let mut wrong_owner = *active;
-    wrong_owner.owner_matches = false;
-    assert!(!authorize_profile(wrong_owner));
-    let mut foreign_profile = *active;
-    foreign_profile.profile_owner = false;
-    assert!(!authorize_profile(foreign_profile));
+    for state in &states {
+        let mut wrong_owner = *state;
+        wrong_owner.owner_matches = false;
+        assert!(!authorize_profile(wrong_owner));
+        let mut foreign_profile = *state;
+        foreign_profile.profile_owner = false;
+        assert!(!authorize_profile(foreign_profile));
+    }
 }
 
 #[test]
-fn expired_link_and_three_wrong_attempts_are_terminal_for_that_credential() {
+fn expired_link_and_max_wrong_attempts_are_terminal_for_that_credential() {
     let states = explore();
+    let max = max_attempts();
     for state in &states {
         if state.credential == CredentialState::Expired {
             assert!(verify(*state).is_none());
             assert!(!state.authenticated);
         }
     }
-    let initial = State::initial();
-    let one = transitions(&initial)
-        .into_iter()
-        .find(|state| state.attempts == 1)
-        .expect("wrong attempt");
-    let two = transitions(&one)
-        .into_iter()
-        .find(|state| state.attempts == 2)
-        .expect("second wrong attempt");
-    let three = transitions(&two)
-        .into_iter()
-        .find(|state| state.attempts == 3)
-        .expect("third wrong attempt");
-    assert_eq!(three.credential, CredentialState::Expired);
-    assert!(verify(three).is_none());
+    for kind in [CredentialKind::Code, CredentialKind::Link] {
+        let mut current = State {
+            kind,
+            ..State::initial()
+        };
+        for attempt in 1..=max {
+            current = transitions(&current)
+                .into_iter()
+                .find(|state| state.attempts == attempt)
+                .expect("wrong attempt transition");
+            if attempt < max {
+                assert_eq!(current.credential, CredentialState::Issued);
+                assert!(!current.rate_limited);
+            }
+        }
+        assert_eq!(current.attempts, max);
+        assert_eq!(current.credential, CredentialState::Expired);
+        assert!(current.rate_limited);
+        assert!(verify(current).is_none());
+    }
 }
 
 #[test]

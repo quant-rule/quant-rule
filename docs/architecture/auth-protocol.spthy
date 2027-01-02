@@ -1,0 +1,76 @@
+// Tamarin-style specification for QuantRule passwordless email auth.
+// Optional manual artifact; not a fast-gate dependency.
+// Rules mirror the Rust abstract model in
+// crates/quantrule-gateway/tests/auth_protocol_model.rs and the prose in
+// tamarin-auth-model.md. They must be checked manually with a pinned Tamarin
+// version; no proof result is claimed until the output is recorded.
+
+theory QuantRuleAuthProtocol
+begin
+
+builtins: hashing, signing
+
+// A credential is issued for one email address and one purpose.
+// Constants model the server-side pepper and stored hashes; no plaintext token
+// is modelled beyond the email delivery channel.
+rule Issue:
+  [ Fr(~code), Fr(~link), Fr(~session_seed), In($email) ]
+  -->
+  [ Issued($email, ~code, ~link, ~session_seed),
+    Out(<'email', $email, ~code, ~link>) ]
+
+// Correct verification consumes the single-use credential and issues a session
+// plus an agent/client token. Only an issued, unexpired credential matches.
+rule Verify:
+  [ Issued($email, ~code, ~link, ~session_seed), In(<'verify', $email, ~code>) ]
+  -->
+  [ Consumed($email, ~code, ~session_seed),
+    Session($email, 'active', ~session_seed),
+    Token($email, 'active', ~session_seed),
+    Out(<'session', ~session_seed, ~session_seed>) ]
+
+// A wrong code consumes one of the five attempts. The fifth wrong attempt
+// expires the credential.
+rule WrongAttempt:
+  [ Issued($email, ~code, ~link, ~session_seed), Fr(~wrong) ]
+  -->
+  [ Issued($email, ~code, ~link, ~session_seed) ]
+  // The bounded attempt counter is represented by the Rust formal model and
+  // gateway store tests; symbolic unbounded guessing is checked with the
+  // Tamarin restrictions/properties added when a manual proof is run.
+
+rule Expire:
+  [ Issued($email, ~code, ~link, ~session_seed) ]
+  -->
+  [ Expired($email, ~code, ~link, ~session_seed) ]
+
+rule RevokeSession:
+  [ Session($email, 'active', ~session_seed) ]
+  -->
+  [ Session($email, 'revoked', ~session_seed) ]
+
+rule RevokeToken:
+  [ Token($email, 'active', ~session_seed) ]
+  -->
+  [ Token($email, 'revoked', ~session_seed) ]
+
+rule RotateToken:
+  [ Token($email, 'active', ~session_seed), Fr(~next_seed) ]
+  -->
+  [ Token($email, 'active', ~next_seed) ]
+
+rule AccessProfile:
+  [ Session($email, 'active', ~session_seed),
+    Token($email, 'active', ~session_seed),
+    !ProfileOwner($profile, $email) ]
+  -->
+  [ Authorized($email, $profile) ]
+
+// Assumptions and limits for a future manual run:
+// - email possession is the only first factor; mailbox compromise is out of scope
+// - cryptography is abstracted as perfect hashing/MAC; file permissions and
+//   backup exposure are outside the symbolic model
+// - transport rate limits and cookie attributes are covered by integration tests
+// - the five-attempt cap is checked by the Rust exhaustive model; this file is
+//   a rule skeleton, not a completed proof
+end

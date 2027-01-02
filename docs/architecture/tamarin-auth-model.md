@@ -46,6 +46,9 @@ Rules mirror `crates/quantrule-gateway/tests/auth_protocol_model.rs`:
   are outside the symbolic model and covered by security tests/docs.
 - Rate-limit windows and browser cookie flags are transport/session controls,
   verified by gateway integration tests, not by the symbolic model.
-- The model is a checked-in specification for a future manual Tamarin run; no
-  proof result is claimed until produced and recorded with tool version, input
-  hash, output, and date.
+- The model is a checked-in specification and rule skeleton in
+  [`auth-protocol.spthy`](auth-protocol.spthy) for a future manual Tamarin run;
+  no proof result is claimed until produced and recorded with tool version,
+  input hash, output, and date. The Rust exhaustive model enforces the
+  five-attempt short-code bound; the symbolic file leaves that bounded counter
+  to the Rust model and gateway integration tests.
