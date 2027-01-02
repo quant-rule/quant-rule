@@ -10,7 +10,7 @@
 | Source | Purpose |
 |---|---|
 | `src/01-kata.md` | One-page product kata (description, users, requirements, context/non-goals) |
-| `src/02-architecture-characteristics.md` | Selected 9+1+1 characteristics and domain drivers, SMART targets, measurements, observed evidence |
+| `src/02-architecture-characteristics.md` | Selected course-listed characteristics (8) and domain drivers (5), with 4 deliberately not optimized; SMART targets, measurements, observed evidence |
 | `src/03-architecture-description.md` | Current seven-service architecture, code references, contracts, ADRs, changeability |
 | `src/04-user-journey-and-value.md` | Users, first run, accounts/HTTPS, research loop, value |
 | `src/05-deployment-and-operations.md` | Deployment, topology, configuration, health, backup, rollback, release |

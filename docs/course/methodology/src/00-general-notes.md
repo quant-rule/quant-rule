@@ -4,12 +4,12 @@
 
 QuantRule is a deterministic research platform that turns an OHLCV hypothesis
 into reproducible, portfolio-constrained evidence. This package is written for
-the person who takes the project over after the student: it states what the
+the person who takes the project over after Santiago Rojas: it states what the
 system is, how to run it, where each course requirement is answered, what was
 verified, and what remains a limit.
 
-- **Project type:** individual project (one named human contributor and decision
-  owner: the student).
+- **Project type:** individual project (sole human contributor and decision
+  owner: Santiago Rojas).
 - **Current release at this snapshot:** `v2.6.0` (2026-12-31).
 - **Repository:** `quant-rule/quant-rule`; all files and the full commit history
   are the submission. The source Markdown in `docs/course/` is authoritative;
@@ -19,11 +19,12 @@ verified, and what remains a limit.
 
 ## Work split and contribution
 
-There is no team: the student is the sole human contributor, decision owner,
-and examiner-facing explainer. The human owns the problem, scope, requirements,
-architecture choices, acceptance decisions, residual-risk acceptance, and every
-claim in this package. The human wrote or reviewed the claims and verified them
-against the repository, tests, and independent rules.
+There is no team: Santiago Rojas is the sole human contributor, decision owner,
+and examiner-facing explainer. Santiago Rojas owns the problem, scope,
+requirements, architecture choices, acceptance decisions, residual-risk
+acceptance, and every claim in this package. Santiago Rojas wrote or reviewed
+the claims and verified them against the repository, tests, and independent
+rules.
 
 AI assistance is disclosed per work item in
 [`docs/ai-transparency-log/`](../../../ai-transparency-log/). The material
@@ -42,9 +43,9 @@ AI contributions in this project include drafting and editing documentation,
 proposing architecture options, writing implementation/tests under approved
 plans, and running verification commands. The AI did not approve the plan,
 choose product direction unilaterally, accept residual risk, or verify claims
-without a recorded command or source. The human reviewed each output and
+without a recorded command or source. Santiago Rojas reviewed each output and
 retained responsibility for corrections and rejected suggestions; see the logs
-for the recorded rejected options and lessons. The student must be able to
+for the recorded rejected options and lessons. Santiago Rojas must be able to
 explain every submitted claim and artifact in their own words at the oral
 check; the AI record is evidence of assistance, not a substitute for that
 understanding.
@@ -128,5 +129,5 @@ and the repository [`README.md`](../../../../README.md).
   are not run by a docs-only change.
 - **Course boundary:** written exams and the oral check are separate assessment
   components; this repository prepares the project hand-in and reference
-  evidence, not written-exam answers. The student must keep the instructor's
+  evidence, not written-exam answers. Santiago Rojas must keep the instructor's
   read access and the submission deadline current.

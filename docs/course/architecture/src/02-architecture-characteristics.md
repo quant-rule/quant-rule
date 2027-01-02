@@ -1,11 +1,13 @@
 # QuantRule — Architecture Characteristics
 
 Rating: 1 = very low requirement, 5 = very high requirement. The selected set is
-deliberately small: eight characteristics from the course 9+1+1 list plus five
-domain-specific qualities required by the kata. The remaining course
-characteristics are recorded under "Deliberately not optimized".
+deliberately small: eight course-listed characteristics in §1 plus five
+domain-specific qualities required by the kata in §2. The four remaining
+course-listed characteristics are recorded under "Deliberately not optimized"
+in §3 with the consequence of conceding each one; the domain extras are
+justified by kata requirements R2–R6, not a quota.
 
-## 1. Selected from the course 9+1+1 list
+## 1. Selected course-listed characteristics
 
 | Characteristic | Level | Why it matters (Kata) | Target (SMART) | Measurement | Observed evidence and limit |
 |---|---|---|---|---|---|

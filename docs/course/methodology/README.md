@@ -17,7 +17,9 @@ carry the claim, evidence, limit, and decision in prose. The appendices carry
 the traceable detail. General Notes gives the work split, contribution, AI
 summary, how to run, reading map, and known gaps. Appendix length varies with
 the evidence included; the course prescribes no page cap for the hand-in
-source.
+source. The execution plan records the human-approved page-count exception:
+General Notes 3 pages, overview 1, Checkpoint A 2, B 3, C 3, D 5, E 5, and
+security self-check 6; the detailed appendices are retained.
 
 ## Sources and deliverables
 

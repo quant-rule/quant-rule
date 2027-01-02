@@ -64,7 +64,7 @@ fixed.
   reproducible and prevent silent changes.
 - **Revisit:** when a run cannot be reproduced from provenance, or a platform
   change forces a completed hypothesis to be rerun under new costs.
-- **Owner:** the student (human decision owner).
+- **Owner:** Santiago Rojas (human decision owner).
 
 ## Evidence appendix
 
