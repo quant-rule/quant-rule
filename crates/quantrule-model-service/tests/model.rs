@@ -22,8 +22,8 @@ use tower::ServiceExt;
 /// audit remediation adds `core_total`, `extended_total`, `extended_by_type`,
 /// and `extended_by_source` to the report event block, moving the object to
 /// 67,583 bytes without changing a reading or event value. The `2.0.1` through
-/// `2.0.7`, `2.2.0`, `2.2.1`, `2.3.0`, `2.4.0`, `2.4.1`, `2.5.0`, `2.5.1`, and
-/// `2.5.2`/`2.6.0` version strings move the hash without changing the bytes or any
+/// `2.0.7`, `2.2.0`, `2.2.1`, `2.3.0`, `2.4.0`, `2.4.1`, `2.5.0`, `2.5.1`,
+/// `2.5.2`/`2.6.0`/`2.7.0` version strings move the hash without changing the bytes or any
 /// reading/event/report value. The 2026-12-24 audit remediation deliberately
 /// corrects model readings and events (AUD-2026-12-23-11/12/13/23/24/25/27),
 /// moving this oracle to 67,593 bytes and updating the hash. The 2026-12-24
@@ -53,7 +53,7 @@ use tower::ServiceExt;
 /// segment change; the earlier `1.6.0`–`2.0.4` oracle hashes are recorded in
 /// Git history.
 const BASELINE_SHA256: &str =
-    "sha256:13fc7211cf560553c6f803d5d947aae6be6a10a8686a5db90504c80c9c28ecd9";
+    "sha256:c4d67803b1347b73cdd30f9b84f816a4c10afb39e741878069f1d585ed05cd93";
 const BASELINE_BYTES: u64 = 67_624;
 
 async fn compute(
